@@ -45,25 +45,25 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.2 — std::array 的长度与索引</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在 <a href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html">16.3 — std::vector 与 unsigned length 和下标问题</a> 中，我们讨论了让标准库容器 class 使用 unsigned 值表示 length 和 index 这一不太理想的决定。由于 <code>std::array</code> 是标准库容器 class，它也受到同样问题的影响。</p>
+<p data-tx-id="b1">在 <a href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html">16.3 — std::vector 与 unsigned length 和下标问题</a> 中，我们讨论了让标准库容器类 使用 unsigned 值表示 length 和 index 这一不太理想的决定。由于 <code>std::array</code> 是标准库容器类，它也受到同样问题的影响。</p>
 <p data-tx-id="b2">本节将回顾索引 <code>std::array</code> 和获取其 length 的方法。由于 <code>std::vector</code> 和 <code>std::array</code> 的接口相似，内容将与之前介绍 <code>std::vector</code> 时相对应。但由于只有 <code>std::array</code> 完全支持 constexpr，我们会更关注这一点。</p>
 <p data-tx-id="b3">继续之前，现在正好可以回顾一下“符号转换是 narrowing conversion，但 constexpr 情况除外”（见 <a href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html#constexprconversions">16.3 — std::vector 与 unsigned length 和下标问题</a>）。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both"><code>std::array</code> 的 length 类型为 <code>std::size_t</code></p>
-<p data-tx-id="b5"><code>std::array</code> 实现为一个 template struct，其声明如下：</p>
+<p data-tx-id="b5"><code>std::array</code> 实现为一个 template 结构体，其声明如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt;typename T, std::size_t N&gt; // N is a non-type template parameter
 struct array;</code></pre>
-<p data-tx-id="b6">可以看到，表示 array length 的 non-type 模板参数（<code>N</code>）类型为 <code>std::size_t</code>。现在你应该已经知道，<code>std::size_t</code> 是一种较大的 unsigned 整数类型。</p>
+<p data-tx-id="b6">可以看到，表示数组 length 的 non-类型模板参数（<code>N</code>）类型为 <code>std::size_t</code>。现在你应该已经知道，<code>std::size_t</code> 是一种较大的 unsigned 整数类型。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b7">相关内容</p>
-<p data-tx-id="b8">我们在 <a href="cpp-tutorial__class-templates.html">13.13 — Class template</a> 中介绍包含 struct template 在内的 class template，在 <a href="cpp-tutorial__non-type-template-parameters.html">11.9 — Non-type 模板参数</a> 中介绍 non-type 模板参数。</p></div>
-<p data-tx-id="b9">因此，定义 <code>std::array</code> 时，表示 length 的 non-type 模板实参必须是 <code>std::size_t</code> 类型，或者可以转换为 <code>std::size_t</code> 类型的值。由于这个值必须是 constexpr，使用 signed 整数值时不会遇到符号转换问题：编译器可以在编译期将 signed 整数值转换为 <code>std::size_t</code>，而不将其视为窄化转换。</p>
+<p data-tx-id="b8">我们在 <a href="cpp-tutorial__class-templates.html">13.13 — 类 template</a> 中介绍包含结构体 template 在内的类 template，在 <a href="cpp-tutorial__non-type-template-parameters.html">11.9 — Non-类型模板参数</a> 中介绍 non-类型模板参数。</p></div>
+<p data-tx-id="b9">因此，定义 <code>std::array</code> 时，表示 length 的 non-类型模板实参必须是 <code>std::size_t</code> 类型，或者可以转换为 <code>std::size_t</code> 类型的值。由于这个值必须是 constexpr，使用 signed 整数值时不会遇到符号转换问题：编译器可以在编译期将 signed 整数值转换为 <code>std::size_t</code>，而不将其视为窄化转换。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b10">顺带一提……</p>
 <p data-tx-id="b11">在 C++23 之前，C++ 甚至没有用于 <code>std::size_t</code> 的字面量后缀，因为在需要 constexpr <code>std::size_t</code> 的情况下，从 <code>int</code> 到 <code>std::size_t</code> 的隐式编译期转换通常已经足够。</p>
-<p data-tx-id="b12">添加该后缀主要是为了 type deduction，因为 <code>constexpr auto x { 0 }</code> 得到的是 <code>int</code> 而不是 <code>std::size_t</code>。在这种情况下，不必显式使用 <code>static_cast</code> 就能区分 <code>0</code>（<code>int</code>）和 <code>0UZ</code>（<code>std::size_t</code>）是有用的。</p></div>
+<p data-tx-id="b12">添加该后缀主要是为了类型 deduction，因为 <code>constexpr auto x { 0 }</code> 得到的是 <code>int</code> 而不是 <code>std::size_t</code>。在这种情况下，不必显式使用 <code>static_cast</code> 就能区分 <code>0</code>（<code>int</code>）和 <code>0UZ</code>（<code>std::size_t</code>）是有用的。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both"><a name="size_type"></a><code>std::array</code> 的 length 和 index 的类型为 <code>size_type</code>，它始终是 <code>std::size_t</code> <a href="#size_type"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
-<p data-tx-id="b14">与 <code>std::vector</code> 一样，<code>std::array</code> 定义了名为 <code>size_type</code> 的 nested typedef member，它是用于表示容器的 length 和若支持（index）的类型的别名。对于 <code>std::array</code>，<code>size_type</code> <em>始终</em>是 <code>std::size_t</code> 的别名。</p>
-<p data-tx-id="b15">注意，定义 <code>std::array</code> length 的 non-type 模板参数显式定义为 <code>std::size_t</code>，而不是 <code>size_type</code>。这是因为 <code>size_type</code> 是 <code>std::array</code> 的 member，在那个位置尚未定义。这是唯一显式使用 <code>std::size_t</code> 的地方，其他地方都使用 <code>size_type</code>。</p>
+<p data-tx-id="b14">与 <code>std::vector</code> 一样，<code>std::array</code> 定义了名为 <code>size_type</code> 的 nested typedef 成员，它是用于表示容器的 length 和若支持（index）的类型的别名。对于 <code>std::array</code>，<code>size_type</code> <em>始终</em>是 <code>std::size_t</code> 的别名。</p>
+<p data-tx-id="b15">注意，定义 <code>std::array</code> length 的 non-类型模板参数显式定义为 <code>std::size_t</code>，而不是 <code>size_type</code>。这是因为 <code>size_type</code> 是 <code>std::array</code> 的成员，在那个位置尚未定义。这是唯一显式使用 <code>std::size_t</code> 的地方，其他地方都使用 <code>size_type</code>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-2" style="clear: both">获取 <code>std::array</code> 的 length</p>
 <p data-tx-id="b17">获取 <code>std::array</code> 对象的 length 有三种常见方式。</p>
 <p data-tx-id="b18">首先，可以使用 <code>size()</code> 成员函数查询 <code>std::array</code> 对象的 length；它将 length 返回为 unsigned <code>size_type</code>：</p>
@@ -143,7 +143,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b30">C++23 的 <a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2280r4.html">P2280</a> 已解决这一缺陷。截至写作时，<a href="https://en.cppreference.com/w/cpp/compiler_support/23">支持</a>该特性的编译器还很少。</p>
-<p data-tx-id="b31">一种变通方法是将 <code>foo()</code> 设为函数模板，并将 array length 设为 non-type 模板参数，随后在函数内部使用该参数。我们在 <a href="cpp-tutorial__passing-and-returning-stdarray.html">17.3 — 传递与返回 std::array</a> 中进一步讨论。</p>
+<p data-tx-id="b31">一种变通方法是将 <code>foo()</code> 设为函数模板，并将数组 length 设为 non-类型模板参数，随后在函数内部使用该参数。我们在 <a href="cpp-tutorial__passing-and-returning-stdarray.html">17.3 — 传递与返回 std::array</a> 中进一步讨论。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;auto Length&gt;
 void printLength(const std::array&lt;int, Length&gt; &amp;arr)
 {
@@ -157,9 +157,9 @@ void printLength(const std::array&lt;int, Length&gt; &amp;arr)
 <p data-tx-id="b36">如果用 constexpr 值调用其中任一函数，编译器会进行到 <code>std::size_t</code> 的 constexpr 转换。这不被视为窄化转换，因此不会遇到符号问题。</p>
 <p data-tx-id="b37">但是，如果使用 non-constexpr signed 整数值调用其中任一函数，转换为 <code>std::size_t</code> 会被视为窄化转换，编译器可能发出警告。我们在 <a href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html">16.3 — std::vector 与 unsigned length 和下标问题</a> 中以 <code>std::vector</code> 为例进一步讨论了这种情况。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b38" id="sec-5" style="clear: both"><code>std::get()</code> 对 constexpr index 进行编译期 bounds checking</p>
-<p data-tx-id="b39">由于 <code>std::array</code> 的 length 是 constexpr，如果 index 也是 constexpr 值，编译器就应能在编译期验证该 constexpr index 是否处于 array 边界内，并在越界时停止编译。</p>
+<p data-tx-id="b39">由于 <code>std::array</code> 的 length 是 constexpr，如果 index 也是 constexpr 值，编译器就应能在编译期验证该 constexpr index 是否处于数组边界内，并在越界时停止编译。</p>
 <p data-tx-id="b40">然而，根据定义，<code>operator[]</code> 不进行 bounds checking，而 <code>at()</code> 成员函数只进行运行时 bounds checking。函数参数不能是 constexpr，即使对于 constexpr 或 consteval 函数也是如此，那么究竟如何传入 constexpr index？</p>
-<p data-tx-id="b41">当 index 是 constexpr 时，可以使用 <code>std::get()</code> 函数模板获取编译期 bounds checking，它将 index 作为 non-type 模板实参接收：</p>
+<p data-tx-id="b41">当 index 是 constexpr 时，可以使用 <code>std::get()</code> 函数模板获取编译期 bounds checking，它将 index 作为 non-类型模板实参接收：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
@@ -172,11 +172,11 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b42">在 <code>std::get()</code> 的实现内部，有一个 static_assert 检查 non-type 模板实参是否小于 array length。如果不是，static_assert 会停止编译并产生编译错误。</p>
+<p data-tx-id="b42">在 <code>std::get()</code> 的实现内部，有一个 static_assert 检查 non-类型模板实参是否小于数组 length。如果不是，static_assert 会停止编译并产生编译错误。</p>
 <p data-tx-id="b43">由于模板实参必须是 constexpr，<code>std::get()</code> 只能使用 constexpr index 调用。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b44" id="sec-6" style="clear: both">测验时间（Quiz time）</p>
 <p class="cpp-quiz-question" data-tx-id="b45" style="clear: both">问题 1</p>
-<p data-tx-id="b46">用以下值初始化一个 <code>std::array</code>：‘h’、‘e’、‘l’、‘l’、‘o’。打印 array 的 length，然后使用 <code>operator[]</code>、<code>at()</code> 和 <code>std::get()</code> 打印 index 为 1 的元素的值。</p>
+<p data-tx-id="b46">用以下值初始化一个 <code>std::array</code>：‘h’、‘e’、‘l’、‘l’、‘o’。打印数组的 length，然后使用 <code>operator[]</code>、<code>at()</code> 和 <code>std::get()</code> 打印 index 为 1 的元素的值。</p>
 <p data-tx-id="b47">程序应打印：</p>
 <pre>The length is 5
 eee

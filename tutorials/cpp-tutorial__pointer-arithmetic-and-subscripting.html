@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.9 — 指针算术与下标访问</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在 <a href="cpp-tutorial__introduction-to-containers-and-arrays.html">16.1 — 容器与数组简介</a> 中，我们提到 array 在内存中顺序存储。本节将深入了解 array 索引的数学运算如何工作。</p>
+<p data-tx-id="b1">在 <a href="cpp-tutorial__introduction-to-containers-and-arrays.html">16.1 — 容器与数组简介</a> 中，我们提到数组在内存中顺序存储。本节将深入了解数组索引的数学运算如何工作。</p>
 <p data-tx-id="b2">虽然在后续课程中不会使用索引的数学运算，但本节内容能帮助你理解基于范围的 for 循环的实际工作方式，以后介绍迭代器时也会再次派上用场。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">什么是指针 arithmetic？</p>
 <p data-tx-id="b4"><strong>指针 arithmetic</strong>（指针算术）是一项特性，允许我们对指针应用某些整数算术 operator（加、减、递增或递减）以生成新的内存地址。</p>
@@ -108,9 +108,9 @@ int main()
 </pre>
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b16">注意（Warning）</p>
-<p data-tx-id="b17">严格来说，上述代码具有未定义行为。根据 C++ 标准，<a href="https://eel.is/c++draft/expr.add#4">只有指针和结果都位于同一个 array 内，或者结果位于末尾之后的位置时，指针 arithmetic 才具有定义良好的行为</a>。但现代 C++ 实现通常不会强制执行这一点，通常不会禁止在 array 之外使用指针 arithmetic。</p></div>
+<p data-tx-id="b17">严格来说，上述代码具有未定义行为。根据 C++ 标准，<a href="https://eel.is/c++draft/expr.add#4">只有指针和结果都位于同一个数组内，或者结果位于末尾之后的位置时，指针 arithmetic 才具有定义良好的行为</a>。但现代 C++ 实现通常不会强制执行这一点，通常不会禁止在数组之外使用指针 arithmetic。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-1" style="clear: both">下标访问通过指针 arithmetic 实现</p>
-<p data-tx-id="b19">在上一节（<a href="cpp-tutorial__c-style-array-decay.html">17.8 — C 风格数组退化</a>）中，我们提到可以对指针应用 <code>operator[]</code>：</p>
+<p data-tx-id="b19">在上一节（<a href="cpp-tutorial__c-style-array-decay.html">17.8 — C-style 数组 decay</a>）中，我们提到可以对指针应用 <code>operator[]</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -150,14 +150,14 @@ int main()
 3 2 1
 </pre>
 <p data-tx-id="b26">可以看到，<code>arr</code> 保存地址 <code>00AFFD80</code>，<code>(arr + 1)</code> 返回之后 4 字节的地址，<code>(arr + 2)</code> 返回之后 8 字节的地址。可以解引用这些地址以获取对应元素。</p>
-<p data-tx-id="b27">由于 array 元素在内存中总是连续的，如果 <code>arr</code> 是指向 array 元素 0 的指针，<code>*(arr + n)</code> 就会返回 array 中的第 n 个元素。</p>
-<p data-tx-id="b28">这是 array 从 0 而不是 1 开始索引的主要原因：它使数学运算更高效，因为编译器不必每次下标访问时都减 1！</p>
+<p data-tx-id="b27">由于数组元素在内存中总是连续的，如果 <code>arr</code> 是指向数组元素 0 的指针，<code>*(arr + n)</code> 就会返回数组中的第 n 个元素。</p>
+<p data-tx-id="b28">这是数组从 0 而不是 1 开始索引的主要原因：它使数学运算更高效，因为编译器不必每次下标访问时都减 1！</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b29">顺带一提……</p>
 <p data-tx-id="b30">一个有趣的小知识：由于编译器在对指针进行下标访问时会将 <code>ptr[n]</code> 转换为 <code>*((ptr) + (n))</code>，这意味着也可以写成 <code>n[ptr]</code>！编译器会将其转换为 <code>*((n) + (ptr))</code>，其行为与 <code>*((ptr) + (n))</code> 完全相同。不过不要真的这样写，因为容易让人困惑。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-2" style="clear: both">指针 arithmetic 与下标访问使用相对地址</p>
-<p data-tx-id="b32">刚学习 array 下标访问时，很自然会认为 index 代表 array 中固定的元素：index 0 总是第一个元素，index 1 总是第二个，以此类推。</p>
-<p data-tx-id="b33">这是一种错觉。Array index 实际上是相对位置。它们看起来固定，只是因为我们几乎总是从 array 的开头（element 0）开始索引！</p>
+<p data-tx-id="b32">刚学习数组下标访问时，很自然会认为 index 代表数组中固定的元素：index 0 总是第一个元素，index 1 总是第二个，以此类推。</p>
+<p data-tx-id="b33">这是一种错觉。数组 index 实际上是相对位置。它们看起来固定，只是因为我们几乎总是从数组的开头（element 0）开始索引！</p>
 <p data-tx-id="b34">请记住，对于指针 <code>ptr</code>，<code>*(ptr + 1)</code> 和 <code>ptr[1]</code> 都返回内存中的<em>下一个对象</em>，具体取决于所指向的类型。“下一个”是相对概念，而不是绝对概念。因此，如果 <code>ptr</code> 指向元素 0，<code>*(ptr + 1)</code> 和 <code>ptr[1]</code> 都会返回元素 1；但如果 <code>ptr</code> 指向元素 3，<code>*(ptr + 1)</code> 和 <code>ptr[1]</code> 都会返回元素 4！</p>
 <p data-tx-id="b35">下面的示例说明了这一点：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
@@ -183,13 +183,13 @@ int main()
  
     return 0;
 }</code></pre>
-<p data-tx-id="b36">但你也会注意到，如果不能假设 <code>ptr[1]</code> 始终是 index 为 1 的元素，程序就会令人困惑得多。因此，我们建议仅在从 array 开头（element 0）索引时使用下标访问；进行相对定位时使用指针 arithmetic。</p>
+<p data-tx-id="b36">但你也会注意到，如果不能假设 <code>ptr[1]</code> 始终是 index 为 1 的元素，程序就会令人困惑得多。因此，我们建议仅在从数组开头（element 0）索引时使用下标访问；进行相对定位时使用指针 arithmetic。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b37">最佳实践（Best practice）</p>
-<p data-tx-id="b38">从 array 开头（element 0）索引时优先使用下标访问，使 array index 与元素对应。</p>
+<p data-tx-id="b38">从数组开头（element 0）索引时优先使用下标访问，使数组 index 与元素对应。</p>
 <p data-tx-id="b39">从给定元素进行相对定位时优先使用指针 arithmetic。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b40" id="sec-3" style="clear: both">负 index</p>
-<p data-tx-id="b41">上一节提到，C-style array 的 index 与标准库容器 class 不同，可以是 unsigned 整数，也可以是 signed 整数。这并不只是为了方便：实际上可以使用负下标索引 C-style array。这听起来奇怪，但确实合理。</p>
+<p data-tx-id="b41">上一节提到，C-style 数组的 index 与标准库容器类 不同，可以是 unsigned 整数，也可以是 signed 整数。这并不只是为了方便：实际上可以使用负下标索引 C-style 数组。这听起来奇怪，但确实合理。</p>
 <p data-tx-id="b42">我们刚介绍过 <code>*(ptr+1)</code> 返回内存中的<em>下一个对象</em>，而 <code>ptr[1]</code> 只是完成同样操作的方便语法。</p>
 <p data-tx-id="b43">本节开头提到 <code>*(ptr-1)</code> 返回内存中的<em>前一个对象</em>。猜猜与之等价的下标写法是什么？没错，是 <code>ptr[-1]</code>。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
@@ -209,8 +209,8 @@ int main()
  
     return 0;
 }</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b44" id="sec-4" style="clear: both">可以使用指针 arithmetic 遍历 array</p>
-<p data-tx-id="b45">指针 arithmetic 最常见的用途之一是无需显式索引即可遍历 C-style array。下面的示例展示了如何做到这一点：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b44" id="sec-4" style="clear: both">可以使用指针 arithmetic 遍历数组</p>
+<p data-tx-id="b45">指针 arithmetic 最常见的用途之一是无需显式索引即可遍历 C-style 数组。下面的示例展示了如何做到这一点：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -227,15 +227,15 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b46">在上例中，我们从 <code>begin</code> 指向的元素开始遍历，这里是 array 的元素 0。由于此时 <code>begin != end</code>，循环体执行。在循环中，通过 <code>*begin</code> 访问当前元素，这只是指针解引用。循环体执行后，执行 <code>++begin</code>，通过指针 arithmetic 递增 <code>begin</code>，使其指向下一个元素。由于 <code>begin != end</code>，循环体再次执行。如此继续，直到 <code>begin != end</code> 为 <code>false</code>，也就是 <code>begin == end</code> 时结束。</p>
+<p data-tx-id="b46">在上例中，我们从 <code>begin</code> 指向的元素开始遍历，这里是数组的元素 0。由于此时 <code>begin != end</code>，循环体执行。在循环中，通过 <code>*begin</code> 访问当前元素，这只是指针解引用。循环体执行后，执行 <code>++begin</code>，通过指针 arithmetic 递增 <code>begin</code>，使其指向下一个元素。由于 <code>begin != end</code>，循环体再次执行。如此继续，直到 <code>begin != end</code> 为 <code>false</code>，也就是 <code>begin == end</code> 时结束。</p>
 <p data-tx-id="b47">因此，上面的代码输出：</p>
 <pre>9 7 5 3 1
 </pre>
-<p data-tx-id="b48">注意，<code>end</code> 被设为 array 末尾之后的位置。让 <code>end</code> 保存这个地址没有问题，只要不解引用 <code>end</code> 即可，因为该地址没有有效元素。这样做是为了让计算和比较尽可能简单，不需要在任何地方加 1 或减 1。</p>
+<p data-tx-id="b48">注意，<code>end</code> 被设为数组末尾之后的位置。让 <code>end</code> 保存这个地址没有问题，只要不解引用 <code>end</code> 即可，因为该地址没有有效元素。这样做是为了让计算和比较尽可能简单，不需要在任何地方加 1 或减 1。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b49">小贴士（Tip）</p>
-<p data-tx-id="b50">对于指向 C-style array 元素的指针，只要计算结果是有效 array 元素的地址或最后一个元素之后的位置，指针 arithmetic 就有效。如果指针 arithmetic 得到的地址超出这些边界，即使不解引用该结果，也是未定义行为。</p></div>
-<p data-tx-id="b51">在上一节 <a href="cpp-tutorial__c-style-array-decay.html">17.8 — C 风格数组退化</a> 中，我们提到 array decay 使重构函数变得困难，因为某些操作对未 decay 的 array 有效，对 decay 后的 array 却无效，例如 <code>std::size</code>。以这种方式遍历 array 的一个优点是，可以原封不动地将上例的循环部分重构到单独的函数中，代码仍能工作：</p>
+<p data-tx-id="b50">对于指向 C-style 数组元素的指针，只要计算结果是有效数组元素的地址或最后一个元素之后的位置，指针 arithmetic 就有效。如果指针 arithmetic 得到的地址超出这些边界，即使不解引用该结果，也是未定义行为。</p></div>
+<p data-tx-id="b51">在上一节 <a href="cpp-tutorial__c-style-array-decay.html">17.8 — C-style 数组 decay</a> 中，我们提到数组 decay 使重构函数变得困难，因为某些操作对未 decay 的数组有效，对 decay 后的数组却无效，例如 <code>std::size</code>。以这种方式遍历数组的一个优点是，可以原封不动地将上例的循环部分重构到单独的函数中，代码仍能工作：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void printArray(const int* begin, const int* end)
@@ -259,10 +259,10 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b52">注意，虽然从未显式将 array 传给函数，这个程序仍能编译并产生正确结果！由于没有传递 <code>arr</code>，在 <code>printArray()</code> 中也不必处理 decay 后的 <code>arr</code>。<code>begin</code> 和 <code>end</code> 包含遍历 array 所需的全部信息。</p>
+<p data-tx-id="b52">注意，虽然从未显式将数组传给函数，这个程序仍能编译并产生正确结果！由于没有传递 <code>arr</code>，在 <code>printArray()</code> 中也不必处理 decay 后的 <code>arr</code>。<code>begin</code> 和 <code>end</code> 包含遍历数组所需的全部信息。</p>
 <p data-tx-id="b53">在后续介绍迭代器和 algorithm 时，我们会看到标准库中有许多函数使用 <code>begin</code> 和 <code>end</code> 配对来指定函数应操作容器中的哪些元素。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b54" id="sec-5" style="clear: both">遍历 C-style array 的基于范围的 for 循环通过指针 arithmetic 实现</p>
-<p data-tx-id="b55">考虑下面的基于范围的 for 循环：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b54" id="sec-5" style="clear: both">遍历 C-style 数组的基于范围的 for 循环通过指针 arithmetic 实现</p>
+<p data-tx-id="b55">请看下面的基于范围的 for 循环：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -315,13 +315,13 @@ int main()
 <p data-tx-id="b63"><code>arr[0]</code> 是 <code>*((arr) + (0))</code> 的简写，等价于 <code>*(arr + 0)</code>，也就是 <code>*arr</code>。</p></div>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b64">相关内容</p>
-<p data-tx-id="b65">下一节（<a href="cpp-tutorial__c-style-strings.html">17.10 — C 风格字符串</a>）还有更多关于指针 arithmetic 的测验题。</p></div>
+<p data-tx-id="b65">下一节（<a href="cpp-tutorial__c-style-strings.html">17.10 — C-style 字符串</a>）还有更多关于指针 arithmetic 的测验题。</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__c-style-strings.html">
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b66">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b67"><span class="nav-button-lesson-number">17.10</span>C-style string</div>
+<div class="nav-button-lesson" data-tx-id="b67"><span class="nav-button-lesson-number">17.10</span>C-style 字符串</div>
 </div>
 </div></a>
 
@@ -329,7 +329,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b69">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b70"><span class="nav-button-lesson-number">17.8</span>C-style array decay</div>
+<div class="nav-button-lesson" data-tx-id="b70"><span class="nav-button-lesson-number">17.8</span>C-style 数组 decay</div>
 </div>
 </div></a>
 </div></div>

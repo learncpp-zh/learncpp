@@ -46,8 +46,8 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">24.7 — 调用继承的函数与覆盖行为</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">默认情况下，派生类会继承基类定义的所有行为。本节将详细研究如何选择成员函数，以及如何利用这一点改变派生类的行为。</p>
-<p data-tx-id="b2">在派生类对象上调用成员函数时，编译器首先查找派生类中是否存在该名称的函数。如果存在，就考虑所有同名重载函数，并使用函数 overload resolution 确定是否有最佳匹配。如果不存在，编译器会沿继承链向上，以相同方式依次检查每个 parent class。</p>
-<p data-tx-id="b3">换句话说，编译器会从至少有一个该名称函数的最派生 class 中选择最佳匹配函数。</p>
+<p data-tx-id="b2">在派生类对象上调用成员函数时，编译器首先查找派生类中是否存在该名称的函数。如果存在，就考虑所有同名重载函数，并使用函数 overload resolution 确定是否有最佳匹配。如果不存在，编译器会沿继承链向上，以相同方式依次检查每个 parent 类。</p>
+<p data-tx-id="b3">换句话说，编译器会从至少有一个该名称函数的最派生类 中选择最佳匹配函数。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">调用基类函数</p>
 <p data-tx-id="b5">首先看看派生类没有匹配函数而基类有时会发生什么：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -80,13 +80,13 @@ int main()
 <pre>Base::identify()
 Base::identify()
 </pre>
-<p data-tx-id="b7">调用 <code>base.identify()</code> 时，编译器查找 class <code>Base</code> 中是否定义了名为 <code>identify()</code> 的函数。找到之后，编译器检查它是否匹配；它确实匹配，因此被调用。</p>
-<p data-tx-id="b8">调用 <code>derived.identify()</code> 时，编译器查找 <code>Derived</code> class 中是否定义了名为 <code>identify()</code> 的函数。没有找到，于是转向 parent class（这里是 <code>Base</code>）再次查找。<code>Base</code> 定义了 <code>identify()</code> 函数，因此使用它。换句话说，由于 <code>Derived::identify()</code> 不存在，所以使用了 <code>Base::identify()</code>。</p>
+<p data-tx-id="b7">调用 <code>base.identify()</code> 时，编译器查找类 <code>Base</code> 中是否定义了名为 <code>identify()</code> 的函数。找到之后，编译器检查它是否匹配；它确实匹配，因此被调用。</p>
+<p data-tx-id="b8">调用 <code>derived.identify()</code> 时，编译器查找 <code>Derived</code> 类中是否定义了名为 <code>identify()</code> 的函数。没有找到，于是转向 parent 类（这里是 <code>Base</code>）再次查找。<code>Base</code> 定义了 <code>identify()</code> 函数，因此使用它。换句话说，由于 <code>Derived::identify()</code> 不存在，所以使用了 <code>Base::identify()</code>。</p>
 <p data-tx-id="b9">这意味着如果基类提供的行为足够，我们可以直接使用该行为。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-1" style="clear: both">重新定义行为</p>
-<p data-tx-id="b11">但是，如果在 <code>Derived</code> class 中定义了 <code>Derived::identify()</code>，就会改用它。</p>
+<p data-tx-id="b11">但是，如果在 <code>Derived</code> 类中定义了 <code>Derived::identify()</code>，就会改用它。</p>
 <p data-tx-id="b12">这意味着可以通过在派生类中重新定义函数，让它在派生类中表现不同！</p>
-<p data-tx-id="b13">例如，假设我们希望 <code>derived.identify()</code> 打印 <code>Derived::identify()</code>。只需在 <code>Derived</code> class 中添加函数 <code>identify()</code>，使其在使用 <code>Derived</code> 对象调用函数 <code>identify()</code> 时返回正确响应。</p>
+<p data-tx-id="b13">例如，假设我们希望 <code>derived.identify()</code> 打印 <code>Derived::identify()</code>。只需在 <code>Derived</code> 类中添加函数 <code>identify()</code>，使其在使用 <code>Derived</code> 对象调用函数 <code>identify()</code> 时返回正确响应。</p>
 <p data-tx-id="b14">要修改基类中定义的函数在派生类中的工作方式，只需在派生类中重新定义该函数。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -222,8 +222,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b23">不带作用域 resolution qualifier 调用函数 <code>identify()</code>，默认会调用当前 class 中的 <code>identify()</code>，也就是 <code>Derived::identify()</code>。这会使 <code>Derived::identify()</code> 调用自身，导致无限递归！</p>
-<p data-tx-id="b24">尝试调用基类的友元函数（例如 <code>operator&lt;&lt;</code>）时有一点棘手。由于基类的友元函数实际上不是基类的一部分，使用作用域 resolution qualifier 不起作用。我们需要一种方式，让 <code>Derived</code> class 暂时看起来像 <code>Base</code> class，以便调用正确版本的函数。</p>
+<p data-tx-id="b23">不带作用域 resolution qualifier 调用函数 <code>identify()</code>，默认会调用当前类 中的 <code>identify()</code>，也就是 <code>Derived::identify()</code>。这会使 <code>Derived::identify()</code> 调用自身，导致无限递归！</p>
+<p data-tx-id="b24">尝试调用基类的友元函数（例如 <code>operator&lt;&lt;</code>）时有一点棘手。由于基类的友元函数实际上不是基类的一部分，使用作用域 resolution qualifier 不起作用。我们需要一种方式，让 <code>Derived</code> 类暂时看起来像 <code>Base</code> 类，以便调用正确版本的函数。</p>
 <p data-tx-id="b25">好在使用 <code>static_cast</code> 很容易做到。下面是一个例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -267,7 +267,7 @@ int main()
 In Base
 </pre>
 <p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-3" style="clear: both">派生类中的 overload resolution</p>
-<p data-tx-id="b29">如本节开头所述，编译器会从至少有一个该名称函数的最派生 class 中选择最佳匹配函数。</p>
+<p data-tx-id="b29">如本节开头所述，编译器会从至少有一个该名称函数的最派生类 中选择最佳匹配函数。</p>
 <p data-tx-id="b30">首先看看含有重载成员函数的简单情况：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 

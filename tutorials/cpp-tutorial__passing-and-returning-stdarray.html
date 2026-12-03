@@ -46,7 +46,7 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.3 — 传递与返回 std::array</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1"><code>std::array</code> 类型的对象可以像其他对象一样传给函数。如果按值传递 <code>std::array</code>，就会产生一份开销较大的副本。因此，我们通常通过（const）引用传递 <code>std::array</code>，避免这样的复制。</p>
-<p data-tx-id="b2">对于 <code>std::array</code>，元素类型和 array length 都是对象类型信息的一部分。因此，将 <code>std::array</code> 用作函数参数时，必须显式指定元素类型和 array length：</p>
+<p data-tx-id="b2">对于 <code>std::array</code>，元素类型和数组 length 都是对象类型信息的一部分。因此，将 <code>std::array</code> 用作函数参数时，必须显式指定元素类型和数组 length：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
@@ -96,10 +96,10 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b10">在上例中，我们创建了一个名为 <code>passByRef()</code> 的函数模板，它具有一个类型为 <code>std::array&lt;T, N&gt;</code> 的参数。<code>T</code> 和 <code>N</code> 定义在上一行的模板参数声明中：<code>template &lt;typename T, std::size_t N&gt;</code>。<code>T</code> 是标准的 type 模板参数，允许调用方指定元素类型。<code>N</code> 是类型为 <code>std::size_t</code> 的 non-type 模板参数，允许调用方指定 array length。</p>
+<p data-tx-id="b10">在上例中，我们创建了一个名为 <code>passByRef()</code> 的函数模板，它具有一个类型为 <code>std::array&lt;T, N&gt;</code> 的参数。<code>T</code> 和 <code>N</code> 定义在上一行的模板参数声明中：<code>template &lt;typename T, std::size_t N&gt;</code>。<code>T</code> 是标准的类型模板参数，允许调用方指定元素类型。<code>N</code> 是类型为 <code>std::size_t</code> 的 non-类型模板参数，允许调用方指定数组 length。</p>
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b11">注意（Warning）</p>
-<p data-tx-id="b12">注意，<code>std::array</code> 的 non-type 模板参数类型应为 <code>std::size_t</code>，而不是 <code>int</code>！这是因为 <code>std::array</code> 定义为 <code>template&lt;class T, std::size_t N&gt; struct array;</code>。如果将 non-type 模板参数的类型设为 <code>int</code>，编译器将无法把类型为 <code>std::array&lt;T, std::size_t&gt;</code> 的实参与类型为 <code>std::array&lt;T, int&gt;</code> 的参数匹配，因为 template 不会进行转换。</p></div>
+<p data-tx-id="b12">注意，<code>std::array</code> 的 non-类型模板参数类型应为 <code>std::size_t</code>，而不是 <code>int</code>！这是因为 <code>std::array</code> 定义为 <code>template&lt;class T, std::size_t N&gt; struct array;</code>。如果将 non-类型模板参数的类型设为 <code>int</code>，编译器将无法把类型为 <code>std::array&lt;T, std::size_t&gt;</code> 的实参与类型为 <code>std::array&lt;T, int&gt;</code> 的参数匹配，因为 template 不会进行转换。</p></div>
 <p data-tx-id="b13">因此，当我们从 <code>main()</code> 调用 <code>passByRef(arr)</code> 时（其中 <code>arr</code> 定义为 <code>std::array&lt;int, 5&gt;</code>），编译器会实例化并调用 <code>void passByRef(const std::array&lt;int, 5&gt;&amp; arr)</code>。<code>arr2</code> 和 <code>arr3</code> 也经过类似过程。</p>
 <p data-tx-id="b14">这样，我们创建了一个函数模板，可以实例化出处理任意元素类型和 length 的 <code>std::array</code> 实参的函数！</p>
 <p data-tx-id="b15">如果需要，也可以只将两个模板参数中的一个模板化。在下面的例子中，我们只将 <code>std::array</code> 的 length 参数化，元素类型则显式定义为 <code>int</code>：</p>
@@ -127,9 +127,9 @@ int main()
 
     return 0;
 }</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">Auto non-type 模板参数 <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
-<p data-tx-id="b17">为了在自己编写的函数模板的模板参数声明中使用 non-type 模板参数，必须记住或查找其类型，这很麻烦。</p>
-<p data-tx-id="b18">在 C++20 中，可以在模板参数声明中使用 <code>auto</code>，让 non-type 模板参数从实参推导类型：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">Auto non-类型模板参数 <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b17">为了在自己编写的函数模板的模板参数声明中使用 non-类型模板参数，必须记住或查找其类型，这很麻烦。</p>
+<p data-tx-id="b18">在 C++20 中，可以在模板参数声明中使用 <code>auto</code>，让 non-类型模板参数从实参推导类型：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
@@ -155,8 +155,8 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b19">如果编译器支持 C++20，可以使用这种方式。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">对 array length 使用 static assertion</p>
-<p data-tx-id="b21">考虑下面这个与上面类似的 template 函数：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">对数组 length 使用 static assertion</p>
+<p data-tx-id="b21">来看下面这个与上面类似的 template 函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
@@ -174,7 +174,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b22">虽然 <code>printElement3()</code> 在这里运行正常，但程序中有一个潜在 bug，可能会让不留意的程序员中招。你看出来了吗？</p>
-<p data-tx-id="b23">上面的程序打印 index 为 3 的 array 元素的值。只要 array 中有 index 为 3 的有效元素，这就没有问题。但即使传入的 array 中 index 3 越界，编译器也会允许。例如：</p>
+<p data-tx-id="b23">上面的程序打印 index 为 3 的数组元素的值。只要数组中有 index 为 3 的有效元素，这就没有问题。但即使传入的数组中 index 3 越界，编译器也会允许。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
@@ -213,8 +213,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b27">当编译器处理对 <code>printElement3(arr2)</code> 的调用时，会实例化函数 <code>printElement3(const std::array&lt;int, 2&gt;&amp;)</code>。该函数体中有一行 <code>std::get&lt;3&gt;(arr)</code>。由于 array 参数的 length 为 2，这是无效访问，编译器会报错。</p>
-<p data-tx-id="b28">另一种方案是使用 <code>static_assert</code>，自行验证 array length 的前置条件：</p>
+<p data-tx-id="b27">当编译器处理对 <code>printElement3(arr2)</code> 的调用时，会实例化函数 <code>printElement3(const std::array&lt;int, 2&gt;&amp;)</code>。该函数体中有一行 <code>std::get&lt;3&gt;(arr)</code>。由于数组参数的 length 为 2，这是无效访问，编译器会报错。</p>
+<p data-tx-id="b28">另一种方案是使用 <code>static_assert</code>，自行验证数组 length 的前置条件：</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b29">相关内容</p>
 <p data-tx-id="b30">我们在 <a href="cpp-tutorial__assert-and-static_assert.html">9.6 — Assert 与 static_assert</a> 中介绍前置条件。</p></div>
@@ -242,17 +242,17 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b31">当编译器处理对 <code>printElement3(arr2)</code> 的调用时，会实例化函数 <code>printElement3(const std::array&lt;int, 2&gt;&amp;)</code>。该函数体中有一行 <code>static_assert (N &gt; 3)</code>。由于 template non-type 参数 <code>N</code> 的值为 <code>2</code>，而 <code>2 &gt; 3</code> 为 false，编译器会报错。</p>
+<p data-tx-id="b31">当编译器处理对 <code>printElement3(arr2)</code> 的调用时，会实例化函数 <code>printElement3(const std::array&lt;int, 2&gt;&amp;)</code>。该函数体中有一行 <code>static_assert (N &gt; 3)</code>。由于 template non-类型参数 <code>N</code> 的值为 <code>2</code>，而 <code>2 &gt; 3</code> 为 false，编译器会报错。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b32">核心洞见（Key insight）</p>
 <p data-tx-id="b33">在上例中，你可能想知道为什么使用 <code>static_assert (N &gt; 3);</code> 而不是 <code>static_assert (std::size(arr) &gt; 3)</code>。由于上一节提到的语言缺陷（<a href="cpp-tutorial__stdarray-length-and-indexing.html">17.2 — std::array 的 length 与索引</a>），后者在 C++23 之前无法编译。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b34" id="sec-3" style="clear: both">返回 <code>std::array</code></p>
-<p data-tx-id="b35">撇开语法不谈，将 <code>std::array</code> 传给函数在概念上很简单：通过（const）引用传递即可。但如果函数需要返回 <code>std::array</code> 呢？事情会稍微复杂一些。与 <code>std::vector</code> 不同，<code>std::array</code> 不支持整体 move，因此按值返回 <code>std::array</code> 会复制 array。其中的元素若支持 move 则会被移动，否则会被复制。</p>
+<p data-tx-id="b35">撇开语法不谈，将 <code>std::array</code> 传给函数在概念上很简单：通过（const）引用传递即可。但如果函数需要返回 <code>std::array</code> 呢？事情会稍微复杂一些。与 <code>std::vector</code> 不同，<code>std::array</code> 不支持整体 move，因此按值返回 <code>std::array</code> 会复制数组。其中的元素若支持 move 则会被移动，否则会被复制。</p>
 <p data-tx-id="b36">这里有两种常规选择，应根据具体情况决定。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-4" style="clear: both">按值返回 <code>std::array</code></p>
 <p data-tx-id="b38">以下条件全部成立时，按值返回 <code>std:array</code> 是可以的：</p>
 <ul>
-<li data-tx-id="b39">Array 不大。</li>
+<li data-tx-id="b39">数组不大。</li>
 <li data-tx-id="b40">元素类型的复制或移动开销低。</li>
 <li data-tx-id="b41">代码不处于性能敏感的场景。</li>
 </ul>
@@ -296,15 +296,15 @@ int main()
 <ul>
 <li data-tx-id="b44">使用最常规的方式向调用方返回数据。</li>
 <li data-tx-id="b45">函数正在返回值这一点很明显。</li>
-<li data-tx-id="b46">可以在单个语句中定义 array 并使用该函数初始化它。</li>
+<li data-tx-id="b46">可以在单个语句中定义数组并使用该函数初始化它。</li>
 </ul>
 <p data-tx-id="b47">也有一些缺点：</p>
 <ul>
-<li data-tx-id="b48">函数返回 array 及其所有元素的副本，开销不小。</li>
+<li data-tx-id="b48">函数返回数组及其所有元素的副本，开销不小。</li>
 <li data-tx-id="b49">调用函数时必须显式提供模板实参，因为没有可供推导的参数。</li>
 </ul>
 <p class="cpp-section cpp-topline" data-tx-id="b50" id="sec-5" style="clear: both">通过输出参数返回 <code>std::array</code></p>
-<p data-tx-id="b51">按值返回开销过大时，可以改用输出参数。此时，调用方负责通过 non-const 引用或地址传入 <code>std::array</code>，函数随后可以修改该 array。</p>
+<p data-tx-id="b51">按值返回开销过大时，可以改用输出参数。此时，调用方负责通过 non-const 引用或地址传入 <code>std::array</code>，函数随后可以修改该数组。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;limits&gt;
 #include &lt;iostream&gt;
@@ -338,11 +338,11 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b52">这种方法的主要优点是完全不产生 array 副本，因此效率很高。</p>
+<p data-tx-id="b52">这种方法的主要优点是完全不产生数组副本，因此效率很高。</p>
 <p data-tx-id="b53">也有一些缺点：</p>
 <ul>
 <li data-tx-id="b54">这种返回数据的方式不常规，而且不容易看出函数正在修改实参。</li>
-<li data-tx-id="b55">这种方法只能用于给 array 赋值，不能用于初始化。</li>
+<li data-tx-id="b55">这种方法只能用于给数组赋值，不能用于初始化。</li>
 <li data-tx-id="b56">这样的函数无法用于产生 temporary 对象。</li>
 </ul>
 <p class="cpp-section cpp-topline" data-tx-id="b57" id="sec-6" style="clear: both">改为返回 <code>std::vector</code></p>
@@ -403,7 +403,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b64">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b65"><span class="nav-button-lesson-number">17.4</span>Class type 的 std::array 与 brace elision</div>
+<div class="nav-button-lesson" data-tx-id="b65"><span class="nav-button-lesson-number">17.4</span>类类型的 std::array 与 brace elision</div>
 </div>
 </div></a>
 

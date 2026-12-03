@@ -45,25 +45,25 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.10 — C 风格字符串</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在 <a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 — C-style array 简介</a> 中，我们介绍了 C-style array，它允许我们定义一组按顺序排列的元素：</p>
+<p data-tx-id="b1">在 <a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 — C-style 数组简介</a> 中，我们介绍了 C-style 数组，它允许我们定义一组按顺序排列的元素：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int testScore[30] {}; // an array of 30 ints, indices 0 through 29</code></pre>
-<p data-tx-id="b2">在 <a href="cpp-tutorial__literals.html">5.2 — 字面量</a> 中，我们将 string 定义为一组按顺序排列的字符（例如 “Hello, world!”），并介绍了 C-style string 字面量。我们还提到 C-style string 字面量 “Hello, world!” 的类型为 <code>const char[14]</code>，包含 13 个显式字符和 1 个隐藏的 null terminator 字符。</p>
-<p data-tx-id="b3">如果你之前还没把这些联系起来，现在应该很明显了：C-style string 就是元素类型为 <code>char</code> 或 <code>const char</code> 的 C-style array！</p>
-<p data-tx-id="b4">虽然在代码中使用 C-style string 字面量没有问题，但 C-style string 对象因为难用且危险，在现代 C++ 中已不再受青睐；<code>std::string</code> 和 <code>std::string_view</code> 是现代替代品。尽管如此，你仍可能在旧代码中遇到 C-style string 对象，我们不能完全不介绍它们。</p>
-<p data-tx-id="b5">因此，本节将看看现代 C++ 中关于 C-style string 对象最重要的几点。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">定义 C-style string</p>
-<p data-tx-id="b7">要定义 C-style string 变量，只需声明一个 <code>char</code>（或 <code>const char</code>／<code>constexpr char</code>）的 C-style array 变量：</p>
+<p data-tx-id="b2">在 <a href="cpp-tutorial__literals.html">5.2 — 字面量</a> 中，我们将字符串定义为一组按顺序排列的字符（例如 “Hello, world!”），并介绍了 C-style 字符串字面量。我们还提到 C-style 字符串字面量 “Hello, world!” 的类型为 <code>const char[14]</code>，包含 13 个显式字符和 1 个隐藏的 null terminator 字符。</p>
+<p data-tx-id="b3">如果你之前还没把这些联系起来，现在应该很明显了：C-style 字符串就是元素类型为 <code>char</code> 或 <code>const char</code> 的 C-style 数组！</p>
+<p data-tx-id="b4">虽然在代码中使用 C-style 字符串字面量没有问题，但 C-style 字符串对象因为难用且危险，在现代 C++ 中已不再受青睐；<code>std::string</code> 和 <code>std::string_view</code> 是现代替代品。尽管如此，你仍可能在旧代码中遇到 C-style 字符串对象，我们不能完全不介绍它们。</p>
+<p data-tx-id="b5">因此，本节将看看现代 C++ 中关于 C-style 字符串对象最重要的几点。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">定义 C-style 字符串</p>
+<p data-tx-id="b7">要定义 C-style 字符串变量，只需声明一个 <code>char</code>（或 <code>const char</code>／<code>constexpr char</code>）的 C-style 数组变量：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char str1[8]{};                    // an array of 8 char, indices 0 through 7
 
 const char str2[]{ "string" };     // an array of 7 char, indices 0 through 6
 constexpr char str3[] { "hello" }; // an array of 6 const char, indices 0 through 5</code></pre>
 <p data-tx-id="b8">记住，我们需要额外一个字符来容纳隐式 null terminator。</p>
-<p data-tx-id="b9">定义带初始化器的 C-style string 时，我们强烈建议省略 array length，让编译器计算 length。这样如果初始化器将来改变，就不必记得更新 length，也不存在忘记为 null terminator 多留一个元素的风险。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-1" style="clear: both">C-style string 会 decay</p>
-<p data-tx-id="b11">在 <a href="cpp-tutorial__c-style-array-decay.html">17.8 — C 风格数组退化</a> 中，我们讨论了 C-style array 在大多数情况下如何 decay 为指针。由于 C-style string 是 C-style array，它也会 decay：C-style string 字面量 decay 为 <code>const char*</code>，C-style string array 则根据 array 是否为 const decay 为 <code>const char*</code> 或 <code>char*</code>。当 C-style string decay 为指针时，编码在类型信息中的 string length 会丢失。</p>
-<p data-tx-id="b12">这种 length 信息的丢失正是 C-style string 有 null terminator 的原因。可以通过计算 string 开头与 null terminator 之间的元素数量，重新得到 string length，虽然效率不高。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-2" style="clear: both">输出 C-style string</p>
-<p data-tx-id="b14">输出 C-style string 时，<code>std::cout</code> 会输出字符，直到遇到 null terminator。Null terminator 标记 string 的结尾，使已经丢失 length 信息的 decay 后 string 仍能被打印。</p>
+<p data-tx-id="b9">定义带初始化器的 C-style 字符串时，我们强烈建议省略数组 length，让编译器计算 length。这样如果初始化器将来改变，就不必记得更新 length，也不存在忘记为 null terminator 多留一个元素的风险。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-1" style="clear: both">C-style 字符串会 decay</p>
+<p data-tx-id="b11">在 <a href="cpp-tutorial__c-style-array-decay.html">17.8 — C-style 数组 decay</a> 中，我们讨论了 C-style 数组在大多数情况下如何 decay 为指针。由于 C-style 字符串是 C-style 数组，它也会 decay：C-style 字符串字面量 decay 为 <code>const char*</code>，C-style 字符串数组则根据数组是否为 const decay 为 <code>const char*</code> 或 <code>char*</code>。当 C-style 字符串 decay 为指针时，编码在类型信息中的字符串 length 会丢失。</p>
+<p data-tx-id="b12">这种 length 信息的丢失正是 C-style 字符串有 null terminator 的原因。可以通过计算字符串开头与 null terminator 之间的元素数量，重新得到字符串 length，虽然效率不高。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-2" style="clear: both">输出 C-style 字符串</p>
+<p data-tx-id="b14">输出 C-style 字符串时，<code>std::cout</code> 会输出字符，直到遇到 null terminator。Null terminator 标记字符串的结尾，使已经丢失 length 信息的 decay 后字符串仍能被打印。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void print(char ptr[])
@@ -80,10 +80,10 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b15">如果尝试打印没有 null terminator 的 string，例如 null terminator 因某种原因被覆盖，结果会是未定义行为。最可能的结果是先打印 string 中所有字符，然后继续将相邻内存位置的内容解释为字符并打印，直到碰巧遇到包含 0 的内存字节，并将其解释为 null terminator！</p>
-<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-3" style="clear: both">输入 C-style string</p>
+<p data-tx-id="b15">如果尝试打印没有 null terminator 的字符串，例如 null terminator 因某种原因被覆盖，结果会是未定义行为。最可能的结果是先打印字符串中所有字符，然后继续将相邻内存位置的内容解释为字符并打印，直到碰巧遇到包含 0 的内存字节，并将其解释为 null terminator！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-3" style="clear: both">输入 C-style 字符串</p>
 <p data-tx-id="b17">假设我们要求用户随意掷若干次骰子，并不带空格地输入掷出的数字，例如 <code>524412616</code>。用户会输入多少个字符？我们不知道。</p>
-<p data-tx-id="b18">由于 C-style string 是 fixed-size array，解决方法是声明一个比我们预计需要的更大的 array：</p>
+<p data-tx-id="b18">由于 C-style 字符串是 fixed-size 数组，解决方法是声明一个比我们预计需要的更大的数组：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -95,12 +95,12 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b19">在 C++20 之前，<code>std::cin &gt;&gt; rolls</code> 会尽可能多地将字符提取到 <code>rolls</code> 中，在遇到第一个非前导空白字符时停止。没有任何机制阻止用户无意或恶意输入超过 254 个字符。如果发生这种情况，用户输入就会使 <code>rolls</code> array 溢出，导致未定义行为。</p>
+<p data-tx-id="b19">在 C++20 之前，<code>std::cin &gt;&gt; rolls</code> 会尽可能多地将字符提取到 <code>rolls</code> 中，在遇到第一个非前导空白字符时停止。没有任何机制阻止用户无意或恶意输入超过 254 个字符。如果发生这种情况，用户输入就会使 <code>rolls</code> 数组溢出，导致未定义行为。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b20">核心洞见（Key insight）</p>
-<p data-tx-id="b21"><strong>Array overflow</strong> 或 <strong>buffer overflow</strong> 是一种计算机安全问题：复制到存储区域的数据超过了该区域能容纳的数量。在这种情况下，紧邻存储区域之后的内存会被覆盖，导致未定义行为。恶意行为者可能利用这类缺陷覆盖内存内容，试图以对其有利的方式改变程序行为。</p></div>
-<p data-tx-id="b22">在 C++20 中，<code>operator&gt;&gt;</code> 被修改为只支持向未 decay 的 C-style string 输入。这使 <code>operator&gt;&gt;</code> 只提取 C-style string length 允许的字符数量，从而防止溢出。但这也意味着不能再使用 <code>operator&gt;&gt;</code> 向 decay 后的 C-style string 输入。</p>
-<p data-tx-id="b23">使用 <code>std::cin</code> 读取 C-style string 的推荐方式如下：</p>
+<p data-tx-id="b21"><strong>数组 overflow</strong> 或 <strong>buffer overflow</strong> 是一种计算机安全问题：复制到存储区域的数据超过了该区域能容纳的数量。在这种情况下，紧邻存储区域之后的内存会被覆盖，导致未定义行为。恶意行为者可能利用这类缺陷覆盖内存内容，试图以对其有利的方式改变程序行为。</p></div>
+<p data-tx-id="b22">在 C++20 中，<code>operator&gt;&gt;</code> 被修改为只支持向未 decay 的 C-style 字符串输入。这使 <code>operator&gt;&gt;</code> 只提取 C-style 字符串 length 允许的字符数量，从而防止溢出。但这也意味着不能再使用 <code>operator&gt;&gt;</code> 向 decay 后的 C-style 字符串输入。</p>
+<p data-tx-id="b23">使用 <code>std::cin</code> 读取 C-style 字符串的推荐方式如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;iterator&gt; // for std::size
 
@@ -113,14 +113,14 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b24">这次 <code>cin.getline()</code> 调用最多会读取 254 个字符（包括空白字符）到 <code>rolls</code> 中，多余字符会被丢弃。由于 <code>getline()</code> 接收 length，我们可以提供允许接收的最大字符数。对于未 decay 的 array，这很容易：可以使用 <code>std::size()</code> 获取 array length。对于 decay 后的 array，必须通过其他方式确定 length。如果提供了错误的 length，程序可能出错或产生安全问题。</p>
+<p data-tx-id="b24">这次 <code>cin.getline()</code> 调用最多会读取 254 个字符（包括空白字符）到 <code>rolls</code> 中，多余字符会被丢弃。由于 <code>getline()</code> 接收 length，我们可以提供允许接收的最大字符数。对于未 decay 的数组，这很容易：可以使用 <code>std::size()</code> 获取数组 length。对于 decay 后的数组，必须通过其他方式确定 length。如果提供了错误的 length，程序可能出错或产生安全问题。</p>
 <p data-tx-id="b25">在现代 C++ 中，保存用户输入的文本时，使用 <code>std::string</code> 更安全，因为 <code>std::string</code> 会自动调整以容纳所需数量的字符。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b26" id="sec-4" style="clear: both">修改 C-style string</p>
-<p data-tx-id="b27">需要注意的一个重点是，C-style string 遵循与 C-style array 相同的规则。这意味着可以在创建时初始化 string，但之后不能使用赋值 operator 对它赋值！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b26" id="sec-4" style="clear: both">修改 C-style 字符串</p>
+<p data-tx-id="b27">需要注意的一个重点是，C-style 字符串遵循与 C-style 数组相同的规则。这意味着可以在创建时初始化字符串，但之后不能使用赋值 operator 对它赋值！</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char str[]{ "string" }; // ok
 str = "rope";           // not ok!</code></pre>
-<p data-tx-id="b28">这使 C-style string 的使用有些不便。</p>
-<p data-tx-id="b29">由于 C-style string 是 array，可以使用 [] operator 更改单个字符：</p>
+<p data-tx-id="b28">这使 C-style 字符串的使用有些不便。</p>
+<p data-tx-id="b29">由于 C-style 字符串是 数组，可以使用 [] operator 更改单个字符：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -136,11 +136,11 @@ int main()
 <pre>string
 spring
 </pre>
-<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-5" style="clear: both">获取 C-style string 的 length</p>
-<p data-tx-id="b32">由于 C-style string 是 C-style array，可以使用 <code>std::size()</code>（或 C++20 的 <code>std::ssize()</code>）获取作为 array 的 string length。这里有两点注意事项：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-5" style="clear: both">获取 C-style 字符串的 length</p>
+<p data-tx-id="b32">由于 C-style 字符串是 C-style 数组，可以使用 <code>std::size()</code>（或 C++20 的 <code>std::ssize()</code>）获取作为数组的 字符串 length。这里有两点注意事项：</p>
 <ol start="1">
-<li data-tx-id="b33">这不适用于 decay 后的 string。</li>
-<li data-tx-id="b34">返回的是 C-style array 的实际 length，而不是 string 的 length。</li>
+<li data-tx-id="b33">这不适用于 decay 后的字符串。</li>
+<li data-tx-id="b34">返回的是 C-style 数组的实际 length，而不是字符串的 length。</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -154,7 +154,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b35">另一种方法是使用位于 <code>&lt;cstring&gt;</code> header 中的 <code>strlen()</code> 函数。<code>strlen()</code> 可用于 decay 后的 array，返回所保存 string 的 length，不包括 null terminator：</p>
+<p data-tx-id="b35">另一种方法是使用位于 <code>&lt;cstring&gt;</code> 头文件中的 <code>strlen()</code> 函数。<code>strlen()</code> 可用于 decay 后的数组，返回所保存字符串的 length，不包括 null terminator：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstring&gt; // for std::strlen
 #include &lt;iostream&gt;
 
@@ -168,26 +168,26 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b36">不过，<code>std::strlen()</code> 很慢，因为它必须遍历整个 array，逐个计数字符，直到遇到 null terminator。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-6" style="clear: both">其他 C-style string 操作函数</p>
-<p data-tx-id="b38">由于 C-style string 是 C 的主要 string 类型，C 语言提供了许多操作 C-style string 的函数。C++ 将这些函数继承到 <code>&lt;cstring&gt;</code> header 中。</p>
+<p data-tx-id="b36">不过，<code>std::strlen()</code> 很慢，因为它必须遍历整个数组，逐个计数字符，直到遇到 null terminator。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-6" style="clear: both">其他 C-style 字符串操作函数</p>
+<p data-tx-id="b38">由于 C-style 字符串是 C 的主要字符串类型，C 语言提供了许多操作 C-style 字符串的函数。C++ 将这些函数继承到 <code>&lt;cstring&gt;</code> 头文件中。</p>
 <p data-tx-id="b39">下面是一些较有用、可能在旧代码中见到的函数：</p>
 <ul>
-<li data-tx-id="b40">strlen() —— 返回 C-style string 的 length</li>
-<li data-tx-id="b41">strcpy()、strncpy()、strcpy_s() —— 用一个 C-style string 覆盖另一个</li>
-<li data-tx-id="b42">strcat()、strncat() —— 将一个 C-style string 追加到另一个末尾</li>
-<li data-tx-id="b43">strcmp()、strncmp() —— 比较两个 C-style string（相等时返回 <code>0</code>）</li>
+<li data-tx-id="b40">strlen() —— 返回 C-style 字符串的 length</li>
+<li data-tx-id="b41">strcpy()、strncpy()、strcpy_s() —— 用一个 C-style 字符串覆盖另一个</li>
+<li data-tx-id="b42">strcat()、strncat() —— 将一个 C-style 字符串追加到另一个末尾</li>
+<li data-tx-id="b43">strcmp()、strncmp() —— 比较两个 C-style 字符串（相等时返回 <code>0</code>）</li>
 </ul>
 <p data-tx-id="b44">除 <code>strlen()</code> 外，我们通常建议避免使用这些函数。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b45" id="sec-7" style="clear: both">避免 non-const C-style string 对象</p>
-<p data-tx-id="b46">除非有明确且充分的理由使用 non-const C-style string，否则最好避免使用，因为它们使用不便且容易越界，从而导致未定义行为，并可能造成安全问题。</p>
-<p data-tx-id="b47">在少数确实需要处理 C-style string 或固定 buffer 大小的情况下，例如内存受限设备，我们建议使用专为此设计且经过充分测试的第三方 fixed-length string library。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b45" id="sec-7" style="clear: both">避免 non-const C-style 字符串对象</p>
+<p data-tx-id="b46">除非有明确且充分的理由使用 non-const C-style 字符串，否则最好避免使用，因为它们使用不便且容易越界，从而导致未定义行为，并可能造成安全问题。</p>
+<p data-tx-id="b47">在少数确实需要处理 C-style 字符串或固定 buffer 大小的情况下，例如内存受限设备，我们建议使用专为此设计且经过充分测试的第三方 fixed-length 字符串 library。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b48">最佳实践（Best practice）</p>
-<p data-tx-id="b49">避免 non-const C-style string 对象，优先使用 <code>std::string</code>。</p></div>
+<p data-tx-id="b49">避免 non-const C-style 字符串对象，优先使用 <code>std::string</code>。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b50" id="sec-8" style="clear: both">测验时间（Quiz time）</p>
 <p class="cpp-quiz-question" data-tx-id="b51" style="clear: both">问题 1</p>
-<p data-tx-id="b52">编写一个函数，逐字符打印 C-style string。使用指针和指针 arithmetic 依次访问 string 的每个字符并打印。编写一个 <code>main</code> 函数，使用 string 字面量 “Hello, world!” 测试该函数。</p>
+<p data-tx-id="b52">编写一个函数，逐字符打印 C-style 字符串。使用指针和指针 arithmetic 依次访问字符串的每个字符并打印。编写一个 <code>main</code> 函数，使用字符串字面量 “Hello, world!” 测试该函数。</p>
 <p data-tx-id="b53"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_0" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -218,7 +218,7 @@ int main()
 }</code></pre>
 </div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b54" style="clear: both">问题 2</p>
-<p data-tx-id="b55">重复问题 1，但这次函数应反向打印 string。</p>
+<p data-tx-id="b55">重复问题 1，但这次函数应反向打印字符串。</p>
 <p data-tx-id="b56"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_1" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -254,7 +254,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b57">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b58"><span class="nav-button-lesson-number">17.11</span>C-style string 符号常量</div>
+<div class="nav-button-lesson" data-tx-id="b58"><span class="nav-button-lesson-number">17.11</span>C-style 字符串符号常量</div>
 </div>
 </div></a>
 

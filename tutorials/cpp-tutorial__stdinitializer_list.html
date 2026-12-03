@@ -375,9 +375,9 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b55">首先，编译器会注意到不存在接受 std::initializer_list 的赋值函数。接着它会寻找其他可以使用的赋值函数，并发现了隐式提供的拷贝赋值运算符。但是，只有当它能将初始化列表转换为一个 IntArray 时，才能使用该函数。因为 { 1, 3, 5, 7, 9, 11 } 是一个 std::initializer_list，编译器会使用列表构造函数将该初始化列表转换为一个临时的 IntArray。然后它会调用隐式赋值运算符，将临时 IntArray 浅拷贝到我们的 array 对象中。</p>
-<p data-tx-id="b56">此时，临时 IntArray 的 m_data 和 array-&gt;m_data 都指向同一个地址（由于浅拷贝）。你已经能预见到接下来会发生什么了。</p>
-<p data-tx-id="b57">在赋值语句结束时，临时 IntArray 被销毁。这会调用析构函数，删除临时 IntArray 的 m_data。这使得 array-&gt;m_data 成了一个悬垂指针。此后无论你出于什么目的使用 array-&gt;m_data（包括当 array 离开作用域、析构函数去 delete m_data 时），都会产生未定义行为。</p>
+<p data-tx-id="b55">首先，编译器会注意到不存在接受 std::initializer_list 的赋值函数。接着它会寻找其他可以使用的赋值函数，并发现了隐式提供的拷贝赋值运算符。但是，只有当它能将初始化列表转换为一个 IntArray 时，才能使用该函数。因为 { 1, 3, 5, 7, 9, 11 } 是一个 std::initializer_list，编译器会使用列表构造函数将该初始化列表转换为一个临时的 IntArray。然后它会调用隐式赋值运算符，将临时 IntArray 浅拷贝到我们的数组对象中。</p>
+<p data-tx-id="b56">此时，临时 IntArray 的 m_data 和数组-&gt;m_data 都指向同一个地址（由于浅拷贝）。你已经能预见到接下来会发生什么了。</p>
+<p data-tx-id="b57">在赋值语句结束时，临时 IntArray 被销毁。这会调用析构函数，删除临时 IntArray 的 m_data。这使得数组-&gt;m_data 成了一个悬垂指针。此后无论你出于什么目的使用数组-&gt;m_data（包括当 array 离开作用域、析构函数去 delete m_data 时），都会产生未定义行为。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b58">最佳实践（Best practice）</p>
 <p data-tx-id="b59">如果你提供了列表构造，最好也同时提供列表赋值。

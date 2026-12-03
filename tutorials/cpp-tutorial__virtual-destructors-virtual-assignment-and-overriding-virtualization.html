@@ -46,7 +46,7 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">25.4 — 虚析构函数、虚赋值与覆盖虚拟行为</h1><div class="entry-content" itemprop="articleBody">
 <p class="cpp-section" data-tx-id="b1" id="sec-0">Virtual 析构函数</p>
-<p data-tx-id="b2">虽然你不自行提供析构函数时，C++ 会为 class 提供 default 析构函数，但有时你会希望提供自己的析构函数，特别是当 class 需要释放内存时。处理继承时，应<em>始终</em>将析构函数设为 virtual。考虑下面的例子：</p>
+<p data-tx-id="b2">虽然你不自行提供析构函数时，C++ 会为类 提供 default 析构函数，但有时你会希望提供自己的析构函数，特别是当类 需要释放内存时。处理继承时，应<em>始终</em>将析构函数设为 virtual。请看下面的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 class Base
 {
@@ -139,7 +139,7 @@ Calling ~Base()
 <p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-1" style="clear: both">Virtual 赋值</p>
 <p data-tx-id="b12">可以将赋值 operator 设为 virtual。但与析构函数总适合 virtual 化不同，将赋值 operator 设为 virtual 会引出一大堆问题，涉及超出本教程范围的高级主题。因此，为简单起见，目前建议赋值保持 non-virtual。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-2" style="clear: both">忽略虚拟行为</p>
-<p data-tx-id="b14">极少数情况下，你可能希望忽略函数的虚拟行为。例如，考虑以下代码：</p>
+<p data-tx-id="b14">极少数情况下，你可能希望忽略函数的虚拟行为。例如，请看以下代码：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
 class Base
 {
@@ -168,9 +168,9 @@ int main()
 <p data-tx-id="b16">你可能不会经常这样做，但知道至少可以这样做还是有好处的。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-3" style="clear: both">是否应将所有析构函数设为 virtual？</p>
 <p data-tx-id="b18">这是初学者常问的问题。如开头的例子所示，如果基类析构函数未标记为 virtual，以后程序员通过指向 derived 对象的基类指针进行删除时，程序就有内存泄漏的风险。避免这一点的一种方法是将所有析构函数标记为 virtual。但应该这样做吗？</p>
-<p data-tx-id="b19">很容易回答“应该”，这样以后任何 class 都可用作基类；但这样做有性能代价：每个 class 实例都会增加一个 virtual 指针。因此需要权衡这一成本和你的设计意图。</p>
-<p data-tx-id="b20">我们的建议是：如果 class 没有明确设计为基类，通常最好不要有 virtual member 和 virtual 析构函数，该 class 仍可通过 composition 使用。如果 class 设计为基类和／或有任何虚函数，则始终应有 virtual 析构函数。</p>
-<p data-tx-id="b21">如果决定 class 不可被继承，下一个问题就是能否强制执行这一点。</p>
+<p data-tx-id="b19">很容易回答“应该”，这样以后任何类 都可用作基类；但这样做有性能代价：每个类 实例都会增加一个 virtual 指针。因此需要权衡这一成本和你的设计意图。</p>
+<p data-tx-id="b20">我们的建议是：如果类 没有明确设计为基类，通常最好不要有 virtual 成员和 virtual 析构函数，该类 仍可通过 composition 使用。如果类 设计为基类和／或有任何虚函数，则始终应有 virtual 析构函数。</p>
+<p data-tx-id="b21">如果决定类 不可被继承，下一个问题就是能否强制执行这一点。</p>
 <p data-tx-id="b22">传统经验（最初由备受尊敬的 C++ 专家 Herb Sutter 提出）建议如下避免 non-virtual 析构函数内存泄漏：“Base class destructor 应当是 public 且 virtual，或者 protected 且 non-virtual。”具有 protected 析构函数的基类不能通过基类指针删除，这可以防止通过基类指针删除派生类对象。</p>
 <p data-tx-id="b23">遗憾的是，这也会阻止外部对基类析构函数的<em>任何</em>使用。这意味着：</p>
 <ul>
@@ -180,8 +180,8 @@ int main()
 <p data-tx-id="b26">换句话说，使用这种方法时，为了让派生类安全，必须让基类自身实际上无法使用。</p>
 <p data-tx-id="b27">现在语言中已经引入 <code>final</code> specifier，我们的建议如下：</p>
 <ul>
-<li data-tx-id="b28">如果希望 class 可被继承，确保析构函数是 virtual 且 public。</li>
-<li data-tx-id="b29">如果不希望 class 被继承，将 class 标记为 final。这会从一开始阻止其他 class 继承它，同时不会对该 class 本身施加其他使用限制。</li>
+<li data-tx-id="b28">如果希望类 可被继承，确保析构函数是 virtual 且 public。</li>
+<li data-tx-id="b29">如果不希望类 被继承，将类 标记为 final。这会从一开始阻止其他类 继承它，同时不会对该类 本身施加其他使用限制。</li>
 </ul>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__early-binding-and-late-binding.html">
@@ -196,7 +196,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b33">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b34"><span class="nav-button-lesson-number">25.3</span>Override、final specifier 与 covariant return type</div>
+<div class="nav-button-lesson" data-tx-id="b34"><span class="nav-button-lesson-number">25.3</span>Override、final specifier 与 covariant 返回类型</div>
 </div>
 </div></a>
 </div></div>

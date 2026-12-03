@@ -45,11 +45,11 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">16.5 — 返回 std::vector 与移动语义简介</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">需要将 <code>std::vector</code> 传给函数时，我们通过（const）引用传递，以避免对 array 数据进行开销较大的复制。</p>
+<p data-tx-id="b1">需要将 <code>std::vector</code> 传给函数时，我们通过（const）引用传递，以避免对数组数据进行开销较大的复制。</p>
 <p data-tx-id="b2">因此，你可能会惊讶地发现，按值返回 <code>std::vector</code> 是可以的。</p>
 <p data-tx-id="b3">什——么——？</p>
 <p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">Copy semantics</p>
-<p data-tx-id="b5">考虑下面的程序：</p>
+<p data-tx-id="b5">请看下面的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -68,7 +68,7 @@ int main()
 <p data-tx-id="b6">使用 <code>arr1</code> 初始化 <code>arr2</code> 时，会调用 <code>std::vector</code> 的拷贝构造函数，将 <code>arr1</code> 复制到 <code>arr2</code>。</p>
 <p data-tx-id="b7">在这种情况下，制作副本是唯一合理的做法，因为我们需要 <code>arr1</code> 和 <code>arr2</code> 独立存在。这个例子最终制作了两份副本，每次初始化各一份。</p>
 <p data-tx-id="b8"><strong>Copy semantics</strong> 指决定如何复制对象的规则。当我们说一个类型支持 copy semantics 时，意味着该类型的对象可以复制，因为制作这些副本的规则已经定义。当我们说调用了 copy semantics 时，意味着我们执行了会复制对象的操作。</p>
-<p data-tx-id="b9">对于 class type，copy semantics 通常通过拷贝构造函数（和 copy assignment operator）实现，它定义了该类型对象的复制方式。这通常会复制 class type 的每个 data member。在上例中，语句 <code>std::vector arr2 { arr1 };</code> 调用 copy semantics，进而调用 <code>std::vector</code> 的拷贝构造函数，将 <code>arr1</code> 的每个 data member 复制到 <code>arr2</code>。最终，<code>arr1</code> 与 <code>arr2</code> 等价，但彼此独立。</p>
+<p data-tx-id="b9">对于类 类型，copy semantics 通常通过拷贝构造函数（和 copy assignment operator）实现，它定义了该类型对象的复制方式。这通常会复制类 类型的每个数据成员。在上例中，语句 <code>std::vector arr2 { arr1 };</code> 调用 copy semantics，进而调用 <code>std::vector</code> 的拷贝构造函数，将 <code>arr1</code> 的每个数据成员复制到 <code>arr2</code>。最终，<code>arr1</code> 与 <code>arr2</code> 等价，但彼此独立。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-1" style="clear: both">Copy semantics 并非最优的情况</p>
 <p data-tx-id="b11">再考虑一个相关的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -98,16 +98,16 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-2" style="clear: both">移动语义简介</p>
 <p data-tx-id="b16">换个思路：如果 <code>arr2</code> 能“窃取”temporary 的数据，而不是复制它，会怎样？<code>arr2</code> 将成为数据的新所有者，也无需制作数据副本。当数据所有权从一个对象转移到另一个对象时，我们称数据被 <strong>move</strong>（移动）了。这种 move 的开销通常很小，通常只需两三次指针赋值，比复制一整个数据数组快得多！</p>
 <p data-tx-id="b17">还有一个额外好处：表达式结束时销毁 temporary，它已经没有数据需要销毁，因此我们也不必承担那部分开销。</p>
-<p data-tx-id="b18">这就是 <strong>移动语义</strong> 的本质：决定如何将数据从一个对象移到另一个对象的规则。调用移动语义时，能移动的 data member 会被移动，不能移动的则会被复制。用移动代替复制的能力使移动语义可能比 copy semantics 更高效，特别是在可以用低成本 move 替代高成本复制时。</p>
+<p data-tx-id="b18">这就是 <strong>移动语义</strong> 的本质：决定如何将数据从一个对象移到另一个对象的规则。调用移动语义时，能移动的数据成员会被移动，不能移动的则会被复制。用移动代替复制的能力使移动语义可能比 copy semantics 更高效，特别是在可以用低成本 move 替代高成本复制时。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b19">核心洞见（Key insight）</p>
-<p data-tx-id="b20">移动语义是一种优化：在特定情况下，它允许我们以较低成本将某些 data member 的所有权从一个对象转移到另一个对象，而不是进行成本更高的复制。</p>
-<p data-tx-id="b21">不能移动的 data member 会被复制。</p></div>
+<p data-tx-id="b20">移动语义是一种优化：在特定情况下，它允许我们以较低成本将某些数据成员的所有权从一个对象转移到另一个对象，而不是进行成本更高的复制。</p>
+<p data-tx-id="b21">不能移动的数据成员会被复制。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-3" style="clear: both">如何调用移动语义</p>
 <p data-tx-id="b23">通常，当一个对象使用同类型的另一个对象初始化或赋值时，会使用 copy semantics，假设该复制没有被省略。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b24">相关内容</p>
-<p data-tx-id="b25">我们在 <a href="cpp-tutorial__class-initialization-and-copy-elision.html">14.15 — Class 初始化与 copy elision</a> 中介绍过 copy elision。</p></div>
+<p data-tx-id="b25">我们在 <a href="cpp-tutorial__class-initialization-and-copy-elision.html">14.15 — 类初始化与 copy elision</a> 中介绍过 copy elision。</p></div>
 <p data-tx-id="b26">但如果以下条件全部成立，则会改为调用移动语义：</p>
 <ul>
 <li data-tx-id="b27">对象的类型支持移动语义。</li>
@@ -125,7 +125,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-5" style="clear: both">等等。复制开销大的类型不应该按值传递，但如果它们支持 move，就可以按值返回？</p>
 <p data-tx-id="b38">没错。</p>
 <p data-tx-id="b39">下面的讨论是选读内容，但可能有助于理解其中的原因。</p>
-<p data-tx-id="b40">在 C++ 中，我们最常做的事情之一是向函数传递一个值，然后获得另一个返回值。当传递的值是 class type 时，这个过程包括四个步骤：</p>
+<p data-tx-id="b40">在 C++ 中，我们最常做的事情之一是向函数传递一个值，然后获得另一个返回值。当传递的值是类 类型时，这个过程包括四个步骤：</p>
 <ol start="1">
 <li data-tx-id="b41">构造要传递的值。</li>
 <li data-tx-id="b42">实际将值传给函数。</li>
@@ -183,7 +183,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b67">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b68"><span class="nav-button-lesson-number">16.6</span>Array 与循环</div>
+<div class="nav-button-lesson" data-tx-id="b68"><span class="nav-button-lesson-number">16.6</span>数组与循环</div>
 </div>
 </div></a>
 

@@ -52,7 +52,7 @@
 <p><br clear="all"/></p>
 <hr/>
 <h3 data-tx-id="b5" id="sec-0">1）未初始化的变量</h3>
-<p data-tx-id="b6">未初始化变量是 C++ 中常见的最隐蔽错误之一。分配给 C++ 变量的内存在分配时不会被清除或清零。因此，未初始化的变量会有某个值，但无法预测它实际是什么。此外，变量的值可能在每次执行程序时变化。这可能造成间歇性问题，特别难以追踪。考虑以下代码片段：</p>
+<p data-tx-id="b6">未初始化变量是 C++ 中常见的最隐蔽错误之一。分配给 C++ 变量的内存在分配时不会被清除或清零。因此，未初始化的变量会有某个值，但无法预测它实际是什么。此外，变量的值可能在每次执行程序时变化。这可能造成间歇性问题，特别难以追踪。请看以下代码片段：</p>
 <pre>if (bValue)
     // do A
 else
@@ -185,7 +185,7 @@ int main()
 <hr/>
 <h3 data-tx-id="b35" id="sec-3">4）混用 signed 和 unsigned 值</h3>
 <p data-tx-id="b36">正如整数除法一节中所述，C++ 中大多数二元运算符要求两个 operand 类型相同。如果类型不同，其中一个会被提升以匹配另一个的类型。</p>
-<p data-tx-id="b37">混用 signed 和 unsigned 值时，这可能导致非常出乎意料的结果！考虑下面的情况：</p>
+<p data-tx-id="b37">混用 signed 和 unsigned 值时，这可能导致非常出乎意料的结果！请看下面的情况：</p>
 <pre>cout &amp;lt;&amp;lt; 10 - 15u; // 15u is unsigned
 </pre>
 <p data-tx-id="b38">人们会期望答案是 -5。但由于 10 是 signed 整数，而 15 是 unsigned 整数，类型提升规则会在此生效。C++ 类型提升所用的层级如下：</p>
@@ -210,13 +210,13 @@ if (nX - nY &amp;lt; 0)
 <hr/>
 <h3 data-tx-id="b47" id="sec-4">5）delete 与 delete[]</h3>
 <p data-tx-id="b48">许多 C++ 程序员忘记了 new 和 delete 运算符实际上都有两种形式：标量版本和数组版本。</p>
-<p data-tx-id="b49">operator new 用于在 heap 上分配标量（非数组）数据。如果分配的对象是 class 类型，则调用对象的构造函数。</p>
+<p data-tx-id="b49">operator new 用于在 heap 上分配标量（非数组）数据。如果分配的对象是类 类型，则调用对象的构造函数。</p>
 <pre>Foo *pScalar = new Foo;
 </pre>
-<p data-tx-id="b50">delete 运算符用于销毁通过 new 运算符分配的标量对象。如果销毁的对象是 class 类型，则调用对象的析构函数。</p>
+<p data-tx-id="b50">delete 运算符用于销毁通过 new 运算符分配的标量对象。如果销毁的对象是类 类型，则调用对象的析构函数。</p>
 <pre>delete pScalar;
 </pre>
-<p data-tx-id="b51">现在考虑下面的代码片段：</p>
+<p data-tx-id="b51">现在请看下面的代码片段：</p>
 <pre>Foo *pArray = new Foo[10];
 </pre>
 <p data-tx-id="b52">这段代码分配了一个包含 10 个 Foo 的数组。由于下标 [10] 放在 int 类型说明符之后，许多 C++ 程序员没有意识到执行数组分配时调用的是 operator new[] 而不是 operator new。operator new[] 确保为每个正在构建的对象调用构造函数。</p>
@@ -291,7 +291,7 @@ int main()
 <p data-tx-id="b74">虽然这是非常基础的 switch/case 逻辑，但很容易漏掉 break 语句，导致无意的 fall-through。</p>
 <hr/>
 <h3 data-tx-id="b75" id="sec-7">8）在构造函数中调用虚函数</h3>
-<p data-tx-id="b76">考虑下面的程序：</p>
+<p data-tx-id="b76">请看下面的程序：</p>
 <pre>class Base
 {
 private:
@@ -326,10 +326,10 @@ int main()
 }
 </pre>
 <p data-tx-id="b77">在这个程序中，程序员在基类的构造函数内调用虚函数，期望它解析到 Derived::ClassID()。但事实并非如此，因此程序打印 1 而不是 2。</p>
-<p data-tx-id="b78">实例化从基类派生的 class 时，先构造基类对象，再构造派生类对象。这是因为派生类成员可能依赖于已经初始化的基类成员。因此，执行 base 对象的构造函数时，derived 对象还不存在！它尚未创建。所以任何虚函数调用只能解析到基类这一层，而不能解析到派生类。</p>
+<p data-tx-id="b78">实例化从基类派生的类 时，先构造基类对象，再构造派生类对象。这是因为派生类成员可能依赖于已经初始化的基类成员。因此，执行 base 对象的构造函数时，derived 对象还不存在！它尚未创建。所以任何虚函数调用只能解析到基类这一层，而不能解析到派生类。</p>
 <p data-tx-id="b79">对于本例，在构造 cDerived 的 Base 部分时，Derived 部分尚不存在。因此对 ClassID() 的调用解析到 Base::ClassID()（而不是 Derived::ClassID()），将 m_nID 设为 1。</p>
 <p data-tx-id="b80">cDerived 的 Derived 部分构造完成后，在该对象上对 ClassID() 的任何调用都会如预期解析到 Derived::ClassID()。</p>
-<p data-tx-id="b81">注意，其他一些编程语言（如 C# 和 Java）即使在派生类尚未初始化时，也会将虚函数调用解析到最派生的 class！C++ 在这方面有所不同，是为了程序员的安全。这并不是说其中一种方式一定优于另一种，只是说明不同语言可能有不同的行为。</p>
+<p data-tx-id="b81">注意，其他一些编程语言（如 C# 和 Java）即使在派生类尚未初始化时，也会将虚函数调用解析到最派生的类！C++ 在这方面有所不同，是为了程序员的安全。这并不是说其中一种方式一定优于另一种，只是说明不同语言可能有不同的行为。</p>
 <hr/>
 <h3 data-tx-id="b82" id="sec-8">总结</h3>
 <p data-tx-id="b83">由于这是本系列的第一篇文章，我认为从新程序员会遇到的一些较基础问题开始比较合适。本系列未来的文章将讨论越来越复杂的编程错误。</p>

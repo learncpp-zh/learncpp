@@ -56,7 +56,7 @@
 <li data-tx-id="b7">赋值（Assignment）= 对象在定义点之后被赋予了已知值。</li>
 <li data-tx-id="b8">未初始化（Uninitialized）= 对象尚未被赋予已知值。</li>
 </ul>
-<p data-tx-id="b9">与此相关，考虑下面这个变量定义：</p>
+<p data-tx-id="b9">与此相关，来看下面这个变量定义：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x;</code></pre>
 <p data-tx-id="b10">在第 <a href="cpp-tutorial__variable-assignment-and-initialization.html">1.4 -- 变量赋值 and 初始化</a> 课中，我们指出当不提供初始化器时，变量会进行默认初始化（default-initialized）。在大多数情况下（比如这里），默认初始化不会执行任何实际的初始化操作。因此我们说 <code>x</code> 是未初始化的。我们关注的是结果（对象尚未获得已知值），而不是过程。</p></div>
 <div class="cpp-note cpp-lightgraybackground">
@@ -64,7 +64,7 @@
 <p data-tx-id="b12">这种不进行初始化的做法是从 C 语言继承下来的性能优化——在当年计算机还很慢的时代尤为重要。想象一下你要从一个文件中读取 100,000 个值的场景。在这种情况下，你可能会创建 100,000 个变量，然后用文件中的数据去填充它们。</p>
 <p data-tx-id="b13">如果 C++ 在创建时把所有这些变量都初始化为默认值，就会产生 100,000 次初始化操作（这会很慢），而且几乎没有意义（因为你反正马上就要覆盖这些值）。</p>
 <p data-tx-id="b14">现阶段，你应当始终初始化你的变量，因为相比于收益，初始化的开销微不足道。等你对这门语言更加熟悉后，在某些情况下你可能会为了优化而刻意省略初始化。但这应当始终是有选择地、有意识地去做的。</p></div>
-<p data-tx-id="b15">使用未初始化变量的值会导致意想不到的结果。考虑下面这个简短的程序：</p>
+<p data-tx-id="b15">使用未初始化变量的值会导致意想不到的结果。来看下面这个简短的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -80,7 +80,7 @@ int main()
 <p data-tx-id="b16">在这个例子中，计算机会给 <em>x</em> 分配一块未使用的内存。然后它会将该内存位置中驻留的值发送给 <em>std::cout</em>，后者会打印该值（按整数解释）。但它会打印出什么值呢？答案是“鬼知道！”，而且每次运行程序时答案都可能变化（也可能不变）。当作者在 Visual Studio 中运行这个程序时，<em>std::cout</em> 有一次打印了 <code>7177728</code>，下一次打印了 <code>5277592</code>。你可以自己动手编译并运行这个程序（你的电脑不会爆炸的）。</p>
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b17">注意（Warning）</p>
-<p data-tx-id="b18">某些编译器（例如 Visual Studio）在使用 debug 构建配置时，<em>确实</em>会将内存内容初始化为某个预设值。但在使用 release 构建配置时则不会这样做。因此，如果你想自己运行上面的程序，请确保使用的是 <em>release 构建配置</em>（关于如何切换，请参阅第 <a href="cpp-tutorial__configuring-your-compiler-build-configurations.html">0.9 — 配置编译器：构建配置</a> 课）。</p>
+<p data-tx-id="b18">某些编译器（例如 Visual Studio）在使用 debug 构建配置时，<em>确实</em>会将内存内容初始化为某个预设值。但在使用 release 构建配置时则不会这样做。因此，如果你想自己运行上面的程序，请确保使用的是 <em>release 构建配置</em>（关于如何切换，请参阅第 <a href="cpp-tutorial__configuring-your-compiler-build-configurations.html">0.9 -- Configuring your 编译器: Build configurations</a> 课）。</p>
 <p data-tx-id="b19">例如，如果你在 Visual Studio 的 debug 配置下运行上面的程序，它将始终打印 -858993460，因为这就是 Visual Studio 在 debug 配置下用来初始化内存的预设值（按整数解释）。</p></div>
 <p data-tx-id="b20">大多数现代编译器都会尝试检测变量是否在未赋值的情况下就被使用。如果它们能检测到这一点，通常会发出编译期警告或错误。例如，在 Visual Studio 上编译上述程序会产生以下警告：</p>
 <p data-tx-id="b21"><code>c:\VCprojects\test\test.cpp(11) : warning C4700: uninitialized local variable 'x' used</code></p>
@@ -129,7 +129,7 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b41">作者注</p>
 <p data-tx-id="b42">我们从读者那里收到最常见的一类评论是：“你说我不能做 X，但我还是做了，而且我的程序跑得好好地！为什么？”。</p>
 <p data-tx-id="b43">常见的答案有两个。最常见的原因是：你的程序实际上正在表现出未定义行为，只不过这种未定义行为碰巧产生了你想要的结果……至少目前如此。明天（或者换个编译器、换台机器）可能就不行了。</p>
-<p data-tx-id="b44">另一种可能是，有时编译器作者会在语言要求过于严苛时自行放宽限制。例如，标准可能说“你必须在做 Y 之前先做 X”，但编译器作者可能觉得这没必要，于是让你即使没先做 X 也能让 Y 正常工作。这不会影响正确编写的程序的运行，但可能会导致写法有误的程序也能跑通。因此，上述问题的另一个答案是：你的编译器可能根本没有严格遵守标准！这种事确实会发生。你可以通过确保已按照第 <a href="cpp-tutorial__configuring-your-compiler-compiler-extensions.html">0.10 — 配置编译器：编译器扩展</a> 课中的说明关闭编译器扩展，来避免很大一部分此类情况。</p></div>
+<p data-tx-id="b44">另一种可能是，有时编译器作者会在语言要求过于严苛时自行放宽限制。例如，标准可能说“你必须在做 Y 之前先做 X”，但编译器作者可能觉得这没必要，于是让你即使没先做 X 也能让 Y 正常工作。这不会影响正确编写的程序的运行，但可能会导致写法有误的程序也能跑通。因此，上述问题的另一个答案是：你的编译器可能根本没有严格遵守标准！这种事确实会发生。你可以通过确保已按照第 <a href="cpp-tutorial__configuring-your-compiler-compiler-extensions.html">0.10 -- Configuring your 编译器: 编译器 extensions</a> 课中的说明关闭编译器扩展，来避免很大一部分此类情况。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b45" id="sec-2" style="clear: both">由实现定义的行为与未指明行为（Implementation-defined behavior and unspecified behavior）</p>
 <p data-tx-id="b46">特定的编译器及其附带的标准库合称为一个<strong>实现（implementation）</strong>（因为它们才是实际实现 C++ 语言的东西）。在某些情况下，C++ 语言标准允许实现自行决定语言某些方面的行为方式，以便编译器能够为特定平台选择最高效的行为。由实现来定义的行为称为 <strong>由实现定义的行为（implementation-defined behavior）</strong>。对于给定的实现，由实现定义的行为必须有文档记录且保持一致。</p>
 <p data-tx-id="b47">让我们看一个由实现定义的行为的简单例子：</p>

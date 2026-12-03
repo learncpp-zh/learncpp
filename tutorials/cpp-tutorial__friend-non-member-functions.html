@@ -45,25 +45,25 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">15.8 — 友元非成员函数</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在本章和上一章的大部分内容中，我们一直在强调访问控制的好处：它提供了一种机制，控制谁可以访问 class 的各个 member。Private member 只能由该 class 的其他 member 访问，而 public member 可由任何人访问。在 <a href="cpp-tutorial__access-functions.html">14.6 — 访问函数</a> 一节中，我们讨论过将数据设为 private 并为 non-member 创建 public 接口的好处。</p>
+<p data-tx-id="b1">在本章和上一章的大部分内容中，我们一直在强调访问控制的好处：它提供了一种机制，控制谁可以访问类 的各个成员。Private 成员只能由该类 的其他成员访问，而 public 成员可由任何人访问。在 <a href="cpp-tutorial__access-functions.html">14.6 — 访问函数</a> 一节中，我们讨论过将数据设为 private 并为 non-成员创建 public 接口的好处。</p>
 <p data-tx-id="b2">不过，有些情况下这种安排要么不够用，要么不是最理想的选择。</p>
-<p data-tx-id="b3">例如，考虑一个专门管理一组数据的存储 class。假设你还希望显示这些数据，但处理显示的代码有许多选项，因此十分复杂。你可以把存储管理函数和显示管理函数放在同一个 class 中，但这样会使代码杂乱、接口复杂。你也可以将它们分开：存储 class 管理存储，另一个显示 class 管理所有显示功能。这样可以很好地分离职责，但显示 class 将无法访问存储 class 的 private member，可能因此无法完成工作。</p>
-<p data-tx-id="b4">另外，在某些情况下，从语法上来说我们可能更希望使用 non-成员函数，而不是成员函数（下面会展示一个例子）。重载 operator 时经常如此，这是我们将在后续课程讨论的主题。但 non-成员函数存在同样的问题：它们无法访问 class 的 private member。</p>
+<p data-tx-id="b3">例如，考虑一个专门管理一组数据的存储类。假设你还希望显示这些数据，但处理显示的代码有许多选项，因此十分复杂。你可以把存储管理函数和显示管理函数放在同一个类 中，但这样会使代码杂乱、接口复杂。你也可以将它们分开：存储类 管理存储，另一个显示类 管理所有显示功能。这样可以很好地分离职责，但显示类 将无法访问存储类 的 private 成员，可能因此无法完成工作。</p>
+<p data-tx-id="b4">另外，在某些情况下，从语法上来说我们可能更希望使用 non-成员函数，而不是成员函数（下面会展示一个例子）。重载 operator 时经常如此，这是我们将在后续课程讨论的主题。但 non-成员函数存在同样的问题：它们无法访问类 的 private 成员。</p>
 <p data-tx-id="b5">如果访问函数（或其他 public member function）已经存在，并足以实现我们所需的功能，那就很好，我们可以也应该直接使用它们。但有时这些函数并不存在，该怎么办呢？</p>
-<p data-tx-id="b6">一种选择是给 class 添加新的成员函数，让其他 class 或 non-成员函数能够完成原本无法完成的工作。但我们可能不希望允许公开访问这些内容：它们可能高度依赖实现，也可能容易被误用。</p>
+<p data-tx-id="b6">一种选择是给类 添加新的成员函数，让其他类 或 non-成员函数能够完成原本无法完成的工作。但我们可能不希望允许公开访问这些内容：它们可能高度依赖实现，也可能容易被误用。</p>
 <p data-tx-id="b7">我们真正需要的是一种能针对具体情况绕过访问控制的方法。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">Friendship 的妙用</p>
 <p data-tx-id="b9">解决这一问题的答案是 friendship。</p>
-<p data-tx-id="b10">在 class body 内，可以使用 <strong>friend 声明</strong>（使用 <code>friend</code> 关键字）告诉编译器另一个 class 或函数现在是 friend。在 C++ 中，<strong>friend</strong> 是被授予对另一个 class 的 private 和 protected member 完全访问权限的 class 或函数（member 或 non-member）。通过这种方式，class 可以有选择地让其他 class 或函数完全访问其 member，而不影响其他内容。</p>
+<p data-tx-id="b10">在类 body 内，可以使用 <strong>friend 声明</strong>（使用 <code>friend</code> 关键字）告诉编译器另一个类 或函数现在是 friend。在 C++ 中，<strong>friend</strong> 是被授予对另一个类 的 private 和 protected 成员完全访问权限的类 或函数（member 或 non-member）。通过这种方式，类可以有选择地让其他类 或函数完全访问其成员，而不影响其他内容。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b11">核心洞见（Key insight）</p>
-<p data-tx-id="b12">Friendship 始终由其 member 将被访问的 class 授予，而不是由希望访问的 class 或函数授予。结合访问控制和 friendship 授权，class 始终保有控制谁能访问其 member 的能力。</p></div>
-<p data-tx-id="b13">例如，如果存储 class 将显示 class 设为 friend，显示 class 就能直接访问存储 class 的所有 member。显示 class 可以利用这种直接访问来实现存储 class 的显示功能，同时在结构上仍保持独立。</p>
-<p data-tx-id="b14">Friend 声明不受访问控制影响，因此它放在 class body 内的哪个位置都没有关系。</p>
-<p data-tx-id="b15">了解 friend 的含义后，我们来看看向 non-成员函数、成员函数和其他 class 授予 friendship 的具体例子。本节讨论 friend non-成员函数，下一节 <a href="cpp-tutorial__friend-classes-and-friend-member-functions.html">15.9 — Friend class 与 friend 成员函数</a> 则介绍 friend class 和 friend 成员函数。</p>
+<p data-tx-id="b12">Friendship 始终由其成员将被访问的类 授予，而不是由希望访问的类 或函数授予。结合访问控制和 friendship 授权，类始终保有控制谁能访问其成员的能力。</p></div>
+<p data-tx-id="b13">例如，如果存储类 将显示类 设为 friend，显示类 就能直接访问存储类 的所有成员。显示类 可以利用这种直接访问来实现存储类 的显示功能，同时在结构上仍保持独立。</p>
+<p data-tx-id="b14">Friend 声明不受访问控制影响，因此它放在类 body 内的哪个位置都没有关系。</p>
+<p data-tx-id="b15">了解 friend 的含义后，我们来看看向 non-成员函数、成员函数和其他类 授予 friendship 的具体例子。本节讨论 friend non-成员函数，下一节 <a href="cpp-tutorial__friend-classes-and-friend-member-functions.html">15.9 — Friend 类与 friend 成员函数</a> 则介绍 friend 类和 friend 成员函数。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">Friend non-成员函数</p>
-<p data-tx-id="b17"><strong>友元函数</strong> 是可以像该 class 的 member 一样访问其 private 和 protected member 的函数（member 或 non-member）。除此之外，友元函数与普通函数一样。</p>
-<p data-tx-id="b18">来看一个简单示例：一个 class 将 non-成员函数设为 friend。</p>
+<p data-tx-id="b17"><strong>友元函数</strong> 是可以像该类 的成员一样访问其 private 和 protected 成员的函数（member 或 non-member）。除此之外，友元函数与普通函数一样。</p>
+<p data-tx-id="b18">来看一个简单示例：一个类 将 non-成员函数设为 friend。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 class Accumulator
@@ -94,10 +94,10 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b19">在这个例子中，我们声明了一个名为 <code>print()</code> 的 non-成员函数，它接收一个 <code>Accumulator</code> class 对象。由于 <code>print()</code> 不是 Accumulator class 的 member，通常无法访问 private member <code>m_value</code>。但 Accumulator class 通过 friend 声明将 <code>print(const Accumulator&amp; accumulator)</code> 设为 friend，因此现在可以访问。</p>
+<p data-tx-id="b19">在这个例子中，我们声明了一个名为 <code>print()</code> 的 non-成员函数，它接收一个 <code>Accumulator</code> 类对象。由于 <code>print()</code> 不是 Accumulator 类的 成员，通常无法访问 private 成员 <code>m_value</code>。但 Accumulator 类通过 friend 声明将 <code>print(const Accumulator&amp; accumulator)</code> 设为 friend，因此现在可以访问。</p>
 <p data-tx-id="b20">注意，由于 <code>print()</code> 是 non-成员函数（因此没有隐式 object），我们必须显式地向 <code>print()</code> 传入一个 <code>Accumulator</code> 对象供其操作。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b21" id="sec-2" style="clear: both">在 class 内定义 friend non-成员函数</p>
-<p data-tx-id="b22">就像可以根据需要在 class 内定义成员函数一样，也可以在 class 内定义 friend non-成员函数。下面的示例在 <code>Accumulator</code> class 内定义了 friend non-成员函数 <code>print()</code>：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b21" id="sec-2" style="clear: both">在类 内定义 friend non-成员函数</p>
+<p data-tx-id="b22">就像可以根据需要在类 内定义成员函数一样，也可以在类 内定义 friend non-成员函数。下面的示例在 <code>Accumulator</code> 类内定义了 friend non-成员函数 <code>print()</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 class Accumulator
@@ -126,7 +126,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b23">你可能以为，因为 <code>print()</code> 定义在 <code>Accumulator</code> 内，<code>print()</code> 就是 <code>Accumulator</code> 的 member，但事实并非如此。由于 <code>print()</code> 被定义为 friend，它会被视为 non-成员函数，就像定义在 <code>Accumulator</code> 外一样。</p>
+<p data-tx-id="b23">你可能以为，因为 <code>print()</code> 定义在 <code>Accumulator</code> 内，<code>print()</code> 就是 <code>Accumulator</code> 的成员，但事实并非如此。由于 <code>print()</code> 被定义为 friend，它会被视为 non-成员函数，就像定义在 <code>Accumulator</code> 外一样。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-3" style="clear: both">从语法上优先选择 friend non-成员函数</p>
 <p data-tx-id="b25">在本节开头，我们提到有时可能希望优先使用 non-成员函数，而不是成员函数。现在来看一个例子。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -165,10 +165,10 @@ int main()
 }</code></pre>
 <p data-tx-id="b26">在这个例子中，我们定义了两个类似的函数，用于检查两个 <code>Value</code> 对象是否相等。<code>isEqualToMember()</code> 是成员函数，而 <code>isEqualToNonmember()</code> 是 non-成员函数。我们重点关注这些函数的定义方式。</p>
 <p data-tx-id="b27">在 <code>isEqualToMember()</code> 中，我们隐式传递一个对象，显式传递另一个。函数实现反映了这一点：我们需要在脑中区分 <code>m_value</code> 属于隐式对象，而 <code>v.m_value</code> 属于显式参数。</p>
-<p data-tx-id="b28">在 <code>isEqualToNonmember()</code> 中，两个对象都是显式传递的。这样函数的实现更对称，因为 <code>m_value</code> member 前总是显式带有一个明确的参数。</p>
+<p data-tx-id="b28">在 <code>isEqualToNonmember()</code> 中，两个对象都是显式传递的。这样函数的实现更对称，因为 <code>m_value</code> 成员前总是显式带有一个明确的参数。</p>
 <p data-tx-id="b29">你可能仍然更喜欢调用语法 <code>v1.isEqualToMember(v2)</code>，而不是 <code>isEqualToNonmember(v1, v2)</code>。但当我们介绍 operator overloading 时，这个话题还会再次出现。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-4" style="clear: both">多个 friend</p>
-<p data-tx-id="b31">一个函数可以同时是多个 class 的 friend。例如，请看下面的例子：</p>
+<p data-tx-id="b31">一个函数可以同时是多个类 的 friend。例如，请看下面的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 class Humidity; // forward declaration of Humidity
@@ -208,18 +208,18 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b32">这个例子有三点值得注意。首先，由于 <code>printWeather()</code> 平等地使用 <code>Humidity</code> 和 <code>Temperature</code>，让它成为其中任意一个 class 的 member 并不合适，使用 non-成员函数更好。其次，由于 <code>printWeather()</code> 同时是 <code>Humidity</code> 和 <code>Temperature</code> 的 friend，它可以访问这两个 class 对象的 private 数据。最后，注意示例顶部的这一行：</p>
+<p data-tx-id="b32">这个例子有三点值得注意。首先，由于 <code>printWeather()</code> 平等地使用 <code>Humidity</code> 和 <code>Temperature</code>，让它成为其中任意一个类 的成员并不合适，使用 non-成员函数更好。其次，由于 <code>printWeather()</code> 同时是 <code>Humidity</code> 和 <code>Temperature</code> 的 friend，它可以访问这两个类 对象的 private 数据。最后，注意示例顶部的这一行：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Humidity;</code></pre>
-<p data-tx-id="b33">这是 <code>class Humidity</code> 的前向声明。Class 前向声明与函数前向声明的作用相同：它们告诉编译器某个 identifier 稍后会被定义。但是，与函数不同，class 没有返回类型或参数，因此 class 前向声明总是简单地写作 <code>class ClassName</code>（class template 除外）。</p>
+<p data-tx-id="b33">这是 <code>class Humidity</code> 的前向声明。类前向声明与函数前向声明的作用相同：它们告诉编译器某个 identifier 稍后会被定义。但是，与函数不同，类没有返回类型或参数，因此类 前向声明总是简单地写作 <code>class ClassName</code>（class template 除外）。</p>
 <p data-tx-id="b34">没有这一行时，编译器解析 <code>Temperature</code> 内的 friend 声明时会告诉我们它不知道 <code>Humidity</code> 是什么。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-5" style="clear: both">Friendship 不会违反数据隐藏原则吗？</p>
-<p data-tx-id="b36">不会。Friendship 由负责隐藏数据的 class 授予，并且预期 friend 会访问其 private member。可以将 friend 看作 class 本身的扩展，拥有相同的全部访问权限。因此，这种访问是预期行为，而不是违规。</p>
+<p data-tx-id="b36">不会。Friendship 由负责隐藏数据的类 授予，并且预期 friend 会访问其 private 成员。可以将 friend 看作类 本身的扩展，拥有相同的全部访问权限。因此，这种访问是预期行为，而不是违规。</p>
 <p data-tx-id="b37">正确使用时，friendship 可以允许在设计上合理的情况下分离功能，从而提高程序的可维护性，而不必仅仅因为访问控制而将它们放在一起。在使用 non-成员函数比成员函数更合理时也是如此。</p>
-<p data-tx-id="b38">不过，由于 friend 可以直接访问 class 的实现，class 实现发生变化时通常也需要修改其 friend。如果一个 class 有很多 friend（或这些 friend 又有自己的 friend），就可能产生连锁反应。</p>
-<p data-tx-id="b39">实现友元函数时，只要可能，就优先使用 public 接口，而不是直接访问 member。这样可以帮助友元函数与未来的实现变更隔离，减少之后需要修改和／或重新测试的代码。</p>
+<p data-tx-id="b38">不过，由于 friend 可以直接访问类 的实现，类实现发生变化时通常也需要修改其 friend。如果一个类 有很多 friend（或这些 friend 又有自己的 friend），就可能产生连锁反应。</p>
+<p data-tx-id="b39">实现友元函数时，只要可能，就优先使用 public 接口，而不是直接访问成员。这样可以帮助友元函数与未来的实现变更隔离，减少之后需要修改和／或重新测试的代码。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b40">最佳实践（Best practice）</p>
-<p data-tx-id="b41">只要可能，友元函数应优先使用 class 接口，而不是直接访问 member。</p></div>
+<p data-tx-id="b41">只要可能，友元函数应优先使用类 接口，而不是直接访问成员。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-6" style="clear: both">优先使用 non-友元函数，而非友元函数</p>
 <p data-tx-id="b43">在 <a href="cpp-tutorial__the-benefits-of-data-hiding-encapsulation.html">14.8 — 数据隐藏（encapsulation）的好处</a> 一节中，我们提到应该优先使用 non-成员函数，而非成员函数。出于同样的原因，我们也应优先使用 non-友元函数，而非友元函数。</p>
 <p data-tx-id="b44">例如，在下面的例子中，如果 <code>Accumulator</code> 的实现发生变化（例如重命名 <code>m_value</code>），<code>print()</code> 的实现也必须随之修改：</p>
@@ -281,13 +281,13 @@ int main()
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b47">最佳实践（Best practice）</p>
 <p data-tx-id="b48">在可行且合理时，优先将函数实现为 non-friend。</p></div>
-<p data-tx-id="b49">向现有 class 的 public 接口添加新 member 时要谨慎，因为每个函数（即使是简单函数）都会在一定程度上增加杂乱和复杂性。对于上面的 <code>Accumulator</code>，提供访问函数以获取当前累积值是完全合理的。在更复杂的情况下，使用 friendship 可能比向 class 接口添加许多新的访问函数更合适。</p>
+<p data-tx-id="b49">向现有类 的 public 接口添加新成员时要谨慎，因为每个函数（即使是简单函数）都会在一定程度上增加杂乱和复杂性。对于上面的 <code>Accumulator</code>，提供访问函数以获取当前累积值是完全合理的。在更复杂的情况下，使用 friendship 可能比向类 接口添加许多新的访问函数更合适。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__friend-classes-and-friend-member-functions.html">
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b50">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b51"><span class="nav-button-lesson-number">15.9</span>Friend class 与 friend 成员函数</div>
+<div class="nav-button-lesson" data-tx-id="b51"><span class="nav-button-lesson-number">15.9</span>Friend 类与 friend 成员函数</div>
 </div>
 </div></a>
 

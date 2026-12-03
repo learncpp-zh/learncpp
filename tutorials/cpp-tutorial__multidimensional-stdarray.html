@@ -45,29 +45,29 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.13 — 多维 std::array</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在上一节（<a href="cpp-tutorial__multidimensional-c-style-arrays.html">17.12 — 多维 C-style array</a>）中，我们讨论了 C-style 多维 array。</p>
+<p data-tx-id="b1">在上一节（<a href="cpp-tutorial__multidimensional-c-style-arrays.html">17.12 — 多维 C-style 数组</a>）中，我们讨论了 C-style 多维数组。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // C-style 2d array
     int arr[3][4] { 
         { 1, 2, 3, 4 },
         { 5, 6, 7, 8 },
         { 9, 10, 11, 12 }};</code></pre>
-<p data-tx-id="b2">但你知道，通常我们希望避免 C-style array，除非它们用于存储全局数据。</p>
-<p data-tx-id="b3">本节将看看如何使用 <code>std::array</code> 实现多维 array。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">标准库没有多维 array class</p>
-<p data-tx-id="b5">注意，<code>std::array</code> 实现为一维 array。因此首先应该问：“标准库有多维 array class 吗？”答案是……没有。真可惜，唉。</p>
+<p data-tx-id="b2">但你知道，通常我们希望避免 C-style 数组，除非它们用于存储全局数据。</p>
+<p data-tx-id="b3">本节将看看如何使用 <code>std::array</code> 实现多维数组。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">标准库没有多维数组类</p>
+<p data-tx-id="b5">注意，<code>std::array</code> 实现为一维数组。因此首先应该问：“标准库有多维 array class 吗？”答案是……没有。真可惜，唉。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-1" style="clear: both">二维 <code>std::array</code></p>
-<p data-tx-id="b7">使用 <code>std::array</code> 创建二维 array 的标准方法是创建一个 <code>std::array</code>，其 template type 实参是另一个 <code>std::array</code>。结果大致如下：</p>
+<p data-tx-id="b7">使用 <code>std::array</code> 创建二维数组的标准方法是创建一个 <code>std::array</code>，其 template 类型实参是另一个 <code>std::array</code>。结果大致如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::array&lt;std::array&lt;int, 4&gt;, 3&gt; arr {{  // note double braces
         { 1, 2, 3, 4 },
         { 5, 6, 7, 8 },
         { 9, 10, 11, 12 }}};</code></pre>
 <p data-tx-id="b8">这里有几点“有趣”的事情需要注意：</p>
 <ul>
-<li data-tx-id="b9">初始化多维 <code>std::array</code> 时，需要使用双重花括号；我们在 <a href="cpp-tutorial__stdarray-of-class-types-and-brace-elision.html">17.4 — Class type 的 std::array 与 brace elision</a> 中讨论原因。</li>
+<li data-tx-id="b9">初始化多维 <code>std::array</code> 时，需要使用双重花括号；我们在 <a href="cpp-tutorial__stdarray-of-class-types-and-brace-elision.html">17.4 — 类类型的 std::array 与 brace elision</a> 中讨论原因。</li>
 <li data-tx-id="b10">语法冗长且难以阅读。</li>
-<li data-tx-id="b11">由于 template 嵌套的方式，array 维度顺序反了。我们想要一个 3 行、每行 4 个元素的 array，自然会想到 <code>arr[3][4]</code>，但 <code>std::array&lt;std::array&lt;int, 4&gt;, 3&gt;</code> 的顺序相反。</li>
+<li data-tx-id="b11">由于 template 嵌套的方式，数组维度顺序反了。我们想要一个 3 行、每行 4 个元素的数组，自然会想到 <code>arr[3][4]</code>，但 <code>std::array&lt;std::array&lt;int, 4&gt;, 3&gt;</code> 的顺序相反。</li>
 </ul>
-<p data-tx-id="b12">索引二维 <code>std::array</code> 元素的方式与索引二维 C-style array 一样：</p>
+<p data-tx-id="b12">索引二维 <code>std::array</code> 元素的方式与索引二维 C-style 数组一样：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; arr[1][2]; // print the element in row 1, column 2</code></pre>
 <p data-tx-id="b13">我们也可以像传递一维 <code>std::array</code> 一样将二维 <code>std::array</code> 传给函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
@@ -98,10 +98,10 @@ int main()
 }</code></pre>
 <p data-tx-id="b14">真难看。而这还是二维 <code>std::array</code>，三维或更高维的 <code>std::array</code> 更加冗长！</p>
 <p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-2" style="clear: both">使用 alias template 简化二维 <code>std::array</code></p>
-<p data-tx-id="b16">在 <a href="cpp-tutorial__typedefs-and-type-aliases.html">10.7 — Typedef 与 type alias</a> 中，我们介绍了 type alias，并提到其用途之一是简化复杂类型的使用。但使用普通 type alias 时，必须显式指定所有模板实参，例如：</p>
+<p data-tx-id="b16">在 <a href="cpp-tutorial__typedefs-and-type-aliases.html">10.7 — Typedef 与类型 alias</a> 中，我们介绍了类型 alias，并提到其用途之一是简化复杂类型的使用。但使用普通类型 alias 时，必须显式指定所有模板实参，例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using Array2dint34 = std::array&lt;std::array&lt;int, 4&gt;, 3&gt;;</code></pre>
 <p data-tx-id="b17">这样，我们可以在任何需要 3×4 的 <code>int</code> 二维 std::array 的地方使用 <code>Array2dint34</code>。但请注意，每种需要使用的元素类型与维度组合，都需要一个这样的别名！</p>
-<p data-tx-id="b18">这里非常适合使用 alias template，它允许我们将元素类型、行 length 和列 length 作为 type alias 的模板实参指定！</p>
+<p data-tx-id="b18">这里非常适合使用 alias template，它允许我们将元素类型、行 length 和列 length 作为类型 alias 的模板实参指定！</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// An alias template for a two-dimensional std::array
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 using Array2d = std::array&lt;std::array&lt;T, Col&gt;, Row&gt;;</code></pre>
@@ -140,13 +140,13 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b21">注意这样简洁、易用了多少！</p>
-<p data-tx-id="b22">Alias template 的一个优点是可以按任何喜欢的顺序定义模板参数。由于 <code>std::array</code> 先指定元素类型再指定维度，我们也遵循这个约定。但我们可以灵活地先定义 <code>Row</code> 或 <code>Col</code>。由于 C-style array 定义先写行，我们在 alias template 中也将 <code>Row</code> 写在 <code>Col</code> 之前。</p>
+<p data-tx-id="b22">Alias template 的一个优点是可以按任何喜欢的顺序定义模板参数。由于 <code>std::array</code> 先指定元素类型再指定维度，我们也遵循这个约定。但我们可以灵活地先定义 <code>Row</code> 或 <code>Col</code>。由于 C-style 数组定义先写行，我们在 alias template 中也将 <code>Row</code> 写在 <code>Col</code> 之前。</p>
 <p data-tx-id="b23">这种方法也能很好地扩展到更高维的 <code>std::array</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// An alias template for a three-dimensional std::array
 template &lt;typename T, std::size_t Row, std::size_t Col, std::size_t Depth&gt;
 using Array3d = std::array&lt;std::array&lt;std::array&lt;T, Depth&gt;, Col&gt;, Row&gt;;</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-3" style="clear: both">获取二维 array 各维度的 length</p>
-<p data-tx-id="b25">对于一维 <code>std::array</code>，可以使用 <code>size()</code> 成员函数（或 <code>std::size()</code>）获取 array length。但对于二维 <code>std::array</code> 该怎么办？此时 <code>size()</code> 只会返回第一维的 length。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-3" style="clear: both">获取二维数组各维度的 length</p>
+<p data-tx-id="b25">对于一维 <code>std::array</code>，可以使用 <code>size()</code> 成员函数（或 <code>std::size()</code>）获取数组 length。但对于二维 <code>std::array</code> 该怎么办？此时 <code>size()</code> 只会返回第一维的 length。</p>
 <p data-tx-id="b26">一种看似不错但可能危险的选择是获取所需维度的元素，再在该元素上调用 <code>size()</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
@@ -168,9 +168,9 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b27">要获取第一维的 length，在 array 上调用 <code>size()</code>。要获取第二维的 length，先调用 <code>arr[0]</code> 获取第一个元素，再在它上面调用 <code>size()</code>。要获取三维 array 第三维的 length，则调用 <code>arr[0][0].size()</code>。</p>
+<p data-tx-id="b27">要获取第一维的 length，在数组上调用 <code>size()</code>。要获取第二维的 length，先调用 <code>arr[0]</code> 获取第一个元素，再在它上面调用 <code>size()</code>。要获取三维数组第三维的 length，则调用 <code>arr[0][0].size()</code>。</p>
 <p data-tx-id="b28">但上面的代码有缺陷：如果除最后一维外的任意维度 length 为 0，就会产生未定义行为！</p>
-<p data-tx-id="b29">更好的选择是使用函数模板，直接从对应的 non-type 模板参数返回该维度的 length：</p>
+<p data-tx-id="b29">更好的选择是使用函数模板，直接从对应的 non-类型模板参数返回该维度的 length：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
@@ -205,17 +205,17 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b30">这避免了任意维度 length 为零时的未定义行为，因为它只使用 array 的类型信息，而不是 array 的实际数据。如果需要，还可以轻松地将 length 返回为 <code>int</code>；不需要 static_cast，因为从 <code>constexpr std::size_t</code> 到 <code>constexpr int</code> 的转换不构成 narrowing，可以隐式转换。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-4" style="clear: both">展平二维 array</p>
-<p data-tx-id="b32">具有两个或更多维度的 array 有一些难题：</p>
+<p data-tx-id="b30">这避免了任意维度 length 为零时的未定义行为，因为它只使用数组的类型信息，而不是数组的实际数据。如果需要，还可以轻松地将 length 返回为 <code>int</code>；不需要 static_cast，因为从 <code>constexpr std::size_t</code> 到 <code>constexpr int</code> 的转换不构成 narrowing，可以隐式转换。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-4" style="clear: both">展平二维数组</p>
+<p data-tx-id="b32">具有两个或更多维度的数组有一些难题：</p>
 <ul>
 <li data-tx-id="b33">定义和使用更加冗长。</li>
 <li data-tx-id="b34">获取第一维以外的维度 length 很不方便。</li>
 <li data-tx-id="b35">遍历越来越困难，每多一个维度就需要多一层循环。</li>
 </ul>
-<p data-tx-id="b36">一种简化多维 array 使用的方法是将其展平。<strong>Flattening</strong>（展平）array 是降低 array 维度的过程，通常降为一维。</p>
-<p data-tx-id="b37">例如，我们可以不创建具有 <code>Row</code> 行和 <code>Col</code> 列的二维 array，而是创建具有 <code>Row * Col</code> 个元素的一维 array。这样用一个维度就获得了相同的存储量。</p>
-<p data-tx-id="b38">但由于这个一维 array 只有一个维度，无法直接将它作为多维 array 使用。为了解决这个问题，可以提供一个模拟多维 array 的接口。该接口接受二维坐标，然后将其映射到一维 array 中的唯一位置。</p>
+<p data-tx-id="b36">一种简化多维数组使用的方法是将其展平。<strong>Flattening</strong>（展平）数组是降低数组维度的过程，通常降为一维。</p>
+<p data-tx-id="b37">例如，我们可以不创建具有 <code>Row</code> 行和 <code>Col</code> 列的二维数组，而是创建具有 <code>Row * Col</code> 个元素的一维数组。这样用一个维度就获得了相同的存储量。</p>
+<p data-tx-id="b38">但由于这个一维数组只有一个维度，无法直接将它作为多维数组使用。为了解决这个问题，可以提供一个模拟多维数组的接口。该接口接受二维坐标，然后将其映射到一维数组中的唯一位置。</p>
 <p data-tx-id="b39">下面是这种方法的一个例子，适用于 C++11 或更新版本：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
@@ -307,9 +307,9 @@ Cols: 4
 <p data-tx-id="b44">在 C++23 中，<code>operator[]</code> 扩展为可以接受多个下标，因此可以重载它来处理单个和多个下标，而不必用 <code>operator()</code> 处理多个下标。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b45">相关内容</p>
-<p data-tx-id="b46">我们在 <a href="cpp-tutorial__arrays-of-references-via-stdreference_wrapper.html">17.5 — 通过 std::reference_wrapper 创建引用 array</a> 中介绍 <code>std::reference_wrapper</code>。</p></div>
+<p data-tx-id="b46">我们在 <a href="cpp-tutorial__arrays-of-references-via-stdreference_wrapper.html">17.5 — 通过 std::reference_wrapper 创建引用数组</a> 中介绍 <code>std::reference_wrapper</code>。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-5" style="clear: both">std::mdspan <span class="cpp-section-pill cpp-section-standard">C++23</span></p>
-<p data-tx-id="b48">C++23 引入的 <code>std::mdspan</code> 是一个可修改的 view，为连续元素序列提供多维 array 接口。可修改 view 的意思是，<code>std::mdspan</code> 不只是像 <code>std::string_view</code> 那样的只读 view：如果底层元素序列是 non-const 的，就可以修改这些元素。</p>
+<p data-tx-id="b48">C++23 引入的 <code>std::mdspan</code> 是一个可修改的 view，为连续元素序列提供多维数组接口。可修改 view 的意思是，<code>std::mdspan</code> 不只是像 <code>std::string_view</code> 那样的只读 view：如果底层元素序列是 non-const 的，就可以修改这些元素。</p>
 <p data-tx-id="b49">下面的示例产生与前例相同的输出，但使用 <code>std::mdspan</code> 代替自定义 view：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
@@ -361,11 +361,11 @@ int main()
 <p data-tx-id="b50">这应该相当直观，但有几点值得注意：</p>
 <ul>
 <li data-tx-id="b51"><code>std::mdspan</code> 允许定义任意维度数量的 view。</li>
-<li data-tx-id="b52"><code>std::mdspan</code> 构造函数的第一个参数应是指向 array 数据的指针。它可以是 decay 后的 C-style array，也可以使用 <code>std::array</code> 或 <code>std::vector</code> 的 <code>data()</code> 成员函数获取该数据。</li>
-<li data-tx-id="b53">要对 <code>std::mdspan</code> 进行一维索引，必须取得指向 array 数据的指针，可以使用 <code>data_handle()</code> 成员函数获取，随后对它进行下标访问。</li>
+<li data-tx-id="b52"><code>std::mdspan</code> 构造函数的第一个参数应是指向数组数据的指针。它可以是 decay 后的 C-style 数组，也可以使用 <code>std::array</code> 或 <code>std::vector</code> 的 <code>data()</code> 成员函数获取该数据。</li>
+<li data-tx-id="b53">要对 <code>std::mdspan</code> 进行一维索引，必须取得指向数组数据的指针，可以使用 <code>data_handle()</code> 成员函数获取，随后对它进行下标访问。</li>
 <li data-tx-id="b54">在 C++23 中，<code>operator[]</code> 接受多个 index，因此使用 <code>[row, col]</code> 作为 index，而不是 <code>[row][col]</code>。</li>
 </ul>
-<p data-tx-id="b55">C++26 将包含 <code>std::mdarray</code>，它本质上将 <code>std::array</code> 和 <code>std::mdspan</code> 合并为拥有数据的多维 array！</p>
+<p data-tx-id="b55">C++26 将包含 <code>std::mdarray</code>，它本质上将 <code>std::array</code> 和 <code>std::mdspan</code> 合并为拥有数据的多维数组！</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__chapter-17-summary-and-quiz.html">
 <div class="nav-button nav-button-next">
@@ -379,7 +379,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b59">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b60"><span class="nav-button-lesson-number">17.12</span>多维 C-style array</div>
+<div class="nav-button-lesson" data-tx-id="b60"><span class="nav-button-lesson-number">17.12</span>多维 C-style 数组</div>
 </div>
 </div></a>
 </div></div>

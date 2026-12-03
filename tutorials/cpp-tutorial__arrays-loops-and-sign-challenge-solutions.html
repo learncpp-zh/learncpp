@@ -69,12 +69,12 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b3">这段代码开始时会反向打印 array：</p>
+<p data-tx-id="b3">这段代码开始时会反向打印数组：</p>
 <pre>9 1 2 8 3 7 6 4
 </pre>
 <p data-tx-id="b4">接着会产生未定义行为，可能打印无意义的值或使应用程序崩溃。</p>
 <p data-tx-id="b5">这里有两个问题。首先，循环会在 <code>index &gt;= 0</code> 时持续执行，换句话说，只要 <code>index</code> 非负就会执行。当 <code>index</code> 为 unsigned 时，该条件始终为 true，因此循环永远不会终止。</p>
-<p data-tx-id="b6">其次，当 <code>index</code> 的值为 <code>0</code> 时将其递减，它会回绕到一个很大的正值，随后我们在下一次迭代中用这个值索引 array。这是越界 index，会导致未定义行为。如果 vector 为空，也会遇到同样的问题。</p>
+<p data-tx-id="b6">其次，当 <code>index</code> 的值为 <code>0</code> 时将其递减，它会回绕到一个很大的正值，随后我们在下一次迭代中用这个值索引数组。这是越界 index，会导致未定义行为。如果 vector 为空，也会遇到同样的问题。</p>
 <p data-tx-id="b7">虽然有许多方法可以绕过这些具体问题，但这类问题很容易引入 bug。</p>
 <p data-tx-id="b8">使用 signed 类型的循环变量更容易避免这些问题，但也有自己的难处。下面是使用 signed index 的版本：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -136,9 +136,9 @@ int main()
 <p data-tx-id="b18">因此，避免处理大量 signed／unsigned 转换警告的一种方法，就是保持关闭这些警告。</p>
 <p data-tx-id="b19">这是最简单的方案，但我们不推荐，因为它也会抑制真正有用的符号转换警告，而不处理这些问题可能导致 bug。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-1" style="clear: both">使用 unsigned 循环变量</p>
-<p data-tx-id="b21">许多开发者认为，既然标准库 array 类型设计为使用 unsigned index，我们就应该使用 unsigned index！这是完全合理的观点。只需格外小心，避免出现 signed／unsigned 不匹配。如果可能，除了索引之外不要将 index 循环变量用于其他用途。</p>
+<p data-tx-id="b21">许多开发者认为，既然标准库数组类型设计为使用 unsigned index，我们就应该使用 unsigned index！这是完全合理的观点。只需格外小心，避免出现 signed／unsigned 不匹配。如果可能，除了索引之外不要将 index 循环变量用于其他用途。</p>
 <p data-tx-id="b22">如果决定采用这种方式，具体应该使用哪种 unsigned 类型？</p>
-<p data-tx-id="b23">在 <a href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html#size_type">16.3 — std::vector 与 unsigned length 和下标问题</a> 中，我们提到标准库容器 class 定义了 nested typedef <code>size_type</code>，它是用于 array length 和 index 的 unsigned 整数类型。<code>size()</code> 成员函数返回 <code>size_type</code>，而 <code>operator[]</code> 使用 <code>size_type</code> 作为 index，因此以 <code>size_type</code> 作为 index 的类型，从技术上说是最一致、最安全的 unsigned 选择：它在所有情况下都能工作，包括 <code>size_type</code> 极少见地不是 <code>size_t</code> 的情况。例如：</p>
+<p data-tx-id="b23">在 <a href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html#size_type">16.3 — std::vector 与 unsigned length 和下标问题</a> 中，我们提到标准库容器类 定义了 nested typedef <code>size_type</code>，它是用于数组 length 和 index 的 unsigned 整数类型。<code>size()</code> 成员函数返回 <code>size_type</code>，而 <code>operator[]</code> 使用 <code>size_type</code> 作为 index，因此以 <code>size_type</code> 作为 index 的类型，从技术上说是最一致、最安全的 unsigned 选择：它在所有情况下都能工作，包括 <code>size_type</code> 极少见地不是 <code>size_t</code> 的情况。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -151,7 +151,7 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b24">然而，使用 <code>size_type</code> 有一个重大缺点：由于它是 nested type，使用时必须在名称前显式加上容器的完整模板名称，也就是说要输入 <code>std::vector&lt;int&gt;::size_type</code>，而不能只输入 <code>std::size_type</code>。这需要大量输入，难以阅读，并且随容器和元素类型变化。</p>
+<p data-tx-id="b24">然而，使用 <code>size_type</code> 有一个重大缺点：由于它是 nested 类型，使用时必须在名称前显式加上容器的完整模板名称，也就是说要输入 <code>std::vector&lt;int&gt;::size_type</code>，而不能只输入 <code>std::size_type</code>。这需要大量输入，难以阅读，并且随容器和元素类型变化。</p>
 <p data-tx-id="b25">在函数模板内使用时，可以用 <code>T</code> 表示模板实参。但还需要在类型前加上 <code>typename</code> 关键字：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
@@ -176,11 +176,11 @@ int main()
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b27">进阶阅读</p>
 <p data-tx-id="b28">任何依赖于包含模板参数的类型的名称都称为 <strong>dependent name</strong>。要将 dependent name 用作类型，必须在其前面加上关键字 <code>typename</code>。</p>
-<p data-tx-id="b29">在上例中，<code>std::vector&lt;T&gt;</code> 是带模板参数的类型，因此 nested type <code>std::vector&lt;T&gt;::size_type</code> 是 dependent name，作为类型使用时必须在前面加上 <code>typename</code>。</p></div>
-<p data-tx-id="b30">有时你可能会看到有人为 array 类型创建别名，让循环更易读：</p>
+<p data-tx-id="b29">在上例中，<code>std::vector&lt;T&gt;</code> 是带模板参数的类型，因此 nested 类型 <code>std::vector&lt;T&gt;::size_type</code> 是 dependent name，作为类型使用时必须在前面加上 <code>typename</code>。</p></div>
+<p data-tx-id="b30">有时你可能会看到有人为数组类型创建别名，让循环更易读：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    using arrayi = std::vector&lt;int&gt;;
     for (arrayi::size_type index { 0 }; index &lt; arr.size(); ++index)</code></pre>
-<p data-tx-id="b31">更通用的方法是让编译器为我们获取 array type 对象的类型，这样就不必显式指定容器类型或模板实参。为此可以使用 <strong>decltype</strong> 关键字，它返回其参数的类型。</p>
+<p data-tx-id="b31">更通用的方法是让编译器为我们获取数组类型对象的类型，这样就不必显式指定容器类型或模板实参。为此可以使用 <strong>decltype</strong> 关键字，它返回其参数的类型。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // arr is some non-reference type
     for (decltype(arr)::size_type index { 0 }; index &lt; arr.size(); ++index) // decltype(arr) resolves to std::vector&lt;int&gt;</code></pre>
 <p data-tx-id="b32">不过，如果 <code>arr</code> 是引用类型（例如通过 reference 传入的 array），上面的方法就不起作用。我们需要先从 <code>arr</code> 去除引用：</p>
@@ -200,29 +200,29 @@ void printArray(const std::vector&lt;T&gt;&amp; arr)
 <p data-tx-id="b38">如果使用 signed 循环变量，需要解决三个问题：</p>
 <ul>
 <li data-tx-id="b39">应该使用哪种 signed 类型？</li>
-<li data-tx-id="b40">如何以 signed 值获取 array length？</li>
+<li data-tx-id="b40">如何以 signed 值获取数组 length？</li>
 <li data-tx-id="b41">如何将 signed 循环变量转换为 unsigned index？</li>
 </ul>
 <p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-3" style="clear: both">应该使用哪种 signed 类型？</p>
 <p data-tx-id="b43">这里有三种（有时是四种）不错的选择。</p>
 <ol start="1">
-<li data-tx-id="b44">除非处理非常大的 array，否则使用 <code>int</code> 应该没有问题，尤其是在 int 为 4 字节的架构上。当没有特别的类型要求时，<code>int</code> 是我们默认使用的 signed 整数类型，这里也没有太多理由例外。</li>
-<li data-tx-id="b45">如果处理非常大的 array，或者希望更加谨慎，可以使用名称有些奇怪的 <code>std::ptrdiff_t</code>。这个 typedef 常用作与 <code>std::size_t</code> 对应的 signed 类型。</li>
-<li data-tx-id="b46">由于 <code>std::ptrdiff_t</code> 的名称比较奇怪，另一个好办法是为 index 定义自己的 type alias：</li>
+<li data-tx-id="b44">除非处理非常大的数组，否则使用 <code>int</code> 应该没有问题，尤其是在 int 为 4 字节的架构上。当没有特别的类型要求时，<code>int</code> 是我们默认使用的 signed 整数类型，这里也没有太多理由例外。</li>
+<li data-tx-id="b45">如果处理非常大的数组，或者希望更加谨慎，可以使用名称有些奇怪的 <code>std::ptrdiff_t</code>。这个 typedef 常用作与 <code>std::size_t</code> 对应的 signed 类型。</li>
+<li data-tx-id="b46">由于 <code>std::ptrdiff_t</code> 的名称比较奇怪，另一个好办法是为 index 定义自己的类型 alias：</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using Index = std::ptrdiff_t;
 
 // Sample loop using index
 for (Index index{ 0 }; index &lt; static_cast&lt;Index&gt;(arr.size()); ++index)</code></pre>
 <p data-tx-id="b47">我们会在下一节展示完整示例。</p>
-<p data-tx-id="b48">定义自己的 type alias 还有一个潜在的未来好处：如果 C++ 标准库将来发布专门用于 signed index 的类型，可以轻松修改 <code>Index</code>，让它成为该类型的别名，或者查找并替换 <code>Index</code> 为新类型的名称。</p>
+<p data-tx-id="b48">定义自己的类型 alias 还有一个潜在的未来好处：如果 C++ 标准库将来发布专门用于 signed index 的类型，可以轻松修改 <code>Index</code>，让它成为该类型的别名，或者查找并替换 <code>Index</code> 为新类型的名称。</p>
 <ol start="4">
 <li data-tx-id="b49">如果可以从初始化器推导循环变量的类型，就可以使用 <code>auto</code> 让编译器推导：</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    for (auto index{ static_cast&lt;std::ptrdiff_t&gt;(arr.size())-1 }; index &gt;= 0; --index)</code></pre>
 <p data-tx-id="b50">在 C++23 中，可以使用 <code>Z</code> 后缀定义一个字面量，其类型是与 <code>std::size_t</code> 对应的 signed 类型，很可能是 <code>std::ptrdiff_t</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    for (auto index{ 0Z }; index &lt; static_cast&lt;std::ptrdiff_t&gt;(arr.size()); ++index)</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b51" id="sec-4" style="clear: both">以 signed 值获取 array length</p>
+<p class="cpp-section cpp-topline" data-tx-id="b51" id="sec-4" style="clear: both">以 signed 值获取数组 length</p>
 <ol start="1">
 <li data-tx-id="b52">在 C++20 之前，最好的选择是使用 <code>static_cast</code> 将 <code>size()</code> 成员函数或 <code>std::size()</code> 的返回值转换为 signed 类型：</li>
 </ol>
@@ -260,7 +260,7 @@ int main()
 <ol start="2">
 <li data-tx-id="b55">在 C++20 中，使用 <code>std::ssize()</code>：</li>
 </ol>
-<p data-tx-id="b56">如果想进一步证明 C++ 设计者现在认为应该使用 signed index，可以看看 C++20 引入的 <code>std::ssize()</code>。该函数以 signed 类型（很可能是 <code>ptrdiff_t</code>）返回 array 类型的 size。</p>
+<p data-tx-id="b56">如果想进一步证明 C++ 设计者现在认为应该使用 signed index，可以看看 C++20 引入的 <code>std::ssize()</code>。该函数以 signed 类型（很可能是 <code>ptrdiff_t</code>）返回数组类型的 size。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -276,7 +276,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b57" id="sec-5" style="clear: both">将 signed 循环变量转换为 unsigned index</p>
 <p data-tx-id="b58">使用 signed 循环变量后，每当尝试把它用作 index 时，都会遇到隐式符号转换警告。因此，在打算将 signed 循环变量用作 index 的地方，需要某种方法将它转换为 unsigned 值。</p>
 <ol start="1">
-<li data-tx-id="b59">显而易见的选择是将 signed 循环变量用 static cast 转换为 unsigned index，前例展示过这种做法。遗憾的是，每次对 array 进行下标访问时都需要这样做，这会使 array index 难以阅读。</li>
+<li data-tx-id="b59">显而易见的选择是将 signed 循环变量用 static cast 转换为 unsigned index，前例展示过这种做法。遗憾的是，每次对数组进行下标访问时都需要这样做，这会使数组 index 难以阅读。</li>
 <li data-tx-id="b60">使用名称较短的转换函数：</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -306,13 +306,13 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b61">在上例中，我们创建了名为 <code>toUZ()</code> 的函数，专门用于将整数值转换为 <code>std::size_t</code> 类型的值。这样就可以用 <code>arr[toUZ(index)]</code> 索引 array，可读性相当不错。</p>
+<p data-tx-id="b61">在上例中，我们创建了名为 <code>toUZ()</code> 的函数，专门用于将整数值转换为 <code>std::size_t</code> 类型的值。这样就可以用 <code>arr[toUZ(index)]</code> 索引数组，可读性相当不错。</p>
 <ol start="3">
 <li data-tx-id="b62">使用自定义 view</li>
 </ol>
-<p data-tx-id="b63">在前面的课程中，我们讨论过 <code>std::string</code> 拥有一个 string，而 <code>std::string_view</code> 是对其他位置已有 string 的 view。<code>std::string_view</code> 的一个优点是，它可以查看不同类型的 string（C-style string 字面量、<code>std::string</code> 和其他 <code>std::string_view</code>），同时为我们提供一致的使用接口。</p>
-<p data-tx-id="b64">虽然不能修改标准库容器，让它们接受 signed 整数 index，但我们可以创建自己的自定义 view class 来“查看”标准库容器 class，并借此定义自己想要的接口行为。</p>
-<p data-tx-id="b65">在下面的示例中，我们定义一个自定义 view class，可以查看任何支持索引的标准库容器。这个接口会完成两件事：</p>
+<p data-tx-id="b63">在前面的课程中，我们讨论过 <code>std::string</code> 拥有一个字符串，而 <code>std::string_view</code> 是对其他位置已有字符串的 view。<code>std::string_view</code> 的一个优点是，它可以查看不同类型的字符串（C-style 字符串字面量、<code>std::string</code> 和其他 <code>std::string_view</code>），同时为我们提供一致的使用接口。</p>
+<p data-tx-id="b64">虽然不能修改标准库容器，让它们接受 signed 整数 index，但我们可以创建自己的自定义 view 类来“查看”标准库容器类，并借此定义自己想要的接口行为。</p>
+<p data-tx-id="b65">在下面的示例中，我们定义一个自定义 view 类，可以查看任何支持索引的标准库容器。这个接口会完成两件事：</p>
 <ul>
 <li data-tx-id="b66">允许我们通过 <code>operator[]</code> 使用 signed 整数类型访问元素。</li>
 <li data-tx-id="b67">以 signed 整数类型获取容器 length，因为 <code>std::ssize()</code> 仅在 C++20 中可用。</li>
@@ -360,8 +360,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b71" id="sec-6" style="clear: both">转而索引底层 C-style array</p>
-<p data-tx-id="b72">在 <a href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html">16.3 — std::vector 与 unsigned length 和下标问题</a> 中，我们提到可以不直接索引标准库容器，而是调用 <code>data()</code> 成员函数并索引其结果。由于 <code>data()</code> 以 C-style array 的形式返回 array 数据，而 C-style array 允许使用 signed 和 unsigned 值进行索引，因此可以避免符号转换问题。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b71" id="sec-6" style="clear: both">转而索引底层 C-style 数组</p>
+<p data-tx-id="b72">在 <a href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html">16.3 — std::vector 与 unsigned length 和下标问题</a> 中，我们提到可以不直接索引标准库容器，而是调用 <code>data()</code> 成员函数并索引其结果。由于 <code>data()</code> 以 C-style 数组的形式返回数组数据，而 C-style 数组允许使用 signed 和 unsigned 值进行索引，因此可以避免符号转换问题。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     std::vector arr{ 9, 7, 5, 3, 1 };
@@ -375,21 +375,21 @@ int main()
 <p data-tx-id="b73">我们认为这是各种索引方案中最好的方法：</p>
 <ul>
 <li data-tx-id="b74">可以使用 signed 循环变量和 index。</li>
-<li data-tx-id="b75">不必定义任何自定义类型或 type alias。</li>
+<li data-tx-id="b75">不必定义任何自定义类型或类型 alias。</li>
 <li data-tx-id="b76">使用 <code>data()</code> 对可读性的影响不大。</li>
 <li data-tx-id="b77">优化后的代码应该没有性能损失。</li>
 </ul>
 <p class="cpp-section cpp-topline" data-tx-id="b78" id="sec-7" style="clear: both">唯一明智的选择：完全避免索引！</p>
 <p data-tx-id="b79">以上方案各有缺点，因此很难推荐其中某一种。不过还有一个比其他方案明智得多的选择：完全避免使用整数值索引。</p>
-<p data-tx-id="b80">C++ 还提供了几种完全不使用 index 来遍历 array 的方法。没有 index，就不会遇到这些 signed／unsigned 转换问题。</p>
-<p data-tx-id="b81">两种常见的无索引 array traversal 方法是基于范围的 for 循环和迭代器。</p>
+<p data-tx-id="b80">C++ 还提供了几种完全不使用 index 来遍历数组的方法。没有 index，就不会遇到这些 signed／unsigned 转换问题。</p>
+<p data-tx-id="b81">两种常见的无索引数组 traversal 方法是基于范围的 for 循环和迭代器。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b82">相关内容</p>
 <p data-tx-id="b83">我们在下一节（<a href="cpp-tutorial__range-based-for-loops-for-each.html">16.8 — 基于范围的 for 循环（for-each）</a>）中介绍 ranged-for 循环。<br/>我们在后续课程 <a href="cpp-tutorial__introduction-to-iterators.html">18.2 — 迭代器简介</a> 中介绍迭代器。</p></div>
-<p data-tx-id="b84">如果 index 变量仅用于遍历 array，应优先选择不使用 index 的方法。</p>
+<p data-tx-id="b84">如果 index 变量仅用于遍历数组，应优先选择不使用 index 的方法。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b85">最佳实践（Best practice）</p>
-<p data-tx-id="b86">只要可能，避免使用整数值索引 array。</p></div>
+<p data-tx-id="b86">只要可能，避免使用整数值索引数组。</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__range-based-for-loops-for-each.html">
 <div class="nav-button nav-button-next">
@@ -403,7 +403,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b90">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b91"><span class="nav-button-lesson-number">16.6</span>Array 与循环</div>
+<div class="nav-button-lesson" data-tx-id="b91"><span class="nav-button-lesson-number">16.6</span>数组与循环</div>
 </div>
 </div></a>
 </div></div>

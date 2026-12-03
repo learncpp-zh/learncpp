@@ -123,7 +123,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b11">在上例中，我们创建了一个名为 <code>passByRef()</code> 的函数模板，它具有一个类型为 <code>const std::vector&lt;T&gt;&amp;</code> 的参数。<code>T</code> 定义在上一行的模板参数声明中：<code>template &lt;typename T</code>。<code>T</code> 是标准的 type 模板参数，允许调用方指定元素类型。</p>
+<p data-tx-id="b11">在上例中，我们创建了一个名为 <code>passByRef()</code> 的函数模板，它具有一个类型为 <code>const std::vector&lt;T&gt;&amp;</code> 的参数。<code>T</code> 定义在上一行的模板参数声明中：<code>template &lt;typename T</code>。<code>T</code> 是标准的类型模板参数，允许调用方指定元素类型。</p>
 <p data-tx-id="b12">因此，当我们从 <code>main()</code> 调用 <code>passByRef(primes)</code> 时（其中 <code>primes</code> 定义为 <code>std::vector&lt;int&gt;</code>），编译器会实例化并调用 <code>void passByRef(const std::vector&lt;int&gt;&amp; arr)</code>。</p>
 <p data-tx-id="b13">当我们从 <code>main()</code> 调用 <code>passByRef(dbl)</code> 时（其中 <code>dbl</code> 定义为 <code>std::vector&lt;double&gt;</code>），编译器会实例化并调用 <code>void passByRef(const std::vector&lt;double&gt;&amp; arr)</code>。</p>
 <p data-tx-id="b14">这样，我们创建了一个函数模板，可以实例化出处理任意元素类型和 length 的 <code>std::vector</code> 实参的函数！</p>
@@ -169,8 +169,8 @@ int main()
 }</code></pre>
 <p data-tx-id="b18">这两种方式都能接受<em>任何</em>可以通过编译的类型的实参。在编写可能不只操作 <code>std::vector</code> 的函数时，这种做法可能很有用。例如，上面的函数也适用于 <code>std::array</code>、<code>std::string</code>，或者其他我们可能根本没有考虑到的类型。</p>
 <p data-tx-id="b19">这种方法的潜在缺点是，如果传入的对象类型虽然能编译，但在语义上不合理，就可能导致 bug。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">对 array length 进行 assertion</p>
-<p data-tx-id="b21">考虑下面这个与上面类似的 template 函数：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">对数组 length 进行 assertion</p>
+<p data-tx-id="b21">来看下面这个与上面类似的 template 函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -188,7 +188,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b22">虽然 <code>printElement3(arr)</code> 在这里运行正常，但程序中有一个潜在 bug，可能会让不留意的程序员中招。你看出来了吗？</p>
-<p data-tx-id="b23">上面的程序打印 index 为 3 的 array 元素的值。只要 array 中有 index 为 3 的有效元素，这就没有问题。但即使传入的 array 中 index 3 越界，编译器也会允许。例如：</p>
+<p data-tx-id="b23">上面的程序打印 index 为 3 的数组元素的值。只要数组中有 index 为 3 的有效元素，这就没有问题。但即使传入的数组中 index 3 越界，编译器也会允许。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -209,7 +209,7 @@ int main()
 <p data-tx-id="b25">一种选择是对 <code>arr.size()</code> 做 assertion，以便在 debug 构建配置下运行时捕获这类错误。由于 <code>std::vector::size()</code> 是 non-constexpr 函数，这里只能进行运行时 assertion。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b26">小贴士（Tip）</p>
-<p data-tx-id="b27">更好的选择是：需要对 array length 进行 assertion 时避免使用 <code>std::vector</code>。使用支持 <code>constexpr</code> array 的类型（例如 <code>std::array</code>）可能更合适，因为可以对 constexpr array 的 length 使用 <code>static_assert</code>。我们会在后续课程 <a href="cpp-tutorial__passing-and-returning-stdarray.html">17.3 — 传递与返回 std::array</a> 中介绍。</p></div>
+<p data-tx-id="b27">更好的选择是：需要对数组 length 进行 assertion 时避免使用 <code>std::vector</code>。使用支持 <code>constexpr</code> 数组的类型（例如 <code>std::array</code>）可能更合适，因为可以对 constexpr 数组的 length 使用 <code>static_assert</code>。我们会在后续课程 <a href="cpp-tutorial__passing-and-returning-stdarray.html">17.3 — 传递与返回 std::array</a> 中介绍。</p></div>
 <p data-tx-id="b28">最好的选择是一开始就避免编写依赖用户传入具有最小 length 的 vector 的函数。</p>
 <p></p><p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-3" style="clear: both">测验时间（Quiz time）</p><p class="cpp-quiz-question" data-tx-id="b30" style="clear: both">问题 1</p><p></p>
 <p data-tx-id="b31">编写一个接收两个参数的函数：一个 <code>std::vector</code> 和一个 index。如果 index 越界，打印错误；如果 index 在范围内，打印该元素的值。</p>

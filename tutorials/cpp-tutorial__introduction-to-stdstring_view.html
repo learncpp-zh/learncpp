@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">5.8 — std::string_view 简介</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">考虑下面的程序：</p>
+<p data-tx-id="b1">请看下面的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -56,7 +56,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b2">执行 <code>x</code> 的定义时，初始化值 <code>5</code> 被复制到为变量 <code>int x</code> 分配的内存中。对于基础类型，初始化和复制变量很快。</p>
-<p data-tx-id="b3">现在考虑这个类似的程序：</p>
+<p data-tx-id="b3">现在来看一个类似的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
@@ -67,8 +67,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b4">初始化 <code>s</code> 时，C 风格 string 字面量 <code>"Hello, world!"</code> 被复制到为 <code>std::string s</code> 分配的内存中。与基础类型不同，初始化和复制 <code>std::string</code> 较慢。</p>
-<p data-tx-id="b5">在上面的程序中，我们对 <code>s</code> 所做的只是将其值打印到控制台，然后 <code>s</code> 被销毁。我们实际上复制了“Hello, world!”，只是为了打印然后销毁这个副本。这效率不高。</p>
+<p data-tx-id="b4">初始化 <code>s</code> 时，C 风格字符串字面量 <code>"Hello, world!"</code> 被复制到为 <code>std::string s</code> 分配的内存中。与基础类型不同，初始化和复制 <code>std::string</code> 较慢。</p>
+<p data-tx-id="b5">在上面的程序中，我们对 <code>s</code> 所做的只是将其值打印到控制台，然后 <code>s</code> 被销毁。我们实际上复制了“Hello, world!”，只是为了打印然后销毁这个副本。这种做法效率较低。</p>
 <p data-tx-id="b6">在这个例子中，我们看到类似情况：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -85,9 +85,9 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b7">这个例子对 C 风格 string“Hello, world!”进行了两次复制：一次是在 <code>main()</code> 中初始化 <code>s</code> 时，另一次是在 <code>printString()</code> 中初始化参数 <code>str</code> 时。仅仅为了打印 string 就进行了这么多不必要的复制！</p>
+<p data-tx-id="b7">这个例子对 C 风格字符串“Hello, world!”进行了两次复制：一次是在 <code>main()</code> 中初始化 <code>s</code> 时，另一次是在 <code>printString()</code> 中初始化参数 <code>str</code> 时。仅仅为了打印字符串就进行了这么多不必要的复制！</p>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">std::string_view <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
-<p data-tx-id="b9">为了解决 <code>std::string</code> 初始化或复制代价较高的问题，C++17 引入了 <code>std::string_view</code>，它位于 &lt;string_view&gt; header 中。<code>std::string_view</code> 提供对<em>现有</em> string 的只读访问，而不进行复制；该 string 可以是 C 风格 string、<code>std::string</code> 或另一个 <code>std::string_view</code>。<strong>只读（read-only）</strong>意味着我们可以访问和使用被查看的值，但不能修改它。</p>
+<p data-tx-id="b9">为了解决 <code>std::string</code> 初始化或复制代价较高的问题，C++17 引入了 <code>std::string_view</code>，它位于 <string_view> 头文件中。<code>std::string_view</code> 提供对<em>现有</em> 字符串的只读访问，而不进行复制；该字符串可以是 C 风格字符串、<code>std::string</code> 或另一个 <code>std::string_view</code>。<strong>只读（read-only）</strong>意味着我们可以访问和使用被查看的值，但不能修改它。</string_view></p>
 <p data-tx-id="b10">下面的例子与前一个相同，只是我们将 <code>std::string</code> 替换为 <code>std::string_view</code>。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string_view&gt; // C++17
@@ -105,13 +105,13 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b11">这个程序产生与前一个相同的输出，但没有复制 string“Hello, world!”。</p>
-<p data-tx-id="b12">当使用 C 风格 string 字面量 <code>"Hello, world!"</code> 初始化 <code>std::string_view s</code> 时，<code>s</code> 提供对“Hello, world!”的只读访问，不复制 string。将 <code>s</code> 传给 <code>printSV()</code> 时，参数 <code>str</code> 使用 <code>s</code> 初始化。这让我们可以通过 <code>str</code> 访问“Hello, world!”，同样不复制 string。</p>
+<p data-tx-id="b11">这个程序产生与前一个相同的输出，但没有复制字符串“Hello, world!”。</p>
+<p data-tx-id="b12">当使用 C 风格字符串字面量 <code>"Hello, world!"</code> 初始化 <code>std::string_view s</code> 时，<code>s</code> 提供对“Hello, world!”的只读访问，不复制字符串。将 <code>s</code> 传给 <code>printSV()</code> 时，参数 <code>str</code> 使用 <code>s</code> 初始化。这让我们可以通过 <code>str</code> 访问“Hello, world!”，同样不复制字符串。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b13">最佳实践（Best practice）</p>
-<p data-tx-id="b14">需要只读 string 时，优先使用 <code>std::string_view</code> 而不是 <code>std::string</code>，尤其是函数参数。</p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both"><code>std::string_view</code> 可以使用多种不同类型的 string 初始化</p>
-<p data-tx-id="b16"><code>std::string_view</code> 的一个优点是非常灵活。<code>std::string_view</code> 对象可以使用 C 风格 string、<code>std::string</code> 或另一个 <code>std::string_view</code> 初始化：</p>
+<p data-tx-id="b14">需要只读字符串时，优先使用 <code>std::string_view</code> 而不是 <code>std::string</code>，尤其是函数参数。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both"><code>std::string_view</code> 可以使用多种不同类型的字符串初始化</p>
+<p data-tx-id="b16"><code>std::string_view</code> 的一个优点是非常灵活。<code>std::string_view</code> 对象可以使用 C 风格字符串、<code>std::string</code> 或另一个 <code>std::string_view</code> 初始化：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 #include &lt;string_view&gt;
@@ -130,8 +130,8 @@ int main()
        
     return 0;
 }</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-2" style="clear: both"><code>std::string_view</code> 参数接受多种不同类型的 string 实参</p>
-<p data-tx-id="b18">C 风格 string 和 <code>std::string</code> 都会隐式转换为 <code>std::string_view</code>。因此，<code>std::string_view</code> 参数接受 C 风格 string、<code>std::string</code> 或 <code>std::string_view</code> 类型的实参：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-2" style="clear: both"><code>std::string_view</code> 参数接受多种不同类型的字符串实参</p>
+<p data-tx-id="b18">C 风格字符串和 <code>std::string</code> 都会隐式转换为 <code>std::string_view</code>。因此，<code>std::string_view</code> 参数接受 C 风格字符串、<code>std::string</code> 或 <code>std::string_view</code> 类型的实参：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 #include &lt;string_view&gt;
@@ -184,7 +184,7 @@ int main()
 	return 0;
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b25" id="sec-4" style="clear: both">赋值会改变 <code>std::string_view</code> 所查看的内容</p>
-<p data-tx-id="b26">给 <code>std::string_view</code> 赋予新的 string，会使 <code>std::string_view</code> 查看新 string。它不会以任何方式修改先前查看的 string。</p>
+<p data-tx-id="b26">给 <code>std::string_view</code> 赋予新的字符串，会使 <code>std::string_view</code> 查看新字符串。它不会以任何方式修改先前查看的字符串。</p>
 <p data-tx-id="b27">下面的例子说明了这一点：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -203,9 +203,9 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b28">在上面的例子中，<code>sv = "John"</code> 使 <code>sv</code> 现在查看 string <code>"John"</code>。它不会改变 <code>name</code> 保存的值，后者仍为 <code>"Alex"</code>。</p>
+<p data-tx-id="b28">在上面的例子中，<code>sv = "John"</code> 使 <code>sv</code> 现在查看字符串 <code>"John"</code>。它不会改变 <code>name</code> 保存的值，后者仍为 <code>"Alex"</code>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-5" style="clear: both"><code>std::string_view</code> 的字面量</p>
-<p data-tx-id="b30">默认情况下，双引号 string 字面量是 C 风格 string 字面量。可以在双引号 string 字面量后使用 <code>sv</code> 后缀，创建 <code>std::string_view</code> 类型的 string 字面量。<code>sv</code> 必须小写。</p>
+<p data-tx-id="b30">默认情况下，双引号字符串字面量是 C 风格字符串字面量。可以在双引号字符串字面量后使用 <code>sv</code> 后缀，创建 <code>std::string_view</code> 类型的字符串字面量。<code>sv</code> 必须小写。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;      // for std::string
 #include &lt;string_view&gt; // for std::string_view
@@ -224,8 +224,8 @@ int main()
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b31">相关内容</p>
 <p data-tx-id="b32">我们在 <a href="cpp-tutorial__introduction-to-stdstring.html">5.7 节——std::string 简介</a>讨论了这种 <code>using namespace</code> 的用法。同样的建议也适用于此处。</p></div>
-<p data-tx-id="b33">使用 C 风格 string 字面量初始化 <code>std::string_view</code> 对象是可以的，不需要使用 <code>std::string_view</code> 字面量初始化。</p>
-<p data-tx-id="b34">话虽如此，使用 <code>std::string_view</code> 字面量初始化 <code>std::string_view</code> 也不会造成问题，因为这类字面量实际上是经过包装的 C 风格 string 字面量。</p>
+<p data-tx-id="b33">使用 C 风格字符串字面量初始化 <code>std::string_view</code> 对象是可以的，不需要使用 <code>std::string_view</code> 字面量初始化。</p>
+<p data-tx-id="b34">话虽如此，使用 <code>std::string_view</code> 字面量初始化 <code>std::string_view</code> 也不会造成问题，因为这类字面量实际上是经过包装的 C 风格字符串字面量。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-6" style="clear: both">constexpr <code>std::string_view</code></p>
 <p data-tx-id="b36">与 <code>std::string</code> 不同，<code>std::string_view</code> 完全支持 constexpr：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -238,7 +238,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b37">这使得需要 string 符号常量时，<code>constexpr std::string_view</code> 成为首选。</p>
+<p data-tx-id="b37">这使得需要字符串符号常量时，<code>constexpr std::string_view</code> 成为首选。</p>
 <p data-tx-id="b38">我们将在下一节继续讨论 <code>std::string_view</code>。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__stdstring_view-part-2.html">
