@@ -78,19 +78,19 @@
 </tr>
 <tr>
 <td data-tx-id="b17">good()</td>
-<td data-tx-id="b18">如果设置了流正常（goodbit），返回 true。</td>
+<td data-tx-id="b18">流处于 goodbit 状态（一切正常）时返回 true。</td>
 </tr>
 <tr>
 <td data-tx-id="b19">bad()</td>
-<td data-tx-id="b20">如果设置了发生致命错误（badbit），返回 true。</td>
+<td data-tx-id="b20">badbit 被设置（发生致命错误）时返回 true。</td>
 </tr>
 <tr>
 <td data-tx-id="b21">eof()</td>
-<td data-tx-id="b22">如果设置了流已到达文件末尾（eofbit），返回 true。</td>
+<td data-tx-id="b22">eofbit 被设置（流到达文件末尾）时返回 true。</td>
 </tr>
 <tr>
 <td data-tx-id="b23">fail()</td>
-<td data-tx-id="b24">如果设置了发生非致命错误（failbit），返回 true。</td>
+<td data-tx-id="b24">failbit 被设置（发生非致命错误）时返回 true。</td>
 </tr>
 <tr>
 <td data-tx-id="b25">clear()</td>
@@ -113,13 +113,13 @@
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; "Enter your age: ";
 int age {};
 std::cin &gt;&gt; age;</code></pre>
-<p data-tx-id="b34">注意，这个程序期望用户输入整数。但如果用户输入非数字数据（例如“Alex”），cin 就无法向 age 提取任何内容，failbit 会被设置。</p>
+<p data-tx-id="b34">这个程序要求用户输入整数。如果用户输入“Alex”等非数字内容，cin 就无法从中提取数值并存入 age，于是会设置 failbit。</p>
 <p data-tx-id="b35">如果发生错误并使流处于 goodbit 以外的任何状态，之后对该流的操作都会被忽略。可以通过调用 clear() 函数清除此状态。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b36" id="sec-1" style="clear: both">输入验证</p>
 <p data-tx-id="b37"><strong>输入验证（input validation）</strong>是检查用户输入是否满足一组条件的过程。输入验证通常可以分为字符串验证和数值验证两种。</p>
 <p data-tx-id="b38">进行字符串验证时，我们将所有用户输入作为字符串接收，然后根据格式是否合适接受或拒绝该字符串。例如，如果要求用户输入电话号码，可能希望确保输入的数据有十位数字。在大多数语言中（尤其是 Perl 和 PHP 之类的脚本语言），这通过正则表达式完成。C++ 标准库也有<a href="https://en.cppreference.com/w/cpp/regex">正则表达式库</a>。由于正则表达式与手动字符串验证相比速度较慢，只有在不关心性能（编译期和运行期）或手动验证过于繁琐时才应使用。</p>
-<p data-tx-id="b39">进行数值验证时，我们通常关心确保用户输入的数字处于特定范围内（例如 0 到 20 之间）。但与字符串验证不同，用户有可能输入完全不是数字的内容，我们也需要处理这些情况。</p>
-<p data-tx-id="b40">为了帮助我们，C++ 提供了许多有用的函数，可用于判断特定字符是否为数字或字母。以下函数位于 cctype 头文件中：</p>
+<p data-tx-id="b39">数值验证通常需要确保用户输入的数值在指定范围内，例如 0 到 20 之间。但与字符串验证不同，用户也可能输入完全不是数字的内容，这些情况同样需要处理。</p>
+<p data-tx-id="b40">C++ 提供了许多实用函数，可以判断一个字符是否为数字、字母等。下面这些函数都在 cctype 头文件中：</p>
 <div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
 <tbody><tr>
 <th data-tx-id="b41">函数</th>
@@ -200,8 +200,8 @@ int main()
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b65">作者注</p>
 <p data-tx-id="b66">读者“Waldo”在<a href="#comment-571052">这里</a>提供了一个 C++20 解决方案（使用 std::ranges）来解决这些不足。</p></div>
-<p data-tx-id="b67">现在来看另一个例子：要求用户输入电话号码。与长度可变且每个字符验证条件相同的用户名不同，电话号码长度固定，但验证条件取决于字符的位置。因此，我们将采用另一种方法验证电话号码输入：编写一个函数，将用户输入与预定模板比较，检查是否匹配。模板的工作方式如下：</p>
-<p data-tx-id="b68"># 匹配用户输入中的任意数字。<br/>@ 匹配用户输入中的任意字母。<br/>_ 匹配任意空白字符。<br/>? 匹配任意内容。<br/>其他情况下，用户输入与模板中的字符必须完全匹配。</p>
+<p data-tx-id="b67">再看一个要求用户输入电话号码的例子。姓名长度可变，对其中每个字符的验证规则都相同；电话号码则有固定长度，而且不同位置的字符需要满足不同规则。因此，这次采用另一种方法：编写一个函数，将用户输入与预先定义的格式模板逐项比较。模板规则如下：</p>
+<p data-tx-id="b68"># 匹配用户输入中的任意数字。<br/>@ 匹配用户输入中的任意字母。<br/>_ 匹配任意空白字符。<br/>? 匹配任意字符。<br/>除此之外，输入中的字符必须与模板中的字符完全一致。</p>
 <p data-tx-id="b69">因此，如果要求函数匹配模板“(###) ###-####”，就意味着我们期望用户依次输入一个“(”字符、三个数字、一个“)”字符、一个空格、三个数字、一个连字符和另外四个数字。如果任何一项不匹配，就拒绝输入。</p>
 <p data-tx-id="b70">代码如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // std::equal
@@ -425,7 +425,7 @@ int main()
 
   std::cout &lt;&lt; "You entered: " &lt;&lt; age &lt;&lt; '\n';
 }</code></pre>
-<p data-tx-id="b84">这种方法相比直接提取数值所需的工作量是多还是少，取决于你的验证参数和限制。</p>
+<p data-tx-id="b84">这种方法比直接提取数值更省事还是更繁琐，取决于具体的验证要求和限制。</p>
 <p data-tx-id="b85">如你所见，在 C++ 中进行输入验证需要大量工作。好在许多这类任务（例如将数值作为字符串验证）可以轻松写成函数，以便在各种场景中复用。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__basic-file-io.html">

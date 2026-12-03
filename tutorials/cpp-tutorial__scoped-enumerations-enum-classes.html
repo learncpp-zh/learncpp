@@ -75,11 +75,11 @@ int main()
 <p data-tx-id="b2">该程序输出：</p>
 <pre>color and fruit are equal
 </pre>
-<p data-tx-id="b3">当比较 <code>color</code> 和 <code>fruit</code> 时，编译器会先查找是否知道如何比较 <code>Color</code> 和 <code>Fruit</code>，结果不知道。接下来，它会尝试将 <code>Color</code> 和/或 <code>Fruit</code> 转换为整数以寻找匹配项。最终编译器发现，只要把两者都转换为整数，就能进行比较。由于 <code>color</code> 和 <code>fruit</code> 被设为的枚举项都会转换为整数值 <code>0</code>，因此 <code>color</code> 将等于 <code>fruit</code>。</p>
+<p data-tx-id="b3">当比较 <code>color</code> 和 <code>fruit</code> 时，编译器会先查找是否知道如何比较 <code>Color</code> 和 <code>Fruit</code>，结果不知道。接下来，它会尝试将 <code>Color</code> 和/或 <code>Fruit</code> 转换为整数以寻找匹配项。最终编译器发现，只要把两者都转换为整数，就能进行比较。由于 <code>color</code> 和 <code>fruit</code> 各自对应的枚举项都会转换为整数值 <code>0</code>，因此 <code>color</code> 将等于 <code>fruit</code>。</p>
 <p data-tx-id="b4">这在语义上毫无意义，因为 <code>color</code> 和 <code>fruit</code> 来自不同的枚举，本就不应该相互比较。使用标准的无作用域枚举时，没有简单的方法能阻止这种行为。</p>
 <p data-tx-id="b5">正是由于此类问题，再加上命名空间污染问题（在全局作用域中定义的无作用域枚举会将其枚举项放入全局命名空间），C++ 设计者决定需要一种更干净的枚举方案。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">有作用域枚举（Scoped enumerations）</p>
-<p data-tx-id="b7">这个解决方案就是 <strong>有作用域枚举（scoped enumeration）</strong>（在 C++ 中常称为 <strong>enum class</strong>，原因很快就会明了）。</p>
+<p data-tx-id="b7">这个解决方案就是<strong>有作用域枚举（scoped enumeration）</strong>（在 C++ 中常称为 <strong>enum class</strong>，原因很快就会明了）。</p>
 <p data-tx-id="b8">有作用域枚举的工作方式与无作用域枚举（<a href="cpp-tutorial__unscoped-enumerations.html">13.2 -- 无作用域枚举</a>）相似，但有两个主要区别：它们不会隐式转换为整数，而且枚举项<em>仅</em>被放入枚举自身的作用域区域中（而不会进入定义该枚举的作用域区域）。</p>
 <p data-tx-id="b9">要创建有作用域枚举，我们使用关键字 <code>enum class</code>。有作用域枚举定义的其余部分与无作用域枚举完全相同。下面是一个例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -205,7 +205,7 @@ int main()
 <p data-tx-id="b26">尽管有作用域枚举具有诸多优势，但无作用域枚举在 C++ 中依然很常用，因为有时我们确实希望能够隐式转换为 int（写一大堆 static_cast 会很烦人），而且也不需要额外的命名空间隔离。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-3" style="clear: both"><a name="operatorplus"></a>简化有作用域枚举项到整数的转换（进阶） <a href="#operatorplus"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
 <p data-tx-id="b28">有作用域枚举很好用，但缺少到整数的隐式转换有时会带来不便。如果我们需要频繁将有作用域枚举转换为整数（例如想把有作用域枚举项用作数组下标），每次转换都不得不写 static_cast 会让代码变得非常杂乱。</p>
-<p data-tx-id="b29">如果你发现自己处于需要让有作用域枚举项更容易转换为整数的场景，一个实用的技巧是重载一元 <code>operator+</code> 来执行这种转换：</p>
+<p data-tx-id="b29">如果你需要更方便地将有作用域枚举项转换为整数，一个实用的技巧是重载一元 <code>operator+</code> 来执行这种转换：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;type_traits&gt; // for std::underlying_type_t
 
@@ -275,8 +275,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b35">在上面的例子中，<code>Color</code> 是一个 enum class，因此我们通常需要使用完全限定名（如 <code>Color::blue</code>）来访问其枚举项。然而，在 <code>getColor()</code> 函数内部，我们添加了 <code>using enum Color;</code> 语句，这使我们可以不带 <code>Color::</code> 前缀直接访问这些枚举项。</p>
-<p data-tx-id="b36">这省去了在 switch 语句内部反复书写多个冗余且显而易见的前缀。</p>
+<p data-tx-id="b35">上例中，<code>Color</code> 是一个 enum class，因此我们通常需要使用完全限定名（如 <code>Color::blue</code>）来访问其枚举项。然而，在 <code>getColor()</code> 函数内部，我们添加了 <code>using enum Color;</code> 语句，这使我们可以不带 <code>Color::</code> 前缀直接访问这些枚举项。</p>
+<p data-tx-id="b36">这省去了在 switch 语句内部反复书写冗长且多余的前缀的麻烦。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-5" style="clear: both">测验时间（Quiz time）</p>
 <p class="cpp-quiz-question" data-tx-id="b38" style="clear: both">问题 #1</p>
 <p data-tx-id="b39">定义一个名为 Animal 的 enum class，包含以下动物：pig、chicken、goat、cat、dog、duck。编写一个名为 getAnimalName() 的函数，接收一个 Animal 形参并使用 switch 语句以 std::string_view（如果你使用 C++14 则用 std::string）返回该动物的名称。再编写另一个名为 printNumberOfLegs() 的函数，使用 switch 语句打印每种动物用几条腿行走。确保两个函数都有一个打印错误信息的 default 分支。在 main() 中分别用 cat 和 chicken 调用 printNumberOfLegs()。你的输出应如下所示：</p>

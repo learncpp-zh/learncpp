@@ -96,7 +96,7 @@ int main()
     
     return 0;
 }</code></pre>
-<p data-tx-id="b7">这样做有几个优点：我们不再需要担心空指针解引用，而且可以直接传入字面量或其他 rvalue 作为实参。</p>
+<p data-tx-id="b7">这样做有几个优点：不再需要担心空指针解引用，而且可以直接传入字面量或其他 右值 作为实参。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-1" style="clear: both">改变指针形参所指向的对象</p>
 <p data-tx-id="b9">当我们向函数传递一个地址时，该地址会从实参拷贝到指针形参中（这没问题，因为拷贝地址很快）。现在来看下面这个程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -199,7 +199,7 @@ print(int*): null
 <p data-tx-id="b26">当传入整数值 <code>0</code> 作为实参时，编译器会优先选择 <code>print(int)</code> 而不是 <code>print(int*)</code>。当我们本意是想用空指针实参调用 <code>print(int*)</code> 时，这就会导致意外结果。</p>
 <p data-tx-id="b27">在 <code>NULL</code> 被定义为值 <code>0</code> 的情况下，<code>print(NULL)</code> 同样会调用 <code>print(int)</code>，而不是你可能期望的 <code>print(int*)</code>。而在 <code>NULL</code> 未被定义为 <code>0</code> 的情况下，则可能产生其他行为，例如调用 <code>print(int*)</code> 或直接导致编译错误。</p>
 <p data-tx-id="b28">使用 <code>nullptr</code> 可以消除这种歧义（它总是会调用 <code>print(int*)</code>），因为 <code>nullptr</code> 只会匹配指针类型。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-4" style="clear: both">std::选读（nullptr_t）</p>
+<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-4" style="clear: both">std::nullptr_t（选读）</p>
 <p data-tx-id="b30">既然 <code>nullptr</code> 在函数重载中可以与整数值区分开，那它必然拥有不同的类型。那么 <code>nullptr</code> 是什么类型呢？答案是 <code>nullptr</code> 的类型为 <code>std::nullptr_t</code>（定义在 &lt;cstddef&gt; 头文件中）。<code>std::nullptr_t</code> 只能保存一个值：<code>nullptr</code>！虽然这看起来有点傻，但在一种场景下很有用：如果我们想编写一个只接受 <code>nullptr</code> 字面量作为实参的函数，就可以把形参类型设为 <code>std::nullptr_t</code>。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;cstddef&gt; // for std::nullptr_t
@@ -228,13 +228,13 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b31">在上面的例子中，函数调用 <code>print(nullptr)</code> 会解析为 <code>print(std::nullptr_t)</code> 而不是 <code>print(int*)</code>，因为它不需要任何转换。</p>
+<p data-tx-id="b31">上例中，函数调用 <code>print(nullptr)</code> 会解析为 <code>print(std::nullptr_t)</code> 而不是 <code>print(int*)</code>，因为它不需要任何转换。</p>
 <p data-tx-id="b32">唯一可能让人有点困惑的情况是：当 <code>ptr</code> 保存着值 <code>nullptr</code> 时，我们调用 <code>print(ptr)</code>。请记住，函数重载匹配的是类型而不是值，而 <code>ptr</code> 的类型是 <code>int*</code>。因此，匹配到的将是 <code>print(int*)</code>。此时 <code>print(std::nullptr_t)</code> 甚至不会被考虑，因为指针类型不会隐式转换为 <code>std::nullptr_t</code>。</p>
 <p data-tx-id="b33">你可能永远都用不到这个特性，但了解一下总归有益无害。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b34" id="sec-5" style="clear: both">本质上只有按值传递</p>
 <p data-tx-id="b35">既然你已经理解了按引用传递、按地址传递和按值传递之间的基本区别，现在让我们暂时做一次“还原论”式的思考。:)</p>
 <p data-tx-id="b36">虽然编译器常常能将引用完全优化掉，但在某些无法优化、确实需要引用实体的情况下，编译器通常是用指针来实现引用的。这意味着在底层，按引用传递本质上就是按地址传递。</p>
-<p data-tx-id="b37">而在上一课中我们提到，按地址传递只是把一个地址从调用方拷贝到被调函数——这实际上就是按值传递一个地址。</p>
+<p data-tx-id="b37">而在上一课中提到，按地址传递只是把地址从调用方拷贝到被调函数——这实际上就是按值传递一个地址。</p>
 <p data-tx-id="b38">因此，我们可以得出结论：C++ 实际上把一切都按值传递！按地址传递（以及按引用传递）的特殊性质，完全源于我们可以解引用传入的地址来修改实参，而这是普通的值形参无法做到的！</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__return-by-reference-and-return-by-address.html">

@@ -69,7 +69,7 @@ int main()
 <p data-tx-id="b3">由于 <code>operator&lt;&lt;</code> 不知道如何打印 <code>Color</code>，编译器会隐式将 <code>Color</code> 转换为一个整数值并将其打印出来。</p>
 <p data-tx-id="b4">大多数时候，将枚举打印成整数值（例如 <code>2</code>）并不是我们想要的。相反，我们通常希望打印该枚举项所代表的名称（例如 <code>blue</code>）。C++ 并没有开箱即用地提供这种功能，所以我们得自己想办法解决。幸运的是，这并不难。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">获取枚举项的名称</p>
-<p data-tx-id="b6">获取枚举项名称的典型做法是编写一个函数，允许我们传入一个枚举项，并将该枚举项的名称作为字符串返回。但这需要某种方式来确定针对给定的枚举项应返回哪个字符串。</p>
+<p data-tx-id="b6">获取枚举项名称的典型做法是编写一个函数，接收一个枚举项并将其名称作为字符串返回。但这需要某种方式来确定针对给定的枚举项应返回哪个字符串。</p>
 <p data-tx-id="b7">有两种常见方法可以实现这一点。</p>
 <p data-tx-id="b8">在 <a href="cpp-tutorial__switch-statement-basics.html">8.5 -- switch 语句基础</a> 一课中，我们提到 switch 语句可以针对整型值或枚举值进行分支选择。在下面的例子中，我们使用 switch 语句选中对应的枚举项，并返回该枚举项对应的颜色字符串字面量：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -104,11 +104,11 @@ int main()
 <p data-tx-id="b9">该程序输出：</p>
 <pre>Your shirt is blue
 </pre>
-<p data-tx-id="b10">在上面的例子中，我们对传入的 <code>color</code>（保存着枚举项）执行 switch 分支。在 switch 内部，我们为 <code>Color</code> 的每一个枚举项都写了一个 case 标签。每个分支都以 C 风格字符串字面量的形式返回对应颜色的名称。该 C 风格字符串字面量会被隐式转换为 <code>std::string_view</code> 并返回给调用方。我们还提供了一个 default 分支，在用户传入意料之外的值时返回 <code>"???"</code>。</p>
+<p data-tx-id="b10">上例中，我们对传入的 <code>color</code>（保存着枚举项）执行 switch 分支。在 switch 内部，我们为 <code>Color</code> 的每一个枚举项都写了一个 case 标签。每个分支都以 C 风格字符串字面量的形式返回对应颜色的名称。该 C 风格字符串字面量会被隐式转换为 <code>std::string_view</code> 并返回给调用方。我们还提供了一个 default 分支，在用户传入意料之外的值时返回 <code>"???"</code>。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b11">提醒</p>
 <p data-tx-id="b12">由于 C 风格字符串字面量在整个程序运行期间都存在，因此返回一个观察 C 风格字符串字面量的 <code>std::string_view</code> 是完全安全的。当该 <code>std::string_view</code> 被拷贝回调用方时，它所观察的 C 风格字符串字面量依然存在。</p></div>
-<p data-tx-id="b13">该函数被声明为 constexpr，以便我们可以在常量表达式中使用颜色的名称。</p>
+<p data-tx-id="b13">该函数声明为 constexpr，以便在常量表达式中使用颜色的名称。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b14">相关内容</p>
 <p data-tx-id="b15">constexpr 函数已在 <a href="cpp-tutorial__constexpr-functions.html">F.1 -- constexpr 函数</a> 一课中讲解。</p></div>
@@ -174,7 +174,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b21">虽然这样做能工作，但显得有些别扭。另外请注意，只有当我们确认 <code>input</code> 落在枚举项的范围内之后，才应当执行 <code>static_cast&lt;Pet&gt;(input)</code>。</p>
+<p data-tx-id="b21">虽然这样做可行，但显得有些别扭。另外请注意，只有当我们确认 <code>input</code> 落在枚举项的范围内之后，才应当执行 <code>static_cast&lt;Pet&gt;(input)</code>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-2" style="clear: both">从字符串获取枚举</p>
 <p data-tx-id="b23">与其输入一个数字，如果用户能直接输入代表枚举项的字符串（例如 “pig”），再由我们把该字符串转换为相应的 <code>Pet</code> 枚举项，体验会好得多。不过，要实现这一点需要解决两个问题。</p>
 <p data-tx-id="b24">首先，我们无法对字符串使用 switch 语句，因此需要用其他方式来匹配用户传入的字符串。这里最简单的做法是使用一系列 if 语句。</p>

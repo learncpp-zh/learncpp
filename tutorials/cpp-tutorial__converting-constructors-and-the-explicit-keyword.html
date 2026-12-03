@@ -90,7 +90,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b6">在这个版本中，<code>printFoo</code> 有一个 <code>Foo</code> 形参，但我们传入了一个 <code>int</code> 类型的实参。由于这两种类型不匹配，编译器会尝试将 int 值 <code>5</code> 隐式转换为一个 <code>Foo</code> 对象，以便能够调用该函数。</p>
-<p data-tx-id="b7">与第一个例子（形参和实参都是基本类型，因而可以使用内置的数值提升/转换规则）不同，在这个例子中，其中一种类型是程序自定义类型。C++ 标准并没有内置特定规则来告诉编译器如何将值转换为（或从）程序自定义类型。</p>
+<p data-tx-id="b7">与第一个例子（形参和实参都是基本类型，因而可以使用内置的数值提升/转换规则）不同，在这个例子中，其中一种类型是程序自定义类型。C++ 标准并没有内置特定规则来告诉编译器如何将值转换为程序自定义类型（或从程序自定义类型转出）。</p>
 <p data-tx-id="b8">相反，编译器会去查找我们是否定义了可用于执行此类转换的函数。这样的函数称为 <strong>用户自定义转换（user-defined conversion）</strong>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-1" style="clear: both">转换构造函数（Converting constructors）</p>
 <p data-tx-id="b10">在上面的例子中，编译器会找到一个能够将 int 值 <code>5</code> 转换为 <code>Foo</code> 对象的函数，那就是 <code>Foo(int)</code> 构造函数。</p>
@@ -104,7 +104,7 @@ int main()
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b16">顺带一提……</p>
 <p data-tx-id="b17">在 C++17 之前，当调用 <code>printFoo(5)</code> 时，<code>5</code> 会先使用 <code>Foo(int)</code> 构造函数隐式转换为一个临时 <code>Foo</code>，随后这个临时 <code>Foo</code> 再被拷贝构造到形参 <code>f</code> 中。</p>
-<p data-tx-id="b18">从 C++17 起，这次拷贝会被强制消除（mandatorily elided）。形参 <code>f</code> 直接以值 <code>5</code> 进行拷贝初始化，不需要调用拷贝构造函数（即使拷贝构造函数已被 deleted 也能正常工作）。</p></div>
+<p data-tx-id="b18">从 C++17 起，这次拷贝会被强制消除（mandatorily elided）。形参 <code>f</code> 直接以值 <code>5</code> 进行拷贝初始化，不需要调用拷贝构造函数（即使拷贝构造函数已被删除也能正常工作）。</p></div>
 <p data-tx-id="b19">能够用于执行隐式转换的构造函数称为 <strong>转换构造函数（converting constructor）</strong>。默认情况下，所有构造函数都是转换构造函数。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">最多只能应用一次用户自定义转换</p>
 <p data-tx-id="b21">现在来看下面这个例子：</p>
@@ -307,7 +307,7 @@ int main()
 <p data-tx-id="b68">在某些场合下，将单实参构造函数设为非 explicit 确实是合理的。当以下条件全部满足时，这样做会很有用：</p>
 <ul>
 <li data-tx-id="b69">所构造的对象在语义上等价于实参值。</li>
-<li data-tx-id="b70">该转换具有良好性能（开销低）。</li>
+<li data-tx-id="b70">该转换性能良好（开销低）。</li>
 </ul>
 <p data-tx-id="b71">例如，接受 C 风格字符串实参的 <code>std::string_view</code> 构造函数不是 explicit 的，因为我们几乎不会反对把 C 风格字符串当作 <code>std::string_view</code> 来处理。相反，接受 <code>std::string_view</code> 的 <code>std::string</code> 构造函数则被标记为 explicit，因为尽管 <code>std::string</code> 的值在语义上等价于 <code>std::string_view</code> 的值，但构造一个 <code>std::string</code> 的性能开销并不低。</p>
 <div class="cpp-note cpp-lightgreenbackground">

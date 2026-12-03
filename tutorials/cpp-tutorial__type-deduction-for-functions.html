@@ -68,7 +68,7 @@
         return 6.7; // return type double
 }</code></pre>
 <p data-tx-id="b8">在上述函数中，两个 return 语句返回了不同类型的值，因此编译器会报错。</p>
-<p data-tx-id="b9">如果出于某种原因需要这种情况，可以显式指定函数的返回类型（此时编译器会尝试将不匹配的返回 expression 隐式转换为显式指定的返回类型），或者显式地将所有 return 语句转换为相同类型。在上面的例子中，后者可以通过将 <code>5</code> 改为 <code>5.0</code> 实现；对于非字面量类型，也可以使用 <code>static_cast</code>。</p>
+<p data-tx-id="b9">如果出于某种原因需要这种情况，可以显式指定函数的返回类型（此时编译器会尝试将不匹配的返回表达式隐式转换为显式指定的返回类型），或者显式地将所有 return 语句转换为相同类型。在上面的例子中，后者可以通过将 <code>5</code> 改为 <code>5.0</code> 实现；对于非字面量类型，也可以使用 <code>static_cast</code>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-1" style="clear: both">返回类型推导的好处</p>
 <p data-tx-id="b11">返回类型推导最大的优点是，让编译器推导函数返回类型可以消除返回类型不匹配的风险，从而防止意外转换。</p>
 <p data-tx-id="b12">当函数的返回类型易变时（例如实现改变时返回类型很可能改变），这尤其有用。此时，如果显式指定返回类型，就需要在实现发生相关变化时更新所有相关返回类型。幸运的话，编译器会一直报错，直到我们更新相关返回类型；不幸的话，就可能发生我们不希望出现的隐式转换。</p>
@@ -78,11 +78,11 @@ auto add(unsigned short x, char y)
 {
     return x + y;
 }</code></pre>
-<p data-tx-id="b14">我们在第 <a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 课——具有多个 template 类型的函数 template</a> 中进一步讨论此情况，以及如何表达这类函数的实际返回类型。</p>
+<p data-tx-id="b14">我们在 <a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 -- 具有多个模板类型的函数模板</a> 一课中进一步讨论此情况，以及如何表达这类函数的实际返回类型。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-2" style="clear: both">返回类型推导的缺点</p>
 <p data-tx-id="b16">返回类型推导有两个主要缺点：</p>
 <ol start="1">
-<li data-tx-id="b17">使用 <code>auto</code> 返回类型的函数在使用前必须完整定义（forward declaration 不够）。例如：</li>
+<li data-tx-id="b17">使用 <code>auto</code> 返回类型的函数在使用前必须完整定义（仅有前向声明是不够的）。例如：</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -104,7 +104,7 @@ auto foo()
 </pre>
 <p data-tx-id="b19">这很合理：前向声明没有足够的信息供编译器推导函数返回类型。这意味着返回 <code>auto</code> 的普通函数通常只能从定义它们的文件中调用。</p>
 <ol start="2">
-<li data-tx-id="b20">对对象使用类型推导时，初始化器始终作为同一个语句的一部分存在，因此通常不难确定会推导出什么类型。对函数进行类型推导则不同：函数原型没有表明函数实际返回什么类型。好的编程 IDE 应该能清楚地显示函数的推导类型，但如果没有这样的功能，使用者就必须深入函数体才能确定函数返回的类型，出错的可能性也会更高。我们通常倾向于显式指定作为接口一部分的类型（函数 declaration 就是一种接口）。</li>
+<li data-tx-id="b20">对对象使用类型推导时，初始化器始终作为同一个语句的一部分存在，因此通常不难确定会推导出什么类型。对函数进行类型推导则不同：函数原型没有表明函数实际返回什么类型。好的编程 IDE 应该能清楚地显示函数的推导类型，但如果没有这样的功能，使用者就必须深入函数体才能确定函数返回的类型，出错的可能性也会更高。我们通常倾向于显式指定作为接口一部分的类型（函数声明就是一种接口）。</li>
 </ol>
 <p data-tx-id="b21">与对象类型推导不同，对于函数返回类型推导的最佳实践，大家没有那么一致的共识。我们建议通常避免对函数进行返回类型推导。</p>
 <div class="cpp-note cpp-lightgreenbackground">
@@ -169,11 +169,11 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b38">遗憾的是，类型推导不适用于函数参数；在 C++20 之前，上述程序无法编译（会提示函数 parameter 不能具有 auto 类型）。</p>
+<p data-tx-id="b38">遗憾的是，类型推导不适用于函数参数；在 C++20 之前，上述程序无法编译（会提示函数形参不能具有 auto 类型）。</p>
 <p data-tx-id="b39">C++20 扩展了 <code>auto</code> 关键字，使上述程序能够编译并正确运行——但在此情况下，<code>auto</code> 并没有触发类型推导，而是触发了另一项专门为处理此类情况而设计的功能：<code>function templates</code>。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b40">相关内容</p>
-<p data-tx-id="b41">我们在第 <a href="cpp-tutorial__function-templates.html">11.6 课——函数 template</a> 中介绍函数模板，并在第 <a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 课——具有多个 template 类型的函数 template</a> 中讨论函数模板上下文中 <code>auto</code> 的用法。</p></div>
+<p data-tx-id="b41">我们在 <a href="cpp-tutorial__function-templates.html">11.6 -- 函数模板</a> 一课中介绍函数模板，并在 <a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 -- 具有多个模板类型的函数模板</a> 一课中讨论函数模板上下文中 <code>auto</code> 的用法。</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__chapter-10-summary-and-quiz.html">
 <div class="nav-button nav-button-next">

@@ -156,7 +156,7 @@ int main()
 <p data-tx-id="b13">因为 () 运算符如此灵活，人们很容易想把它用于各种不同的目的。然而，我们强烈不建议这样做，因为 () 符号本身并不能明确表明该运算符到底在做什么。在上面的例子中，最好把清空功能写成一个名为 clear() 或 erase() 的函数，因为 <code>matrix.erase()</code> 比 <code>matrix()</code>（天知道它会干什么！）更容易理解。</p>
 <p data-tx-id="b14">注意：从 C++23 开始，你可以将 <code>operator[]</code> 与多个索引一起使用。它的工作方式与上面的 <code>operator()</code> 完全一样。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both">玩转仿函数（functor）</p>
-<p data-tx-id="b16">Operator() 也常被重载用于实现<strong>仿函数（functor）</strong>（或<strong>函数对象，函数对象</strong>），即行为像函数一样的类。仿函数相对于普通函数的优势在于，仿函数可以在成员变量中存储数据（因为它们本质上是类）。</p>
+<p data-tx-id="b16">Operator() 也常被重载用于实现<strong>仿函数（functor）</strong>（或<strong>函数对象，function object</strong>），即行为像函数一样的类。仿函数相对于普通函数的优势在于，仿函数可以在成员变量中存储数据（因为它们本质上是类）。</p>
 <p data-tx-id="b17">下面是一个简单的仿函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -261,7 +261,7 @@ int main()
 <p data-tx-id="b38">我们可以改用什么方式？</p>
 <p data-tx-id="b39"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_2" style="display:none">
-<p data-tx-id="b40"><code>std::string_view</code> 能够查看现有字符串的子串而无需制作副本。如果我们的 <code>operator()</code> 改为返回 <code>std::string_view</code>，那么调用者就可以在满足需求时直接使用该 <code>std::string_view</code>，或者在需要修改或持久化该子串时将其转换为 <code>std::string</code> 或 <code>MyString</code>。
+<p data-tx-id="b40"><code>std::string_view</code> 能够查看现有字符串的子串而无需制作副本。如果我们的 <code>operator()</code> 改为返回 <code>std::string_view</code>，那么调用者就可以在满足需求时直接使用该 <code>std::string_view</code>，或者在需要修改或保留该子串时将其转换为 <code>std::string</code> 或 <code>MyString</code>。
 </p></div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b41" style="clear: both">&gt; 步骤 #3</p>
 <p data-tx-id="b42">更新上一题答案中的 <code>operator()</code>，使其改为以 <code>std::string_view</code> 的形式返回子串。</p>
@@ -315,7 +315,7 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b49">让我们进一步分析 <code>return std::string_view{ m_string }.substr();</code>。首先，我们创建了 <code>m_string</code> 的一个临时 <code>std::string_view</code>，这几乎没有开销，并允许我们访问 <code>std::string_view</code> 的成员函数。接着，我们在这个临时对象上调用 <code>std::string_view::substr</code> 来获取子串（作为 <code>m_string</code> 的一个非空终止视图）。然后我们将这个视图返回给调用者。由于我们返回给调用者的 <code>std::string_view</code> 依然是 <code>m_string</code>（它仍在作用域内）的视图，因此我们返回的 <code>std::string_view</code> 不会悬垂。</p>
+<p data-tx-id="b49">让我们进一步分析 <code>return std::string_view{ m_string }.substr();</code>。首先，我们创建了 <code>m_string</code> 的一个临时 <code>std::string_view</code>，这开销很小，并使我们能够访问 <code>std::string_view</code> 的成员函数。接着，我们在这个临时对象上调用 <code>std::string_view::substr</code> 来获取子串（作为 <code>m_string</code> 的一个不以空字符终止的视图）。然后我们将这个视图返回给调用者。由于我们返回给调用者的 <code>std::string_view</code> 依然是 <code>m_string</code>（它仍在作用域内）的视图，因此我们返回的 <code>std::string_view</code> 不会悬垂。</p>
 <p data-tx-id="b50">最终结果是我们创建了 3 个 <code>std::string_view</code> 而不是 3 个 <code>std::string</code>，效率高得多。
 </p></div>
 <div class="prevnext"><div class="prevnext-inline">

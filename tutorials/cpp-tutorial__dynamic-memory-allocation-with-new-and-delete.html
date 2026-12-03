@@ -65,7 +65,7 @@ Record record[500]; // let's hope there are less than 500 records!
 Monster monster[40]; // 40 monsters maximum
 Polygon rendering[30000]; // this 3d rendering better not have more than 30,000 polygons!</code></pre>
 <p data-tx-id="b12">这是一个糟糕的解决方案，至少有四个原因：</p>
-<p data-tx-id="b13">第一，如果分配的空间没有被实际使用，会造成内存浪费。例如，如果我们为每个姓名分配 25 个字符，而姓名平均只有 12 个字符长，就浪费了超过实际需求两倍的内存。或者看看上面的渲染数组：如果一次渲染只用到 10,000 个多边形，就会有 20,000 个多边形的内存处于闲置状态！</p>
+<p data-tx-id="b13">第一，如果分配的空间没有被实际使用，会造成内存浪费。例如，如果我们为每个姓名分配 25 个字符，而姓名平均只有 12 个字符长，所用内存就超过了实际需求的两倍。或者看看上面的渲染数组：如果一次渲染只用到 10,000 个多边形，就会有 20,000 个多边形的内存处于闲置状态！</p>
 <p data-tx-id="b14">第二，我们如何判断哪些内存块正在被实际使用？对于字符串来说很简单：以 \0 开头的字符串显然未被使用。但 monster[24] 呢？它现在是活的还是死的？甚至它一开始有没有被初始化？这就迫使我们必须想办法追踪每个怪物的状态，不仅增加了复杂度，还可能消耗额外内存。</p>
 <p data-tx-id="b15">第三，大多数普通变量（包括固定大小数组）都分配在称为<strong>栈（stack）</strong>的内存区域中。程序的栈内存通常非常有限——Visual Studio 默认的栈大小为 1MB。如果超出这个限制，就会导致栈溢出（stack overflow），操作系统很可能会强制关闭程序。</p>
 <p data-tx-id="b16">在 Visual Studio 中运行下面这个程序，就能看到这种情况发生：</p>
@@ -73,7 +73,7 @@ Polygon rendering[30000]; // this 3d rendering better not have more than 30,000 
 {
     int array[1000000]; // allocate 1 million integers (probably 4MB of memory)
 }</code></pre>
-<p data-tx-id="b17">被限制在区区 1MB 的内存中对许多程序来说都是致命的，尤其是处理图形的程序。</p>
+<p data-tx-id="b17">被限制在区区 1MB 的内存中会给许多程序带来麻烦，尤其是处理图形的程序。</p>
 <p data-tx-id="b18">第四，也是最重要的一点，这会导致人为的容量限制和/或数组越界溢出。当用户试图从磁盘读取 600 条记录，而我们只分配了最多容纳 500 条记录的内存时，会发生什么？我们要么只能向用户报错，要么只读取前 500 条记录，要么（在最坏情况下，如果根本没做边界处理）直接溢出记录数组，眼睁睁看着程序出严重问题。</p>
 <p data-tx-id="b19">幸运的是，这些问题可以通过动态内存分配轻松解决。<strong>动态内存分配（Dynamic memory allocation）</strong>是运行中的程序在需要时向操作系统请求内存的一种方式。这块内存并不来自程序有限的栈内存——相反，它分配自操作系统管理的一块大得多的内存池，称为<strong>堆（heap）</strong>。在现代机器上，堆的大小可以达到数 GB。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-1" style="clear: both">动态分配单个变量</p>
@@ -87,7 +87,7 @@ Polygon rendering[30000]; // this 3d rendering better not have more than 30,000 
 <p data-tx-id="b25">如果之前还不清楚指针有什么用，现在至少应该明白指针的一个重要用途了。没有指针来保存刚分配的内存地址，我们就无法访问刚刚为我们分配出来的内存！</p>
 <p data-tx-id="b26">请注意，访问堆上分配的对象通常比访问栈上分配的对象慢。因为编译器知道栈上对象的地址，可以直接前往该地址获取值；而堆上分配的对象通常通过指针访问，这需要两步：一步从指针获取对象的地址，另一步再去获取该地址上的值。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-2" style="clear: both">动态内存分配是如何工作的？</p>
-<p data-tx-id="b28">你的计算机拥有内存（通常容量很大）供应用程序使用。当你运行一个应用程序时，操作系统会将该程序加载到其中的一部分内存中。你的应用程序所使用的内存被划分为不同的区域，每个区域承担不同的职责：一块区域存放你的代码；另一块区域用于常规运行（记录调用了哪些函数、创建和销毁全局与局部变量等），这些我们稍后再谈。而大部分可用内存只是静静地待在那里，等待分配给提出请求的程序。</p>
+<p data-tx-id="b28">你的计算机拥有内存（通常容量很大）供应用程序使用。当你运行一个应用程序时，操作系统会将该程序加载到其中的一部分内存中。你的应用程序所使用的内存被划分为不同的区域，每个区域承担不同的职责：一块区域存放你的代码；另一块区域用于常规运行（记录调用了哪些函数、创建和销毁全局与局部变量等），这些我们稍后再谈。而大部分可用内存则处于闲置状态，等待分配给提出请求的程序。</p>
 <p data-tx-id="b29">当你动态分配内存时，你是在请求操作系统为你的程序预留一部分内存。如果系统能够满足这一请求，就会将该内存的地址返回给你的应用程序。从那一刻起，你的应用程序就可以随心所欲地使用这块内存。当你的应用程序用完这块内存后，可以将其归还给操作系统，以便重新分配给其他程序。</p>
 <p data-tx-id="b30">与静态内存或自动内存不同，程序自身必须负责动态分配内存的申请与释放。</p>
 <div class="cpp-note cpp-lightbluebackground">
@@ -151,7 +151,7 @@ int main()
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-7" style="clear: both">operator new 可能会失败</p>
 <p data-tx-id="b54">在向操作系统请求内存时，极少数情况下，操作系统可能没有足够的内存来满足请求。</p>
-<p data-tx-id="b55">默认情况下，如果 new 失败，会抛出一个 <em>bad_alloc</em> 异常。如果该异常未被妥善处理（由于我们尚未学习异常及异常处理，这里确实不会处理），程序将直接因未捕获异常错误而终止（崩溃）。</p>
+<p data-tx-id="b55">默认情况下，如果 new 失败，会抛出一个 <em>bad_alloc</em> 异常。如果该异常未被妥善处理（由于我们尚未学习异常及异常处理，这里暂时不会处理），程序将直接因未捕获异常错误而终止（崩溃）。</p>
 <p data-tx-id="b56">在许多情况下，我们不希望 new 抛出异常（或导致程序崩溃），因此可以使用 new 的另一种形式，指示 new 在无法分配内存时返回空指针（null pointer）。只需在 new 关键字和分配类型之间加上常量 std::nothrow 即可：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* value { new (std::nothrow) int }; // value will be set to a null pointer if the integer allocation fails</code></pre>
 <p data-tx-id="b57">在上面的例子中，如果 new 分配内存失败，它将返回一个空指针，而不是已分配内存的地址。</p>
@@ -164,7 +164,7 @@ if (!value) // handle case where new returned null
 }</code></pre>
 <p data-tx-id="b59">由于向 new 请求内存很少失败（在开发环境中几乎从不失败），人们很容易忘记做这项检查！</p>
 <p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-8" style="clear: both">空指针与动态内存分配</p>
-<p data-tx-id="b61">空指针（设置为 nullptr 的指针）在处理动态内存分配时特别有用。在动态内存分配的语境下，空指针基本上表示“尚未给该指针分配任何内存”。这使得我们可以实现诸如按条件分配内存的操作：</p>
+<p data-tx-id="b61">空指针（设置为 nullptr 的指针）在处理动态内存分配时特别有用。在动态内存分配的语境下，空指针基本上表示“尚未给该指针分配任何内存”。这使得我们可以按条件分配内存，例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// If ptr isn't already allocated, allocate it
 if (!ptr)
     ptr = new int;</code></pre>
@@ -189,7 +189,7 @@ if (!ptr)
 <p data-tx-id="b70">该函数动态分配了一个整数，但从未使用 delete 释放它。因为指针变量只是普通变量，当函数结束时，ptr 会离开作用域。又因为 ptr 是唯一保存该动态分配整数地址的变量，当 ptr 被销毁后，就不再有任何引用指向这块动态内存了。这意味着程序已经“丢失”了这块动态内存的地址。结果就是，这个动态分配的整数永远无法被 delete 了。</p>
 <p data-tx-id="b71">这就叫做<strong>内存泄漏（memory leak）</strong>。当你的程序在将某块动态分配的内存归还给操作系统之前就丢失了它的地址，就会发生内存泄漏。此时，你的程序无法删除这块动态内存，因为它已经不知道它在哪里了；而操作系统也无法使用这块内存，因为系统认为它仍被你的程序占用着。</p>
 <p data-tx-id="b72">内存泄漏会在程序运行期间不断蚕食空闲内存，不仅减少本程序可用的内存，也减少其他程序可用的内存。存在严重内存泄漏问题的程序甚至可能耗尽所有可用内存，导致整台机器运行缓慢甚至崩溃。只有在你的程序终止后，操作系统才能清理并“回收”所有泄漏的内存。</p>
-<p data-tx-id="b73">虽然指针离开作用域会导致内存泄漏，但还有其他方式也会引发内存泄漏。例如，如果保存着动态分配内存地址的指针被赋予了另一个值，也会发生内存泄漏：</p>
+<p data-tx-id="b73">虽然指针离开作用域可能导致内存泄漏，但还有其他方式也会引发内存泄漏。例如，如果把另一个值赋给保存着动态分配内存地址的指针，也会发生内存泄漏：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int value = 5;
 int* ptr{ new int{} }; // allocate memory
 ptr = &amp;value; // old address lost, memory leak results</code></pre>
@@ -204,7 +204,7 @@ ptr = new int{}; // old address lost, memory leak results</code></pre>
 <p data-tx-id="b76">第二次分配返回的地址覆盖了第一次分配的地址。结果，第一次分配的内存就成了内存泄漏！</p>
 <p data-tx-id="b77">同样地，通过在重新赋值前确保先 delete 指针，即可避免这种情况。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b78" id="sec-10" style="clear: both">总结</p>
-<p data-tx-id="b79">new 和 delete 运算符允许我们为程序动态分配单个变量。</p>
+<p data-tx-id="b79">使用 new 和 delete 运算符，我们可以在程序中动态分配单个变量。</p>
 <p data-tx-id="b80">动态分配的内存具有动态存储期（dynamic duration），会一直保持已分配状态，直到你将其释放或程序终止。</p>
 <p data-tx-id="b81">务必小心，不要解引用悬垂指针或空指针。</p>
 <p data-tx-id="b82">在下一课中，我们将学习如何使用 new 和 delete 来分配和释放数组。</p>

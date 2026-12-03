@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">24.4 — 派生类的构造函数与初始化</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在前两节中，我们探讨了 C++ 继承的一些基础知识和派生类的初始化顺序。本节将仔细了解构造函数在初始化派生类时的作用。为此，我们继续使用上一节编写的简单 Base 和派生类：</p>
+<p data-tx-id="b1">在前两节中，我们探讨了 C++ 继承的一些基础知识和派生类的初始化顺序。本节将仔细了解构造函数在初始化派生类时的作用。为此，我们继续使用上一节编写的简单 Base 和 Derived 类：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Base
 {
 public:
@@ -71,7 +71,7 @@ public:
  
     double getCost() const { return m_cost; }
 };</code></pre>
-<p data-tx-id="b2">对于 non-派生类，构造函数只需关注自己的成员。例如，考虑 Base。可以这样创建 Base 对象：</p>
+<p data-tx-id="b2">对于非派生类，构造函数只需关注自己的成员。例如，考虑 Base。可以这样创建 Base 对象：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     Base base{ 5 }; // use Base(int) constructor
@@ -80,7 +80,8 @@ public:
 }</code></pre>
 <p data-tx-id="b3">实例化 base 时实际发生的事情如下：</p>
 <ol>
-<li data-tx-id="b4">为 base 预留内存。</li><li data-tx-id="b5">调用适当的 Base 构造函数。</li><li data-tx-id="b6">成员初始化器 list 初始化变量。</li><li data-tx-id="b7">执行构造函数的函数体。</li><li data-tx-id="b8">控制权返回给调用方。</li></ol>
+<li data-tx-id="b4">为 base 预留内存。</li><li data-tx-id="b5">调用适当的 Base 构造函数。</li><li data-tx-id="b6">成员初始化列表（member initializer list）初始化变量。
+</li><li data-tx-id="b7">执行构造函数的函数体。</li><li data-tx-id="b8">控制权返回给调用方。</li></ol>
 <p data-tx-id="b9">这很直接。对于派生类，情况稍微复杂一些：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
@@ -90,10 +91,12 @@ public:
 }</code></pre>
 <p data-tx-id="b10">实例化 derived 时实际发生的事情如下：</p>
 <ol>
-<li data-tx-id="b11">为 derived 预留内存，足以容纳 Base 和 Derived 两部分。</li><li data-tx-id="b12">调用适当的 Derived 构造函数。</li><li data-tx-id="b13"><b>首先使用适当的 Base 构造函数构造 Base 对象</b>。如果未指定 base 构造函数，则使用默认构造函数。</li><li data-tx-id="b14">成员初始化器 list 初始化变量。</li><li data-tx-id="b15">执行构造函数的函数体。</li><li data-tx-id="b16">控制权返回给调用方。</li></ol>
-<p data-tx-id="b17">这种情况与没有继承的情况唯一真正的区别是：Derived 构造函数能够做任何实质性工作之前，会先调用 Base 构造函数。Base 构造函数设置对象的 Base 部分，控制权返回 Derived 构造函数，随后 Derived 构造函数才能完成自己的工作。</p>
+<li data-tx-id="b11">为 derived 预留内存，足以容纳 Base 和 Derived 两部分。</li><li data-tx-id="b12">调用适当的 Derived 构造函数。</li><li data-tx-id="b13"><b>首先使用适当的 Base 构造函数构造 Base 对象</b>。如果未指定基类构造函数，则使用默认构造函数。
+</li><li data-tx-id="b14">成员初始化列表初始化变量。
+</li><li data-tx-id="b15">执行构造函数的函数体。</li><li data-tx-id="b16">控制权返回给调用方。</li></ol>
+<p data-tx-id="b17">这种情况与没有继承的情况唯一真正的区别是：在 Derived 构造函数做任何实质性工作之前，会先调用 Base 构造函数。Base 构造函数设置对象的 Base 部分，控制权返回 Derived 构造函数，随后 Derived 构造函数才能完成自己的工作。</p>
 <p data-tx-id="b18"><strong>初始化基类成员</strong></p>
-<p data-tx-id="b19">当前派生类的一个不足是，创建 Derived 对象时无法初始化 m_id。如果希望创建 Derived 对象时同时设置 m_cost（来自 object 的 Derived 部分）和 m_id（来自 Base 部分），该怎么办？</p>
+<p data-tx-id="b19">当前派生类的一个不足是，创建 Derived 对象时无法初始化 m_id。如果希望在创建 Derived 对象时同时设置 m_cost（来自对象的 Derived 部分）和 m_id（来自 Base 部分），该怎么办？</p>
 <p data-tx-id="b20">初学者经常尝试这样解决：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Derived: public Base
 {
@@ -110,9 +113,9 @@ public:
     double getCost() const { return m_cost; }
 };</code></pre>
 <p data-tx-id="b21">这是不错的尝试，思路也几乎正确。我们确实需要给构造函数添加另一个参数，否则 C++ 无法知道我们希望用什么值初始化 m_id。</p>
-<p data-tx-id="b22">但是，C++ 不允许类 在构造函数的成员初始化器 list 中初始化继承来的成员变量。换句话说，成员变量的值只能在属于该变量所在类 的构造函数的成员初始化器 list 中设置。</p>
-<p data-tx-id="b23">C++ 为什么这样做？答案与 const 和引用变量有关。考虑如果 m_id 是 const 会发生什么：由于 const 变量必须在创建时用值初始化，基类构造函数必须在创建该变量时设置其值。但基类构造函数结束后，派生类构造函数的成员初始化器 list 才会执行。每个派生类随后都有机会初始化该变量，可能改变它的值！通过将变量的初始化限制在其所属类 的构造函数中，C++ 确保所有变量只初始化一次。</p>
-<p data-tx-id="b24">因此，上面的示例无法工作：m_id 继承自 Base，而成员初始化器 list 只能初始化非继承变量。</p>
+<p data-tx-id="b22">但是，C++ 不允许类在构造函数的成员初始化列表中初始化继承来的成员变量。换句话说，成员变量的值只能在属于该变量所在类的构造函数的成员初始化列表中设置。</p>
+<p data-tx-id="b23">C++ 为什么这样做？答案与 const 和引用变量有关。考虑如果 m_id 是 const 会发生什么：由于 const 变量必须在创建时用值初始化，基类构造函数必须在创建该变量时设置其值。但基类构造函数结束后，派生类构造函数的成员初始化列表才会执行。每个派生类随后都有机会初始化该变量，可能改变它的值！通过将变量的初始化限制在其所属类的构造函数中，C++ 确保所有变量只初始化一次。</p>
+<p data-tx-id="b24">因此，上面的示例无法工作：m_id 继承自 Base，而成员初始化列表只能初始化非继承变量。</p>
 <p data-tx-id="b25">不过，仍可以在构造函数函数体中通过赋值改变继承来的变量的值。因此，初学者也常尝试这样做：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Derived: public Base
 {
@@ -127,10 +130,10 @@ public:
 
     double getCost() const { return m_cost; }
 };</code></pre>
-<p data-tx-id="b26">虽然在这个例子中确实可行，但如果 m_id 是 const 或引用，就行不通，因为 const 值和引用必须在构造函数的成员初始化器 list 中初始化。这种做法效率也不高，因为 m_id 会被设置两次：一次在基类构造函数的成员初始化器 list 中，另一次在派生类构造函数的函数体中。最后，如果基类在构造期间需要访问该值怎么办？它无法访问，因为直到 Derived 构造函数执行时该值才设置，而 Derived 构造函数基本上最后才执行。</p>
+<p data-tx-id="b26">虽然在这个例子中确实可行，但如果 m_id 是 const 或引用就行不通了，因为 const 值和引用必须在构造函数的成员初始化列表中初始化。这种做法效率也不高，因为 m_id 会被设置两次：一次在基类构造函数的成员初始化列表中，另一次在派生类构造函数的函数体中。最后，如果基类在构造期间需要访问该值怎么办？它无法访问，因为直到 Derived 构造函数执行时该值才设置，而 Derived 构造函数基本上最后才执行。</p>
 <p data-tx-id="b27">那么，创建派生类对象时如何正确初始化 m_id？</p>
 <p data-tx-id="b28">在目前所有示例中，实例化派生类对象时，基类部分都使用 Base 默认构造函数创建。为什么总是使用 Base 默认构造函数？因为我们从未指定其他方式！</p>
-<p data-tx-id="b29">好在 C++ 允许我们显式选择要调用哪个基类构造函数！只需在派生类的成员初始化器 list 中添加对基类构造函数的调用：</p>
+<p data-tx-id="b29">好在通过 C++，我们可以显式选择要调用哪个基类构造函数！只需在派生类的成员初始化列表中添加对基类构造函数的调用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Derived: public Base
 {
 public:
@@ -162,12 +165,14 @@ Cost: 1.3
 </pre>
 <p data-tx-id="b33">更详细地说，过程如下：</p>
 <ol>
-<li data-tx-id="b34">为 derived 分配内存。</li><li data-tx-id="b35">调用 Derived(double, int) 构造函数，其中 cost = 1.3，id = 5。</li><li data-tx-id="b36">编译器检查是否指定了某个基类构造函数。我们确实指定了，因此它以 id = 5 调用 Base(int)。</li><li data-tx-id="b37">基类构造函数的成员初始化器 list 将 m_id 设置为 5。</li><li data-tx-id="b38">执行基类构造函数函数体，它不做任何事情。</li><li data-tx-id="b39">基类构造函数返回。</li><li data-tx-id="b40">派生类构造函数的成员初始化器 list 将 m_cost 设置为 1.3。</li><li data-tx-id="b41">执行派生类构造函数函数体，它不做任何事情。</li><li data-tx-id="b42">派生类构造函数返回。</li></ol>
+<li data-tx-id="b34">为 derived 分配内存。</li><li data-tx-id="b35">调用 Derived(double, int) 构造函数，其中 cost = 1.3，id = 5。</li><li data-tx-id="b36">编译器检查是否指定了某个基类构造函数。我们确实指定了，因此它以 id = 5 调用 Base(int)。</li><li data-tx-id="b37">基类构造函数的成员初始化列表将 m_id 设置为 5。
+</li><li data-tx-id="b38">执行基类构造函数函数体，它不做任何事情。</li><li data-tx-id="b39">基类构造函数返回。</li><li data-tx-id="b40">派生类构造函数的成员初始化列表将 m_cost 设置为 1.3。
+</li><li data-tx-id="b41">执行派生类构造函数函数体，它不做任何事情。</li><li data-tx-id="b42">派生类构造函数返回。</li></ol>
 <p data-tx-id="b43">这可能看起来有点复杂，但实际上很简单。发生的只是 Derived 构造函数调用特定的 Base 构造函数来初始化对象的 Base 部分。由于 m_id 位于对象的 Base 部分，只有 Base 构造函数能初始化该值。</p>
-<p data-tx-id="b44">注意，Base 构造函数在 Derived 构造函数的成员初始化器 list 中位于何处并不重要，它总是首先执行。</p>
+<p data-tx-id="b44">注意，Base 构造函数在 Derived 构造函数的成员初始化列表中位于何处并不重要，它总是首先执行。</p>
 <p data-tx-id="b45"><strong>现在可以将成员设为 private</strong></p>
 <p data-tx-id="b46">既然你已经知道如何初始化基类成员，就没有必要保持成员变量为 public。我们将它们重新设为 private，这是它们应有的状态。</p>
-<p data-tx-id="b47">快速回顾一下：public 成员可以由任何人访问；private 成员只能由同一个类 的成员函数访问。注意，这意味着派生类不能直接访问基类的 private 成员！派生类必须使用访问函数访问基类的 private 成员。</p>
+<p data-tx-id="b47">快速回顾一下：public 成员可以由任何人访问；private 成员只能由同一个类的成员函数访问。注意，这意味着派生类不能直接访问基类的 private 成员！派生类必须使用访问函数访问基类的 private 成员。</p>
 <p data-tx-id="b48">考虑：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -213,8 +218,8 @@ int main()
 <pre>Id: 5
 Cost: 1.3
 </pre>
-<p data-tx-id="b51">下一节将进一步讨论 access specifier。</p>
-<p data-tx-id="b52"><strong>另一个例子</strong></p>
+<p data-tx-id="b51">下一节将进一步讨论访问说明符（access specifier）。</p>
+<p data-tx-id="b52"><strong>另一个示例</strong></p>
 <p data-tx-id="b53">再来看看之前使用过的另一对类：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 #include &lt;string_view&gt;
@@ -309,7 +314,7 @@ int main()
 </pre>
 <p data-tx-id="b58">可以看到，基类的名称和年龄，以及派生类的本垒打次数和击球率都被正确初始化。</p>
 <p data-tx-id="b59"><strong>继承链</strong></p>
-<p data-tx-id="b60">继承链中的类 工作方式完全相同。</p>
+<p data-tx-id="b60">继承链中的类工作方式完全相同。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 class A
@@ -347,22 +352,23 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b61">在这个例子中，类 C 派生自类 B，而 B 派生自类 A。那么实例化类 C 的对象时会发生什么？</p>
+<p data-tx-id="b61">在这个示例中，类 C 派生自类 B，而 B 派生自类 A。那么实例化类 C 的对象时会发生什么？</p>
 <p data-tx-id="b62">首先，main() 调用 C(int, double, char)。C 构造函数调用 B(int, double)，B 构造函数调用 A(int)。由于 A 不继承任何类，它是第一个被构造的类。A 完成构造，打印值 5，并将控制权返回给 B。B 完成构造，打印值 4.3，并将控制权返回给 C。C 完成构造，打印值 ‘R’，并将控制权返回 main()。完成！</p>
 <p data-tx-id="b63">因此，程序打印：</p>
 <pre>A: 5
 B: 4.3
 C: R
 </pre>
-<p data-tx-id="b64">值得一提的是，构造函数只能调用直接 parent／基类的构造函数。因此，C 构造函数不能直接调用 A 构造函数或向其传递参数。C 构造函数只能调用 B 构造函数，由后者负责调用 A 构造函数。</p>
+<p data-tx-id="b64">值得一提的是，构造函数只能调用直接父类／基类的构造函数。因此，C 构造函数不能直接调用 A 构造函数或向其传递参数。C 构造函数只能调用 B 构造函数，由后者负责调用 A 构造函数。</p>
 <p data-tx-id="b65"><strong>析构函数</strong></p>
 <p data-tx-id="b66">销毁派生类时，各析构函数按构造的<em>相反</em>顺序调用。在上例中，销毁 c 时，首先调用 C 析构函数，然后调用 B 析构函数，最后调用 A 析构函数。</p>
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b67">注意（Warning）</p>
-<p data-tx-id="b68">如果基类有虚函数，其析构函数也应为 virtual，否则在某些情况下会产生未定义行为。我们在 <a href="cpp-tutorial__virtual-destructors-virtual-assignment-and-overriding-virtualization.html">25.4 — Virtual 析构函数、virtual 赋值与覆盖虚拟行为</a> 中讨论这种情况。</p></div>
+<p data-tx-id="b68">如果基类有虚函数，其析构函数也应为 virtual，否则在某些情况下会产生未定义行为。我们在 <a href="cpp-tutorial__virtual-destructors-virtual-assignment-and-overriding-virtualization.html">25.4 -- 虚析构函数、虚赋值与覆写虚化</a> 中讨论这种情况。
+</p></div>
 <p data-tx-id="b69"><strong>总结</strong></p>
-<p data-tx-id="b70">构造派生类时，派生类构造函数负责决定调用哪个基类构造函数。如果没有指定基类构造函数，就使用基类的默认构造函数。此时，如果找不到 default 基类构造函数，也无法默认创建，编译器就会报错。随后按照从最基础到最派生的顺序构造各类。</p>
-<p data-tx-id="b71">现在你对 C++ 继承的了解已经足够创建自己的继承类 了！</p>
+<p data-tx-id="b70">构造派生类时，派生类构造函数负责决定调用哪个基类构造函数。如果没有指定基类构造函数，就使用基类的默认构造函数。此时，如果找不到默认基类构造函数，也无法默认创建，编译器就会报错。随后按照从最基础到最派生的顺序构造各类。</p>
+<p data-tx-id="b71">现在你对 C++ 继承的了解已经足够创建自己的继承类了！</p>
 <p data-tx-id="b72"><strong>测验时间！</strong></p>
 <ol start="1">
 <li data-tx-id="b73">让我们实现继承简介中讨论过的 Fruit 示例。创建 Fruit 基类，包含两个 private 成员：名称（std::string）和颜色（std::string）。创建继承 Fruit 的 Apple 类，它应有一个额外的 private 成员：fiber（double）。再创建同样继承 Fruit 的 Banana 类，它没有额外成员。</li>
@@ -461,7 +467,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b78">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b79"><span class="nav-button-lesson-number">24.5</span>继承与 access specifier</div>
+<div class="nav-button-lesson" data-tx-id="b79"><span class="nav-button-lesson-number">24.5</span>继承与访问说明符</div>
 </div>
 </div></a>
 

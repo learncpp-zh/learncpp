@@ -45,10 +45,10 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">8.15 — 全局随机数（Random.h）</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">如果我们想在多个函数或文件中使用随机数生成器怎么办？一种方法是在 <code>main()</code> 函数中创建（并设置种子）我们的 PRNG，然后把它传递到每一个需要它的地方。但对于我们可能只是零星在许多不同地方使用的东西来说，这样传来传去太麻烦了。到处传递这样一个对象会给我们的代码增加大量杂乱信息。</p>
-<p data-tx-id="b2">或者，你也可以在每个需要它的函数中创建一个静态局部 <code>std::mt19937</code> 变量（使用 static 以便只设置一次种子）。然而，让每个使用随机数生成器的函数都去定义并设置自己的局部生成器有些杀鸡用牛刀，而且每个生成器的调用次数较少，可能会导致生成的随机质量下降。</p>
+<p data-tx-id="b1">如果我们想在多个函数或文件中使用随机数生成器怎么办？一种方法是在 <code>main()</code> 函数中创建（并设定种子）我们的 PRNG，然后把它传递到每一个需要它的地方。但对于这种只是偶尔在各处零星用到的对象来说，到处传参实在太麻烦，也会让代码显得非常杂乱。</p>
+<p data-tx-id="b2">或者，你也可以在每个需要它的函数中创建一个静态局部 <code>std::mt19937</code> 变量（使用 static 以便只设定一次种子）。然而，让每个用到随机数的函数都各自创建并设定一个局部生成器未免小题大做，而且每个生成器的调用次数偏少，还可能导致随机数质量下降。</p>
 <p data-tx-id="b3">我们真正想要的，是一个可以在所有函数和文件中随处共享和访问的单一 PRNG 对象。这里最好的选择是创建一个全局随机数生成器对象（放在命名空间内！）。还记得我们告诉过你要避免使用非 const 全局变量吗？这就是一个例外情况。</p>
-<p data-tx-id="b4">下面是一个简单的、仅头文件的解决方案，你可以将其 #include 到任何需要访问随机化、自播种（self-seeded）<code>std::mt19937</code> 的代码文件中：</p>
+<p data-tx-id="b4">下面是一个简洁的纯头文件（header-only）方案，任何需要随机化、自设定种子（self-seeded）<code>std::mt19937</code> 的代码文件只需 #include 它即可：</p>
 <p data-tx-id="b5">Random.h：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef RANDOM_MT_H
 #define RANDOM_MT_H
@@ -123,7 +123,7 @@ namespace Random
 
 #endif</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">使用 Random.h</p>
-<p data-tx-id="b7">使用上面的代码生成随机数就像遵循以下三个步骤一样简单：</p>
+<p data-tx-id="b7">使用上述代码生成随机数只需以下三步：</p>
 <ol start="1">
 <li data-tx-id="b8">将上面的代码复制/粘贴到项目目录中名为 <code>Random.h</code> 的文件中并保存。（可选）将 Random.h 添加到你的项目中。
 </li>
@@ -165,12 +165,11 @@ int main()
 	return 0;
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both">关于 Random.h 实现的几点说明 <span class="cpp-section-pill cpp-section-optional">选读</span></p>
-<p data-tx-id="b14">通常情况下，当头文件被包含到多个源文件中时，在头文件中定义变量和函数会导致违反单一定义规则（ODR）。然而，我们将 <code>mt</code> 变量和辅助函数都设为了 <code>inline</code>，这允许我们拥有重复的定义而不违反 ODR，只要这些定义完全一致即可。因为我们是从同一个头文件 #include 这些定义的（而不是手动输入或复制粘贴），所以我们可以确保它们完全一致。inline 函数和 inline 变量被加入 C++ 语言，很大程度上就是为了使这种仅头文件库功能成为可能。</p>
+<p data-tx-id="b14">通常情况下，当头文件被包含到多个源文件中时，在头文件中定义变量和函数会违反单一定义规则（ODR）。然而，我们将 <code>mt</code> 变量和辅助函数都设为了 <code>inline</code>，这样只要各个定义完全一致，就可以有多个定义而不违反 ODR。由于这些定义是从同一个头文件 #include 进来的（而非手动输入或复制粘贴），因此可以保证它们完全一致。inline 函数和 inline 变量被加入 C++ 语言，很大程度上正是为了支持这种纯头文件（header-only）写法。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b15">相关内容</p>
-<p data-tx-id="b16">我们在课程 <a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- 内联函数与内联变量</a> 中介绍了内联函数和内联变量。
-</p></div>
-<p data-tx-id="b17">我们要克服的另一个挑战是如何初始化全局 <code>Random::mt</code> 对象，因为我们希望它能够自播种，这样就不必记住显式调用初始化函数才能让它正常工作。我们的初始化器必须是一个表达式。但为了初始化一个 <code>std::mt19937</code>，我们需要几个辅助对象（一个 <code>std::random_device</code> 和一个 <code>std::seed_seq</code>），而它们必须作为语句来定义。这时辅助函数就派上用场了：函数调用是一个表达式，因此我们可以将函数的返回值用作初始化器；而在函数内部，我们可以拥有所需的任意语句组合。因此，我们的 <code>generate()</code> 函数创建并返回一个已完成播种的 <code>std::mt19937</code> 对象（同时使用系统时钟和 <code>std::random_device</code> 进行播种），我们将其用作全局 <code>Random::mt</code> 对象的初始化器。</p>
+<p data-tx-id="b16">我们在 <a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- 内联函数与内联变量</a> 一课中介绍了内联函数和内联变量。</p></div>
+<p data-tx-id="b17">我们要克服的另一个挑战是如何初始化全局 <code>Random::mt</code> 对象，因为我们希望它能够自设定种子，这样就无需每次都记得显式调用初始化函数。初始化器必须是一个表达式，但为了初始化 <code>std::mt19937</code>，我们需要几个辅助对象（一个 <code>std::random_device</code> 和一个 <code>std::seed_seq</code>），而它们必须作为语句来定义。这时辅助函数就派上用场了：函数调用是一个表达式，因此我们可以将函数的返回值用作初始化器；而在函数内部，我们可以编写任意所需的语句组合。因此，<code>generate()</code> 函数创建并返回一个已完成设定种子的 <code>std::mt19937</code> 对象（同时使用系统时钟和 <code>std::random_device</code> 设定种子），我们将其用作全局 <code>Random::mt</code> 对象的初始化器。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__chapter-8-summary-and-quiz.html">
 <div class="nav-button nav-button-next">
@@ -185,8 +184,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b21">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b22"><span class="nav-button-lesson-number">8.14</span>使用梅森旋转算法生成随机数
-      </div>
+<div class="nav-button-lesson" data-tx-id="b22"><span class="nav-button-lesson-number">8.14</span>使用 Mersenne Twister 生成随机数</div>
 </div>
 </div></a>
 </div></div>

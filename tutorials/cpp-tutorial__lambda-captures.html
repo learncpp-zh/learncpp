@@ -174,7 +174,7 @@ Found banana
 <p data-tx-id="b25">在运行时，当执行到 lambda 定义处时，该 lambda 对象会被实例化，此时 lambda 的成员也会被初始化。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b26" id="sec-3" style="clear: both">默认情况下捕获被视为 const</p>
-<p data-tx-id="b27">当调用 lambda 时，实际上调用的是它的 <code>operator()</code>。默认情况下，这个 <code>operator()</code> 会将捕获的变量视为 const，这意味着不允许 lambda 修改这些捕获。</p>
+<p data-tx-id="b27">当调用 lambda 时，实际上调用的是它的 <code>operator()</code>。默认情况下，这个 <code>operator()</code> 会将捕获的变量视为 const，这意味着 lambda 不能修改这些捕获变量。</p>
 <p data-tx-id="b28">在下面的示例中，我们捕获变量 <code>ammo</code> 并尝试对其递减。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -201,7 +201,7 @@ int main()
 }</code></pre>
 <p data-tx-id="b29">上述代码无法编译，因为 <code>ammo</code> 在 lambda 内部被视为 const。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-4" style="clear: both">可变捕获（Mutable captures）</p>
-<p data-tx-id="b31">为了允许修改被捕获的变量，我们可以将 lambda 标记为 <code>mutable</code>：</p>
+<p data-tx-id="b31">为了能够修改被捕获的变量，我们可以将 lambda 标记为 <code>mutable</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -236,7 +236,7 @@ Pew! 8 shot(s) left.
 <p data-tx-id="b36">因为被捕获的变量是 lambda 对象的成员，所以它们的值会在多次调用该 lambda 之间持续保留！
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-5" style="clear: both">按引用捕获（Capture by reference）</p>
-<p data-tx-id="b38">就像函数可以修改按引用传递的实参的值一样，我们也可以按引用捕获变量，从而让 lambda 能够影响实参的值。</p>
+<p data-tx-id="b38">就像函数可以修改按引用传递的实参的值一样，我们也可以按引用捕获变量，从而让 lambda 能够修改外部变量的值。</p>
 <p data-tx-id="b39">要按引用捕获变量，我们在捕获列表中的变量名前加上与号（<code>&amp;</code>）。与按值捕获的变量不同，按引用捕获的变量是非 const 的，除非它们所捕获的原变量本身就是 <code>const</code>。在任何你通常会优先选择按引用向函数传递实参的场景下（例如非基本类型），也应该优先选择按引用捕获而不是按值捕获。</p>
 <p data-tx-id="b40">下面是将 <code>ammo</code> 改为按引用捕获后的上述代码：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -543,7 +543,7 @@ int main()
 2
 3
 </pre>
-<p data-tx-id="b76">另一种解决方案是使用引用包装器（reference wrapper）。C++ 提供了一个非常方便的类型（位于 &lt;functional&gt; 头文件中），名为 <code>std::reference_wrapper</code>，它允许我们像传递引用一样传递普通类型。为了更方便使用，可以通过 <code>std::ref()</code> 函数来创建 <code>std::reference_wrapper</code>。通过将我们的 lambda 包装在 <code>std::reference_wrapper</code> 中，每当有人尝试拷贝我们的 lambda 时，他们实际上拷贝的是 reference_wrapper（从而避免了对 lambda 本身的拷贝）。</p>
+<p data-tx-id="b76">另一种解决方案是使用引用包装器（reference wrapper）。C++ 提供了一个非常方便的类型（位于 &lt;functional&gt; 头文件中），名为 <code>std::reference_wrapper</code>，它让我们能够像传递引用一样传递普通类型。为了更方便使用，可以通过 <code>std::ref()</code> 函数来创建 <code>std::reference_wrapper</code>。通过将我们的 lambda 包装在 <code>std::reference_wrapper</code> 中，每当有人尝试拷贝我们的 lambda 时，他们实际上拷贝的是 reference_wrapper（从而避免了对 lambda 本身的拷贝）。</p>
 <p data-tx-id="b77">以下是使用 <code>std::ref</code> 更新后的代码：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;functional&gt; // includes std::reference_wrapper and std::ref

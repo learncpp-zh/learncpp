@@ -48,13 +48,13 @@
 <p class="cpp-section" data-tx-id="b1" id="sec-0">强制 constexpr 函数在编译时求值</p>
 <p data-tx-id="b2">没有办法告诉编译器，只要可能就优先在编译时对 constexpr 函数求值，例如 constexpr 函数的返回值用于非常量表达式的情况。</p>
 <p data-tx-id="b3">但我们可以确保返回值用于要求常量表达式的位置，从而强制符合编译时求值条件的 constexpr 函数实际在编译时求值。这需要针对每次调用分别处理。</p>
-<p data-tx-id="b4">最常见的方法是使用返回值初始化 constexpr 变量，这也是我们在先前例子中使用变量 ‘g’ 的原因。遗憾的是，这需要仅为了确保编译时求值而在程序中引入新变量，不够美观，也会降低代码可读性。</p>
+<p data-tx-id="b4">最常见的方法是用返回值初始化一个 constexpr 变量，这也是前面示例中使用变量 g 的原因。遗憾的是，仅为确保编译时求值就要在程序中引入一个新变量，写起来不够简洁，也降低了代码的可读性。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b5">进阶阅读</p>
 <p data-tx-id="b6">人们尝试了几种变通方法，来避免每次强制编译时求值时都必须引入新的 constexpr 变量。参见<a href="https://quuxplusone.github.io/blog/2018/08/07/force-constexpr/">这里</a>和<a href="https://artificial-mind.net/blog/2020/11/14/cpp17-consteval">这里</a>。</p></div>
 <p data-tx-id="b7">不过，在 C++20 中有一种更好的解决方法，我们稍后介绍。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-1" style="clear: both">consteval <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
-<p data-tx-id="b9">C++20 引入了关键字 <strong>consteval</strong>，用于表明函数<em>必须</em>在编译时求值，否则会产生编译错误。这种函数称为 <strong>immediate 函数</strong>。</p>
+<p data-tx-id="b9">C++20 引入了关键字 <strong>consteval</strong>，用于表明函数<em>必须</em>在编译时求值，否则会产生编译错误。这种函数称为 <strong>立即函数（immediate function）</strong>。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 consteval int greater(int x, int y) // function is now consteval
@@ -78,12 +78,12 @@ int main()
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b11">最佳实践（Best practice）</p>
 <p data-tx-id="b12">如果函数由于某种原因必须在编译时求值（例如因为它执行了只能在编译时完成的操作），请使用 <code>consteval</code>。</p></div>
-<p data-tx-id="b13">也许令人意外，consteval 函数的参数不是 constexpr，尽管 consteval 函数只能在编译时求值。这个决定是为了保持一致性。</p>
+<p data-tx-id="b13">你可能会感到意外：虽然 consteval 函数只能在编译时求值，但它的形参并不是 constexpr。这样设计是为了保持一致性。</p>
 <p class="cpp-section" data-tx-id="b14" id="sec-2">判断 constexpr 函数调用是在编译时还是运行时求值</p>
 <p data-tx-id="b15">C++ 目前没有提供可靠的机制来做到这一点。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-3" style="clear: both"><code>std::is_constant_evaluated</code> 或 <code>if consteval</code> 呢？ <span class="cpp-section-pill cpp-section-advanced">进阶</span></p>
 <p data-tx-id="b17">这两个功能都不能告诉你函数调用是在编译时还是运行时求值。</p>
-<p data-tx-id="b18"><code>std::is_constant_evaluated()</code>（定义在 <type_traits> 头文件中）返回一个 <code>bool</code>，表示当前函数是否在常量求值上下文中执行。<strong>常量求值上下文（constant-evaluated context）</strong>（也称为 <strong>constant context</strong>）定义为要求常量表达式的上下文，例如初始化 constexpr 变量。因此，在编译器必须于编译时对常量表达式求值的情况下，<code>std::is_constant_evaluated()</code> 会按预期返回 <code>true</code>。</type_traits></p>
+<p data-tx-id="b18"><code>std::is_constant_evaluated()</code>（定义在 &lt;type_traits&gt; 头文件中）返回一个 <code>bool</code>，表示当前函数是否在常量求值上下文中执行。<strong>常量求值上下文（constant-evaluated context）</strong>（也称为 <strong>常量上下文（constant context）</strong>）定义为要求常量表达式的上下文，例如初始化 constexpr 变量。因此，在编译器必须于编译时对常量表达式求值的情况下，<code>std::is_constant_evaluated()</code> 会按预期返回 <code>true</code>。</p>
 <p data-tx-id="b19">其目的是允许你这样做：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt; // for std::is_constant_evaluated()
 
@@ -105,7 +105,7 @@ constexpr int someFunction()
 <p data-tx-id="b25">虽然可以通过多种方式解决这个问题，但它们涉及增加优化器的复杂性和（或）限制其在某些情况下的优化能力。</p></div>
 <p data-tx-id="b26">C++23 引入的 <code>if consteval</code> 是 <code>if (std::is_constant_evaluated())</code> 的替代方式，提供更好的语法并修复了其他一些问题。但它的求值方式相同。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-4" style="clear: both">使用 consteval 使 constexpr 在编译时执行 <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
-<p data-tx-id="b28">consteval 函数的缺点是无法在运行时求值，因此不如能在编译时或运行时求值的 constexpr 函数灵活。所以，若能方便地强制 constexpr 函数在编译时求值仍然有用，即使返回值用于不要求常量表达式的位置也如此；这样可以在可能时显式强制编译时求值，在不可能时进行运行时求值。</p>
+<p data-tx-id="b28">consteval 函数的缺点是不能在运行时求值，因此不如既能在编译时、又能在运行时求值的 constexpr 函数灵活。所以，即使返回值用于不要求常量表达式的位置，我们仍希望有一种便捷方法，能强制 constexpr 函数在编译时求值。这样，只要条件允许，就可以显式要求编译时求值；条件不允许时，则在运行时求值。</p>
 <p data-tx-id="b29">下面的例子展示如何做到这一点：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -135,7 +135,7 @@ int main()
 }</code></pre>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b30">进阶阅读</p>
-<p data-tx-id="b31">这里使用可变参数预处理宏（#define、<code>...</code> 和 <code>__VA_ARGS__</code>）定义一个立即调用的 consteval lambda，末尾的圆括号执行调用。<br/>可变参数宏的信息可在 <a href="https://en.cppreference.com/w/cpp/preprocessor/replace">https://en.cppreference.com/w/cpp/预处理器/replace</a> 查阅。<br/>我们在第 <a href="cpp-tutorial__introduction-to-lambdas-anonymous-functions.html">20.6 课——lambda 简介（匿名函数）</a> 中介绍 lambda。</p></div>
+<p data-tx-id="b31">这里使用可变参数预处理宏（#define、<code>...</code> 和 <code>__VA_ARGS__</code>）定义一个立即调用的 consteval lambda，末尾的圆括号执行调用。<br/>可变参数宏的信息可在 <a href="https://en.cppreference.com/w/cpp/preprocessor/replace">https://en.cppreference.com/w/cpp/preprocessor/replace</a> 查阅。<br/>我们在第 <a href="cpp-tutorial__introduction-to-lambdas-anonymous-functions.html">20.6 课——lambda 简介（匿名函数）</a> 中介绍 lambda。</p></div>
 <p data-tx-id="b32">下面的写法也应该有效，而且由于不使用预处理宏而更简洁：</p>
 <div class="cpp-note cpp-lightyellowbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b33">给 gcc 用户</p>
@@ -166,11 +166,11 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b35">由于 consteval 函数的实参始终进行显式常量求值，如果把 constexpr 函数作为 consteval 函数的实参调用，该 constexpr 函数就必须在编译时求值！consteval 函数随后将 constexpr 函数的结果作为自己的返回值返回，以便调用方使用。</p>
+<p data-tx-id="b35">consteval 函数的实参始终进行显式常量求值。因此，如果将 constexpr 函数调用的结果作为 consteval 函数的实参，该 constexpr 函数就必须在编译时求值！随后，consteval 函数将这个结果作为自己的返回值返回，供调用方使用。</p>
 <p data-tx-id="b36">注意 consteval 函数按值返回。虽然在运行时这样做可能效率不高（如果值是复制成本较高的类型，如 <code>std::string</code>），但在编译时上下文中无关紧要，因为整个 consteval 函数调用会直接被计算出的返回值替换。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b37">进阶阅读</p>
-<p data-tx-id="b38">我们在第 <a href="cpp-tutorial__type-deduction-for-functions.html">10.9 课——函数的类型推导</a> 中介绍 auto 返回类型。<br/>我们在第 11.8 课介绍 abbreviated 函数 template（auto parameter）：<a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 — 具有多个 template 类型的函数 template</a>。</p></div>
+<p data-tx-id="b38">我们在第 <a href="cpp-tutorial__type-deduction-for-functions.html">10.9 课——函数的类型推导</a> 中介绍 auto 返回类型。<br/>我们在第 11.8 课介绍 简写函数模板（auto 形参）：<a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 — 具有多个模板类型的函数模板</a>。</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__constexpr-functions-part-4.html">
 <div class="nav-button nav-button-next">

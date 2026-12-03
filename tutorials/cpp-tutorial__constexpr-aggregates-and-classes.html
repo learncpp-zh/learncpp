@@ -180,7 +180,7 @@ int main()
 <p data-tx-id="b20">在 C++ 中，<strong>字面量类型（literal type）</strong>是指任何有可能在常量表达式中创建其对象的类型。换句话说，除非一个类型符合字面量类型的条件，否则它的对象就不能是 constexpr。而我们这个非聚合的 <code>Pair</code> 就不符合条件。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b21">术语说明（Nomenclature）</p>
-<p data-tx-id="b22">“字面量（literal）”和“字面量类型（literal type）”是两个不同（但相关）的概念。字面量是直接插入源代码中的 constexpr 值；字面量类型则是可以用作 constexpr 值的类型的类型。字面量总是具有字面量类型，但具有字面量类型的值或对象未必是字面量。</p></div>
+<p data-tx-id="b22">“字面量（literal）”和“字面量类型（literal type）”是两个不同（但相关）的概念。字面量是直接插入源代码中的 constexpr 值；字面量类型则是指可用作 constexpr 值类型的类型。字面量总是具有字面量类型，但具有字面量类型的值或对象未必是字面量。</p></div>
 <p data-tx-id="b23">字面量类型的定义相当复杂，可以在 <a href="https://en.cppreference.com/w/cpp/named_req/LiteralType">cppreference</a> 上找到摘要。不过值得注意的是，字面量类型包括：</p>
 <ul>
 <li data-tx-id="b24">标量类型（Scalar types，即保存单个值的类型，如基本类型和指针）</li>
@@ -221,7 +221,7 @@ int main()
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b31">最佳实践（Best practice）</p>
 <p data-tx-id="b32">如果你希望你的类能够在编译期求值，请将你的成员函数和构造函数设为 constexpr。</p></div>
-<p data-tx-id="b33">隐式定义的构造函数如果符合条件，会自动是 constexpr；而显式默认构造函数则必须显式声明为 constexpr。</p>
+<p data-tx-id="b33">隐式定义的构造函数如果符合条件，会自动是 constexpr；而显式默认化的构造函数则必须显式声明为 constexpr。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b34">小贴士（Tip）</p>
 <p data-tx-id="b35">constexpr 是类接口的一部分，日后移除它会破坏那些在常量上下文中调用该函数的调用方。</p></div>
@@ -323,9 +323,9 @@ int main()
 <li data-tx-id="b51">constexpr 成员函数既可以在运行期上下文中调用，也可以在编译期上下文中调用。</li>
 </ul>
 <p data-tx-id="b52">这两条规则是相互独立的。</p>
-<p data-tx-id="b53">对于 <code>p1</code>，<code>p1</code> 是非 const 的。因此，我们被允许调用非 const 成员函数 <code>p1.reset()</code> 来修改 <code>p1</code>。<code>reset()</code> 是否为 constexpr 在这里无关紧要，因为我们做的事情并不需要编译期求值。</p>
+<p data-tx-id="b53">对于 <code>p1</code>，<code>p1</code> 是非 const 的。因此，我们可以调用非 const 成员函数 <code>p1.reset()</code> 来修改 <code>p1</code>。<code>reset()</code> 是否为 constexpr 在这里无关紧要，因为我们做的事情并不需要编译期求值。</p>
 <p data-tx-id="b54"><code>p2</code> 的情况与之类似。在这里，<code>p2</code> 的初始化器是对函数 <code>zero()</code> 的调用。尽管 <code>zero()</code> 是 constexpr 函数，但在这里它是在运行期上下文中被调用的，行为与普通函数无异。在 <code>zero()</code> 内部，我们实例化了非 const 的 <code>p</code>，在其上调用了非 const 成员函数 <code>p.reset()</code>，然后返回 <code>p</code>。返回的 <code>Pair</code> 被用作 <code>p2</code> 的初始化器。<code>zero()</code> 和 <code>reset()</code> 是否为 constexpr 在此同样无关紧要，因为这里并不需要编译期求值。</p>
-<p data-tx-id="b55"><code>p3</code> 的情况就很有意思了。因为 <code>p3</code> 是 constexpr，它必须拥有一个常量表达式初始化器，因此这次对 <code>zero()</code> 的调用必须在编译期求值。又因为我们正在编译期上下文中求值，所以只能调用 constexpr 函数。在 <code>zero()</code> 内部，<code>p</code> 是非 const 的（即使在编译期求值这也是允许的）；但由于处于编译期上下文，用来创建 <code>p</code> 的构造函数必须是 constexpr。而且就像 <code>p2</code> 的情况一样，我们被允许在非 const 对象 <code>p</code> 上调用非 const 成员函数 <code>p.reset()</code>；但因为处于编译期上下文，<code>reset()</code> 成员函数必须是 constexpr。随后函数返回 <code>p</code>，并用它来初始化 <code>p3</code>。</p>
+<p data-tx-id="b55"><code>p3</code> 的情况就很有意思了。因为 <code>p3</code> 是 constexpr，它必须拥有一个常量表达式初始化器，因此这次对 <code>zero()</code> 的调用必须在编译期求值。又因为我们正在编译期上下文中求值，所以只能调用 constexpr 函数。在 <code>zero()</code> 内部，<code>p</code> 是非 const 的（即使在编译期求值这也是允许的）；但由于处于编译期上下文，用来创建 <code>p</code> 的构造函数必须是 constexpr。而且就像 <code>p2</code> 的情况一样，我们可以在非 const 对象 <code>p</code> 上调用非 const 成员函数 <code>p.reset()</code>；但因为处于编译期上下文，<code>reset()</code> 成员函数必须是 constexpr。随后函数返回 <code>p</code>，并用它来初始化 <code>p3</code>。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b56">作者注</p>
 <p data-tx-id="b57">是的，我们确实用一个非 const 对象初始化了一个 constexpr 对象。如果这把你的大脑绕晕了，多半是因为你还没有把 const 和 constexpr 完全区分开。</p>

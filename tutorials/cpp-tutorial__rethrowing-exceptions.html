@@ -67,7 +67,7 @@
 
     return nullptr;
 }</code></pre>
-<p data-tx-id="b3">在上面的代码片段中，函数负责创建 Database 对象、打开数据库并返回该对象。如果出现问题（例如传入错误的文件名），异常 handler 会记录错误，然后合理地返回空指针。</p>
+<p data-tx-id="b3">在上面的代码片段中，函数负责创建 Database 对象、打开数据库并返回该对象。如果出现问题（例如传入错误的文件名），异常处理程序会记录错误，然后合理地返回空指针。</p>
 <p data-tx-id="b4">现在请看以下函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getIntValueFromDatabase(Database* d, std::string table, std::string key)
 {
@@ -109,7 +109,7 @@
 }</code></pre>
 <p data-tx-id="b9">在上面的例子中，程序捕获来自 getIntValue() 的 int 异常，记录错误，然后抛出值为 ‘q’ 的新 char 异常。虽然从 catch 代码块抛出异常看起来可能奇怪，但这是允许的。记住，只有 try 代码块内抛出的异常才能被捕获。这意味着在 catch 代码块内抛出的异常不会被它所在的 catch 代码块捕获，而是沿调用栈向上传播到调用方。</p>
 <p data-tx-id="b10">从 catch 代码块抛出的异常可以是任何类型，不需要与刚捕获的异常类型相同。</p>
-<p data-tx-id="b11"><strong>重新抛出错误方法（exception）</strong></p>
+<p data-tx-id="b11"><strong>重新抛出异常（错误方式）</strong></p>
 <p data-tx-id="b12">另一种选择是重新抛出相同的异常。一种做法如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getIntValueFromDatabase(Database* d, std::string table, std::string key)
 {
@@ -127,7 +127,7 @@
         throw exception;
     }
 }</code></pre>
-<p data-tx-id="b13">虽然这样有效，但有几个缺点。首先，抛出的不是与捕获对象完全相同的异常，而是通过 copy 初始化从变量异常创建的副本。虽然编译器可以省略复制，但也可能不省略，因此性能可能较低。</p>
+<p data-tx-id="b13">虽然这样有效，但有几个缺点。首先，抛出的不是与捕获对象完全相同的异常，而是从变量 exception 拷贝初始化创建的副本。虽然编译器可以省略复制，但也可能不省略，因此性能可能较低。</p>
 <p data-tx-id="b14">更重要的是，请看以下情况下会发生什么：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getIntValueFromDatabase(Database* d, std::string table, std::string key)
 {
@@ -145,7 +145,7 @@
         throw exception; // Danger: this throws a Base object, not a Derived object
     }
 }</code></pre>
-<p data-tx-id="b15">这里 getIntValue() 抛出一个 Derived 对象，但 catch 代码块捕获的是 Base 引用。这没有问题，因为我们知道可以用 Base 引用指向 Derived 对象。但抛出异常时，被抛出的异常是从变量异常通过 copy 初始化创建的。变量异常的类型是 Base，因此复制初始化的异常类型也是 Base，而不是 Derived！换句话说，我们的 Derived 对象被切片了！</p>
+<p data-tx-id="b15">这里 getIntValue() 抛出一个 Derived 对象，但 catch 代码块捕获的是 Base 引用。这没有问题，因为我们知道可以用 Base 引用指向 Derived 对象。但抛出异常时，被抛出的异常是从变量 exception 拷贝初始化创建的。变量 exception 的类型是 Base，因此拷贝初始化的异常类型也是 Base，而不是 Derived！换句话说，我们的 Derived 对象被切片了！</p>
 <p data-tx-id="b16">可以在下面的程序中看到这一点：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 class Base
@@ -192,7 +192,7 @@ int main()
 Caught Base b, which is actually a Base
 </pre>
 <p data-tx-id="b18">第二行表明 Base 实际上是 Base 而非 Derived，证明 Derived 对象已被切片。</p>
-<p data-tx-id="b19"><strong>重新抛出正确方法（exception）</strong></p>
+<p data-tx-id="b19"><strong>重新抛出异常（正确方式）</strong></p>
 <p data-tx-id="b20">幸运的是，C++ 提供了一种重新抛出刚捕获的完全相同异常的方法。只需在 catch 代码块内单独使用 throw 关键字，不关联任何变量，如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 class Base

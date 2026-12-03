@@ -46,7 +46,7 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">2.12 — 头文件保护</h1><div class="entry-content" itemprop="articleBody">
 <p class="cpp-section" data-tx-id="b1" id="sec-0">重复定义问题</p>
-<p data-tx-id="b2">在第 <a href="cpp-tutorial__forward-declarations.html">2.7 -- 前向声明 and 定义</a> 课中，我们指出一个变量或函数标识符只能有一个定义（单一定义规则）。因此，多次定义一个变量标识符的程序会导致编译错误：</p>
+<p data-tx-id="b2">在第 <a href="cpp-tutorial__forward-declarations.html">2.7 -- 前向声明与定义</a> 课中，我们指出一个变量或函数标识符只能有一个定义（单一定义规则）。因此，多次定义一个变量标识符的程序会导致编译错误：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     int x; // this is a definition for variable x
@@ -93,7 +93,7 @@ int main()
 {
     return 0;
 }</code></pre>
-<p data-tx-id="b12">这个看似无害的程序无法编译！来看看发生了什么。首先，<em>main.cpp</em> #include 了 <em>square.h</em>，这把函数 <em>getSquareSides</em> 的定义复制到了 <em>main.cpp</em> 中。接着 <em>main.cpp</em> #include 了 <em>wave.h</em>，而 <em>wave.h</em> 自身又 #include 了 <em>square.h</em>。这把 <em>square.h</em> 的内容（包括函数 <em>getSquareSides</em> 的定义）复制到了 <em>wave.h</em> 中，随后又一并被复制进了 <em>main.cpp</em> 中。</p>
+<p data-tx-id="b12">这个看似无害的程序无法编译！来看看发生了什么。首先，<em>main.cpp</em> #include 了 <em>square.h</em>，这把函数 <em>getSquareSides</em> 的定义复制到了 <em>main.cpp</em> 中。接着 <em>main.cpp</em> #include 了 <em>wave.h</em>，而它自身又 #include 了 <em>square.h</em>。这把 <em>square.h</em> 的内容（包括函数 <em>getSquareSides</em> 的定义）复制到了 <em>wave.h</em> 中，随后又一并被复制进了 <em>main.cpp</em> 中。</p>
 <p data-tx-id="b13">因此，在解析完所有的 #include 后，<em>main.cpp</em> 最终变成了这样：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getSquareSides()  // from square.h
 {
@@ -283,11 +283,11 @@ int main()
 <p data-tx-id="b54"><code>#pragma once</code> 的作用与传统头文件保护相同：避免头文件被多次包含。使用传统头文件保护时，开发者需要自己负责保护头文件（通过使用预处理指令 <code>#ifndef</code>、<code>#define</code> 和 <code>#endif</code>）。而使用 <code>#pragma once</code> 时，我们是在请求编译器来保护该头文件。至于它具体如何实现这一点，则是特定于编译器的实现细节。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b55">进阶阅读</p>
-<p data-tx-id="b56">有一个已知的情况是 <code>#pragma once</code> 通常会失效的。如果一个头文件被复制并存在于文件系统上的多个位置，且不知何故这两份头文件副本都被包含了进来，传统头文件保护能够成功对内容相同的头文件去重，但 <code>#pragma once</code> 不会（因为编译器不会意识到它们实际上内容完全相同）。</p></div>
+<p data-tx-id="b56">已知有一种情况通常会导致 <code>#pragma once</code> 失效。如果一个头文件被复制并存在于文件系统上的多个位置，且不知何故这两份头文件副本都被包含了进来，传统头文件保护能够成功对内容相同的头文件去重，但 <code>#pragma once</code> 不会（因为编译器不会意识到它们实际上内容完全相同）。</p></div>
 <p data-tx-id="b57">对于绝大多数项目来说，<code>#pragma once</code> 工作得很好，而且现在许多开发者更喜欢它，因为它更简单且不易出错。许多 IDE 在通过 IDE 生成新头文件时也会自动在顶部包含 <code>#pragma once</code>。</p>
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b58">注意（Warning）</p>
-<p data-tx-id="b59"><code>#pragma</code> 指令最初就是为编译器实现者设计的，供他们按任何需求使用。因此，哪些 pragma 被支持以及这些 pragma 具有什么含义完全取决于具体实现。除了 <code>#pragma once</code> 之外，不要指望在某个编译器上有效的 pragma 也能被另一个编译器支持。</p></div>
+<p data-tx-id="b59"><code>#pragma</code> 指令最初就是为编译器实现者设计的，供他们按任何需求使用。因此，编译器支持哪些 pragma 以及这些 pragma 具有什么含义，完全取决于具体实现。除了 <code>#pragma once</code> 之外，不要指望在某个编译器上有效的 pragma 也能被另一个编译器支持。</p></div>
 <p data-tx-id="b60">由于 <code>#pragma once</code> 并非由 C++ 标准定义，某些编译器有可能没有实现它。出于这个原因，一些开发机构（如 Google）建议使用传统的头文件保护。在本系列教程中，我们将优先使用传统的头文件保护，因为它们是保护头文件最符合惯例的方式。不过，目前对 <code>#pragma once</code> 的支持已经相当普遍，如果你想改用 <code>#pragma once</code>，在现代 C++ 中也是普遍被接受的。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b61" id="sec-6" style="clear: both">总结</p>
 <p data-tx-id="b62">头文件保护旨在确保给定头文件的内容不会被多次复制到任何单个文件中，从而防止重复定义。</p>

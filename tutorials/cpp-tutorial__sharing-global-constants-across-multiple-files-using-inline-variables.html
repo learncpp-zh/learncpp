@@ -156,7 +156,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b31">现在，这些符号常量只会在 <em>constants.cpp</em> 中被实例化一次，而不是在每个 #include 了 <em>constants.h</em> 的代码文件中都实例化，所有对这些常量的使用都会链接到 <em>constants.cpp</em> 中实例化的那个版本。对 <em>constants.cpp</em> 所做的任何更改都只需要重新编译 <em>constants.cpp</em> 这一个文件。</p>
+<p data-tx-id="b31">现在，这些符号常量只会在 <em>constants.cpp</em> 中实例化一次，而不是在每个 #include 了 <em>constants.h</em> 的代码文件中各自实例化一份；所有对这些常量的使用都会链接到 <em>constants.cpp</em> 中实例化的那个版本。对 <em>constants.cpp</em> 所做的任何更改都只需要重新编译 <em>constants.cpp</em> 这一个文件。</p>
 <p data-tx-id="b32">然而，这种方法也有几个缺点。首先，因为只有变量定义是 constexpr（前向声明不是，也不能是 constexpr），这些常量仅在实际定义它们的文件（<em>constants.cpp</em>）内部才是常量表达式。在其他文件中，编译器只能看到前向声明，而前向声明并没有定义一个 constexpr 值（必须由链接器来解析）。这意味着在定义它们的文件之外，这些变量不能用于常量表达式中。其次，由于常量表达式通常比运行时表达式能获得更多的优化，编译器可能无法对它们进行同等程度的优化。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心洞见（Key insight）</p>
@@ -181,7 +181,7 @@ int main()
 </li>
 </ul>
 <p class="cpp-section cpp-topline" data-tx-id="b44" id="sec-2" style="clear: both">将全局常量作为内联变量 <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
-<p data-tx-id="b45">在课程 <a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- 内联函数与内联变量</a> 中，我们介绍了内联变量——只要多个定义完全一致，就允许拥有多个定义的变量。通过将我们的 constexpr 变量设为 inline，我们可以把它们定义在头文件中，然后 #include 到任何需要它们的 .cpp 文件中。这既避免了违反 ODR，又避免了变量副本重复的缺点。</p>
+<p data-tx-id="b45">在课程 <a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- 内联函数与内联变量</a> 中，我们介绍了内联变量——只要多个定义完全一致，就允许在多个地方定义的变量。通过将我们的 constexpr 变量设为 inline，我们可以把它们定义在头文件中，然后 #include 到任何需要它们的 .cpp 文件中。这既避免了违反 ODR，又避免了变量副本重复的缺点。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b46">温馨提示</p>
 <p data-tx-id="b47">constexpr 函数是隐式内联的，但 constexpr 变量并不是隐式内联的。如果你想要一个 inline constexpr 变量，必须显式地将其标记为 <code>inline</code>。
@@ -220,7 +220,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b53">我们可以将 <code>constants.h</code> 包含到任意多个代码文件中，但这些变量只会实例化一次，并在所有代码文件之间共享。</p>
-<p data-tx-id="b54">这种方法仍然保留了一个缺点：如果任何常量值发生改变，仍然需要重新编译所有包含该常量头文件的文件。</p>
+<p data-tx-id="b54">这种方法仍然有一个缺点：如果任何常量值发生改变，还是需要重新编译所有包含该常量头文件的文件。</p>
 <p data-tx-id="b55">优点：</p>
 <ul>
 <li data-tx-id="b56">可以在包含它们的任何翻译单元中的常量表达式里使用。

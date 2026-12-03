@@ -28,7 +28,7 @@
       "words": 54,
       "en_text": "Although the above code seems fairly straightforward, it’s fairly easy to forget to deallocate ptr.  Even if you do remember to delete ptr at the end of the function, there are a myriad of ways that ptr may not be deleted if the function exits early.  This can happen via an early return:",
       "en_html": "Although the above code seems fairly straightforward, it’s fairly easy to forget to deallocate ptr.  Even if you do remember to delete ptr at the end of the function, there are a myriad of ways that ptr may not be deleted if the function exits early.  This can happen via an early return:",
-      "zh_html": "虽然上面的代码看起来相当直接，但我们很容易忘记释放 ptr。即使你记得在函数末尾 delete ptr，如果函数提前退出，仍然有无数种可能使 ptr 得不到释放。例如通过提前 return："
+      "zh_html": "虽然上面的代码看起来相当直接，但我们很容易忘记释放 ptr。即使你记得在函数末尾 delete ptr，如果函数提前退出，仍然有无数种情况会导致 ptr 未被释放。例如通过提前 return："
     },
     {
       "id": "b3",
@@ -44,7 +44,7 @@
       "words": 46,
       "en_text": "In the above two programs, the early return or throw statement execute, causing the function to terminate without variable ptr being deleted.  Consequently, the memory allocated for variable ptr is now leaked (and will be leaked again every time this function is called and returns early).",
       "en_html": "In the above two programs, the early return or throw statement execute, causing the function to terminate without variable ptr being deleted.  Consequently, the memory allocated for variable ptr is now leaked (and will be leaked again every time this function is called and returns early).",
-      "zh_html": "在上面这两个程序中，提前 return 或 throw 语句被执行，导致函数在变量 ptr 被 delete 之前就终止了。结果，为变量 ptr 分配的内存就泄漏了（而且每次调用该函数并提前返回时都会再次泄漏）。"
+      "zh_html": "在上面这两个程序中，提前 return 或 throw 语句会先执行，导致函数在变量 ptr 被 delete 之前就终止了。结果，为变量 ptr 分配的内存就泄漏了（而且每次调用该函数并提前返回时都会再次泄漏）。"
     },
     {
       "id": "b5",
@@ -124,7 +124,7 @@
       "words": 54,
       "en_text": "Such a class is called a smart pointer.  A Smart pointer is a composition class that is designed to manage dynamically allocated memory and ensure that memory gets deleted when the smart pointer object goes out of scope.  (Relatedly, built-in pointers are sometimes called “dumb pointers” because they can’t clean up after themselves).",
       "en_html": "Such a class is called a smart pointer.  A <strong>Smart pointer</strong> is a composition class that is designed to manage dynamically allocated memory and ensure that memory gets deleted when the smart pointer object goes out of scope.  (Relatedly, built-in pointers are sometimes called “dumb pointers” because they can’t clean up after themselves).",
-      "zh_html": "这样的类被称为智能指针。<strong>智能指针（Smart pointer）</strong>是一种组合类（composition class），专门用于管理动态分配的内存，并确保当智能指针对象离开作用域时该内存会被释放。（相应地，内置指针有时被称为“愚蠢指针（dumb pointers）”，因为它们无法自行清理）。"
+      "zh_html": "这样的类被称为智能指针。<strong>智能指针（Smart pointer）</strong>是一种组合类（composition class），专门用于管理动态分配的内存，并确保当智能指针对象离开作用域时该内存会被释放。（相应地，内置指针有时被称为“哑指针（dumb pointers）”，因为它们无法自行清理。）"
     },
     {
       "id": "b15",
@@ -228,7 +228,7 @@
       "words": 90,
       "en_text": "Very likely (but not necessarily) your program will crash at this point.  See the problem now?  Because we haven’t supplied a copy constructor or an assignment operator, C++ provides one for us.  And the functions it provides do shallow copies.  So when we initialize res2 with res1, both Auto_ptr1 variables are pointed at the same Resource.  When res2 goes out of the scope, it deletes the resource, leaving res1 with a dangling pointer.  When res1 goes to delete its (already deleted) Resource, undefined behavior will result (probably a crash)!",
       "en_html": "Very likely (but not necessarily) your program will crash at this point.  See the problem now?  Because we haven’t supplied a copy constructor or an assignment operator, C++ provides one for us.  And the functions it provides do shallow copies.  So when we initialize res2 with res1, both Auto_ptr1 variables are pointed at the same Resource.  When res2 goes out of the scope, it deletes the resource, leaving res1 with a dangling pointer.  When res1 goes to delete its (already deleted) Resource, undefined behavior will result (probably a crash)!",
-      "zh_html": "你的程序极有可能（但不一定每次都）在这里崩溃。现在看出问题所在了吗？因为我们没有提供拷贝构造函数或赋值运算符，C++ 会为我们自动生成默认版本，而它提供的函数执行的是浅拷贝（shallow copy）。因此，当我们用 res1 初始化 res2 时，两个 Auto_ptr1 变量指向了同一个 Resource。当 res2 离开作用域时，它销毁了该资源，使 res1 留下了一个悬垂指针。当 res1 随后再去删除它（已经被删除）的 Resource 时，就会导致未定义行为（很可能会崩溃）！"
+      "zh_html": "你的程序极有可能（但不一定每次都）在这里崩溃。现在看出问题所在了吗？因为我们没有提供拷贝构造函数或赋值运算符，C++ 会为我们自动生成默认版本，而默认版本执行的是浅拷贝（shallow copy）。因此，当我们用 res1 初始化 res2 时，两个 Auto_ptr1 变量指向了同一个 Resource。当 res2 离开作用域时，它会销毁该资源，使 res1 留下一个悬垂指针（dangling pointer）。随后当 res1 试图删除它（已被删除）的 Resource 时，就会引发未定义行为（很可能会崩溃）！"
     },
     {
       "id": "b28",
@@ -268,7 +268,7 @@
       "words": 51,
       "en_text": "Well, one thing we could do would be to explicitly define and delete the copy constructor and assignment operator, thereby preventing any copies from being made in the first place.  That would prevent the pass by value case (which is good, we probably shouldn’t be passing these by value anyway).",
       "en_html": "Well, one thing we could do would be to explicitly define and delete the copy constructor and assignment operator, thereby preventing any copies from being made in the first place.  That would prevent the pass by value case (which is good, we probably shouldn’t be passing these by value anyway).",
-      "zh_html": "一种做法是显式定义并 delete 掉拷贝构造函数和赋值运算符，从而从根本上阻止任何拷贝的发生。这能防止按值传递的情况（这很好，我们本来也不应该按值传递它们）。"
+      "zh_html": "一种做法是显式定义并 delete 拷贝构造函数和赋值运算符，从而从根本上阻止任何拷贝的发生。这能防止按值传递的情况（这很好，我们本来也不应该按值传递它们）。"
     },
     {
       "id": "b33",
@@ -284,7 +284,7 @@
       "words": 88,
       "en_text": "We can’t return our Auto_ptr1 by reference, because the local Auto_ptr1 will be destroyed at the end of the function, and the caller will be left with a dangling reference.  We could return pointer r as Resource* , but then we might forget to delete r later, which is the whole point of using smart pointers in the first place.  So that’s out.  Returning the Auto_ptr1 by value is the only option that makes sense -- but then we end up with shallow copies, duplicated pointers, and crashes.",
       "en_html": "We can’t return our Auto_ptr1 by reference, because the local Auto_ptr1 will be destroyed at the end of the function, and the caller will be left with a dangling reference.  We could return pointer r as <code>Resource*</code>, but then we might forget to delete r later, which is the whole point of using smart pointers in the first place.  So that’s out.  Returning the Auto_ptr1 by value is the only option that makes sense -- but then we end up with shallow copies, duplicated pointers, and crashes.",
-      "zh_html": "我们不能按引用返回 Auto_ptr1，因为局部的 Auto_ptr1 会在函数结束时被销毁，调用者将得到一个悬垂引用。我们可以以 <code>Resource*</code> 的形式返回指针 r，但那样我们日后又可能会忘记 delete r，而这正是最初使用智能指针的意义所在，所以这也不行。按值返回 Auto_ptr1 是唯一合理的选择——但那样我们又会面临浅拷贝、重复指针和程序崩溃的问题。"
+      "zh_html": "我们不能按引用返回 Auto_ptr1，因为局部的 Auto_ptr1 会在函数结束时被销毁，调用者将得到一个悬垂引用。我们也可以以 <code>Resource*</code> 的形式返回指针 r，但那样之后还是可能会忘记 delete r——而这正是我们最初使用智能指针的意义所在，所以这条路走不通。按值返回 Auto_ptr1 是唯一合理的选择——但那样我们又会面临浅拷贝、重复指针和程序崩溃的问题。"
     },
     {
       "id": "b35",
@@ -340,7 +340,7 @@
       "words": 31,
       "en_text": "Note that our overloaded operator= gave ownership of m_ptr from res1 to res2!  Consequently, we don’t end up with duplicate copies of the pointer, and everything gets tidily cleaned up.",
       "en_html": "Note that our overloaded operator= gave ownership of m_ptr from res1 to res2!  Consequently, we don’t end up with duplicate copies of the pointer, and everything gets tidily cleaned up.",
-      "zh_html": "请注意，我们重载的 operator= 将 m_ptr 的所有权从 res1 交给了 res2！因此，我们最终没有产生重复的指针副本，一切都被干干净净地清理了。"
+      "zh_html": "请注意，我们重载的 operator= 将 m_ptr 的所有权从 res1 转移给了 res2！因此，我们最终没有产生重复的指针副本，一切都得到了妥善清理。"
     },
     {
       "id": "b42",
@@ -372,7 +372,7 @@
       "words": 45,
       "en_text": "Now would be an appropriate time to talk about std::auto_ptr.  std::auto_ptr, introduced in C++98 and removed in C++17, was C++’s first attempt at a standardized smart pointer.  std::auto_ptr opted to implement move semantics just like the Auto_ptr2 class does.",
       "en_html": "Now would be an appropriate time to talk about std::auto_ptr.  std::auto_ptr, introduced in C++98 and removed in C++17, was C++’s first attempt at a standardized smart pointer.  std::auto_ptr opted to implement move semantics just like the Auto_ptr2 class does.",
-      "zh_html": "现在正是讨论 std::auto_ptr 的好时机。std::auto_ptr 于 C++98 引入并在 C++17 中被移除，它是 C++ 首次尝试标准化的智能指针。std::auto_ptr 选择了就像上面的 Auto_ptr2 类那样实现移动语义。"
+      "zh_html": "现在正是讨论 std::auto_ptr 的好时机。std::auto_ptr 于 C++98 引入并在 C++17 中被移除，它是 C++ 首次尝试标准化的智能指针。std::auto_ptr 采用的正是与上面 Auto_ptr2 类相同的移动语义实现方式。"
     },
     {
       "id": "b46",
@@ -388,7 +388,7 @@
       "words": 78,
       "en_text": "First, because std::auto_ptr implements move semantics through the copy constructor and assignment operator, passing a std::auto_ptr by value to a function will cause your resource to get moved to the function parameter (and be destroyed at the end of the function when the function parameters go out of scope).  Then when you go to access your auto_ptr argument from the caller (not realizing it was transferred and deleted), you’re suddenly dereferencing a null pointer.  Crash!",
       "en_html": "First, because std::auto_ptr implements move semantics through the copy constructor and assignment operator, passing a std::auto_ptr by value to a function will cause your resource to get moved to the function parameter (and be destroyed at the end of the function when the function parameters go out of scope).  Then when you go to access your auto_ptr argument from the caller (not realizing it was transferred and deleted), you’re suddenly dereferencing a null pointer.  Crash!",
-      "zh_html": "首先，因为 std::auto_ptr 是通过拷贝构造函数和赋值运算符来实现移动语义的，按值将 std::auto_ptr 传递给函数会导致你的资源被移动到函数形参中（并在函数结束、形参离开作用域时被销毁）。随后当你从调用者处访问你的 auto_ptr 实参时（没有意识到它已经被转移并销毁），你突然就在解引用一个空指针。崩溃！"
+      "zh_html": "首先，因为 std::auto_ptr 是通过拷贝构造函数和赋值运算符来实现移动语义的，按值将 std::auto_ptr 传递给函数会导致资源被移动到函数形参中（并在函数结束、形参离开作用域时被销毁）。随后当你在调用方继续访问 auto_ptr 实参时（没有意识到资源已被转移并销毁），就会突然解引用一个空指针——程序崩溃！"
     },
     {
       "id": "b48",
@@ -404,7 +404,7 @@
       "words": 46,
       "en_text": "Finally, auto_ptr doesn’t play nice with a lot of the other classes in the standard library, including most of the containers and algorithms.  This occurs because those standard library classes assume that when they copy an item, it actually makes a copy, not a move.",
       "en_html": "Finally, auto_ptr doesn’t play nice with a lot of the other classes in the standard library, including most of the containers and algorithms.  This occurs because those standard library classes assume that when they copy an item, it actually makes a copy, not a move.",
-      "zh_html": "最后，auto_ptr 与标准库中的许多其他类（包括绝大多数容器和算法）相处得并不融洽。这是因为那些标准库类假设当它们拷贝一个元素时，执行的确实是拷贝，而不是移动。"
+      "zh_html": "最后，auto_ptr 与标准库中的许多其他类（包括绝大多数容器和算法）无法很好地配合使用。这是因为那些标准库类假设当它们拷贝一个元素时，执行的确实是拷贝，而不是移动。"
     },
     {
       "id": "b50",
@@ -428,7 +428,7 @@
       "words": 63,
       "en_text": "The core problem with the design of std::auto_ptr is that prior to C++11, the C++ language simply had no mechanism to differentiate “copy semantics” from “move semantics”.  Overriding the copy semantics to implement move semantics leads to weird edge cases and inadvertent bugs.  For example, you can write res1 = res2 and have no idea whether res2 will be changed or not!",
       "en_html": "The core problem with the design of std::auto_ptr is that prior to C++11, the C++ language simply had no mechanism to differentiate “copy semantics” from “move semantics”.  Overriding the copy semantics to implement move semantics leads to weird edge cases and inadvertent bugs.  For example, you can write <code>res1 = res2</code> and have no idea whether res2 will be changed or not!",
-      "zh_html": "std::auto_ptr 设计的核心问题在于，在 C++11 之前，C++ 语言根本没有区分“拷贝语义”和“移动语义”的机制。强行覆写拷贝语义来实现移动语义会导致各种诡异的边界情况和无意中的 bug。例如，你写了 <code>res1 = res2</code>，却根本不知道 res2 会不会被修改！"
+      "zh_html": "std::auto_ptr 设计的核心问题在于，在 C++11 之前，C++ 语言根本没有区分“拷贝语义”和“移动语义”的机制。通过覆写拷贝语义来实现移动语义，会导致各种古怪的边界情况和难以察觉的 bug。例如，你写了 <code>res1 = res2</code>，却根本不知道 res2 会不会被修改！"
     },
     {
       "id": "b53",
@@ -486,5 +486,6 @@
       "en_html": "\n<span class=\"nav-button-lesson-number\">21.y</span>Chapter 21 project\n      ",
       "zh_html": "\n<span class=\"nav-button-lesson-number\">21.y</span>第 21 章项目实战\n      "
     }
-  ]
+  ],
+  "polished": true
 }

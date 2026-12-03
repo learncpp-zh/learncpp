@@ -45,8 +45,8 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.8 — 为什么（非 const）全局变量是万恶之源</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">如果你向一位资深程序员请教<em>一条</em>关于良好编程实践的建议，经过一番思考后，最有可能得到的回答就是：“避免使用全局变量！”。这是有充分理由的：全局变量是这门语言历史上最容易被滥用的概念之一。虽然它们在小型学术练习程序中看起来无害，但在大型程序中往往会带来灾难。</p>
-<p data-tx-id="b2">新手程序员常常忍不住想要使用大量的全局变量，因为它们用起来很方便，尤其是在涉及多次调用不同函数的时候（通过函数形参传递数据太麻烦了）。然而，这通常是个糟糕的主意。许多开发者认为非 const 全局变量应该被彻底避免！</p>
+<p data-tx-id="b1">如果你向一位资深程序员请教<em>一条</em>关于良好编程实践的建议，经过一番思考后，最有可能得到的回答就是：“避免使用全局变量！”。这是有充分理由的：全局变量是这门语言历史上最容易被滥用的概念之一。虽然它们在小型学术练习程序中看起来无害，但在大型程序中往往会带来问题。</p>
+<p data-tx-id="b2">新手程序员常常忍不住想要使用大量的全局变量，因为它们用起来很方便，尤其是在涉及多次调用不同函数的时候（通过函数形参传递数据太麻烦了）。然而，这通常是个糟糕的主意。许多开发者认为应该彻底避免使用非 const 全局变量！</p>
 <p data-tx-id="b3">不过在深入探讨原因之前，我们需要先澄清一点。当开发者告诉你全局变量是万恶之源时，他们通常并不是指<em>所有</em>全局变量，而主要是指非 const 全局变量。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">为什么（非 const）全局变量是万恶之源</p>
 <p data-tx-id="b5">非 const 全局变量危险的最大原因在于：它们的值可以被调用的<em>任何</em>函数修改，而程序员却没有简单的方法知道这件事会发生。来看下面这个程序：</p>
@@ -92,11 +92,11 @@ int main()
         // do something good
     }
 }</code></pre>
-<p data-tx-id="b10">经过调试后，你确定程序没有正常工作的的原因是 <code>g_mode</code> 的值变成了 <code>3</code>，而不是 <em>4</em>。你该如何修复它呢？现在你必须找出所有可能把 <code>g_mode</code> 设为 <code>3</code> 的地方，并追踪它最初是怎么被设置成这样的。而这很可能发生在一段完全不相关的代码中！</p>
+<p data-tx-id="b10">经过调试后，你确定程序没有正常工作的原因是 <code>g_mode</code> 的值变成了 <code>3</code>，而不是 <em>4</em>。你该如何修复它呢？现在你必须找出所有可能把 <code>g_mode</code> 设为 <code>3</code> 的地方，并追踪它最初是怎么被设置成这样的。而这可能发生在一段完全不相关的代码中！</p>
 <p data-tx-id="b11">之所以要将局部变量声明在尽可能靠近其使用位置的地方，关键原因之一就是这样做可以最大限度地减少你需要阅读的代码量，从而理解该变量的作用。而全局变量恰恰处于另一个极端——因为它们可以在任何地方被访问，你可能不得不通读整个程序才能理解它们的用法。在小程序中这或许不是问题，但在大型程序中这绝对是个大问题。</p>
 <p data-tx-id="b12">例如，你可能会发现 <code>g_mode</code> 在你的程序中被引用了 442 次。除非 <code>g_mode</code> 有非常完善的文档说明，否则你可能需要查看 <code>g_mode</code> 的每一处使用，才能理解它在不同情况下的用途、它的有效值是什么，以及它的整体职责是什么。</p>
 <p data-tx-id="b13">全局变量还会降低程序的模块化和灵活性。一个只使用自身形参且没有副作用的函数是完全模块化的。模块化既有助于理解程序在做什么，也有助于代码复用。全局变量则会显著降低模块化程度。</p>
-<p data-tx-id="b14">尤其要避免将全局变量用于重要的“决策点”变量（例如你在条件语句中使用的变量，就像上面例子中的变量 <code>g_mode</code>）。如果一个保存信息性数值的全局变量（例如用户的名字）发生了变化，你的程序不太可能崩溃；但如果你修改了一个影响程序<em>如何</em>实际运行的全局变量，程序就极有可能崩溃。</p>
+<p data-tx-id="b14">尤其要避免将全局变量用于重要的“决策点”变量（例如你在条件语句中使用的变量，就像上面例子中的变量 <code>g_mode</code>）。如果一个保存信息性数值的全局变量（例如用户的名字）发生了变化，你的程序不太可能出错；但如果你修改了一个影响程序<em>如何</em>实际运行的全局变量，程序就更有可能出错。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b15">最佳实践（Best practice）</p>
 <p data-tx-id="b16">尽可能使用局部变量来代替全局变量。
@@ -110,7 +110,7 @@ int main()
 <li data-tx-id="b21">没有初始化器的全局变量会被零初始化（zero-initialized）。由于 <code>0</code> 是 constexpr 值，零初始化被视为静态初始化的一种形式。
 </li>
 </ul>
-<p data-tx-id="b22">第二阶段称为<strong>动态初始化（dynamic initialization）</strong>。这个阶段更加复杂和微妙，但核心意思是带有非 constexpr 初始化器的全局变量在此阶段被初始化。</p>
+<p data-tx-id="b22">第二阶段称为<strong>动态初始化（dynamic initialization）</strong>。这个阶段更加复杂和微妙，但核心意思是带有非 constexpr 初始化器的全局变量会在此阶段完成初始化。</p>
 <p data-tx-id="b23">下面是一个非 constexpr 初始化器的示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int init()
 {
@@ -189,7 +189,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b44">其次，与其允许直接访问全局变量，不如“封装”该变量，这是更好的实践。确保该变量只能从声明它的文件内部访问，例如通过将变量设为 static 或 const，然后提供外部全局的“访问函数（access functions）”来操作该变量。这些函数可以确保维持正确的使用方式（例如进行输入验证、范围检查等）。此外，如果你以后决定更改底层实现（例如从一个数据库迁移到另一个数据库），你只需更新访问函数，而不必修改每一处直接使用该全局变量的代码。</p>
+<p data-tx-id="b44">其次，与其允许外部直接访问全局变量，不如将其“封装”起来，这是更好的实践。确保该变量只能从声明它的文件内部访问，例如通过将变量设为 static 或 const，然后提供外部全局的“访问函数（access functions）”来操作该变量。这些函数可以确保维持正确的使用方式（例如进行输入验证、范围检查等）。此外，如果你以后决定更改底层实现（例如从一个数据库迁移到另一个数据库），你只需更新访问函数，而不必修改每一处直接使用该全局变量的代码。</p>
 <p data-tx-id="b45">例如，与其这样写：</p>
 <p data-tx-id="b46">constants.cpp：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">namespace constants
@@ -283,7 +283,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b56" id="sec-4" style="clear: both">一个 C++ 笑话</p>
 <p data-tx-id="b57">全局变量最好的命名前缀是什么？</p>
 <p data-tx-id="b58">答案：//</p>
-<p data-tx-id="b59">这个笑话值回所有注释的票价。（译注：双关语，注释掉全局变量，以及“值得所有评论”）</p>
+<p data-tx-id="b59">这个笑话值得所有评论点赞。（译注：英文 comments 兼具“评论”和“代码注释”双关，意指用 // 把全局变量全部注释掉）</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__inline-functions-and-variables.html">
 <div class="nav-button nav-button-next">

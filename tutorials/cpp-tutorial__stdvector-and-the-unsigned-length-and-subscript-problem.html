@@ -45,19 +45,19 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">16.3 — std::vector 的无符号长度和下标问题</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在上一节 <a href="cpp-tutorial__introduction-to-stdvector-and-list-constructors.html">16.2 — std::vector 与 list 构造函数简介</a> 中，我们介绍了可以通过下标访问数组元素的 <code>operator[]</code>。</p>
-<p data-tx-id="b2">本节将介绍访问数组元素的其他方式，以及获取容器类 length（container class 当前的 element 数量）的几种方式。</p>
+<p data-tx-id="b1">在上一课 <a href="cpp-tutorial__introduction-to-stdvector-and-list-constructors.html">16.2 -- std::vector 与列表构造函数简介</a> 中，我们介绍了可以通过下标访问数组元素的 <code>operator[]</code>。</p>
+<p data-tx-id="b2">本课将介绍访问数组元素的其他方式，以及获取容器类长度（容器类当前的元素数量）的几种方式。</p>
 <p data-tx-id="b3">不过，在此之前，我们需要讨论 C++ 设计者犯下的一个重大错误，以及它如何影响 C++ 标准库中的所有容器类。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">容器 length 的符号问题</p>
-<p data-tx-id="b5">先提出一个观点：用于访问数组下标的数据类型应与用于存储数组 length 的数据类型一致。这样才能索引最长可能的数组中的所有元素，同时不超出其范围。</p>
-<p data-tx-id="b6">正如 Bjarne Stroustrup <a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2019/p1428r0.pdf">回忆的那样</a>，设计 C++ 标准库容器类 时（约在 1997 年），设计者必须选择将 length 和数组下标设为 signed 还是 unsigned。他们选择了 unsigned。</p>
-<p data-tx-id="b7">给出的理由是：标准库数组类型的下标不可能为负；使用 unsigned 类型可以利用额外的一个 bit 支持更长的数组（在 16 位时代这很重要）；而且对下标进行范围检查只需要一个条件判断而不是两个，因为无需检查 index 是否小于 0。</p>
-<p data-tx-id="b8">回头来看，这通常被认为是错误的选择。我们现在知道，由于隐式转换规则，使用 unsigned 值来强制非负并不可行：负的 signed 整数会隐式转换为很大的 unsigned 整数，产生无意义的结果。在 32 位或 64 位系统上通常不需要额外的范围位，因为你大概不会创建超过 20 亿个元素的数组。而常用的 <code>operator[]</code> 无论如何都不会进行范围检查。</p>
-<p data-tx-id="b9">在 <a href="cpp-tutorial__unsigned-integers-and-why-to-avoid-them.html">4.5 — Unsigned 整数及为什么应避免使用它们</a> 中，我们讨论了为什么倾向于使用 signed 值保存数量，也提到混用 signed 和 unsigned 值很容易导致意外行为。因此，标准库容器类 使用 unsigned 值表示 length 和 index 是有问题的：使用这些类型时，我们无法避免 unsigned 值。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">容器长度的符号问题</p>
+<p data-tx-id="b5">先提出一个观点：用于访问数组下标的数据类型应与用于存储数组长度的数据类型一致。这样才能索引最长可能的数组中的所有元素，同时不超出其范围。</p>
+<p data-tx-id="b6">正如 Bjarne Stroustrup <a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2019/p1428r0.pdf">回忆的那样</a>，设计 C++ 标准库容器类时（约在 1997 年），设计者必须选择将长度和数组下标设为有符号（signed）还是无符号（unsigned）。他们选择了无符号。</p>
+<p data-tx-id="b7">给出的理由是：标准库数组类型的下标不可能为负；使用无符号类型可以利用额外的一个比特位支持更长的数组（在 16 位时代这很重要）；而且对下标进行范围检查只需要一个条件判断而不是两个，因为无需检查索引是否小于 0。</p>
+<p data-tx-id="b8">回头来看，这通常被认为是错误的选择。我们现在知道，由于隐式转换规则，使用无符号值来强制非负并不可行：负的有符号整数会隐式转换为很大的无符号整数，产生无意义的结果。在 32 位或 64 位系统上通常不需要额外的范围位，因为你大概不会创建超过 20 亿个元素的数组。而常用的 <code>operator[]</code> 无论如何都不会进行范围检查。</p>
+<p data-tx-id="b9">在 <a href="cpp-tutorial__unsigned-integers-and-why-to-avoid-them.html">4.5 -- 无符号整数及为什么应避免使用它们</a> 中，我们讨论了为什么倾向于使用有符号值保存数量，也提到混用有符号和无符号值很容易导致意外行为。因此，标准库容器类使用无符号值表示长度和索引是有问题的：使用这些类型时，我们无法避免无符号值。</p>
 <p data-tx-id="b10">目前我们只能接受这一选择及其带来的不必要的复杂性。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-1" style="clear: both"><a name="constexprconversions"></a>回顾：符号转换是窄化转换，但 constexpr 情况除外 <a href="#constexprconversions"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
-<p data-tx-id="b12">在继续之前，我们先快速回顾 <a href="cpp-tutorial__narrowing-conversions-list-initialization-and-constexpr-initializers.html">10.4 — 窄化转换、list 初始化与 constexpr 初始化器</a> 中关于符号转换（signed 与 unsigned 之间的整数转换）的内容，因为本章会经常讨论它们。</p>
-<p data-tx-id="b13">符号转换被视为窄化转换，因为 signed 和 unsigned 类型都无法容纳对方类型范围内的所有值。如果这种转换在运行时执行，编译器会在不允许窄化转换的场景（例如 list initialization）中报错；在允许这种转换的其他场景中，可能会给出警告，也可能不会。</p>
+<p data-tx-id="b12">在继续之前，我们先快速回顾 <a href="cpp-tutorial__narrowing-conversions-list-initialization-and-constexpr-initializers.html">10.4 -- 窄化转换、列表初始化与 constexpr 初始化器</a> 中关于符号转换（有符号与无符号之间的整数转换）的内容，因为本章会经常讨论它们。</p>
+<p data-tx-id="b13">符号转换被视为窄化转换，因为有符号和无符号类型都无法容纳对方类型范围内的所有值。如果这种转换在运行时执行，编译器会在不允许窄化转换的场景（例如列表初始化）中报错；在允许这种转换的其他场景中，可能会给出警告，也可能不会。</p>
 <p data-tx-id="b14">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -74,7 +74,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b15">在上例中，变量 <code>u</code> 的初始化会产生编译错误，因为 list 初始化不允许窄化转换。调用 <code>foo()</code> 时执行的是 copy 初始化，它允许窄化转换；是否产生警告取决于编译器对符号转换警告的严格程度。例如，使用编译器选项 <code>-Wsign-conversion</code> 时，GCC 和 Clang 都会在此处给出警告。</p>
+<p data-tx-id="b15">在上例中，变量 <code>u</code> 的初始化会产生编译错误，因为列表初始化不允许窄化转换。调用 <code>foo()</code> 时执行的是拷贝初始化，它允许窄化转换；是否产生警告取决于编译器对符号转换警告的严格程度。例如，使用编译器选项 <code>-Wsign-conversion</code> 时，GCC 和 Clang 都会在此处给出警告。</p>
 <p data-tx-id="b16">不过，如果要转换符号的值是 constexpr，且能转换为目标类型中的等价值，那么该符号转换<em>不</em>被视为窄化转换。这是因为编译器可以保证转换安全，或者停止编译。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -90,27 +90,27 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b17">在这里，由于 <code>s</code> 是 constexpr，且要转换的值 <code>5</code> 可以表示为 unsigned 值，因此该转换不被视为窄化转换，可以无问题地隐式执行。</p>
-<p data-tx-id="b18">我们会经常使用这种非 narrowing 的 constexpr 转换，即从 <code>constexpr int</code> 转换为 <code>constexpr std::size_t</code>。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-2" style="clear: both"><a name="size_type"></a><code>std::vector</code> 的 length 和 index 的类型为 <code>size_type</code> <a href="#size_type"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
-<p data-tx-id="b20">在 <a href="cpp-tutorial__typedefs-and-type-aliases.html">10.7 — Typedef 与类型 alias</a> 中，我们提到，当需要为可能变化的类型（例如 implementation-defined 类型）命名时，经常使用 typedef 和类型 alias。例如，<code>std::size_t</code> 是某种较大 unsigned 整数类型的 typedef，通常是 <code>unsigned long</code> 或 <code>unsigned long long</code>。</p>
-<p data-tx-id="b21">每个标准库容器类 都定义了一个名为 <code>size_type</code> 的 nested typedef 成员，有时写作 <code>T::size_type</code>。它是用于表示容器的 length 和若支持（index）的类型的别名。</p>
+<p data-tx-id="b17">在这里，由于 <code>s</code> 是 constexpr，且要转换的值 <code>5</code> 可以表示为无符号值，因此该转换不被视为窄化转换，可以无问题地隐式执行。</p>
+<p data-tx-id="b18">我们会经常使用这种非窄化的 constexpr 转换，即从 <code>constexpr int</code> 转换为 <code>constexpr std::size_t</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-2" style="clear: both"><a name="size_type"></a><code>std::vector</code> 的长度和索引的类型为 <code>size_type</code> <a href="#size_type"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b20">在 <a href="cpp-tutorial__typedefs-and-type-aliases.html">10.7 -- Typedef 与类型别名</a> 中，我们提到，当需要为可能变化的类型（例如由实现定义的类型）命名时，经常使用 typedef 和类型别名。例如，<code>std::size_t</code> 是某种较大无符号整数类型的 typedef，通常是 <code>unsigned long</code> 或 <code>unsigned long long</code>。</p>
+<p data-tx-id="b21">每个标准库容器类都定义了一个名为 <code>size_type</code> 的嵌套 typedef 成员，有时写作 <code>T::size_type</code>。它是用于表示容器的长度（以及索引，若支持）的类型的别名。</p>
 <p data-tx-id="b22">你通常会在文档以及编译器警告／错误信息中看到 <code>size_type</code>。例如，<code>std::vector</code> 的 <a href="https://en.cppreference.com/w/cpp/container/vector/size"><code>size()</code> 成员函数文档</a>表明 <code>size()</code> 返回 <code>size_type</code> 值。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b23">相关内容</p>
-<p data-tx-id="b24">我们在 <a href="cpp-tutorial__nested-types-member-types.html">15.3 — Nested 类型（member type）</a> 中介绍 nested typedef。</p></div>
+<p data-tx-id="b24">我们在 <a href="cpp-tutorial__nested-types-member-types.html">15.3 -- 嵌套类型（成员类型）</a> 中介绍嵌套 typedef。</p></div>
 <p data-tx-id="b25"><code>size_type</code> 几乎总是 <code>std::size_t</code> 的别名，但在少数情况下可以被覆盖，改用其他类型。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b26">核心洞见（Key insight）</p>
-<p data-tx-id="b27"><code>size_type</code> 是标准库容器类 中定义的 nested typedef，用作容器类 的 length 和若支持（index）的类型。</p>
+<p data-tx-id="b27"><code>size_type</code> 是标准库容器类中定义的嵌套 typedef，用作容器类的长度（以及索引，若支持）的类型。</p>
 <p data-tx-id="b28"><code>size_type</code> 默认为 <code>std::size_t</code>；由于这一点几乎不会改变，我们可以合理地认为 <code>size_type</code> 是 <code>std::size_t</code> 的别名。</p></div>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b29">进阶阅读</p>
-<p data-tx-id="b30">除 <code>std::array</code> 之外，所有标准库容器都使用 <a href="https://en.cppreference.com/w/cpp/memory/allocator"><code>std::allocator</code></a> 分配内存。对于这些容器，<code>T::size_type</code> 由所用 allocator 的 <code>size_type</code> 派生。由于 <code>std::allocator</code> 最多可分配 <code>std::size_t</code> 字节的内存，<code>std::allocator&lt;T&gt;::size_type</code> 定义为 <code>std::size_t</code>。因此，<code>T::size_type</code> 默认为 <code>std::size_t</code>。</p>
-<p data-tx-id="b31">只有使用自定义 allocator，且其 <code>T::size_type</code> 被定义为 <code>std::size_t</code> 以外的类型时，容器的 <code>T::size_type</code> 才会不是 <code>std::size_t</code>。这种情况很少见，而且是针对具体应用进行的，因此除非你的应用使用了这样的自定义 allocator，否则通常可以安全地认为 <code>T::size_type</code> 是 <code>std::size_t</code>；如果使用了，你会知道。</p></div>
-<p data-tx-id="b32">访问容器类 的 <code>size_type</code> 成员时，必须使用该容器类 的完整模板名称进行作用域限定，例如 <code>std::vector&lt;int&gt;::size_type</code>。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-3" style="clear: both">使用 <code>size()</code> 成员函数或 <code>std::size()</code> 获取 <code>std::vector</code> 的 length</p>
-<p data-tx-id="b34">可以使用 <code>size()</code> 成员函数查询容器类 对象的 length；它将 length 返回为 unsigned <code>size_type</code>：</p>
+<p data-tx-id="b30">除 <code>std::array</code> 之外，所有标准库容器都使用 <a href="https://en.cppreference.com/w/cpp/memory/allocator"><code>std::allocator</code></a> 分配内存。对于这些容器，<code>T::size_type</code> 由所用分配器（allocator）的 <code>size_type</code> 派生。由于 <code>std::allocator</code> 最多可分配 <code>std::size_t</code> 字节的内存，<code>std::allocator&lt;T&gt;::size_type</code> 定义为 <code>std::size_t</code>。因此，<code>T::size_type</code> 默认为 <code>std::size_t</code>。</p>
+<p data-tx-id="b31">只有使用自定义分配器，且其 <code>T::size_type</code> 被定义为 <code>std::size_t</code> 以外的类型时，容器的 <code>T::size_type</code> 才会不是 <code>std::size_t</code>。这种情况很少见，而且是针对具体应用进行的，因此除非你的应用使用了这样的自定义分配器，否则通常可以安全地认为 <code>T::size_type</code> 是 <code>std::size_t</code>；如果使用了，你会知道。</p></div>
+<p data-tx-id="b32">访问容器类的 <code>size_type</code> 成员时，必须使用该容器类的完整模板名称进行作用域限定，例如 <code>std::vector&lt;int&gt;::size_type</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-3" style="clear: both">使用 <code>size()</code> 成员函数或 <code>std::size()</code> 获取 <code>std::vector</code> 的长度</p>
+<p data-tx-id="b34">可以使用 <code>size()</code> 成员函数查询容器类对象的长度；它将长度返回为无符号的 <code>size_type</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -123,8 +123,8 @@ int main()
 <p data-tx-id="b35">输出如下：</p>
 <pre>length: 5
 </pre>
-<p data-tx-id="b36"><code>std::string</code> 和 <code>std::string_view</code> 同时具有功能相同的 <code>length()</code> 和 <code>size()</code> 成员函数，而 <code>std::vector</code>（以及 C++ 中大多数其他 container 类型）只有 <code>size()</code>。现在你也理解了为什么容器的 length 有时会含糊地称为 size。</p>
-<p data-tx-id="b37">在 C++17 中，我们还可以使用 <code>std::size()</code> non-成员函数；对于容器类，它只是调用 <code>size()</code> 成员函数。</p>
+<p data-tx-id="b36"><code>std::string</code> 和 <code>std::string_view</code> 同时具有功能相同的 <code>length()</code> 和 <code>size()</code> 成员函数，而 <code>std::vector</code>（以及 C++ 中大多数其他容器类型）只有 <code>size()</code>。现在你也理解了为什么容器的长度有时会含糊地称为 size。</p>
+<p data-tx-id="b37">在 C++17 中，我们还可以使用 <code>std::size()</code> 非成员函数；对于容器类，它只是调用 <code>size()</code> 成员函数。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -137,9 +137,9 @@ int main()
 }</code></pre>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b38">进阶阅读</p>
-<p data-tx-id="b39">由于 <code>std::size()</code> 也可以用于未发生 decay 的 C-style 数组，有时人们更倾向于使用它，而不是使用 <code>size()</code> 成员函数，特别是在编写既能接受容器类 又能接受未发生 decay 的 C-style 数组实参的函数模板时。</p>
-<p data-tx-id="b40">我们在 <a href="cpp-tutorial__c-style-array-decay.html">17.8 — C-style 数组 decay</a> 一节中讨论 C-style 数组 decay。</p></div>
-<p data-tx-id="b41">如果希望用上述任一方法将 length 存入 signed 类型的变量，很可能会得到 signed／unsigned 转换警告或错误。这里最简单的做法是使用 static_cast 将结果转换为所需类型：</p>
+<p data-tx-id="b39">由于 <code>std::size()</code> 也可以用于未发生退化（decay）的 C 风格数组，有时人们更倾向于使用它，而不是使用 <code>size()</code> 成员函数，特别是在编写既能接受容器类又能接受未退化 C 风格数组实参的函数模板时。</p>
+<p data-tx-id="b40">我们在 <a href="cpp-tutorial__c-style-array-decay.html">17.8 -- C 风格数组退化</a> 一课中讨论 C 风格数组退化。</p></div>
+<p data-tx-id="b41">如果希望用上述任一方法将长度存入有符号类型的变量，很可能会得到有符号／无符号转换警告或错误。这里最简单的做法是使用 static_cast 将结果转换为所需类型：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -151,8 +151,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-4" style="clear: both">使用 <code>std::ssize()</code> 获取 <code>std::vector</code> 的 length <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
-<p data-tx-id="b43">C++20 引入了 <code>std::ssize()</code> non-成员函数，它以较大的 <em>signed</em> 整数类型返回 length，通常为 <code>std::ptrdiff_t</code>，该类型一般用作 <code>std::size_t</code> 对应的 signed 类型：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-4" style="clear: both">使用 <code>std::ssize()</code> 获取 <code>std::vector</code> 的长度 <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b43">C++20 引入了 <code>std::ssize()</code> 非成员函数，它以较大的<em>有符号</em>整数类型返回长度，通常为 <code>std::ptrdiff_t</code>，该类型一般用作 <code>std::size_t</code> 对应的有符号类型：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -163,9 +163,9 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b44">在这三个函数中，只有它以 signed 类型返回 length。</p>
-<p data-tx-id="b45">如果希望使用此方法将 length 存入 signed 类型的变量，有几种选择。</p>
-<p data-tx-id="b46">首先，由于 <code>int</code> 类型可能比 <code>std::ssize()</code> 返回的 signed 类型小，如果要将 length 赋给 <code>int</code> 变量，应使用 static_cast 将结果转换为 <code>int</code>，使任何此类转换都显式进行；否则可能收到窄化转换警告或错误：</p>
+<p data-tx-id="b44">在这三个函数中，只有它以有符号类型返回长度。</p>
+<p data-tx-id="b45">如果希望使用此方法将长度存入有符号类型的变量，有几种选择。</p>
+<p data-tx-id="b46">首先，由于 <code>int</code> 类型可能比 <code>std::ssize()</code> 返回的有符号类型小，如果要将长度赋给 <code>int</code> 变量，应使用 static_cast 将结果转换为 <code>int</code>，使任何此类转换都显式进行；否则可能收到窄化转换警告或错误：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -177,7 +177,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b47">另一种做法是使用 <code>auto</code>，让编译器推导变量应使用的正确 signed 类型：</p>
+<p data-tx-id="b47">另一种做法是使用 <code>auto</code>，让编译器推导变量应使用的正确有符号类型：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -189,8 +189,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b48" id="sec-5" style="clear: both">使用 <code>operator[]</code> 访问数组元素不进行 bounds checking</p>
-<p data-tx-id="b49">在上一节中，我们介绍了下标 operator（<code>operator[]</code>）：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b48" id="sec-5" style="clear: both">使用 <code>operator[]</code> 访问数组元素不进行边界检查</p>
+<p data-tx-id="b49">在上一课中，我们介绍了下标运算符（<code>operator[]</code>）：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -203,9 +203,9 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b50"><code>operator[]</code> 不进行 bounds checking。operator[] 的 index 可以是 non-const。我们会在后面的部分进一步讨论。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b51" id="sec-6" style="clear: both">使用 <code>at()</code> 成员函数访问数组元素会进行运行时 bounds checking</p>
-<p data-tx-id="b52">数组容器类 支持另一种访问数组的方法：可以使用 <code>at()</code> 成员函数访问数组，并进行运行时 bounds checking：</p>
+<p data-tx-id="b50"><code>operator[]</code> 不进行边界检查。operator[] 的索引可以是非 const。我们会在后面的部分进一步讨论。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b51" id="sec-6" style="clear: both">使用 <code>at()</code> 成员函数访问数组元素会进行运行时边界检查</p>
+<p data-tx-id="b52">数组容器类支持另一种访问数组的方法：可以使用 <code>at()</code> 成员函数访问数组，并进行运行时边界检查：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -218,14 +218,14 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b53">上例中，调用 <code>prime.at(3)</code> 会检查 index 3 是否有效；由于它有效，函数返回数组元素 3 的引用，随后我们可以打印这个值。但调用 <code>prime.at(9)</code> 会在运行时失败，因为 9 不是该数组的有效 index。<code>at()</code> 不会返回引用，而是产生一个终止程序的错误。</p>
+<p data-tx-id="b53">上例中，调用 <code>prime.at(3)</code> 会检查索引 3 是否有效；由于它有效，函数返回数组元素 3 的引用，随后我们可以打印这个值。但调用 <code>prime.at(9)</code> 会在运行时失败，因为 9 不是该数组的有效索引。<code>at()</code> 不会返回引用，而是产生一个终止程序的错误。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b54">进阶阅读</p>
-<p data-tx-id="b55">当 <code>at()</code> 成员函数遇到越界 index 时，实际上会抛出类型为 <code>std::out_of_range</code> 的异常。如果该异常未被处理，程序就会终止。我们在<a href="../index.html">第 27 章</a>介绍异常及其处理方式。</p></div>
-<p data-tx-id="b56">与 <code>operator[]</code> 一样，传给 <code>at()</code> 的 index 可以是 non-const。</p>
-<p data-tx-id="b57">由于每次调用都会进行运行时 bounds checking，<code>at()</code> 比 <code>operator[]</code> 慢，但更安全。尽管安全性较低，通常仍会优先使用 <code>operator[]</code> 而非 <code>at()</code>，主要是因为最好在索引之前进行 bounds checking，从一开始就避免使用无效 index。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b58" id="sec-7" style="clear: both">使用 constexpr signed int 索引 <code>std::vector</code></p>
-<p data-tx-id="b59">用 constexpr（signed）int 索引 <code>std::vector</code> 时，可以让编译器将其隐式转换为 <code>std::size_t</code>，而不构成窄化转换：</p>
+<p data-tx-id="b55">当 <code>at()</code> 成员函数遇到越界索引时，实际上会抛出类型为 <code>std::out_of_range</code> 的异常。如果该异常未被处理，程序就会终止。我们在<a href="../index.html">第 27 章</a>介绍异常及其处理方式。</p></div>
+<p data-tx-id="b56">与 <code>operator[]</code> 一样，传给 <code>at()</code> 的索引可以是非 const。</p>
+<p data-tx-id="b57">由于每次调用都会进行运行时边界检查，<code>at()</code> 比 <code>operator[]</code> 慢，但更安全。尽管安全性较低，通常仍会优先使用 <code>operator[]</code> 而非 <code>at()</code>，主要是因为最好在索引之前进行边界检查，从一开始就避免使用无效索引。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b58" id="sec-7" style="clear: both">使用 constexpr 有符号 int 索引 <code>std::vector</code></p>
+<p data-tx-id="b59">用 constexpr（有符号）int 索引 <code>std::vector</code> 时，可以让编译器将其隐式转换为 <code>std::size_t</code>，而不构成窄化转换：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -240,8 +240,8 @@ int main()
    
     return 0;
 }</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-8" style="clear: both">使用 non-constexpr 值索引 <code>std::vector</code></p>
-<p data-tx-id="b61">用于索引数组的下标可以是 non-const：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-8" style="clear: both">使用非 constexpr 值索引 <code>std::vector</code></p>
+<p data-tx-id="b61">用于索引数组的下标可以是非 const：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -254,8 +254,8 @@ int main()
    
     return 0;
 }</code></pre>
-<p data-tx-id="b62">不过，根据我们的最佳实践（<a href="cpp-tutorial__unsigned-integers-and-why-to-avoid-them.html">4.5 — Unsigned 整数及为什么应避免使用它们</a>），通常应避免使用 unsigned 类型保存数量。</p>
-<p data-tx-id="b63">当下标是 non-constexpr signed 值时，我们就会遇到问题：</p>
+<p data-tx-id="b62">不过，根据我们的最佳实践（<a href="cpp-tutorial__unsigned-integers-and-why-to-avoid-them.html">4.5 -- 无符号整数及为什么应避免使用它们</a>），通常应避免使用无符号类型保存数量。</p>
+<p data-tx-id="b63">当下标是非 constexpr 有符号值时，我们就会遇到问题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
@@ -268,10 +268,10 @@ int main()
    
     return 0;
 }</code></pre>
-<p data-tx-id="b64">在这个例子中，<code>index</code> 是 non-constexpr signed int。作为 <code>std::vector</code> 一部分定义的 <code>operator[]</code> 的下标类型为 <code>size_type</code>（<code>std::size_t</code> 的别名）。因此，调用 <code>prime[index]</code> 时，signed int 必须转换为 <code>std::size_t</code>。</p>
-<p data-tx-id="b65">这种转换本不应有危险，因为 <code>std::vector</code> 的 index 预期是非负的，而非负 signed 值可以安全转换为 unsigned 值。但在运行时执行时，它被视为窄化转换，编译器应当警告这是不安全的转换；如果没有警告，应考虑调整警告设置，使其给出警告。</p>
+<p data-tx-id="b64">在这个例子中，<code>index</code> 是非 constexpr 有符号 int。作为 <code>std::vector</code> 一部分定义的 <code>operator[]</code> 的下标类型为 <code>size_type</code>（<code>std::size_t</code> 的别名）。因此，调用 <code>prime[index]</code> 时，有符号 int 必须转换为 <code>std::size_t</code>。</p>
+<p data-tx-id="b65">这种转换本不应有危险，因为 <code>std::vector</code> 的索引预期是非负的，而非负有符号值可以安全转换为无符号值。但在运行时执行时，它被视为窄化转换，编译器应当警告这是不安全的转换；如果没有警告，应考虑调整警告设置，使其给出警告。</p>
 <p data-tx-id="b66">由于数组下标访问很常见，而每次这类转换都会产生警告，编译日志很容易被这些无关紧要的警告淹没。如果启用了“将警告视为错误”，编译还会停止。</p>
-<p data-tx-id="b67">有很多方法可以避免这个问题，例如每次索引数组时使用 <code>static_cast</code> 将 <code>int</code> 转为 <code>std::size_t</code>，但它们最终都会以某种方式使代码变得杂乱或复杂。在这种情况下，最简单的做法是使用 std::size_t 类型的变量作为 index，并且只用它做索引。这样一开始就可以避免任何 non-constexpr 转换。</p>
+<p data-tx-id="b67">有很多方法可以避免这个问题，例如每次索引数组时使用 <code>static_cast</code> 将 <code>int</code> 转为 <code>std::size_t</code>，但它们最终都会以某种方式使代码变得杂乱或复杂。在这种情况下，最简单的做法是使用 std::size_t 类型的变量作为索引，并且只用它做索引。这样一开始就可以避免任何非 constexpr 转换。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b68">小贴士（Tip）</p>
 <p data-tx-id="b69">另一个不错的选择是，不直接索引 <code>std::vector</code>，而是索引 <code>data()</code> 成员函数的结果：</p>
@@ -287,12 +287,12 @@ int main()
    
     return 0;
 }</code></pre>
-<p data-tx-id="b70">在底层，<code>std::vector</code> 将元素保存在 C-style 数组中。<code>data()</code> 成员函数返回指向这个底层 C-style 数组的指针，我们可以对其进行索引。由于 C-style 数组允许使用 signed 和 unsigned 类型索引，因此不会遇到符号转换问题。我们会在 <a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 — C-style 数组简介</a> 和 <a href="cpp-tutorial__c-style-array-decay.html">17.8 — C-style 数组 decay</a> 中进一步讨论 C-style 数组。</p></div>
+<p data-tx-id="b70">在底层，<code>std::vector</code> 将元素保存在 C 风格数组中。<code>data()</code> 成员函数返回指向这个底层 C 风格数组的指针，我们可以对其进行索引。由于 C 风格数组允许使用有符号和无符号类型索引，因此不会遇到符号转换问题。我们会在 <a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 -- C 风格数组简介</a> 和 <a href="cpp-tutorial__c-style-array-decay.html">17.8 -- C 风格数组退化</a> 中进一步讨论 C 风格数组。</p></div>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b71">作者注</p>
 <p data-tx-id="b72">我们会在 <a href="cpp-tutorial__arrays-loops-and-sign-challenge-solutions.html">16.7 — 数组、循环与符号问题的解决方案</a> 中讨论应对这类索引问题的其他选择。</p></div>
 <p></p><p class="cpp-section cpp-topline" data-tx-id="b73" id="sec-9" style="clear: both">测验时间（Quiz time）</p><p class="cpp-quiz-question" data-tx-id="b74" style="clear: both">问题 1</p><p></p>
-<p data-tx-id="b75">用以下值初始化一个 <code>std::vector</code>：‘h’、‘e’、‘l’、‘l’、‘o’。然后使用 <code>std::size()</code> 打印数组的 length。最后，分别使用下标 operator 和 <code>at()</code> 成员函数打印 index 为 1 的元素值。</p>
+<p data-tx-id="b75">用以下值初始化一个 <code>std::vector</code>：‘h’、‘e’、‘l’、‘l’、‘o’。然后使用 <code>std::size()</code> 打印数组的长度。最后，分别使用下标运算符和 <code>at()</code> 成员函数打印索引为 1 的元素值。</p>
 <p data-tx-id="b76">程序应输出：</p>
 <pre>The array has 5 elements.
 ee
@@ -315,12 +315,12 @@ int main()
 <p data-tx-id="b79">a) 什么是 <code>size_type</code>，它有什么用途？</p>
 <p data-tx-id="b80"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_1" style="display:none">
-<p data-tx-id="b81"><code>size_type</code> 是一个 nested typedef，是用于存储标准库容器的 length 和若支持（index）的类型的别名。</p></div>
-<p data-tx-id="b82">b) <code>size_type</code> 默认为什么类型？它是 signed 还是 unsigned？</p>
+<p data-tx-id="b81"><code>size_type</code> 是一个嵌套 typedef，是用于存储标准库容器的长度（以及索引，若支持）的类型的别名。</p></div>
+<p data-tx-id="b82">b) <code>size_type</code> 默认为什么类型？它是有符号还是无符号？</p>
 <p data-tx-id="b83"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_2" style="display:none">
-<p data-tx-id="b84"><code>std::size_t</code>，它是 unsigned 类型。</p></div>
-<p data-tx-id="b85">c) 哪些获取容器 length 的函数返回 <code>size_type</code>？</p>
+<p data-tx-id="b84"><code>std::size_t</code>，它是无符号类型。</p></div>
+<p data-tx-id="b85">c) 哪些获取容器长度的函数返回 <code>size_type</code>？</p>
 <p data-tx-id="b86"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_3" style="display:none">
 <p data-tx-id="b87"><code>size()</code> 成员函数和 <code>std::size</code> 都返回 <code>size_type</code>。</p></div>
@@ -337,7 +337,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b91">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b92"><span class="nav-button-lesson-number">16.2</span>std::vector 与 list 构造函数简介</div>
+<div class="nav-button-lesson" data-tx-id="b92"><span class="nav-button-lesson-number">16.2</span>std::vector 与列表构造函数简介</div>
 </div>
 </div></a>
 </div></div>

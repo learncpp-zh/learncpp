@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">19.2 — 动态分配数组</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">除了动态分配单个值之外，我们还可以动态分配变量数组。与必须在编译期确定数组大小的固定数组（fixed array）不同，动态分配数组允许我们在运行时选择数组长度（这意味着数组长度不需要是 constexpr）。</p>
+<p data-tx-id="b1">除了动态分配单个值之外，我们还可以动态分配变量数组。与必须在编译期确定数组大小的固定数组（fixed array）不同，动态分配数组使我们能够在运行时决定数组长度（即数组长度不必是 constexpr）。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b2">作者注</p>
 <p data-tx-id="b3">在这些课程中，我们将动态分配 C 风格数组，这是最常见的动态分配数组类型。</p>
@@ -79,7 +79,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-0" style="clear: both">动态删除数组</p>
 <p data-tx-id="b10">在删除动态分配的数组时，我们必须使用数组版本的 delete，即 delete[]。</p>
 <p data-tx-id="b11">这会告诉 CPU 它需要清理多个变量，而不是单个变量。新手程序员在处理动态内存分配时最常犯的错误之一，就是在删除动态分配的数组时使用了 delete 而不是 delete[]。对数组使用标量版本的 delete 会导致未定义行为（undefined behavior），例如数据损坏、内存泄漏、崩溃或其他问题。</p>
-<p data-tx-id="b12">关于数组 delete[] 的一个常见疑问是：“数组 delete 是如何知道要释放多少内存的？”答案是：数组 new[] 会记录为该变量分配了多少内存，从而让数组 delete[] 能够释放正确数量的内存。遗憾的是，这个大小/长度对程序员来说是不可访问的。</p>
+<p data-tx-id="b12">关于数组 delete[] 的一个常见疑问是：“数组 delete 是如何知道要释放多少内存的？”答案是：数组 new[] 会记录为该变量分配了多少内存，从而让数组 delete[] 能够释放正确数量的内存。遗憾的是，这个大小/长度对程序员而言是无法直接获取的。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both">动态数组与固定数组几乎完全相同</p>
 <p data-tx-id="b14">在第 <a href="cpp-tutorial__c-style-array-decay.html">17.8 -- C 风格数组退化</a> 课中，你学到过固定数组保存着第一个数组元素的内存地址，也学到过固定数组会退化（decay）为指向数组第一个元素的指针。在退化后的形式下，无法获取固定数组的长度（因此也无法通过 sizeof() 获取数组大小），但除此之外几乎没有区别。</p>
 <p data-tx-id="b15">动态数组从诞生起就是一个指向数组第一个元素的指针。因此，它具有相同的局限性，即不知道自身的长度或大小。动态数组的功能与退化后的固定数组完全相同，唯一的区别在于程序员必须负责通过 delete[] 关键字来释放动态数组。</p>
@@ -93,8 +93,8 @@ array[1] = 7;
 array[2] = 5;
 array[3] = 3;
 array[4] = 1;</code></pre>
-<p data-tx-id="b19">超级烦人！</p>
-<p data-tx-id="b20">不过，从 C++11 开始，现在可以使用初始化列表（initializer list）来初始化动态数组了！</p>
+<p data-tx-id="b19">真是太麻烦了！</p>
+<p data-tx-id="b20">不过，从 C++11 开始，可以使用初始化列表（initializer list）来初始化动态数组了！</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int fixedArray[5] = { 9, 7, 5, 3, 1 }; // initialize a fixed array before C++11
 int* array{ new int[5]{ 9, 7, 5, 3, 1 } }; // initialize a dynamic array since C++11
 // To prevent writing the type twice, we can use auto. This is often done for types with long names.
@@ -105,7 +105,7 @@ auto* array{ new int[5]{ 9, 7, 5, 3, 1 } };</code></pre>
 char fixedArray[]{ "Hello, world!" }; // initialize a fixed array in C++11</code></pre>
 <p data-tx-id="b23">显式指定数组大小是可选的。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-3" style="clear: both">调整数组大小</p>
-<p data-tx-id="b25">动态分配数组允许你在分配时设置数组长度。然而，C++ 并没有提供内置的方法来调整已经分配好的数组的大小。虽然可以通过动态分配一个新数组、复制元素过去、再删除旧数组来绕过这一限制，但这种做法很容易出错，尤其是当元素类型为类（class）时（类有特殊的创建规则）。</p>
+<p data-tx-id="b25">动态分配数组时，你可以在分配阶段指定数组长度。然而，C++ 并没有提供内置的方法来调整已经分配好的数组的大小。虽然可以通过动态分配一个新数组、复制元素过去、再删除旧数组来绕过这一限制，但这种做法很容易出错，尤其是当元素类型为类（class）时（类有特殊的创建规则）。</p>
 <p data-tx-id="b26">因此，我们建议避免自己手动这样做。请改用 <code>std::vector</code>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-4" style="clear: both">测验时间（Quiz time）</p>
 <div class="quiz" style="clear: both">

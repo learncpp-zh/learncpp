@@ -47,10 +47,10 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">9.1 — 代码测试简介</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">你已经写好了程序，它能够编译，甚至看起来也能正常工作！接下来该做什么？</p>
 <p data-tx-id="b2">这要视情况而定。如果程序只运行一次，之后就会被丢弃，那么你已经完成了。此时，程序是否适用于所有情况可能并不重要：只要它能处理你需要的那一种情况，而你也只打算运行它一次，就可以了。</p>
-<p data-tx-id="b3">如果程序完全是线性的（没有 <em>if 语句</em> 或 <em>switch 语句</em> 等条件分支），不接受任何输入，且给出了正确答案，那么你可能也已经完成了。此时，你通过运行程序并验证输出，已经测试了整个程序。你可能还想在几个不同的系统上编译并运行程序，确保它的行为一致（如果不一致，你很可能写出了产生 undefined behavior 的代码，只是在最初的系统上碰巧能够正常工作）。</p>
+<p data-tx-id="b3">如果程序完全是线性的（没有 <em>if 语句</em> 或 <em>switch 语句</em> 等条件分支），不接受任何输入，且给出了正确答案，那么你可能也已经完成了。此时，你通过运行程序并验证输出，已经测试了整个程序。你可能还想在几个不同的系统上编译并运行程序，确保它的行为一致（如果不一致，你很可能写出了会产生未定义行为（undefined behavior）的代码，只是在最初的系统上碰巧能够正常工作）。</p>
 <p data-tx-id="b4">但更有可能的是，你写的程序打算运行多次，使用循环和条件逻辑，并接受某种用户输入。你可能还编写了一些可以在今后的其他程序中复用的函数。你可能经历过一些<strong>范围蔓延（scope creep）</strong>，即增加了原本没有计划的功能。你甚至可能打算把程序分发给其他人（他们很可能会尝试你没想到的操作）。在这种情况下，你确实应该验证程序在各种条件下是否都能像你预想的那样工作——这就需要主动进行一些测试。</p>
 <p data-tx-id="b5">程序在一组输入下正常工作，并不意味着它在所有情况下都能正确工作。</p>
-<p data-tx-id="b6"><strong>软件测试（software testing）</strong>（也称为 <strong>software validation</strong>）是判断软件实际行为是否符合预期的过程。</p>
+<p data-tx-id="b6"><strong>软件测试（software testing）</strong>（也称为<strong>软件验证，software validation</strong>）是判断软件实际行为是否符合预期的过程。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">测试的挑战</p>
 <p data-tx-id="b8">在讨论测试代码的一些实用方法之前，先来谈谈为什么全面测试程序很困难。</p>
 <p data-tx-id="b9">请看这个简单的程序：</p>
@@ -86,12 +86,12 @@ int main()
 <p data-tx-id="b13">关于测试方法有很多内容可写——事实上，我们可以为此写一整章。但由于这不是 C++ 特有的话题，我们只从你作为开发者测试自己代码的角度，做一个简短而非正式的介绍。在接下来的小节中，我们会讨论测试代码时应考虑的一些<em>实用</em>事项。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-1" style="clear: both">将程序拆成小块进行测试</p>
 <p data-tx-id="b15">假设一家汽车制造商正在打造一辆定制概念车。你认为他们会采用以下哪种做法？<br/>a）先分别制造（或购买）并测试各个汽车部件。确认部件能够正常工作后，再将其安装到汽车上并重新测试，以确保集成成功。最后测试整辆车，最终验证一切是否正常。<br/>b）一次性用所有部件造出整辆车，然后在最后才首次测试整车。</p>
-<p data-tx-id="b16">选项 a）显然似乎更好。然而，许多新程序员却按选项 b）的方式编写代码！</p>
+<p data-tx-id="b16">选项 a）显然更好。然而，许多新程序员却按选项 b）的方式编写代码！</p>
 <p data-tx-id="b17">在情况 b）中，如果任何汽车部件没有按预期工作，机械师就必须检查整辆车来确定问题所在——问题可能出在任何地方。一种症状可能有许多原因：例如，汽车无法启动是因为火花塞、电池、燃油泵故障，还是其他原因？这会浪费大量时间来确定问题的确切位置和解决方法。如果发现问题，其后果可能十分严重：一处的改动可能在其他多个地方引起“连锁反应”（变化）。例如，过小的燃油泵可能导致发动机需要重新设计，进而导致车架重新设计。最糟糕的情况下，你可能最终需要重新设计汽车的大部分结构，只为解决最初的一个小问题！</p>
 <p data-tx-id="b18">在情况 a）中，公司一边制造一边测试。如果某个部件开箱时就有问题，他们会立即知道，并能够修复或更换。只有在确认部件单独工作正常之后，才会将其安装到车上；安装完成后又会立即重新测试。这样，任何意外问题都能尽早发现，此时它们还是容易修复的小问题。</p>
 <p data-tx-id="b19">等到整辆车组装完成时，他们应该有充分的理由相信汽车能够正常工作——毕竟所有部件都经过了独立测试和初次集成后的测试。此时仍可能发现意外问题，但此前的所有测试已将这一风险降到了最低。</p>
 <p data-tx-id="b20">上述类比同样适用于程序，尽管出于某些原因，新程序员往往没有意识到这一点。更好的做法是编写小型函数（或类），然后立即编译和测试。这样，如果你犯了错误，就会知道错误一定在上次编译或测试以来所修改的少量代码中。这意味着需要检查的地方更少，调试所花的时间也会大大减少。</p>
-<p data-tx-id="b21">独立测试代码的一小部分，以确保该代码“单元”正确，称为<strong>单元测试（unit testing）</strong>。每个 <strong>unit test</strong> 都旨在确保该单元的某一种特定行为正确。</p>
+<p data-tx-id="b21">独立测试代码的一小部分，以确保该代码“单元”正确，称为<strong>单元测试（unit testing）</strong>。每个<strong>单元测试（unit test）</strong>都旨在确保该单元的某一项特定行为正确。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b22">最佳实践（Best practice）</p>
 <p data-tx-id="b23">将程序编写成定义清晰的小单元（函数或类），经常编译，并在开发过程中随时测试代码。</p></div>
@@ -253,11 +253,11 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b38">我们会在第 <a href="cpp-tutorial__assert-and-static_assert.html">9.6 课——Assert 和 static_assert</a> 中介绍 <code>assert</code>。</p></div>
+<p data-tx-id="b38">我们会在 <a href="cpp-tutorial__assert-and-static_assert.html">9.6 -- Assert 与 static_assert</a> 一课中介绍 <code>assert</code>。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-5" style="clear: both">单元测试框架</p>
-<p data-tx-id="b40">由于编写函数来测试其他函数十分常见且有用，因此出现了完整的框架（称为 <strong>unit testing frameworks</strong>，即单元测试框架），旨在简化单元测试的编写、维护和执行过程。由于这些框架涉及第三方软件，我们不会在此介绍，但你应当知道它们的存在。</p>
+<p data-tx-id="b40">由于编写函数来测试其他函数十分常见且有用，因此出现了专门的框架（称为<strong>单元测试框架，unit testing frameworks</strong>），旨在简化单元测试的编写、维护和执行过程。由于这些框架涉及第三方软件，我们不会在此介绍，但你应当知道它们的存在。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b41" id="sec-6" style="clear: both">集成测试</p>
-<p data-tx-id="b42">对每个单元进行独立测试之后，可以将它们集成到程序中并重新测试，确保集成正确。这称为 <strong>integration test</strong>（集成测试）。集成测试通常更复杂——目前，运行几次程序并抽查集成单元的行为就足够了。</p>
+<p data-tx-id="b42">对每个单元进行独立测试之后，可以将它们集成到程序中并重新测试，确保集成正确。这称为<strong>集成测试（integration test）</strong>。集成测试通常更复杂——目前，运行几次程序并抽查集成单元的行为就足够了。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b43" id="sec-7" style="clear: both">测验时间（Quiz time）</p>
 <div class="quiz" style="clear: both">
 <p class="quiz-header" data-tx-id="b44">问题 1</p>

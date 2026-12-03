@@ -111,21 +111,21 @@ int main()
 </pre>
 <p data-tx-id="b14">这里的假设是 5 被赋给 nValue1 和 nValue2，但实际上只有 nValue2 被赋值为 5，nValue1 没有初始化。</p>
 <p data-tx-id="b15">由于未初始化变量可能求值为任意值，使程序每次运行时表现不同，它们造成的问题尤其难找。有一次运行程序可能正常，下一次可能崩溃，再下一次可能产生错误输出。</p>
-<p data-tx-id="b16">更增加查找难度的是，在调试器中运行程序时声明的变量通常会被清零。这意味着程序在调试器中每次运行可能都正常，但在 release 模式下间歇性崩溃！如果出现这种情况，未初始化变量往往是问题的根源。</p>
+<p data-tx-id="b16">查找未初始化变量还有一个难点：在调试器中运行程序时，声明的变量通常会被清零。这意味着程序在调试器中可能每次都运行正常，却在发布模式下间歇性崩溃！遇到这种情况，未初始化变量往往就是问题的根源。</p>
 <hr/>
 <h3 data-tx-id="b17" id="sec-1">2）整数除法</h3>
-<p data-tx-id="b18">C++ 中大多数二元运算符要求两个 operand 类型相同。如果 operand 的类型不同，其中一个会被提升以匹配另一个的类型。</p>
-<p data-tx-id="b19">在 C++ 中，除法运算符可以看作两个不同的运算符：一个处理整数 operand，另一个处理浮点 operand。如果 operand 是浮点类型，除法运算符返回浮点值：</p>
+<p data-tx-id="b18">C++ 中大多数二元运算符要求两个操作数类型相同。如果操作数的类型不同，其中一个会被提升以匹配另一个的类型。</p>
+<p data-tx-id="b19">在 C++ 中，除法运算符可以看作两个不同的运算符：一个处理整数操作数，另一个处理浮点操作数。如果操作数是浮点类型，除法运算符返回浮点值：</p>
 <pre>float fX = 7;
 float fY = 2;
 float fValue = fX / fY; // fValue = 3.5
 </pre>
-<p data-tx-id="b20">如果 operand 是整数类型，除法运算符会丢弃小数部分并返回整数值：</p>
+<p data-tx-id="b20">如果操作数是整数类型，除法运算符会丢弃小数部分并返回整数值：</p>
 <pre>int nX = 7;
 int nY = 2;
 int nValue = nX / nY; // nValue = 3
 </pre>
-<p data-tx-id="b21">如果一个 operand 是整数，另一个是浮点值，整数值会被提升为浮点类型：</p>
+<p data-tx-id="b21">如果一个操作数是整数，另一个是浮点值，整数值会被提升为浮点类型：</p>
 <pre>float fX = 7.0;
 int nY = 2;
 float fValue = fX / nY;
@@ -138,7 +138,7 @@ float fValue = fX / nY;
 int nY = 2;
 float fValue = nX / nY;  // fValue = 3 (not 3.5!)
 </pre>
-<p data-tx-id="b23">这里的隐含假设是，由于结果被赋给浮点值，nX / nY 会执行浮点除法。但事实并非如此。nX / nY 首先求值，得到一个整数值，然后该值被提升为 float 并赋给 fValue。但到那时，小数部分已经丢失。</p>
+<p data-tx-id="b23">这里隐含的假设是：既然结果要赋给浮点变量，nX / nY 就会执行浮点除法。但实际并非如此。程序先对 nX / nY 求值，得到整数结果，再将其提升为 float 并赋给 fValue；到了这一步，小数部分早已丢失。</p>
 <p data-tx-id="b24">要强制两个整数使用浮点除法，应将其中一个值转换为浮点值：</p>
 <pre>int nX = 7;
 int nY = 2;
@@ -152,7 +152,7 @@ float fValue = static_cast&amp;lt;float&amp;gt;(nX) / nY; // fValue = 3.5
 <pre>int nZ = nX / nY; // integer division
 double dZ = dX / dY; // floating point division
 </pre>
-<p data-tx-id="b28">整数除法的另一个有趣问题是，C++ 没有定义一个 operand 为负数时如何截断结果。因此，编译器可以向上或向下截断！例如，-5 / 2 可以求值为 -3 或 -2，取决于编译器是向下舍入还是向 0 舍入。大多数现代编译器向 0 舍入。</p>
+<p data-tx-id="b28">整数除法的另一个有趣问题是，C++ 没有定义一个操作数为负数时如何截断结果。因此，编译器可以向上或向下截断！例如，-5 / 2 可以求值为 -3 或 -2，取决于编译器是向下舍入还是向 0 舍入。大多数现代编译器向 0 舍入。</p>
 <hr/>
 <h3 data-tx-id="b29" id="sec-2">3）= 与 ==</h3>
 <p data-tx-id="b30">这是一个老生常谈但很典型的问题。许多 C++ 初学者混淆赋值运算符（=）和相等运算符（==）的含义。但即使知道区别的程序员也可能输错，产生意料之外的结果：</p>
@@ -183,18 +183,18 @@ int main()
 <p data-tx-id="b33">因此，这个函数总是返回 0。</p>
 <p data-tx-id="b34">以最高警告级别运行现代编译器时，如果在条件语句中使用赋值，它会发出警告；或者当在条件语句之外误用相等测试代替赋值时，提示该语句没有作用。使用较高警告级别，这个问题基本上是可以解决的。</p>
 <hr/>
-<h3 data-tx-id="b35" id="sec-3">4）混用 signed 和 unsigned 值</h3>
-<p data-tx-id="b36">正如整数除法一节中所述，C++ 中大多数二元运算符要求两个 operand 类型相同。如果类型不同，其中一个会被提升以匹配另一个的类型。</p>
-<p data-tx-id="b37">混用 signed 和 unsigned 值时，这可能导致非常出乎意料的结果！请看下面的情况：</p>
+<h3 data-tx-id="b35" id="sec-3">4）混用有符号值和无符号值</h3>
+<p data-tx-id="b36">正如整数除法一节中所述，C++ 中大多数二元运算符要求两个操作数类型相同。如果类型不同，其中一个会被提升以匹配另一个的类型。</p>
+<p data-tx-id="b37">混用有符号值和无符号值时，这可能导致非常出乎意料的结果！请看下面的情况：</p>
 <pre>cout &amp;lt;&amp;lt; 10 - 15u; // 15u is unsigned
 </pre>
-<p data-tx-id="b38">人们会期望答案是 -5。但由于 10 是 signed 整数，而 15 是 unsigned 整数，类型提升规则会在此生效。C++ 类型提升所用的层级如下：</p>
+<p data-tx-id="b38">人们会期望答案是 -5。但由于 10 是有符号整数，而 15 是无符号整数，类型提升规则会在此生效。C++ 类型提升所用的层级如下：</p>
 <p data-tx-id="b39">long double（最高）<br/>double<br/>float<br/>unsigned long int<br/>long int<br/>unsigned int<br/>int（最低）</p>
-<p data-tx-id="b40">由于 int operand 被认为低于 unsigned int operand，int 会被提升为 unsigned int。好在 10 已经是正数，因此提升不会导致该数字被以不同方式解释。</p>
+<p data-tx-id="b40">由于 int 操作数被认为低于 unsigned int 操作数，int 会被提升为 unsigned int。好在 10 已经是正数，因此提升不会导致该数字被以不同方式解释。</p>
 <p data-tx-id="b41">因此，实际相当于：</p>
 <pre>cout &amp;lt;&amp;lt; 10u - 15u
 </pre>
-<p data-tx-id="b42">棘手的地方来了。因为两个变量都是 unsigned 整数，运算结果也是 unsigned 整数！10u - 15u = -5u。但 unsigned 变量不能保存负数，因此 -5 被解释为 4,294,967,291（假设整数为 32 位）。</p>
+<p data-tx-id="b42">棘手的地方来了。因为两个变量都是无符号整数，运算结果也是无符号整数！10u - 15u = -5u。但无符号变量不能保存负数，因此 -5 被解释为 4,294,967,291（假设整数为 32 位）。</p>
 <p data-tx-id="b43">因此，下面的程序：</p>
 <pre>cout &amp;lt;&amp;lt; 10 - 15u; // 15u is unsigned
 </pre>
@@ -210,10 +210,10 @@ if (nX - nY &amp;lt; 0)
 <hr/>
 <h3 data-tx-id="b47" id="sec-4">5）delete 与 delete[]</h3>
 <p data-tx-id="b48">许多 C++ 程序员忘记了 new 和 delete 运算符实际上都有两种形式：标量版本和数组版本。</p>
-<p data-tx-id="b49">operator new 用于在 heap 上分配标量（非数组）数据。如果分配的对象是类 类型，则调用对象的构造函数。</p>
+<p data-tx-id="b49">new 运算符用于在堆上分配标量（非数组）数据。如果分配的对象属于类类型，还会调用该对象的构造函数。</p>
 <pre>Foo *pScalar = new Foo;
 </pre>
-<p data-tx-id="b50">delete 运算符用于销毁通过 new 运算符分配的标量对象。如果销毁的对象是类 类型，则调用对象的析构函数。</p>
+<p data-tx-id="b50">delete 运算符用于销毁通过 new 运算符分配的标量对象。如果销毁的对象是类类型，则调用对象的析构函数。</p>
 <pre>delete pScalar;
 </pre>
 <p data-tx-id="b51">现在请看下面的代码片段：</p>
@@ -224,7 +224,7 @@ if (nX - nY &amp;lt; 0)
 <pre>delete[] pArray;
 </pre>
 <p data-tx-id="b54">这确保为数组中的每个对象调用析构函数。</p>
-<p data-tx-id="b55">如果对数组使用 delete 运算符，只有第一个对象会被析构，还可能导致 heap 损坏！</p>
+<p data-tx-id="b55">如果对数组使用 delete 运算符，只有第一个对象会被析构，还可能导致堆损坏！</p>
 <hr/>
 <h3 data-tx-id="b56" id="sec-5">6）复合表达式或函数调用中的副作用</h3>
 <p data-tx-id="b57">副作用是运算符、表达式、语句或函数产生的结果，在该运算符、表达式、语句或函数完成求值之后仍然存在。</p>
@@ -257,7 +257,7 @@ int main()
     std::cout &amp;lt;&amp;lt; foo(x) * foo(++x);
 }
 </pre>
-<p data-tx-id="b63">由于 C++ 运算符的 operand 求值顺序没有定义（对大多数运算符而言，少数情况例外），这也可能打印 30 或 36，取决于先对左 operand 还是右 operand 求值。</p>
+<p data-tx-id="b63">由于 C++ 运算符的操作数求值顺序没有定义（对大多数运算符而言，少数情况例外），这也可能打印 30 或 36，取决于先对左操作数还是右操作数求值。</p>
 <p data-tx-id="b64">再看下面的复合表达式：</p>
 <pre>if (x == 1 &amp;amp;&amp;amp; ++y == 2)
     // do something
@@ -288,7 +288,7 @@ int main()
 }
 </pre>
 <p data-tx-id="b73">break 结束 case 语句，从而使 eColor 保留程序员期望的值。</p>
-<p data-tx-id="b74">虽然这是非常基础的 switch/case 逻辑，但很容易漏掉 break 语句，导致无意的 fall-through。</p>
+<p data-tx-id="b74">虽然这是非常基础的 switch/case 逻辑，但很容易漏掉 break 语句，导致无意的贯穿执行。</p>
 <hr/>
 <h3 data-tx-id="b75" id="sec-7">8）在构造函数中调用虚函数</h3>
 <p data-tx-id="b76">请看下面的程序：</p>
@@ -326,14 +326,14 @@ int main()
 }
 </pre>
 <p data-tx-id="b77">在这个程序中，程序员在基类的构造函数内调用虚函数，期望它解析到 Derived::ClassID()。但事实并非如此，因此程序打印 1 而不是 2。</p>
-<p data-tx-id="b78">实例化从基类派生的类 时，先构造基类对象，再构造派生类对象。这是因为派生类成员可能依赖于已经初始化的基类成员。因此，执行 base 对象的构造函数时，derived 对象还不存在！它尚未创建。所以任何虚函数调用只能解析到基类这一层，而不能解析到派生类。</p>
+<p data-tx-id="b78">实例化从基类派生的类时，先构造基类对象，再构造派生类对象。这是因为派生类成员可能依赖于已经初始化的基类成员。因此，执行基类对象的构造函数时，派生类对象还不存在！它尚未创建。所以任何虚函数调用只能解析到基类这一层，而不能解析到派生类。</p>
 <p data-tx-id="b79">对于本例，在构造 cDerived 的 Base 部分时，Derived 部分尚不存在。因此对 ClassID() 的调用解析到 Base::ClassID()（而不是 Derived::ClassID()），将 m_nID 设为 1。</p>
 <p data-tx-id="b80">cDerived 的 Derived 部分构造完成后，在该对象上对 ClassID() 的任何调用都会如预期解析到 Derived::ClassID()。</p>
 <p data-tx-id="b81">注意，其他一些编程语言（如 C# 和 Java）即使在派生类尚未初始化时，也会将虚函数调用解析到最派生的类！C++ 在这方面有所不同，是为了程序员的安全。这并不是说其中一种方式一定优于另一种，只是说明不同语言可能有不同的行为。</p>
 <hr/>
 <h3 data-tx-id="b82" id="sec-8">总结</h3>
 <p data-tx-id="b83">由于这是本系列的第一篇文章，我认为从新程序员会遇到的一些较基础问题开始比较合适。本系列未来的文章将讨论越来越复杂的编程错误。</p>
-<p data-tx-id="b84">无论程序员经验如何，错误都会发生，可能是因为知识不足、输入错误或一般性的粗心。了解哪些问题<em>最有可能</em>造成麻烦，有助于降低它们<em>真正</em>造成麻烦的概率。虽然经验和知识无可替代，好的单元测试可以帮助在许多错误被埋在其他代码层层之下之前将其发现！</p>
+<p data-tx-id="b84">无论经验多么丰富，程序员都可能因为知识不足、笔误或疏忽而犯错。知道哪些问题<em>最容易</em>惹麻烦，就有助于降低它们<em>真正</em>造成麻烦的概率。经验和知识固然无可替代，但良好的单元测试能在许多错误被层层代码掩盖之前，及时将它们找出来！</p>
 <p data-tx-id="b85">相关文章：</p>
 <ul>
 <li data-tx-id="b86"><a href="general-programming__six-language-independent-ways-to-write-better-code.html">六种与语言无关的代码改进方法</a></li>

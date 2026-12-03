@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">27.8 — 异常的风险和缺点</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">与几乎所有有好处的事物一样，异常也有一些潜在缺点。本文并非要全面覆盖，而是指出使用异常或决定是否使用时应考虑的一些主要问题。</p>
+<p data-tx-id="b1">异常处理带来便利的同时，也有一些潜在缺点。本文不打算面面俱到，而是介绍使用异常或决定是否使用异常时，需要考虑的几个主要问题。</p>
 <p data-tx-id="b2"><strong>清理资源</strong></p>
 <p data-tx-id="b3">新程序员使用异常时遇到的最大问题之一，是发生异常时如何清理资源。请看以下示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -60,7 +60,7 @@ catch (const FileException&amp; exception)
 {
     std::cerr &lt;&lt; "Failed to write to file: " &lt;&lt; exception.what() &lt;&lt; '\n';
 }</code></pre>
-<p data-tx-id="b4">如果 WriteFile() 失败并抛出 FileException，会发生什么？此时我们已打开文件，而控制流跳转到 FileException handler，后者打印错误并退出。注意文件从未关闭！应将此示例改写为：</p>
+<p data-tx-id="b4">如果 WriteFile() 失败并抛出 FileException，会发生什么？此时文件已经打开，程序却会跳转到 FileException 异常处理程序，输出错误后退出。文件始终没有被关闭！应将示例改写为：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 try
@@ -88,7 +88,7 @@ catch (const PersonException&amp; exception)
 {
     std::cerr &lt;&lt; "Failed to process person: " &lt;&lt; exception.what() &lt;&lt; '\n';
 }</code></pre>
-<p data-tx-id="b6">如果 processPerson() 抛出异常，控制流会跳转到 catch handler，因此 john 永远不会被释放！这个例子比前一个稍微棘手：由于 john 是 try 代码块的局部变量，try 代码块退出时它就离开作用域。这意味着异常 handler 根本无法访问它已被销毁（john），因此无法释放内存。</p>
+<p data-tx-id="b6">如果 processPerson() 抛出异常，程序会跳转到 catch 处理程序，导致 john 指向的内存一直没有释放。这个例子比上一个更棘手：john 是 try 块内的局部变量，离开 try 块时就超出了作用域。等进入异常处理程序时，指针变量 john 本身已经销毁，无法再通过它释放所指向的内存。</p>
 <p data-tx-id="b7">不过有两种相对简单的方法解决。首先，在 try 代码块之外声明 john，使其不会在 try 代码块退出时离开作用域：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -105,8 +105,8 @@ catch (const PersonException&amp; exception)
 }
 
 delete john;</code></pre>
-<p data-tx-id="b8">由于 john 在 try 代码块之外声明，因此在 try 代码块和 catch handler 中都可以访问。这意味着 catch handler 可以正确清理。</p>
-<p data-tx-id="b9">第二种方法是使用一个类 的局部变量，该类 知道如何在离开作用域时自行清理，通常称为“smart pointer”。标准库提供了可用于此目的的 std::unique_ptr。<strong>std::unique_ptr</strong> 是保存指针的 template 类，并在离开作用域时将其释放。</p>
+<p data-tx-id="b8">由于 john 声明在 try 块外，try 块和 catch 处理程序都能访问它，因此 catch 处理程序可以正确地释放资源。</p>
+<p data-tx-id="b9">第二种方法是使用能够在离开作用域时自行清理资源的类，将它的对象定义为局部变量；这类对象通常称为“智能指针”。标准库中的 std::unique_ptr 就能胜任。<strong>std::unique_ptr</strong> 是一个类模板，保存一个指针，并在离开作用域时释放指针所指向的内存。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;memory&gt; // for std::unique_ptr
 
@@ -128,20 +128,20 @@ catch (const PersonException&amp; exception)
 <p data-tx-id="b11">我们在第 <a href="cpp-tutorial__stdunique_ptr.html">22.5 课——std::unique_ptr</a> 中介绍 <code>std::unique_ptr</code>。</p></div>
 <p data-tx-id="b12">只要可能，最佳选择是优先在栈上分配实现 RAII 的对象，即构造时自动分配资源、析构时释放资源。这样，无论管理资源的对象出于何种原因离开作用域，它都会按需自动释放资源，我们就不必担心这些事情！</p>
 <p data-tx-id="b13"><strong>异常与析构函数</strong></p>
-<p data-tx-id="b14">与构造函数不同，抛出异常可以是表明对象创建失败的有用方式；析构函数中则<em>绝不</em>应抛出异常。</p>
+<p data-tx-id="b14">在构造函数中，抛出异常可以用来表示对象创建失败；但析构函数中则<em>绝不</em>应抛出异常。</p>
 <p data-tx-id="b15">问题发生在栈展开期间从析构函数抛出异常时。如果发生这种情况，编译器不知道应该继续栈展开还是处理新异常。最终结果是程序立即终止。</p>
 <p data-tx-id="b16">因此，最好的做法是在析构函数中完全避免使用异常，改为向日志文件写入消息。</p>
 <div class="cpp-note cpp-lightpurplebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b17">规则</p>
 <p data-tx-id="b18">如果在栈展开期间从析构函数抛出异常，程序会停止。</p></div>
 <p data-tx-id="b19"><strong>性能方面的考虑</strong></p>
-<p data-tx-id="b20">异常确实需要付出少量性能代价。它会增加可执行文件的大小，也可能因为必须进行额外检查而导致运行变慢。但异常的主要性能开销发生在实际抛出异常时。此时必须展开调用栈并找到适当的异常 handler，这是一项相对昂贵的操作。</p>
-<p data-tx-id="b21">另外，一些现代计算机架构支持称为 zero-cost 异常的模型。如果支持，zero-cost 异常在无错误情况下没有额外运行时成本，而这正是我们最关心性能的情况。但在发现异常时，它的代价甚至更大。</p>
+<p data-tx-id="b20">异常确实需要付出少量性能代价。它会增加可执行文件的大小，也可能因为必须进行额外检查而导致运行变慢。但异常的主要性能开销发生在实际抛出异常时。此时必须展开调用栈并找到适当的异常处理程序，这是一项相对昂贵的操作。</p>
+<p data-tx-id="b21">一些现代计算机架构支持零开销异常（zero-cost exceptions）模型。在未发生错误时，这种模型不会增加运行时开销，而这恰恰是我们最关心性能的情形。不过，一旦发生异常，处理它的代价反而更大。</p>
 <p data-tx-id="b22"><strong>那么什么时候应该使用异常？</strong></p>
 <p data-tx-id="b23">当以下条件全部成立时，最适合使用异常处理：</p>
 <ul>
 <li data-tx-id="b24">被处理的错误很可能只会偶尔发生。</li>
-<li data-tx-id="b25">错误严重，否则执行无法继续。</li>
+<li data-tx-id="b25">错误足够严重，不处理就无法继续执行。</li>
 <li data-tx-id="b26">无法在错误发生的位置处理它。</li>
 <li data-tx-id="b27">没有其他合适的方法将错误码返回给调用方。</li>
 </ul>
@@ -152,7 +152,7 @@ catch (const PersonException&amp; exception)
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b30">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b31"><span class="nav-button-lesson-number">27.9</span>异常 specification 和 noexcept</div>
+<div class="nav-button-lesson" data-tx-id="b31"><span class="nav-button-lesson-number">27.9</span>异常说明与 noexcept</div>
 </div>
 </div></a>
 

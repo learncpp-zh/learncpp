@@ -81,7 +81,7 @@ int main()
 <p data-tx-id="b9">注意，这个错误发生在重定义（redefinition）处，因此无论函数 <code>doSomething</code> 是否曾被调用，都会报错。</p>
 <p data-tx-id="b10">解决这个问题的一种方法是重命名其中一个函数，使它们的名称不再冲突。但这也需要修改所有调用该函数的地方，既繁琐又容易出错。避免冲突的更好方法是将你的函数放进你自己的命名空间中。正是出于这个原因，标准库才被移入了 <code>std</code> 命名空间。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-0" style="clear: both">定义自己的命名空间</p>
-<p data-tx-id="b12">C++ 允许我们通过 <code>namespace</code> 关键字定义自己的命名空间。你在自己程序中创建的命名空间通常被称为<strong>用户自定义命名空间（user-defined namespaces）</strong>（不过更准确的叫法是<strong>程序自定义命名空间，程序-defined namespaces</strong>）。</p>
+<p data-tx-id="b12">C++ 允许我们通过 <code>namespace</code> 关键字定义自己的命名空间。你在自己程序中创建的命名空间通常被称为<strong>用户自定义命名空间（user-defined namespaces）</strong>（不过更准确的叫法是<strong>程序自定义命名空间（program-defined namespaces）</strong>）。</p>
 <p data-tx-id="b13">命名空间的语法如下：</p>
 <pre>namespace NamespaceIdentifier
 {
@@ -137,12 +137,12 @@ int main()
 <p data-tx-id="b29">答案是我们现在会遇到另一个错误！</p>
 <pre>ConsoleApplication1.obj : error LNK2019: unresolved external symbol "int __cdecl doSomething(int,int)" (?doSomething@@YAHHH@Z) referenced in function _main
 </pre>
-<p data-tx-id="b30">在这个例子中，编译器感到满意（因为有我们的前向声明），但链接器在全局命名空间中找不到 <code>doSomething</code> 的定义。这是因为我们的两个版本的 <code>doSomething</code> 都不再位于全局命名空间中了！它们现在各自处于自己命名空间的作用域内！</p>
+<p data-tx-id="b30">在这个例子中，编译器通过了编译（因为有我们的前向声明），但链接器在全局命名空间中找不到 <code>doSomething</code> 的定义。这是因为我们的两个版本的 <code>doSomething</code> 都不再位于全局命名空间中了！它们现在各自处于自己命名空间的作用域内！</p>
 <p data-tx-id="b31">有两种不同的方法可以告诉编译器使用哪个版本的 <code>doSomething()</code>：通过 <code>scope resolution operator</code>（作用域解析运算符），或者通过 <code>using statements</code>（using 语句，我们将在本章稍后的课程中讨论）。</p>
 <p data-tx-id="b32">为了便于阅读，在接下来的示例中，我们将把示例合并为单文件写法。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-1" style="clear: both">使用作用域解析运算符（::）访问命名空间</p>
 <p data-tx-id="b34">告诉编译器在特定命名空间中查找标识符的最佳方式是使用<strong>作用域解析运算符（scope resolution operator）</strong>（::）。作用域解析运算符告诉编译器，应在左操作数所指的作用域中查找右操作数所指定的标识符。</p>
-<p data-tx-id="b35">下面是一个使用作用域解析运算符告诉编译器我们显式想要使用 <code>Foo</code> 命名空间中 <code>doSomething()</code> 版本的示例：</p>
+<p data-tx-id="b35">下面的示例演示如何使用作用域解析运算符，显式地告诉编译器我们要调用 <code>Foo</code> 命名空间中的 <code>doSomething()</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 namespace Foo // define a namespace named Foo
@@ -290,7 +290,7 @@ int main()
 </pre>
 <p data-tx-id="b47">在上面的例子中，调用 <code>print()</code> 时没有提供作用域解析。由于这次对 <code>print()</code> 的使用位于 <code>Foo</code> 命名空间内部，编译器会先查看是否存在 <code>Foo::print()</code> 的声明。由于存在该声明，因此调用了 <code>Foo::print()</code>。</p>
 <p data-tx-id="b48">如果找不到 <code>Foo::print()</code>，编译器就会去检查包含它的外层命名空间（在这里是全局命名空间），看能否在那里匹配到一个 <code>print()</code>。</p>
-<p data-tx-id="b49">注意，我们还使用了不带命名空间的的作用域解析运算符（<code>::print()</code>）来显式调用全局版本的 <code>print()</code>。</p>
+<p data-tx-id="b49">注意，我们还使用了不带命名空间的作用域解析运算符（<code>::print()</code>）来显式调用全局版本的 <code>print()</code>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b50" id="sec-4" style="clear: both">命名空间中内容的前向声明</p>
 <p data-tx-id="b51">在课程 <a href="cpp-tutorial__header-files.html">2.11 -- 头文件</a> 中，我们讨论了如何使用头文件来传播前向声明。对于命名空间内部的标识符，这些前向声明也必须位于同一个命名空间内：</p>
 <p data-tx-id="b52">add.h</p>
@@ -363,7 +363,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b61">这完全按你的预期工作：</p>
+<p data-tx-id="b61">这完全符合预期：</p>
 <pre>3.14
 2.7
 </pre>
@@ -434,7 +434,7 @@ int main()
 }</code></pre>
 <p data-tx-id="b72">是保留独立的 <code>Foo::Goo</code> 定义，还是将 <code>Goo</code> 嵌套在 <code>Foo</code> 内部，这纯粹是代码风格的选择。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b73" id="sec-7" style="clear: both">命名空间别名（Namespace aliases）</p>
-<p data-tx-id="b74">由于在嵌套命名空间内部输入变量或函数的限定名可能非常繁琐，C++ 允许你创建<strong>命名空间别名（namespace aliases）</strong>，让我们能够临时将一长串命名空间缩短为更简短的名称：</p>
+<p data-tx-id="b74">由于在嵌套命名空间内部输入变量或函数的限定名可能非常繁琐，C++ 支持创建<strong>命名空间别名（namespace aliases）</strong>，从而可以临时将一长串命名空间缩短为更简短的名称：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 namespace Foo::Goo
@@ -453,7 +453,7 @@ int main()
 
     return 0;
 } // The Active alias ends here</code></pre>
-<p data-tx-id="b75">命名空间别名的一个很好的优点是：如果你以后想把 <code>Foo::Goo</code> 中的功能移动到其他地方，只需更新 <code>Active</code> 别名以指向新的目标位置即可，而无需查找并替换代码中每一处 <code>Foo::Goo</code>。</p>
+<p data-tx-id="b75">命名空间别名还有一个显著的优点：如果你以后想把 <code>Foo::Goo</code> 中的功能移动到其他地方，只需更新 <code>Active</code> 别名以指向新的目标位置即可，而无需查找并替换代码中每一处 <code>Foo::Goo</code>。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
  
 namespace Foo::Goo
@@ -487,7 +487,7 @@ int main()
 <p data-tx-id="b80">本教程中的示例通常不会放入命名空间，除非我们正在专门演示与命名空间相关的特性，以保持示例的简洁性。
 </p></div>
 <ul>
-<li data-tx-id="b81">任何将分发给他人的代码都绝对应该放入命名空间，以防止与集成它的代码发生冲突。通常一个顶层命名空间就足够了（例如 <code>Foologger</code>）。把库代码放入命名空间的另一个好处是，用户可以通过编辑器的自动补全和提示功能查看你库中的内容（例如，如果你输入 <code>Foologger</code>，自动补全会向你展示 <code>Foologger</code> 内部的所有名称）。
+<li data-tx-id="b81">任何将分发给他人的代码都绝对应该放入命名空间，以防止与集成它的代码发生冲突。通常一个顶层命名空间就足够了（例如 <code>Foologger</code>）。将库代码放入命名空间的另一个好处是，用户可以通过编辑器的自动补全和提示功能查看库中的内容（例如，如果你输入 <code>Foologger</code>，自动补全会向你展示 <code>Foologger</code> 内部的所有名称）。
 </li>
 <li data-tx-id="b82">在多团队组织中，经常使用两级甚至三级命名空间来防止不同团队生成的代码之间发生命名冲突。这些命名空间通常采用以下形式之一：
 </li>

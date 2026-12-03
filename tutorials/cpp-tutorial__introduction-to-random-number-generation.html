@@ -51,7 +51,7 @@
 <p data-tx-id="b4">因此，计算机通常无法生成真正的随机数（至少通过软件做不到）。现代程序通常使用算法来<em>模拟</em>随机性。</p>
 <p data-tx-id="b5">本课将介绍程序中生成随机数背后的许多理论，并引入后续课程会使用的一些术语。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">算法与状态</p>
-<p data-tx-id="b7">首先，我们先绕个弯，了解一下算法和状态的概念。</p>
+<p data-tx-id="b7">首先，我们先稍微岔开一下，了解一下算法和状态的概念。</p>
 <p data-tx-id="b8"><strong>算法（algorithm）</strong>是一个有限的指令序列，按照它执行可以解决某个问题或产生有用的结果。</p>
 <p data-tx-id="b9">例如，假设你的上司给了你一个小文本文件，里面有一批未排序的姓名（每行一个），并要求你对列表排序。由于列表很短，而且你预计不需要经常做这件事，于是决定手动排序。排序列表有多种方法，你可能会这样做：</p>
 <ul>
@@ -146,7 +146,7 @@ int main()
 <p data-tx-id="b30">事实证明，这个特定算法作为随机数生成器并不好（注意每个结果在偶数和奇数之间交替——这可不够随机！）。但大多数 PRNG 的工作方式与 <code>LCG16()</code> 相似，只是通常会使用更多状态变量和更复杂的数学运算，以生成质量更好的结果。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-2" style="clear: both">为 PRNG 设置种子</p>
 <p data-tx-id="b32">PRNG 生成的“随机数”序列其实一点也不随机。与 <code>plusOne()</code> 函数一样，<code>LCG16()</code> 也是确定性的。给定某个初始状态值（例如 <code>0</code>），PRNG 每次都会生成相同的数字序列。如果将上面的程序运行 3 次，你会发现每次生成的序列都一样。</p>
-<p data-tx-id="b33">为了生成不同的输出序列，必须改变 PRNG 的初始状态。用于设置 PRNG 初始状态的值（或一组值）称为<strong>随机种子（random seed）</strong>，简称 <strong>seed</strong>。当使用 seed 设置了 PRNG 的初始状态时，我们说它已被 <strong>seeded</strong>（设定种子）。</p>
+<p data-tx-id="b33">为了生成不同的输出序列，必须改变 PRNG 的初始状态。用于设置 PRNG 初始状态的值（或一组值）称为<strong>随机种子（random seed）</strong>，简称 <strong>seed</strong>。当使用 seed 设置好 PRNG 的初始状态时，我们称其已被<strong>设定种子（seeded）</strong>。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b34">核心洞见（Key insight）</p>
 <p data-tx-id="b35">由于 PRNG 的初始状态由 seed 值确定，因此 PRNG 产生的所有值都由 seed 值确定性地计算得出。</p></div>
@@ -203,16 +203,16 @@ int main()
 24071	18138	27917	23712	8595	18406	23449	26796	31519	7922	
 </pre>
 <p data-tx-id="b38">注意，提供相同的 seed 值时，我们得到相同的输出序列；提供不同的 seed 值时，得到不同的输出序列。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-3" style="clear: both">种子质量与 underseeding</p>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-3" style="clear: both">种子质量与种子不足（underseeding）</p>
 <p data-tx-id="b40">如果希望程序每次运行时都产生不同的随机数，就需要一种在每次运行时改变 seed 的方法。让用户提供 seed 值并不理想，因为用户每次都可能输入相同的值。程序实际上需要一种方法，在每次运行时生成随机的 seed 值。不幸的是，我们不能使用 PRNG 来生成随机 seed，因为生成随机数本身就需要一个随机 seed。通常我们会改用专门设计来生成 seed 值的算法。下一课会讨论（并实现）这样的算法。</p>
 <p data-tx-id="b41">PRNG 理论上能生成多少个不同的序列，由其状态中的位数决定。例如，状态为 128 位的 PRNG 理论上最多可以生成 2^128（340,282,366,920,938,463,463,374,607,431,768,211,456）个不同的输出序列。数量非常庞大！</p>
 <p data-tx-id="b42">然而，<em>实际</em>生成哪个输出序列取决于 PRNG 的初始状态，而初始状态由 seed 决定。因此，在实际中，PRNG <em>实际</em>能生成的不同输出序列的数量受到使用它的程序所能提供的不同 seed 值数量的限制。例如，如果某个 seed 生成算法只能生成 4 个不同的 seed 值，那么 PRNG 最多只能生成 4 个不同的输出序列。</p>
-<p data-tx-id="b43">如果没有向 PRNG 提供足够位数的高质量 seed 数据，我们称其为 <strong>underseeded</strong>（种子不足）。underseeded 的 PRNG 可能开始产生质量在某些方面受损的随机结果——种子越不足，结果质量受损就越严重。</p>
-<p data-tx-id="b44">例如，underseeded 的 PRNG 可能出现以下任一问题：</p>
+<p data-tx-id="b43">如果没有向 PRNG 提供足够位数的高质量 seed 数据，我们称其为<strong>种子不足（underseeded）</strong>。种子不足的 PRNG 所生成的随机结果质量可能会有所下降——种子越匮乏，结果质量受损就越严重。</p>
+<p data-tx-id="b44">例如，种子不足的 PRNG 可能出现以下任一问题：</p>
 <ul>
 <li data-tx-id="b45">连续运行时生成的随机序列之间可能具有很高的相关性。</li>
-<li data-tx-id="b46">生成第 N 个随机数时，某些值永远不可能被生成。例如，以某种特定方式 underseeded 的 Mersenne Twister 永远不会在第一次输出中生成 7 或 13。</li>
-<li data-tx-id="b47">有人可能根据生成的第一个随机值（或前几个随机值）猜出 seed，进而生成该生成器之后将产生的所有随机数。这可能让他们作弊或利用系统。</li>
+<li data-tx-id="b46">生成第 N 个随机数时，某些值永远不可能被生成。例如，以特定方式处于种子不足状态的 Mersenne Twister 永远不会在首次输出中生成 7 或 13。</li>
+<li data-tx-id="b47">有人可能根据生成的第一个随机值（或前几个随机值）猜出 seed，进而推算出该生成器之后将产生的所有随机数。这可能让他们得以作弊或钻系统的空子。</li>
 </ul>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b48">进阶阅读</p>
@@ -225,7 +225,7 @@ int main()
 <li data-tx-id="b54">seed 应与先前生成的 seed 具有较低的相关性。</li>
 </ul>
 <p data-tx-id="b55">在实践中，我们可能会对其中一些特点作出妥协。有些 PRNG 的状态非常大（例如 Mersenne Twister 的状态有 19937 位），生成如此大的高质量 seed 可能很困难。因此，大状态的 PRNG 往往被设计成即便使用较少的位来设定种子也能保持较好的表现。固定位也很常见。例如，如果将系统时钟作为 seed 的一部分，最终会有一些固定位，因为表示较大时间单位（如年）的位实际上基本不变。</p></div>
-<p data-tx-id="b56">不熟悉正确设定种子方法的开发者往往会尝试用单个 32 位或 64 位的值初始化 PRNG（遗憾的是，C++ 标准 Random 库的设计无意中鼓励了这种做法）。这通常会导致 PRNG 严重 underseeded。</p>
+<p data-tx-id="b56">不熟悉正确设定种子方法的开发者往往会尝试用单个 32 位或 64 位的值初始化 PRNG（遗憾的是，C++ 标准 Random 库的设计无意中鼓励了这种做法）。这通常会导致 PRNG 严重种子不足（underseeded）。</p>
 <p data-tx-id="b57">使用 64 字节的高质量 seed 数据（如果 PRNG 的状态更小则可更少）设定 PRNG 的种子，通常足以为非敏感用途生成 8 字节的随机值（例如，不用于统计模拟或密码学）。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b58" id="sec-4" style="clear: both">什么样的 PRNG 才算好？（选读）</p>
 <p data-tx-id="b59">好的 PRNG 需要具备多种性质：</p>
@@ -281,7 +281,7 @@ int main()
 <ul>
 <li data-tx-id="b75">PRNG 对所有 seed 都应有较长的周期</li>
 </ul>
-<p data-tx-id="b76">所有 PRNG 都具有周期性，也就是说，在某个时刻，生成的数字序列会开始重复。PRNG 开始重复之前的序列长度称为<strong>周期（period）</strong>。</p>
+<p data-tx-id="b76">所有 PRNG 都具有周期性，也就是说，在某个时刻，生成的数字序列会开始重复。PRNG 在开始重复之前的序列长度称为<strong>周期（period）</strong>。</p>
 <p data-tx-id="b77">例如，下面是一个周期性较差的 PRNG 生成的前 100 个数字：</p>
 <pre>112	9	130	97	64	31	152	119	86	53	
 20	141	108	75	42	9	130	97	64	31	
@@ -300,7 +300,7 @@ int main()
 <ul>
 <li data-tx-id="b81">PRNG 应当高效</li>
 </ul>
-<p data-tx-id="b82">大多数 PRNG 的状态大小不到 4096 字节，因此总体内存用量通常不是问题。不过，内部状态越大，PRNG 就越可能 underseeded，初始设定种子的速度也越慢（因为要初始化更多状态）。</p>
+<p data-tx-id="b82">大多数 PRNG 的状态大小不到 4096 字节，因此总体内存用量通常不是问题。不过，内部状态越大，PRNG 就越容易出现种子不足（underseeded）的问题，初始设定种子的速度也会越慢（因为要初始化更多状态）。</p>
 <p data-tx-id="b83">其次，为了生成序列中的下一个数字，PRNG 必须通过各种数学运算来混合内部状态。所需时间会因 PRNG 和架构而有很大差异（某些 PRNG 在特定架构上的表现更好）。如果只是偶尔生成随机数，这并不重要；但如果需要大量随机数，影响可能很大。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b84" id="sec-5" style="clear: both">PRNG 算法有很多种</p>
 <p data-tx-id="b85">多年来，人们开发了许多种 PRNG 算法（维基百科<a href="https://en.wikipedia.org/wiki/List_of_random_number_generators">这里</a>有一份不错的列表）。每种 PRNG 算法都有优缺点，这些优缺点可能使它更适合或更不适合某个特定应用，因此为应用选择合适的算法很重要。</p>
@@ -338,7 +338,7 @@ int main()
 </tr>
 <tr>
 <td data-tx-id="b110">ranlux24<br/>ranlux48</td>
-<td data-tx-id="b111">subtract and carry</td>
+<td data-tx-id="b111">带借位减法（Subtract and carry）</td>
 <td data-tx-id="b112">10^171</td>
 <td data-tx-id="b113">96 字节</td>
 <td data-tx-id="b114">极差</td>
@@ -389,7 +389,7 @@ int main()
 <li data-tx-id="b148">非密码学用途的 PRNG：<a href="https://prng.di.unimi.it/">Xoshiro 家族</a>和 <a href="https://github.com/wangyi-fudan/wyhash">Wyrand</a>。</li>
 <li data-tx-id="b149">密码学用途（不可预测）的 PRNG：<a href="https://cr.yp.to/chacha.html">Chacha 家族</a>。</li>
 </ul>
-<p data-tx-id="b150">好了，你的眼睛现在可能已经快看出血了，理论就讲到这里。接下来讨论如何在 C++ 中实际使用 Mersenne Twister 生成随机数。</p>
+<p data-tx-id="b150">好了，读了这么多理论，你的眼睛大概都快看累了，理论部分就先讲到这里。接下来我们看看如何在 C++ 中实际使用 Mersenne Twister 生成随机数。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__generating-random-numbers-using-mersenne-twister.html">
 <div class="nav-button nav-button-next">
@@ -403,7 +403,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b154">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b155"><span class="nav-button-lesson-number">8.12</span>停止运行（提前退出程序）</div>
+<div class="nav-button-lesson" data-tx-id="b155"><span class="nav-button-lesson-number">8.12</span>中止（提前退出程序）</div>
 </div>
 </div></a>
 </div></div>

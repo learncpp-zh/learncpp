@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>12.2 — 值类别（lvalue 与 rvalue） - Learncpp</title>
+  <title>12.2 — 值类别（左值 与 右值） - Learncpp</title>
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
   <link rel="stylesheet" href="../assets/dashicons-css.css">
@@ -44,8 +44,8 @@
       <div class="local-sidebar-title">教程目录</div>
     </aside>
     <main class="local-container">
-      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.2 — 值类别（lvalue 与 rvalue）</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在讨论第一种复合类型（lvalue reference）之前，我们先稍微绕个弯，谈谈什么是 <code>lvalue</code>。</p>
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.2 — 值类别（左值 与 右值）</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在讨论第一种复合类型（左值引用）之前，我们先稍微绕个弯，谈谈什么是 <code>lvalue</code>。</p>
 <p data-tx-id="b2">在 <a href="cpp-tutorial__introduction-to-expressions.html">1.10 -- 表达式简介</a> 一课中，我们将表达式定义为“由字面量、变量、运算符和函数调用组成的组合，执行后可产生单一值”。</p>
 <p data-tx-id="b3">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -56,7 +56,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b4">在上面的程序中，表达式 <code>2 + 3</code> 求值产生值 5，随后被打印到控制台。</p>
+<p data-tx-id="b4">在上面的程序中，表达式 <code>2 + 3</code> 求值得到 5，随后输出到控制台。</p>
 <p data-tx-id="b5">在 <a href="cpp-tutorial__increment-decrement-operators-and-side-effects.html">6.4 -- 自增/自减运算符与副作用</a> 一课中，我们还提到表达式可以产生生命周期超越该表达式本身的副作用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -97,7 +97,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b15">在上面的程序中，<code>print(int)</code> 函数期望接收一个 <code>int</code> 形参。然而，我们传入的表达式类型（字符串字面量 <code>"foo"</code>）并不匹配，且无法找到可用的转换，因此会产生编译错误。</p>
+<p data-tx-id="b15">在上述程序中，<code>print(int)</code> 函数期望接收一个 <code>int</code> 形参。然而，传入表达式的类型（字符串字面量 <code>"foo"</code>）并不匹配，也找不到合适的类型转换，因此会引发编译错误。</p>
 <p data-tx-id="b16">注意，表达式的类型必须在编译期可确定（否则类型检查和类型推导就无法工作）——但表达式的值既可能在编译期确定（若表达式为 constexpr），也可能在运行期确定（若表达式非 constexpr）。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-2" style="clear: both">表达式的值类别</p>
 <p data-tx-id="b18">现在来看下面这个程序：</p>
@@ -110,15 +110,15 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b19">这两条赋值语句中，一条是合法的（将值 <code>5</code> 赋给变量 <code>x</code>），而另一条则不合法（把 <code>x</code> 的值赋给字面量 <code>5</code> 有什么意义呢？）。那么编译器是如何知道哪些表达式可以合法地出现在赋值语句的哪一侧呢？</p>
-<p data-tx-id="b20">答案在于表达式的第二个属性：<code>value category</code>（值类别）。表达式（或子表达式）的 <strong>值类别（value category）</strong>指明了该表达式最终解析为一个值、一个函数，还是某种对象。</p>
+<p data-tx-id="b19">这两条赋值语句中，一条是合法的（将值 <code>5</code> 赋给变量 <code>x</code>），而另一条则不合法（把 <code>x</code> 的值赋给字面量 <code>5</code> 有什么意义呢？）。那么编译器是如何判断哪些表达式可以合法地出现在赋值语句的哪一侧的呢？</p>
+<p data-tx-id="b20">答案在于表达式的第二个属性：<code>value category</code>（值类别）。表达式（或子表达式）的<strong>值类别（value category）</strong>指明了该表达式最终解析为一个值、一个函数，还是某种对象。</p>
 <p data-tx-id="b21">在 C++11 之前，只有两种可能的值类别：<code>lvalue</code> 和 <code>rvalue</code>。</p>
 <p data-tx-id="b22">在 C++11 中，为了支持名为 <code>move semantics</code>（移动语义）的新特性，又新增了三种值类别（<code>glvalue</code>、<code>prvalue</code> 和 <code>xvalue</code>）。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b23">作者注</p>
 <p data-tx-id="b24">在本课中，我们将沿用 C++11 之前的值类别视角，因为这样更容易循序渐进地理解值类别（且目前这已足够）。我们将在后续章节中介绍移动语义（以及另外三种值类别）。</p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b25" id="sec-3" style="clear: both">lvalue 与 rvalue 表达式</p>
-<p data-tx-id="b26"><strong>lvalue</strong>（读作 “ell-value”，“left value” 或 “locator value” 的缩写，有时写作 “l-value”）是指求值为一个可标识对象（identifiable object）、函数（或位域 bit-field）的表达式。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b25" id="sec-3" style="clear: both">左值 与 右值 表达式</p>
+<p data-tx-id="b26"><strong>左值（lvalue）</strong>（读作 “ell-value”，“left value” 或 “locator value” 的缩写，有时写作 “l-value”）是指求值为一个可标识对象（identifiable object）、函数（或位域 bit-field）的表达式。</p>
 <p data-tx-id="b27">“标识（identity）”一词由 C++ 标准使用，但并未给出严格定义。具有标识的实体（如对象或函数）可以与其他类似实体区分开来（通常通过比较实体的内存地址）。</p>
 <p data-tx-id="b28">具有标识的实体可以通过标识符、引用或指针来访问，并且其生命周期通常长于单个表达式或语句。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
@@ -128,8 +128,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b29">在上面的程序中，表达式 <code>x</code> 是一个 lvalue 表达式，因为它求值为变量 <code>x</code>（具有标识符）。</p>
-<p data-tx-id="b30">自从语言引入常量后，lvalue 分为两个子类型：<strong>modifiable lvalue</strong>（可修改的 lvalue）是值可以被修改的 lvalue；<strong>non-modifiable lvalue</strong>（不可修改的 lvalue）是值不能被修改的 lvalue（因为该 lvalue 为 const 或 constexpr）。</p>
+<p data-tx-id="b29">在上述程序中，表达式 <code>x</code> 是一个 左值 表达式，因为它求值为变量 <code>x</code>（具有标识符）。</p>
+<p data-tx-id="b30">自从语言引入常量后，左值 分为两个子类型：<strong>可修改的 左值（modifiable lvalue）</strong>是指值可以被修改的 左值；<strong>不可修改的 左值（non-modifiable lvalue）</strong>是指值不能被修改的 左值（因为该 左值 为 const 或 constexpr）。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     int x{};
@@ -140,7 +140,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b31"><strong>rvalue</strong>（读作 “arr-value”，“right value” 的缩写，有时写作 <code>r-value</code>）是指非 lvalue 的表达式。rvalue 表达式求值为一个值。常见的 rvalue 包括字面量（C 风格字符串字面量除外，它们是 lvalue）以及按值返回的函数和运算符的返回值。rvalue 不具有标识（意味着它们必须被立即使用），且仅存在于使用它们的表达式作用域内。</p>
+<p data-tx-id="b31"><strong>右值（rvalue）</strong>（读作 “arr-value”，“right value” 的缩写，有时写作 <code>r-value</code>）是指非 左值 的表达式。右值 表达式求值为一个值。常见的 右值 包括字面量（C 风格字符串字面量除外，它们是 左值）以及按值返回的函数和运算符的返回值。右值 不具有标识（意味着它们必须立即使用），且仅存在于使用它们的表达式作用域内。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int return5()
 {
     return 5;
@@ -160,14 +160,14 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b32">你可能会好奇为什么 <code>return5()</code>、<code>x + 1</code> 和 <code>static_cast&lt;int&gt;(d)</code> 是 rvalue：原因在于这些表达式产生的是临时值，而非可标识的对象。</p>
+<p data-tx-id="b32">你可能会好奇为什么 <code>return5()</code>、<code>x + 1</code> 和 <code>static_cast&lt;int&gt;(d)</code> 是 右值：原因在于这些表达式产生的是临时值，而非可标识的对象。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心洞见（Key insight）</p>
-<p data-tx-id="b34">lvalue 表达式求值为一个可标识的对象。<br/>
-rvalue 表达式求值为一个值。
+<p data-tx-id="b34">左值 表达式求值为一个可标识的对象。<br/>
+右值 表达式求值为一个值。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-4" style="clear: both">值类别与运算符</p>
-<p data-tx-id="b36">除非另有说明，否则运算符默认期望其操作数为 rvalue。例如，二元 <code>operator+</code> 期望其操作数为 rvalue：</p>
+<p data-tx-id="b36">除非另有说明，否则运算符默认期望其操作数为 右值。例如，二元 <code>operator+</code> 期望其操作数为 右值：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -176,8 +176,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b37">字面量 <code>1</code> 和 <code>2</code> 都是 rvalue 表达式。<code>operator+</code> 会顺利地使用它们并返回 rvalue 表达式 <code>3</code>。</p>
-<p data-tx-id="b38">现在我们可以回答为什么 <code>x = 5</code> 合法而 <code>5 = x</code> 不合法了：赋值操作要求其左操作数必须是可修改的 lvalue 表达式。后一条赋值（<code>5 = x</code>）失败，是因为左操作数表达式 <code>5</code> 是一个 rvalue，而非可修改的 lvalue。</p>
+<p data-tx-id="b37">字面量 <code>1</code> 和 <code>2</code> 都是 右值 表达式。<code>operator+</code> 会顺利地使用它们并返回 右值 表达式 <code>3</code>。</p>
+<p data-tx-id="b38">现在我们可以回答为什么 <code>x = 5</code> 合法而 <code>5 = x</code> 不合法了：赋值操作要求其左操作数必须是可修改的 左值 表达式。后一条赋值（<code>5 = x</code>）失败，是因为左操作数表达式 <code>5</code> 是一个 右值，而非可修改的 左值。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     int x{};
@@ -188,8 +188,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-5" style="clear: both">lvalue 到 rvalue 的转换</p>
-<p data-tx-id="b40">既然赋值操作期望右操作数是 rvalue 表达式，你可能会疑惑为什么下面这段代码也能正常工作：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-5" style="clear: both">左值 到 右值 的转换</p>
+<p data-tx-id="b40">既然赋值操作期望右操作数是 右值 表达式，你可能会疑惑为什么下面这段代码也能正常工作：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     int x{ 1 };
@@ -199,12 +199,12 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b41">在需要 rvalue 但提供了 lvalue 的情况下，lvalue 会经历一次 lvalue-to-rvalue 转换（lvalue 到 rvalue 的转换），以便在该上下文中使用。这实质上意味着对该 lvalue 求值以产生它的值，而该值就是一个 rvalue。</p>
-<p data-tx-id="b42">在上面的例子中，lvalue 表达式 <code>y</code> 经历了 lvalue-to-rvalue 转换，对 <code>y</code> 求值产生 rvalue（<code>2</code>），随后将其赋值给 <code>x</code>。</p>
+<p data-tx-id="b41">在需要 右值 却提供了 左值 的情况下，左值 会经历一次 左值到右值 转换（左值 到 右值 的转换），以便在该上下文中使用。这实质上就是对该 左值 求值以得到它的值，而这个值就是一个 右值。</p>
+<p data-tx-id="b42">上例中，左值 表达式 <code>y</code> 经历了 左值到右值 转换：对 <code>y</code> 求值产生 右值（<code>2</code>），随后将其赋给 <code>x</code>。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b43">核心洞见（Key insight）</p>
-<p data-tx-id="b44">lvalue 会隐式转换为 rvalue。这意味着在任何需要 rvalue 的地方都可以使用 lvalue。<br/>
-另一方面，rvalue 不会隐式转换为 lvalue。
+<p data-tx-id="b44">左值 会隐式转换为 右值。这意味着在任何需要 右值 的地方都可以使用 左值。<br/>
+另一方面，右值 不会隐式转换为 左值。
 </p></div>
 <p data-tx-id="b45">现在考虑这个例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
@@ -215,22 +215,24 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b46">在这条语句中，变量 <code>x</code> 被用于两个不同的上下文中。在赋值运算符左侧（需要 lvalue 表达式），<code>x</code> 是一个求值为变量 <code>x</code> 的 lvalue 表达式。在赋值运算符右侧，<code>x</code> 经历了一次 lvalue-to-rvalue 转换并被求值，使其值（<code>2</code>）可以作为 <code>operator+</code> 的左操作数。<code>operator+</code> 返回 rvalue 表达式 <code>3</code>，然后该值作为赋值的右操作数。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-6" style="clear: both">如何区分 lvalue 和 rvalue</p>
-<p data-tx-id="b48">你可能仍然对哪些表达式属于 lvalue、哪些属于 rvalue 感到困惑。例如，<code>operator++</code> 的结果是 lvalue 还是 rvalue？我们将在本节介绍多种用来判断它们的方法。</p>
+<p data-tx-id="b46">在这条语句中，变量 <code>x</code> 被用于两个不同的上下文中。在赋值运算符左侧（需要 左值 表达式），<code>x</code> 是一个求值为变量 <code>x</code> 的 左值 表达式。在赋值运算符右侧，<code>x</code> 经历了一次 左值到右值 转换并求值，使其值（<code>2</code>）可以作为 <code>operator+</code> 的左操作数。<code>operator+</code> 返回 右值 表达式 <code>3</code>，随后用作赋值的右操作数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-6" style="clear: both">如何区分 左值 和 右值</p>
+<p data-tx-id="b48">你可能仍然对哪些表达式属于 左值、哪些属于 右值 感到困惑。例如，<code>operator++</code> 的结果是 左值 还是 右值？我们将在本节介绍多种用来判断它们的方法。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b49">小贴士（Tip）</p>
-<p data-tx-id="b50">识别 lvalue 和 rvalue 表达式的经验法则：</p>
+<p data-tx-id="b50">识别 左值 和 右值 表达式的经验法则：</p>
 <ul>
-<li data-tx-id="b51">lvalue 表达式是指求值为函数或可标识对象（包括变量）的表达式，且在表达式结束后依然存在。</li>
-<li data-tx-id="b52">rvalue 表达式是指求值为值的表达式，包括字面量和在表达式结束后不再存在的临时对象。</li>
+<li data-tx-id="b51">左值 表达式是指求值为函数或可标识对象（包括变量）的表达式，这些对象或函数在表达式结束后依然存在。
+</li>
+<li data-tx-id="b52">右值 表达式是指求值为值的表达式，包括字面量和在表达式结束后不再存在的临时对象。</li>
 </ul>
 </div>
-<p data-tx-id="b53">如需更完整的 lvalue 与 rvalue 表达式列表，你可以查阅技术文档。</p>
+<p data-tx-id="b53">如需更完整的 左值 与 右值 表达式列表，可以查阅技术文档。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b54">小贴士（Tip）</p>
-<p data-tx-id="b55">完整的 lvalue 与 rvalue 表达式列表可以在 <a href="https://en.cppreference.com/w/cpp/language/value_category">这里</a> 找到。在 C++11 中，rvalue 被进一步细分为两个子类型：prvalue 和 xvalue，因此我们这里所说的 rvalue 是这两个类别的总和。</p></div>
-<p data-tx-id="b56">最后，我们还可以编写一个程序，让编译器告诉我们某个表达式属于哪种类型。下面的代码演示了一种判断表达式是 lvalue 还是 rvalue 的方法：</p>
+<p data-tx-id="b55">完整的 左值 与 右值 表达式列表可以查阅<a href="https://en.cppreference.com/w/cpp/language/value_category">这里</a>。在 C++11 中，右值 被进一步细分为两个子类型：prvalue 和 xvalue，因此我们这里所说的 右值 是这两个类别的总和。
+</p></div>
+<p data-tx-id="b56">最后，我们还可以编写一个程序，让编译器告诉我们某个表达式属于哪种类型。下面的代码演示了一种判断表达式是 左值 还是 右值 的方法：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
@@ -273,19 +275,19 @@ std::string {"Hello"} is an rvalue
 ++x is an lvalue
 x++ is an rvalue
 </pre>
-<p data-tx-id="b58">这种方法依赖两个重载函数：一个带有 lvalue 引用形参，另一个带有 rvalue 引用形参。对于 lvalue 实参，编译器会优先选择 lvalue 引用版本；对于 rvalue 实参，则会优先选择 rvalue 引用版本。因此，我们可以根据最终被选中的函数来判断实参是 lvalue 还是 rvalue。</p>
-<p data-tx-id="b59">由此可见，<code>operator++</code> 的结果是 lvalue 还是 rvalue，取决于它是作为前缀运算符使用（返回 lvalue）还是作为后缀运算符使用（返回 rvalue）！</p>
+<p data-tx-id="b58">这种方法依赖两个重载函数：一个带有 左值 引用形参，另一个带有 右值 引用形参。对于 左值 实参，编译器会优先选择 左值 引用版本；对于 右值 实参，则会优先选择 右值 引用版本。因此，我们可以根据最终被选中的函数来判断实参是 左值 还是 右值。</p>
+<p data-tx-id="b59">由此可见，<code>operator++</code> 的结果是 左值 还是 右值，取决于它是作为前缀运算符使用（返回 左值）还是作为后缀运算符使用（返回 右值）！</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b60">进阶阅读</p>
-<p data-tx-id="b61">与其他字面量（均为 rvalue）不同，C 风格字符串字面量是 lvalue，因为 C 风格字符串（即 C 风格数组）会衰变（decay）为指针。只有在数组是因而具有可存入指针的地址（lvalue）时，衰变过程才能进行。C++ 出于向后兼容性继承了这一特性。</p>
-<p data-tx-id="b62">我们在 <a href="cpp-tutorial__c-style-array-decay.html">17.8 -- C 风格数组衰变</a> 一课中讲解数组衰变。</p></div>
-<p data-tx-id="b63">既然我们已经讲完了 lvalue，接下来就可以进入第一种复合类型：<code>lvalue reference</code>。</p>
+<p data-tx-id="b61">与其他字面量（均为 右值）不同，C 风格字符串字面量是 左值，因为 C 风格字符串（即 C 风格数组）会退化（decay）为指针。只有当数组是 左值（因而具有可存入指针的地址）时，退化过程才能进行。C++ 出于向后兼容性继承了这一特性。</p>
+<p data-tx-id="b62">我们在 <a href="cpp-tutorial__c-style-array-decay.html">17.8 -- C 风格数组退化</a> 一课中讲解数组退化。</p></div>
+<p data-tx-id="b63">既然我们已经讲完了 左值，接下来就可以进入第一种复合类型：<code>lvalue reference</code>。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__lvalue-references.html">
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b64">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b65"><span class="nav-button-lesson-number">12.3</span>lvalue 引用
+<div class="nav-button-lesson" data-tx-id="b65"><span class="nav-button-lesson-number">12.3</span>左值 引用
       </div>
 </div>
 </div></a>

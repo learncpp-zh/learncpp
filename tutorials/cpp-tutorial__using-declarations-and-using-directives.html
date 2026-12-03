@@ -84,7 +84,7 @@ ptr-&gt;y; // y is qualified by pointer to class object ptr</code></pre>
 </div>
 <p data-tx-id="b17"><strong>非限定名（unqualified name）</strong>是不包含作用域限定符的名称。例如，<code>cout</code> 和 <code>x</code> 就是非限定名，因为它们不包含关联的作用域。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-2" style="clear: both">using 声明（Using-declarations）</p>
-<p data-tx-id="b19">减少一遍又一遍输入 <code>std::</code> 的一种方法是使用 using 声明语句。<strong>using 声明（using declaration）</strong>允许我们使用非限定名（不带作用域）作为限定名的别名。</p>
+<p data-tx-id="b19">减少一遍又一遍输入 <code>std::</code> 的一种方法是使用 using 声明语句。<strong>using 声明（using declaration）</strong>使我们能够将非限定名（不带作用域）用作限定名的别名。</p>
 <p data-tx-id="b20">下面是我们基础的 Hello world 程序，它在第 5 行使用了 using 声明：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -100,7 +100,7 @@ int main()
 <p data-tx-id="b23">using 声明从声明点开始生效，直到其所在作用域的末尾。</p>
 <p data-tx-id="b24">虽然 using 声明不如使用 <code>std::</code> 前缀那么明确，但通常认为在源文件（.cpp）中使用它是安全且可接受的——只有一个例外，我们将在下面讨论。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b25" id="sec-3" style="clear: both">using 指令（Using-directives）</p>
-<p data-tx-id="b26">另一种简化方式是使用 using 指令。<strong>using 指令（using directive）</strong>允许在 using 指令所在的作用域内，无需限定即可引用给定命名空间中的<em>所有</em>标识符。</p>
+<p data-tx-id="b26">另一种简化方式是使用 using 指令。<strong>using 指令（using directive）</strong>使我们能够在其所在的作用域内，无需限定即可引用给定命名空间中的<em>所有</em>标识符。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b27">进阶阅读</p>
 <p data-tx-id="b28">由于技术原因，using 指令实际上并不会把名称的新含义引入当前作用域——相反，它们是将名称的新含义引入某个外层作用域（关于具体会选择哪个外层作用域的更多细节，可以在<a href="https://quuxplusone.github.io/blog/2020/12/21/using-directive/">这里</a>找到）。
@@ -212,7 +212,7 @@ namespace Foo
 }
 #endif</code></pre>
 <p data-tx-id="b49">你的 main.cpp 一行没改，但它却再也无法编译了！这是因为我们的 using 指令使得 <code>Foo::print()</code> 可以直接以 <code>print()</code> 的形式访问，现在调用 <code>print()</code> 究竟是指 <code>::print()</code> 还是 <code>Foo::print()</code> 就产生了歧义。</p>
-<p data-tx-id="b50">这个问题还有一种更阴险的变体。更新后的库可能会引入一个不仅同名、而且实际上对某次函数调用来说是“更好匹配”的函数。在这种情况下，编译器可能会决定优先选用新函数，从而导致你的程序行为在悄无声息中发生意外改变。</p>
+<p data-tx-id="b50">这个问题还有一种更隐蔽的变体。更新后的库可能会引入一个不仅同名、而且实际上对某次函数调用来说是“更好匹配”的函数。在这种情况下，编译器可能会决定优先选用新函数，从而导致你的程序行为在悄无声息中发生意外改变。</p>
 <p data-tx-id="b51">来看下面这个程序：</p>
 <p data-tx-id="b52">Foolib.h（某个第三方库的一部分）：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef FOOLIB_H
@@ -266,7 +266,7 @@ int main()
 {
     foo(); // is this foo a user-defined function, or part of the NS library?
 }</code></pre>
-<p data-tx-id="b62">我们很难看清对 <code>foo()</code> 的调用究竟是在调用 <code>NS::foo()</code>，还是在调用用户自定义的函数 <code>foo()</code>。现代 IDE 应该能在你把鼠标悬停在名称上时为你消除歧义，但每次都要悬停在每个名称上才能看出它来自哪里，实在是太繁琐了。</p>
+<p data-tx-id="b62">我们很难看清对 <code>foo()</code> 的调用究竟是在调用 <code>NS::foo()</code>，还是在调用用户自定义的函数 <code>foo()</code>。虽然现代 IDE 在鼠标悬停时能够提示名称的来源，但每次都要逐个悬停查看，实在太繁琐了。</p>
 <p data-tx-id="b63">如果不使用 using 指令，一切就清晰得多：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
@@ -332,8 +332,8 @@ int main()
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b84">进阶阅读</p>
 <p data-tx-id="b85">这个例子用到了一个我们尚未介绍的概念，称为“函数重载（function overloading）”（我们在课程 <a href="cpp-tutorial__introduction-to-function-overloading.html">11.1 -- 函数重载简介</a> 中介绍它）。对于这个例子，你只需要知道同一作用域中的两个函数只要各自的形参不同，就可以拥有相同的名称。由于 <code>int</code> 和 <code>double</code> 是不同的类型，让 <code>Foo::print(int)</code> 和 <code>Foo::print(double)</code> 并存没有任何问题。</p>
-<p data-tx-id="b86">在正常版本中，当编译器遇到 <code>using Foo::print</code> 时，它已经看到了 <code>Foo::print(int)</code> 和 <code>Foo::print(double)</code>，因此它使这两个函数都可以直接以 <code>print()</code> 的形式被调用。由于 <code>Foo::print(int)</code> 比 <code>Foo::print(double)</code> 更匹配，所以它调用了 <code>Foo::print(int)</code>。</p>
-<p data-tx-id="b87">在糟糕版本中，当编译器遇到 <code>using Foo::print</code> 时，它只看到了 <code>Foo::print(double)</code> 的声明，因此它只让 <code>Foo::print(double)</code> 可以以非限定形式被调用。于是当我们调用 <code>print(5)</code> 时，甚至只有 <code>Foo::print(double)</code> 有资格参与匹配。因此最终被调用的就是 <code>Foo::print(double)</code>！
+<p data-tx-id="b86">在正常版本中，当编译器遇到 <code>using Foo::print</code> 时，它已经看到了 <code>Foo::print(int)</code> 和 <code>Foo::print(double)</code>，因此这两个函数都可以直接以 <code>print()</code> 的形式调用。由于 <code>Foo::print(int)</code> 比 <code>Foo::print(double)</code> 更匹配，所以它调用了 <code>Foo::print(int)</code>。</p>
+<p data-tx-id="b87">在糟糕版本中，当编译器遇到 <code>using Foo::print</code> 时，它只看到了 <code>Foo::print(double)</code> 的声明，因此只让 <code>Foo::print(double)</code> 可以以非限定形式调用。于是当我们调用 <code>print(5)</code> 时，甚至只有 <code>Foo::print(double)</code> 有资格参与匹配。因此最终调用的就是 <code>Foo::print(double)</code>！
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b88" id="sec-7" style="clear: both">取消或替换 using 语句</p>
 <p data-tx-id="b89">一旦声明了 using 语句，在声明它的作用域内就没有办法取消它或用另一条不同的 using 语句替换它。</p>

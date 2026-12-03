@@ -75,7 +75,7 @@ x: 3
 y: 4
 </pre>
 <p data-tx-id="b5">第一次函数调用中，调用方为两个参数都提供了显式实参，因此使用这些实参值。第二次函数调用中，调用方省略了第二个实参，因此使用默认值 <code>4</code>。</p>
-<p data-tx-id="b6">注意，指定默认实参必须使用等号。使用圆括号或 brace 初始化不起作用：</p>
+<p data-tx-id="b6">指定默认实参时必须使用等号，不能使用圆括号初始化或大括号初始化：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int x = 5);   // ok
 void goo(int x ( 5 )); // compile error
 void boo(int x { 5 }); // compile error</code></pre>
@@ -85,14 +85,14 @@ void boo(int x { 5 }); // compile error</code></pre>
 <p data-tx-id="b9">默认实参由编译器在函数调用点插入。</p></div>
 <p data-tx-id="b10">默认实参在 C++ 中经常使用，你会在遇到的代码和后续课程中经常看到它们。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-0" style="clear: both">何时使用默认实参</p>
-<p data-tx-id="b12">当函数需要一个具有合理默认值、但又希望调用方可以按需覆盖的值时，默认实参是非常好的选择。</p>
+<p data-tx-id="b12">如果函数所需的某个值有合理的默认值，同时又希望允许调用方按需指定其他值，默认实参就很合适。</p>
 <p data-tx-id="b13">例如，以下几个函数原型通常可能使用默认实参：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int rollDie(int sides=6);
 void openLogFile(std::string filename="default.log");</code></pre>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b14">作者注</p>
-<p data-tx-id="b15">由于用户可以选择提供特定实参值或使用默认值，提供了默认值的参数有时称为<strong>可选参数（optional parameter）</strong>。但 <em>optional 参数</em> 也用于指代其他几种参数（包括按地址传递的参数及使用 <code>std::optional</code> 的参数），因此建议避免使用这个术语。</p></div>
-<p data-tx-id="b16">在需要向现有函数添加新参数时，默认实参也很有用。如果添加没有默认实参的新参数，就会破坏所有现有函数调用，因为它们没有为该参数提供实参。这可能导致需要大量更新现有调用（如果调用代码不归你所有，甚至可能无法更新）。但如果添加带默认实参的新参数，所有现有调用仍能工作（它们会使用该 parameter 的默认 argument），同时新的函数调用仍可根据需要指定显式实参。</p>
+<p data-tx-id="b15">调用方可以选择传入具体的实参，也可以使用默认值，因此带默认值的形参有时也被称为<strong>可选参数（optional parameter）</strong>。不过，<em>可选参数</em>还可以指其他几种参数，包括按地址传递的参数和使用 <code>std::optional</code> 的参数，所以我们建议避免使用这个容易混淆的说法。</p></div>
+<p data-tx-id="b16">为现有函数添加新参数时，默认实参也很有用。如果新参数没有默认实参，原来的所有调用都会失效，因为它们没有为新参数传值。这样就得修改大量调用代码；如果有些调用代码不在我们的控制范围内，甚至无法完成修改。而给新参数提供默认实参后，原来的调用便能继续使用默认值正常工作，新的调用则仍可按需传入其他值。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-1" style="clear: both">多个默认实参</p>
 <p data-tx-id="b18">函数可以有多个带默认实参的参数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -119,7 +119,7 @@ Values: 10 20 30
 </pre>
 <p data-tx-id="b20">截至 C++23，C++ 不支持像 <code>print(,,3)</code> 这样的函数调用语法，即在对 <code>x</code> 和 <code>y</code> 使用默认实参的同时，为 <code>z</code> 提供显式值。这带来三个主要后果：</p>
 <ol start="1">
-<li data-tx-id="b21">函数调用中，显式提供的实参必须位于最左侧（不能跳过带默认值的 argument）。</li>
+<li data-tx-id="b21">函数调用中，显式提供的实参必须从最左侧开始连续排列，不能跳过某个带默认值的参数后，再给后面的参数传值。</li>
 </ol>
 <p data-tx-id="b22">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(std::string_view sv="Hello", double d=10.0);
@@ -144,7 +144,7 @@ int main()
 <li data-tx-id="b27">如果多个参数有默认实参，最左侧的参数应该是用户最可能显式设置的那个。</li>
 </ol>
 <p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-2" style="clear: both">默认实参不能重复声明，且必须在使用前声明</p>
-<p data-tx-id="b29">默认实参一旦声明，就不能在同一 translation unit 中再次声明。这意味着对于既有前向声明又有函数定义的函数，默认实参可以在前向声明或函数定义中声明，但不能两处都声明。</p>
+<p data-tx-id="b29">默认实参一旦声明，就不能在同一翻译单元中再次声明。这意味着对于既有前向声明又有函数定义的函数，默认实参可以在前向声明或函数定义中声明，但不能两处都声明。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void print(int x, int y=4); // forward declaration
@@ -154,7 +154,7 @@ void print(int x, int y=4) // compile error: redefinition of default argument
     std::cout &lt;&lt; "x: " &lt;&lt; x &lt;&lt; '\n';
     std::cout &lt;&lt; "y: " &lt;&lt; y &lt;&lt; '\n';
 }</code></pre>
-<p data-tx-id="b30">此外，默认实参必须先在 translation unit 中声明，才能使用：</p>
+<p data-tx-id="b30">此外，默认实参必须先在翻译单元中声明，才能使用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void print(int x, int y); // forward declaration, no default argument
@@ -221,11 +221,11 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b39">对 <code>print()</code> 的函数调用实际调用的是 <code>print(char)</code>，其行为与用户显式调用 <code>print(' ')</code> 相同。</p>
-<p data-tx-id="b40">现在考虑这种情况：</p>
+<p data-tx-id="b40">再看下面这种情况：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int x);                  // signature print(int)
 void print(int x, int y = 10);      // signature print(int, int)
 void print(int x, double y = 20.5); // signature print(int, double) </code></pre>
-<p data-tx-id="b41">默认值不是函数 signature 的一部分，因此这些函数声明是可区分的 overload。</p>
+<p data-tx-id="b41">默认值不属于函数签名，因此这些声明对应的是可以区分的不同重载。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b42">相关内容</p>
 <p data-tx-id="b43">我们在第 <a href="cpp-tutorial__function-overload-differentiation.html">11.2 课——重载函数的区分</a> 中讨论如何区分重载函数。</p></div>
@@ -268,7 +268,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b52">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b53"><span class="nav-button-lesson-number">11.6</span>函数 template</div>
+<div class="nav-button-lesson" data-tx-id="b53"><span class="nav-button-lesson-number">11.6</span>函数模板</div>
 </div>
 </div></a>
 

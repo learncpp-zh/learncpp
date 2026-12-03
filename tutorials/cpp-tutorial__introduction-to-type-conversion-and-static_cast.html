@@ -116,12 +116,12 @@ int main()
 <p data-tx-id="b23">编译并运行后，程序打印：</p>
 <pre>5
 </pre>
-<p data-tx-id="b24">注意，虽然我们传入了值 <code>5.5</code>，程序打印的却是 <code>5</code>。由于 integral 值不能保存小数，当 double 值 <code>5.5</code> 隐式转换为 <code>int</code> 时，小数部分被丢弃，只保留整数值。</p>
-<p data-tx-id="b25">由于将浮点值转换为 integral 值会丢弃任何小数部分，编译器在进行从浮点到 integral 值的隐式类型转换时会警告我们。即使传入没有小数部分的浮点值，例如 <code>5.0</code>，也会如此：在这个特定例子中，转换为 integral 值 <code>5</code> 不会实际损失值，但编译器仍可能警告该转换不安全。</p>
+<p data-tx-id="b24">注意，虽然我们传入了值 <code>5.5</code>，程序打印的却是 <code>5</code>。由于整数值（integral value）不能保存小数，当 double 值 <code>5.5</code> 隐式转换为 <code>int</code> 时，小数部分被丢弃，只保留整数值。</p>
+<p data-tx-id="b25">由于将浮点值转换为整数值会丢弃任何小数部分，编译器在进行从浮点到整数值的隐式类型转换时会警告我们。即使传入没有小数部分的浮点值，例如 <code>5.0</code>，也会如此：在这个特定例子中，转换为整数值 <code>5</code> 不会实际损失值，但编译器仍可能警告该转换不安全。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b26">核心洞见（Key insight）</p>
-<p data-tx-id="b27">某些类型转换（例如 <code>char</code> 到 <code>int</code>）始终保留被转换的值，而其他转换（例如 <code>double</code> 到 <code>int</code>）可能在转换期间改变值。不安全的隐式转换通常会生成编译器警告；在 brace 初始化中则会产生错误。</p>
-<p data-tx-id="b28">这是 brace 初始化成为首选初始化形式的主要原因之一。brace 初始化可以确保我们不会尝试用隐式类型转换时会损失值的初始化器初始化变量：</p>
+<p data-tx-id="b27">某些类型转换（例如 <code>char</code> 到 <code>int</code>）始终保留被转换的值，而其他转换（例如 <code>double</code> 到 <code>int</code>）可能在转换期间改变值。不安全的隐式转换通常会生成编译器警告；在花括号初始化（brace initialization）中则会产生错误。</p>
+<p data-tx-id="b28">这是花括号初始化成为首选初始化形式的主要原因之一。花括号初始化可以确保我们不会尝试用隐式类型转换时会损失值的初始化器初始化变量：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     double d { 5 }; // okay: int to double is safe
@@ -133,16 +133,16 @@ int main()
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b29">相关内容</p>
 <p data-tx-id="b30">隐式类型转换是一个内容丰富的话题。我们将在后续课程中深入探讨，从 <a href="cpp-tutorial__implicit-type-conversion.html">10.1 节——隐式类型转换</a>开始。</p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-3" style="clear: both">通过 static_cast operator 进行显式类型转换简介</p>
+<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-3" style="clear: both">通过 static_cast 运算符进行显式类型转换简介</p>
 <p data-tx-id="b32">回到最近的 <code>print()</code> 示例：如果我们<em>有意</em>将 double 值传给接收整数的函数，并且知道转换后的值会丢弃任何小数部分，该怎么办？仅为了让程序通过编译而关闭“将警告视为错误”不是好主意，因为之后每次编译都会出现警告，我们很快就会习惯忽略它们，并可能漏掉更严重问题的警告。</p>
 <p data-tx-id="b33">C++ 支持第二种类型转换方法，称为显式类型转换。<strong>显式类型转换（explicit type conversion）</strong>允许我们（程序员）明确告诉编译器将一个值从一种类型转换为另一种类型，并由我们对转换结果承担全部责任。如果转换导致值丢失，编译器不会警告我们。</p>
-<p data-tx-id="b34">大多数情况下，我们使用 <code>static_cast</code> operator 进行显式类型转换。<code>static cast</code> 的语法看起来有点奇怪：</p>
+<p data-tx-id="b34">大多数情况下，我们使用 <code>static_cast</code> 运算符进行显式类型转换。<code>static cast</code> 的语法看起来有点奇怪：</p>
 <pre>static_cast&lt;new_type&gt;(expression)
 </pre>
 <p data-tx-id="b35">static_cast 将表达式的值作为输入，并返回转换为 <em>new_type</em> 指定类型后的值，例如 int、bool、char、double。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b36">核心洞见（Key insight）</p>
-<p data-tx-id="b37">当你看到 C++ 语法（不包括 preprocessor）使用尖括号（&lt;&gt;）时，尖括号之间的内容很可能是类型。这通常是 C++ 处理需要参数化类型的代码的方式。</p></div>
+<p data-tx-id="b37">当你看到 C++ 语法（不包括预处理器）使用尖括号（&lt;&gt;）时，尖括号之间的内容很可能是类型。这通常是 C++ 处理需要参数化类型的代码的方式。</p></div>
 <p data-tx-id="b38">让我们使用 <code>static_cast</code> 更新前面的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -160,7 +160,7 @@ int main()
 <p data-tx-id="b39">由于现在明确要求将 double 值 <code>5.5</code> 转换为 <code>int</code> 值，编译器在编译时不会生成可能丢失数据的警告，因此可以继续启用“将警告视为错误”。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b40">相关内容</p>
-<p data-tx-id="b41">C++ 支持其他类型的 cast。我们将在后续 <a href="cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html">10.6 节——显式类型转换（casting）与 static_cast</a>中进一步讨论不同类型的 cast。</p></div>
+<p data-tx-id="b41">C++ 支持其他类型的类型转换（cast）。我们将在后续 <a href="cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html">10.6 节——显式类型转换（casting）与 static_cast</a>中进一步讨论不同类型的转换。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-4" style="clear: both">使用 static_cast 将 char 转换为 int</p>
 <p data-tx-id="b43">在 <a href="cpp-tutorial__chars.html">4.11 节——Char</a>中，我们看到使用 <code>std::cout</code> 打印 char 值会将该值作为 char 打印：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -191,7 +191,7 @@ int main()
 </pre>
 <p data-tx-id="b47">需要注意，<em>static_cast</em> 的实参会作为表达式求值。当传入变量时，变量被求值以产生其值，然后该值被转换为新类型。将变量的值转换为新类型<em>不会</em>影响变量本身。在上面的例子中，即使我们将其值转换为 <code>int</code>，变量 <code>ch</code> 仍然是 char，并且仍然保存相同的值。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b48" id="sec-5" style="clear: both">使用 static_cast 进行符号转换</p>
-<p data-tx-id="b49">可以使用 static cast 将 signed integral 值转换为 unsigned integral 值，反之亦然。</p>
+<p data-tx-id="b49">可以使用 static_cast 将有符号整数值转换为无符号整数值，反之亦然。</p>
 <p data-tx-id="b50">如果待转换的值可以在目标类型中表示，转换后的值将保持不变，只改变类型。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -216,8 +216,8 @@ int main()
 <p data-tx-id="b52">由于值 <code>5</code> 同时位于 signed int 和 unsigned int 的范围内，因此值 <code>5</code> 可以毫无问题地转换为任意一种类型。</p>
 <p data-tx-id="b53">如果待转换的值无法在目标类型中表示：</p>
 <ul>
-<li data-tx-id="b54">如果目标类型为 unsigned，值将发生模回绕。我们在 <a href="cpp-tutorial__unsigned-integers-and-why-to-avoid-them.html">4.5 节——Unsigned 整数，以及为何应避免使用</a>介绍模回绕。</li>
-<li data-tx-id="b55">如果目标类型为 signed，C++20 之前的结果由实现定义；从 C++20 开始，值会发生模回绕。</li>
+<li data-tx-id="b54">如果目标类型为无符号，值将发生模回绕。我们在 <a href="cpp-tutorial__unsigned-integers-and-why-to-avoid-them.html">4.5 节——无符号整数，以及为何应避免使用</a>中介绍模回绕。</li>
+<li data-tx-id="b55">如果目标类型为有符号，C++20 之前的结果由实现定义；从 C++20 开始，值会发生模回绕。</li>
 </ul>
 <p data-tx-id="b56">下面展示了将两个无法在目标类型中表示的值进行转换，假定整数为 32 bit：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -240,7 +240,7 @@ int main()
 <p data-tx-id="b59">unsigned int 值 <code>4294967295</code> 无法表示为 signed int。在 C++20 之前，结果由实现定义，但很可能是 <code>-1</code>；从 C++20 开始，结果会通过模回绕得到 <code>-1</code>。</p>
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b60">注意（Warning）</p>
-<p data-tx-id="b61">如果待转换的 unsigned integral 值无法在 signed 类型中表示，那么在 C++20 之前，将其转换为 signed integral 值会导致实现定义的行为。</p></div>
+<p data-tx-id="b61">如果待转换的无符号整数值无法在有符号类型中表示，在 C++20 之前将导致由实现定义的行为。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b62" id="sec-6" style="clear: both">std::int8_t 和 std::uint8_t 的行为可能像 char 而不是整数</p>
 <p data-tx-id="b63">正如 <a href="cpp-tutorial__fixed-width-integers-and-size-t.html">4.6 节——固定宽度整数与 size_t</a>中所述，大多数编译器分别将 <code>std::int8_t</code> 和 <code>std::uint8_t</code>（以及对应的 fast 和 least 固定宽度类型）定义并视为与 <code>signed char</code> 和 <code>unsigned char</code> 类型相同。现在我们已经介绍了 char，可以展示这可能在哪里造成问题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstdint&gt;
@@ -283,7 +283,7 @@ int main()
 <pre>Enter a number between 0 and 127: 35
 You entered: 51
 </pre>
-<p data-tx-id="b68">下面说明发生了什么。当 <code>std::int8_t</code> 被视为 char 时，输入例程将我们的输入解释为字符序列，而不是整数。因此输入 <code>35</code> 时，实际输入了两个 char：<code>'3'</code> 和 <code>'5'</code>。由于 char 对象只能保存一个字符，<code>'3'</code> 被提取，<code>'5'</code> 留在输入流中，以便以后可能提取。由于 char <code>'3'</code> 的 ASCII code point 是 51，值 <code>51</code> 存入 <code>myInt</code>，随后我们将其作为 int 打印。</p>
+<p data-tx-id="b68">下面说明发生了什么。当 <code>std::int8_t</code> 被视为 char 时，输入例程将我们的输入解释为字符序列，而不是整数。因此输入 <code>35</code> 时，实际输入了两个 char：<code>'3'</code> 和 <code>'5'</code>。由于 char 对象只能保存一个字符，<code>'3'</code> 被提取，<code>'5'</code> 留在输入流中，以便以后可能提取。由于 char <code>'3'</code> 的 ASCII 码点（code point）是 51，值 <code>51</code> 存入 <code>myInt</code>，随后我们将其作为 int 打印。</p>
 <p data-tx-id="b69">相比之下，其他固定宽度类型总是作为整数值输入和打印。</p>
 <p></p><p class="cpp-section cpp-topline" data-tx-id="b70" id="sec-7" style="clear: both">测验时间（Quiz time）</p><p class="cpp-quiz-question" data-tx-id="b71" style="clear: both">问题 1</p><p></p>
 <p data-tx-id="b72">编写一个简短程序，要求用户输入单个字符。使用 <code>static_cast</code> 打印该字符的值及其 ASCII 编码。</p>

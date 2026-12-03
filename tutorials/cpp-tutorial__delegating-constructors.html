@@ -191,7 +191,7 @@ e2 has name: ???</code></pre>
 </p></div>
 <p data-tx-id="b21">既然不能在另一个构造函数的函数体中调用构造函数，那么我们该如何解决这个问题呢？</p>
 <p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-1" style="clear: both">委托构造函数（Delegating constructors）</p>
-<p data-tx-id="b23">构造函数被允许将初始化的职责委托（delegate，即移交）给同一个类类型的另一个构造函数。这个过程有时称为 <strong>构造函数链（constructor chaining）</strong>，而这样的构造函数称为 <strong>委托构造函数（delegating constructors）</strong>。</p>
+<p data-tx-id="b23">构造函数可以将初始化的职责委托（delegate，即移交）给同一个类类型的另一个构造函数。这个过程有时称为 <strong>构造函数链（constructor chaining）</strong>，而这样的构造函数称为 <strong>委托构造函数（delegating constructors）</strong>。</p>
 <p data-tx-id="b24">要让一个构造函数将初始化委托给另一个构造函数，只需在成员初始化列表中调用目标构造函数即可：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -264,7 +264,7 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b37">最佳实践（Best practice）</p>
 <p data-tx-id="b38">用户必须提供初始化值的成员应当定义在前面（并作为构造函数最左侧的形参）；用户可以选择性提供初始化值的成员（因为默认值可接受）应当定义在后面（并作为构造函数最右侧的形参）。</p></div>
 <p data-tx-id="b39">注意，这种方法同样需要重复书写 <code>m_id</code> 的默认初始化值（‘0’）：一次作为默认成员初始化器，一次作为默认实参。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b40" id="sec-3" style="clear: both">两难抉择：冗余的构造函数 vs 冗余的默认值</p>
+<p class="cpp-section cpp-topline" data-tx-id="b40" id="sec-3" style="clear: both">两难抉择：冗余的构造函数与冗余的默认值</p>
 <p data-tx-id="b41">在上面的例子中，我们先是用委托构造函数、接着用默认实参来减少构造函数的冗余。但这两种方法都要求我们在不同地方重复书写成员的初始化值。遗憾的是，目前还没有办法指定委托构造函数或默认实参直接复用默认成员初始化器的值。</p>
 <p data-tx-id="b42">对于究竟是“拥有更少的构造函数（伴随初始化值的重复）”更好，还是“拥有更多的构造函数（不重复初始化值）”更好，业界存在不同观点。我们的观点是：拥有更少的构造函数通常更直观，即使这会导致初始化值的重复。</p>
 <div class="cpp-note cpp-lightgraybackground">
@@ -297,7 +297,7 @@ int main()
     Employee e1 { "James" };
     Employee e2 { "Dave", 42 };
 }</code></pre>
-<p data-tx-id="b46">在这个上下文中使用 <code>static</code> 关键字，使我们能够拥有一个由所有 <code>Employee</code> 对象共享的单一 <code>default_id</code> 成员。如果不加 <code>static</code>，每个 <code>Employee</code> 对象都会拥有自己独立的 <code>default_id</code> 成员（虽然也能工作，但会浪费内存）。</p>
+<p data-tx-id="b46">在这里使用 <code>static</code> 关键字，可以让所有 <code>Employee</code> 对象共享同一个 <code>default_id</code> 成员。如果不加 <code>static</code>，每个 <code>Employee</code> 对象都会拥有自己独立的 <code>default_id</code> 成员（虽然也能工作，但会浪费内存）。</p>
 <p data-tx-id="b47">这种做法的缺点是，每增加一个具名常量，就多了一个需要理解的名字，从而让类略微显得杂乱和复杂。这是否值得，取决于需要多少个这样的常量，以及初始化值在多少个地方被用到。</p>
 <p data-tx-id="b48">我们在 <a href="cpp-tutorial__static-member-variables.html">15.6 -- 静态成员变量</a> 一课中讲解静态数据成员。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b49" id="sec-4" style="clear: both">测验时间（Quiz time）</p>

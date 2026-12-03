@@ -46,33 +46,33 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.x — 第 17 章总结与测验</h1><div class="entry-content" itemprop="articleBody">
 <p class="cpp-section" data-tx-id="b1" id="sec-0">本章回顾</p>
-<p data-tx-id="b2"><strong>Fixed-size 数组</strong>（或 <strong>fixed-length 数组</strong>）要求在实例化时知道数组 length，之后不能更改。C-style 数组和 <code>std::array</code> 都是 fixed-size 数组。Dynamic 数组可以在运行时调整大小，<code>std::vector</code> 是 dynamic 数组。</p>
-<p data-tx-id="b3"><code>std::array</code> 的 length 必须是常量表达式。通常提供的 length 值是整数字面量、constexpr 变量或 unscoped 枚举项。</p>
-<p data-tx-id="b4"><code>std::array</code> 是 aggregate，这意味着它没有构造函数，而是使用聚合初始化初始化。</p>
+<p data-tx-id="b2"><strong>固定大小数组</strong>（或 <strong>固定长度数组</strong>）要求在实例化时知道数组长度，之后不能更改。C 风格数组和 <code>std::array</code> 都是固定大小数组。动态数组可以在运行时调整大小，<code>std::vector</code> 是动态数组。</p>
+<p data-tx-id="b3"><code>std::array</code> 的长度必须是常量表达式。通常提供的长度值是整数字面量、constexpr 变量或无作用域枚举项。</p>
+<p data-tx-id="b4"><code>std::array</code> 是聚合类型。它没有构造函数，而是通过聚合初始化来设置初值。</p>
 <p data-tx-id="b5">只要可能，就将 <code>std::array</code> 定义为 constexpr。如果 <code>std::array</code> 不是 constexpr，可以考虑改用 <code>std::vector</code>。</p>
-<p data-tx-id="b6">使用类 模板实参 deduction（CTAD），让编译器从初始化器推导 std::array 的类型和 length。</p>
-<p data-tx-id="b7"><code>std::array</code> 实现为一个 template 结构体，其声明如下：</p>
+<p data-tx-id="b6">使用类模板实参推导（CTAD），让编译器根据初始化器推导 std::array 的元素类型和长度。</p>
+<p data-tx-id="b7"><code>std::array</code> 实现为一个模板结构体，其声明如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt;typename T, std::size_t N&gt; // N is a non-type template parameter
 struct array;</code></pre>
-<p data-tx-id="b8">表示数组 length 的 non-类型模板参数（<code>N</code>）类型为 <code>std::size_t</code>。</p>
-<p data-tx-id="b9">获取 <code>std::array</code> 的 length：</p>
+<p data-tx-id="b8">表示数组长度的非类型模板参数（<code>N</code>）类型为 <code>std::size_t</code>。</p>
+<p data-tx-id="b9">获取 <code>std::array</code> 的长度：</p>
 <ul>
-<li data-tx-id="b10">可以使用 <code>size()</code> 成员函数查询 <code>std::array</code> 对象的 length，它将 length 返回为 unsigned <code>size_type</code>。</li>
-<li data-tx-id="b11">在 C++17 中，可以使用 <code>std::size()</code> non-成员函数。对于 <code>std::array</code>，它只是调用 <code>size()</code> 成员函数，因此以 unsigned <code>size_type</code> 返回 length。</li>
-<li data-tx-id="b12">在 C++20 中，可以使用 <code>std::ssize()</code> non-成员函数，它以较大的 <em>signed</em> 整数类型返回 length，通常为 <code>std::ptrdiff_t</code>。</li>
+<li data-tx-id="b10">可以使用 <code>size()</code> 成员函数查询 <code>std::array</code> 对象的长度，它将长度返回为无符号 <code>size_type</code>。</li>
+<li data-tx-id="b11">在 C++17 中，可以使用 <code>std::size()</code> 非成员函数。对于 <code>std::array</code>，它只是调用 <code>size()</code> 成员函数，因此以无符号 <code>size_type</code> 返回长度。</li>
+<li data-tx-id="b12">在 C++20 中，可以使用 <code>std::ssize()</code> 非成员函数，它以较大的 <em>有符号</em> 整数类型返回长度，通常为 <code>std::ptrdiff_t</code>。</li>
 </ul>
-<p data-tx-id="b13">这三个函数都会以 constexpr 值返回 length，除非在通过引用传递的 <code>std::array</code> 上调用。C++23 的 <a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2280r4.html">P2280</a> 已解决这一缺陷。</p>
+<p data-tx-id="b13">这三个函数都会以 constexpr 值返回长度，除非在通过引用传递的 <code>std::array</code> 上调用。C++23 的 <a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2280r4.html">P2280</a> 已解决这一缺陷。</p>
 <p data-tx-id="b14">索引 <code>std::array</code>：</p>
 <ul>
-<li data-tx-id="b15">使用下标 operator（<code>operator[]</code>）。这种方式不进行 bounds checking，传入无效 index 会导致未定义行为。</li>
-<li data-tx-id="b16">使用 <code>at()</code> 成员函数，它在下标访问时进行运行时 bounds checking。我们建议避免使用该函数，因为通常希望在索引之前检查边界，或者希望进行编译期 bounds checking。</li>
-<li data-tx-id="b17">使用 <code>std::get()</code> 函数模板，它将 index 作为 non-类型模板实参接收，并进行编译期 bounds checking。</li>
+<li data-tx-id="b15">使用下标运算符（<code>operator[]</code>）。这种方式不进行边界检查，传入无效索引会导致未定义行为。</li>
+<li data-tx-id="b16">使用 <code>at()</code> 成员函数，它在下标访问时进行运行时边界检查。我们建议避免使用该函数，因为通常希望在索引之前检查边界，或者希望进行编译期边界检查。</li>
+<li data-tx-id="b17">使用 <code>std::get()</code> 函数模板，它将索引作为非类型模板实参接收，并进行编译期边界检查。</li>
 </ul>
-<p data-tx-id="b18">可以使用模板参数声明为 <code>template &lt;typename T, std::size_t N&gt;</code> 的函数模板，向函数传递不同元素类型和 length 的 <code>std::array</code>。在 C++20 中也可以使用 <code>template &lt;typename T, auto N&gt;</code>。</p>
+<p data-tx-id="b18">可以使用模板参数声明为 <code>template &lt;typename T, std::size_t N&gt;</code> 的函数模板，向函数传递不同元素类型和长度的 <code>std::array</code>。在 C++20 中也可以使用 <code>template &lt;typename T, auto N&gt;</code>。</p>
 <p data-tx-id="b19">按值返回 <code>std::array</code> 会复制数组及其所有元素，但如果数组很小且元素复制开销不大，这样做可能是可以接受的。在某些情况下，使用输出参数可能是更好的选择。</p>
-<p data-tx-id="b20">使用结构体、类或 数组初始化 <code>std::array</code>，且未在每个初始化器中提供元素类型时，需要额外一对花括号，以便编译器正确理解要初始化的内容。这是聚合初始化带来的结果，其他使用 list 构造函数的标准库容器类型在这些情况下不需要双重花括号。</p>
-<p data-tx-id="b21">C++ 的 aggregate 支持一个称为 <strong>brace elision</strong>（花括号省略）的概念，它规定了何时可以省略多重花括号。通常，用单个（scalar）值初始化 <code>std::array</code> 时可以省略；使用类 类型或 数组初始化且每个元素都显式写出类型时，也可以省略。</p>
-<p data-tx-id="b22">无法创建引用数组，但可以创建由 <code>std::reference_wrapper</code> 构成的数组，它表现得像可以修改的 lvalue 引用。</p>
+<p data-tx-id="b20">使用结构体、类或数组初始化 <code>std::array</code>，且未在每个初始化器中提供元素类型时，需要额外一对花括号，以便编译器正确理解要初始化的内容。这是聚合初始化带来的结果，其他使用列表构造函数的标准库容器类型在这些情况下不需要双重花括号。</p>
+<p data-tx-id="b21">C++ 的聚合类型支持<strong>花括号省略（brace elision）</strong>，相关规则规定了何时可以省略多层花括号。通常，用标量（单个值）初始化 <code>std::array</code> 时可以省略；用类类型或数组初始化时，如果每个元素都显式写出了类型，也可以省略。</p>
+<p data-tx-id="b22">无法创建引用数组，但可以创建由 <code>std::reference_wrapper</code> 构成的数组，它表现得像可以修改的 左值引用。</p>
 <p data-tx-id="b23">关于 <code>std::reference_wrapper</code>，有几点值得注意：</p>
 <ul>
 <li data-tx-id="b24"><code>Operator=</code> 会重新绑定 <code>std::reference_wrapper</code>，即改变它所引用的对象。</li>
@@ -81,22 +81,22 @@ struct array;</code></pre>
 </ul>
 <p data-tx-id="b27">提供了 <code>std::ref()</code> 和 <code>std::cref()</code> 函数，作为创建 <code>std::reference_wrapper</code> 和 <code>const std::reference_wrapper</code> 包装对象的快捷方式。</p>
 <p data-tx-id="b28">只要可能，就使用 <code>static_assert</code> 确保使用 CTAD 的 <code>constexpr std::array</code> 具有正确数量的初始化器。</p>
-<p data-tx-id="b29">C-style 数组继承自 C 语言，是 C++ 核心语言内置的类型。由于它是核心语言的一部分，因此有自己的特殊声明语法。在 C-style 数组声明中，使用方括号（[]）告诉编译器声明的对象是 C-style 数组。方括号内可以选择提供数组 length，它是 std::size_t 类型的整数值，告诉编译器数组中有多少元素。C-style 数组的 length 必须是常量表达式。</p>
-<p data-tx-id="b30">C-style 数组是 aggregate，因此可以使用聚合初始化初始化。使用初始化器 list 初始化 C-style 数组的所有元素时，最好省略 length，让编译器计算数组 length。</p>
-<p data-tx-id="b31">C-style 数组可以使用 <code>operator[]</code> 索引。C-style 数组的 index 可以是 signed 或 unsigned 整数，也可以是 unscoped enumeration。这意味着 C-style 数组不会受到标准库容器类 所有那些索引符号转换问题的影响！</p>
-<p data-tx-id="b32">C-style 数组可以是 const 或 constexpr。</p>
-<p data-tx-id="b33">获取 C-style 数组的 length：</p>
+<p data-tx-id="b29">C 风格数组继承自 C 语言，是 C++ 核心语言内置的类型。由于它是核心语言的一部分，因此有自己的特殊声明语法。在 C 风格数组声明中，使用方括号（[]）告诉编译器声明的对象是 C 风格数组。方括号内可以选择提供数组长度，它是 std::size_t 类型的整数值，告诉编译器数组中有多少元素。C 风格数组的长度必须是常量表达式。</p>
+<p data-tx-id="b30">C 风格数组是聚合类型，因此可以通过聚合初始化来设置初值。使用初始化器列表初始化 C 风格数组的所有元素时，最好省略长度，让编译器自行计算。</p>
+<p data-tx-id="b31">C 风格数组可以通过 <code>operator[]</code> 进行索引。索引可以是有符号或无符号整数，也可以是无作用域枚举。因此，C 风格数组不会遇到标准库容器类的那些索引符号转换问题！</p>
+<p data-tx-id="b32">C 风格数组可以是 const 或 constexpr。</p>
+<p data-tx-id="b33">获取 C 风格数组的长度：</p>
 <ul>
-<li data-tx-id="b34">在 C++17 中，可以使用 <code>std::size()</code> non-成员函数，它将 length 返回为 unsigned <code>std::size_t</code>。</li>
-<li data-tx-id="b35">在 C++20 中，可以使用 <code>std::ssize()</code> non-成员函数，它以较大的 <em>signed</em> 整数类型返回 length，通常为 <code>std::ptrdiff_t</code>。</li>
+<li data-tx-id="b34">在 C++17 中，可以使用 <code>std::size()</code> 非成员函数，它将长度返回为无符号 <code>std::size_t</code>。</li>
+<li data-tx-id="b35">在 C++20 中，可以使用 <code>std::ssize()</code> 非成员函数，它以较大的 <em>有符号</em> 整数类型返回长度，通常为 <code>std::ptrdiff_t</code>。</li>
 </ul>
-<p data-tx-id="b36">大多数情况下，在表达式中使用 C-style 数组时，数组会隐式转换为指向元素类型的指针，并用第一个元素（index 为 0）的地址初始化。通俗地说，这称为 <strong>数组 decay</strong>，简称 decay。</p>
-<p data-tx-id="b37"><strong>指针 arithmetic</strong> 是一项特性，允许我们对指针应用某些整数算术 operator（加、减、递增或递减）以生成新的内存地址。给定指针 <code>ptr</code>，<code>ptr + 1</code> 返回内存中下一个 <em>对象</em> 的地址，具体取决于所指向的类型。</p>
-<p data-tx-id="b38">从数组开头（element 0）索引时使用下标访问，使数组 index 与元素对应。<br/>从给定元素进行相对定位时使用指针 arithmetic。</p>
-<p data-tx-id="b39">C-style 字符串就是元素类型为 <code>char</code> 或 <code>const char</code> 的 C-style 数组，因此 C-style 字符串会 decay。</p>
-<p data-tx-id="b40">数组的 <strong>dimension</strong> 是选择一个元素所需的 index 数量。</p>
-<p data-tx-id="b41">只有一个维度的数组称为 <strong>single-dimensional 数组</strong> 或 <strong>one-dimensional 数组</strong>，有时简称为 <strong>1d 数组</strong>。数组的 数组称为 <strong>two-dimensional 数组</strong>（有时简称 <strong>2d 数组</strong>），因为它有两个下标。具有多个维度的数组称为 <strong>multidimensional 数组</strong>。<strong>Flattening</strong> 数组是降低数组维度的过程，通常降为一维。</p>
-<p data-tx-id="b42">在 C++23 中，<code>std::mdspan</code> 是一种 view，为连续元素序列提供多维数组接口。</p>
+<p data-tx-id="b36">大多数情况下，在表达式中使用 C 风格数组时，数组会隐式转换为指向其元素类型的指针，并用第一个元素（索引为 0）的地址初始化该指针。这通常称为<strong>数组退化（array decay）</strong>，简称退化。</p>
+<p data-tx-id="b37"><strong>指针算术</strong> 是一项特性，允许我们对指针应用某些整数算术运算符（加、减、递增或递减）以生成新的内存地址。给定指针 <code>ptr</code>，<code>ptr + 1</code> 返回内存中下一个 <em>对象</em> 的地址，具体取决于所指向的类型。</p>
+<p data-tx-id="b38">从数组开头（元素 0）索引时使用下标访问，使数组索引与元素对应。<br/>从给定元素进行相对定位时使用指针算术。</p>
+<p data-tx-id="b39">C 风格字符串就是元素类型为 <code>char</code> 或 <code>const char</code> 的 C 风格数组，因此 C 风格字符串会退化。</p>
+<p data-tx-id="b40">数组的<strong>维数（dimension）</strong>是选中一个元素所需的索引数量。</p>
+<p data-tx-id="b41">只有一个维度的数组称为<strong>单维数组（single-dimensional array）</strong>，也叫<strong>一维数组（one-dimensional array）</strong>，有时简称为 <strong>1D 数组</strong>。以数组作为元素的数组有两个下标，称为<strong>二维数组（two-dimensional array）</strong>，有时简称为 <strong>2D 数组</strong>。维度大于一的数组统称为<strong>多维数组（multidimensional arrays）</strong>。数组<strong>扁平化（flattening）</strong>是降低数组维度的过程，通常会降为一维。</p>
+<p data-tx-id="b42">在 C++23 中，<code>std::mdspan</code> 是一种视图，为连续元素序列提供多维数组接口。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b43" id="sec-1" style="clear: both">测验时间（Quiz time）</p>
 <p class="cpp-quiz-question" data-tx-id="b44" style="clear: both">问题 1</p>
 <p data-tx-id="b45">下面每段代码有什么问题，如何修复？</p>
@@ -119,7 +119,7 @@ int main()
 }</code></pre>
 <p data-tx-id="b47"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_0" style="display:none">
-<p data-tx-id="b48">For 循环存在 off-by-one 错误，尝试访问 index 为 4 的数组元素，而该元素不存在。</p>
+<p data-tx-id="b48">for 循环存在差一错误（off-by-one error），尝试访问索引为 4 的数组元素，但该元素并不存在。</p>
 <p data-tx-id="b49">解决方法：for 循环的条件应使用 &lt; 而不是 &lt;=。</p></div>
 <p data-tx-id="b50">b)</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -144,8 +144,8 @@ int main()
 }</code></pre>
 <p data-tx-id="b51"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_1" style="display:none">
-<p data-tx-id="b52"><code>array</code> 传给 <code>printArray()</code> 时会 decay 为指针。基于范围的 for 循环无法处理指向数组的指针，因为数组的 size 未知。</p>
-<p data-tx-id="b53">解决方法：改用不会 decay 的 <code>std::array</code>。</p></div>
+<p data-tx-id="b52"><code>array</code> 传给 <code>printArray()</code> 时会退化为指针。基于范围的 for 循环无法处理这样的指针，因为它无法得知数组长度。</p>
+<p data-tx-id="b53">解决方法：改用不会退化的 <code>std::array</code>。</p></div>
 <p data-tx-id="b54">c)</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
@@ -167,7 +167,7 @@ int main()
 }</code></pre>
 <p data-tx-id="b55"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_2" style="display:none">
-<p data-tx-id="b56"><code>length</code> 不是常量表达式，不能用于定义 <code>std::array</code> 的 length。</p>
+<p data-tx-id="b56"><code>length</code> 不是常量表达式，不能用于定义 <code>std::array</code> 的长度。</p>
 <p data-tx-id="b57">解决方法：改用 <code>std::vector</code>。</p></div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b58" style="clear: both">问题 2</p>
 <p data-tx-id="b59">本题要实现 Roscoe 的魔药商店，这是全境最好的魔药店！这是一个更大的挑战。</p>
@@ -227,7 +227,7 @@ Thanks for shopping at Roscoe's potion emporium!
 <p data-tx-id="b61">玩家开始时拥有随机数量的金币，范围为 80 到 120。</p>
 <p data-tx-id="b62">听起来有趣吗？开始吧！由于一次性实现很困难，我们将分步骤开发。</p>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b63" style="clear: both">&gt; 步骤 1</p>
-<p data-tx-id="b64">创建 <code>Potion</code> namespace，包含一个名为 <code>Type</code> 的枚举，用于表示魔药类型。创建两个 <code>std::array</code>：一个 <code>int</code> 数组保存魔药价格，一个 <code>std::string_view</code> 数组保存魔药名称。</p>
+<p data-tx-id="b64">创建 <code>Potion</code>命名空间，包含一个名为 <code>Type</code> 的枚举，用于表示魔药类型。创建两个 <code>std::array</code>：一个 <code>int</code> 数组保存魔药价格，一个 <code>std::string_view</code> 数组保存魔药名称。</p>
 <p data-tx-id="b65">还要编写一个名为 <code>shop()</code> 的函数，遍历 <code>Potions</code> 列表并打印编号、名称和价格。</p>
 <p data-tx-id="b66">程序应输出：</p>
 <pre>Here is our selection for today:
@@ -237,7 +237,7 @@ Thanks for shopping at Roscoe's potion emporium!
 3) invisibility costs 50
 </pre>
 <p data-tx-id="b67"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, 'Show Hint', '')">显示提示</a></p>
-<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b68">提示：我们在 <a href="cpp-tutorial__stdarray-and-enumerations.html">17.6 — std::array 与 enumeration</a> 中展示了使用基于范围的 for 循环遍历 enumeration 的方法。</p></div>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b68">提示：我们在 <a href="cpp-tutorial__stdarray-and-enumerations.html">17.6 — std::array 与枚举</a> 中展示了使用基于范围的 for 循环遍历枚举的方法。</p></div>
 <p data-tx-id="b69"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_3" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
@@ -561,7 +561,7 @@ int main()
 <p data-tx-id="b88">假设我们想编写一个使用标准扑克牌的纸牌游戏。为此，需要某种方式表示单张牌和整副牌。让我们构建这些功能。</p>
 <p data-tx-id="b89">下一题将使用这些功能实际实现一个游戏。</p>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b90" style="clear: both">&gt; 步骤 1</p>
-<p data-tx-id="b91">一副牌有 52 张不同的牌：4 种花色，每种 13 个点数。为点数（ace、2、3、4、5、6、7、8、9、10、jack、queen、king）和花色（clubs、diamonds、hearts、spades）创建 enumeration。</p>
+<p data-tx-id="b91">一副标准扑克牌有 52 张不同的牌：4 种花色，每种 13 个点数。请为点数（ace、2、3、4、5、6、7、8、9、10、jack、queen、king）和花色（clubs、diamonds、hearts、spades）创建枚举。</p>
 <p data-tx-id="b92"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_6" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Because identifiers can't start with a number, we'll use a "rank_" prefix for these
@@ -646,7 +646,7 @@ enum Suit
         return out;
     }
 };</code></pre>
-<p data-tx-id="b98">其次，添加一个返回 Card 数值的函数，将 ace 计为 11。最后，分别添加 Rank 和 Suit 的 <code>std::array</code>（分别名为 <code>allRanks</code> 和 <code>allSuits</code>），使其可以被遍历。由于它们属于结构体而不是 namespace，请将其设为 static，使它们只实例化一次，而不是每个对象各一份。</p>
+<p data-tx-id="b98">其次，添加一个返回 Card 数值的函数，将 A 牌计为 11。最后，分别添加 Rank 和 Suit 的 <code>std::array</code>（分别名为 <code>allRanks</code> 和 <code>allSuits</code>），使其可以被遍历。由于它们属于结构体而不是命名空间，请将其设为 static，使它们只实例化一次，而不是每个对象各一份。</p>
 <p data-tx-id="b99">以下代码应能编译：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
@@ -743,8 +743,8 @@ int main()
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b102" style="clear: both">&gt; 步骤 4</p>
 <p data-tx-id="b103">接下来创建一副牌。创建一个名为 <code>Deck</code> 的类，包含一个 Card 的 <code>std::array</code>。可以假设一副牌有 52 张 Card。</p>
 <p data-tx-id="b104">Deck 应有三个函数：</p>
-<p data-tx-id="b105">首先，默认构造函数应初始化牌的数组。可以使用与前例 main() 函数中类似的 ranged-for 循环遍历所有花色和点数。</p>
-<p data-tx-id="b106">其次，添加一个按值返回 Deck 中下一张牌的 <code>dealCard()</code> 函数。由于 <code>std::array</code> 是 fixed-size 数组，请考虑如何跟踪下一张牌的位置。当 Deck 中所有牌都已发出后调用此函数时，应触发 assertion。</p>
+<p data-tx-id="b105">首先，默认构造函数应初始化牌的数组。可以使用与前例 main() 函数中类似的基于范围的 for 循环遍历所有花色和点数。</p>
+<p data-tx-id="b106">其次，添加一个按值返回 Deck 中下一张牌的 <code>dealCard()</code> 函数。由于 <code>std::array</code> 是固定大小数组，请考虑如何跟踪下一张牌的位置。当 Deck 中所有牌都已发出后调用此函数时，应触发断言。</p>
 <p data-tx-id="b107">第三，编写一个 <code>shuffle()</code> 成员函数来洗牌。为了简化操作，我们将借助 <code>std::shuffle</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::shuffle
 #include "Random.h"  // for Random::mt
@@ -869,27 +869,27 @@ int main()
 }</code></pre>
 </div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b112" style="clear: both">问题 4</p>
-<p data-tx-id="b113">好了，现在用 Card 和 Deck 实现一个简化版 Blackjack（21 点）！如果你不熟悉 Blackjack，维基百科的 <a href="https://en.wikipedia.org/wiki/Blackjack">Blackjack</a> 词条中有概要。</p>
-<p data-tx-id="b114">我们这个版本的 Blackjack 规则如下：</p>
+<p data-tx-id="b113">好了，现在用 Card 和 Deck 实现一个简化版的 21 点游戏（Blackjack）！如果你还不熟悉这个游戏，可以阅读维基百科的 <a href="https://en.wikipedia.org/wiki/Blackjack">21 点</a>词条了解概要。</p>
+<p data-tx-id="b114">我们这个版本的 21 点规则如下：</p>
 <ul>
 <li data-tx-id="b115">庄家开始时得到一张牌。现实中庄家得到两张，但其中一张背面朝上，因此此时没有区别。</li>
 <li data-tx-id="b116">玩家开始时得到两张牌。</li>
 <li data-tx-id="b117">玩家先行动。</li>
-<li data-tx-id="b118">玩家可以反复选择 “hit”（要牌）或 “stand”（停牌）。</li>
-<li data-tx-id="b119">如果玩家选择 “stand”，其回合结束，根据拿到的牌计算分数。</li>
-<li data-tx-id="b120">如果玩家选择 “hit”，则再得到一张牌，并将该牌的值加到总分中。</li>
-<li data-tx-id="b121">Ace 通常可算作 1 或 11，取对总分更有利的值。为简单起见，这里将其算作 11。</li>
+<li data-tx-id="b118">玩家可以反复选择“要牌”（hit）或“停牌”（stand）。</li>
+<li data-tx-id="b119">如果玩家选择“停牌”，其回合结束，并根据已拿到的牌计算分数。</li>
+<li data-tx-id="b120">如果玩家选择“要牌”，就会再获得一张牌，并将该牌的点数加到总分中。</li>
+<li data-tx-id="b121">A 牌通常可算作 1 或 11，取对总分更有利的值。为简单起见，这里将其算作 11。</li>
 <li data-tx-id="b122">如果玩家分数超过 21，就爆牌并立即输掉。</li>
 <li data-tx-id="b123">玩家结束后，轮到庄家。</li>
 <li data-tx-id="b124">庄家反复抽牌，直到达到至少 17 分，此时必须停止抽牌。</li>
 <li data-tx-id="b125">如果庄家分数超过 21，就爆牌，玩家立即获胜。</li>
 <li data-tx-id="b126">否则，如果玩家分数高于庄家，玩家获胜；否则玩家输掉。为简单起见，平局视为庄家获胜。</li>
 </ul>
-<p data-tx-id="b127">在简化版 Blackjack 中，我们不记录玩家和庄家分别拿到了哪些具体牌，只记录各自已拿到牌的数值总和，这样更简单。</p>
+<p data-tx-id="b127">在简化版 21 点中，我们不记录玩家和庄家分别拿到了哪些具体牌，只记录各自已拿到牌的数值总和，这样更简单。</p>
 <p data-tx-id="b128">从上一题编写的代码开始，或使用我们的参考解答。</p>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b129" style="clear: both">&gt; 步骤 1</p>
 <p data-tx-id="b130">创建一个名为 <code>Player</code> 的结构体，表示游戏参与者，可以是庄家或玩家。由于这个游戏只关心参与者的分数，该结构体只需要一个成员。</p>
-<p data-tx-id="b131">编写一个最终用于玩一局 Blackjack 的函数。目前该函数应随机给庄家抽一张牌、给玩家抽两张牌，并返回 bool 值表示谁的分数更高。</p>
+<p data-tx-id="b131">编写一个最终用于玩一局 21 点的函数。目前该函数应随机给庄家抽一张牌、给玩家抽两张牌，并返回 bool 值表示谁的分数更高。</p>
 <p data-tx-id="b132">代码应输出：</p>
 <pre>The dealer is showing: 10
 You have score: 13
@@ -1024,7 +1024,7 @@ int main()
 }</code></pre>
 </div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b134" style="clear: both">&gt; 步骤 2</p>
-<p data-tx-id="b135">添加 <code>Settings</code> namespace，包含两个常量：超过该值玩家会爆牌的分数，以及庄家必须停止抽牌的分数。</p>
+<p data-tx-id="b135">添加 <code>Settings</code>命名空间，包含两个常量：超过该值玩家会爆牌的分数，以及庄家必须停止抽牌的分数。</p>
 <p data-tx-id="b136">添加处理庄家回合的逻辑。庄家抽牌直到达到 17 分，然后必须停止。如果庄家爆牌，玩家获胜。</p>
 <p data-tx-id="b137">下面是一些示例输出：</p>
 <pre>The dealer is showing: 8
@@ -1432,16 +1432,16 @@ int main()
 }</code></pre>
 </div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b143" style="clear: both">问题 5</p>
-<p data-tx-id="b144">a) 描述如何修改上述程序，使 ace 可以等于 1 或 11。</p>
+<p data-tx-id="b144">a) 描述如何修改上述程序，使 A 牌可以等于 1 或 11。</p>
 <p data-tx-id="b145">注意，我们只记录牌的总分，不记录用户具体有哪些牌，这一点很重要。</p>
 <p data-tx-id="b146"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_13'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_13" style="display:none">
-<p data-tx-id="b147">一种方法是记录玩家和庄家分别得到多少张 ace，在 <code>Player</code> 结构体中使用一个整数保存。如果玩家或庄家分数超过 21，且其 ace 计数器大于零，就可以将分数减 10（将一张 ace 从 11 分转换为 1 分）并递减计数器。可以根据需要重复这一过程，直到 ace 计数器为零。</p></div>
-<p data-tx-id="b148">b) 在实际 Blackjack 中，如果玩家与庄家分数相同且玩家没有爆牌，结果为平局，双方都不获胜。描述如何修改上述程序以处理这种情况。</p>
+<p data-tx-id="b147">一种方法是记录玩家和庄家分别得到多少张 A 牌，在 <code>Player</code> 结构体中使用一个整数保存。如果玩家或庄家分数超过 21，且其 A 牌计数器大于零，就可以将分数减 10（将一张 A 牌从 11 分转换为 1 分）并递减计数器。可以根据需要重复这一过程，直到 A 牌计数器为零。</p></div>
+<p data-tx-id="b148">b) 在实际 21 点中，如果玩家与庄家分数相同且玩家没有爆牌，结果为平局，双方都不获胜。描述如何修改上述程序以处理这种情况。</p>
 <p data-tx-id="b149"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_14'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_14" style="display:none">
-<p data-tx-id="b150">当前版本的 <code>playBlackjack()</code> 返回一个 bool，表示玩家是否获胜。我们需要更新该函数，使其返回三种可能结果：庄家获胜、玩家获胜或平局。最好的方法是为这三个选项定义一个 enumeration，让函数返回相应的枚举项。</p></div>
-<p data-tx-id="b151">c) 附加题：在你的 Blackjack 游戏中实现上述两个想法。注意，需要显示庄家的初始牌和玩家的初始两张牌，使他们知道是否有 ace。</p>
+<p data-tx-id="b150">当前版本的 <code>playBlackjack()</code> 返回一个 bool，表示玩家是否获胜。我们需要更新该函数，使其返回三种可能结果：庄家获胜、玩家获胜或平局。最好的方法是为这三个选项定义一个枚举，让函数返回相应的枚举项。</p></div>
+<p data-tx-id="b151">c) 附加题：在你的 21 点游戏中实现上述两个想法。注意，需要显示庄家的初始牌和玩家的初始两张牌，使他们知道是否有 A 牌。</p>
 <p data-tx-id="b152">下面是示例输出：</p>
 <pre>The dealer is showing JH (10)
 You are showing AH 7D (18)
@@ -1701,7 +1701,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b154">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b155"><span class="nav-button-lesson-number">18.1</span>使用 selection sort 排序数组</div>
+<div class="nav-button-lesson" data-tx-id="b155"><span class="nav-button-lesson-number">18.1</span>使用选择排序排序数组</div>
 </div>
 </div></a>
 

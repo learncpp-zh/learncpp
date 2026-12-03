@@ -75,7 +75,7 @@ std::cerr &lt;&lt; "main() called\n";
     return 0;
 }</code></pre>
 <p data-tx-id="b9">调试语句使用完毕后，你需要将其删除或注释掉。如果以后再次需要，就得重新添加或取消注释。</p>
-<p data-tx-id="b10">一种更便于在整个程序中启用或禁用调试的方法，是利用预处理器 directive 让调试语句有条件地编译：</p>
+<p data-tx-id="b10">一种更便于在整个程序中启用或禁用调试的方法，是利用预处理指令（preprocessor directives）让调试语句有条件地编译：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
  
 #define ENABLE_DEBUG // comment out to disable debugging
@@ -104,7 +104,7 @@ std::cerr &lt;&lt; "main() called\n";
 <p data-tx-id="b11">现在，只需注释或取消注释 <em>#define ENABLE_DEBUG</em> 就能控制调试功能。这样，我们可以复用之前添加的调试语句，用完后只需禁用，而不必真的从代码中删除它们。如果程序包含多个文件，可以把 #define ENABLE_DEBUG 放在所有代码文件都包含的头文件中，这样只需在一个地方注释或取消注释 #define，就能影响所有代码文件。</p>
 <p data-tx-id="b12">这种方法解决了需要删除调试语句以及由此带来的风险，但代价是让代码更加杂乱。另一个缺点是，如果你输入错误（例如拼错“DEBUG”）或忘记在某个代码文件中包含头文件，就可能无法启用该文件中的部分或全部调试功能。因此，虽然这种方法比无条件编译的版本好，但仍有改进空间。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both">使用日志工具</p>
-<p data-tx-id="b14">除了通过预处理器有条件地编译调试代码，另一种方法是将调试信息写入日志。<strong>日志（log）</strong>是对已发生事件按顺序进行的记录，通常带有时间戳。生成日志的过程称为 <strong>logging</strong>。日志通常写入磁盘文件（称为<strong>日志文件（log file）</strong>），以便以后查看。大多数应用程序和操作系统都会写入日志文件，帮助诊断发生的问题。</p>
+<p data-tx-id="b14">除了通过预处理器有条件地编译调试代码，另一种方法是将调试信息写入日志。<strong>日志（log）</strong>是对已发生事件按顺序进行的记录，通常带有时间戳。生成日志的过程称为<strong>日志记录（logging）</strong>。日志通常写入磁盘文件（称为<strong>日志文件，log file</strong>），以便以后查看。大多数应用程序和操作系统都会写入日志文件，帮助诊断发生的问题。</p>
 <p data-tx-id="b15">日志文件有几个优点。由于写入日志文件的信息与程序输出分开，可以避免正常输出和调试输出混杂造成的混乱。日志文件也很容易发送给其他人进行诊断：如果使用你的软件的人遇到问题，你可以请对方发送日志文件，它可能有助于提供问题所在的线索。</p>
 <p data-tx-id="b16">C++ 包含一个名为 <code>std::clog</code> 的输出流，供写入日志信息使用。不过，默认情况下 <code>std::clog</code> 写入标准错误流，与 <code>std::cerr</code> 相同。虽然你可以将其重定向到文件，但在这方面，通常最好使用现有的众多第三方日志工具之一。具体使用哪一个由你决定。</p>
 <p data-tx-id="b17">为了说明，我们用 <a href="https://github.com/SergiusTheBest/plog">plog</a> 日志工具展示向日志工具输出内容的方式。Plog 以一组头文件实现，因此很容易在需要的地方包含它，而且它轻量、易用。</p>
@@ -138,7 +138,7 @@ int main()
 2018-12-26 20:03:33.296 DEBUG [4752] [getUserInput@7] getUserInput() called
 </pre>
 <p data-tx-id="b19">如何包含、初始化和使用日志工具，取决于你选择的具体工具。</p>
-<p data-tx-id="b20">请注意，这种方法也不需要条件编译指令，因为大多数日志工具都提供减少或停止写入日志的方法。这使代码更易读，因为条件编译行会带来大量杂乱内容。对于 plog，可以将初始化语句改为以下形式来暂时禁用日志：</p>
+<p data-tx-id="b20">请注意，这种方法也不需要条件编译指令，因为大多数日志工具都提供减少或停止写入日志的方法。这使代码更易读，因为条件编译行会带来大量杂乱内容。使用 plog 时，只需将初始化语句改为以下形式即可暂时禁用日志：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	plog::init(plog::none , "Logfile.txt"); // plog::none eliminates writing of most messages, essentially turning logging off</code></pre>
 <p data-tx-id="b21">我们在后续课程中不会使用 plog，所以你不必专门学习它。</p>
 <div class="cpp-note cpp-lightgraybackground">

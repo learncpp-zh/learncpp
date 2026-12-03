@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.3 — 移动构造函数与移动赋值</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在第 <a href="cpp-tutorial__introduction-to-smart-pointers-move-semantics.html">22.1 -- 智能指针与移动语义简介</a> 课中，我们了解了 std::auto_ptr，讨论了对移动语义的需求，并看到了当为拷贝语义设计的函数（拷贝构造函数和拷贝赋值运算符）被重新定义以实现移动语义时所带来的种种弊端。</p>
+<p data-tx-id="b1">在第 <a href="cpp-tutorial__introduction-to-smart-pointers-move-semantics.html">22.1 -- 智能指针与移动语义简介</a> 课中，我们了解了 std::auto_ptr，讨论了对移动语义的需求，也看到了如果将原本为拷贝语义设计的函数（拷贝构造函数和拷贝赋值运算符）重新定义为实现移动语义，会带来种种弊端。</p>
 <p data-tx-id="b2">在本课中，我们将更深入地了解 C++11 如何通过移动构造函数（move constructor）和移动赋值（move assignment）来解决这些问题。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">回顾拷贝构造函数与拷贝赋值</p>
 <p data-tx-id="b4">首先，让我们花点时间回顾一下拷贝语义（copy semantics）。</p>
@@ -132,15 +132,15 @@ Resource destroyed
 <p data-tx-id="b10">对于这么一个简单的程序来说，这期间发生的资源创建和销毁未免也太多了！这究竟是怎么回事呢？</p>
 <p data-tx-id="b11">让我们仔细分析一下。这个程序中发生了 6 个关键步骤（对应打印出的每一条消息）：</p>
 <ol start="1">
-<li data-tx-id="b12">在 generateResource() 内部，局部变量 res 被创建并用一个动态分配的 Resource 初始化，这导致了第一个 “Resource acquired”。
+<li data-tx-id="b12">在 generateResource() 内部，程序创建局部变量 res 并用动态分配的 Resource 初始化它，这触发了第一条 “Resource acquired”。
 </li>
-<li data-tx-id="b13">res 被按值返回给 main()。我们在这里按值返回是因为 res 是一个局部变量——它不能按地址或按引用返回，因为当 generateResource() 结束时 res 就会被销毁。因此，res 被拷贝构造到一个临时对象中。由于我们的拷贝构造函数执行深拷贝，这里分配了一个新的 Resource，导致了第二个 “Resource acquired”。
+<li data-tx-id="b13">res 按值返回给 main()。我们在这里按值返回是因为 res 是一个局部变量——它不能按地址或按引用返回，因为当 generateResource() 结束时 res 就会被销毁。因此，res 会被拷贝构造到一个临时对象中。由于我们的拷贝构造函数执行深拷贝，这里分配了一个新的 Resource，触发了第二条 “Resource acquired”。
 </li>
-<li data-tx-id="b14">res 离开作用域，销毁了最初创建的 Resource，导致了第一个 “Resource destroyed”。
+<li data-tx-id="b14">res 离开作用域，销毁了最初创建的 Resource，触发了第一条 “Resource destroyed”。
 </li>
-<li data-tx-id="b15">该临时对象通过拷贝赋值被赋值给 mainres。由于我们的拷贝赋值也执行深拷贝，又分配了一个新的 Resource，导致了另一个 “Resource acquired”。
+<li data-tx-id="b15">该临时对象通过拷贝赋值赋给 mainres。由于我们的拷贝赋值也执行深拷贝，这里又分配了一个新的 Resource，又触发了一条 “Resource acquired”。
 </li>
-<li data-tx-id="b16">赋值表达式结束，临时对象离开表达式作用域并被销毁，导致了一次 “Resource destroyed”。
+<li data-tx-id="b16">赋值表达式结束，临时对象离开表达式作用域并被销毁，触发了一条 “Resource destroyed”。
 </li>
 <li data-tx-id="b17">在 main() 末尾，mainres 离开作用域，显示出最后一条 “Resource destroyed”。
 </li>
@@ -150,7 +150,7 @@ Resource destroyed
 <p data-tx-id="b20">不过，借助移动语义，我们可以做得更好。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b21" id="sec-1" style="clear: both">移动构造函数与移动赋值</p>
 <p data-tx-id="b22">C++11 为移动语义定义了两个新函数：移动构造函数（move constructor）和移动赋值运算符（move assignment operator）。拷贝构造函数和拷贝赋值的目标是将一个对象拷贝给另一个对象，而移动构造函数和移动赋值的目标则是将资源的所有权从一个对象转移到另一个对象（这通常比制作一份拷贝的开销小得多）。</p>
-<p data-tx-id="b23">定义移动构造函数和移动赋值的方式与它们的拷贝对应版本类似。但是，拷贝版本的函数接受 const lvalue 引用形参（几乎可以绑定到任何东西），而移动版本的函数则使用非 const rvalue 引用形参（只能绑定到 rvalue）。</p>
+<p data-tx-id="b23">定义移动构造函数和移动赋值的方式与它们的拷贝对应版本类似。但是，拷贝版本的函数接受 const 左值引用形参（几乎可以绑定到任何东西），而移动版本的函数则使用非 const 右值引用形参（只能绑定到 右值）。</p>
 <p data-tx-id="b24">下面是与上面相同的 Auto_ptr3 类，只是增加了移动构造函数和移动赋值运算符。为了便于对比，我们保留了执行深拷贝的拷贝构造函数和拷贝赋值运算符。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -260,7 +260,7 @@ Resource destroyed
 </li>
 <li data-tx-id="b31">res 离开作用域。因为 res 不再管理任何指针（指针已被移动到临时对象），这里什么特别的事情都没有发生。
 </li>
-<li data-tx-id="b32">临时对象被移动赋值给 mainres。这将临时对象中存储的动态创建对象转移到了 mainres。
+<li data-tx-id="b32">临时对象通过移动赋值赋给 mainres。这将临时对象中存储的动态创建对象转移到了 mainres。
 </li>
 <li data-tx-id="b33">赋值表达式结束，临时对象离开表达式作用域并被销毁。但由于临时对象也不再管理任何指针（指针已被移动到 mainres），这里同样什么也没有发生。
 </li>
@@ -274,8 +274,8 @@ Resource destroyed
 <p data-tx-id="b38">我们在第 <a href="cpp-tutorial__exception-specifications-and-noexcept.html">27.9 -- 异常说明与 noexcept</a> 课中介绍 <code>noexcept</code>，并在第 <a href="cpp-tutorial__stdmove_if_noexcept.html">27.10 — std::move_if_noexcept</a> 课中讨论为什么将移动构造函数和移动赋值标记为 <code>noexcept</code>。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-2" style="clear: both">何时调用移动构造函数和移动赋值？</p>
-<p data-tx-id="b40">当定义了移动构造函数和移动赋值，且用于构造或赋值的实参是一个 rvalue 时，就会调用它们。最常见的情况是，这个 rvalue 是一个字面量或临时值。</p>
-<p data-tx-id="b41">其他情况下则使用拷贝构造函数和拷贝赋值（当实参是 lvalue 时，或者当实参是 rvalue 但未定义移动构造函数或移动赋值函数时）。</p>
+<p data-tx-id="b40">当定义了移动构造函数和移动赋值，且用于构造或赋值的实参是一个 右值 时，就会调用它们。最常见的情况是，这个 右值 是一个字面量或临时值。</p>
+<p data-tx-id="b41">其他情况下则使用拷贝构造函数和拷贝赋值（当实参是 左值 时，或者当实参是 右值 但未定义移动构造函数或移动赋值函数时）。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-3" style="clear: both">隐式移动构造函数与移动赋值运算符</p>
 <p data-tx-id="b43">如果以下条件全部满足，编译器会自动创建一个隐式移动构造函数和移动赋值运算符：</p>
 <ul>
@@ -288,7 +288,7 @@ Resource destroyed
 </ul>
 <p data-tx-id="b47">这些函数执行逐成员移动（memberwise move），行为如下：</p>
 <ul>
-<li data-tx-id="b48">如果成员拥有移动构造函数或移动赋值（视情况而定），则调用之。
+<li data-tx-id="b48">如果成员拥有移动构造函数或移动赋值（视情况而定），就调用它。
 </li>
 <li data-tx-id="b49">否则，拷贝该成员。
 </li>
@@ -300,20 +300,20 @@ Resource destroyed
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-4" style="clear: both">移动语义背后的核心洞见</p>
 <p data-tx-id="b54">现在你已经掌握了足够的背景知识，可以理解移动语义背后的核心洞见了。</p>
-<p data-tx-id="b55">如果我们在构造对象或执行赋值时传入的实参是一个 lvalue，我们唯一能合理做的就是拷贝这个 lvalue。我们不能假定修改这个 lvalue 是安全的，因为它可能会在程序的后续部分再次被使用。如果我们有一个表达式 “a = b”（其中 b 是 lvalue），我们绝不会期望 b 以任何方式被改变。</p>
-<p data-tx-id="b56">然而，如果我们在构造对象或执行赋值时传入的实参是一个 rvalue，那么我们就知道这个 rvalue 只是某种临时对象。与其拷贝它（拷贝可能开销很大），我们可以直接将其资源转移（开销极低）到我们正在构造或赋值的对象中。这样做是完全安全的，因为无论如何该临时对象都会在表达式结束时被销毁，所以我们确定它绝不会再被使用！</p>
-<p data-tx-id="b57">C++11 通过 rvalue 引用赋予了我们在实参为 rvalue 与 lvalue 时提供不同行为的能力，使我们能够对对象的行为做出更明智、更高效的决策。</p>
+<p data-tx-id="b55">如果我们在构造对象或执行赋值时传入的实参是一个 左值，我们唯一能合理做的就是拷贝这个 左值。我们不能假定修改这个 左值 是安全的，因为它可能会在程序的后续部分再次被使用。如果我们有一个表达式 “a = b”（其中 b 是 左值），我们绝不会期望 b 以任何方式被改变。</p>
+<p data-tx-id="b56">然而，如果我们在构造对象或执行赋值时传入的实参是一个 右值，那么我们就知道这个 右值 只是某种临时对象。与其拷贝它（拷贝可能开销很大），我们可以直接将其资源转移（开销极低）到我们正在构造或赋值的对象中。这样做是完全安全的，因为无论如何该临时对象都会在表达式结束时被销毁，所以我们确定它绝不会再被使用！</p>
+<p data-tx-id="b57">C++11 通过 右值引用赋予了我们在实参为 右值 与 左值 时提供不同行为的能力，使我们能够对对象的行为做出更明智、更高效的决策。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b58">核心洞见（Key insight）</p>
 <p data-tx-id="b59">移动语义是一种优化机会。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-5" style="clear: both">移动函数应当始终使两个对象都处于有效状态</p>
-<p data-tx-id="b61">在上面的示例中，移动构造函数和移动赋值函数都将 a.m_ptr 设为了 nullptr。这看起来似乎有些多余——毕竟，如果 <code>a</code> 是一个临时的 rvalue，既然形参 <code>a</code> 马上就要被销毁了，为什么还要费心去做“清理”呢？</p>
+<p data-tx-id="b61">在上面的示例中，移动构造函数和移动赋值函数都将 a.m_ptr 设为了 nullptr。这看起来似乎有些多余——毕竟，如果 <code>a</code> 是一个临时的 右值，既然形参 <code>a</code> 马上就要被销毁了，为什么还要费心去做“清理”呢？</p>
 <p data-tx-id="b62">答案很简单：当 <code>a</code> 离开作用域时，会调用 <code>a</code> 的析构函数，而 <code>a.m_ptr</code> 会被 delete。如果此时 <code>a.m_ptr</code> 仍然指向与 <code>m_ptr</code> 相同的对象，那么 <code>m_ptr</code> 就会变成一个悬垂指针。当包含 <code>m_ptr</code> 的对象最终被使用（或销毁）时，就会产生未定义行为（undefined behavior）。</p>
 <p data-tx-id="b63">在实现移动语义时，务必确保被移出（moved-from）的对象处于有效状态，以便它能正常析构（而不会引发未定义行为）。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b64" id="sec-6" style="clear: both">按值返回的自动变量（lvalue）可能会被移动而非拷贝</p>
-<p data-tx-id="b65">在上面 Auto_ptr4 示例的 generateResource() 函数中，当变量 res 按值返回时，它被移动而不是被拷贝，尽管 res 是一个 lvalue。C++ 规范有一条特殊规则：从函数按值返回的自动对象即使本身是 lvalue，也可以被移动。这很合理，因为 res 无论如何都要在函数结束时被销毁了！我们不妨直接窃取它的资源，而不要进行一次昂贵且不必要的拷贝。</p>
-<p data-tx-id="b66">虽然编译器可以移动作为返回值的 lvalue，但在某些情况下它甚至能做得更好——直接将拷贝完全省略（copy elision），从而既不需要拷贝也根本不需要移动。在这种情况下，拷贝构造函数和移动构造函数都不会被调用。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b64" id="sec-6" style="clear: both">按值返回的自动变量（左值）可能会被移动而非拷贝</p>
+<p data-tx-id="b65">在上面 Auto_ptr4 示例的 generateResource() 函数中，当变量 res 按值返回时，尽管它是一个 左值，但执行的是移动而非拷贝。C++ 规范有一条特殊规则：从函数按值返回的自动对象即使本身是 左值，也可以被移动。这很合理，因为 res 无论如何都要在函数结束时被销毁了！我们不妨直接窃取它的资源，而不必进行昂贵且不必要的拷贝。</p>
+<p data-tx-id="b66">虽然编译器可以移动作为返回值的 左值，但在某些情况下它甚至能做得更好——直接将拷贝完全省略（copy elision），从而既不需要拷贝也根本不需要移动。在这种情况下，拷贝构造函数和移动构造函数都不会被调用。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b67" id="sec-7" style="clear: both">禁用拷贝</p>
 <p data-tx-id="b68">在上面的 Auto_ptr4 类中，为了方便对比，我们保留了拷贝构造函数和赋值运算符。但在支持移动的类中，有时我们希望删除拷贝构造函数和拷贝赋值函数，以确保不会发生拷贝。就我们的 Auto_ptr 类而言，我们不想拷贝模板对象 T——既因为拷贝开销大，也因为不管 T 是什么类，它甚至可能根本不支持拷贝！</p>
 <p data-tx-id="b69">下面是一个支持移动语义但不支持拷贝语义的 Auto_ptr 版本：</p>
@@ -370,8 +370,8 @@ public:
 	T* operator-&gt;() const { return m_ptr; }
 	bool isNull() const { return m_ptr == nullptr; }
 };</code></pre>
-<p data-tx-id="b70">如果你试图将 Auto_ptr5 的 lvalue 按值传递给函数，编译器就会报错，提示初始化函数形参所需的拷贝构造函数已被删除。这很好，因为我们本来就应该通过 const lvalue 引用来传递 Auto_ptr5！</p>
-<p data-tx-id="b71">终于（Auto_ptr5）是一个合格的智能指针类了。事实上，标准库中包含一个与它非常相似的类（你应当直接用它），名为 std::unique_ptr。我们将在本章稍后详细讨论 std::unique_ptr。</p>
+<p data-tx-id="b70">如果你试图将 Auto_ptr5 的 左值 按值传递给函数，编译器就会报错，提示初始化函数形参所需的拷贝构造函数已被删除。这很好，因为我们本来就应该通过 const 左值引用来传递 Auto_ptr5！</p>
+<p data-tx-id="b71">Auto_ptr5（终于）是一个合格的智能指针类了。事实上，标准库中包含一个与它非常相似的类（你应当直接用它），名为 std::unique_ptr。我们将在本章稍后详细讨论 std::unique_ptr。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b72" id="sec-8" style="clear: both">另一个示例</p>
 <p data-tx-id="b73">让我们看看另一个使用动态内存的类：一个简单的动态模板数组。这个类包含执行深拷贝的拷贝构造函数和拷贝赋值运算符。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt; // for std::size_t
@@ -586,7 +586,7 @@ int main()
 	std::cout &lt;&lt; t.elapsed();
 }</code></pre>
 <p data-tx-id="b77">在同一台机器上，该程序耗时 0.0056 秒执行完毕。</p>
-<p data-tx-id="b78">对比两个程序的运行时间：(0.00825559 - 0.0056) / 0.00825559 * 100 = 快了 32.1%！</p>
+<p data-tx-id="b78">对比两个程序的运行时间：(0.00825559 - 0.0056) / 0.00825559 * 100 = 32.1%，速度提升了 32.1%！</p>
 <p class="cpp-section cpp-topline" data-tx-id="b79" id="sec-9" style="clear: both">删除移动构造函数和移动赋值</p>
 <p data-tx-id="b80">你可以使用 <code>= delete</code> 语法删除移动构造函数和移动赋值，方式与删除拷贝构造函数和拷贝赋值完全相同。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -620,7 +620,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b81">如果你删除了拷贝构造函数，编译器将不会生成隐式的移动构造函数（使你的对象既不可拷贝也不可移动）。因此，在删除拷贝构造函数时，明确表达你对移动构造函数的期望行为是很有用的：要么显式删除它们（明确表明这是期望的行为），要么将其设为 default（使类成为仅可移动的 move-only 类型）。</p>
+<p data-tx-id="b81">如果你删除了拷贝构造函数，编译器将不会生成隐式的移动构造函数（从而使你的对象既不可拷贝也不可移动）。因此，在删除拷贝构造函数时，明确表达你对移动构造函数的期望行为是很有用的：要么显式删除它们（明确表明这是期望的行为），要么将其设为 default（使类成为仅可移动的 move-only 类型）。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b82">核心洞见（Key insight）</p>
 <p data-tx-id="b83"><strong>五法则（rule of five）</strong>指出：如果拷贝构造函数、拷贝赋值、移动构造函数、移动赋值或析构函数中的任何一个被显式定义或删除，那么这五个函数中的每一个都应当被显式定义或删除。
@@ -667,9 +667,9 @@ int main()
 <p data-tx-id="b86">在第 <a href="cpp-tutorial__overloading-the-assignment-operator.html">21.12 -- 重载赋值运算符</a> 课中，我们提到过拷贝并交换惯用法（copy and swap idiom）。拷贝并交换同样适用于移动语义，这意味着我们可以通过与即将被销毁的对象交换资源来实现移动构造函数和移动赋值。</p>
 <p data-tx-id="b87">这有两个好处：</p>
 <ul>
-<li data-tx-id="b88">持久对象现在控制了此前归濒死对象所有的资源（这正是我们的主要目标）。
+<li data-tx-id="b88">继续存活的对象现在控制了此前归即将销毁的对象所有的资源（这正是我们的主要目标）。
 </li>
-<li data-tx-id="b89">濒死对象现在控制了此前归持久对象所有的资源。当濒死对象真正销毁时，它可以对这些资源执行任何所需的清理工作。
+<li data-tx-id="b89">即将销毁的对象现在控制了此前归继续存活的对象所有的资源。当即将销毁的对象真正销毁时，它可以对这些资源执行任何所需的清理工作。
 </li>
 </ul>
 <p data-tx-id="b90">提到交换时，你脑海里首先想到的通常是 <code>std::swap()</code>。然而，使用 <code>std::swap()</code> 来实现移动构造函数和移动赋值是有问题的，因为 <code>std::swap()</code> 会在支持移动的对象上同时调用移动构造函数和移动赋值。这会导致无限递归问题。</p>

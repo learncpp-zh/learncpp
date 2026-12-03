@@ -47,13 +47,13 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">A.1 — 静态库与动态库</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1"><strong>库（library）</strong>是一组旨在供多个程序复用的代码。通常，C++ 库包含两个部分：</p>
 <ol start="1">
-<li data-tx-id="b2">定义库向使用它的程序公开（提供）的功能的头文件。</li>
-<li data-tx-id="b3">包含这些功能的实现、已预先编译为机器语言的二进制文件。</li>
+<li data-tx-id="b2">头文件：声明库向使用它的程序提供的功能。</li>
+<li data-tx-id="b3">预编译的二进制文件：包含这些功能的实现，已编译为机器语言。</li>
 </ol>
-<p data-tx-id="b4">有些库可能拆分为多个文件和/或具有多个头文件。</p>
+<p data-tx-id="b4">有些库会拆分成多个二进制文件，也可能包含多个头文件。</p>
 <p data-tx-id="b5">预编译库有几个原因。首先，库很少改变，因此不需要经常重新编译。每次编写使用库的程序时都重新编译该库会浪费时间。其次，由于预编译对象是机器语言，它可以防止人们访问或修改源代码；对于出于知识产权原因不希望公开源代码的企业或个人来说，这很重要。</p>
 <p data-tx-id="b6">库有两种类型：静态库和动态库。</p>
-<p data-tx-id="b7"><strong>静态库（static library）</strong>也称为 <strong>archive</strong>，由直接编译并链接进程序的例程组成。编译使用静态库的程序时，程序所使用的静态库功能都会成为可执行文件的一部分。在 Windows 上，静态库通常以 .lib 为扩展名；在 Linux 上，静态库通常以 .a（archive）为扩展名。静态库的一个优点是，只需分发可执行文件，用户就能运行程序。由于库成为程序的一部分，这也确保程序始终使用正确版本的库。此外，你可以像使用自己为程序编写的功能一样使用静态库。缺点是，每个使用该库的可执行文件都包含一份库的副本，可能浪费大量空间。静态库也不容易升级：更新库时，需要替换整个可执行文件。</p>
+<p data-tx-id="b7"><strong>静态库（static library）</strong>也称为<strong>归档库（archive）</strong>，包含会直接编译并链接进程序的例程。编译使用静态库的程序时，程序用到的库功能会成为可执行文件的一部分。在 Windows 上，静态库通常使用 .lib 扩展名；在 Linux 上，通常使用 .a（archive）扩展名。它的一个优点是只需分发可执行文件，用户就能运行程序。库已经包含在程序中，也就能确保始终使用正确的库版本，而且调用库功能就像调用自己编写的功能一样。缺点是，每个使用该库的可执行文件都要包含一份副本，可能浪费大量空间。静态库也不便升级：更新库时，需要替换整个可执行文件。</p>
 <p data-tx-id="b8"><strong>动态库（dynamic library）</strong>也称为<strong>共享库（shared library）</strong>，由运行时加载到应用程序中的例程组成。编译使用动态库的程序时，库不会成为可执行文件的一部分，而是作为独立单元存在。在 Windows 上，动态库通常以 .dll（dynamic link library）为扩展名；在 Linux 上，动态库通常以 .so（shared object）为扩展名。动态库的一个优点是多个程序可以共享同一份副本，从而节省空间。一个可能更大的优点是，可以将动态库升级到新版本，而不必替换所有使用它的可执行文件。</p>
 <p data-tx-id="b9">由于动态库没有链接进程序，使用动态库的程序必须显式加载动态库并与之交互。这一机制可能令人困惑，也使与动态库的交互变得不方便。为了更方便地使用动态库，可以使用导入库。</p>
 <p data-tx-id="b10"><strong>导入库（import library）</strong>是一种自动完成加载和使用动态库过程的库。在 Windows 上，这通常通过一个与动态库（.dll）同名的小型静态库（.lib）实现。静态库在编译时链接到程序中，之后实际上就可以像使用静态库一样使用动态库的功能。在 Linux 上，共享对象（.so）文件同时充当动态库和导入库。大多数链接器可以在创建动态库时为它构建导入库。</p>
@@ -71,7 +71,7 @@
 <li data-tx-id="b19">在程序中使用 #include 包含库的头文件。这会告诉编译器该库提供的所有功能，使程序能够正确编译。</li>
 <li data-tx-id="b20">如果使用动态库，确保程序知道在哪里找到它们。在 Linux 下，库通常安装到 /usr/lib，该目录位于默认搜索路径中，排在 <code>LD_LIBRARY_PATH</code> 环境变量中的路径之后。在 Windows 上，默认搜索路径包括运行程序的目录、调用 SetDllDirectory() 设置的目录、Windows、System 和 System32 目录，以及 PATH 环境变量中的目录。使用 .dll 最简单的方法是将它复制到可执行文件所在位置。由于通常会将 .dll 与可执行文件一起分发，将它们放在一起也很合理。</li>
 </ol>
-<p data-tx-id="b21">步骤 3–5 涉及配置 IDE。好在几乎所有 IDE 在这些方面的工作方式都相同。不幸的是，由于每个 IDE 的界面不同，这个过程中最困难的部分只是找到执行每个步骤的正确位置。因此，接下来本节的几课将介绍如何在 Visual Studio 和 Code::Blocks 中完成这些步骤。如果你使用其他 IDE，可以两部分都读一读；读完后，稍加搜索应该就有足够的信息在自己的 IDE 中完成同样的设置。</p>
+<p data-tx-id="b21">步骤 3–5 涉及 IDE 配置。好在几乎所有 IDE 都以相似的方式处理这些设置；麻烦的是，各自的界面不同，最难的往往只是找到<em>在哪里</em>进行设置。因此，接下来的几课会分别介绍 Visual Studio 和 Code::Blocks 中的操作。如果你使用其他 IDE，也可以把两部分都读一遍，再稍加查找，通常就能在自己的 IDE 中完成相同设置。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__a2-using-libraries-with-visual-studio-2005-express.html">
 <div class="nav-button nav-button-next">

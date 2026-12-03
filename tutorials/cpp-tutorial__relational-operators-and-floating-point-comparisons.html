@@ -173,7 +173,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b49" id="sec-2" style="clear: both">浮点数的小于和大于比较</p>
 <p data-tx-id="b50">当小于（&lt;）、大于（&gt;）、小于等于（&lt;=）和大于等于（&gt;=）运算符用于浮点值时，在大多数情况下（即操作数的值不相近时）它们都能给出可靠的答案。然而，如果两个操作数几乎完全相同，这些运算符就应被视为不可靠的。例如，在上面的例子中 <code>d1 &gt; d2</code> 恰好产生了 <code>true</code>，但如果数值误差偏向另一个方向，它同样很容易产生 <code>false</code>。</p>
 <p data-tx-id="b51">如果在操作数相近时得到错误答案的后果是可以接受的，那么使用这些运算符就是可以接受的。这是一个取决于具体应用场景的决定。</p>
-<p data-tx-id="b52">例如，考虑一个游戏（如《太空侵略者》），你需要判断两个移动物体（例如导弹和外星人）是否相交。如果物体还相距较远，这些运算符会返回正确答案。如果两个物体极其接近，无论返回哪种结果都可能发生。在这种情况下，错误的答案甚至可能根本不会被注意到（看起来就像差一点没打中，或者擦边击中），游戏也能继续进行。</p>
+<p data-tx-id="b52">例如，考虑一个游戏（如《太空侵略者》），你需要判断两个移动物体（例如导弹和外星人）是否相交。如果物体还相距较远，这些运算符会返回正确答案。如果两个物体极其接近，返回哪种结果都有可能。在这种情况下，错误的答案甚至可能根本不会被注意到（看起来就像差一点没打中，或者擦边击中），游戏也能继续进行。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-3" style="clear: both">浮点数的相等和不等比较</p>
 <p data-tx-id="b54">相等运算符（== 和 !=）则要麻烦得多。以 operator== 为例，只有当它的两个操作数完全相等时才返回 true。由于哪怕最微小的舍入误差都会导致两个浮点数不再相等，因此当预期为 true 时，operator== 极有可能返回 false。operator!= 也存在同样的问题。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -194,7 +194,7 @@ int main()
 <p data-tx-id="b60">例如，你偶尔可能会看到一个返回浮点字面量（通常是 <code>0.0</code>，有时是 <code>1.0</code>）的函数。在这种情况下，直接与相同类型的相同字面量值进行比较是安全的：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (someFcn() == 0.0) // okay if someFcn() returns 0.0 as a literal only
     // do something</code></pre>
-<p data-tx-id="b61">除了字面量，我们也可以比较用字面量值初始化的 const 或 constexpr 浮点变量：</p>
+<p data-tx-id="b61">除了字面量，我们也可以与用字面量值初始化的 const 或 constexpr 浮点变量进行比较：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr double gravity { 9.8 };
 if (gravity == 9.8) // okay if gravity was initialized with a literal
     // we're on earth</code></pre>
@@ -279,7 +279,7 @@ int main()
 <pre>true
 false
 </pre>
-<p data-tx-id="b85">第二次调用没有按预期工作。这种数学计算在接近零的地方失效了。</p>
+<p data-tx-id="b85">第二次调用的结果不符合预期。这种计算在接近零时失效了。</p>
 <p data-tx-id="b86">避免这种情况的一种方法是同时使用绝对 epsilon（就像我们在第一种方法中所做的）和相对 epsilon（就像我们在 Knuth 的方法中所做的）：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Return true if the difference between a and b is less than or equal to absEpsilon, or within relEpsilon percent of the larger of a and b
 bool approximatelyEqualAbsRel(double a, double b, double absEpsilon, double relEpsilon)
@@ -291,7 +291,7 @@ bool approximatelyEqualAbsRel(double a, double b, double absEpsilon, double relE
     // Otherwise fall back to Knuth's algorithm
     return approximatelyEqualRel(a, b, relEpsilon);
 }</code></pre>
-<p data-tx-id="b87">在这个算法中，我们首先检查 <em>a</em> 和 <em>b</em> 在绝对值上是否足够接近，这处理了 <em>a</em> 和 <em>b</em> 都接近零的情况。<em>absEpsilon</em> 形参应设置为一个非常小的值（例如 1e-12）。如果这一步不满足，再回退到使用相对 epsilon 的 Knuth 算法。</p>
+<p data-tx-id="b87">在这个算法中，我们首先检查 <em>a</em> 和 <em>b</em> 按绝对误差衡量是否足够接近，这处理了 <em>a</em> 和 <em>b</em> 都接近零的情况。<em>absEpsilon</em> 形参应设置为一个非常小的值（例如 1e-12）。如果这一步不满足，再回退到使用相对 epsilon 的 Knuth 算法。</p>
 <p data-tx-id="b88">下面是我们之前测试这两种算法的代码：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::max
 #include &lt;cmath&gt;     // for std::abs
@@ -430,7 +430,7 @@ int main()
 }</code></pre>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b98">进阶阅读</p>
-<p data-tx-id="b99">上面的 <code>constAbs()</code> 版本是一个函数模板（function template），它允许我们编写单一的定义来处理不同类型的数值。我们在课程 <a href="cpp-tutorial__function-templates.html">11.6 -- 函数模板</a> 中介绍函数模板。
+<p data-tx-id="b99">上面的 <code>constAbs()</code> 版本是一个函数模板（function template），只需编写一份定义即可处理不同类型的数值。我们在课程 <a href="cpp-tutorial__function-templates.html">11.6 -- 函数模板</a> 中介绍函数模板。
 </p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__logical-operators.html">

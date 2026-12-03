@@ -67,7 +67,7 @@ std::cout &lt;&lt; **ptrptr &lt;&lt; '\n'; // dereference to get pointer to int,
 <p data-tx-id="b8">请注意，你不能将指向指针的指针直接设置为指向一个值：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int value { 5 };
 int** ptrptr { &amp;&amp;value }; // not valid</code></pre>
-<p data-tx-id="b9">这是因为取地址运算符（operator&amp;）需要一个 lvalue，而 &amp;值是一个 rvalue。</p>
+<p data-tx-id="b9">这是因为取地址运算符（operator&amp;）需要一个左值（lvalue），而 &amp;value 是一个右值（rvalue）。</p>
 <p data-tx-id="b10">不过，指向指针的指针可以被设置为 null：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** ptrptr { nullptr };</code></pre>
 <p data-tx-id="b11"><strong>指针数组</strong></p>
@@ -98,12 +98,12 @@ for (int count { 0 }; count &lt; 10; ++count)
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** array { new int*[10] }; // allocate an array of 10 int pointers — these are our rows
 for (int count { 0 }; count &lt; 10; ++count)
     array[count] = new int[count+1]; // these are our columns</code></pre>
-<p data-tx-id="b25">在上面的示例中，注意数组[0] 是长度为 1 的数组，数组[1] 是长度为 2 的数组，依此类推……</p>
+<p data-tx-id="b25">在上面的示例中，注意 array[0] 是长度为 1 的数组，array[1] 是长度为 2 的数组，依此类推……</p>
 <p data-tx-id="b26">使用这种方法释放动态分配的二维数组同样需要一个循环：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">for (int count { 0 }; count &lt; 10; ++count)
     delete[] array[count];
 delete[] array; // this needs to be done last</code></pre>
-<p data-tx-id="b27">请注意，我们释放数组的顺序与创建时的顺序相反（先释放内部元素数组，再释放外层指针数组本身）。如果我们在释放内部子数组之前就释放了数组，那么为了释放子数组就必须访问已经释放的内存，从而导致未定义行为（undefined behavior）。</p>
+<p data-tx-id="b27">请注意，我们释放数组的顺序与创建时的顺序相反（先释放内部元素数组，再释放外层指针数组本身）。如果我们在释放内部子数组之前就释放了 array 本身，那么为了释放子数组就必须访问已经释放的内存，从而导致未定义行为（undefined behavior）。</p>
 <p data-tx-id="b28">由于分配和释放二维数组既复杂又容易出错，通常更简单的做法是将二维数组（大小为 x * y）“展平（flatten）”为一个大小为 x * y 的一维数组：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Instead of this:
 int** array { new int*[10] }; // allocate an array of 10 int pointers — these are our rows
@@ -122,7 +122,7 @@ int *array { new int[50] }; // a 10x5 array flattened into a single array</code>
 array[getSingleIndex(9, 4, 5)] = 3;</code></pre>
 <p data-tx-id="b30"><strong>按地址传递指针</strong></p>
 <p data-tx-id="b31">正如我们可以用指针形参来修改传入实参的实际值一样，我们也可以向函数传递一个指向指针的指针，并用它来修改它所指向的那个指针的值（是不是已经有点绕了？）。</p>
-<p data-tx-id="b32">不过，如果我们希望函数能够修改指针实参所指向的内容，通常更好的做法是改用指针的引用（reference to a pointer）。这在第 <a href="cpp-tutorial__pass-by-address-part-2.html">12.11 -- 按地址传递（第 2 部分）</a> 课中有详细介绍。</p>
+<p data-tx-id="b32">不过，如果我们希望函数能够修改指针实参的指向，通常更好的做法是改用指针的引用（reference to a pointer）。这在第 <a href="cpp-tutorial__pass-by-address-part-2.html">12.11 -- 按地址传递（第 2 部分）</a> 课中有详细介绍。</p>
 <p data-tx-id="b33"><strong>指向指针的指针的指针……</strong></p>
 <p data-tx-id="b34">声明一个指向指针的指针的指针也是完全可行的：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int*** ptrx3;</code></pre>
@@ -132,7 +132,7 @@ array[getSingleIndex(9, 4, 5)] = 3;</code></pre>
 <p data-tx-id="b37">如果你愿意，还可以嵌套更多层。</p>
 <p data-tx-id="b38">但在现实开发中，这些写法很少见，因为我们极少需要这么多层间接寻址（indirection）。</p>
 <p data-tx-id="b39"><strong>总结</strong></p>
-<p data-tx-id="b40">我们建议除非别无选择，否则尽量避免使用指向指针的指针，因为它们用起来既复杂又具有潜在危险。用普通指针时就已经很容易不小心解引用空指针或悬垂指针了——而用指向指针的指针时更是难上加难，因为你必须进行两次解引用才能获取到最终的值！</p>
+<p data-tx-id="b40">我们建议除非别无选择，否则尽量避免使用指向指针的指针，因为它们用起来既复杂又具有潜在危险。使用普通指针时就已经很容易不小心解引用空指针或悬垂指针了——而使用指向指针的指针时就更容易出错，因为你必须进行两次解引用才能获取到最终的值！</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__void-pointers.html">
 <div class="nav-button nav-button-next">

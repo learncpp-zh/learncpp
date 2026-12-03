@@ -47,21 +47,21 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">25.x — 第 25 章总结与测验</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">至此，我们探索 C++ 继承和虚函数的旅程告一段落。亲爱的读者，不必担心，接下来还有许多 C++ 领域等待探索。</p>
 <p data-tx-id="b2"><strong>本章总结</strong></p>
-<p data-tx-id="b3">C++ 允许将基类指针和引用指向 derived 对象。当希望编写能处理从基类派生的任何类型对象的函数或数组时，这很有用。</p>
+<p data-tx-id="b3">C++ 允许将基类指针和引用指向派生对象。当希望编写能处理从基类派生的任何类型对象的函数或数组时，这很有用。</p>
 <p data-tx-id="b4">没有虚函数时，指向派生类的基类指针和引用只能访问基类成员变量和函数的基类版本。</p>
-<p data-tx-id="b5">虚函数是一种特殊函数，它会解析为 base 和派生类之间存在的最派生函数版本，称为 override。要被视为 override，派生类函数必须具有与 virtual 基类函数相同的 signature 和返回类型。唯一的例外是 covariant 返回类型：如果基类函数返回指向基类的指针或引用，override 可以返回指向派生类的指针或引用。</p>
-<p data-tx-id="b6">本意是 override 的函数应使用 override specifier，确保它确实是 override。</p>
-<p data-tx-id="b7">Final specifier 可用于防止覆盖函数或继承类。</p>
+<p data-tx-id="b5">虚函数是一种特殊函数，它会解析为基类和派生类之间存在的最派生函数版本（称为覆写，override）。要被视为覆写，派生类函数必须具有与基类虚函数相同的签名和返回类型。唯一的例外是协变返回类型：如果基类函数返回指向基类的指针或引用，覆写函数可以返回指向派生类的指针或引用。</p>
+<p data-tx-id="b6">本意是覆写的函数应使用 override 说明符，确保它确实是覆写。</p>
+<p data-tx-id="b7">final 说明符可用于防止覆写函数或继承类。</p>
 <p data-tx-id="b8">如果打算使用继承，应将析构函数设为 virtual，以便删除指向基类的指针时调用正确的析构函数。</p>
-<p data-tx-id="b9">可以使用作用域 resolution operator 直接指定希望调用哪个类 的函数版本，从而忽略虚拟解析，例如 <code>base.Base::getName()</code>。</p>
-<p data-tx-id="b10">编译器遇到直接函数调用时发生 early binding，编译器或 linker 可以直接解析这些调用。调用函数指针时发生 late binding，此时直到运行时才能确定调用哪个函数。虚函数使用 late binding 和 virtual table 来决定调用函数的哪个版本。</p>
-<p data-tx-id="b11">使用虚函数有代价：调用虚函数花费更长时间，而且 virtual table 的需求会使包含虚函数的每个对象增加一个指针的大小。</p>
-<p data-tx-id="b12">在虚函数原型末尾添加 “= 0” 可将其设为 pure virtual／abstract。包含 pure 虚函数的类 称为 abstract 类，不能实例化。继承 pure 虚函数的类 必须具体定义它们，否则也会被视为 abstract。Pure 虚函数可以有函数体，但仍被视为 abstract。</p>
-<p data-tx-id="b13">Interface 类没有成员变量，且所有函数都是 pure virtual。这类类 的名称通常以大写 I 开头。</p>
-<p data-tx-id="b14">Virtual 基类是只包含一次的基类，无论对象继承它多少次。</p>
-<p data-tx-id="b15">将派生类赋值给基类对象时，基类只获得派生类的 base 部分的副本，这称为对象 slicing。</p>
-<p data-tx-id="b16">Dynamic casting 可以将指向基类对象的指针转换为指向派生类对象的指针，这称为 downcasting。转换失败会返回空指针。</p>
-<p data-tx-id="b17">为继承的类 重载 operator&lt;&lt; 最简单的方法，是为最基础的类 编写重载的 operator&lt;&lt;，然后调用 virtual 成员函数执行打印。</p>
+<p data-tx-id="b9">可以使用作用域解析运算符直接指定希望调用哪个类的函数版本，从而忽略虚函数调用解析，例如 <code>base.Base::getName()</code>。</p>
+<p data-tx-id="b10">编译器遇到直接函数调用时发生早绑定，编译器或链接器可以直接解析这些调用。调用函数指针时发生晚绑定，此时直到运行时才能确定调用哪个函数。虚函数使用晚绑定和虚表来决定调用函数的哪个版本。</p>
+<p data-tx-id="b11">使用虚函数有代价：调用虚函数花费更长时间，而且虚表的需求会使包含虚函数的每个对象增加一个指针的大小。</p>
+<p data-tx-id="b12">在虚函数原型末尾添加 “= 0” 可将其设为纯虚／抽象函数。包含纯虚函数的类称为抽象类，不能实例化。继承纯虚函数的类必须具体定义它们，否则也会被视为抽象类。纯虚函数可以有函数体，但仍被视为抽象函数。</p>
+<p data-tx-id="b13">接口类没有成员变量，且所有函数都是纯虚函数。这类类的名称通常以大写 I 开头。</p>
+<p data-tx-id="b14">虚基类是只包含一次的基类，无论对象继承它多少次。</p>
+<p data-tx-id="b15">将派生类赋值给基类对象时，基类只获得派生类的基类部分的副本，这称为对象切片（object slicing）。</p>
+<p data-tx-id="b16">动态类型转换（dynamic casting）可以将指向基类对象的指针转换为指向派生类对象的指针，这称为向下转型（downcasting）。转换失败会返回空指针。</p>
+<p data-tx-id="b17">为继承的类重载 operator&lt;&lt; 最简单的方法，是为最基础的类编写重载的 operator&lt;&lt;，然后调用虚成员函数执行打印。</p>
 <p data-tx-id="b18"><strong>测验时间</strong></p>
 <ol start="1">
 <li data-tx-id="b19">以下每个程序都有某种缺陷。通过阅读而不是编译来检查每个程序，并判断问题所在。每个程序的输出本应为 “Derived”。</li>
@@ -141,7 +141,7 @@ int main()
 	return 0;
 }</code></pre>
 <p data-tx-id="b24"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
-<div class="wpsolution" id="cpp_solution_id_1" style="display:none"><p data-tx-id="b25">Base::getName() 是 non-const，而 Derived::getName() 是 const，因此 Derived::getName() 不被视为 override。</p></div>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none"><p data-tx-id="b25">Base::getName() 是非 const 的，而 Derived::getName() 是 const 的，因此 Derived::getName() 不被视为覆写。</p></div>
 <p data-tx-id="b26">1c)</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -179,7 +179,7 @@ int main()
 	return 0;
 }</code></pre>
 <p data-tx-id="b27"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
-<div class="wpsolution" id="cpp_solution_id_2" style="display:none"><p data-tx-id="b28">d 按值赋给 b，导致 d 被 slicing。</p></div>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none"><p data-tx-id="b28">d 按值赋给 b，导致 d 被切片。</p></div>
 <p data-tx-id="b29">1d)</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -260,7 +260,7 @@ int main()
 	return 0;
 }</code></pre>
 <p data-tx-id="b33"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
-<div class="wpsolution" id="cpp_solution_id_4" style="display:none"><p data-tx-id="b34">Derived::getName() 是带函数体的 pure 虚函数，因此 Derived 是无法实例化的 abstract 类。</p></div>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none"><p data-tx-id="b34">Derived::getName() 是带函数体的纯虚函数，因此 Derived 是无法实例化的抽象类。</p></div>
 <p data-tx-id="b35">1f)</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -299,8 +299,8 @@ int main()
 	return 0;
 }</code></pre>
 <p data-tx-id="b36"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, '显示答案', '隐藏答案')">显示答案</a></p>
-<div class="wpsolution" id="cpp_solution_id_5" style="display:none"><p data-tx-id="b37">这个程序实际上产生了正确输出，但存在另一个问题：我们删除了 Base 指针 b，却没有为基类添加 virtual 析构函数。因此，程序只删除 Derived 对象的 Base 部分，Derived 部分的内存泄漏。</p></div>
-<p data-tx-id="b38">2a) 创建名为 Shape 的 abstract 类。它应有三个函数：接收并返回 std::ostream&amp; 的 pure virtual print 函数、重载的 operator&lt;&lt; 和一个空的 virtual 析构函数。</p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none"><p data-tx-id="b37">这个程序实际上产生了正确输出，但存在另一个问题：我们删除了 Base 指针 b，却没有为基类添加虚析构函数。因此，程序只删除 Derived 对象的 Base 部分，Derived 部分的内存泄漏了。</p></div>
+<p data-tx-id="b38">2a) 创建名为 Shape 的抽象类。它应有三个函数：接收并返回 std::ostream&amp; 的纯虚 print 函数、重载的 operator&lt;&lt; 和一个空的虚析构函数。</p>
 <p data-tx-id="b39"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_6" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Shape
@@ -458,7 +458,7 @@ Triangle(Point(1, 2), Point(3, 4), Point(5, 6))
 Circle(Point(7, 8), radius 3)
 The largest radius is: 7
 </pre>
-<p data-tx-id="b46">提示：需要向 Circle 添加 getRadius() 函数，并将 Shape* downcast 为 Circle* 才能访问它。</p>
+<p data-tx-id="b46">提示：需要向 Circle 添加 getRadius() 函数，并将 Shape* 向下转型为 Circle* 才能访问它。</p>
 <p data-tx-id="b47"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_8'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_8" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
@@ -693,7 +693,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b55">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b56"><span class="nav-button-lesson-number">26.1</span>Template 类</div>
+<div class="nav-button-lesson" data-tx-id="b56"><span class="nav-button-lesson-number">26.1</span>模板类</div>
 </div>
 </div></a>
 

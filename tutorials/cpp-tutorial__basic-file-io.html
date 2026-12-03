@@ -45,8 +45,8 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">28.6 — 基本文件 I/O</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">C++ 中的文件 I/O 与普通 I/O 的工作方式非常相似（只是增加了一些小的复杂性）。C++ 中有 3 个基本的文件 I/O 类：ifstream（派生自 istream）、ofstream（派生自 ostream）和 fstream（派生自 iostream）。这些类分别用于文件输入、输出和输入/输出。要使用文件 I/O 类，需要包含 fstream 头文件。</p>
-<p data-tx-id="b2">cout、cin、cerr 和 clog 流已经可以直接使用，而文件流必须由程序员显式设置。不过这非常简单：要打开文件进行读取和/或写入，只需实例化相应文件 I/O 类的对象，并将文件名作为参数。然后使用插入（&lt;&lt;）或提取（&gt;&gt;）运算符向文件写入或从文件读取数据。完成后，有几种方式可以关闭文件：显式调用 close() 函数，或直接让文件 I/O 变量离开作用域（文件 I/O 类的 destructor 会为你关闭文件）。</p>
+<p data-tx-id="b1">C++ 文件 I/O 的工作方式与普通 I/O 十分相似，只是多了一些需要处理的细节。C++ 提供了 3 种基本的文件 I/O 类：ifstream（派生自 istream）、ofstream（派生自 ostream）和 fstream（派生自 iostream），分别用于文件输入、输出和输入/输出。使用这些类时，需要包含 fstream 头文件。</p>
+<p data-tx-id="b2">cout、cin、cerr 和 clog 流可以直接使用，文件流则需要程序员显式创建和设置。不过，操作很简单：实例化相应的文件 I/O 类，将文件名作为参数传入，就能打开文件进行读取和/或写入。随后通过插入运算符（&lt;&lt;）写入数据，或通过提取运算符（&gt;&gt;）读取数据。使用完毕后，可以显式调用 close() 关闭文件，也可以让文件流变量离开作用域，由文件 I/O 类的析构函数自动关闭文件。</p>
 <p data-tx-id="b3"><strong>文件输出</strong></p>
 <p data-tx-id="b4">下面的例子使用 ofstream 类进行文件输出，过程非常直接：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;fstream&gt;
@@ -117,7 +117,7 @@ is
 line
 2
 </pre>
-<p data-tx-id="b10">嗯，这并不是我们想要的结果。记住，提取运算符会在空白字符处中断。为了读取整行内容，我们需要使用 getline() 函数。</p>
+<p data-tx-id="b10">嗯，这并不是我们想要的结果。别忘了，提取运算符遇到空白字符就会停止本次提取。要读取整行内容，需要使用 getline() 函数。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;fstream&gt;
 #include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -152,7 +152,7 @@ This is line 2
 </pre>
 <p data-tx-id="b12"><strong>缓冲输出</strong></p>
 <p data-tx-id="b13">C++ 中的输出可能被缓冲。这意味着输出到文件流的内容可能不会立即写入磁盘，而是将多个输出操作批量处理。这主要是出于性能考虑。将缓冲区写入磁盘称为<strong>刷新（flushing）</strong>缓冲区。触发刷新的方法之一是关闭文件：缓冲区的内容会先刷新到磁盘，然后文件被关闭。</p>
-<p data-tx-id="b14">缓冲通常不会造成问题，但在某些情况下，可能给没有留意的人带来麻烦。主要问题是缓冲区中仍有数据时，程序立即终止（由于崩溃或调用 exit()）。在这些情况下，文件流类的析构函数不会执行，文件不会关闭，缓冲区也不会刷新。于是缓冲区中的数据不会写入磁盘，而是永久丢失。这就是为什么在调用 exit() 之前显式关闭所有打开的文件总是个好习惯。</p>
+<p data-tx-id="b14">缓冲通常不会造成问题，但如果疏忽了某些情况，也可能带来麻烦。典型情况是缓冲区中还有数据，程序却因崩溃或调用 exit() 而立即终止。这时，文件流类的析构函数不会执行，文件也就没有正常关闭，缓冲区自然不会刷新。其中的数据未能写入磁盘，就会丢失。因此，调用 exit() 之前最好显式关闭所有打开的文件。</p>
 <p data-tx-id="b15">可以使用 ostream::flush() 函数，或向输出流发送 std::flush，手动刷新缓冲区。这两种方法都有助于确保缓冲区内容立即写入磁盘，以防程序崩溃。</p>
 <p data-tx-id="b16">有趣的是，std::endl; 也会刷新输出流。因此，过度使用 std::endl（导致不必要的缓冲区刷新）可能影响缓冲 I/O 的性能，尤其是在刷新开销很大的情况下（例如写入文件）。因此，注重性能的程序员经常使用 ‘\n’ 而不是 std::endl 向输出流插入换行符，以避免不必要的缓冲区刷新。</p>
 <p data-tx-id="b17"><strong>文件模式</strong></p>
@@ -189,7 +189,7 @@ This is line 2
 </tbody></table></div>
 <p data-tx-id="b33">可以通过按位或（使用 | 运算符）组合指定多个标志。ifstream 的默认文件模式是 std::ios::in，ofstream 的默认文件模式是 std::ios::out，而 fstream 的默认文件模式是 std::ios::in | std::ios::out，也就是说默认既可读取也可写入。</p>
 <div class="cpp-note cpp-lightbluebackground">
-<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">小贴士（Tip）</p>
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">小贴士</p>
 <p data-tx-id="b35">由于 fstream 的设计方式，如果使用 std::ios::in 而要打开的文件不存在，操作可能会失败。如果需要使用 fstream 创建新文件，请仅使用 std::ios::out 模式。</p></div>
 <p data-tx-id="b36">我们来编写一个程序，向之前创建的 Sample.txt 文件追加两行：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;

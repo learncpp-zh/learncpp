@@ -33,7 +33,7 @@ AD_SELECTORS = [
     ".yarpp-related",
 ]
 
-TRANSLATABLE_TAGS = {"h1", "h2", "h3", "h4", "h5", "p", "li", "td", "th", "blockquote", "figcaption"}
+TRANSLATABLE_TAGS = {"h1", "h2", "h3", "h4", "h5", "p", "li", "td", "th", "blockquote", "figcaption", "footer"}
 TRANSLATABLE_CLASSES = {"cpp-note-title", "nav-button-title", "nav-button-lesson"}
 
 
@@ -79,30 +79,8 @@ def count_words(text: str) -> int:
     return len(re.findall(r"\b[a-zA-Z0-9_'-]+\b", text))
 
 
-def clean_and_extract_page(
-    raw_path: Path, valid_filenames: set[str]
-) -> dict | None:
-    html = raw_path.read_text(encoding="utf-8", errors="replace")
-    soup = BeautifulSoup(html, "lxml")
-
-    title_el = soup.select_one("h1.entry-title") or soup.select_one(".entry-title") or soup.find("h1")
-    content_el = soup.select_one(".entry-content")
-    if not content_el:
-        return None
-
-    # Remove ads, scripts, images, comments
-    for sel in AD_SELECTORS:
-        for bad in content_el.select(sel):
-            bad.decompose()
-
-    # Remove empty divs left behind by ad removal
-    for div in content_el.find_all("div"):
-        if not div.get_text(strip=True) and not div.find(["pre", "table", "hr", "a"]):
-            div.decompose()
-
-    rewrite_links(content_el, valid_filenames)
-
-    # Normalize bare text/inline runs inside .entry-content and any non-leaf <div> into <p>
+def normalize_inline_runs(soup: BeautifulSoup, content_el: Tag) -> None:
+    # 列表和表格包含子段落时，裸露正文也要独立抽取，不能因跳过父块而漏译。
     INLINE_TAGS = {"a", "code", "strong", "em", "b", "i", "span", "sub", "sup", "br"}
 
     def is_inline_node(node) -> bool:
@@ -115,11 +93,14 @@ def clean_and_extract_page(
         return False
 
     containers = [content_el] + [
-        d for d in content_el.find_all("div")
-        if not (set(d.get("class") or []) & TRANSLATABLE_CLASSES)
+        d for d in content_el.find_all(["div", "li", "td", "th", "blockquote"])
+        if (d.name == "div" or has_block_child(d))
+        and not (set(d.get("class") or []) & TRANSLATABLE_CLASSES)
         and "nav-button-lesson-number" not in (d.get("class") or [])
     ]
     for container in containers:
+        if container.get("data-tx-id") or container.find_parent(attrs={"data-tx-id": True}) or is_inside_pre(container):
+            continue
         # Only wrap if there is at least one non-whitespace bare string or inline child
         has_bare_text = any(
             (isinstance(c, str) and not isinstance(c, Comment) and c.strip())
@@ -152,6 +133,40 @@ def clean_and_extract_page(
             container.clear()
             for ch in new_children:
                 container.append(ch)
+
+
+def clean_and_extract_page(
+    raw_path: Path, valid_filenames: set[str]
+) -> dict | None:
+    html = raw_path.read_text(encoding="utf-8", errors="replace")
+    soup = BeautifulSoup(html, "lxml")
+
+    title_el = soup.select_one("h1.entry-title") or soup.select_one(".entry-title") or soup.find("h1")
+    content_el = soup.select_one(".entry-content")
+    if not content_el:
+        return None
+
+    # Remove ads, scripts, images, comments
+    for sel in AD_SELECTORS:
+        for bad in content_el.select(sel):
+            bad.decompose()
+
+    # Remove empty divs left behind by ad removal
+    for div in content_el.find_all("div"):
+        if not div.get_text(strip=True) and not div.find(["pre", "table", "hr", "a"]):
+            div.decompose()
+
+    rewrite_links(content_el, valid_filenames)
+
+    # 原站此函数签名把模板形参当作标签，恢复源码文字后再抽取。
+    for malformed in content_el.select("b > class[inputiterator]"):
+        malformed.insert_before("<class InputIterator>")
+        malformed.unwrap()
+    for notice in content_el.find_all("font"):
+        if notice.get_text(strip=True).startswith("%Missing lookup for lesson id "):
+            notice.wrap(soup.new_tag("p"))
+
+    normalize_inline_runs(soup, content_el)
 
     # Build clean container
     container_soup = BeautifulSoup("<article class='local-article'></article>", "lxml")

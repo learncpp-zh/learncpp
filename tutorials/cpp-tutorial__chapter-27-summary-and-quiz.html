@@ -46,17 +46,17 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">27.x — 第 27 章总结与测验</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1"><strong>本章回顾</strong></p>
-<p data-tx-id="b2">异常处理提供了一种机制，将错误或其他异常情况的处理与代码的常规控制流分离。这使我们能更自由地根据具体情况选择最有用的时间和方式处理错误，减轻返回码造成的许多甚至全部混乱。</p>
-<p data-tx-id="b3"><strong>throw</strong> 语句用于引发异常。<strong>try 代码块</strong> 查找其中编写或调用的代码抛出的异常。这些异常被转交给 <strong>catch 代码块</strong>，后者捕获并处理特定类型的匹配异常。默认情况下，被捕获的异常被视为已处理。</p>
-<p data-tx-id="b4">异常会立即处理。如果引发异常，控制流会跳转到最近的外层 try 代码块，查找能够处理它的 catch handler。如果找到匹配的 try/catch，调用栈展开到 catch 代码块位置，控制流从匹配 catch 的开头继续。如果找不到 try 代码块或没有匹配的 catch 代码块，程序会调用 std::terminate，并因未处理的异常错误而终止。</p>
+<p data-tx-id="b2">异常处理提供了一种机制，将错误或其他异常情况的处理与代码的常规控制流分离。这样，我们就能根据具体情况，更灵活地选择合适的时机和方式处理错误，减少乃至消除返回码带来的混乱。</p>
+<p data-tx-id="b3"><strong>throw</strong> 语句用于抛出异常。<strong>try 代码块</strong> 负责监测其中的代码或所调用的代码抛出的异常。这些异常会被转交给 <strong>catch 代码块</strong>，由后者按类型匹配、捕获并处理。默认情况下，异常一旦被捕获，就视为已处理。</p>
+<p data-tx-id="b4">异常会立即处理。如果引发异常，控制流会跳转到最近的外层 try 代码块，查找能够处理它的 catch 处理器。如果找到匹配的 try/catch，调用栈会展开到 catch 代码块所在的位置，控制流从匹配 catch 的开头继续。如果找不到 try 代码块或没有匹配的 catch 代码块，程序会调用 std::terminate，并因未处理的异常错误而终止。</p>
 <p data-tx-id="b5">可以抛出任何数据类型的异常，包括类。</p>
-<p data-tx-id="b6">可以配置 catch 代码块捕获特定数据类型的异常，也可以使用省略号（…）设置 catch-all handler。捕获基类引用的 catch 代码块也会捕获派生类异常。标准库抛出的所有异常都派生自 std::exception 类（位于 exception 头文件），因此按引用捕获 std::exception 会捕获所有标准库异常。what() 成员函数可用于确定抛出了哪种 std::exception。</p>
+<p data-tx-id="b6">可以配置 catch 代码块捕获特定数据类型的异常，也可以使用省略号（…）设置 捕获所有异常的处理器。捕获基类引用的 catch 代码块也会捕获派生类异常。标准库抛出的所有异常都派生自 std::exception 类（位于 exception 头文件），因此按引用捕获 std::exception 会捕获所有标准库异常。what() 成员函数可用于确定抛出了哪种 std::exception。</p>
 <p data-tx-id="b7">在 catch 代码块内可以抛出新异常。由于新异常在与该 catch 代码块关联的 try 代码块之外抛出，因此不会被其所在的 catch 代码块捕获。可以在 catch 代码块中单独使用 throw 关键字重新抛出异常。不要使用捕获的异常变量重新抛出，否则可能导致对象切片。</p>
-<p data-tx-id="b8">函数 try 代码块提供了一种捕获函数内或关联的成员初始化 list 中发生的任何异常的方法。它们通常只用于派生类构造函数。</p>
+<p data-tx-id="b8">函数 try 代码块可以捕获函数体内或其关联的成员初始化列表中发生的任何异常，通常只用于派生类构造函数。</p>
 <p data-tx-id="b9">绝不应从析构函数抛出异常。</p>
-<p data-tx-id="b10"><strong>noexcept</strong> 异常说明符可用于表示函数具有 no-throw／no-fail 保证。</p>
-<p data-tx-id="b11">如果对象具有 noexcept 移动构造函数，std::move_if_noexcept 返回可移动的 rvalue；否则返回可复制的 lvalue。我们可以将 noexcept 说明符与 std::move_if_noexcept 结合，仅在存在 strong 异常 guarantee 时使用移动语义，否则使用 copy semantics。</p>
-<p data-tx-id="b12">最后，异常处理确实有成本。多数情况下，使用异常的代码运行会稍慢，而处理异常的成本非常高。只应使用异常处理异常情况，不应将其用于普通错误处理情况，例如无效输入。</p>
+<p data-tx-id="b10"><strong>noexcept</strong> 异常说明符可用于表示函数提供不抛出异常／不会失败的保证。</p>
+<p data-tx-id="b11">如果对象具有 noexcept 移动构造函数，std::move_if_noexcept 会返回可移动的右值；否则返回可复制的左值。将 noexcept 说明符与 std::move_if_noexcept 配合使用，就可以只在满足强异常保证时采用移动语义，否则采用拷贝语义。</p>
+<p data-tx-id="b12">最后，异常处理确实有开销。多数情况下，使用异常的代码运行起来会稍慢一些，而处理异常的开销很大。异常只应用于处理异常情况，不应用于无效输入之类的普通错误处理。</p>
 <p data-tx-id="b13"><strong>本章测验</strong></p>
 <ol start="1">
 <li data-tx-id="b14">编写一个 Fraction 类，具有接受分子和分母的构造函数。如果用户传入分母 0，抛出 std::runtime_error 类型的异常（包含在 stdexcept 头文件中）。在主程序中要求用户输入两个整数。如果 Fraction 有效，打印该分数；如果无效，捕获 std::exception，并告诉用户输入的分数无效。</li>

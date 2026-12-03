@@ -54,10 +54,10 @@
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">数值提升</p>
 <p data-tx-id="b7">由于 C++ 被设计为能在广泛的架构上兼顾可移植性和性能，语言设计者不希望假设某个 CPU 能够高效操作比其自然数据大小更窄的值。</p>
 <p data-tx-id="b8">为帮助应对这一挑战，C++ 定义了一类非正式地称为 <code>numeric promotions</code> 的类型转换。<strong>数值提升（numeric promotion）</strong>是将某些较窄的数值类型（如 <code>char</code>）转换为某些可以高效处理的较宽数值类型（通常是 <code>int</code> 或 <code>double</code>）。</p>
-<p data-tx-id="b9">所有 numeric promotion 都保留值。<strong>保值转换（value-preserving conversion）</strong>（也称为 <strong>safe 转换</strong>）是指每个可能的源值都能转换为目标类型中相等的值。</p>
-<p data-tx-id="b10">由于 promotion 是安全的，编译器会根据需要自由使用 numeric promotion，且不会因此发出警告。</p>
+<p data-tx-id="b9">所有数值提升（numeric promotion）都是保值的。<strong>保值转换（value-preserving conversion）</strong>（也称为<strong>安全转换，safe conversion</strong>）是指每个可能的源值都能转换为目标类型中相等的值。</p>
+<p data-tx-id="b10">由于提升是安全的，编译器会根据需要自由使用数值提升，且不会因此发出警告。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-1" style="clear: both">数值提升减少重复代码</p>
-<p data-tx-id="b12">numeric promotion 还解决了另一个问题。假设你想编写一个函数来打印 <code>int</code> 类型的值：</p>
+<p data-tx-id="b12">数值提升还解决了另一个问题。假设你想编写一个函数来打印 <code>int</code> 类型的值：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void printInt(int x)
@@ -65,12 +65,12 @@ void printInt(int x)
     std::cout &lt;&lt; x &lt;&lt; '\n';
 }</code></pre>
 <p data-tx-id="b13">虽然这很直接，但如果我们还希望能够打印 <code>short</code> 或 <code>char</code> 类型的值呢？如果不存在类型转换，就必须分别为 <code>short</code> 和 <code>char</code> 编写不同的打印函数。别忘了还需要为 <code>unsigned char</code>、<code>signed char</code>、<code>unsigned short</code>、<code>wchar_t</code>、<code>char8_t</code>、<code>char16_t</code> 和 <code>char32_t</code> 各编写一个版本！可见事情很快就会变得难以管理。</p>
-<p data-tx-id="b14">numeric promotion 在这里发挥了作用：我们可以编写接受 <code>int</code> 和（或）<code>double</code> 参数的函数（如上面的 <code>printInt()</code> 函数）。随后，可以使用能够通过 numeric promotion 匹配函数参数类型的实参来调用同一段代码。</p>
+<p data-tx-id="b14">数值提升在这里派上了用场：我们可以编写接受 <code>int</code> 和（或）<code>double</code> 参数的函数（如上面的 <code>printInt()</code> 函数），然后用能够通过数值提升匹配函数参数类型的实参来调用同一段代码。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-2" style="clear: both">数值提升的类别</p>
-<p data-tx-id="b16">numeric promotion 规则分为两个子类：<code>integral promotions</code> 和 <code>floating point promotions</code>。只有列在这两个类别中的转换才被视为 numeric promotion。</p>
+<p data-tx-id="b16">数值提升规则分为两个子类：<code>integral promotions</code>（整数提升）和 <code>floating point promotions</code>（浮点提升）。只有列在这两个类别中的转换才被视为数值提升。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-3" style="clear: both">浮点提升</p>
 <p data-tx-id="b18">先从较简单的一类开始。</p>
-<p data-tx-id="b19">根据 <strong>浮点 promotion</strong> 规则，<code>float</code> 类型的值可以转换为 <code>double</code> 类型的值。</p>
+<p data-tx-id="b19">根据<strong>浮点提升（floating point promotion）</strong>规则，<code>float</code> 类型的值可以转换为 <code>double</code> 类型的值。</p>
 <p data-tx-id="b20">这意味着我们可以编写一个接受 <code>double</code> 的函数，然后使用 <code>double</code> 或 <code>float</code> 值调用它：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -88,8 +88,8 @@ int main()
 }</code></pre>
 <p data-tx-id="b21">在第二次调用 <code>printDouble()</code> 时，<code>float</code> 字面量 <code>4.0f</code> 被提升为 <code>double</code>，使实参类型与函数参数类型匹配。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-4" style="clear: both">整数提升</p>
-<p data-tx-id="b23">integral promotion 的规则更复杂。</p>
-<p data-tx-id="b24">根据 <strong>integral promotion</strong> 规则，可以进行以下转换：</p>
+<p data-tx-id="b23">整数提升（integral promotion）的规则更复杂。</p>
+<p data-tx-id="b24">根据<strong>整数提升（integral promotion）</strong>规则，可以进行以下转换：</p>
 <ul>
 <li data-tx-id="b25">signed char 或 signed short 可以转换为 int。</li>
 <li data-tx-id="b26">如果 int 能表示该类型的整个范围，unsigned char、char8_t 和 unsigned short 可以转换为 int；否则转换为 unsigned int。</li>
@@ -97,7 +97,7 @@ int main()
 <li data-tx-id="b28">bool 可以转换为 int，其中 false 变为 0，true 变为 1。</li>
 </ul>
 <p data-tx-id="b29">假设一个字节为 8 bit，且 <code>int</code> 大小为 4 字节或更大（如今通常如此），上述规则基本意味着 <code>bool</code>、<code>char</code>、<code>signed char</code>、<code>unsigned char</code>、<code>signed short</code> 和 <code>unsigned short</code> 都会被提升为 <code>int</code>。</p>
-<p data-tx-id="b30">还有一些使用较少的 integral promotion 规则，可以在 <a href="https://en.cppreference.com/w/cpp/language/implicit_conversion#Integral_promotion">https://en.cppreference.com/w/cpp/language/implicit_conversion#Integral_promotion</a> 查阅。</p>
+<p data-tx-id="b30">还有一些使用较少的整数提升规则，可以在 <a href="https://en.cppreference.com/w/cpp/language/implicit_conversion#Integral_promotion">https://en.cppreference.com/w/cpp/language/implicit_conversion#Integral_promotion</a> 查阅。</p>
 <p data-tx-id="b31">多数情况下，这让我们可以编写一个接受 <code>int</code> 参数的函数，然后用多种其他整数类型调用它。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -119,10 +119,10 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b32">这里有两点值得注意。首先，在某些架构上（例如 int 为 2 字节），某些 unsigned 整数类型可能提升为 <code>unsigned int</code> 而不是 <code>int</code>。</p>
-<p data-tx-id="b33">其次，某些较窄的 unsigned 类型（如 <code>unsigned char</code>）可能提升为较大的 signed 类型（如 <code>int</code>）。因此，integral promotion 虽然保留值，但不一定保留类型的有符号性（signed/unsigned）。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b34" id="sec-5" style="clear: both">并非所有拓宽转换都是 numeric promotion</p>
-<p data-tx-id="b35">在 C++ 中，某些拓宽类型转换（如 <code>char</code> 到 <code>short</code> 或 <code>int</code> 到 <code>long</code>）不被视为 numeric promotion（它们属于 <code>numeric conversions</code>，我们将在接下来的第 <a href="cpp-tutorial__numeric-conversions.html">10.3 课——数值转换</a> 中介绍）。这是因为这些转换无助于实现将较小类型转换为能更高效处理的较大类型这一目标。</p>
-<p data-tx-id="b36">这一区别大多属于学术层面。但在某些情况下，编译器会优先选择 numeric promotion 而不是 numeric 转换。我们在后面的第 <a href="cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html">11.3 课——函数重载决议与有歧义的匹配</a> 中介绍函数重载决议时，会看到这一点产生影响的例子。</p>
+<p data-tx-id="b33">其次，某些较窄的无符号类型（如 <code>unsigned char</code>）可能提升为较大的有符号类型（如 <code>int</code>）。因此，整数提升虽然保留值，但不一定保留类型的有符号性（signed/unsigned）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b34" id="sec-5" style="clear: both">并非所有拓宽转换都是数值提升</p>
+<p data-tx-id="b35">在 C++ 中，某些拓宽类型转换（如 <code>char</code> 到 <code>short</code> 或 <code>int</code> 到 <code>long</code>）不被视为数值提升（它们属于 <code>numeric conversions</code>，我们将在接下来的 <a href="cpp-tutorial__numeric-conversions.html">10.3 -- 数值转换</a> 一课中介绍）。这是因为这些转换无助于实现“将较小类型转换为能更高效处理的较大类型”这一目标。</p>
+<p data-tx-id="b36">这一区别大多属于学术层面。但在某些情况下，编译器会优先选择数值提升而不是数值转换。我们在后面的 <a href="cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html">11.3 -- 函数重载决议与有歧义的匹配</a> 一课中介绍函数重载决议时，会看到这一点产生影响的例子。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__numeric-conversions.html">
 <div class="nav-button nav-button-next">

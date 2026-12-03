@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.7 — std::shared_ptr 的循环依赖问题与 std::weak_ptr</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在上一课中，我们看到了 std::shared_ptr 如何允许多个智能指针共同拥有同一资源。然而，在某些情况下，这会引发问题。请看下面这个例子，其中两个独立对象内部的共享指针互相指向对方：</p>
+<p data-tx-id="b1">在上一课中，我们看到了如何通过 std::shared_ptr 让多个智能指针共同拥有同一资源。然而，在某些情况下，这会引发问题。请看下面这个示例，其中两个独立对象内部的共享指针互相指向对方：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;memory&gt; // for std::shared_ptr
 #include &lt;string&gt;
@@ -89,7 +89,7 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b2">在上面的示例中，我们使用 make_shared() 动态分配了两个 Person 对象 “Lucy” 和 “Ricky”（以确保 lucy 和 ricky 在 main() 结束时被销毁）。然后我们将它们配对（partnerUp）。这会将 “Lucy” 内部的 std::shared_ptr 设为指向 “Ricky”，并将 “Ricky” 内部的 std::shared_ptr 设为指向 “Lucy”。共享指针本来就是用来共享的，因此 lucy 共享指针和 Ricky 的 m_partner 共享指针同时指向 “Lucy”（反之亦然）看起来并无不妥。</p>
+<p data-tx-id="b2">在上面的示例中，我们使用 make_shared() 动态分配了两个 Person 对象 “Lucy” 和 “Ricky”（以确保 lucy 和 ricky 在 main() 结束时销毁）。然后我们将它们配对（partnerUp）。这会将 “Lucy” 内部的 std::shared_ptr 设为指向 “Ricky”，并将 “Ricky” 内部的 std::shared_ptr 设为指向 “Lucy”。共享指针本来就是用来共享的，因此 lucy 共享指针和 Ricky 的 m_partner 共享指针同时指向 “Lucy”（反之亦然）看起来并无不妥。</p>
 <p data-tx-id="b3">然而，该程序并没有按预期执行：</p>
 <pre>Lucy created
 Ricky created
@@ -102,7 +102,7 @@ Lucy is now partnered with Ricky
 <p data-tx-id="b8">随后程序结束——而 Person “Lucy” 和 “Ricky” 都没有被释放！本质上，“Lucy” 阻止了 “Ricky” 被销毁，而 “Ricky” 也阻止了 “Lucy” 被销毁。</p>
 <p data-tx-id="b9">事实证明，只要共享指针形成了循环引用，就会发生这种情况。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-0" style="clear: both">循环引用（Circular references）</p>
-<p data-tx-id="b11"><strong>循环引用（Circular reference）</strong>（也称为 <strong>cyclical 引用</strong> 或 <strong>cycle</strong>）是指一系列引用中，每个对象都引用下一个对象，而最后一个对象又回过头来引用第一个对象，从而形成一个引用闭环。这里的“引用”不一定非得是真正的 C++ 引用——它们可以是指针、唯一 ID 或任何其他标识特定对象的手段。</p>
+<p data-tx-id="b11"><strong>循环引用（Circular reference）</strong>（也称为 <strong>cyclical reference</strong> 或 <strong>cycle</strong>）是指一系列引用中，每个对象都引用下一个对象，而最后一个对象又回过头来引用第一个对象，从而形成一个引用闭环。这里的“引用”不一定非得是真正的 C++ 引用——它们可以是指针、唯一 ID 或任何其他标识特定对象的手段。</p>
 <p data-tx-id="b12">在共享指针的语境下，这些引用就是指针。</p>
 <p data-tx-id="b13">这正是我们在上面看到的场景：“Lucy” 指向 “Ricky”，而 “Ricky” 指向 “Lucy”。如果有三个指针，当 A 指向 B、B 指向 C、C 又指向 A 时，也会出现完全相同的问题。让共享指针形成环的实际后果是，每个对象最终都在维持下一个对象的存活——最后一个对象又维持着第一个对象的存活。因此，这一系列对象中没有一个能够被释放，因为它们都以为还有其他对象需要自己！</p>
 <p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-1" style="clear: both">一个极简案例</p>
@@ -132,7 +132,7 @@ int main()
 <pre>Resource acquired
 </pre>
 <p data-tx-id="b18">仅此而已。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-2" style="clear: both">那么 std::weak_ptr 到底是用来干嘛的？</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-2" style="clear: both">那么 std::weak_ptr 究竟是用来做什么的？</p>
 <p data-tx-id="b20">std::weak_ptr 正是为了解决上述“循环所有权（cyclical ownership）”问题而设计的。std::weak_ptr 是一个观察者（observer）——它可以观察并访问与 std::shared_ptr（或其他 std::weak_ptr）相同的对象，但它不被视为拥有者。请记住，当一个 std::shared_ptr 离开作用域时，它只关心是否还有其他 std::shared_ptr 在共同拥有该对象。std::weak_ptr 并不计入其中！</p>
 <p data-tx-id="b21">让我们用 std::weak_ptr 来解决我们的 Person 问题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -247,7 +247,7 @@ Lucy destroyed
 </pre>
 <p data-tx-id="b27">我们不必担心 std::shared_ptr 变量 “partner” 会引起循环依赖，因为它只是函数内部的一个局部变量。它最终会在函数结束时离开作用域，引用计数也会随之减 1。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-4" style="clear: both">使用 std::weak_ptr 避免悬垂指针</p>
-<p data-tx-id="b29">设想这样一种情况：一个普通的“愚蠢”指针保存着某个对象的地址，随后该对象被销毁。这样的指针就成了悬垂指针，解引用该指针会导致未定义行为。不幸的是，我们没有办法判断一个保存着非空地址的普通指针是否已经悬垂。这正是普通指针危险的重要原因之一。</p>
+<p data-tx-id="b29">设想这样一种情况：一个普通的“哑”指针（dumb pointer）保存着某个对象的地址，随后该对象被销毁。这样的指针就成了悬垂指针，解引用该指针会导致未定义行为。不幸的是，我们没有办法判断一个保存着非空地址的普通指针是否已经悬垂。这正是普通指针危险的重要原因之一。</p>
 <p data-tx-id="b30">因为 std::weak_ptr 不会维持所指向资源的存活，所以同样有可能出现 std::weak_ptr 指向一个已被 std::shared_ptr 释放的资源的情况。不过，std::weak_ptr 藏着一个巧妙的绝招——因为它可以访问对象的引用计数，所以能够判断自己是否指向一个有效的对象！如果引用计数非零，则资源仍然有效；如果引用计数为零，则资源已经被销毁。</p>
 <p data-tx-id="b31">测试 std::weak_ptr 是否有效的最简单方法是使用 <code>expired()</code> 成员函数：如果 std::weak_ptr 指向一个无效对象，它返回 <code>true</code>，否则返回 <code>false</code>。</p>
 <p data-tx-id="b32">下面是一个展示这种行为差异的简单示例：</p>
@@ -295,11 +295,11 @@ Resource destroyed
 Our weak ptr is: expired
 </pre>
 <p data-tx-id="b34"><code>getDumbPtr()</code> 和 <code>getWeakPtr()</code> 都使用智能指针来分配一个 Resource——这个智能指针确保所分配的 Resource 会在函数结束时被销毁。当 <code>getDumbPtr()</code> 返回 Resource* 时，它返回的是一个悬垂指针（因为 std::unique_ptr 在函数结束时销毁了 Resource）。当 <code>getWeakPtr()</code> 返回 std::weak_ptr 时，该 std::weak_ptr 同样指向一个无效对象（因为 std::shared_ptr 在函数结束时销毁了 Resource）。</p>
-<p data-tx-id="b35">在 main() 内部，我们首先测试返回的普通指针是否为 <code>nullptr</code>。由于普通指针仍然保存着已释放资源的地址，这项检查未能拦截住它。<code>main()</code> 根本无法判断这个指针是否已经悬垂。在这个例子中，因为它是一个悬垂指针，如果我们去解引用它，就会导致未定义行为。</p>
+<p data-tx-id="b35">在 main() 内部，我们首先测试返回的普通指针是否为 <code>nullptr</code>。由于普通指针仍然保存着已释放资源的地址，这项检查未能拦截住它。<code>main()</code> 根本无法判断这个指针是否已经悬垂。在这个示例中，由于它是一个悬垂指针，如果我们解引用它，就会引发未定义行为。</p>
 <p data-tx-id="b36">接着，我们测试 <code>weak.expired()</code> 是否为 <code>true</code>。因为 <code>weak</code> 所指向对象的引用计数为 <code>0</code>（所指向的对象已被销毁），所以该表达式求值为 <code>true</code>。这样 <code>main()</code> 中的代码就能知道 <code>weak</code> 指向的是一个无效对象，从而可以相应地做出条件处理！</p>
 <p data-tx-id="b37">请注意，如果一个 std::weak_ptr 已经过期（expired），我们就不应该对它调用 <code>lock()</code>，因为所指向的对象已经被销毁，没有对象可供共享。如果你确实对一个已过期的 std::weak_ptr 调用了 <code>lock()</code>，它将返回一个指向 <code>nullptr</code> 的 std::shared_ptr。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b38" id="sec-5" style="clear: both">总结</p>
-<p data-tx-id="b39">当你需要多个智能指针共同拥有一个资源时，可以使用 std::shared_ptr；当最后一个 std::shared_ptr 离开作用域时，该资源将被释放。当你希望一个智能指针能够查看并使用共享资源，但不参与该资源的所有权时，可以使用 std::weak_ptr。</p>
+<p data-tx-id="b39">当你需要多个智能指针共同拥有一个资源时，可以使用 std::shared_ptr；当最后一个 std::shared_ptr 离开作用域时，该资源就会被释放。当你希望一个智能指针能够查看并使用共享资源，但不参与该资源的所有权时，可以使用 std::weak_ptr。</p>
 <p></p><p class="cpp-section cpp-topline" data-tx-id="b40" id="sec-6" style="clear: both">测验时间（Quiz time）</p><p class="cpp-quiz-question" data-tx-id="b41" style="clear: both">问题 #1</p><p></p>
 <ol start="1">
 <li data-tx-id="b42">修复“一个极简案例”一节中展示的程序，使 Resource 能够被正确释放。不要修改 <code>main()</code> 中的代码。

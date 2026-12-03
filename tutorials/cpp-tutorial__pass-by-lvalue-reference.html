@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.5 — 按左值引用传递</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在前面几课中，我们介绍了 lvalue 引用（<a href="cpp-tutorial__lvalue-references.html">12.3 -- lvalue 引用</a>）和 lvalue 引用 to const（<a href="cpp-tutorial__lvalue-references-to-const.html">12.4 -- 指向 const 的 lvalue 引用</a>）。孤立地看，它们似乎用处不大——既然可以直接使用变量本身，为什么还要给变量创建别名呢？</p>
+<p data-tx-id="b1">在前面几课中，我们介绍了 左值引用（<a href="cpp-tutorial__lvalue-references.html">12.3 -- 左值引用</a>）和指向 const 的 左值引用（<a href="cpp-tutorial__lvalue-references-to-const.html">12.4 -- 指向 const 的 左值引用</a>）。孤立地看，它们似乎用处不大——既然可以直接使用变量本身，为什么还要给变量创建别名呢？</p>
 <p data-tx-id="b2">在本课中，我们终于要揭示引用真正有用的地方。从本章后面开始，你会频繁地看到引用的身影。</p>
 <p data-tx-id="b3">先看一点背景知识。回到 <a href="cpp-tutorial__introduction-to-function-parameters-and-arguments.html">2.4 -- 函数形参与实参简介</a> 一课，我们讨论过 <code>pass by value</code>（按值传递），即把传递给函数的实参（argument）拷贝到函数的形参（parameter）中：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -90,8 +90,8 @@ int main()
 <p data-tx-id="b10">虽然这个程序的行为符合预期，但它的效率很低。与前一个例子完全相同，当调用 <code>printValue()</code> 时，实参 <code>x</code> 会被拷贝到 <code>printValue()</code> 的形参 <code>y</code> 中。然而在这个例子中，实参是一个 <code>std::string</code> 而不是 <code>int</code>，而 <code>std::string</code> 是一个拷贝开销很大的类类型。每次调用 <code>printValue()</code> 时，都会发生一次这样昂贵的拷贝！</p>
 <p data-tx-id="b11">我们可以做得更好。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-1" style="clear: both">按引用传递（Pass by reference）</p>
-<p data-tx-id="b13">在调用函数时避免对实参进行昂贵拷贝的一种方式，就是使用 <code>pass by reference</code>（按引用传递）代替 <code>pass by value</code>（按值传递）。使用 <strong>pass by 引用（按引用传递）</strong>时，我们将函数形参声明为引用类型（或 const 引用类型），而不是普通类型。当函数被调用时，每个引用形参会绑定到对应的实参上。因为引用充当实参的别名，所以不会产生实参的拷贝。</p>
-<p data-tx-id="b14">下面是上面那个例子的改写版，使用按引用传递代替按值传递：</p>
+<p data-tx-id="b13">在调用函数时避免对实参进行昂贵拷贝的一种方式，就是使用 <code>pass by reference</code>（按引用传递）代替 <code>pass by value</code>（按值传递）。使用<strong>按引用传递（pass by reference）</strong>时，需要将函数形参声明为引用类型（或 const 引用类型），而不是普通类型。当函数被调用时，每个引用形参会绑定到对应的实参上。因为引用充当实参的别名，所以不会产生实参的拷贝。</p>
+<p data-tx-id="b14">下面是上例的改写版，使用按引用传递代替按值传递：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
@@ -108,7 +108,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b15">这个程序与前一个完全相同，只是把形参 <code>y</code> 的类型从 <code>std::string</code> 改成了 <code>std::string&amp;</code>（一个 lvalue reference）。现在，当调用 <code>printValue(x)</code> 时，lvalue 引用形参 <code>y</code> 会绑定到实参 <code>x</code>。绑定引用的开销总是微乎其微，而且不需要拷贝 <code>x</code>。由于引用充当被引用对象的别名，当 <code>printValue()</code> 使用引用 <code>y</code> 时，它访问的是真正的实参 <code>x</code>（而不是 <code>x</code> 的副本）。</p>
+<p data-tx-id="b15">这个程序与前一个完全相同，只是把形参 <code>y</code> 的类型从 <code>std::string</code> 改成了 <code>std::string&amp;</code>（一个 左值引用）。现在，当调用 <code>printValue(x)</code> 时，左值引用形参 <code>y</code> 会绑定到实参 <code>x</code>。绑定引用的开销总是微乎其微，而且不需要拷贝 <code>x</code>。由于引用充当被引用对象的别名，当 <code>printValue()</code> 使用引用 <code>y</code> 时，它访问的是真正的实参 <code>x</code>（而不是 <code>x</code> 的副本）。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b16">核心洞见（Key insight）</p>
 <p data-tx-id="b17">按引用传递使我们能够在不拷贝实参的情况下将其传递给函数。</p></div>
@@ -136,7 +136,7 @@ The address of the reference parameter is: 0x7ffd16574de0
 </pre>
 <p data-tx-id="b20">我们可以看到，实参的内存地址与值形参不同，这说明值形参是一个不同的对象。由于它们拥有各自独立的内存地址，为了让值形参拥有与实参相同的值，必须把实参的值拷贝到值形参所占用的内存中。</p>
 <p data-tx-id="b21">另一方面，我们可以看到对引用形参取地址得到的地址与实参的地址完全相同。这意味着引用形参被视为与实参同一个对象。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-2" style="clear: both">按引用传递允许我们修改实参的值</p>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-2" style="clear: both">按引用传递可以修改实参的值</p>
 <p data-tx-id="b23">当对象按值传递时，函数形参接收的是实参的副本。这意味着对形参值的任何修改都只会作用于实参的副本，而不会影响实参本身：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -157,7 +157,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b24">在上面的程序中，由于值形参 <code>y</code> 是 <code>x</code> 的副本，当我们递增 <code>y</code> 时，受影响的只有 <code>y</code>。该程序输出：</p>
+<p data-tx-id="b24">在上述程序中，由于值形参 <code>y</code> 是 <code>x</code> 的副本，递增 <code>y</code> 只会影响 <code>y</code> 本身。该程序输出：</p>
 <pre>value = 5
 value = 5
 </pre>
@@ -185,13 +185,14 @@ int main()
 <pre>value = 5
 value = 6
 </pre>
-<p data-tx-id="b27">在上面的例子中，<code>x</code> 初始值为 <code>5</code>。当调用 <code>addOne(x)</code> 时，引用形参 <code>y</code> 绑定到实参 <code>x</code>。当 <code>addOne()</code> 函数递增引用 <code>y</code> 时，它实际上是在把实参 <code>x</code> 从 <code>5</code> 递增到 <code>6</code>（而不是 <code>x</code> 的副本）。这一修改在 <code>addOne()</code> 执行结束后依然保留。</p>
+<p data-tx-id="b27">上例中，<code>x</code> 初始值为 <code>5</code>。当调用 <code>addOne(x)</code> 时，引用形参 <code>y</code> 绑定到实参 <code>x</code>。当 <code>addOne()</code> 函数递增引用 <code>y</code> 时，它实际上是在把实参 <code>x</code> 从 <code>5</code> 递增到 <code>6</code>（而不是 <code>x</code> 的副本）。这一修改在 <code>addOne()</code> 执行结束后依然保留。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b28">核心洞见（Key insight）</p>
-<p data-tx-id="b29">按指向 non-const 的引用传递，使我们能够编写修改传入实参值的函数。</p></div>
+<p data-tx-id="b29">按指向 non-const 的引用传递，使函数能够修改传入实参的值。
+</p></div>
 <p data-tx-id="b30">让函数能够修改传入实参的值非常有用。设想你写了一个函数，用来判断怪物是否成功攻击了玩家。如果攻击成功，怪物就应对玩家的生命值造成一定伤害。如果你按引用传递玩家对象，函数就能直接修改传入的真实玩家对象的生命值；而如果你按值传递玩家对象，你只能修改玩家对象副本的生命值，这就没那么有用了。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-3" style="clear: both">按引用传递只能接受可修改的 lvalue 实参</p>
-<p data-tx-id="b32">由于指向 non-const 值的引用只能绑定到可修改的 lvalue（本质上是非 const 变量），这意味着按引用传递只能接收作为可修改 lvalue 的实参。在实际应用中，这极大地限制了按 non-const 引用传递的用途，因为这意味着我们不能传入 const 变量或字面量。例如：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-3" style="clear: both">按引用传递只能接受可修改的 左值 实参</p>
+<p data-tx-id="b32">由于指向 non-const 值的引用只能绑定到可修改的 左值（本质上是非 const 变量），这意味着按引用传递只能接收作为可修改 左值 的实参。在实际应用中，这极大地限制了按 non-const 引用传递的用途，因为这意味着我们不能传入 const 变量或字面量。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void printValue(int&amp; y) // y only accepts modifiable lvalues
@@ -217,7 +218,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b34">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b35"><span class="nav-button-lesson-number">12.6</span>按 const lvalue 引用传递
+<div class="nav-button-lesson" data-tx-id="b35"><span class="nav-button-lesson-number">12.6</span>按 const 左值引用传递
       </div>
 </div>
 </div></a>
@@ -226,7 +227,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b37">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b38"><span class="nav-button-lesson-number">12.4</span>指向 const 的 lvalue 引用
+<div class="nav-button-lesson" data-tx-id="b38"><span class="nav-button-lesson-number">12.4</span>指向 const 的 左值引用
       </div>
 </div>
 </div></a>

@@ -51,7 +51,7 @@
 <p data-tx-id="b4"><strong>位掩码（bit mask）</strong>是一组预先定义好的比特，用于选择后续操作将修改哪些特定的比特。</p>
 <p data-tx-id="b5">想象一下现实生活中的场景：你想给窗户边框刷漆。如果不小心，你可能会把漆刷到玻璃上。于是你买来遮蔽胶带，贴在玻璃以及其他任何你不想刷漆的部位。这样当你刷漆时，遮蔽胶带就会挡住油漆，防止它沾到不想刷的地方。最终，只有没有被遮住的部分（你想刷漆的部分）才会被刷上漆。</p>
 <p data-tx-id="b6">位掩码对比特起到的本质上是同样的作用——位掩码会阻挡按位运算符去触碰我们不想修改的比特，只允许访问我们确实想要修改的比特。</p>
-<p data-tx-id="b7">让我们先探索如何定义一些简单的位掩码，然后再向你展示如何使用它们。</p>
+<p data-tx-id="b7">让我们先探索如何定义一些简单的位掩码，然后再演示如何使用它们。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-1" style="clear: both">在 C++14 中定义位掩码</p>
 <p data-tx-id="b9">最简单的一组位掩码是为每个位位置定义一个位掩码。我们用 0 来屏蔽掉不关心的比特，用 1 来表示我们想要修改的比特。</p>
 <p data-tx-id="b10">虽然位掩码可以是字面量，但它们通常被定义为符号常量（symbolic constants），以便赋予有意义的名称并方便复用。</p>
@@ -288,7 +288,7 @@ bit 2 is on
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">flags ^= (mask4 | mask5); // flip bits 4 and 5 at the same time</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b82" id="sec-7" style="clear: both">位掩码与 std::bitset</p>
 <p data-tx-id="b83">std::bitset 支持全套按位运算符。因此，尽管使用成员函数（test、set、reset 和 flip）来修改单个比特更简单，但如果你愿意，也可以使用按位运算符和位掩码。</p>
-<p data-tx-id="b84">为什么你会想这样做呢？因为成员函数一次只允许你修改单个比特，而按位运算符允许你一次修改多个比特。</p>
+<p data-tx-id="b84">为什么要这样做呢？因为成员函数一次只能修改单个比特，而按位运算符可以一次修改多个比特。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
 #include &lt;iostream&gt;
 
@@ -389,17 +389,17 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b90">这里有两点需要注意：首先，std::bitset 并没有提供一个好用的成员函数来使用位掩码查询比特。因此，如果你想使用位掩码而不是位置索引，就必须使用<em>按位与</em>来查询比特。其次，我们使用了 any() 函数（如果有任何比特被置位则返回 true，否则返回 false）来查看我们查询的比特是处于开启还是关闭状态。</p>
+<p data-tx-id="b90">这里有两点需要注意：首先，std::bitset 并没有提供方便使用位掩码来查询比特的成员函数。因此，如果你想使用位掩码而不是位置索引，就必须使用<em>按位与</em>来查询比特。其次，我们使用了 any() 函数（如果有任何比特被置位则返回 true，否则返回 false）来查看我们查询的比特是处于开启还是关闭状态。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b91" id="sec-9" style="clear: both">位标志何时最有用？</p>
 <p data-tx-id="b92">敏锐的读者可能会注意到，上面的例子实际上并没有节省任何内存。8 个独立的布尔值通常占用 8 字节。而上面的例子（使用 std::uint8_t）却用了 9 字节——8 字节用于定义位掩码，1 字节用于标志变量！</p>
-<p data-tx-id="b93">当你拥有大量相同的标志变量时，位标志才最有意义。例如，在上面的例子中，想象你不是只有 1 个角色（me），而是有 100 个。如果你为每个角色使用 8 个布尔值（对应每种可能的状态），就会占用 800 字节的内存。而使用位标志，你只需要 8 字节用于位掩码，100 字节用于位标志变量，总共只占 108 字节内存——内存占用大约减少了 8 倍。</p>
+<p data-tx-id="b93">当你拥有大量相同的标志变量时，位标志才最有意义。例如，在上面的例子中，想象你不是只有 1 个角色（me），而是有 100 个。如果你为每个角色使用 8 个布尔值（对应每种可能的状态），就会占用 800 字节的内存。而使用位标志，你只需要 8 字节用于位掩码，100 字节用于位标志变量，总共只占 108 字节内存——内存占用约为原来的八分之一。</p>
 <p data-tx-id="b94">对于大多数程序而言，使用位标志所节省的内存量不值得为此增加代码复杂度。但在存在成千上万甚至数百万个相似对象的程序中，使用位标志可以大幅减少内存占用。这是一项放在你的工具箱中、以备不时之需的实用优化技术。</p>
 <p data-tx-id="b95">还有另一种情况，位标志和位掩码也非常有意义。想象你有一个函数，它可以接受 32 个不同选项的任意组合。编写该函数的一种方法是使用 32 个独立的布尔形参：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void someFunction(bool option1, bool option2, bool option3, bool option4, bool option5, bool option6, bool option7, bool option8, bool option9, bool option10, bool option11, bool option12, bool option13, bool option14, bool option15, bool option16, bool option17, bool option18, bool option19, bool option20, bool option21, bool option22, bool option23, bool option24, bool option25, bool option26, bool option27, bool option28, bool option29, bool option30, bool option31, bool option32);</code></pre>
-<p data-tx-id="b96">希望你会给形参起更具描述性的名字，但这里的重点是向你展示这个形参列表是多么冗长令人讨厌。</p>
+<p data-tx-id="b96">希望你在实际编码中会给形参起更具描述性的名字，但这里的重点是展示这样的形参列表有多么冗长繁琐。</p>
 <p data-tx-id="b97">然后，当你想以选项 10 和选项 32 为 true 来调用该函数时，你必须这样写：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">someFunction(false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, true);</code></pre>
-<p data-tx-id="b98">这简直难以阅读（究竟是选项 9、10 还是 11 被设为了 true？），而且还意味着你必须记住哪个实参对应哪个选项（设置“编辑标志”到底是第 9、10 还是第 11 个形参？）。</p>
+<p data-tx-id="b98">这简直难以阅读（究竟把选项 9、10 还是 11 设为了 true？），而且还意味着你必须记住哪个实参对应哪个选项（设置“编辑标志”到底是第 9、10 还是第 11 个形参？）。</p>
 <p data-tx-id="b99">相反，如果你像这样使用位标志来定义函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void someFunction(std::bitset&lt;32&gt; options);</code></pre>
 <p data-tx-id="b100">那么你就可以使用位标志只传入你想要的选项：</p>

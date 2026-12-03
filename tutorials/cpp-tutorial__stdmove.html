@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.4 — std::move</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">一旦你开始更频繁地使用移动语义，就会遇到这样一种情况：你想触发移动语义，但手头要处理的对象却是 lvalue，而不是 rvalue。请看下面这个 swap 函数作为示例：</p>
+<p data-tx-id="b1">一旦你开始更频繁地使用移动语义，就会遇到这样一种情况：你想触发移动语义，但手头要处理的对象却是 左值，而不是 右值。请看下面这个 swap 函数作为示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
@@ -72,7 +72,7 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b2">传入两个类型为 T（本例中为 std::string）的对象后，该函数通过制作三次拷贝来交换它们的值。因此，该程序输出：</p>
+<p data-tx-id="b2">该函数接收两个类型为 T（本例中为 std::string）的对象，通过制作三次拷贝来交换它们的值。因此，该程序输出：</p>
 <pre>x: abc
 y: de
 x: de
@@ -80,10 +80,10 @@ y: abc
 </pre>
 <p data-tx-id="b3">正如我们在上一课中所展示的，制作拷贝可能效率低下。而这个版本的 swap 制作了 3 次拷贝，这会导致大量多余的字符串创建和销毁，速度很慢。</p>
 <p data-tx-id="b4">然而，在这里进行拷贝并不是必需的。我们真正想做的只是交换 a 和 b 的值，这完全可以用 3 次移动来同样出色地完成！因此，如果我们从拷贝语义切换到移动语义，就能让代码性能更高。</p>
-<p data-tx-id="b5">但该怎么做呢？这里的问题在于形参 a 和 b 是 lvalue 引用，而不是 rvalue 引用，所以我们没有办法调用移动构造函数和移动赋值运算符，而默认只能得到拷贝构造函数和拷贝赋值的行为。我们该怎么办呢？</p>
+<p data-tx-id="b5">但该怎么做呢？这里的问题在于形参 a 和 b 是 左值引用，而不是 右值引用，所以我们没有办法调用移动构造函数和移动赋值运算符，而默认只能得到拷贝构造函数和拷贝赋值的行为。我们该怎么办呢？</p>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">std::move</p>
-<p data-tx-id="b7">在 C++11 中，std::move 是一个标准库函数，它（使用 static_cast）将实参强制转换为 rvalue 引用，以便能够触发移动语义。因此，我们可以使用 std::move 将一个 lvalue 转换为一种“优先被移动而不是被拷贝”的类型。std::move 定义在 <utility> 头文件中。</utility></p>
-<p data-tx-id="b8">下面是与上面相同的程序，但使用了一个 mySwapMove() 函数，该函数利用 std::move 将我们的 lvalue 转换为 rvalue，从而得以调用移动语义：</p>
+<p data-tx-id="b7">在 C++11 中，std::move 是一个标准库函数，它（使用 static_cast）将实参强制转换为 右值引用，以便能够触发移动语义。因此，我们可以使用 std::move 将一个 左值 转换为一种“优先被移动而不是被拷贝”的类型。std::move 定义在 &lt;utility&gt; 头文件中。</p>
+<p data-tx-id="b8">下面是与上面相同的程序，但使用了一个 mySwapMove() 函数，该函数利用 std::move 将我们的 左值 转换为 右值，从而得以调用移动语义：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 #include &lt;utility&gt; // for std::move
@@ -117,10 +117,10 @@ y: de
 x: de
 y: abc
 </pre>
-<p data-tx-id="b10">但它的效率高得多。当初始化 tmp 时，我们没有制作 x 的拷贝，而是使用 std::move 将 lvalue 变量 x 转换为 rvalue。由于形参是 rvalue，移动语义被触发，x 被移动到了 tmp 中。</p>
-<p data-tx-id="b11">再经过几次交换，变量 x 的值被移动到了 y，而 y 的值被移动到了 x。</p>
+<p data-tx-id="b10">但它的效率高得多。当初始化 tmp 时，我们没有制作 x 的拷贝，而是使用 std::move 将 左值 变量 x 转换为 右值。由于形参是 右值，移动语义随即触发，x 就被移动到了 tmp 中。</p>
+<p data-tx-id="b11">再经过几次交换，变量 x 的值就移动到了 y，而 y 的值也移动到了 x。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-1" style="clear: both">另一个示例</p>
-<p data-tx-id="b13">当用 lvalue 向容器（例如 std::vector）填充元素时，我们也可以使用 std::move。</p>
+<p data-tx-id="b13">当用 左值 向容器（例如 std::vector）填充元素时，我们也可以使用 std::move。</p>
 <p data-tx-id="b14">在下面的程序中，我们首先使用拷贝语义向 vector 添加一个元素，然后使用移动语义向 vector 添加一个元素。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -158,13 +158,13 @@ Moving str
 str:
 vector: Knock Knock
 </pre>
-<p data-tx-id="b16">在第一种情况下，我们向 push_back() 传递了一个 lvalue，因此它使用拷贝语义向 vector 添加元素。正因如此，str 中的值保持不变。</p>
-<p data-tx-id="b17">在第二种情况下，我们向 push_back() 传递了一个 rvalue（实际上是通过 std::move 转换后的 lvalue），因此它使用移动语义向 vector 添加元素。这更加高效，因为 vector 元素可以直接窃取该字符串的值，而无需拷贝它。</p>
+<p data-tx-id="b16">在第一种情况下，我们向 push_back() 传递了一个 左值，因此它使用拷贝语义向 vector 添加元素。正因如此，str 中的值保持不变。</p>
+<p data-tx-id="b17">在第二种情况下，我们向 push_back() 传递了一个 右值（实际上是通过 std::move 转换后的 左值），因此它使用移动语义向 vector 添加元素。这更加高效，因为 vector 元素可以直接窃取该字符串的值，而无需拷贝它。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-2" style="clear: both">被移出（Moved-from）的对象将处于有效但可能不确定的状态</p>
-<p data-tx-id="b19">当我们从临时对象移出值时，被移出对象剩下什么值并不重要，因为临时对象无论如何都会立即被销毁。但是对于我们使用了 std::move() 的 lvalue 对象呢？因为在其值被移出后我们仍然可以继续访问这些对象（例如在上面的例子中，我们在 <code>str</code> 被移动后打印了它的值），所以了解它们最终会处于什么状态是很有用的。</p>
-<p data-tx-id="b20">对此有两种观点。一种观点认为，被移出的对象应当被重置回某种默认/零状态，此时对象不再拥有任何资源。我们在上面就看到了这样的例子，其中 <code>str</code> 被清空成了空字符串。</p>
+<p data-tx-id="b19">当我们从临时对象移出值时，被移出对象剩下什么值并不重要，因为临时对象无论如何都会立即被销毁。但是对于我们使用了 std::move() 的 左值 对象呢？因为在其值被移出后我们仍然可以继续访问这些对象（例如在上面的示例中，我们在 <code>str</code> 被移动后打印了它的值），所以了解它们最终会处于什么状态是很有用的。</p>
+<p data-tx-id="b20">对此有两种观点。一种观点认为，被移出的对象应当重置回某种默认/零状态，此时对象不再拥有任何资源。我们在上面就看到了这样的例子，其中 <code>str</code> 被清空成了空字符串。</p>
 <p data-tx-id="b21">另一种观点认为，我们应当怎么方便怎么来，如果不方便清理被移出的对象，就不必强迫自己去清空它。</p>
-<p data-tx-id="b22">那么标准库在这种情况下是怎么做的呢？对此，C++ 标准规定：“除非另有说明，否则[C++ 标准库中定义类型的]被移出对象应当被置于一种有效但未指定的状态（valid but unspecified state）。”</p>
+<p data-tx-id="b22">那么标准库在这种情况下是怎么做的呢？对此，C++ 标准规定：“除非另有说明，否则[C++ 标准库中定义类型的]被移出对象应当处于一种有效但未指定的状态（valid but unspecified state）。”</p>
 <p data-tx-id="b23">在上面的示例中，当作者对 <code>str</code> 调用 <code>std::move</code> 后打印它的值时，它打印了一个空字符串。然而，这并不是标准强制要求的，它本可以打印任何有效的字符串，包括空字符串、原字符串或任何其他有效字符串。因此，我们应当避免使用被移出对象的值，因为其结果取决于具体实现。</p>
 <p data-tx-id="b24">在某些情况下，我们希望复用一个值已被移出的对象（而不是分配一个新对象）。例如，在上面 mySwapMove() 的实现中，我们先将资源从 <code>a</code> 中移出，然后再将另一个资源移入 <code>a</code>。这是完全没问题的，因为在将 <code>a</code> 移出之后、到给 <code>a</code> 赋予新的确定值之前，我们从未读取过 a 的值。</p>
 <p data-tx-id="b25">对于一个被移出的对象，调用任何不依赖于对象当前值的函数都是安全的。这意味着我们可以设置或重置被移出对象的值（使用 <code>operator=</code>，或任何种类的 <code>clear()</code> 或 <code>reset()</code> 成员函数）。我们也可以测试被移出对象的状态（例如使用 <code>empty()</code> 查看对象是否有值）。但是，我们应当避免调用像 <code>operator[]</code> 或 <code>front()</code>（返回容器中的第一个元素）这样的函数，因为这些函数依赖于容器中有元素，而被移出的容器可能有元素，也可能没有。</p>
@@ -177,10 +177,10 @@ vector: Knock Knock
 <p data-tx-id="b30">如果我们想将一个智能指针所管理的内容转移给另一个智能指针，它也非常有用。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b31">相关内容</p>
-<p data-tx-id="b32"><code>std::move()</code> 还有一个很有用的变体叫做 <code>std::move_if_noexcept()</code>，如果对象拥有 <code>noexcept</code> 移动构造函数，它会返回一个可移动的 rvalue，否则返回一个可拷贝的 lvalue。我们在第 <a href="cpp-tutorial__stdmove_if_noexcept.html">27.10 — std::move_if_noexcept</a> 课中介绍它。
+<p data-tx-id="b32"><code>std::move()</code> 还有一个很有用的变体叫做 <code>std::move_if_noexcept()</code>，如果对象拥有 <code>noexcept</code> 移动构造函数，它会返回一个可移动的 右值，否则返回一个可拷贝的 左值。我们在第 <a href="cpp-tutorial__stdmove_if_noexcept.html">27.10 — std::move_if_noexcept</a> 课中介绍它。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-4" style="clear: both">总结</p>
-<p data-tx-id="b34">每当我们希望将 lvalue 当作 rvalue 对待，以期调用移动语义而非拷贝语义时，都可以使用 std::move。</p>
+<p data-tx-id="b34">每当我们希望将 左值 当作 右值 对待，以期调用移动语义而非拷贝语义时，都可以使用 std::move。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__stdunique_ptr.html">
 <div class="nav-button nav-button-next">

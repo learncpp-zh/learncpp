@@ -159,7 +159,8 @@ int main()
 <p data-tx-id="b16">就像函数模板是用于实例化函数的模板定义一样，<strong>类模板（class template）</strong>是用于实例化类类型的模板定义。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b17">提醒</p>
-<p data-tx-id="b18">“类类型（class type）”是指结构体、类或 union 类型。虽然为了简单起见我们将用结构体来演示“类模板”，但这里的所有内容同样完全适用于类。</p></div>
+<p data-tx-id="b18">“类类型（class type）”是指结构体（struct）、类（class）或联合体（union）类型。虽然为了简单起见我们将用结构体来演示“类模板”，但这里的所有内容同样完全适用于类。
+</p></div>
 <p data-tx-id="b19">提醒一下，这是我们的 <code>int</code> 配对结构体定义：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Pair
 {
@@ -316,7 +317,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b41">要定义多个模板类型，只需在模板形参声明中用逗号分隔每个所需的模板类型即可。在上面的例子中，我们定义了两个不同的模板类型，一个名为 <code>T</code>，另一个名为 <code>U</code>。<code>T</code> 和 <code>U</code> 的实际模板类型实参可以不同（如上面 <code>p1</code> 和 <code>p2</code> 的情况），也可以相同（如 <code>p3</code> 的情况）。</p>
+<p data-tx-id="b41">要定义多个模板类型，只需在模板形参声明中用逗号分隔每个所需的模板类型即可。上例中，我们定义了两个不同的模板类型，一个名为 <code>T</code>，另一个名为 <code>U</code>。<code>T</code> 和 <code>U</code> 的实际模板类型实参可以不同（如上面 <code>p1</code> 和 <code>p2</code> 的情况），也可以相同（如 <code>p3</code> 的情况）。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-5" style="clear: both">让函数模板适用于多种类类型</p>
 <p data-tx-id="b43">考虑上面例子中的 <code>print()</code> 函数模板：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, typename U&gt;
@@ -362,7 +363,7 @@ int main()
     
     return 0;
 }</code></pre>
-<p data-tx-id="b47">在上面的例子中，我们重写了 <code>print()</code>，使其仅有一个类型模板形参（<code>T</code>），这将匹配任何类型。只要某个类类型拥有 <code>first</code> 和 <code>second</code> 成员，该函数体就能成功编译。我们分别用 <code>Pair&lt;double, int&gt;</code> 类型的对象和 <code>Point</code> 类型的对象调用 <code>print()</code> 演示了这一点。</p>
+<p data-tx-id="b47">上例中，我们重写了 <code>print()</code>，使其仅有一个类型模板形参（<code>T</code>），这将匹配任何类型。只要某个类类型拥有 <code>first</code> 和 <code>second</code> 成员，该函数体就能成功编译。我们分别用 <code>Pair&lt;double, int&gt;</code> 类型的对象和 <code>Point</code> 类型的对象调用 <code>print()</code> 演示了这一点。</p>
 <p data-tx-id="b48">有一种情况可能会造成误导。来看下面这个版本的 <code>print()</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, typename U&gt;
 struct Pair // defines a class type named Pair
@@ -377,7 +378,7 @@ void print(Pair p)       // this refers to template parameter Pair, not class ty
     std::cout &lt;&lt; '[' &lt;&lt; p.first &lt;&lt; ", " &lt;&lt; p.second &lt;&lt; ']';
 }</code></pre>
 <p data-tx-id="b49">你可能会以为这个函数只有在传入 <code>Pair</code> 类类型实参时才会匹配。但实际上，这个版本的 <code>print()</code> 在功能上与前面模板形参名为 <code>T</code> 的版本完全相同，它会匹配<em>任何</em>类型！问题在于，当我们将 <code>Pair</code> 定义为类型模板形参时，它会遮蔽全局作用域中对 <code>Pair</code> 名称的其他使用。因此在函数模板内部，<code>Pair </code> 指代的是模板形参 <code>Pair</code>，而不是类类型 <code>Pair</code>。而由于类型模板形参会匹配任意类型，这个 <code>Pair</code> 就会匹配任意实参类型，而不仅仅是类类型 <code>Pair</code>！</p>
-<p data-tx-id="b50">这正是一个很好的理由，说明我们应当坚持使用简单的模板形参名称，如 <code>T</code>、<code>U</code>、<code>N</code>，因为它们不太可能遮蔽类类型名。</p>
+<p data-tx-id="b50">因此，我们应当坚持使用简单的模板形参名称，如 <code>T</code>、<code>U</code>、<code>N</code>，因为它们不太可能遮蔽类类型名。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b51" id="sec-6" style="clear: both">std::pair</p>
 <p data-tx-id="b52">由于处理成对的数据非常常见，C++ 标准库在 <code>&lt;utility&gt;</code> 头文件中提供了一个名为 <code>std::pair</code> 的类模板，其定义与上一节中带有多个模板类型的 <code>Pair</code> 类模板完全一致。事实上，我们可以直接用 <code>std::pair</code> 替换掉我们自己写的 <code>pair</code> 结构体：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;

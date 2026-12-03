@@ -45,10 +45,10 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">25.3 — override、final 说明符与协变返回类型</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">为解决继承的一些常见问题，C++ 提供两个与继承相关的 identifier：<code>override</code> 和 <code>final</code>。注意，它们不是关键字，而是只在特定上下文中具有特殊含义的普通单词。C++ 标准称它们为“具有特殊含义的 identifier”，但通常也称为 “specifier”。</p>
-<p data-tx-id="b2">虽然 final 不太常用，override 却是非常好的补充，应经常使用。本节将介绍二者，以及虚函数 override 返回类型必须匹配这一规则的一个例外。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">Override specifier</p>
-<p data-tx-id="b4">如上一节所述，只有 signature 和返回类型完全匹配时，派生类虚函数才被视为 override。这可能导致无意间出现问题：原本想作为 override 的函数实际上并不是。</p>
+<p data-tx-id="b1">为解决继承的一些常见问题，C++ 提供两个与继承相关的标识符：<code>override</code> 和 <code>final</code>。注意，它们不是关键字，而是只在特定上下文中具有特殊含义的普通单词。C++ 标准称它们为“具有特殊含义的标识符（identifiers with special meaning）”，但通常也称为“说明符（specifiers）”。</p>
+<p data-tx-id="b2">虽然 final 不太常用，override 却是非常好的补充，应经常使用。本节将介绍二者，以及虚函数覆写返回类型必须匹配这一规则的一个例外。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">override 说明符</p>
+<p data-tx-id="b4">如上一节所述，只有签名和返回类型完全匹配时，派生类虚函数才被视为覆写。这可能导致无意间出现问题：原本想作为覆写的函数实际上并不是。</p>
 <p data-tx-id="b5">请看下面的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string_view&gt;
@@ -76,14 +76,14 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b6">由于 rBase 是引用 B 对象的 A 引用，这里的意图是使用虚函数访问 B::getName1() 和 B::getName2()。但由于 B::getName1() 的参数不同，使用 short 而不是 int，它不被视为 A::getName1() 的 override。更隐蔽的是，B::getName2() 是 const 而 A::getName2() 不是，因此 B::getName2() 也不被视为 A::getName2() 的 override。</p>
+<p data-tx-id="b6">由于 rBase 是引用 B 对象的 A 引用，这里的意图是使用虚函数访问 B::getName1() 和 B::getName2()。但由于 B::getName1() 的参数不同（使用 short 而不是 int），它不被视为 A::getName1() 的覆写。更隐蔽的是，B::getName2() 是 const 而 A::getName2() 不是，因此 B::getName2() 也不被视为 A::getName2() 的覆写。</p>
 <p data-tx-id="b7">因此，程序打印：</p>
 <pre>A
 A
 </pre>
-<p data-tx-id="b8">在这个特定例子中，A 和 B 只是打印名称，因此比较容易看出 override 出错，调用了错误的虚函数。但在更复杂的程序中，函数的行为或返回值没有打印出来，这类问题可能非常难以调试。</p>
-<p data-tx-id="b9">为帮助处理本意是 override 却实际不是的函数，可以将 <code>override</code> specifier 应用于任何虚函数，告诉编译器强制检查该函数确实是 override。<code>override</code> specifier 放在成员函数声明的末尾，与函数级 <code>const</code> 的位置相同。如果成员函数同时是 <code>const</code> 和 override，则 <code>const</code> 必须位于 <code>override</code> 之前。</p>
-<p data-tx-id="b10">如果标记为 <code>override</code> 的函数没有覆盖基类函数，或将其用于 non-虚函数，编译器会将该函数标记为错误。</p>
+<p data-tx-id="b8">在这个特定示例中，A 和 B 只是打印名称，因此比较容易看出覆写出错，调用了错误的虚函数。但在更复杂的程序中，函数的行为或返回值没有打印出来，这类问题可能非常难以调试。</p>
+<p data-tx-id="b9">为帮助处理本意是覆写却实际不是的函数，可以将 <code>override</code> 说明符应用于任何虚函数，告诉编译器强制检查该函数确实是覆写。<code>override</code> 说明符放在成员函数声明的末尾（与函数级 <code>const</code> 的位置相同）。如果成员函数同时是 <code>const</code> 和覆写，则 <code>const</code> 必须位于 <code>override</code> 之前。</p>
+<p data-tx-id="b10">如果标记为 <code>override</code> 的函数没有覆盖基类函数，或将其用于 非虚函数，编译器会将该函数标记为错误。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
 
 class A
@@ -107,18 +107,19 @@ int main()
 {
 	return 0;
 }</code></pre>
-<p data-tx-id="b11">上面的程序产生两个编译错误：B::getName1() 一个，B::getName2() 一个，因为它们都没有覆盖之前的函数。B::getName3() 覆盖了 A::getName3()，因此该行没有错误。</p>
-<p data-tx-id="b12">由于使用 override specifier 没有性能损失，并有助于确保确实覆盖了预期函数，所有 virtual override 函数都应使用 override specifier 标记。此外，由于 override specifier 已隐含 virtual，无需再使用 virtual 关键字标记使用 override specifier 的函数。</p>
+<p data-tx-id="b11">上面的程序产生两个编译错误：B::getName1() 一个，B::getName2() 一个，因为它们都没有覆写之前的函数。B::getName3() 覆写了 A::getName3()，因此该行没有错误。</p>
+<p data-tx-id="b12">由于使用 override 说明符没有性能损失，并有助于确保确实覆写了预期函数，所有虚覆写函数都应使用 override 说明符标记。此外，由于 override 说明符已隐含 virtual，无需再使用 virtual 关键字标记使用 override 说明符的函数。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b13">最佳实践（Best practice）</p>
 <p data-tx-id="b14">基类中的虚函数使用 virtual 关键字。</p>
-<p data-tx-id="b15">派生类中的 override 函数使用 override specifier，而不使用 virtual 关键字。这也包括 virtual 析构函数。</p></div>
+<p data-tx-id="b15">派生类中的覆写函数使用 override 说明符，而不使用 virtual 关键字。这也包括虚析构函数。
+</p></div>
 <div class="cpp-note cpp-lightpurplebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b16">规则</p>
 <p data-tx-id="b17">如果成员函数同时是 <code>const</code> 和 <code>override</code>，必须先写 <code>const</code>。<code>const override</code> 正确，<code>override const</code> 不正确。</p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-1" style="clear: both">Final specifier</p>
-<p data-tx-id="b19">有时你可能不希望别人覆盖虚函数，或从某个类 继承。可以使用 final specifier 告诉编译器强制执行这一限制。如果使用者尝试覆盖标记为 final 的函数或继承标记为 final 的类，编译器会报编译错误。</p>
-<p data-tx-id="b20">希望限制使用者覆盖函数时，<strong>final specifier</strong> 放在与 override specifier 相同的位置，如下所示：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-1" style="clear: both">final 说明符</p>
+<p data-tx-id="b19">有时你可能不希望别人覆写虚函数，或从某个类继承。可以使用 final 说明符告诉编译器强制执行这一限制。如果使用者尝试覆写标记为 final 的函数或继承标记为 final 的类，编译器会报编译错误。</p>
+<p data-tx-id="b20">希望限制使用者覆写函数时，<strong>final 说明符</strong>放在与 override 说明符相同的位置，如下所示：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
 
 class A
@@ -139,8 +140,8 @@ class C : public B
 public:
 	std::string_view getName() const override { return "C"; } // compile error: overrides B::getName(), which is final
 };</code></pre>
-<p data-tx-id="b21">在上述代码中，B::getName() 覆盖 A::getName()，这没有问题。但 B::getName() 使用了 final specifier，意味着继续覆盖该函数应被视为错误。C::getName() 确实尝试覆盖 B::getName()；这里的 override specifier 与此无关，只是出于良好实践而添加。因此编译器会报错。</p>
-<p data-tx-id="b22">希望阻止从某个类 继承时，将 final specifier 放在类 名称之后：</p>
+<p data-tx-id="b21">在上述代码中，B::getName() 覆写 A::getName()，这没有问题。但 B::getName() 使用了 final 说明符，意味着继续覆写该函数应被视为错误。C::getName() 确实尝试覆写 B::getName()（这里的 override 说明符与此无关，只是出于良好实践而添加），因此编译器会报错。</p>
+<p data-tx-id="b22">希望阻止从某个类继承时，将 final 说明符放在类名称之后：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
 
 class A
@@ -161,8 +162,8 @@ public:
 	std::string_view getName() const override { return "C"; }
 };</code></pre>
 <p data-tx-id="b23">在上例中，类 B 被声明为 final。因此 C 尝试继承 B 时，编译器会报编译错误。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-2" style="clear: both">Covariant 返回类型</p>
-<p data-tx-id="b25">有一种特殊情况：派生类虚函数 override 的返回类型可以不同于基类，仍被视为匹配的 override。如果虚函数的返回类型是指向某个类 的指针或引用，override 函数可以返回指向其派生类的指针或引用。这称为 <strong>covariant 返回类型</strong>（协变返回类型）。下面是一个例子：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-2" style="clear: both">协变返回类型（Covariant return types）</p>
+<p data-tx-id="b25">有一种特殊情况：派生类虚函数覆写的返回类型可以不同于基类，仍被视为匹配的覆写。如果虚函数的返回类型是指向某个类的指针或引用，覆写函数可以返回指向其派生类的指针或引用。这称为<strong>协变返回类型（covariant return types）</strong>。下面是一个示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string_view&gt;
 
@@ -198,12 +199,12 @@ returned a Derived
 called Derived::getThis()
 returned a Base
 </pre>
-<p data-tx-id="b27">关于 covariant 返回类型的一个有趣说明：C++ 无法动态选择类型，因此总会得到与实际调用的函数版本相匹配的类型。</p>
-<p data-tx-id="b28">在上例中，首先调用 d.getThis()。由于 d 是 Derived，这会调用 Derived::getThis() 并返回 <code>Derived*</code>，随后使用这个 <code>Derived*</code> 调用 non-虚函数 Derived::printType()。</p>
-<p data-tx-id="b29">接下来是有趣的情况：调用 b-&gt;getThis()。变量 b 是指向 Derived 对象的 Base 指针。Base::getThis() 是虚函数，因此这里调用 Derived::getThis()。虽然 Derived::getThis() 返回 <code>Derived*</code>，但由于该函数的 Base 版本返回 <code>Base*</code>，返回的 Derived* 会向上转换为 <code>Base*</code>。由于 Base::printType() 是 non-virtual，最终调用 Base::printType()。</p>
+<p data-tx-id="b27">关于协变返回类型的一个有趣说明：C++ 无法动态选择类型，因此总会得到与实际调用的函数版本相匹配的类型。</p>
+<p data-tx-id="b28">在上例中，首先调用 d.getThis()。由于 d 是 Derived，这会调用 Derived::getThis() 并返回 <code>Derived*</code>，随后使用这个 <code>Derived*</code> 调用非虚函数 Derived::printType()。</p>
+<p data-tx-id="b29">接下来是有趣的情况：调用 b-&gt;getThis()。变量 b 是指向 Derived 对象的 Base 指针。Base::getThis() 是虚函数，因此这里调用 Derived::getThis()。虽然 Derived::getThis() 返回 <code>Derived*</code>，但由于该函数的 Base 版本返回 <code>Base*</code>，返回的 Derived* 会向上转换为 <code>Base*</code>。由于 Base::printType() 是非虚函数，最终调用 Base::printType()。</p>
 <p data-tx-id="b30">换句话说，在上例中，只有一开始就在静态类型为 Derived 的对象上调用 getThis()，才会得到 <code>Derived*</code>。</p>
-<p data-tx-id="b31">注意，如果 printType() 是 virtual 而不是 non-virtual，b-&gt;getThis() 的结果（<code>Base*</code> 类型的对象）会经过虚函数 resolution，并调用 Derived::printType()。</p>
-<p data-tx-id="b32">Covariant 返回类型常用于 virtual 成员函数返回指向包含该成员函数的类 的指针或引用，例如 Base::getThis() 返回 <code>Base*</code>，Derived::getThis() 返回 <code>Derived*</code>。但这并非严格要求：只要 override 成员函数的返回类型派生自 base virtual 成员函数的返回类型，就可以使用 covariant 返回类型。</p>
+<p data-tx-id="b31">注意，如果 printType() 是虚函数而不是非虚函数，b-&gt;getThis() 的结果（<code>Base*</code> 类型的对象）会经过虚函数决议，并调用 Derived::printType()。</p>
+<p data-tx-id="b32">协变返回类型常用于虚成员函数返回指向包含该成员函数的类的指针或引用，例如 Base::getThis() 返回 <code>Base*</code>，Derived::getThis() 返回 <code>Derived*</code>。但这并非严格要求：只要覆写成员函数的返回类型派生自基类虚成员函数的返回类型，就可以使用协变返回类型。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-3" style="clear: both">测验时间（Quiz time）</p>
 <p class="cpp-quiz-question" data-tx-id="b34" style="clear: both">问题 1</p>
 <p data-tx-id="b35">下面的程序输出什么？</p>
@@ -287,24 +288,26 @@ int main()
 AA
 AB
 </pre>
-<p data-tx-id="b37">在所有情况下，由于 <code>get()</code> 具有 covariant 返回类型，<code>get()</code> 的返回类型将是隐式对象的 <code>get()</code> 成员函数的返回类型。</p>
+<p data-tx-id="b37">在所有情况下，由于 <code>get()</code> 具有协变返回类型，<code>get()</code> 的返回类型将是隐式对象的 <code>get()</code> 成员函数的返回类型。</p>
 <p data-tx-id="b38">情况 1 很直接。两个语句中，<code>d.get()</code> 都调用 <code>D::get()</code>，返回 <code>m_b</code>。由于在类型为 <code>D</code> 的 <code>d</code> 上调用 <code>get()</code>，使用 <code>D::get()</code> 的返回类型，即 <code>B&amp;</code>。对 <code>print()</code> 和 <code>vprint()</code> 的调用分别解析为 <code>B::print()</code> 和 <code>B::vprint()</code>。</p>
 <p data-tx-id="b39">情况 2 也很直接。两个语句中，<code>c.get()</code> 都调用 <code>C::get()</code>，返回 <code>m_a</code>。由于在类型为 <code>C</code> 的 <code>c</code> 上调用 <code>get()</code>，使用 <code>C::get()</code> 的返回类型，即 <code>A&amp;</code>。对 <code>print()</code> 和 <code>vprint()</code> 的调用分别解析为 <code>A::print()</code> 和 <code>A::vprint()</code>。</p>
-<p data-tx-id="b40">情况 3 比较有趣。<code>ref</code> 是引用 <code>D</code> 的 <code>C&amp;</code>。<code>ref.get()</code> 是虚函数，因此 <code>ref.get()</code> 通过虚拟解析到 <code>D::get()</code>，返回 <code>m_b</code>。但是 <code>get()</code> 具有 covariant 返回类型，因此 <code>get()</code> 的返回类型由调用 <code>get()</code> 时隐式对象的类型决定。由于 <code>ref</code> 是 <code>C&amp;</code>，使用 <code>C::get()</code> 的返回类型，也就是说 <code>ref.get()</code> 的返回类型是 <code>A&amp;</code>，它引用的是 <code>m_b</code> 对象，后者是 <code>B</code>。</p>
-<p data-tx-id="b41">由于 <code>ref.get()</code> 的返回类型为 <code>A&amp;</code>，non-虚函数调用 <code>ref.get().print()</code> 解析为 <code>A::print()</code>。</p>
-<p data-tx-id="b42">调用虚函数 <code>ref.get().vprint()</code> 时使用虚函数 resolution。虽然 <code>ref.get()</code> 的返回类型为 <code>A&amp;</code>，实际引用的对象是 <code>B</code>，因此会调用 <code>B::vprint()</code>。</p></div>
+<p data-tx-id="b40">情况 3 比较有趣。<code>ref</code> 是引用 <code>D</code> 的 <code>C&amp;</code>。<code>ref.get()</code> 是虚函数，因此 <code>ref.get()</code> 通过虚拟机制解析到 <code>D::get()</code>，返回 <code>m_b</code>。但是 <code>get()</code> 具有协变返回类型，因此 <code>get()</code> 的返回类型由调用 <code>get()</code> 时隐式对象的类型决定。由于 <code>ref</code> 是 <code>C&amp;</code>，使用 <code>C::get()</code> 的返回类型，也就是说 <code>ref.get()</code> 的返回类型是 <code>A&amp;</code>（它引用的是 <code>m_b</code> 对象，后者是 <code>B</code>）。</p>
+<p data-tx-id="b41">由于 <code>ref.get()</code> 的返回类型为 <code>A&amp;</code>，非虚函数调用 <code>ref.get().print()</code> 解析为 <code>A::print()</code>。</p>
+<p data-tx-id="b42">调用虚函数 <code>ref.get().vprint()</code> 时使用虚函数决议。虽然 <code>ref.get()</code> 的返回类型为 <code>A&amp;</code>，实际引用的对象是 <code>B</code>，因此会调用 <code>B::vprint()</code>。
+</p></div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b43" style="clear: both">问题 2</p>
-<p data-tx-id="b44">何时使用函数重载，何时使用函数 overriding？</p>
+<p data-tx-id="b44">何时使用函数重载，何时使用函数覆写（overriding）？</p>
 <p data-tx-id="b45"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_1" style="display:none">
-<p data-tx-id="b46">需要成员或 non-成员函数在传入不同类型参数时表现不同时，使用函数重载。</p>
-<p data-tx-id="b47">需要成员函数在隐式对象是派生类时表现不同时，使用函数 overriding。</p></div>
+<p data-tx-id="b46">需要成员或非成员函数在传入不同类型参数时表现不同时，使用函数重载。</p>
+<p data-tx-id="b47">需要成员函数在隐式对象是派生类时表现不同时，使用函数覆写。
+</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__virtual-destructors-virtual-assignment-and-overriding-virtualization.html">
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b48">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b49"><span class="nav-button-lesson-number">25.4</span>Virtual 析构函数、virtual 赋值与覆盖虚拟行为</div>
+<div class="nav-button-lesson" data-tx-id="b49"><span class="nav-button-lesson-number">25.4</span>虚析构函数、虚赋值与覆写虚化</div>
 </div>
 </div></a>
 
@@ -312,7 +315,7 @@ AB
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b51">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b52"><span class="nav-button-lesson-number">25.2</span>虚函数与 polymorphism</div>
+<div class="nav-button-lesson" data-tx-id="b52"><span class="nav-button-lesson-number">25.2</span>虚函数与多态</div>
 </div>
 </div></a>
 </div></div>

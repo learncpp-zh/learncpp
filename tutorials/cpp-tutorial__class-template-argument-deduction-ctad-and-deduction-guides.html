@@ -46,7 +46,7 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">13.14 — 类模板实参推导（CTAD）与推导指引</h1><div class="entry-content" itemprop="articleBody">
 <p class="cpp-section" data-tx-id="b1" id="sec-0"><a name="CTAD"></a>类模板实参推导（CTAD） <span class="cpp-section-pill cpp-section-standard">C++17</span> <a href="#CTAD"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
-<p data-tx-id="b2">从 C++17 开始，当从类模板实例化对象时，编译器可以根据对象初始化器的类型推导出模板类型（这称为 <strong>类模板实参类模板实参推导（deduction）</strong>，简称 <strong>CTAD</strong>）。例如：</p>
+<p data-tx-id="b2">从 C++17 开始，当从类模板实例化对象时，编译器可以根据对象初始化器的类型推导出模板类型（这称为 <strong>类模板实参推导（class template argument deduction）</strong>，简称 <strong>CTAD</strong>）。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::pair
 
 int main()
@@ -80,7 +80,7 @@ int main()
     return 0;
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-1" style="clear: both"><a name="DeductionGuide"></a>模板实参推导指引 <span class="cpp-section-pill cpp-section-standard">C++17</span> <a href="#DeductionGuide"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
-<p data-tx-id="b8">在大多数情况下，CTAD 开箱即用。然而在某些情况下，编译器可能需要一点额外帮助才能理解如何正确推导模板实参。</p>
+<p data-tx-id="b8">在大多数情况下，CTAD 开箱即用。然而在某些情况下，编译器可能需要一点额外协助才能正确推导模板实参。</p>
 <p data-tx-id="b9">你可能会惊讶地发现，下面这个程序（与上面使用 <code>std::pair</code> 的例子几乎完全相同）仅在 C++17 中无法通过编译：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// define our own Pair type
 template &lt;typename T, typename U&gt;
@@ -97,7 +97,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b10">如果你在 C++17 下编译这段代码，很可能会得到类似 “class template argument deduction failed”、“cannot deduce template arguments” 或 “No viable constructor or deduction guide” 的错误。这是因为在 C++17 中，CTAD 不知道如何为聚合类模板推导模板实参。为了解决这个问题，我们可以向编译器提供一个 <strong>推导指引（deduction guide）</strong>，告诉编译器如何为给定的类模板推导模板实参。</p>
+<p data-tx-id="b10">如果你在 C++17 下编译这段代码，很可能会看到类似 “class template argument deduction failed”、“cannot deduce template arguments” 或 “No viable constructor or deduction guide” 的报错。这是因为在 C++17 中，CTAD 不知道如何为聚合类模板推导模板实参。为了解决这个问题，我们可以为编译器提供一条 <strong>推导指引（deduction guide）</strong>，说明如何为给定的类模板推导模板实参。</p>
 <p data-tx-id="b11">下面是加上了推导指引的同一个程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, typename U&gt;
 struct Pair
@@ -124,7 +124,7 @@ int main()
 // Pair objects initialized with arguments of type T and U should deduce to Pair&lt;T, U&gt;
 template &lt;typename T, typename U&gt;
 Pair(T, U) -&gt; Pair&lt;T, U&gt;;</code></pre>
-<p data-tx-id="b14">首先，我们使用了与 <code>Pair</code> 类中相同的模板类型定义。这很合理，因为既然推导指引要告诉编译器如何为 <code>Pair&lt;T, U&gt;</code> 推导类型，我们就必须先定义 <code>T</code> 和 <code>U</code> 是什么（模板类型）。其次，在箭头右侧，是我们帮助编译器推导出的类型。在本例中，我们希望编译器能为 <code>Pair&lt;T, U&gt;</code> 类型的对象推导模板实参，因此这里写的就是它。最后，在箭头左侧，我们告诉编译器要匹配什么样的声明。在本例中，我们让它寻找名为 <code>Pair</code>、带有两个实参（一个为 <code>T</code> 类型，另一个为 <code>U</code> 类型）的对象声明。我们也可以写成 <code>Pair(T t, U u)</code>（其中 <code>t</code> 和 <code>u</code> 是形参名，但因为用不到 <code>t</code> 和 <code>u</code>，所以不需要给它们命名）。</p>
+<p data-tx-id="b14">首先，我们使用了与 <code>Pair</code> 类中相同的模板类型定义。这很合理，因为既然推导指引要告诉编译器如何为 <code>Pair&lt;T, U&gt;</code> 推导类型，我们就必须先定义 <code>T</code> 和 <code>U</code> 是什么（模板类型）。其次，在箭头右侧，是我们希望编译器推导出的类型。在本例中，我们希望编译器能为 <code>Pair&lt;T, U&gt;</code> 类型的对象推导模板实参，因此这里写的就是它。最后，在箭头左侧，我们告诉编译器要匹配什么样的声明。在本例中，我们让它查找名为 <code>Pair</code>、带有两个实参（一个为 <code>T</code> 类型，另一个为 <code>U</code> 类型）的对象声明。我们也可以写成 <code>Pair(T t, U u)</code>（其中 <code>t</code> 和 <code>u</code> 是形参名，但由于用不到 <code>t</code> 和 <code>u</code>，所以无需命名）。</p>
 <p data-tx-id="b15">把它们合起来，我们就是在告诉编译器：如果它看到一个带有两个实参（类型分别为 <code>T</code> 和 <code>U</code>）的 <code>Pair</code> 声明，就应当将其类型推导为 <code>Pair&lt;T, U&gt;</code>。</p>
 <p data-tx-id="b16">因此，当编译器在程序中看到定义 <code>Pair p2{ 1, 2 };</code> 时，它会想：“哦，这是一个 <code>Pair</code> 的声明，且有两个类型分别为 <code>int</code> 和 <code>int</code> 的实参，所以根据推导指引，我应该把它推导为 <code>Pair&lt;int, int&gt;</code>。”</p>
 <p data-tx-id="b17">下面是一个接收单一模板类型的 Pair 的类似示例：</p>
@@ -157,8 +157,8 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b23">进阶阅读</p>
 <p data-tx-id="b24">非聚合类型在 C++17 中不需要推导指引，因为构造函数的存在已经起到了相同的作用。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b25" id="sec-2" style="clear: both">带默认值的类型模板形参</p>
-<p data-tx-id="b26">就像函数形参可以有默认实参一样，模板形参也可以被赋予默认值。当模板形参既没有显式指定又无法被推导时，就会使用这些默认值。</p>
-<p data-tx-id="b27">下面是上面 <code>Pair&lt;T, U&gt;</code> 类模板程序的修改版，其中类型模板形参 <code>T</code> 和 <code>U</code> 的默认类型均为 <code>int</code>：</p>
+<p data-tx-id="b26">就像函数形参可以有默认实参一样，模板形参也可以指定默认值。当模板形参既没有显式指定又无法被推导时，就会使用这些默认值。</p>
+<p data-tx-id="b27">下面是对上述 <code>Pair&lt;T, U&gt;</code> 类模板程序的修改，其中类型模板形参 <code>T</code> 和 <code>U</code> 的默认类型均为 <code>int</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T=int, typename U=int&gt; // default T and U to type int
 struct Pair
 {
@@ -180,7 +180,7 @@ int main()
 }</code></pre>
 <p data-tx-id="b28">我们对 <code>p3</code> 的定义既没有显式指定类型模板形参的类型，也没有提供可用于推导这些类型的初始化器。因此，编译器会使用默认值中指定的类型，这意味着 <code>p3</code> 的类型将是 <code>Pair&lt;int, int&gt;</code>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-3" style="clear: both">CTAD 不适用于非静态成员初始化</p>
-<p data-tx-id="b30">当使用非静态成员初始化来初始化类类型的成员时，CTAD 在此上下文中不起作用。所有模板实参都必须显式指定：</p>
+<p data-tx-id="b30">使用非静态成员初始化来初始化类类型成员时，CTAD 在此上下文中不会生效。所有模板实参都必须显式指定：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::pair
 
 struct Foo

@@ -45,8 +45,8 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">25.4 — 虚析构函数、虚赋值与覆盖虚拟行为</h1><div class="entry-content" itemprop="articleBody">
-<p class="cpp-section" data-tx-id="b1" id="sec-0">Virtual 析构函数</p>
-<p data-tx-id="b2">虽然你不自行提供析构函数时，C++ 会为类 提供 default 析构函数，但有时你会希望提供自己的析构函数，特别是当类 需要释放内存时。处理继承时，应<em>始终</em>将析构函数设为 virtual。请看下面的例子：</p>
+<p class="cpp-section" data-tx-id="b1" id="sec-0">虚析构函数</p>
+<p data-tx-id="b2">虽然你不自行提供析构函数时，C++ 会为类提供默认析构函数，但有时你会希望提供自己的析构函数，特别是当类需要释放内存时。处理继承时，应<em>始终</em>将析构函数设为 virtual。请看下面的示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 class Base
 {
@@ -84,7 +84,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b3">注意：如果编译上述示例，编译器可能会对 non-virtual 析构函数发出警告；本例有意这样设计。要继续执行，可能需要关闭将警告视为错误的编译器选项。</p>
+<p data-tx-id="b3">注意：如果编译上述示例，编译器可能会对非虚析构函数发出警告（本例有意这样设计）。要继续执行，可能需要关闭将警告视为错误的编译器选项。</p>
 <p data-tx-id="b4">由于 base 是 Base 指针，删除 base 时，程序会检查 Base 析构函数是否为 virtual。它不是，因此程序认为只需要调用 Base 析构函数。上例打印的内容说明了这一点：</p>
 <pre>Calling ~Base()
 </pre>
@@ -133,11 +133,11 @@ Calling ~Base()
 <div class="cpp-note cpp-lightpurplebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b7">规则</p>
 <p data-tx-id="b8">处理继承时，应将显式析构函数设为 virtual。</p></div>
-<p data-tx-id="b9">与普通 virtual 成员函数一样，如果基类函数是 virtual，所有 derived override 都被视为 virtual，无论是否显式标记。不需要仅为了标记 virtual 而创建空的派生类析构函数。</p>
-<p data-tx-id="b10">注意，如果希望基类有一个除此之外为空的 virtual 析构函数，可以这样定义：</p>
+<p data-tx-id="b9">与普通虚成员函数一样，如果基类函数是 virtual，所有派生类的覆写版本都被视为 virtual，无论是否显式标记。不需要仅为了标记 virtual 而创建空的派生类析构函数。</p>
+<p data-tx-id="b10">注意，如果希望基类有一个除此之外为空的虚析构函数，可以这样定义：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    virtual ~Base() = default; // generate a virtual default destructor</code></pre>
-<p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-1" style="clear: both">Virtual 赋值</p>
-<p data-tx-id="b12">可以将赋值 operator 设为 virtual。但与析构函数总适合 virtual 化不同，将赋值 operator 设为 virtual 会引出一大堆问题，涉及超出本教程范围的高级主题。因此，为简单起见，目前建议赋值保持 non-virtual。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-1" style="clear: both">虚赋值</p>
+<p data-tx-id="b12">可以将赋值运算符设为 virtual。但与析构函数总适合虚化不同，将赋值运算符设为 virtual 会引出一大堆问题，涉及超出本教程范围的高级主题。因此，为简单起见，目前建议赋值保持非虚。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-2" style="clear: both">忽略虚拟行为</p>
 <p data-tx-id="b14">极少数情况下，你可能希望忽略函数的虚拟行为。例如，请看以下代码：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
@@ -153,7 +153,7 @@ class Derived: public Base
 public:
     virtual std::string_view getName() const { return "Derived"; }
 };</code></pre>
-<p data-tx-id="b15">有时你可能希望指向 Derived 对象的 Base 指针调用 Base::getName() 而不是 Derived::getName()。为此，只需使用作用域 resolution operator：</p>
+<p data-tx-id="b15">有时你可能希望指向 Derived 对象的 Base 指针调用 Base::getName() 而不是 Derived::getName()。为此，只需使用作用域解析运算符：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 int main()
 {
@@ -167,28 +167,30 @@ int main()
 }</code></pre>
 <p data-tx-id="b16">你可能不会经常这样做，但知道至少可以这样做还是有好处的。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-3" style="clear: both">是否应将所有析构函数设为 virtual？</p>
-<p data-tx-id="b18">这是初学者常问的问题。如开头的例子所示，如果基类析构函数未标记为 virtual，以后程序员通过指向 derived 对象的基类指针进行删除时，程序就有内存泄漏的风险。避免这一点的一种方法是将所有析构函数标记为 virtual。但应该这样做吗？</p>
-<p data-tx-id="b19">很容易回答“应该”，这样以后任何类 都可用作基类；但这样做有性能代价：每个类 实例都会增加一个 virtual 指针。因此需要权衡这一成本和你的设计意图。</p>
-<p data-tx-id="b20">我们的建议是：如果类 没有明确设计为基类，通常最好不要有 virtual 成员和 virtual 析构函数，该类 仍可通过 composition 使用。如果类 设计为基类和／或有任何虚函数，则始终应有 virtual 析构函数。</p>
-<p data-tx-id="b21">如果决定类 不可被继承，下一个问题就是能否强制执行这一点。</p>
-<p data-tx-id="b22">传统经验（最初由备受尊敬的 C++ 专家 Herb Sutter 提出）建议如下避免 non-virtual 析构函数内存泄漏：“Base class destructor 应当是 public 且 virtual，或者 protected 且 non-virtual。”具有 protected 析构函数的基类不能通过基类指针删除，这可以防止通过基类指针删除派生类对象。</p>
+<p data-tx-id="b18">这是初学者常问的问题。如开头的示例所示，如果基类析构函数未标记为 virtual，以后程序员通过指向派生对象的基类指针进行删除时，程序就有内存泄漏的风险。避免这一点的一种方法是将所有析构函数标记为 virtual。但应该这样做吗？</p>
+<p data-tx-id="b19">很容易回答“应该”，这样以后任何类都可用作基类；但这样做有性能代价：每个类实例都会增加一个虚指针（virtual pointer）。因此需要权衡这一成本和你的设计意图。</p>
+<p data-tx-id="b20">我们的建议是：如果类没有明确设计为基类，通常最好不要有虚成员和虚析构函数，该类仍可通过组合（composition）使用。如果类设计为基类和／或有任何虚函数，则始终应有虚析构函数。</p>
+<p data-tx-id="b21">如果决定类不可被继承，下一个问题就是能否强制执行这一点。</p>
+<p data-tx-id="b22">传统经验（最初由备受尊敬的 C++ 专家 Herb Sutter 提出）建议如下避免非虚析构函数内存泄漏：“基类析构函数应当是 public 且 virtual，或者 protected 且非虚。”具有 protected 析构函数的基类不能通过基类指针删除，这可以防止通过基类指针删除派生类对象。</p>
 <p data-tx-id="b23">遗憾的是，这也会阻止外部对基类析构函数的<em>任何</em>使用。这意味着：</p>
 <ul>
 <li data-tx-id="b24">不应动态分配基类对象，因为没有常规方式删除它们；虽然有非常规变通方法，但很别扭。</li>
 <li data-tx-id="b25">甚至无法静态分配基类对象，因为它们离开作用域时无法访问析构函数。</li>
 </ul>
 <p data-tx-id="b26">换句话说，使用这种方法时，为了让派生类安全，必须让基类自身实际上无法使用。</p>
-<p data-tx-id="b27">现在语言中已经引入 <code>final</code> specifier，我们的建议如下：</p>
+<p data-tx-id="b27">现在语言中已经引入 <code>final</code> 说明符，我们的建议如下：</p>
 <ul>
-<li data-tx-id="b28">如果希望类 可被继承，确保析构函数是 virtual 且 public。</li>
-<li data-tx-id="b29">如果不希望类 被继承，将类 标记为 final。这会从一开始阻止其他类 继承它，同时不会对该类 本身施加其他使用限制。</li>
+<li data-tx-id="b28">如果希望类可被继承，确保析构函数是 virtual 且 public。
+</li>
+<li data-tx-id="b29">如果不希望类被继承，将类标记为 final。这会从一开始阻止其他类继承它，同时不会对该类本身施加其他使用限制。
+</li>
 </ul>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__early-binding-and-late-binding.html">
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b30">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b31"><span class="nav-button-lesson-number">25.5</span>Early binding 与 late binding</div>
+<div class="nav-button-lesson" data-tx-id="b31"><span class="nav-button-lesson-number">25.5</span>早绑定与晚绑定</div>
 </div>
 </div></a>
 
@@ -196,7 +198,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b33">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b34"><span class="nav-button-lesson-number">25.3</span>Override、final specifier 与 covariant 返回类型</div>
+<div class="nav-button-lesson" data-tx-id="b34"><span class="nav-button-lesson-number">25.3</span>override、final 说明符与协变返回类型</div>
 </div>
 </div></a>
 </div></div>

@@ -65,17 +65,17 @@ T addOne(T x) // function template definition
 {
     return x + 1;
 }</code></pre>
-<p data-tx-id="b4">如果 <code>addOne</code> 是非 template 函数，该程序就能正常工作：在 <em>main.cpp</em> 中，<code>addOne</code> 的前向声明足以满足编译器；链接器会将 <em>main.cpp</em> 中对 <code>addOne()</code> 的调用连接到 <em>add.cpp</em> 中的函数定义。</p>
-<p data-tx-id="b5">但由于 <code>addOne</code> 是 template，该程序无法工作，我们会得到链接错误：</p>
+<p data-tx-id="b4">如果 <code>addOne</code> 是非模板函数，该程序就能正常工作：在 <em>main.cpp</em> 中，<code>addOne</code> 的前向声明足以满足编译器；链接器会将 <em>main.cpp</em> 中对 <code>addOne()</code> 的调用连接到 <em>add.cpp</em> 中的函数定义。</p>
+<p data-tx-id="b5">但由于 <code>addOne</code> 是模板，该程序无法工作，我们会得到链接错误：</p>
 <pre>1&gt;Project6.obj : error LNK2019: unresolved external symbol "int __cdecl addOne&lt;int&gt;(int)" (??$addOne@H@@YAHH@Z) referenced in function _main
 1&gt;Project6.obj : error LNK2019: unresolved external symbol "double __cdecl addOne&lt;double&gt;(double)" (??$addOne@N@@YANN@Z) referenced in function _main
 </pre>
 <p data-tx-id="b6">在 <em>main.cpp</em> 中，我们调用 <code>addOne&lt;int&gt;</code> 和 <code>addOne&lt;double&gt;</code>。但由于编译器看不到函数模板 <code>addOne</code> 的定义，无法在 <em>main.cpp</em> 中实例化这些函数。它确实能看到 <code>addOne</code> 的前向声明，因此会假定这些函数存在于其他地方，之后会被链接进来。</p>
-<p data-tx-id="b7">编译器编译 <em>add.cpp</em> 时，会看到函数模板 <code>addOne</code> 的定义。但由于 <em>add.cpp</em> 中没有使用此 template，编译器不会实例化任何内容。最终链接器无法将 <em>main.cpp</em> 中对 <code>addOne&lt;int&gt;</code> 和 <code>addOne&lt;double&gt;</code> 的调用连接到实际函数，因为这些函数从未被实例化。</p>
+<p data-tx-id="b7">编译器编译 <em>add.cpp</em> 时，会看到函数模板 <code>addOne</code> 的定义。但由于 <em>add.cpp</em> 中没有使用此模板，编译器不会实例化任何内容。最终链接器无法将 <em>main.cpp</em> 中对 <code>addOne&lt;int&gt;</code> 和 <code>addOne&lt;double&gt;</code> 的调用连接到实际函数，因为这些函数从未被实例化。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b8">顺带一提……</p>
 <p data-tx-id="b9">如果 <em>add.cpp</em> 实例化了这些函数，程序就能正常编译和链接。但这样的解决方案很脆弱，应当避免：如果以后修改 <em>add.cpp</em> 中的代码，使这些函数不再被实例化，程序又会链接失败。或者，如果 <em>main.cpp</em> 调用了 <code>addOne</code> 的另一个版本（例如 <code>addOne&lt;float&gt;</code>），而该版本没有在 <em>add.cpp</em> 中实例化，我们就会遇到同样的问题。</p></div>
-<p data-tx-id="b10">解决这个问题最常见的方法是将所有 template 代码放在头文件（.h）中，而不是源文件（.cpp）中：</p>
+<p data-tx-id="b10">解决这个问题最常见的方法是将所有 模板代码放在头文件（.h）中，而不是源文件（.cpp）中：</p>
 <p data-tx-id="b11">add.h：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef ADD_H
 #define ADD_H
@@ -98,16 +98,16 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b13">这样，任何需要访问 template 的文件都可以使用 #include 包含相关头文件，预处理器会将 template 定义复制到源文件中。编译器随后就能实例化任何需要的函数。</p>
-<p data-tx-id="b14">你可能想知道为什么这不会违反单一定义规则（ODR）。ODR 允许类型、template、inline 函数和 inline 变量在不同文件中具有相同的定义。因此，只要每个定义都相同，将 template 定义复制到多个文件中就没有问题。</p>
+<p data-tx-id="b13">这样，任何需要访问 模板 的文件都可以使用 #include 包含相关头文件，预处理器会将 模板 定义复制到源文件中。编译器随后就能实例化任何需要的函数。</p>
+<p data-tx-id="b14">你可能想知道为什么这不会违反单一定义规则（ODR）。ODR 允许类型、模板、inline 函数和 inline 变量在不同文件中具有相同的定义。因此，只要每个定义都相同，将 模板 定义复制到多个文件中就没有问题。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b15">相关内容</p>
 <p data-tx-id="b16">我们在第 <a href="cpp-tutorial__forward-declarations.html#ODR">2.7 课——前向声明和定义</a> 中介绍了 ODR。</p></div>
-<p data-tx-id="b17">但实例化函数本身呢？如果一个函数在多个文件中实例化，为什么不会违反 ODR？答案是，从 template 隐式实例化的函数隐式具有 inline 属性。正如你所知，只要每个文件中的定义相同，inline 函数可以在多个文件中定义。</p>
+<p data-tx-id="b17">但实例化函数本身呢？如果一个函数在多个文件中实例化，为什么不会违反 ODR？答案是，从 模板 隐式实例化的函数隐式具有 inline 属性。正如你所知，只要每个文件中的定义相同，inline 函数可以在多个文件中定义。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b18">核心洞见（Key insight）</p>
-<p data-tx-id="b19">template 定义不受单一定义规则中每个程序只允许一个定义的部分限制，因此通过 #include 将同一个 template 定义包含进多个源文件没有问题。从函数模板隐式实例化的函数也隐式具有 inline 属性，因此只要各个定义相同，就可以在多个文件中定义。</p>
-<p data-tx-id="b20">template 本身不是 inline，因为 inline 的概念只适用于变量和函数。</p></div>
+<p data-tx-id="b19">模板 定义不受单一定义规则中每个程序只允许一个定义的部分限制，因此通过 #include 将同一个 模板 定义包含进多个源文件没有问题。从函数模板隐式实例化的函数也隐式具有 inline 属性，因此只要各个定义相同，就可以在多个文件中定义。</p>
+<p data-tx-id="b20">模板 本身不是 inline，因为 inline 的概念只适用于变量和函数。</p></div>
 <p data-tx-id="b21">下面是另一个将函数模板放在头文件中，以便包含到多个源文件的例子：</p>
 <p data-tx-id="b22">max.h：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef MAX_H
@@ -144,7 +144,7 @@ int main()
 <p data-tx-id="b25">在上面的例子中，main.cpp 和 foo.cpp 都使用 <code>#include "max.h"</code>，因此两个文件中的代码都可以使用 <code>max&lt;T&gt;(T, T)</code> 函数模板。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b26">最佳实践（Best practice）</p>
-<p data-tx-id="b27">多个文件需要使用的 template 应定义在头文件中，然后在需要的地方通过 #include 包含。这使编译器能够看到完整的 template 定义，并在需要时实例化 template。</p></div>
+<p data-tx-id="b27">多个文件需要使用的 模板 应定义在头文件中，然后在需要的地方通过 #include 包含。这使编译器能够看到完整的 模板 定义，并在需要时实例化 模板。</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__chapter-11-summary-and-quiz.html">
 <div class="nav-button nav-button-next">
@@ -158,7 +158,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b31">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b32"><span class="nav-button-lesson-number">11.9</span>non-类型模板参数</div>
+<div class="nav-button-lesson" data-tx-id="b32"><span class="nav-button-lesson-number">11.9</span>非类型模板参数</div>
 </div>
 </div></a>
 </div></div>

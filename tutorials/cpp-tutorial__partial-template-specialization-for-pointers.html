@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">26.6 — 指针的模板偏特化</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在之前的第 <a href="cpp-tutorial__class-template-specialization.html">26.4 课——类 template 特化</a> 中，我们看了一个简单的模板化 <code>Storage</code> 类，以及针对 <code>double</code> 类型的特化：</p>
+<p data-tx-id="b1">在之前的第 <a href="cpp-tutorial__class-template-specialization.html">26.4 课——类模板特化</a> 中，我们看了一个简单的模板化 <code>Storage</code> 类，以及针对 <code>double</code> 类型的特化：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 template &lt;typename T&gt;
@@ -81,7 +81,7 @@ int main()
     i.print(); // calls Storage&lt;int&gt;::print (instantiated from Storage&lt;T&gt;)
     d.print(); // calls Storage&lt;double&gt;::print (called from explicit specialization of Storage&lt;double&gt;::print())
 }</code></pre>
-<p data-tx-id="b2">但这个类 虽然简单，却有一个隐藏缺陷：当 <code>T</code> 是指针类型时，它可以编译但无法正常工作。例如：</p>
+<p data-tx-id="b2">但这个类虽然简单，却有一个隐藏缺陷：当 <code>T</code> 是指针类型时，它可以编译但无法正常工作。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     double d { 1.2 };
@@ -145,8 +145,8 @@ int main()
 </pre>
 <p data-tx-id="b8">但这只能解决 <code>T</code> 为 <code>double*</code> 类型时的问题。如果 <code>T</code> 是 <code>int*</code>、<code>char*</code> 或任何其他指针类型呢？</p>
 <p data-tx-id="b9">我们确实不希望为每种指针类型创建全特化。事实上，这甚至不可能，因为用户始终可以传入指向程序定义类型的指针。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-0" style="clear: both">指针的 template 偏特化</p>
-<p data-tx-id="b11">你可能会想尝试创建一个针对 <code>T*</code> 类型重载的 template 函数：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-0" style="clear: both">指针的模板偏特化</p>
+<p data-tx-id="b11">你可能会想尝试创建一个针对 <code>T*</code> 类型重载的 模板函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// doesn't work
 template&lt;typename T&gt;
 void Storage&lt;T*&gt;::print()
@@ -154,8 +154,8 @@ void Storage&lt;T*&gt;::print()
     if (m_value)
         std::cout &lt;&lt; std::scientific &lt;&lt; *m_value &lt;&lt; '\n';
 }</code></pre>
-<p data-tx-id="b12">这个函数是偏特化的 template 函数，因为它将 <code>T</code> 的类型限制为指针类型，但 <code>T</code> 仍然是类型模板参数。</p>
-<p data-tx-id="b13">遗憾的是，这行不通，原因很简单：截至写作时的 C++23，函数不能偏特化。正如第 <a href="cpp-tutorial__partial-template-specialization.html">26.5 课——template 偏特化</a> 所述，只有类 可以偏特化。</p>
+<p data-tx-id="b12">这个函数是偏特化的 模板函数，因为它将 <code>T</code> 的类型限制为指针类型，但 <code>T</code> 仍然是类型模板参数。</p>
+<p data-tx-id="b13">遗憾的是，这行不通，原因很简单：截至写作时的 C++23，函数不能偏特化。正如第 <a href="cpp-tutorial__partial-template-specialization.html">26.5 课——模板偏特化</a> 所述，只有类可以偏特化。</p>
 <p data-tx-id="b14">因此，让我们改为偏特化 <code>Storage</code> 类：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -207,18 +207,18 @@ int main()
     
     return 0;
 }</code></pre>
-<p data-tx-id="b15">我们在类 外定义 <code>Storage&lt;T*&gt;::print()</code>，只是为了展示如何操作，以及该定义与上面不起作用的偏特化函数 <code>Storage&lt;T*&gt;::print()</code> 完全相同。但现在 <code>Storage&lt;T*&gt;</code> 是偏特化的类，<code>Storage&lt;T*&gt;::print()</code> 不再是偏特化的，而是非特化函数，因此这是允许的。</p>
-<p data-tx-id="b16">注意，类型模板参数定义为 <code>T</code>，而不是 <code>T*</code>。这意味着 <code>T</code> 会被推导为非指针类型，所以任何需要指向 <code>T</code> 的指针的地方都必须使用 <code>T*</code>。还要记住，偏特化 <code>Storage&lt;T*&gt;</code> 需要定义在 primary template 类 <code>Storage&lt;T&gt;</code> 之后。</p>
+<p data-tx-id="b15">我们在类外定义 <code>Storage&lt;T*&gt;::print()</code>，只是为了展示如何操作，以及该定义与上面不起作用的偏特化函数 <code>Storage&lt;T*&gt;::print()</code> 完全相同。但现在 <code>Storage&lt;T*&gt;</code> 是偏特化的类，<code>Storage&lt;T*&gt;::print()</code> 不再是偏特化的，而是非特化函数，因此这是允许的。</p>
+<p data-tx-id="b16">注意，类型模板参数定义为 <code>T</code>，而不是 <code>T*</code>。这意味着 <code>T</code> 会被推导为非指针类型，所以任何需要指向 <code>T</code> 的指针的地方都必须使用 <code>T*</code>。还要记住，偏特化 <code>Storage&lt;T*&gt;</code> 需要定义在 主模板类<code>Storage&lt;T&gt;</code> 之后。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-1" style="clear: both">所有权和生命周期问题</p>
 <p data-tx-id="b18">上面偏特化的 <code>Storage&lt;T*&gt;</code> 类还有另一个潜在问题。由于 <code>m_value</code> 是 <code>T*</code>，它指向传入的对象。如果该对象随后被销毁，<code>Storage&lt;T*&gt;</code> 中就会留下悬垂指针。</p>
-<p data-tx-id="b19">核心问题是我们的 <code>Storage&lt;T&gt;</code> 实现具有复制语义（即复制其 initializer），但 <code>Storage&lt;T*&gt;</code> 具有引用语义（即引用其 initializer）。这种不一致很容易引发 bug。</p>
+<p data-tx-id="b19">核心问题是我们的 <code>Storage&lt;T&gt;</code> 实现具有复制语义（即复制其 初始化器），但 <code>Storage&lt;T*&gt;</code> 具有引用语义（即引用其 初始化器）。这种不一致很容易引发 bug。</p>
 <p data-tx-id="b20">处理这类问题有几种方法，按复杂度从低到高排列如下：</p>
 <ol start="1">
-<li data-tx-id="b21">明确说明 <code>Storage&lt;T*&gt;</code> 是具有引用语义的 view 类，因此调用方必须确保被指向的对象在 <code>Storage&lt;T*&gt;</code> 的整个生命周期内保持有效。不幸的是，这个偏特化类 必须与 primary template 类同名，因此不能将其命名为 <code>StorageView</code>。我们只能依赖可能被忽略的注释等方式。这不是很好的选择。</li>
+<li data-tx-id="b21">明确说明 <code>Storage&lt;T*&gt;</code> 是具有引用语义的 视图类，因此调用方必须确保被指向的对象在 <code>Storage&lt;T*&gt;</code> 的整个生命周期内保持有效。不幸的是，这个偏特化类必须与 主模板类同名，因此不能将其命名为 <code>StorageView</code>。我们只能依赖可能被忽略的注释等方式。这不是很好的选择。</li>
 <li data-tx-id="b22">完全禁止使用 <code>Storage&lt;T*&gt;</code>。我们可能不需要 <code>Storage&lt;T*&gt;</code> 存在，因为调用方始终可以在实例化时解引用指针，使用 <code>Storage&lt;T&gt;</code> 并复制值，这在语义上适合存储类。</li>
 </ol>
-<p data-tx-id="b23">但虽然可以删除重载函数，截至 C++23，C++ 不允许删除类。显而易见的解决方案是偏特化 <code>Storage&lt;T*&gt;</code>，然后在 template 实例化时采取某种措施使其无法编译（如 <code>static_assert</code>）。这种方法有一个主要缺点：<code>std::nullptr_t</code> 不是指针类型，因此 <code>Storage&lt;std::nullptr_t&gt;</code> 不会匹配 <code>Storage&lt;T*&gt;</code>！</p>
-<p data-tx-id="b24">更好的方法是完全避免偏特化，在 primary template 上使用 <code>static_assert</code>，确保 <code>T</code> 是可接受的类型。下面是这种方法的例子：</p>
+<p data-tx-id="b23">但虽然可以删除重载函数，截至 C++23，C++ 不允许删除类。显而易见的解决方案是偏特化 <code>Storage&lt;T*&gt;</code>，然后在 模板实例化时采取某种措施使其无法编译（如 <code>static_assert</code>）。这种方法有一个主要缺点：<code>std::nullptr_t</code> 不是指针类型，因此 <code>Storage&lt;std::nullptr_t&gt;</code> 不会匹配 <code>Storage&lt;T*&gt;</code>！</p>
+<p data-tx-id="b24">更好的方法是完全避免偏特化，在 主模板 上使用 <code>static_assert</code>，确保 <code>T</code> 是可接受的类型。下面是这种方法的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;type_traits&gt; // for std::is_pointer_v and std::is_null_pointer_v
 
@@ -259,7 +259,7 @@ int main()
     return 0;
 }</code></pre>
 <ol start="3">
-<li data-tx-id="b25">让 <code>Storage&lt;T*&gt;</code> 在堆上创建对象的副本。如果自行处理所有堆内存管理，需要重载构造函数、拷贝构造函数、copy 赋值和析构函数。更简单的办法是直接使用 <code>std::unique_ptr</code>（我们在第 <a href="cpp-tutorial__stdunique_ptr.html">22.5 课——std::unique_ptr</a> 中介绍）：</li>
+<li data-tx-id="b25">让 <code>Storage&lt;T*&gt;</code> 在堆上创建对象的副本。如果自行处理所有堆内存管理，需要重载构造函数、拷贝构造函数、拷贝赋值和析构函数。更简单的办法是直接使用 <code>std::unique_ptr</code>（我们在第 <a href="cpp-tutorial__stdunique_ptr.html">22.5 课——std::unique_ptr</a> 中介绍）：</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;type_traits&gt; // for std::is_pointer_v and std::is_null_pointer_v
@@ -317,7 +317,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b26">当希望类 对指针和非指针分别处理，同时对最终用户完全透明时，使用类 template 偏特化创建独立的指针和非指针实现非常有用。</p>
+<p data-tx-id="b26">当希望类对指针和非指针分别处理，同时对最终用户完全透明时，使用类模板偏特化创建独立的指针和非指针实现非常有用。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__chapter-26-summary-and-quiz.html">
 <div class="nav-button nav-button-next">
@@ -331,7 +331,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b30">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b31"><span class="nav-button-lesson-number">26.5</span>template 偏特化</div>
+<div class="nav-button-lesson" data-tx-id="b31"><span class="nav-button-lesson-number">26.5</span>模板偏特化</div>
 </div>
 </div></a>
 </div></div>

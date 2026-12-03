@@ -88,7 +88,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b6">在上面的例子中，变量 <code>ref</code> 使用了类型推导。尽管函数 <code>getRef()</code> 返回的是 <code>std::string&amp;</code>，但引用限定符会被丢弃，因此 <code>ref</code> 的类型被推导为 <code>std::string</code>。</p>
+<p data-tx-id="b6">上例中，变量 <code>ref</code> 使用了类型推导。尽管函数 <code>getRef()</code> 返回 <code>std::string&amp;</code>，但引用限定符会被丢弃，因此 <code>ref</code> 的类型被推导为 <code>std::string</code>。</p>
 <p data-tx-id="b7">就像处理被丢弃的 <code>const</code> 一样，如果你希望推导出的类型是引用，可以在定义处重新加上引用符号：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
@@ -102,11 +102,11 @@ int main()
     return 0;
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-1" style="clear: both">顶层 const 与底层 const</p>
-<p data-tx-id="b9"><strong>top-level const（顶层 const）</strong>是指作用于对象本身的 const 限定符。例如：</p>
+<p data-tx-id="b9"><strong>顶层 const（top-level const）</strong>是指作用于对象本身的 const 限定符。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int x;    // this const applies to x, so it is top-level
 int* const ptr; // this const applies to ptr, so it is top-level
 // references don't have a top-level const syntax, as they are implicitly top-level const</code></pre>
-<p data-tx-id="b10">与之相对，<strong>low-level const（底层 const）</strong>是指作用于通过引用或指针所访问对象的 const 限定符：</p>
+<p data-tx-id="b10">与之相对，<strong>底层 const（low-level const）</strong>是指作用于通过引用或指针所访问对象的 const 限定符：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int&amp; ref; // this const applies to the object being referenced, so it is low-level
 const int* ptr; // this const applies to the object being pointed to, so it is low-level</code></pre>
 <p data-tx-id="b11">指向 const 值的引用始终是底层 const。而指针则可以拥有顶层 const、底层 const，或者同时拥有两者：</p>
@@ -124,7 +124,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b15">在上面的例子中，由于 <code>getConstRef()</code> 返回 <code>const std::string&amp;</code>，首先丢弃引用，得到 <code>const std::string</code>。此时这个 const 变成了顶层 const，因此它也会被丢弃，最终推导出的类型为 <code>std::string</code>。</p>
+<p data-tx-id="b15">上例中，由于 <code>getConstRef()</code> 返回 <code>const std::string&amp;</code>，首先丢弃引用，得到 <code>const std::string</code>。此时这个 const 变成了顶层 const，因此它也会被丢弃，最终推导出的类型为 <code>std::string</code>。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b16">核心洞见（Key insight）</p>
 <p data-tx-id="b17">丢弃引用可能会把底层 const 变成顶层 const：<code>const std::string&amp;</code> 是底层 const，但丢弃引用后得到 <code>const std::string</code>，而它是一个顶层 const。</p></div>
@@ -155,7 +155,7 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b26">提醒</p>
 <p data-tx-id="b27">定义 const 引用（例如 <code>const int&amp;</code>）时，const 作用于被引用的对象，而不是引用本身。</p>
 <p data-tx-id="b28">定义指向 const 变量的 constexpr 引用（例如 <code>constexpr const int&amp;</code>）时，我们需要同时加上 <code>constexpr</code>（作用于引用）和 <code>const</code>（作用于被引用的类型）。</p>
-<p data-tx-id="b29">这已在 <a href="cpp-tutorial__lvalue-references-to-const.html">12.4 -- 指向 const 的 lvalue 引用</a> 一课中讲过。</p></div>
+<p data-tx-id="b29">这已在 <a href="cpp-tutorial__lvalue-references-to-const.html">12.4 -- 指向 const 的 左值引用</a> 一课中讲过。</p></div>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
 #include &lt;iostream&gt;
 
@@ -203,12 +203,12 @@ int main()
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心洞见（Key insight）</p>
 <p data-tx-id="b34">类型推导在推导过程中会丢弃引用却不丢弃指针，原因在于引用和指针具有不同的语义。</p>
-<p data-tx-id="b35">当我们对一个引用求值时，实际上是在对被引用的对象求值。因此，在进行类型推导时，推导出被引用对象的类型而非引用本身才符合逻辑。此外，既然推导出的是非引用类型，我们只需使用 <code>auto&amp;</code> 就能非常轻松地将其变为引用；而如果类型推导默认推导出引用，那么当我们不想要引用时，用来去掉引用的语法将会复杂得多。</p>
+<p data-tx-id="b35">当我们对一个引用求值时，实际上是在对被引用的对象求值。因此，在进行类型推导时，推导出被引用对象的类型而非引用本身才符合逻辑。此外，既然推导出的是非引用类型，只需使用 <code>auto&amp;</code> 就能非常轻松地将其变为引用；而如果类型推导默认推导出引用，那么不想要引用时，用来去掉引用的语法将会复杂得多。</p>
 <p data-tx-id="b36">另一方面，指针保存的是对象的地址。当我们对一个指针求值时，是在对指针本身求值，而不是对它所指向的对象求值（如果想要所指向的对象，可以解引用指针）。因此，推导出指针本身的类型而非所指向对象的类型才符合逻辑。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-5" style="clear: both">auto 与 auto* 的区别 <span class="cpp-section-pill cpp-section-optional">可选</span></p>
 <p data-tx-id="b38">当我们将 <code>auto</code> 与指针类型的初始化器一起使用时，为 <code>auto</code> 推导出的类型本身就包含指针。因此在上面的 <code>ptr1</code> 中，替换 <code>auto</code> 的类型是 <code>std::string*</code>。</p>
 <p data-tx-id="b39">而当我们将 <code>auto*</code> 与指针类型的初始化器一起使用时，为 auto 推导出的类型<em>不</em>包含指针——指针是在类型推导完成之后再重新加上的。因此在上面的 <code>ptr2</code> 中，替换 <code>auto</code> 的类型是 <code>std::string</code>，然后再重新加上指针。</p>
-<p data-tx-id="b40">在大多数情况下，两者的实际效果是相同的（在上面的例子中，<code>ptr1</code> 和 <code>ptr2</code> 都被推导为 <code>std::string*</code>）。</p>
+<p data-tx-id="b40">在大多数情况下，两者的实际效果是相同的（上例中，<code>ptr1</code> 和 <code>ptr2</code> 都被推导为 <code>std::string*</code>）。</p>
 <p data-tx-id="b41">然而，在实践中 <code>auto</code> 和 <code>auto*</code> 之间存在几点区别。首先，<code>auto*</code> 必须解析为指针类型的初始化器，否则会导致编译错误：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
@@ -240,7 +240,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b47">当我们使用 <code>auto const</code> 或 <code>const auto</code> 时，实际上是在说“让推导出的指针成为一个 const 指针”。因此对于 <code>ptr1</code> 和 <code>ptr2</code>，推导出的类型是 <code>std::string*</code>，然后再应用 const，使最终类型成为 <code>std::string* const</code>。这与 <code>const int</code> 和 <code>int const</code> 含义相同是类似的。</p>
+<p data-tx-id="b47">当我们使用 <code>auto const</code> 或 <code>const auto</code> 时，实际上是在说“让推导出的指针成为一个 const 指针”。因此对于 <code>ptr1</code> 和 <code>ptr2</code>，推导出的类型是 <code>std::string*</code>，然后再应用 const，使最终类型成为 <code>std::string* const</code>。这与 <code>const int</code> 和 <code>int const</code> 含义相同的道理是一样的。</p>
 <p data-tx-id="b48">然而，当我们使用 <code>auto*</code> 时，const 限定符的位置顺序就很重要了。左边的 <code>const</code> 表示“让推导出的指针成为指向 const 的指针”，而右边的 <code>const</code> 表示“让推导出的指针类型成为 const 指针”。因此 <code>ptr3</code> 最终是指向 const 的指针，而 <code>ptr4</code> 最终是 const 指针。</p>
 <p data-tx-id="b49">现在来看一个初始化器是指向 const 的 const 指针的例子。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;

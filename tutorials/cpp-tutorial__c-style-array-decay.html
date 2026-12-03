@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.8 — C 风格数组退化</h1><div class="entry-content" itemprop="articleBody">
-<p class="cpp-section" data-tx-id="b1" id="sec-0">传递 C-style 数组的难题</p>
+<p class="cpp-section" data-tx-id="b1" id="sec-0">传递 C 风格数组的难题</p>
 <p data-tx-id="b2">C 语言的设计者遇到了一个问题。请看下面的简单程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -62,7 +62,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b3">调用 <code>print(x)</code> 时，实参 <code>x</code> 的值（<code>5</code>）被复制到参数 <code>val</code>。在函数体内，<code>val</code> 的值（<code>5</code>）被打印到控制台。由于复制 <code>x</code> 的开销很小，这里没有问题。</p>
-<p data-tx-id="b4">再来看下面这个类似的程序，它使用包含 1000 个元素的 C-style int 数组，而不是单个 int：</p>
+<p data-tx-id="b4">再来看下面这个类似的程序，它使用包含 1000 个元素的 C 风格 int 数组，而不是单个 int：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void printElementZero(int arr[1000])
@@ -80,7 +80,7 @@ int main()
 <p data-tx-id="b5">这个程序也能编译，并在控制台打印预期值（<code>5</code>）。</p>
 <p data-tx-id="b6">虽然示例代码与前例类似，但其底层工作方式与你可能预想的略有不同，下面会解释。这源于 C 语言设计者为解决两个重大难题提出的方案。</p>
 <p data-tx-id="b7">首先，每次调用函数都复制一个有 1000 个元素的数组开销很大；如果元素类型的复制开销也很大，代价就更高。因此我们希望避免复制。但怎么做？C 没有引用，因此无法通过引用传递来避免复制函数实参。</p>
-<p data-tx-id="b8">其次，我们希望编写一个函数，就能接受不同 length 的数组实参。理想情况下，上例中的 <code>printElementZero()</code> 函数应能用任意 length 的数组实参调用，因为元素 0 保证存在。我们不希望为每种可能作为实参使用的数组 length 编写不同的函数。但怎么做？C 没有表示“任意 length” 数组的语法，也不支持 template，而且一种 length 的数组无法转换为另一种 length 的数组，大概是因为这样做会涉及开销较大的复制。</p>
+<p data-tx-id="b8">其次，我们希望只写一个函数，就能接受不同长度的数组实参。理想情况下，上例中的 <code>printElementZero()</code> 函数应能接受任意长度的数组，因为元素 0 保证存在。我们不希望为每一种可能传入的数组长度分别编写函数。但该怎么实现呢？C 没有表示“任意长度”数组的语法，也不支持模板，而且无法将一种长度的数组转换为另一种长度的数组，想必是因为这种转换会涉及代价高昂的复制。</p>
 <p data-tx-id="b9">C 语言设计者提出了一个巧妙方案，解决了这两个问题；C++ 为了兼容性继承了这一方案：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -99,8 +99,8 @@ int main()
 <p data-tx-id="b10">上例以某种方式将包含 7 个元素的数组传给了期望 1000 个元素的函数，而且没有进行任何复制。本节将探讨它如何工作。</p>
 <p data-tx-id="b11">我们还将看看为什么 C 设计者选择的方案有危险，并不太适合现代 C++。</p>
 <p data-tx-id="b12">但首先需要介绍两个子主题。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both">数组到指针的转换（array decay）</p>
-<p data-tx-id="b14">大多数情况下，在表达式中使用 C-style 数组时，数组会隐式转换为指向元素类型的指针，并用第一个元素（index 为 0）的地址初始化。通俗地说，这称为 <strong>数组 decay</strong>，简称 <strong>decay</strong>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both">数组到指针的转换（数组退化）</p>
+<p data-tx-id="b14">大多数情况下，在表达式中使用 C 风格数组时，数组会隐式转换为指向其元素类型的指针，并用第一个元素（索引为 0）的地址初始化该指针。这通常称为 <strong>数组退化（array decay）</strong>，也简称为 <strong>退化（decay）</strong>。</p>
 <p data-tx-id="b15">可以在下面的程序中看到这一点：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // for std::boolalpha
 #include &lt;iostream&gt;
@@ -124,25 +124,25 @@ int main()
 <pre>true
 true
 </pre>
-<p data-tx-id="b17">数组 decay 得到的指针没有什么特殊之处：它是一个保存第一个元素地址的普通指针。</p>
-<p data-tx-id="b18">类似地，const 数组（例如 <code>const int arr[5]</code>）会 decay 为指向 const 的指针（<code>const int*</code>）。</p>
+<p data-tx-id="b17">数组退化得到的指针没有什么特殊之处：它是一个保存第一个元素地址的普通指针。</p>
+<p data-tx-id="b18">类似地，const 数组（例如 <code>const int arr[5]</code>）会退化为指向 const 的指针（<code>const int*</code>）。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b19">小贴士（Tip）</p>
-<p data-tx-id="b20">在 C++ 中，有几种常见情况不会使 C-style 数组 decay：</p>
+<p data-tx-id="b20">在 C++ 中，有几种常见情况不会使 C 风格数组退化：</p>
 <ol start="1">
 <li data-tx-id="b21">作为 <code>sizeof()</code> 或 <code>typeid()</code> 的实参使用。</li>
 <li data-tx-id="b22">使用 <code>operator&amp;</code> 取得数组的地址。</li>
-<li data-tx-id="b23">作为类 类型的 成员传递。</li>
+<li data-tx-id="b23">作为类类型的成员传递。</li>
 <li data-tx-id="b24">通过引用传递。</li>
 </ol>
 </div>
-<p data-tx-id="b25">由于 C-style 数组在大多数情况下会 decay 为指针，人们常错误地认为数组 <em>就是</em> 指针。事实并非如此：数组对象是一系列元素，而指针对象只保存一个地址。</p>
-<p data-tx-id="b26">数组和发生 decay 后的数组的类型信息不同。在上例中，数组 <code>arr</code> 的类型是 <code>int[5]</code>，而 decay 后的数组类型是 <code>int*</code>。尤其要注意，数组类型 <code>int[5]</code> 包含 length 信息，而 decay 后的数组指针类型 <code>int*</code> 不包含。</p>
+<p data-tx-id="b25">由于 C 风格数组在大多数情况下会退化为指针，人们常错误地认为数组 <em>就是</em> 指针。事实并非如此：数组对象是一系列元素，而指针对象只保存一个地址。</p>
+<p data-tx-id="b26">数组和发生退化后的数组的类型信息不同。在上例中，数组 <code>arr</code> 的类型是 <code>int[5]</code>，而退化后的数组类型是 <code>int*</code>。尤其要注意，数组类型 <code>int[5]</code> 包含长度信息，而退化后的数组指针类型 <code>int*</code> 不包含。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b27">核心洞见（Key insight）</p>
-<p data-tx-id="b28">Decay 后的数组指针不知道它所指向的数组有多长。“Decay” 一词表示这种 length 类型信息的丢失。</p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-2" style="clear: both">对 C-style 数组的下标访问实际上将 <code>operator[]</code> 应用于 decay 后的指针</p>
-<p data-tx-id="b30">由于 C-style 数组在求值时会 decay 为指针，对 C-style 数组进行下标访问时，下标实际上作用于 decay 后的数组指针：</p>
+<p data-tx-id="b28">数组退化后得到的指针不知道所指数组的长度。“退化”一词指的就是类型信息中数组长度的丢失。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-2" style="clear: both">对 C 风格数组的下标访问实际上将 <code>operator[]</code> 应用于退化后的指针</p>
+<p data-tx-id="b30">由于 C 风格数组在求值时会退化为指针，对 C 风格数组进行下标访问时，下标实际上作用于退化后的数组指针：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -164,21 +164,21 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b32">稍后会看到这种做法何时有用。在下一节 <a href="cpp-tutorial__pointer-arithmetic-and-subscripting.html">17.9 — 指针 arithmetic 与下标访问</a> 中，我们将深入了解它实际如何工作，以及指针保存的不是第一个元素地址时会发生什么。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-3" style="clear: both">数组 decay 解决了传递 C-style 数组的问题</p>
-<p data-tx-id="b34">数组 decay 解决了本节开头遇到的两个难题。</p>
-<p data-tx-id="b35">将 C-style 数组作为实参传递时，数组会 decay 为指针，实际传给函数的是保存数组第一个元素地址的指针。因此，虽然看起来是按值传递 C-style 数组，实际上是按地址传递！这样就避免了复制 C-style 数组实参。</p>
+<p data-tx-id="b32">稍后会看到这种做法何时有用。在下一节 <a href="cpp-tutorial__pointer-arithmetic-and-subscripting.html">17.9 — 指针算术与下标访问</a> 中，我们将深入了解它实际如何工作，以及指针保存的不是第一个元素地址时会发生什么。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-3" style="clear: both">数组退化解决了传递 C 风格数组的问题</p>
+<p data-tx-id="b34">数组退化解决了本节开头遇到的两个难题。</p>
+<p data-tx-id="b35">将 C 风格数组作为实参传递时，数组会退化为指针，实际传给函数的是保存数组第一个元素地址的指针。因此，虽然看起来是按值传递 C 风格数组，实际上是按地址传递！这样就避免了复制 C 风格数组实参。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b36">核心洞见（Key insight）</p>
-<p data-tx-id="b37">C-style 数组按地址传递，即使看起来像是按值传递。</p></div>
-<p data-tx-id="b38">再考虑两个元素类型相同但 length 不同的数组，例如 <code>int[5]</code> 和 <code>int[7]</code>。它们是不同的类型，彼此不兼容。但二者都会 decay 为相同的指针类型，例如 <code>int*</code>。Decay 后的版本可以互换！从类型中去掉 length 信息，使我们可以传递不同 length 的数组，而不会出现类型不匹配。</p>
+<p data-tx-id="b37">C 风格数组按地址传递，即使看起来像是按值传递。</p></div>
+<p data-tx-id="b38">再考虑两个元素类型相同但长度不同的数组，例如 <code>int[5]</code> 和 <code>int[7]</code>。它们是不同的类型，彼此不兼容。但二者都会退化为相同的指针类型，例如 <code>int*</code>。退化后的版本可以互换！从类型中去掉长度信息，使我们可以传递不同长度的数组，而不会出现类型不匹配。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b39">核心洞见（Key insight）</p>
-<p data-tx-id="b40">元素类型相同但 length 不同的两个 C-style 数组会 decay 为相同的指针类型。</p></div>
+<p data-tx-id="b40">元素类型相同但长度不同的两个 C 风格数组会退化为相同的指针类型。</p></div>
 <p data-tx-id="b41">下面的示例将说明两点：</p>
 <ul>
-<li data-tx-id="b42">可以将不同 length 的数组传给同一个函数，因为二者都会 decay 为相同的指针类型。</li>
-<li data-tx-id="b43">接收数组的函数参数可以是指向数组元素类型的（const）指针。</li>
+<li data-tx-id="b42">可以将不同长度的数组传给同一个函数，因为二者都会退化为相同的指针类型。</li>
+<li data-tx-id="b43">接收数组的函数参数可以是指向数组元素类型（可带 const 限定）的指针。</li>
 </ul>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -201,12 +201,12 @@ int main()
 <pre>2
 1
 </pre>
-<p data-tx-id="b45">在 <code>main()</code> 中调用 <code>printElementZero(prime)</code> 时，<code>prime</code> 数组从 <code>const int[5]</code> 类型的数组 decay 为 <code>const int*</code> 类型的指针，保存 <code>prime</code> 第一个元素的地址。类似地，调用 <code>printElementZero(squares)</code> 时，<code>squares</code> 从 <code>const int[8]</code> 类型的数组 decay 为 <code>const int*</code> 类型的指针，保存 <code>squares</code> 第一个元素的地址。这些 <code>const int*</code> 类型的指针才是实际作为实参传给函数的内容。</p>
+<p data-tx-id="b45">在 <code>main()</code> 中调用 <code>printElementZero(prime)</code> 时，<code>prime</code> 数组从 <code>const int[5]</code> 类型的数组退化为 <code>const int*</code> 类型的指针，保存 <code>prime</code> 第一个元素的地址。类似地，调用 <code>printElementZero(squares)</code> 时，<code>squares</code> 从 <code>const int[8]</code> 类型的数组退化为 <code>const int*</code> 类型的指针，保存 <code>squares</code> 第一个元素的地址。这些 <code>const int*</code> 类型的指针才是实际作为实参传给函数的内容。</p>
 <p data-tx-id="b46">由于传入的是 <code>const int*</code> 类型的指针，<code>printElementZero()</code> 函数需要一个相同指针类型（<code>const int*</code>）的参数。</p>
 <p data-tx-id="b47">在函数内部，我们对指针使用下标访问来获取选中的数组元素。</p>
-<p data-tx-id="b48">由于 C-style 数组按地址传递，函数可以直接访问传入的数组，而不是副本，并且可以修改其元素。因此，如果函数不打算修改数组元素，最好确保函数参数是 const。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b49" id="sec-4" style="clear: both">C-style 数组函数参数语法</p>
-<p data-tx-id="b50">将函数参数声明为 <code>int* arr</code> 的一个问题是，无法明显看出 <code>arr</code> 应是指向一组值的数组的指针，还是指向单个整数的指针。因此，传递 C-style 数组时，最好使用另一种声明形式 <code>int arr[]</code>：</p>
+<p data-tx-id="b48">由于 C 风格数组按地址传递，函数可以直接访问传入的数组，而不是它的副本，也就能够修改数组元素。因此，如果函数不打算修改数组元素，最好确保其形参指向 const 元素。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b49" id="sec-4" style="clear: both">C 风格数组函数参数语法</p>
+<p data-tx-id="b50">将函数参数声明为 <code>int* arr</code> 的一个问题是，无法明显看出 <code>arr</code> 应是指向一组值的数组的指针，还是指向单个整数的指针。因此，传递 C 风格数组时，最好使用另一种声明形式 <code>int arr[]</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void printElementZero(const int arr[]) // treated the same as const int*
@@ -224,14 +224,14 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b51">这个程序的行为与前一个完全相同，因为编译器会将函数参数 <code>const int arr[]</code> 与 <code>const int*</code> 解释为相同的形式。但这种方式的好处是，能够向调用方表明 <code>arr</code> 预期是发生 decay 的 C-style 数组，而不是指向单个值的指针。注意，方括号内不需要 length 信息，因为它无论如何都不会被使用；即使提供也会被忽略。</p>
+<p data-tx-id="b51">这个程序的行为与前一个完全相同，因为编译器会将函数参数 <code>const int arr[]</code> 与 <code>const int*</code> 解释为相同的形式。但这种方式的好处是，能够向调用方表明 <code>arr</code> 预期是发生退化的 C 风格数组，而不是指向单个值的指针。注意，方括号内不需要长度信息，因为它无论如何都不会被使用；即使提供也会被忽略。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b52">最佳实践（Best practice）</p>
-<p data-tx-id="b53">期望 C-style 数组类型的函数参数应使用数组语法（例如 <code>int arr[]</code>），而不是指针语法（例如 <code>int *arr</code>）。</p></div>
-<p data-tx-id="b54">使用这种语法的缺点是，不容易明显看出 <code>arr</code> 已经 decay，而指针语法则相当清楚。因此需要格外小心，不要在 decay 后的数组上执行无法按预期工作的操作；稍后会介绍其中一些情况。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b55" id="sec-5" style="clear: both">数组 decay 的问题</p>
-<p data-tx-id="b56">虽然数组 decay 是一个巧妙方案，使不同 length 的 C-style 数组能够传给函数而不产生开销较大的复制，但丢失数组 length 信息容易导致几类错误。</p>
-<p data-tx-id="b57">首先，对数组和 decay 后的数组使用 <code>sizeof()</code> 会返回不同的值：</p>
+<p data-tx-id="b53">期望 C 风格数组类型的函数参数应使用数组语法（例如 <code>int arr[]</code>），而不是指针语法（例如 <code>int *arr</code>）。</p></div>
+<p data-tx-id="b54">使用这种语法的缺点是，不容易明显看出 <code>arr</code> 已经退化，而指针语法则相当清楚。因此需要格外小心，不要在退化后的数组上执行无法按预期工作的操作；稍后会介绍其中一些情况。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b55" id="sec-5" style="clear: both">数组退化的问题</p>
+<p data-tx-id="b56">虽然数组退化是一个巧妙方案，使不同长度的 C 风格数组能够传给函数而不产生开销较大的复制，但丢失数组长度信息容易导致几类错误。</p>
+<p data-tx-id="b57">首先，对数组和退化后的数组使用 <code>sizeof()</code> 会返回不同的值：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void printArraySize(int arr[])
@@ -249,8 +249,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b58">这意味着对 C-style 数组使用 <code>sizeof()</code> 有潜在危险：必须确保只在能访问实际数组对象时使用它，而不是在 decay 后的数组或指针上使用。</p>
-<p data-tx-id="b59">在上一节（<a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 — C-style 数组简介</a>）中，我们提到历史上曾用 <code>sizeof(arr)/sizeof(*arr)</code> 这一技巧获取 C-style 数组的 size。这种技巧很危险，因为如果 <code>arr</code> 已 decay，<code>sizeof(arr)</code> 返回的是指针的 size，而不是数组的 size，导致得到错误的数组 length，程序可能因此出错。</p>
+<p data-tx-id="b58">这意味着对 C 风格数组使用 <code>sizeof()</code> 有潜在危险：必须确保只在能访问实际数组对象时使用它，而不是在退化后的数组或指针上使用。</p>
+<p data-tx-id="b59">在上一节（<a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 — C 风格数组简介</a>）中，我们提到过去常用 <code>sizeof(arr)/sizeof(*arr)</code> 这一技巧获取 C 风格数组的长度。这种做法很危险：如果 <code>arr</code> 已经退化，<code>sizeof(arr)</code> 返回的就是指针占用的字节数，而非数组占用的字节数，因而会算出错误的数组长度，很可能导致程序出错。</p>
 <p data-tx-id="b60">好在 C++17 中更好的替代方案 <code>std::size()</code>（以及 C++20 的 <code>std::ssize()</code>）在传入指针值时会编译失败：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -269,8 +269,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b61">其次，也许是最重要的一点，数组 decay 可能使重构（将长函数拆分为更短、更模块化的函数）变得困难。对未 decay 的数组按预期工作的代码，使用 decay 后的数组时可能无法编译；更糟的是，也可能悄悄出错。</p>
-<p data-tx-id="b62">第三，缺少 length 信息会带来多个编程难题。没有 length 信息，就难以对数组 length 进行基本检查。使用者很容易传入比预期短的数组，甚至传入指向单个值的指针；之后使用无效 index 对其进行下标访问时就会导致未定义行为。</p>
+<p data-tx-id="b61">其次，也许是最重要的一点，数组退化可能使重构（将长函数拆分为更短、更模块化的函数）变得困难。对未退化的数组按预期工作的代码，使用退化后的数组时可能无法编译；更糟的是，也可能悄悄出错。</p>
+<p data-tx-id="b62">第三，缺少长度信息会带来多个编程难题。没有长度信息，就难以对数组长度进行基本检查。使用者很容易传入比预期短的数组，甚至传入指向单个值的指针；之后使用无效索引对其进行下标访问时就会导致未定义行为。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void printElement2(int arr[])
@@ -292,11 +292,11 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b63">缺少数组 length 也使遍历数组变得困难：如何知道何时到达末尾？</p>
+<p data-tx-id="b63">缺少数组长度也使遍历数组变得困难：如何知道何时到达末尾？</p>
 <p data-tx-id="b64">这些问题都有解决方案，但都会增加程序的复杂性和脆弱性。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b65" id="sec-6" style="clear: both">解决数组 length 问题的变通方法</p>
-<p data-tx-id="b66">历史上，程序员通过以下两种方法之一应对数组缺少 length 信息的问题。</p>
-<p data-tx-id="b67">首先，可以将数组和 数组 length 作为独立实参传入：</p>
+<p class="cpp-section cpp-topline" data-tx-id="b65" id="sec-6" style="clear: both">解决数组长度问题的变通方法</p>
+<p data-tx-id="b66">历史上，程序员通过以下两种方法之一应对数组缺少长度信息的问题。</p>
+<p data-tx-id="b67">首先，可以将数组和数组长度作为独立实参传入：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
 #include &lt;iostream&gt;
 
@@ -319,77 +319,77 @@ int main()
 }</code></pre>
 <p data-tx-id="b68">但这仍有一些问题：</p>
 <ul>
-<li data-tx-id="b69">调用方必须确保数组与 数组 length 匹配。如果传入错误的 length 值，函数仍会出错。</li>
-<li data-tx-id="b70">如果使用 <code>std::size()</code> 或返回 <code>std::size_t</code> 类型 length 的函数，可能出现符号转换问题。</li>
-<li data-tx-id="b71">运行时 assertion 只有运行时执行到才会触发。如果测试路径没有覆盖对函数的所有调用，就有风险将程序交付给客户后，客户执行我们没有明确测试的操作时触发 assertion。在现代 C++ 中，我们希望使用 <code>static_assert</code> 在编译期验证 constexpr 数组的 length，但没有简单的方法做到这一点，因为函数参数不能是 constexpr，即使在 constexpr 或 consteval 函数中也是如此！</li>
-<li data-tx-id="b72">这种方法只在显式调用函数时有效。如果函数调用是隐式的，例如将数组作为 operand 调用 operator，就没有机会传入 length。</li>
+<li data-tx-id="b69">调用方必须确保数组与数组长度匹配。如果传入错误的长度值，函数仍会出错。</li>
+<li data-tx-id="b70">如果使用 <code>std::size()</code> 或返回 <code>std::size_t</code> 类型长度的函数，可能出现符号转换问题。</li>
+<li data-tx-id="b71">运行时断言只有在程序实际执行到它时才会触发。如果测试未覆盖对该函数的所有调用，就可能把这样的程序交付给客户：客户一旦执行某项未经测试的操作，便会触发断言。在现代 C++ 中，我们希望用 <code>static_assert</code> 在编译期验证 constexpr 数组的长度，但这并不容易，因为函数形参不能是 constexpr，即使在 constexpr 或 consteval 函数中也一样！</li>
+<li data-tx-id="b72">这种方法只在显式调用函数时有效。如果函数调用是隐式的，例如将数组作为操作数调用运算符，就没有机会传入长度。</li>
 </ul>
-<p data-tx-id="b73">其次，如果存在语义上无效的元素值，例如考试分数 <code>-1</code>，可以使用该值的元素标记数组结尾。这样，通过计算数组开头与终止元素之间的元素数量，就能得到数组 length。也可以从头开始迭代，直到遇到终止元素，从而遍历数组。这种方法的优点是即使隐式调用函数也能工作。</p>
+<p data-tx-id="b73">其次，如果存在语义上无效的元素值，例如考试分数 <code>-1</code>，可以使用该值的元素标记数组结尾。这样，通过计算数组开头与终止元素之间的元素数量，就能得到数组长度。也可以从头开始迭代，直到遇到终止元素，从而遍历数组。这种方法的优点是即使隐式调用函数也能工作。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b74">核心洞见（Key insight）</p>
-<p data-tx-id="b75">C-style 字符串（它也是 C-style array）使用 null terminator 标记字符串结尾，因此即使发生 decay 也能遍历。</p></div>
+<p data-tx-id="b75">C 风格字符串本身也是 C 风格数组。它用空终止符标记字符串末尾，因此即使退化后仍然可以遍历。</p></div>
 <p data-tx-id="b76">但这种方法也有一些问题：</p>
 <ul>
 <li data-tx-id="b77">如果终止元素不存在，遍历就会直接越过数组末尾，导致未定义行为。</li>
-<li data-tx-id="b78">遍历数组的函数需要对终止元素做特殊处理，例如打印 C-style 字符串的函数需要知道不能打印终止元素。</li>
-<li data-tx-id="b79">实际数组 length 与语义上有效的元素数量不一致。如果使用错误的 length，语义上无效的终止元素可能会被“处理”。</li>
+<li data-tx-id="b78">遍历数组的函数需要对终止元素做特殊处理，例如打印 C 风格字符串的函数需要知道不能打印终止元素。</li>
+<li data-tx-id="b79">实际数组长度与语义上有效的元素数量不一致。如果使用错误的长度，语义上无效的终止元素可能会被“处理”。</li>
 <li data-tx-id="b80">这种方法只在存在语义上无效的值时有效，而这通常并不成立。</li>
 </ul>
-<p class="cpp-section cpp-topline" data-tx-id="b81" id="sec-7" style="clear: both">大多数情况下应避免 C-style 数组</p>
-<p data-tx-id="b82">由于非标准的传递语义（使用按地址传递而不是按值传递），以及 decay 后的数组丢失 length 信息所带来的风险，C-style 数组通常已不再受青睐。我们建议尽可能避免使用它们。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b81" id="sec-7" style="clear: both">大多数情况下应避免 C 风格数组</p>
+<p data-tx-id="b82">由于非标准的传递语义（使用按地址传递而不是按值传递），以及退化后的数组丢失长度信息所带来的风险，C 风格数组通常已不再受青睐。我们建议尽可能避免使用它们。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b83">最佳实践（Best practice）</p>
-<p data-tx-id="b84">只要可行，就避免使用 C-style 数组。</p>
+<p data-tx-id="b84">只要可行，就避免使用 C 风格数组。</p>
 <ul>
-<li data-tx-id="b85">只读字符串（string literal 符号常量和 string parameter）优先使用 <code>std::string_view</code>。</li>
+<li data-tx-id="b85">只读字符串（字符串字面量符号常量和字符串参数）优先使用 <code>std::string_view</code>。</li>
 <li data-tx-id="b86">可修改字符串优先使用 <code>std::string</code>。</li>
 <li data-tx-id="b87">非全局 constexpr 数组优先使用 <code>std::array</code>。</li>
-<li data-tx-id="b88">Non-constexpr 数组优先使用 <code>std::vector</code>。</li>
+<li data-tx-id="b88">非 constexpr 数组优先使用 <code>std::vector</code>。</li>
 </ul>
-<p data-tx-id="b89">全局 constexpr 数组可以使用 C-style 数组。稍后会讨论这一点。</p></div>
+<p data-tx-id="b89">全局 constexpr 数组可以使用 C 风格数组。稍后会讨论这一点。</p></div>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b90">顺带一提……</p>
-<p data-tx-id="b91">在 C++ 中，可以通过引用传递数组，此时数组实参传给函数时不会 decay，但数组引用在求值时仍会 decay。不过人们容易忘记一致地应用这一方法，只要漏掉一个引用就会导致实参 decay。此外，数组引用参数必须具有固定 length，也就是说函数只能处理一种特定 length 的数组。如果希望函数能处理不同 length 的数组，还必须使用函数模板。但如果要同时做这两件事来“修复”C-style 数组，不如直接使用 <code>std::array</code>！</p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b92" id="sec-8" style="clear: both">那么现代 C++ 何时使用 C-style 数组？</p>
-<p data-tx-id="b93">在现代 C++ 中，C-style 数组通常用于两种情况：</p>
+<p data-tx-id="b91">在 C++ 中，可以通过引用传递数组，此时数组实参传给函数时不会退化，但数组引用在求值时仍会退化。不过人们容易忘记一致地应用这一方法，只要漏掉一个引用就会导致实参退化。此外，数组引用参数必须具有固定长度，也就是说函数只能处理一种特定长度的数组。如果希望函数能处理不同长度的数组，还必须使用函数模板。但如果要同时做这两件事来“修复”C 风格数组，不如直接使用 <code>std::array</code>！</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b92" id="sec-8" style="clear: both">那么现代 C++ 何时使用 C 风格数组？</p>
+<p data-tx-id="b93">在现代 C++ 中，C 风格数组通常用于两种情况：</p>
 <ol start="1">
-<li data-tx-id="b94">存储 constexpr 全局或 constexpr static 局部程序数据。由于这类数组可以从程序中的任何位置直接访问，我们无需传递数组，从而避免 decay 相关问题。定义 C-style 数组的语法可能比 <code>std::array</code> 稍微自然一些。更重要的是，索引这类数组不会像标准库容器类 那样出现符号转换问题。</li>
-<li data-tx-id="b95">作为函数或类 的参数，直接处理 non-constexpr C-style 字符串实参，而不是要求将其转换为 <code>std::string_view</code>。可能有两个原因：第一，将 non-constexpr C-style 字符串转换为 <code>std::string_view</code> 需要遍历该字符串以确定 length。如果函数位于性能关键代码中且不需要 length，例如函数反正要遍历字符串，那么避免转换可能有用。第二，如果函数或类 调用其他期望 C-style 字符串的函数，仅为了再转换回来而转成 <code>std::string_view</code> 可能并不理想，除非还有其他需要 <code>std::string_view</code> 的理由。</li>
+<li data-tx-id="b94">存储 constexpr 全局或 constexpr static 局部程序数据。由于这类数组可以从程序中的任何位置直接访问，我们无需传递数组，从而避免退化相关问题。定义 C 风格数组的语法可能比 <code>std::array</code> 稍微自然一些。更重要的是，索引这类数组不会像标准库容器类那样出现符号转换问题。</li>
+<li data-tx-id="b95">作为函数或类的参数，直接处理非 constexpr C 风格字符串实参，而不是要求将其转换为 <code>std::string_view</code>。可能有两个原因：第一，将非 constexpr C 风格字符串转换为 <code>std::string_view</code> 需要遍历该字符串以确定长度。如果函数位于性能关键代码中且不需要长度，例如函数反正要遍历字符串，那么避免转换可能有用。第二，如果函数或类调用其他期望 C 风格字符串的函数，仅为了再转换回来而转成 <code>std::string_view</code> 可能并不理想，除非还有其他需要 <code>std::string_view</code> 的理由。</li>
 </ol>
 <p></p><p class="cpp-section cpp-topline" data-tx-id="b96" id="sec-9" style="clear: both">测验时间（Quiz time）</p><p class="cpp-quiz-question" data-tx-id="b97" style="clear: both">问题 1</p><p></p>
-<p data-tx-id="b98">什么是数组 decay，为什么它会成为问题？</p>
+<p data-tx-id="b98">什么是数组退化，为什么它会成为问题？</p>
 <p data-tx-id="b99"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_0" style="display:none">
-<p data-tx-id="b100">对 C-style 数组求值时，在大多数上下文中它会隐式转换为指向数组元素类型的指针。</p>
-<p data-tx-id="b101">Decay 后的数组会丢失 length 信息，使程序更容易引入与 length 有关的 bug。</p></div>
+<p data-tx-id="b100">对 C 风格数组求值时，在大多数上下文中它会隐式转换为指向数组元素类型的指针。</p>
+<p data-tx-id="b101">数组退化后会丢失长度信息，程序也就更容易出现与长度有关的错误。</p></div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b102" style="clear: both">问题 2</p>
-<p data-tx-id="b103">为什么 C-style 字符串（它也是 C-style array）使用 null terminator？</p>
+<p data-tx-id="b103">为什么 C 风格字符串（它也是 C 风格数组）使用空终止符？</p>
 <p data-tx-id="b104"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_1" style="display:none">
-<p data-tx-id="b105">将 C-style 数组传给函数时，它会 decay 并丢失 length 信息。如果 C-style 字符串没有 null terminator，函数就无法确定字符串有多长。</p></div>
+<p data-tx-id="b105">将 C 风格数组传给函数时，它会退化并丢失长度信息。如果 C 风格字符串没有空终止符，函数就无法确定字符串有多长。</p></div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b106" style="clear: both">问题 3</p>
-<p data-tx-id="b107">附加题：为什么 C-style 字符串使用 null terminator，而不是要求将 decay 后的 C-style 字符串和显式 length 信息一起传给函数？</p>
+<p data-tx-id="b107">附加题：为什么 C 风格字符串使用空终止符，而不是要求将退化后的 C 风格字符串和显式长度信息一起传给函数？</p>
 <p data-tx-id="b108"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_2" style="display:none">
 <p data-tx-id="b109">这个问题可能有很多答案，以下是其中一些：</p>
 <ul>
 <li data-tx-id="b110">使用体验会很糟糕，因为到处都会出现额外参数和魔数，例如 <code>printString("Hello", 5)</code>。</li>
-<li data-tx-id="b111">字符串与提供的字符串 length 很容易不匹配。字符串 length 本质上是字符串自身的不变量。依赖使用者维护这个不变量必然会导致错误，例如 <code>printString("Hello", 6)</code>。</li>
+<li data-tx-id="b111">字符串与提供的字符串长度很容易不匹配。字符串长度本质上是字符串自身的不变量。依赖使用者维护这个不变量必然会导致错误，例如 <code>printString("Hello", 6)</code>。</li>
 </ul>
 </div>
-<p data-tx-id="b112">附加题 2：即使 C++ 想要求传递显式 length 信息，为什么也行不通？</p>
+<p data-tx-id="b112">附加题 2：即使 C++ 想要求传递显式长度信息，为什么也行不通？</p>
 <p data-tx-id="b113"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, 'Show Hint', '')">显示提示</a></p>
 <div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b114">提示：考虑使用 <code>std::cout</code> 打印字符串的情况。</p></div>
 <p data-tx-id="b115"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_3" style="display:none">
-<p data-tx-id="b116">只有显式调用函数时才可能同时传递 C-style 字符串和显式 length 信息。如果函数是隐式调用的，就无法传递 length 信息。</p>
-<p data-tx-id="b117">考虑 <code>std::cout &lt;&lt; cstr</code> 这样的语句。二元 <code>operator&lt;&lt;</code> 只能接收两个 operand：<code>std::cout</code> 和 <code>cstr</code>，无法再传入一个表示 length 信息的实参。Null terminator 方法没有这个问题。</p></div>
+<p data-tx-id="b116">只有显式调用函数时才可能同时传递 C 风格字符串和显式长度信息。如果函数是隐式调用的，就无法传递长度信息。</p>
+<p data-tx-id="b117">以 <code>std::cout &lt;&lt; cstr</code> 这样的语句为例。二元 <code>operator&lt;&lt;</code> 只能接收两个操作数：<code>std::cout</code> 和 <code>cstr</code>，无法再传入一个表示长度的实参。使用空终止符就没有这个问题。</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__pointer-arithmetic-and-subscripting.html">
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b118">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b119"><span class="nav-button-lesson-number">17.9</span>指针 arithmetic 与下标访问</div>
+<div class="nav-button-lesson" data-tx-id="b119"><span class="nav-button-lesson-number">17.9</span>指针算术与下标访问</div>
 </div>
 </div></a>
 
@@ -397,7 +397,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b121">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b122"><span class="nav-button-lesson-number">17.7</span>C-style 数组简介</div>
+<div class="nav-button-lesson" data-tx-id="b122"><span class="nav-button-lesson-number">17.7</span>C 风格数组简介</div>
 </div>
 </div></a>
 </div></div>

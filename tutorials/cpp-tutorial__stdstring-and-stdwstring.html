@@ -45,30 +45,30 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.1 — std::string 和 std::wstring</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">标准库包含许多有用的类，但或许最有用的是 std::string。std::string（和 std::wstring）是提供许多操作来赋值、比较和修改字符串的 字符串类。本章将深入研究这些字符串类。</p>
-<p data-tx-id="b2">注意：C 风格字符串将称为“C 风格 string”，而 std::string（和 std::wstring）将简称为“string”。</p>
+<p data-tx-id="b1">标准库中有许多实用的类，std::string 也许是其中最有用的一个。std::string 和 std::wstring 都是字符串类，提供了丰富的赋值、比较和修改操作。本章将深入介绍这两个类。</p>
+<p data-tx-id="b2">注意：本章会明确将 C 风格字符串称为“C 风格字符串”，而将 std::string 和 std::wstring 简称为“字符串”。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b3">作者注</p>
 <p data-tx-id="b4">本章部分内容已过时，很可能在未来更新中精简。欢迎浏览材料以获取思路和有用的例子，但要获得最新信息，应优先参考技术文档网站，例如 <a href="https://en.cppreference.com/w/cpp/string/basic_string">cppreference</a>。</p></div>
-<p data-tx-id="b5"><strong>使用字符串类 的动机</strong></p>
+<p data-tx-id="b5"><strong>为什么需要字符串类</strong></p>
 <p data-tx-id="b6">在之前的课程中，我们介绍了使用 char 数组存储字符序列的 <a href="https://www.learncpp.com/cpp-tutorial/66-c-style-strings/">C 风格字符串</a>。如果你尝试用 C 风格字符串做任何事情，很快就会发现它们难以使用、容易出错且难以调试。</p>
-<p data-tx-id="b7">C 风格字符串有许多缺点，主要围绕着必须自己完成所有内存管理这一事实。例如，如果要将字符串“hello!”赋给缓冲区，首先必须动态分配一个长度正确的缓冲区：</p>
+<p data-tx-id="b7">C 风格字符串有许多不足，主要原因是所有内存管理工作都需要自己完成。例如，要将字符串“hello!”放入缓冲区，首先得动态分配一个长度合适的缓冲区：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char* strHello { new char[7] };</code></pre>
-<p data-tx-id="b8">别忘了为 null terminator 多留一个字符的位置！</p>
-<p data-tx-id="b9">然后必须实际复制值：</p>
+<p data-tx-id="b8">别忘了为结尾的空字符额外留出一个位置！</p>
+<p data-tx-id="b9">接下来，还需要把内容复制进去：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">strcpy(strHello, "hello!");</code></pre>
 <p data-tx-id="b10">希望你分配的缓冲区足够大，不会发生缓冲区溢出！</p>
 <p data-tx-id="b11">当然，由于字符串是动态分配的，用完后还必须记得正确释放它：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">delete[] strHello;</code></pre>
-<p data-tx-id="b12">别忘了使用数组 delete，而不是普通 delete！</p>
-<p data-tx-id="b13">此外，C 提供的许多处理数字的直观 operator，例如 赋值和比较，无法直接用于 C 风格字符串。有时它们看似有效，实际却产生错误结果：例如，使用 == 比较两个 C 风格字符串，实际比较的是指针，而不是字符串。使用 operator= 将一个 C 风格字符串赋给另一个，起初似乎有效，实际却进行了指针复制（浅复制），这通常不是想要的结果。这类问题可能导致很难查找和调试的程序崩溃！</p>
-<p data-tx-id="b14">使用 C 风格字符串需要记住大量关于安全与不安全操作的繁琐规则，记住 strcat() 和 strcmp() 之类名称古怪的函数，而不是使用直观的 operator，并进行大量手动内存管理。</p>
-<p data-tx-id="b15">幸运的是，C++ 和标准库提供了更好的处理字符串的方式：std::string 和 std::wstring 类。利用构造函数、析构函数和 operator overloading 等 C++ 概念，std::string 让你能够以直观且安全的方式创建和操作字符串！不再需要管理内存，不再有奇怪的函数名，出大问题的可能性也大大降低。</p>
+<p data-tx-id="b12">别忘了使用数组形式的 delete，而不是普通的 delete！</p>
+<p data-tx-id="b13">此外，C 语言中许多用于数值运算的直观运算符，如赋值和比较运算符，并不能直接用于 C 风格字符串。有时它们看似有效，实际结果却不正确。例如，使用 == 比较两个 C 风格字符串时，比较的是指针，而非字符串内容。用 operator= 将一个 C 风格字符串赋给另一个，看起来也许没问题，但实际执行的是指针拷贝（浅拷贝），通常并非我们想要的效果。这些问题可能导致程序崩溃，而且很难定位和调试！</p>
+<p data-tx-id="b14">使用 C 风格字符串，需要牢记哪些操作安全、哪些不安全的繁琐规则，用 strcat()、strcmp() 等不直观的函数名代替容易理解的运算符，还要手动管理大量内存。</p>
+<p data-tx-id="b15">幸运的是，C++ 标准库提供了更好的选择：std::string 和 std::wstring 类。借助构造函数、析构函数和运算符重载，std::string 能让你直观而安全地创建、操作字符串。无需再手动管理内存，也不必记住古怪的函数名，出错的风险更是大大降低！</p>
 <p data-tx-id="b16">算我一个！</p>
 <p data-tx-id="b17"><strong>字符串概览</strong></p>
-<p data-tx-id="b18">标准库中所有字符串功能都位于 <string> 头文件中。要使用它，只需包含字符串头文件：</string></p>
+<p data-tx-id="b18">标准库中的字符串功能都位于 &lt;string&gt; 头文件中。要使用它们，只需包含这个头文件：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    #include &lt;string&gt;</code></pre>
-<p data-tx-id="b19">字符串头文件中实际上有 3 个不同的字符串类。第一个是名为 basic_string&lt;&gt; 的模板化基类：</p>
+<p data-tx-id="b19">string 头文件中实际上有 3 个不同的字符串类。第一个是名为 basic_string&lt;&gt; 的模板基类：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">namespace std
 {
     template&lt;class charT, class traits = char_traits&lt;charT&gt;, class Allocator = allocator&lt;charT&gt; &gt;
@@ -81,9 +81,9 @@
     typedef basic_string&lt;char&gt; string;
     typedef basic_string&lt;wchar_t&gt; wstring;
 }</code></pre>
-<p data-tx-id="b22">这两个类 是你实际会使用的。std::string 用于标准 ASCII 和 UTF-8 字符串，std::wstring 用于宽字符 / Unicode（UTF-16）字符串。没有内置的 UTF-32 字符串类，不过如果需要，你应该可以自行从 basic_string&lt;&gt; 扩展。</p>
-<p data-tx-id="b23">虽然你会直接使用 std::string 和 std::wstring，但所有字符串功能都在 basic_string&lt;&gt; 类中实现。字符串和 wstring 通过 template 机制直接访问这些功能。因此，介绍的所有函数都适用于字符串和 wstring。但由于 basic_string 是模板化类，如果对字符串或 wstring 编写了语法错误的代码，编译器也会产生看起来很可怕的 template 错误。不要被它们吓到；它们看起来比实际更糟！</p>
-<p data-tx-id="b24">下面列出字符串类 中的所有函数。其中大多数函数有多个版本以处理不同类型的输入，我们将在后续课程中深入介绍。</p>
+<p data-tx-id="b22">这两个类才是我们实际会使用的类。std::string 用于标准 ASCII 和 UTF-8 字符串，std::wstring 用于宽字符 / Unicode（UTF-16）字符串。没有内置的 UTF-32 字符串类，不过如有需要，可以自行基于 basic_string&lt;&gt; 扩展。</p>
+<p data-tx-id="b23">虽然我们直接使用的是 std::string 和 std::wstring，但所有字符串功能实际上都在 basic_string&lt;&gt; 类中实现，string 和 wstring 通过模板机制使用这些功能。因此，接下来介绍的函数同时适用于 string 和 wstring。不过，basic_string 是类模板，这也意味着：一旦使用 string 或 wstring 时写出了语法错误，编译器可能会给出一大串看起来很吓人的模板错误信息。别被吓到，问题本身往往没有看起来那么严重！</p>
+<p data-tx-id="b24">下面列出了字符串类的所有函数。大多数函数都有多个版本，用于处理不同类型的输入；后续课程会详细介绍。</p>
 <div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
 <tbody><tr>
 <th data-tx-id="b25">函数</th>
@@ -93,9 +93,7 @@
 <td colspan="2" data-tx-id="b27"><center><b>创建与销毁</b></center></td>
 </tr>
 <tr>
-<td data-tx-id="b28"><a href="https://www.learncpp.com/cpp-tutorial/17-2-ststring-construction-and-destruction/">(constructor)</a><br/>
-<a href="https://www.learncpp.com/cpp-tutorial/17-2-ststring-construction-and-destruction/">(destructor)</a>
-</td>
+<td data-tx-id="b28"><a href="https://www.learncpp.com/cpp-tutorial/17-2-ststring-construction-and-destruction/">构造函数</a><br/><a href="https://www.learncpp.com/cpp-tutorial/17-2-ststring-construction-and-destruction/">析构函数</a></td>
 <td data-tx-id="b29">创建或复制字符串<br/>销毁字符串</td>
 </tr>
 <tr>
@@ -108,7 +106,7 @@
 <a href="https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/">max_size()</a><br/>
 <a href="https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/">reserve()</a>
 </td>
-<td data-tx-id="b32" nowrap="">返回无需重新分配即可容纳的字符数<br/>返回表示字符串是否为空的 Boolean 值<br/>返回字符串中的字符数<br/>返回可分配的最大字符串大小<br/>扩大或缩小字符串的容量</td>
+<td data-tx-id="b32" nowrap="">返回无需重新分配内存即可容纳的字符数<br/>返回表示字符串是否为空的布尔值<br/>返回字符串中的字符数<br/>返回可分配的最大字符串大小<br/>扩大或缩小字符串的容量</td>
 </tr>
 <tr>
 <td colspan="2" data-tx-id="b33"><center><b>元素访问</b></center></td>
@@ -143,7 +141,7 @@
 <a href="https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/">copy()</a><br/>
 <a href="https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/">data()</a>
 </td>
-<td data-tx-id="b41" nowrap="">从输入流读取值到字符串<br/>将字符串值写入输出流<br/>以 NULL 终止的 C 风格字符串形式返回字符串的内容<br/>将内容复制到字符数组（不以 NULL 终止）<br/>与 c_str() 相同。非 const 重载允许写入返回的字符串。</td>
+<td data-tx-id="b41" nowrap="">从输入流读取内容并存入字符串<br/>将字符串内容写入输出流<br/>以空字符结尾的 C 风格字符串形式返回内容<br/>将内容复制到字符数组中（不添加结尾的空字符）<br/>与 c_str() 相同；非 const 重载允许修改返回的字符串。</td>
 </tr>
 <tr>
 <td colspan="2" data-tx-id="b42"><center><b>字符串比较</b></center></td>
@@ -162,7 +160,7 @@
 <td data-tx-id="b46" nowrap="">+<br/>
         substr()
     </td>
-<td data-tx-id="b47" nowrap="">拼接两个字符串<br/>返回 substring</td>
+<td data-tx-id="b47" nowrap="">拼接两个字符串<br/>返回子串</td>
 </tr>
 <tr>
 <td colspan="2" data-tx-id="b48"><center><b>搜索</b></center></td>
@@ -175,31 +173,29 @@
         find_last_not_of()<br/>
         rfind()
     </td>
-<td nowrap="">
-        Find index of first character/substring<br/>
-        Find index of first character from a set of characters<br/>
-        Find index of first character not from a set of characters<br/>
-        Find index of last character from a set of characters<br/>
-        Find index of last character not from a set of characters<br/>
-        Find index of last character/substring<p></p>
-</td>
+<td nowrap=""><p data-tx-id="b69">查找字符或子字符串首次出现的位置索引<br/>
+查找字符集合中任意字符首次出现的位置索引<br/>
+查找第一个不属于指定字符集合的字符的位置索引<br/>
+查找字符集合中任意字符最后出现的位置索引<br/>
+查找最后一个不属于指定字符集合的字符的位置索引<br/>
+查找字符或子字符串最后出现的位置索引</p><p></p></td>
 </tr>
 <tr>
-<td colspan="2" data-tx-id="b50"><center><b>迭代器和 allocator 支持</b></center></td>
+<td colspan="2" data-tx-id="b50"><center><b>迭代器与分配器支持</b></center></td>
 </tr>
 <tr>
 <td data-tx-id="b51" nowrap="">begin(), end()<br/>
         get_allocator()<br/>
         rbegin(), rend()
     </td>
-<td data-tx-id="b52" nowrap="">支持正向迭代器访问字符串的开头和末尾<br/>返回 allocator<br/>支持反向迭代器访问字符串的开头和末尾</td>
+<td data-tx-id="b52" nowrap="">提供用于访问字符串开头和末尾的正向迭代器<br/>返回分配器<br/>提供用于访问字符串开头和末尾的反向迭代器</td>
 </tr>
 </tbody></table></div>
-<p data-tx-id="b53">虽然标准库字符串类 提供了大量功能，但也有一些值得注意的缺项：</p>
+<p data-tx-id="b53">虽然标准库字符串类提供了丰富的功能，但仍有一些明显缺少的操作：</p>
 <ul>
 <li data-tx-id="b54">从数字创建字符串的构造函数</li><li data-tx-id="b55">首字母大写 / 大写 / 小写函数</li><li data-tx-id="b56">不区分大小写的比较</li><li data-tx-id="b57">将字符串分词或拆分为数组</li><li data-tx-id="b58">轻松获取字符串左侧或右侧部分的函数</li><li data-tx-id="b59">去除空白字符</li><li data-tx-id="b60">以 sprintf 风格格式化字符串</li><li data-tx-id="b61">UTF-8 与 UTF-16 之间的相互转换</li></ul>
 <p data-tx-id="b62">对于其中大多数功能，你必须自己编写函数，或使用 c_str() 将字符串转换为 C 风格字符串，并使用提供这些功能的 C 函数。</p>
-<p data-tx-id="b63">在接下来的课程中，我们将进一步深入研究字符串类 的各种函数。虽然示例使用字符串，但所有内容同样适用于 wstring。</p>
+<p data-tx-id="b63">后续课程将进一步介绍字符串类的各个函数。示例会使用 string，但所有内容同样适用于 wstring。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__stdstring-construction-and-destruction.html">
 <div class="nav-button nav-button-next">

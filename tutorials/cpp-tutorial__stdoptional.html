@@ -105,10 +105,11 @@ int doIntDivision(int x, int y)
     return x / y;
 }</code></pre>
 <p data-tx-id="b14"><code>std::numeric_limits&lt;T&gt;::lowest()</code> 是一个返回类型 <code>T</code> 最小负值的函数。它与我们在 <a href="cpp-tutorial__stdcin-and-handling-invalid-input.html">9.5 -- std::cin 与无效输入处理</a> 一课中介绍的 <code>std::numeric_limits&lt;T&gt;::max()</code>（返回类型 <code>T</code> 的最大正值）相对应。</p>
-<p data-tx-id="b15">在上面的例子中，如果 <code>doIntDivision()</code> 无法继续执行，我们就返回 <code>std::numeric_limits&lt;int&gt;::lowest()</code>，即向调用方返回最小的 int 负值以表明函数失败。</p>
+<p data-tx-id="b15">上例中，如果 <code>doIntDivision()</code> 无法继续执行，就返回 <code>std::numeric_limits&lt;int&gt;::lowest()</code>，即向调用方返回最小的 int 负值以表明函数失败。</p>
 <p data-tx-id="b16">虽然这在大多数情况下能工作，但它有两个缺点：</p>
 <ul>
-<li data-tx-id="b17">每次调用这个函数时，我们都必须测试返回值是否等于 <code>std::numeric_limits&lt;int&gt;::lowest()</code> 来判断是否失败。这既冗长又难看。</li>
+<li data-tx-id="b17">每次调用这个函数时，都必须检查返回值是否等于 <code>std::numeric_limits&lt;int&gt;::lowest()</code> 以判断是否失败。这既冗长又难看。
+</li>
 <li data-tx-id="b18">这是 <a href="https://en.wikipedia.org/wiki/Semipredicate_problem">半谓词问题（semipredicate problem）</a> 的一个典型例子：如果用户调用 <code>doIntDivision(std::numeric_limits&lt;int&gt;::lowest(), 1)</code>，返回结果 <code>std::numeric_limits&lt;int&gt;::lowest()</code> 就会产生歧义，让人无法分辨函数究竟是成功了还是失败了。这是否成问题取决于函数的实际使用方式，但它无疑是我们必须担心的又一隐患，也是错误潜入程序的又一途径。</li>
 </ul>
 <p data-tx-id="b19">第二种办法：我们可以放弃使用返回值来返回错误，转而采用其他机制（例如异常 exceptions）。然而，异常有其自身的复杂度和性能开销，可能并不适用或并不受欢迎。对于这类简单场景，使用异常大概有点杀鸡用牛刀了。</p>
@@ -195,12 +196,13 @@ std::cout &lt;&lt; o3.value_or(42); // call value_or() to get value stored in o3
 <li data-tx-id="b46">而 <code>std::optional</code> 具有值语义（value semantics），意味着它真正包含自己的值，且赋值操作拷贝的是值本身。如果我们按值返回 <code>std::optional</code>，整个 <code>std::optional</code>（包括其中包含的值）都会被拷贝回调用方。这意味着我们可以使用 <code>std::optional</code> 从函数中把值安全地返回给调用方。</li>
 </ul>
 <p data-tx-id="b47">理解了这一点，再来看我们的例子是如何工作的。现在 <code>doIntDivision()</code> 返回的是 <code>std::optional&lt;int&gt;</code> 而不是 <code>int</code>。在函数体内部，如果检测到错误，我们就返回 <code>{}</code>，这会隐式返回一个不包含值的 <code>std::optional</code>；如果计算出了值，我们就返回该值，这会隐式返回一个包含该值的 <code>std::optional</code>。</p>
-<p data-tx-id="b48">在 <code>main()</code> 中，我们利用到 bool 的隐式转换来检查返回的 <code>std::optional</code> 是否有值。如果有值，就解引用该 <code>std::optional</code> 对象以获取值；如果没有，就执行错误处理分支。就是这么简单！</p>
+<p data-tx-id="b48">在 <code>main()</code> 中，我们利用向 bool 的隐式转换来检查返回的 <code>std::optional</code> 是否有值。如果有值，就解引用该 <code>std::optional</code> 对象以获取值；如果没有，就执行错误处理分支。就是这么简单！</p>
 <p class="cpp-section cpp-topline" data-tx-id="b49" id="sec-1" style="clear: both">返回 <code>std::optional</code> 的优缺点</p>
 <p data-tx-id="b50">返回 <code>std::optional</code> 有以下几个好处：</p>
 <ul>
 <li data-tx-id="b51">使用 <code>std::optional</code> 清晰地表明了该函数可能返回一个值，也可能不返回。</li>
-<li data-tx-id="b52">我们无需再记忆究竟哪个值被用作表示错误的哨兵值。</li>
+<li data-tx-id="b52">无需再记忆究竟哪个值被用作表示错误的哨兵值。
+</li>
 <li data-tx-id="b53">使用 <code>std::optional</code> 的语法方便且直观。</li>
 </ul>
 <p data-tx-id="b54">返回 <code>std::optional</code> 也有几个缺点：</p>
@@ -216,7 +218,7 @@ std::cout &lt;&lt; o3.value_or(42); // call value_or() to get value stored in o3
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b60">相关内容</p>
 <p data-tx-id="b61"><code>std::expected</code>（C++23 引入）专门用于处理函数既可能返回预期值、也可能返回非预期错误码的情况。更多信息请参阅 <a href="https://en.cppreference.com/w/cpp/utility/expected">std::expected 参考文档</a>。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b62" id="sec-2" style="clear: both">将 <code>std::optional</code> 用作可选的函数形参</p>
-<p data-tx-id="b63">在 <a href="cpp-tutorial__pass-by-address-part-2.html">12.11 -- 按地址传递（第 2 部分）</a> 一课中，我们讨论过如何用按地址传递让函数接受一个“可选”实参（即调用方既可以传入 <code>nullptr</code> 表示“无实参”，也可以传入一个对象）。然而，这种方法的一个缺点是：非 nullptr 的实参必须是一个 lvalue（这样才能将其地址传给函数）。</p>
+<p data-tx-id="b63">在 <a href="cpp-tutorial__pass-by-address-part-2.html">12.11 -- 按地址传递（第 2 部分）</a> 一课中，我们讨论过如何用按地址传递让函数接受一个“可选”实参（即调用方既可以传入 <code>nullptr</code> 表示“无实参”，也可以传入一个对象）。然而，这种方法的一个缺点是：非 nullptr 的实参必须是一个 左值（这样才能将其地址传给函数）。</p>
 <p data-tx-id="b64">也许并不令人意外（从名字就能看出来），<code>std::optional</code> 是让函数接受可选实参（仅用作输入形参）的另一种方式。与其这样写：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -263,9 +265,9 @@ int main()
 <p data-tx-id="b66">这种做法有两个优点：</p>
 <ol start="1">
 <li data-tx-id="b67">它清晰地表明了该形参是可选的。</li>
-<li data-tx-id="b68">我们可以传入 rvalue（因为 <code>std::optional</code> 会进行一次拷贝）。</li>
+<li data-tx-id="b68">我们可以传入 右值（因为 <code>std::optional</code> 会进行一次拷贝）。</li>
 </ol>
-<p data-tx-id="b69">然而，由于 <code>std::optional</code> 会拷贝它的实参，当 <code>T</code> 是拷贝开销很大的类型（例如 <code>std::string</code>）时就会出现性能问题。对于普通函数形参，我们通过将形参设为 <code>const lvalue reference</code> 来绕过拷贝；遗憾的是，截至 C++23，<code>std::optional</code> 尚不支持引用。</p>
+<p data-tx-id="b69">然而，由于 <code>std::optional</code> 会拷贝它的实参，当 <code>T</code> 是拷贝开销很大的类型（例如 <code>std::string</code>）时就会出现性能问题。对于普通函数形参，我们通过将形参设为 <code>const lvalue reference</code> 来避免拷贝；遗憾的是，截至 C++23，<code>std::optional</code> 尚不支持引用。</p>
 <p data-tx-id="b70">因此，我们建议仅当 <code>T</code> 本身通常按值传递时，才使用 <code>std::optional&lt;T&gt;</code> 作为可选形参；否则请使用 <code>const T*</code>。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b71">进阶阅读</p>
@@ -325,7 +327,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b74">这两个程序几乎一模一样。我们认为前一种写法并不比后一种更易读或更易维护，不值得为此在程序中额外引入两种类型。</p></div>
+<p data-tx-id="b74">这两个程序几乎一模一样。前一种写法并不比后一种更易读或更易维护，不值得为此在程序中额外引入两种类型。
+</p></div>
 <p data-tx-id="b75">在许多情况下，函数重载提供了更优秀的解决方案：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;

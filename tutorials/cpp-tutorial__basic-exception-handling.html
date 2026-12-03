@@ -66,7 +66,7 @@ throw MyException("Fatal Error"); // Throw an object of class MyException</code>
     // Statements that may throw exceptions you want to handle go here
     throw -1; // here's a trivial throw statement
 }</code></pre>
-<p data-tx-id="b12">注意，try 代码块不定义我们要如何处理异常。它只是告诉程序：“如果这个 try block 中的任何 statement 抛出 exception，就捕获它！”</p>
+<p data-tx-id="b12">注意，try 代码块不定义我们要如何处理异常。它只是告诉程序：“如果这个 try 代码块中的任何语句抛出异常，就捕获它！”</p>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-2" style="clear: both">处理异常</p>
 <p data-tx-id="b14">最后回到美式橄榄球的比喻：犯规被判定且比赛停止后，裁判判定并执行处罚。换句话说，在正常比赛恢复之前必须处理犯规。</p>
 <p data-tx-id="b15">实际处理异常是 catch 代码块的工作。<strong>catch</strong> 关键字用于定义一段代码，称为 <strong>catch 代码块</strong>，它处理单一数据类型的异常。</p>
@@ -78,7 +78,7 @@ throw MyException("Fatal Error"); // Throw an object of class MyException</code>
 }</code></pre>
 <p data-tx-id="b17">try 代码块和 catch 代码块协同工作：try 代码块检测其中语句抛出的异常，并将其转交给类型匹配的 catch 代码块处理。try 代码块后面必须紧跟至少一个 catch 代码块，但也可以依次列出多个 catch 代码块。</p>
 <p data-tx-id="b18">一旦异常被 try 代码块捕获并转交给匹配的 catch 代码块处理，该异常就被视为已处理。匹配的 catch 代码块执行后，程序从最后一个 catch 代码块后的第一条语句开始恢复正常执行。</p>
-<p data-tx-id="b19">catch 参数的工作方式与函数参数相同，在其后的 catch 代码块内可用。基础类型的异常可以按值捕获，但非基础类型的异常应按 const 引用捕获，以避免不必要的复制，并在某些情况下防止 slicing。</p>
+<p data-tx-id="b19">catch 参数的工作方式与函数参数相同，在其后的 catch 代码块内可用。基础类型的异常可以按值捕获，但非基础类型的异常应按 const 引用捕获，以避免不必要的复制，并在某些情况下防止对象切片。</p>
 <p data-tx-id="b20">与函数一样，如果 catch 代码块中不使用参数，可以省略变量名：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">catch (double) // note: no variable name since we don't use it in the catch block below
 {
@@ -128,8 +128,8 @@ Continuing on our merry way
 <p data-tx-id="b27">异常处理完毕后，程序从 catch 代码块之后正常继续，打印“Continuing on our merry way”。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-4" style="clear: both">异常处理回顾</p>
 <p data-tx-id="b29">异常处理实际上相当简单，下面两段涵盖了你需要记住的大部分内容：</p>
-<p data-tx-id="b30">当使用 <strong>throw</strong> 引发异常时，运行中的程序会查找最近的外层 <strong>try</strong> 代码块，必要时沿调用栈向上传播以寻找外层 try 代码块（下一课将详细讨论），查看附属于 try 代码块的任何 <strong>catch</strong> handler 是否可以处理该类型的异常。如果可以，执行会跳转到 catch 代码块的开头，该异常被视为已处理。</p>
-<p data-tx-id="b31">如果最近的外层 try 代码块中没有合适的 catch handler，程序会继续在后续外层 try 代码块中查找 catch handler。如果程序结束前都找不到合适的 catch handler，程序会因运行时异常错误而失败。</p>
+<p data-tx-id="b30">当使用 <strong>throw</strong> 引发异常时，运行中的程序会查找最近的外层 <strong>try</strong> 代码块（必要时沿调用栈向上传播以寻找外层 try 代码块，下一课将详细讨论），查看附属于 try 代码块的任何 <strong>catch</strong> 处理程序（handler）是否可以处理该类型的异常。如果可以，执行会跳转到 catch 代码块的开头，该异常被视为已处理。</p>
+<p data-tx-id="b31">如果最近的外层 try 代码块中没有合适的 catch 处理程序，程序会继续在后续外层 try 代码块中查找 catch 处理程序。如果程序结束前都找不到合适的 catch 处理程序，程序会因运行时异常错误而失败。</p>
 <p data-tx-id="b32">注意，将异常与 catch 代码块匹配时，程序不会执行隐式转换或提升！例如，char 异常不会匹配 int catch 代码块，int 异常不会匹配 float catch 代码块。但会进行从派生类到其父类的转换。</p>
 <p data-tx-id="b33">基本就是这样。本章剩余部分将通过示例展示这些原则如何发挥作用。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b34" id="sec-5" style="clear: both">异常会立即处理</p>
@@ -150,11 +150,11 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b36">这个程序非常简单。执行过程如下：throw 语句是执行的第一条语句，它引发一个 double 类型的异常。执行<em>立即</em>转到最近的外层 try 代码块，即程序中唯一的 try 代码块。随后检查 catch handler 是否有匹配项。我们的异常是 double 类型，所以查找 double 类型的 catch handler。这里有一个，因此它会执行。</p>
+<p data-tx-id="b36">这个程序非常简单。执行过程如下：throw 语句是执行的第一条语句，它引发一个 double 类型的异常。执行<em>立即</em>转到最近的外层 try 代码块，即程序中唯一的 try 代码块。随后检查 catch 处理程序是否有匹配项。我们的异常是 double 类型，所以查找 double 类型的 catch 处理程序。这里有一个，因此它会执行。</p>
 <p data-tx-id="b37">因此，该程序结果如下：</p>
 <pre>We caught a double of value: 4.5
 </pre>
-<p data-tx-id="b38">注意，“This never prints”永远不会打印，因为异常导致执行路径立即跳转到处理 double 的异常 handler。</p>
+<p data-tx-id="b38">注意，“This never prints” 永远不会打印，因为异常导致执行路径立即跳转到处理 double 的异常处理程序。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-6" style="clear: both">更贴近实际的例子</p>
 <p data-tx-id="b40">让我们看一个不那么偏理论的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // for sqrt() function
@@ -184,7 +184,7 @@ int main()
 <pre>Enter a number: 9
 The sqrt of 9 is 3
 </pre>
-<p data-tx-id="b42">如果用户输入负数，我们会抛出 const char* 类型的异常。<em>由于我们位于 try 代码块中并找到了匹配的异常 handler，控制会立即转移到 const char* 异常 handler。</em>结果如下：</p>
+<p data-tx-id="b42">如果用户输入负数，我们会抛出 const char* 类型的异常。<em>由于我们位于 try 代码块中并找到了匹配的异常处理程序，控制会立即转移到 const char* 异常处理程序。</em>结果如下：</p>
 <pre>Enter a number: -4
 Error: Can not take sqrt of negative number
 </pre>

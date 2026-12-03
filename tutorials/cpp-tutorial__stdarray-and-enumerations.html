@@ -45,10 +45,10 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.6 — std::array 与枚举</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在 <a href="cpp-tutorial__array-indexing-and-length-using-enumerators.html">16.9 — 使用枚举项确定数组 index 和 length</a> 中，我们讨论了数组与 enumeration。</p>
-<p data-tx-id="b2">现在我们掌握了 <code>constexpr std::array</code>，将继续讨论并展示一些额外技巧。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">使用 static assertion 确保数组初始化器数量正确</p>
-<p data-tx-id="b4">使用 CTAD 初始化 <code>constexpr std::array</code> 时，编译器会从初始化器的数量推导数组的 length。如果提供的初始化器比应有的少，数组就会比预期短，索引它可能导致未定义行为。</p>
+<p data-tx-id="b1">在 <a href="cpp-tutorial__array-indexing-and-length-using-enumerators.html">16.9 — 使用枚举项确定数组索引和长度</a>中，我们讨论过数组与枚举。</p>
+<p data-tx-id="b2">现在，我们已经掌握了 <code>constexpr std::array</code>，可以继续这个话题，介绍几个新技巧。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">使用静态断言检查数组初始化器的数量</p>
+<p data-tx-id="b4">使用 CTAD 初始化 <code>constexpr std::array</code> 时，编译器会根据初始化器的数量推导数组长度。如果提供的初始化器不足，数组就会比预期短，使用索引访问时可能导致未定义行为。</p>
 <p data-tx-id="b5">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
@@ -71,7 +71,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b6">只要能合理地对 <code>constexpr std::array</code> 的初始化器数量进行基本检查，就可以使用 static assertion：</p>
+<p data-tx-id="b6">如果有合理的方法检查 <code>constexpr std::array</code> 的初始化器数量是否正确，就可以借助静态断言来完成：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
@@ -97,9 +97,9 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b7">这样，如果以后新增枚举项，却忘记给 <code>testScores</code> 添加相应初始化器，程序就无法编译。</p>
-<p data-tx-id="b8">也可以使用 static assertion 确保两个不同的 <code>constexpr std::array</code> 具有相同 length。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-1" style="clear: both">使用 constexpr 数组改进 enumeration 的输入与输出</p>
-<p data-tx-id="b10">在 <a href="cpp-tutorial__introduction-to-overloading-the-i-o-operators.html">13.5 — I/O operator overloading 简介</a> 中，我们介绍了输入和输出枚举项名称的几种方式。为此，我们使用辅助函数在枚举项与字符串之间相互转换。这些函数各自拥有一组重复的字符串字面量，我们还必须专门编写逻辑逐个检查：</p>
+<p data-tx-id="b8">也可以使用静态断言，确保两个不同的 <code>constexpr std::array</code> 长度相同。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-1" style="clear: both">使用 constexpr 数组改进枚举的输入与输出</p>
+<p data-tx-id="b10">在 <a href="cpp-tutorial__introduction-to-overloading-the-i-o-operators.html">13.5 — I/O 运算符重载简介</a>中，我们介绍过几种输入和输出枚举项名称的方法。为此，我们编写了辅助函数，在枚举项与字符串之间相互转换。但这些函数各自保存了一组重复的字符串字面量，并且都需要编写逻辑逐项检查：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr std::string_view getPetName(Pet pet)
 {
     switch (pet)
@@ -122,11 +122,11 @@ constexpr std::optional&lt;Pet&gt; getPetFromString(std::string_view sv)
     return {};
 }</code></pre>
 <p data-tx-id="b11">这意味着，如果新增枚举项，就必须记得更新这些函数。</p>
-<p data-tx-id="b12">让我们稍微改进这些函数。当枚举项的值从 0 开始并依次递增时，大多数 enumeration 都是如此，我们可以用数组保存每个枚举项的名称。</p>
+<p data-tx-id="b12">我们来改进一下这些函数。如果枚举项的值从 0 开始连续递增（大多数枚举都是如此），就可以用一个数组保存所有枚举项的名称。</p>
 <p data-tx-id="b13">这样可以做两件事：</p>
 <ol start="1">
 <li data-tx-id="b14">使用枚举项的值索引数组，获取该枚举项的名称。</li>
-<li data-tx-id="b15">使用循环遍历所有名称，并根据 index 将名称对应回枚举项。</li>
+<li data-tx-id="b15">通过循环遍历所有名称，并根据索引找到名称对应的枚举项。</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
@@ -212,8 +212,8 @@ int main()
 Enter a new color: red
 Your shirt is now red
 </pre>
-<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-2" style="clear: both"><a name="rangedEnumeration"></a>基于范围的 for 循环与 enumeration <a href="#rangedEnumeration"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
-<p data-tx-id="b18">有时我们会遇到需要遍历 enumeration 中枚举项的情况。虽然可以使用带整数 index 的 for 循环做到这一点，但很可能需要大量 static cast，将整数 index 转换为 enumeration 类型。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-2" style="clear: both"><a name="rangedEnumeration"></a>基于范围的 for 循环与枚举 <a href="#rangedEnumeration"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b18">有时，我们希望遍历一个枚举中的所有枚举项。虽然可以使用以整数为索引的 for 循环，但这样通常需要多次使用 static_cast，将整数索引转换为枚举类型。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 #include &lt;string_view&gt;
@@ -257,7 +257,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b19">遗憾的是，基于范围的 for 循环不允许遍历 enumeration 的枚举项：</p>
+<p data-tx-id="b19">遗憾的是，基于范围的 for 循环不能直接遍历枚举中的枚举项：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 #include &lt;string_view&gt;
@@ -349,8 +349,8 @@ int main()
 red
 blue
 </pre>
-<p class="cpp-section cpp-topline" data-tx-id="b23" id="sec-3" style="clear: both">测验时间（Quiz time）</p>
-<p data-tx-id="b24">定义一个名为 <code>Animal</code> 的 namespace。在其中定义一个枚举，包含以下动物：chicken、dog、cat、elephant、duck 和 snake。再创建一个名为 <code>Data</code> 的结构体，保存每种动物的名称、腿数和叫声。创建一个 Data 类型的 <code>std::array</code>，为每种动物填写一个 Data 元素。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b23" id="sec-3" style="clear: both">测验时间</p>
+<p data-tx-id="b24">定义一个名为 <code>Animal</code> 的命名空间，在其中定义一个枚举，包含这些动物：chicken、dog、cat、elephant、duck 和 snake。再创建一个名为 <code>Data</code> 的结构体，用于保存动物的名称、腿数和叫声。创建一个以 Data 为元素类型的 <code>std::array</code>，为每种动物填写一个 Data 元素。</p>
 <p data-tx-id="b25">要求用户输入一种动物的名称。如果名称与这些动物的名称都不匹配，告知用户；否则打印该动物的数据。然后打印所有与输入不匹配的其他动物的数据。</p>
 <p data-tx-id="b26">例如：</p>
 <pre>Enter an animal: dog
@@ -477,7 +477,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b29">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b30"><span class="nav-button-lesson-number">17.7</span>C-style 数组简介</div>
+<div class="nav-button-lesson" data-tx-id="b30"><span class="nav-button-lesson-number">17.7</span>C 风格数组简介</div>
 </div>
 </div></a>
 

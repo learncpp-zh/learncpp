@@ -105,7 +105,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b6">注意这样能让代码保持多么整洁。我们既不需要定义并命名一个变量，也不必通读整个函数去确认那个变量是否在别处还有使用。因为 <code>5 + 3</code> 是一个表达式，我们一眼就知道它只在这行被用到。</p>
-<p data-tx-id="b7">请务必注意，这仅在允许使用 rvalue 表达式的地方有效。在需要 lvalue 表达式的地方，我们必须拥有一个对象：</p>
+<p data-tx-id="b7">请务必注意，这仅在允许使用 右值 表达式的地方有效。在需要 左值 表达式的地方，我们必须拥有一个对象：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void addOne(int&amp; value) // pass by non-const references requires lvalue
@@ -159,8 +159,8 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b13">在情况 1 中，我们实例化了变量 <code>IntPair p</code>，然后将 <code>p</code> 传给函数 <code>print()</code>。</p>
-<p data-tx-id="b14">然而，<code>p</code> 只使用了一次，且函数 <code>print()</code> 接受 rvalue，因此在这里其实没有任何理由专门定义一个变量。那就让我们去掉 <code>p</code> 吧。</p>
-<p data-tx-id="b15">我们可以通过传递一个临时对象（temporary object）来替代具名变量。<strong>temporary 对象（临时对象</strong>，有时也称 <strong>anonymous 对象，匿名对象</strong> 或 <strong>unnamed 对象，未命名对象</strong>）是指没有名字且仅在单个表达式持续期间存在的对象。</p>
+<p data-tx-id="b14">然而，<code>p</code> 只使用了一次，且函数 <code>print()</code> 接受 右值，因此在这里其实没有任何理由专门定义一个变量。那就让我们去掉 <code>p</code> 吧。</p>
+<p data-tx-id="b15">我们可以通过传递一个临时对象（temporary object）来替代具名变量。<strong>临时对象（temporary object</strong>，有时也称 <strong>匿名对象，anonymous object</strong> 或 <strong>未命名对象，unnamed object</strong>）是指没有名字且仅在单个表达式持续期间存在的对象。</p>
 <p data-tx-id="b16">创建临时类类型对象有两种常见方式：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -209,7 +209,7 @@ IntPair { 1, 2 };   // create temporary object initialized with { 1, 2 }
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string { "Hello" }; // create a temporary std::string initialized with "Hello"
 std::string {};          // create a temporary std::string using value initialization / default constructor</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-1" style="clear: both">通过直接初始化创建临时对象 <span class="cpp-section-pill cpp-section-optional">可选</span></p>
-<p data-tx-id="b23">既然我们可以通过直接列表初始化创建临时对象，你可能会好奇是否也可以通过其他初始化形式来创建临时对象。首先，没有语法支持使用拷贝初始化来创建临时对象。</p>
+<p data-tx-id="b23">既然我们可以通过直接列表初始化创建临时对象，你可能会好奇是否也可以通过其他初始化形式来创建临时对象。目前没有语法支持使用拷贝初始化来创建临时对象。</p>
 <p data-tx-id="b24">不过，你可以使用直接初始化来创建临时对象。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Foo (1, 2); //  temporary Foo, direct-initialized with (1, 2) (similar to `Foo { 1, 2 }`)</code></pre>
 <p data-tx-id="b25">先不管它乍一看像个函数调用，这段代码产生的结果与 <code>Foo { 1, 2 }</code> 完全相同（只是没有窄化转换保护）。看起来挺正常的，对吧？</p>
@@ -310,8 +310,8 @@ int main()
 <p data-tx-id="b56">在情况 1 中，当我们执行 <code>return p</code> 时，会创建一个临时对象并用 <code>p</code> 对其进行初始化。</p>
 <p data-tx-id="b57">这个例子中的几种情况与前一个例子中的情况相互对应。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b58" id="sec-3" style="clear: both">几点说明</p>
-<p data-tx-id="b59">首先，就像 <code>int</code> 的情况一样，在表达式中使用时，临时类对象是一个 rvalue。因此，这类对象只能用在接受 rvalue 表达式的地方。</p>
-<p data-tx-id="b60">其次，临时对象在定义处被创建，并在定义它们的完整表达式结束时被销毁。完整表达式（full expression）是指本身不是子表达式的表达式。</p>
+<p data-tx-id="b59">首先，就像 <code>int</code> 的情况一样，在表达式中使用时，临时类对象是一个 右值。因此，这类对象只能用在接受 右值 表达式的地方。</p>
+<p data-tx-id="b60">其次，临时对象在定义处创建，并在定义它们的完整表达式结束时销毁。完整表达式（full expression）是指本身不是子表达式的表达式。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b61" id="sec-4" style="clear: both"><code>static_cast</code> vs 显式实例化临时对象</p>
 <p data-tx-id="b62">当我们需要将一个值从一种类型转换为另一种类型且不涉及窄化转换时，我们通常既可以选择使用 <code>static_cast</code>，也可以选择显式实例化一个临时对象。</p>
 <p data-tx-id="b63">例如：</p>

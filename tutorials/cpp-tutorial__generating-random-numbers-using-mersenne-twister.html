@@ -133,7 +133,7 @@ int main()
 <p data-tx-id="b27">如果多次运行程序，你会发现每次打印的数字都一样！虽然序列中的每个数字相对于前一个数字是随机的，但整个序列一点也不随机！每次运行程序都会得到完全相同的结果。</p>
 <p data-tx-id="b28">假设你正在编写一个猜大小游戏：用户有 10 次机会猜一个随机选出的数字，计算机告诉用户猜得太高还是太低。如果计算机每次选出的随机数都相同，这个游戏玩过一次之后就不再有趣了。下面深入看看为什么会出现这种情况，以及如何解决。</p>
 <p data-tx-id="b29">在上一课（<a href="cpp-tutorial__introduction-to-random-number-generation.html">8.13 -- 随机数生成简介</a>）中，我们讲过 PRNG 序列中的每个数字都是以确定性方式生成的，PRNG 的状态由 seed 值初始化。因此，给定任何起始 seed 数字，PRNG 总是根据它生成相同的数字序列。</p>
-<p data-tx-id="b30">由于我们对 Mersenne Twister 进行值 初始化，每次运行程序时它都会用相同的 seed 初始化。seed 相同，生成的随机数也就相同。</p>
+<p data-tx-id="b30">由于我们对 Mersenne Twister 进行值初始化，每次运行程序时它都会用相同的 seed 初始化。seed 相同，生成的随机数也就相同。</p>
 <p data-tx-id="b31">为了使整个序列在每次运行程序时都不同，我们需要选择一个不固定的 seed。你首先想到的可能是需要一个随机数作为 seed！这是个好想法，但如果生成随机数需要先有随机数，我们就陷入了两难。事实上，seed 不一定非要是随机数——只需选择一个每次运行程序时都会变化的值。然后就可以使用 PRNG 根据该 seed 生成一个独特的伪随机数序列。</p>
 <p data-tx-id="b32">通常有两种方法：</p>
 <ul>
@@ -207,7 +207,7 @@ int main()
 <p data-tx-id="b49">使用 <code>std::random_device</code> 为 PRNG 设定种子（除非目标编译器或架构没有正确实现它）。</p></div>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b50">问：<code>std::random_device{}()</code> 是什么意思？</p>
-<p data-tx-id="b51"><code>std::random_device{}</code> 创建一个经过值 初始化的 <code>std::random_device</code> 类型临时对象。后面的 <code>()</code> 在该临时对象上调用 <code>operator()</code>，返回一个随机值（我们用它初始化 Mersenne Twister）。</p>
+<p data-tx-id="b51"><code>std::random_device{}</code> 创建一个经过值初始化的 <code>std::random_device</code> 类型临时对象。后面的 <code>()</code> 在该临时对象上调用 <code>operator()</code>，返回一个随机值（我们用它初始化 Mersenne Twister）。</p>
 <p data-tx-id="b52">这相当于调用下面的函数，它使用了你应该更熟悉的语法：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">unsigned int getRandomDeviceValue()
 {
@@ -241,14 +241,14 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b61">在 <code>getCard()</code> 函数中，每次调用函数都会创建随机数生成器并设定种子。这种做法至少效率低，而且很可能导致随机结果质量不佳。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b62" id="sec-6" style="clear: both">Mersenne Twister 与 underseeding 问题</p>
+<p class="cpp-section cpp-topline" data-tx-id="b62" id="sec-6" style="clear: both">Mersenne Twister 与种子不足（underseeding）问题</p>
 <p data-tx-id="b63">Mersenne Twister 的内部状态需要 19937 位（2493 字节），相当于 624 个 32 位值或 312 个 64 位值。因此，<code>std::mt19937</code> 分配 624 个整数，而 <code>std::mt19937_64</code> 分配 312 个整数。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b64">顺带一提……</p>
 <p data-tx-id="b65"><code>std::mt19937</code> 分配的整数被定义为 <code>std::uint_fast32_t</code> 类型，具体可能是 32 位或 64 位整数，取决于架构。如果 <code>std::uint_fast32_t</code> 解析为 64 位整数，<code>std::mt19937</code> 就会使用 624 个 64 位整数，使其大小达到所需大小的两倍。</p></div>
-<p data-tx-id="b66">在上面的例子中，我们使用时钟或 std::random_device 为 <code>std::mt19937</code> 设定种子，而 seed 只有一个整数。这意味着我们实际上用单个整数初始化了 624 个整数，Mersenne Twister PRNG 因此严重 underseeded。Random 库会尽力用“随机”数据填充剩余的 623 个值……但它也不能凭空变出随机性。对于需要最高质量结果的应用，underseeded 的 PRNG 可能产生并非最佳的结果。例如，使用单个 32 位值为 <code>std::mt19937</code> 设定种子时，它的第一个输出永远不会是 <code>42</code>。</p>
+<p data-tx-id="b66">在上面的例子中，我们使用时钟或 std::random_device 为 <code>std::mt19937</code> 设定种子，而 seed 只有一个整数。这意味着我们实际上用单个整数初始化了 624 个整数，Mersenne Twister PRNG 因此严重种子不足（underseeded）。Random 库会尽力用“随机”数据填充剩余的 623 个值……但它也不能凭空变出随机性。对于需要最高质量结果的应用，种子不足的 PRNG 可能产生并非最佳的结果。例如，使用单个 32 位值为 <code>std::mt19937</code> 设定种子时，它的第一个输出永远不会是 <code>42</code>。</p>
 <p data-tx-id="b67">那么如何解决这个问题？截至 C++20，还没有简单的方法。不过我们有一些建议。</p>
-<p data-tx-id="b68">首先来谈谈 <code>std::seed_seq</code>（seed sequence 的缩写）。上一课提到，理想情况下 seed 数据的位数应与 PRNG 的状态位数相同，否则 PRNG 就会 underseeded。但在许多情况下（尤其是 PRNG 状态很大时），我们没有那么多位的随机 seed 数据。</p>
+<p data-tx-id="b68">首先来谈谈 <code>std::seed_seq</code>（seed sequence 的缩写）。上一课提到，理想情况下 seed 数据的位数应与 PRNG 的状态位数相同，否则 PRNG 就会种子不足。但在许多情况下（尤其是 PRNG 状态很大时），我们没有那么多位的随机 seed 数据。</p>
 <p data-tx-id="b69"><code>std::seed_seq</code> 是专门用于帮助解决这个问题的类型。我们可以将已有的所有随机值传给它，它会生成初始化 PRNG 状态所需数量的额外无偏 seed 值。如果用单个值（例如来自 <code>std::random_device</code>）初始化 <code>std::seed_seq</code>，然后用该 <code>std::seed_seq</code> 对象初始化 Mersenne Twister，<code>std::seed_seq</code> 就会生成 623 个额外的 seed 数据值。这不会增加随机性，但可以让 0 和 1 位的混合更好。不过，提供给 <code>std::seed_seq</code> 的随机数据越多，它的效果就越好。因此，最简单的办法是使用 <code>std::random_device</code> 为 <code>std::seed_seq</code> 提供更多数据。如果使用来自 <code>std::random_device</code> 的 8 个值而不是 1 个值初始化 <code>std::seed_seq</code>，那么 <code>std::seed_seq</code> 生成的其余值应该会好得多：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;random&gt;
@@ -281,7 +281,7 @@ int main()
 <p data-tx-id="b73">你也可以向 <code>std::seed_seq</code> 提供其他“随机”输入。我们已经展示了如何从时钟获取一个值，因此可以轻松加入它。有时还会使用当前线程 ID、特定函数的地址、用户 ID、进程 ID 等。这些做法超出了本文范围，不过<a href="https://www.pcg-random.org/posts/ease-of-use-without-loss-of-power.html">这篇文章</a>提供了一些背景信息，并给出了实现这些做法的 <a href="https://gist.github.com/imneme/540829265469e673d045">randutils.hpp</a> 链接。</p>
 <p data-tx-id="b74">另一种方法是使用状态更小的其他 PRNG。许多好的 PRNG 使用 64 位或 128 位状态，通过调用 <code>std::random_device</code> 8 次填充 <code>std::seed_seq</code>，就能轻松初始化它们。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b75" id="sec-7" style="clear: both">预热 PRNG</p>
-<p data-tx-id="b76">当 PRNG 得到质量较差的 seed（或 underseeded）时，它最初的结果可能质量不高。因此，某些 PRNG 适合进行“预热”：这是一种丢弃 PRNG 最初生成的 N 个结果的技术。这样可以混合 PRNG 的内部状态，使后续结果的质量更高。通常会丢弃最初几百到几千个结果。PRNG 的周期越长，应该丢弃的初始结果就越多。</p>
+<p data-tx-id="b76">当 PRNG 得到质量较差的 seed（或种子不足）时，它最初的结果可能质量不高。因此，某些 PRNG 适合进行“预热”：这是一种丢弃 PRNG 最初生成的 N 个结果的技术。这样可以混合 PRNG 的内部状态，使后续结果的质量更高。通常会丢弃最初几百到几千个结果。PRNG 的周期越长，应该丢弃的初始结果就越多。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b77">顺带一提……</p>
 <p data-tx-id="b78">Visual Studio 的 <code>rand()</code> 实现曾有（或者现在仍有？）一个 bug，使得第一个生成的结果不够随机。你可能会看到一些使用 <code>rand()</code> 的旧程序丢弃一个结果，以避免这个问题。</p></div>
@@ -289,7 +289,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b80" id="sec-8" style="clear: both"><a name="RandomH"></a>在多个函数或文件中使用随机数（Random.h） <a href="#RandomH"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
 <p data-tx-id="b81">这部分内容已移至 <a href="cpp-tutorial__global-random-numbers-random-h.html">8.15 -- 全局随机数（Random.h）</a>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b82" id="sec-9" style="clear: both">调试使用随机数的程序</p>
-<p data-tx-id="b83">使用随机数的程序可能难以调试，因为程序每次运行时可能表现不同。在这种情况下，你要查找的错误行为可能出现，也可能不出现，这会浪费大量时间。调试时，让程序每次都以相同的（错误）方式执行很有帮助。这样，你就可以根据需要多次运行程序，定位错误所在。</p>
+<p data-tx-id="b83">使用随机数的程序可能难以调试，因为程序每次运行时可能表现不同。在这种情况下，你要排查的错误行为有时会出现、有时又不会出现，这会浪费大量时间。调试时，确保程序每次都以相同的（错误）方式运行会很有帮助，这样你就可以按需多次运行程序来定位问题所在。</p>
 <p data-tx-id="b84">因此，调试时一种有用的技巧是使用一个会触发错误行为的特定固定值（例如 <code>5</code>）为 PRNG 设定种子。如果某个 seed 没有使程序出现错误，就不断增大 seed 值，直到找到一个能触发错误的值。这样可以确保程序每次生成相同的结果，从而更容易调试。找到错误后，你可以恢复正常的种子设定方法，重新生成随机结果。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b85" id="sec-10" style="clear: both">随机数常见问题</p>
 <div class="cpp-note cpp-lightbluebackground">

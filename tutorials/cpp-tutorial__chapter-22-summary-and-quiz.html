@@ -46,17 +46,17 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.x — 第 22 章总结与测验</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">智能指针类是一种组合类，专门用于管理动态分配的内存，并确保当智能指针对象离开作用域时该内存会被释放。</p>
-<p data-tx-id="b2">拷贝语义（copy semantics）允许我们的类被拷贝。这主要通过拷贝构造函数和拷贝赋值运算符来实现。</p>
+<p data-tx-id="b2">拷贝语义（copy semantics）使我们的类可以被拷贝。这主要通过拷贝构造函数和拷贝赋值运算符来实现。</p>
 <p data-tx-id="b3">移动语义（move semantics）意味着类将转移对象的所有权，而不是制作一份拷贝。这主要通过移动构造函数和移动赋值运算符来实现。</p>
 <p data-tx-id="b4">std::auto_ptr 已被弃用，应当避免使用。</p>
-<p data-tx-id="b5">rvalue 引用（右值引用）是一种专门设计用于由 rvalue 初始化的引用。rvalue 引用使用双与号创建。编写接受 rvalue 引用形参的函数是完全正常的，但你几乎永远不应该返回 rvalue 引用。</p>
-<p data-tx-id="b6">如果我们在构造对象或执行赋值时传入的实参是一个 lvalue，我们唯一能合理做的就是拷贝这个 lvalue。我们不能假定修改这个 lvalue 是安全的，因为它可能会在程序的后续部分再次被使用。如果我们有一个表达式 “a = b”，我们绝不会期望 b 以任何方式被改变。</p>
-<p data-tx-id="b7">然而，如果我们在构造对象或执行赋值时传入的实参是一个 rvalue，那么我们就知道这个 rvalue 只是某种临时对象。与其拷贝它（拷贝可能开销很大），我们可以直接将其资源转移（开销极低）到我们正在构造或赋值的对象中。这样做是完全安全的，因为无论如何该临时对象都会在表达式结束时被销毁，所以我们确定它绝不会再被使用！</p>
+<p data-tx-id="b5">右值引用（rvalue reference）是一种专门设计用于由右值初始化的引用。右值引用使用双与号创建。编写接受 右值引用形参的函数是完全正常的，但你几乎永远不应该返回 右值引用。</p>
+<p data-tx-id="b6">如果我们在构造对象或执行赋值时传入的实参是一个 左值，我们唯一能合理做的就是拷贝这个 左值。我们不能假定修改这个 左值 是安全的，因为它可能会在程序的后续部分再次被使用。如果我们有一个表达式 “a = b”，我们绝不会期望 b 以任何方式被改变。</p>
+<p data-tx-id="b7">然而，如果我们在构造对象或执行赋值时传入的实参是一个 右值，那么我们就知道这个 右值 只是某种临时对象。与其拷贝它（拷贝可能开销很大），我们可以直接将其资源转移（开销极低）到我们正在构造或赋值的对象中。这样做是完全安全的，因为无论如何该临时对象都会在表达式结束时被销毁，所以我们确定它绝不会再被使用！</p>
 <p data-tx-id="b8">你可以使用 delete 关键字删除拷贝构造函数和拷贝赋值运算符，从而为你创建的类禁用拷贝语义。</p>
-<p data-tx-id="b9">std::move 允许你将一个 lvalue 当作 rvalue 来对待。当我们希望在 lvalue 上触发移动语义而非拷贝语义时，这非常有用。</p>
+<p data-tx-id="b9">通过 std::move，你可以将一个 左值 当作 右值 来对待。当我们希望在 左值 上触发移动语义而非拷贝语义时，这非常有用。</p>
 <p data-tx-id="b10">std::unique_ptr 是你最应该使用的智能指针类。它管理单个不可共享的资源。应当优先使用 std::make_unique()（C++14）来创建新的 std::unique_ptr。std::unique_ptr 禁用了拷贝语义。</p>
-<p data-tx-id="b11">std::shared_ptr 是当你需要多个对象访问同一资源时使用的智能指针类。在最后一个管理该资源的 std::shared_ptr 被销毁之前，该资源不会被销毁。应当优先使用 std::make_shared() 来创建新的 std::shared_ptr。对于 std::shared_ptr，应当使用拷贝语义来创建指向同一对象的额外 std::shared_ptr。</p>
-<p data-tx-id="b12">std::weak_ptr 是当你需要一个或多个对象能够查看并访问由 std::shared_ptr 管理的资源时使用的智能指针类，但与 std::shared_ptr 不同，在决定是否应当销毁该资源时，std::weak_ptr 不会被纳入考虑。</p>
+<p data-tx-id="b11">std::shared_ptr 是当你需要多个对象访问同一资源时使用的智能指针类。直到最后一个管理该资源的 std::shared_ptr 销毁时，该资源才会被销毁。应当优先使用 std::make_shared() 来创建新的 std::shared_ptr。对于 std::shared_ptr，应当使用拷贝语义来创建指向同一对象的额外 std::shared_ptr。</p>
+<p data-tx-id="b12">std::weak_ptr 是当你需要一个或多个对象能够查看并访问由 std::shared_ptr 管理的资源时使用的智能指针类，但与 std::shared_ptr 不同，在决定是否应当销毁该资源时，不会将 std::weak_ptr 纳入考虑。</p>
 <p data-tx-id="b13"><strong>测验时间（Quiz time）</strong></p>
 <ol start="1">
 <li data-tx-id="b14">说明在何时应当使用以下类型的指针。
@@ -70,7 +70,7 @@
 <p data-tx-id="b18">1b) std::shared_ptr</p>
 <p data-tx-id="b19"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_1" style="display:none">
-<p data-tx-id="b20">当你希望用智能指针管理一个可能会被共享的动态对象时，应当使用 std::shared_ptr。在所有持有该对象的 std::shared_ptr 都被销毁之前，该对象不会被释放。
+<p data-tx-id="b20">当你希望用智能指针管理一个可能会被共享的动态对象时，应当使用 std::shared_ptr。直到所有持有该对象的 std::shared_ptr 都销毁时，该对象才会被释放。
 </p></div>
 <p data-tx-id="b21">1c) std::weak_ptr</p>
 <p data-tx-id="b22"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
@@ -83,12 +83,12 @@
 <p data-tx-id="b26">std::auto_ptr 已被弃用并在 C++17 中被移除，不应再使用。
 </p></div>
 <ol start="2">
-<li data-tx-id="b27">解释为什么移动语义是围绕 rvalue 展开的。
+<li data-tx-id="b27">解释为什么移动语义是围绕 右值 展开的。
 </li>
 </ol>
 <p data-tx-id="b28"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_4" style="display:none">
-<p data-tx-id="b29">因为 rvalue 是临时的，我们知道它们在使用完之后就会被销毁。在按值传递或返回 rvalue 时，先制作一份拷贝再销毁原对象是非常浪费的。相反，我们可以直接移动（窃取）该 rvalue 的资源，这通常要高效得多。
+<p data-tx-id="b29">因为 右值 是临时的，我们知道它们在使用完之后就会被销毁。在按值传递或返回 右值 时，先制作一份拷贝再销毁原对象是非常浪费的。相反，我们可以直接移动（窃取）该 右值 的资源，这通常要高效得多。
 </p></div>
 <ol start="3">
 <li data-tx-id="b30">以下代码有什么问题？请更新该程序以使其符合最佳实践。

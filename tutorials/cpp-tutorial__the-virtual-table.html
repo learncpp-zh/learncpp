@@ -73,19 +73,20 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b2">首先看对 <code>base.getName()</code> 的调用。由于这是 non-虚函数，编译器可以使用 <code>base</code> 的实际类型（<code>Base</code>），在编译期确定它应解析为 <code>Base::getName()</code>。</p>
+<p data-tx-id="b2">首先看对 <code>base.getName()</code> 的调用。由于这是非虚函数，编译器可以使用 <code>base</code> 的实际类型（<code>Base</code>），在编译期确定它应解析为 <code>Base::getName()</code>。</p>
 <p data-tx-id="b3">虽然看起来几乎相同，对 <code>base.getNameVirtual()</code> 的调用必须以不同方式解析。由于这是虚函数调用，编译器必须使用 <code>base</code> 的动态类型来解析，而 <code>base</code> 的动态类型直到运行时才可知。因此，只有在运行时才能确定这次 <code>base.getNameVirtual()</code> 调用解析为 <code>Derived::getNameVirtual()</code>，而不是 <code>Base::getNameVirtual()</code>。</p>
 <p data-tx-id="b4">那么虚函数实际上如何工作？</p>
-<p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">Virtual table</p>
+<p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">虚表（The virtual table）</p>
 <p data-tx-id="b6">C++ 标准没有规定虚函数应如何实现，这个细节由具体实现决定。</p>
-<p data-tx-id="b7">不过，C++ 实现通常使用一种称为 virtual table 的 late binding 方式来实现虚函数。</p>
-<p data-tx-id="b8"><strong>Virtual table</strong>（虚表）是一个函数查找表，用于以 dynamic／late binding 方式解析函数调用。Virtual table 有时也有其他名称，如 “vtable”、“virtual function table”、“virtual method table” 或 “dispatch table”。在 C++ 中，虚函数 resolution 有时称为 <strong>dynamic dispatch</strong>。</p>
+<p data-tx-id="b7">不过，C++ 实现通常使用一种称为虚表（virtual table）的晚绑定方式来实现虚函数。</p>
+<p data-tx-id="b8"><strong>虚表（virtual table）</strong>是一个函数查找表，用于以动态／晚绑定方式解析函数调用。虚表有时也有其他名称，如 “vtable”、“virtual function table”、“virtual method table” 或 “dispatch table”。在 C++ 中，虚函数决议有时称为<strong>动态分发（dynamic dispatch）</strong>。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b9">术语说明（Nomenclature）</p>
-<p data-tx-id="b10">在 C++ 中，可以用以下更简单的方式理解：<br/>Early binding／static dispatch = 直接函数调用的 overload resolution<br/>Late binding = 间接函数调用解析<br/>Dynamic dispatch = 虚函数 override 解析</p></div>
-<p data-tx-id="b11">由于使用虚函数不需要知道 virtual table 如何工作，本节可视为选读内容。</p>
-<p data-tx-id="b12">Virtual table 实际上很简单，虽然用文字描述稍微复杂。首先，每个使用虚函数的类，或派生自使用虚函数的类，都有对应的 virtual table。这只是编译器在编译期建立的 static 数组。Virtual table 对该类 对象可调用的每个虚函数都包含一个条目。每个条目只是一个函数指针，指向该类 可以访问的最派生函数。</p>
-<p data-tx-id="b13">其次，编译器还会添加一个隐藏指针，作为基类的成员，我们称之为 <code>*__vptr</code>。创建类 对象时会自动设置 <code>*__vptr</code>，使其指向该类 的 virtual table。与实际作为函数参数、供编译器解析自引用的 <code>this</code> 指针不同，<code>*__vptr</code> 是真正的指针成员。因此，每个分配的类 对象会增加一个指针的大小。这也意味着派生类会继承 <code>*__vptr</code>，这一点很重要。</p>
+<p data-tx-id="b10">在 C++ 中，可以用以下更简单的方式理解：<br/>早绑定 / 静态分发 = 直接函数调用的重载决议<br/>晚绑定 = 间接函数调用决议<br/>动态分发 = 虚函数覆写决议
+</p></div>
+<p data-tx-id="b11">由于使用虚函数不需要知道虚表如何工作，本节可视为选读内容。</p>
+<p data-tx-id="b12">虚表实际上很简单，虽然用文字描述稍微复杂。首先，每个使用虚函数的类，或派生自使用虚函数的类，都有对应的虚表。这只是编译器在编译期建立的静态数组。虚表对该类对象可调用的每个虚函数都包含一个条目。每个条目只是一个函数指针，指向该类可以访问的最派生函数。</p>
+<p data-tx-id="b13">其次，编译器还会添加一个隐藏指针，作为基类的成员，我们称之为 <code>*__vptr</code>。创建类对象时会自动设置 <code>*__vptr</code>，使其指向该类的虚表。与实际作为函数参数、供编译器解析自引用的 <code>this</code> 指针不同，<code>*__vptr</code> 是真正的指针成员。因此，每个分配的类对象会增加一个指针的大小。这也意味着派生类会继承 <code>*__vptr</code>，这一点很重要。</p>
 <p data-tx-id="b14">现在你可能对这些内容如何组合在一起感到困惑，让我们看一个简单示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Base
 {
@@ -105,8 +106,8 @@ class D2: public Base
 public:
     void function2() override {};
 };</code></pre>
-<p data-tx-id="b15">由于这里有 3 个类，编译器会建立 3 个 virtual table：Base、D1 和 D2 各一个。</p>
-<p data-tx-id="b16">编译器还会向使用虚函数的最基础类 添加一个隐藏指针成员。虽然编译器会自动完成，我们还是在下一个示例中写出它，以展示添加的位置：</p>
+<p data-tx-id="b15">由于这里有 3 个类，编译器会建立 3 张虚表：Base、D1 和 D2 各一张。</p>
+<p data-tx-id="b16">编译器还会向使用虚函数的最基础类添加一个隐藏指针成员。虽然编译器会自动完成，我们还是在下一个示例中写出它，以展示添加的位置：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Base
 {
 public:
@@ -126,21 +127,21 @@ class D2: public Base
 public:
     void function2() override {};
 };</code></pre>
-<p data-tx-id="b17">创建类 对象时，<code>*__vptr</code> 会被设置为指向该类 的 virtual table。例如，创建 Base 类型对象时，<code>*__vptr</code> 指向 Base 的 virtual table；构造 D1 或 D2 类型对象时，<code>*__vptr</code> 分别指向 D1 或 D2 的 virtual table。</p>
-<p data-tx-id="b18">现在讨论如何填充这些 virtual table。由于这里只有两个虚函数，每张 virtual table 都有两个条目，function1() 和 function2() 各一个。记住，填充 virtual table 时，每个条目都指向该类 类型对象能调用的最派生函数。</p>
-<p data-tx-id="b19">Base 对象的 virtual table 很简单。Base 类型对象只能访问 Base 的成员，Base 无法访问 D1 或 D2 的函数。因此，function1 条目指向 Base::function1()，function2 条目指向 Base::function2()。</p>
-<p data-tx-id="b20">D1 的 virtual table 稍微复杂一些。D1 类型对象可以访问 D1 和 Base 的成员。但 D1 覆盖了 function1()，使 D1::function1() 比 Base::function1() 更派生，因此 function1 条目指向 D1::function1()。D1 没有覆盖 function2()，所以 function2 条目指向 Base::function2()。</p>
-<p data-tx-id="b21">D2 的 virtual table 与 D1 类似，只是 function1 条目指向 Base::function1()，function2 条目指向 D2::function2()。</p>
+<p data-tx-id="b17">创建类对象时，<code>*__vptr</code> 会被设置为指向该类的虚表。例如，创建 Base 类型对象时，<code>*__vptr</code> 指向 Base 的虚表；构造 D1 或 D2 类型对象时，<code>*__vptr</code> 分别指向 D1 或 D2 的虚表。</p>
+<p data-tx-id="b18">现在讨论如何填充这些虚表。由于这里只有两个虚函数，每张虚表都有两个条目（function1() 和 function2() 各一个）。记住，填充虚表时，每个条目都指向该类类型对象能调用的最派生函数。</p>
+<p data-tx-id="b19">Base 对象的虚表很简单。Base 类型对象只能访问 Base 的成员，Base 无法访问 D1 或 D2 的函数。因此，function1 条目指向 Base::function1()，function2 条目指向 Base::function2()。</p>
+<p data-tx-id="b20">D1 的虚表稍微复杂一些。D1 类型对象可以访问 D1 和 Base 的成员。但 D1 覆写了 function1()，使 D1::function1() 比 Base::function1() 更派生，因此 function1 条目指向 D1::function1()。D1 没有覆写 function2()，所以 function2 条目指向 Base::function2()。</p>
+<p data-tx-id="b21">D2 的虚表与 D1 类似，只是 function1 条目指向 Base::function1()，function2 条目指向 D2::function2()。</p>
 <p data-tx-id="b22">下图以图形方式展示：</p>
 <p></p>
-<p data-tx-id="b23">虽然这个图看起来有点复杂，实际上很简单：每个类 中的 <code>*__vptr</code> 都指向该类 的 virtual table。Virtual table 中的条目指向该类 对象允许调用的最派生函数版本。</p>
+<p data-tx-id="b23">虽然这个图看起来有点复杂，实际上很简单：每个类中的 <code>*__vptr</code> 都指向该类的虚表。虚表中的条目指向该类对象允许调用的最派生函数版本。</p>
 <p data-tx-id="b24">考虑创建 D1 类型对象时会发生什么：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     D1 d1 {};
 }</code></pre>
-<p data-tx-id="b25">由于 d1 是 D1 对象，其 *__vptr 被设为指向 D1 virtual table。</p>
-<p data-tx-id="b26">现在将 base 指针指向 D1：</p>
+<p data-tx-id="b25">由于 d1 是 D1 对象，其 *__vptr 被设为指向 D1 虚表。</p>
+<p data-tx-id="b26">现在将基类指针指向 D1：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     D1 d1 {};
@@ -148,7 +149,7 @@ public:
 
     return 0;
 }</code></pre>
-<p data-tx-id="b27">注意，由于 dPtr 是 base 指针，它只指向 d1 的 Base 部分。但 <code>*__vptr</code> 位于类 的 Base 部分，因此 dPtr 可以访问该指针。最后注意，<code>dPtr-&gt;__vptr</code> 指向 D1 virtual table！因此即使 dPtr 的类型是 <code>Base*</code>，它仍可以通过 <code>__vptr</code> 访问 D1 的 virtual table。</p>
+<p data-tx-id="b27">注意，由于 dPtr 是基类指针，它只指向 d1 的 Base 部分。但 <code>*__vptr</code> 位于类的 Base 部分，因此 dPtr 可以访问该指针。最后注意，<code>dPtr-&gt;__vptr</code> 指向 D1 虚表！因此即使 dPtr 的类型是 <code>Base*</code>，它仍可以通过 <code>__vptr</code> 访问 D1 的虚表。</p>
 <p data-tx-id="b28">那么尝试调用 dPtr-&gt;function1() 时会发生什么？</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
@@ -158,8 +159,8 @@ public:
 
     return 0;
 }</code></pre>
-<p data-tx-id="b29">首先，程序识别出 function1() 是虚函数。其次，程序使用 <code>dPtr-&gt;__vptr</code> 访问 D1 的 virtual table。第三，它在 D1 virtual table 中查找要调用的 function1() 版本，该条目已设置为 D1::function1()。因此 <code>dPtr-&gt;function1()</code> 解析为 D1::function1()！</p>
-<p data-tx-id="b30">现在你可能会问：“如果 dPtr 实际指向的是 Base object，而不是 D1 object，仍会调用 D1::function1() 吗？”答案是否定的。</p>
+<p data-tx-id="b29">首先，程序识别出 function1() 是虚函数。其次，程序使用 <code>dPtr-&gt;__vptr</code> 访问 D1 的虚表。第三，它在 D1 虚表中查找要调用的 function1() 版本，该条目已设置为 D1::function1()。因此 <code>dPtr-&gt;function1()</code> 解析为 D1::function1()！</p>
+<p data-tx-id="b30">现在你可能会问：“如果 dPtr 实际指向的是 Base 对象，而不是 D1 对象，仍会调用 D1::function1() 吗？”答案是否定的。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     Base b {};
@@ -168,16 +169,16 @@ public:
 
     return 0;
 }</code></pre>
-<p data-tx-id="b31">在这种情况下，创建 b 时，b.__vptr 指向 Base 的 virtual table，而不是 D1 的。由于 bPtr 指向 b，<code>bPtr-&gt;__vptr</code> 也指向 Base 的 virtual table。Base virtual table 的 function1() 条目指向 Base::function1()。因此，<code>bPtr-&gt;function1()</code> 解析为 Base::function1()，这是 Base 对象应能调用的最派生版本 function1()。</p>
+<p data-tx-id="b31">在这种情况下，创建 b 时，b.__vptr 指向 Base 的虚表，而不是 D1 的。由于 bPtr 指向 b，<code>bPtr-&gt;__vptr</code> 也指向 Base 的虚表。Base 虚表的 function1() 条目指向 Base::function1()。因此，<code>bPtr-&gt;function1()</code> 解析为 Base::function1()，这是 Base 对象应能调用的最派生版本 function1()。</p>
 <p data-tx-id="b32">通过这些表，即使只使用基类的指针或引用，编译器和程序也能确保函数调用解析到正确的虚函数！</p>
-<p data-tx-id="b33">调用虚函数比调用 non-虚函数慢，有几个原因：首先必须使用 <code>*__vptr</code> 找到适当的 virtual table；其次必须索引 virtual table，找到正确的待调用函数；只有这样才能调用函数。因此查找待调用函数需要 3 个操作，而普通间接函数调用需要 2 个，直接函数调用只需 1 个。不过在现代计算机上，这些额外时间通常微不足道。</p>
-<p data-tx-id="b34">再提醒一下，任何使用虚函数的类 都有 <code>*__vptr</code>，因此该类 的每个对象都会增加一个指针的大小。虚函数很强大，但确实有性能成本。</p>
+<p data-tx-id="b33">调用虚函数比调用非虚函数慢，有几个原因：首先必须使用 <code>*__vptr</code> 找到适当的虚表；其次必须索引虚表，找到正确的待调用函数；只有这样才能调用函数。因此查找待调用函数需要 3 个操作，而普通间接函数调用需要 2 个，直接函数调用只需 1 个。不过在现代计算机上，这些额外时间通常微不足道。</p>
+<p data-tx-id="b34">再提醒一下，任何使用虚函数的类都有 <code>*__vptr</code>，因此该类的每个对象都会增加一个指针的大小。虚函数很强大，但确实有性能成本。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__pure-virtual-functions-abstract-base-classes-and-interface-classes.html">
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b35">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b36"><span class="nav-button-lesson-number">25.7</span>Pure 虚函数、abstract 基类与 interface 类</div>
+<div class="nav-button-lesson" data-tx-id="b36"><span class="nav-button-lesson-number">25.7</span>纯虚函数、抽象基类与接口类</div>
 </div>
 </div></a>
 
@@ -185,7 +186,7 @@ public:
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b38">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b39"><span class="nav-button-lesson-number">25.5</span>Early binding 与 late binding</div>
+<div class="nav-button-lesson" data-tx-id="b39"><span class="nav-button-lesson-number">25.5</span>早绑定与晚绑定</div>
 </div>
 </div></a>
 </div></div>

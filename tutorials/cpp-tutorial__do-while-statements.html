@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">8.9 — Do while 语句</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">考虑这样一个场景：我们想向用户展示一个菜单并请他们做出选择——如果用户选择了无效的选项，就再次询问他们。显然，菜单和选择逻辑应该放在某种循环中（以便我们不断询问用户直到他们输入有效内容），但我们应该选择哪种循环呢？</p>
+<p data-tx-id="b1">假设这样一个场景：我们要向用户展示一个菜单并请其做出选择——如果用户选了无效选项，就再次提示选择。显然，显示菜单和获取选择的逻辑应该放在某种循环中（以便在用户输入有效内容之前不断提示），但该选用哪种循环呢？</p>
 <p data-tx-id="b2">由于 while 循环在最前面就对条件求值，它在这里显得有些别扭。我们可以像下面这样解决这个问题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -71,8 +71,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b3">但这之所以有效，仅仅是因为我们为 <code>selection</code> 设定的初始值 <code>0</code> 不在有效值集合（<code>1, 2, 3 or 4</code>）中。如果 <code>0</code> 本身就是一个有效选项呢？我们就不得不挑选另一个初始化器来表示“无效”——这样一来，我们就在代码中引入了魔数（magic numbers，<a href="cpp-tutorial__literals.html">5.2 -- 字面量</a>）。</p>
-<p data-tx-id="b4">我们也可以改为添加一个新变量来跟踪输入是否有效，如下所示：</p>
+<p data-tx-id="b3">但之所以可行，仅仅是因为我们为 <code>selection</code> 设定的初始值 <code>0</code> 不在有效值集合（<code>1, 2, 3 or 4</code>）中。如果 <code>0</code> 本身就是一个有效选项呢？我们就不得不另选一个初始值来表示“无效”——这样一来，代码中又引入了魔数（magic numbers，见 <a href="cpp-tutorial__literals.html">5.2 -- 字面量</a>）。</p>
+<p data-tx-id="b4">我们也可以改为新增一个变量来记录输入是否有效，如下所示：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -99,15 +99,15 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b5">虽然这避免了魔数，但它仅仅为了确保循环至少运行一次就引入了一个新变量，这增加了代码复杂度并引入了额外出错的可能。</p>
+<p data-tx-id="b5">虽然这样避免了魔数，但仅仅为了确保循环至少执行一次就引入新变量，不仅增加了代码复杂度，也带来额外的出错风险。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">Do while 语句</p>
 <p data-tx-id="b7">为了帮助解决上述这类问题，C++ 提供了 do-while 语句：</p>
 <pre>do
     statement; // can be a single statement or a compound statement
 while (condition);
 </pre>
-<p data-tx-id="b8"><strong>do while 语句</strong>是一种循环结构，它的工作方式与 while 循环非常相似，区别在于关联的语句至少总会执行一次。在语句执行完毕后，do-while 循环才检查条件。如果条件求值为 <code>true</code>，执行路径就跳回到 do-while 循环的顶部并再次执行。</p>
-<p data-tx-id="b9">下面是使用 do-while 循环代替 while 循环的上述示例：</p>
+<p data-tx-id="b8"><strong>do while 语句</strong>是一种循环结构，工作方式与 while 循环非常相似，区别在于其关联语句至少总会执行一次。语句执行完毕后，do-while 循环才会检查条件；若条件求值为 <code>true</code>，执行流就会跳回 do-while 循环顶部再次执行。</p>
+<p data-tx-id="b9">下面是用 do-while 循环改写的上述示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -134,12 +134,11 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b10">通过这种方式，我们既避免了魔数，也避免了额外的变量。</p>
-<p data-tx-id="b11">在上面的例子中，有一点值得讨论：变量 <code>selection</code> 必须声明在 do 语句块外部。如果把变量 <code>selection</code> 声明在 do 语句块内部，当 do 语句块结束时它就会被销毁，而这发生在条件求值之前。但我们在 while 条件中需要用到这个变量——因此，变量 <code>selection</code> 必须声明在 do 语句块外部（即使在函数体后面的代码中不再使用它）。</p>
-<p data-tx-id="b12">在实践中，do-while 循环并不常用。把循环条件放在循环体底部会掩盖循环条件，从而容易引发错误。因此，许多开发者建议完全避免使用 do-while 循环。我们采取更温和的立场，主张在两种选择同等合适时，优先使用 while 循环而不是 do-while 循环。</p>
+<p data-tx-id="b11">上述示例中有一点值得注意：变量 <code>selection</code> 必须声明在 do 语句块外部。如果把变量 <code>selection</code> 声明在 do 语句块内部，当 do 语句块结束时它就会被销毁，而这发生在条件求值之前。但我们在 while 条件中需要用到这个变量——因此，变量 <code>selection</code> 必须声明在 do 语句块外部（即使函数体后续代码不再使用它）。</p>
+<p data-tx-id="b12">在实践中，do-while 循环并不常用。将循环条件放在循环体底部会使条件不够醒目，容易引发错误，因此许多开发者建议完全避免使用 do-while 循环。我们的立场则相对温和：在两者同样适用时，优先选择 while 循环而非 do-while 循环。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b13">最佳实践（Best practice）</p>
-<p data-tx-id="b14">在两种选择同等合适时，优先使用 while 循环而不是 do-while 循环。
-</p></div>
+<p data-tx-id="b14">在两种循环同样适用时，优先使用 while 循环而非 do-while 循环。</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__for-statements.html">
 <div class="nav-button nav-button-next">

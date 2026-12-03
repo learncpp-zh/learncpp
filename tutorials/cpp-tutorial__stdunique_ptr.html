@@ -64,8 +64,8 @@ void someFunction()
     delete ptr;
 }</code></pre>
 <p data-tx-id="b2">既然我们已经介绍了移动语义的基础知识，现在可以回到智能指针类这个主题了。虽然智能指针可以提供其他特性，但智能指针的决定性特征在于：它管理着由智能指针使用者提供的动态分配资源，并确保该动态分配对象在适当的时机（通常是在智能指针离开作用域时）得到妥善清理。</p>
-<p data-tx-id="b3">正因如此，智能指针本身永远不应该被动态分配（否则就会存在智能指针本身未被正确释放的风险，进而导致它所拥有的对象也无法被释放，引发内存泄漏）。通过始终在栈上分配智能指针（作为局部变量或类的组合成员），我们可以保证当所在函数或对象结束时，智能指针一定会正常离开作用域，从而确保智能指针所拥有的对象被正确释放。</p>
-<p data-tx-id="b4">C++11 标准库自带了 4 个智能指针类：std::auto_ptr（已在 C++17 中移除）、std::unique_ptr、std::shared_ptr 和 std::weak_ptr。迄今为止，std::unique_ptr 是最常用的智能指针类，因此我们将首先介绍它。在接下来的课程中，我们将介绍 std::shared_ptr 和 std::weak_ptr。</p>
+<p data-tx-id="b3">正因如此，智能指针本身绝不应该动态分配（否则就会存在智能指针本身未被正确释放的风险，进而导致它所拥有的对象也无法被释放，引发内存泄漏）。通过始终在栈上分配智能指针（作为局部变量或类的组合成员），我们可以保证当所在函数或对象结束时，智能指针一定会正常离开作用域，从而确保智能指针所拥有的对象被正确释放。</p>
+<p data-tx-id="b4">C++11 标准库自带了 4 个智能指针类：std::auto_ptr（已在 C++17 中移除）、std::unique_ptr、std::shared_ptr 和 std::weak_ptr。std::unique_ptr 毫无疑问是最常用的智能指针类，因此我们将首先介绍它。在接下来的课程中，我们将介绍 std::shared_ptr 和 std::weak_ptr。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">std::unique_ptr</p>
 <p data-tx-id="b6">std::unique_ptr 是 std::auto_ptr 在 C++11 中的替代品。它应用于管理任何不被多个对象共享的动态分配对象。也就是说，std::unique_ptr 应当完全独占它所管理的对象，而不与其他类共享该所有权。std::unique_ptr 位于 &lt;memory&gt; 头文件中。</p>
 <p data-tx-id="b7">让我们来看一个简单的智能指针示例：</p>
@@ -126,7 +126,7 @@ res1 is null
 res2 is not null
 Resource destroyed
 </pre>
-<p data-tx-id="b11">由于 std::unique_ptr 在设计上充分考虑了移动语义，拷贝初始化和拷贝赋值都被禁用了。如果你想转移 std::unique_ptr 所管理的内容，必须使用移动语义。在上面的程序中，我们通过 std::move 来实现这一点（它将 res1 转换为一个 rvalue，从而触发移动赋值而不是拷贝赋值）。</p>
+<p data-tx-id="b11">由于 std::unique_ptr 在设计上充分考虑了移动语义，拷贝初始化和拷贝赋值都被禁用了。如果你想转移 std::unique_ptr 所管理的内容，必须使用移动语义。在上面的程序中，我们通过 std::move 来实现这一点（它将 res1 转换为一个 右值，从而触发移动赋值而不是拷贝赋值）。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-1" style="clear: both">访问被管理的对象</p>
 <p data-tx-id="b13">std::unique_ptr 重载了 operator* 和 operator-&gt;，可用于返回其正在管理的资源。operator* 返回指向被管理资源的引用，而 operator-&gt; 返回一个指针。</p>
 <p data-tx-id="b14">请记住，std::unique_ptr 并不总是管理着一个对象——可能是因为它是空创建的（使用默认构造函数或传入 nullptr 作为实参），也可能是因为它原本管理的资源已被移动给了另一个 std::unique_ptr。因此，在使用这两个运算符中的任何一个之前，我们都应该检查 std::unique_ptr 是否确实持有资源。幸运的是，这很简单：std::unique_ptr 提供了向 bool 的类型转换，如果该 std::unique_ptr 正在管理一个资源，则返回 true。</p>
@@ -211,7 +211,7 @@ int main()
 <pre>3/5
 0/1
 </pre>
-<p data-tx-id="b26">使用 std::make_unique() 是可选的，但推荐用它来代替自己手动创建 std::unique_ptr。这是因为使用 std::make_unique 的代码更简洁，而且（配合自动类型推导时）需要敲的字更少。此外，在 C++14 中它还解决了一个因 C++ 未规定函数实参求值顺序而可能引发的异常安全问题。</p>
+<p data-tx-id="b26">使用 std::make_unique() 是可选的，但推荐用它来代替自己手动创建 std::unique_ptr。这是因为使用 std::make_unique 的代码更简洁，而且（配合自动类型推导时）所需编写的代码也更少。此外，在 C++14 中它还解决了一个因 C++ 未规定函数实参求值顺序而可能引发的异常安全问题。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b27">最佳实践（Best practice）</p>
 <p data-tx-id="b28">使用 std::make_unique()，而不是自己手动创建 std::unique_ptr 并使用 new。
@@ -220,9 +220,9 @@ int main()
 <p data-tx-id="b30">对于想知道上面提到的“异常安全问题”究竟是什么的读者，以下是该问题的详细说明。</p>
 <p data-tx-id="b31">考虑下面这样一个表达式：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">some_function(std::unique_ptr&lt;T&gt;(new T), function_that_can_throw_exception());</code></pre>
-<p data-tx-id="b32">编译器在处理这个调用时拥有很大的灵活性。它可能先创建一个新的 T，接着调用 function_that_can_throw_exception()，然后再创建用于管理该动态分配 T 的 std::unique_ptr。如果 function_that_can_throw_exception() 抛出了异常，那么刚刚分配的 T 将不会被释放，因为负责执行释放的智能指针此时还没有被创建出来。这就会导致 T 发生内存泄漏。</p>
+<p data-tx-id="b32">编译器在处理这个调用时拥有很大的灵活性。它可能先创建一个新的 T，接着调用 function_that_can_throw_exception()，然后再创建用于管理该动态分配 T 的 std::unique_ptr。如果 function_that_can_throw_exception() 抛出了异常，那么刚刚分配的 T 就无法得到释放，因为负责执行释放的智能指针此时尚未创建。这就会导致 T 发生内存泄漏。</p>
 <p data-tx-id="b33">std::make_unique() 不会遭遇这个问题，因为对象 T 的创建和 std::unique_ptr 的创建都发生在 std::make_unique() 函数内部，不存在执行顺序上的歧义。</p>
-<p data-tx-id="b34">这个问题在 C++17 中得到了修复，因为函数实参的求值不再允许交错进行。</p>
+<p data-tx-id="b34">这个问题在 C++17 中已得到修复，因为函数实参的求值不再允许交错进行。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-5" style="clear: both">从函数返回 std::unique_ptr</p>
 <p data-tx-id="b36">std::unique_ptr 可以安全地从函数中按值返回：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // for std::unique_ptr
@@ -285,9 +285,9 @@ I am a resource
 Resource destroyed
 Ending program
 </pre>
-<p data-tx-id="b42">请注意，在这种情况下，Resource 的所有权被转移给了 takeOwnership()，因此 Resource 是在 takeOwnership() 结束时被销毁的，而不是在 main() 结束时。</p>
+<p data-tx-id="b42">请注意，在这种情况下，Resource 的所有权已转移给 takeOwnership()，因此 Resource 会在 takeOwnership() 结束时销毁，而不是在 main() 结束时。</p>
 <p data-tx-id="b43">然而，大多数时候，你并不希望函数接管资源的所有权。</p>
-<p data-tx-id="b44">虽然你可以按 const 引用传递 std::unique_ptr（这允许函数使用该对象而不接管所有权），但更好的做法是直接传递资源本身（按指针或按引用，取决于 null 是否为有效实参）。这使得函数无需关心调用者是如何管理其资源的。</p>
+<p data-tx-id="b44">虽然你可以按 const 引用传递 std::unique_ptr（这样函数就可以使用该对象而不接管所有权），但更好的做法是直接传递资源本身（按指针或按引用，取决于 null 是否为有效实参）。这使得函数无需关心调用者是如何管理其资源的。</p>
 <p data-tx-id="b45">要从 std::unique_ptr 获取原始指针，可以使用 get() 成员函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // for std::unique_ptr
 #include &lt;iostream&gt;
@@ -331,10 +331,10 @@ Ending program
 Resource destroyed
 </pre>
 <p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-7" style="clear: both">std::unique_ptr 与类</p>
-<p data-tx-id="b48">当然，你也可以将 std::unique_ptr 用作类的组合（composition）成员。这样一来，你就不必担心如何确保类的析构函数释放动态内存，因为当类对象被销毁时，std::unique_ptr 会被自动销毁。</p>
+<p data-tx-id="b48">当然，你也可以将 std::unique_ptr 用作类的组合（composition）成员。这样一来，你就不必担心如何确保类的析构函数释放动态内存，因为当类对象销毁时，std::unique_ptr 也会随之自动销毁。</p>
 <p data-tx-id="b49">不过，如果类对象本身没有被正确销毁（例如它是动态分配的且没有被正确释放），那么其中的 std::unique_ptr 成员也不会被销毁，由该 std::unique_ptr 管理的对象也就不会被释放。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b50" id="sec-8" style="clear: both">误用 std::unique_ptr</p>
-<p data-tx-id="b51">有两种很容易误用 std::unique_ptr 的方式，且都很容易避免。第一，不要让多个对象管理同一个资源。例如：</p>
+<p data-tx-id="b51">std::unique_ptr 有两种常见的误用方式，而且都很容易避免。第一，不要让多个对象管理同一个资源。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Resource* res{ new Resource() };
 std::unique_ptr&lt;Resource&gt; res1{ res };
 std::unique_ptr&lt;Resource&gt; res2{ res };</code></pre>

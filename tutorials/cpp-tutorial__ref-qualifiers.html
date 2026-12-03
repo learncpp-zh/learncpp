@@ -48,7 +48,7 @@
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b1">作者注</p>
 <p data-tx-id="b2">这是一节选修课。我们建议你大致通读，熟悉这些内容，但继续学习后续课程不要求全面掌握。</p></div>
-<p data-tx-id="b3">在 <a href="cpp-tutorial__member-functions-returning-references-to-data-members.html">14.7 — 返回数据成员引用的成员函数</a> 中，我们讨论了当隐式对象是 rvalue 时，调用返回数据成员引用的访问函数可能带来的危险。下面简要回顾一下：</p>
+<p data-tx-id="b3">在 <a href="cpp-tutorial__member-functions-returning-references-to-data-members.html">14.7 — 返回数据成员引用的成员函数</a> 中，我们讨论了当隐式对象是 右值 时，调用返回数据成员引用的访问函数可能带来的危险。下面简要回顾一下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 #include &lt;string_view&gt;
@@ -81,22 +81,22 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b4">在情况 2 中，<code>createEmployee("Garbo")</code> 返回的 rvalue 对象在初始化 <code>ref</code> 之后被销毁，使 <code>ref</code> 引用一个刚被销毁的数据成员。之后使用 <code>ref</code> 会产生未定义行为。</p>
+<p data-tx-id="b4">在情况 2 中，<code>createEmployee("Garbo")</code> 返回的 右值 对象在初始化 <code>ref</code> 之后被销毁，使 <code>ref</code> 引用一个刚被销毁的数据成员。之后使用 <code>ref</code> 会产生未定义行为。</p>
 <p data-tx-id="b5">这让我们陷入一个有些棘手的处境。</p>
 <ul>
-<li data-tx-id="b6">如果 <code>getName()</code> 函数按值返回，那么在隐式对象为 rvalue 时是安全的；但在隐式对象为 lvalue 时（这是最常见的情况），会产生一次开销较大且不必要的复制。</li>
-<li data-tx-id="b7">如果 <code>getName()</code> 函数通过 const 引用返回，效率很高（因为不会复制 <code>std::string</code>），但在隐式对象为 rvalue 时可能被误用，导致未定义行为。</li>
+<li data-tx-id="b6">如果 <code>getName()</code> 函数按值返回，那么在隐式对象为 右值 时是安全的；但在隐式对象为 左值 时（这是最常见的情况），会产生一次开销较大且不必要的复制。</li>
+<li data-tx-id="b7">如果 <code>getName()</code> 函数通过 const 引用返回，效率很高（因为不会复制 <code>std::string</code>），但在隐式对象为 右值 时可能被误用，导致未定义行为。</li>
 </ul>
-<p data-tx-id="b8">由于成员函数通常在 lvalue 隐式对象上调用，常规选择是通过 const 引用返回，并在隐式对象为 rvalue 时避免误用返回的引用。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-0" style="clear: both">Ref qualifier</p>
-<p data-tx-id="b10">上述问题的根源在于，我们只希望用一个函数处理两种不同情况：隐式对象是 lvalue，或隐式对象是 rvalue。对一种情况最优的做法，对另一种情况并不理想。</p>
-<p data-tx-id="b11">为了帮助解决这类问题，C++11 引入了一个鲜为人知的特性，称为 <strong>ref-qualifier</strong>。它允许我们根据成员函数是在 lvalue 还是 rvalue 隐式对象上调用来重载该函数。利用这一特性，我们可以创建两个版本的 <code>getName()</code>，分别处理隐式对象为 lvalue 和 rvalue 的情况。</p>
-<p data-tx-id="b12">首先从未使用 ref qualifier 的 <code>getName()</code> 版本开始：</p>
+<p data-tx-id="b8">由于成员函数通常在 左值 隐式对象上调用，常规选择是通过 const 引用返回，并在隐式对象为 右值 时避免误用返回的引用。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-0" style="clear: both">引用限定符（Ref qualifiers）</p>
+<p data-tx-id="b10">上述问题的根源在于，我们只希望用一个函数处理两种不同情况：隐式对象是 左值，或隐式对象是 右值。对一种情况最优的做法，对另一种情况并不理想。</p>
+<p data-tx-id="b11">为了帮助解决这类问题，C++11 引入了一个鲜为人知的特性，称为 <strong>引用限定符（ref-qualifier）</strong>。它允许我们根据成员函数是在 左值 还是 右值 隐式对象上调用来重载该函数。利用这一特性，我们可以创建两个版本的 <code>getName()</code>，分别处理隐式对象为 左值 和 右值 的情况。</p>
+<p data-tx-id="b12">首先从未使用引用限定符的 <code>getName()</code> 版本开始：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::string&amp; getName() const { return m_name; } // callable with both lvalue and rvalue implicit objects</code></pre>
-<p data-tx-id="b13">要为这个函数添加 ref qualifier，我们给只匹配 lvalue 隐式对象的 overload 添加 <code>&amp;</code> qualifier，并给只匹配 rvalue 隐式对象的 overload 添加 <code>&amp;&amp;</code> qualifier：</p>
+<p data-tx-id="b13">要为这个函数添加引用限定符，我们给只匹配 左值 隐式对象的重载版本添加 <code>&amp;</code> 限定符，并给只匹配 右值 隐式对象的重载版本添加 <code>&amp;&amp;</code> 限定符：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::string&amp; getName() const &amp;  { return m_name; } //  &amp; qualifier overloads function to match only lvalue implicit objects, returns by reference
 std::string        getName() const &amp;&amp; { return m_name; } // &amp;&amp; qualifier overloads function to match only rvalue implicit objects, returns by value</code></pre>
-<p data-tx-id="b14">由于这些函数是不同的 overload，它们可以有不同的返回类型！带 lvalue qualifier 的 overload 通过 const 引用返回，而带 rvalue qualifier 的 overload 按值返回。</p>
+<p data-tx-id="b14">由于这些函数是不同的重载版本，它们可以有不同的返回类型！带 左值 限定符的重载版本通过 const 引用返回，而带 右值 限定符的重载版本按值返回。</p>
 <p data-tx-id="b15">下面是以上内容的完整示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -130,31 +130,31 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b16">这样，当隐式对象为 lvalue 时可以采用性能更好的做法；当隐式对象为 rvalue 时则可以采用安全的做法。</p>
+<p data-tx-id="b16">这样，当隐式对象为 左值 时可以采用性能更好的做法；当隐式对象为 右值 时则可以采用安全的做法。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b17">进阶阅读</p>
-<p data-tx-id="b18">当隐式对象是 non-const temporary 时，上面的 <code>getName()</code> rvalue overload 在性能上可能不是最优的。在这种情况下，隐式对象反正会在表达式结束时销毁。因此，我们可以让 rvalue getter 尝试移动成员（使用 <code>std::move</code>），而不是返回一份可能开销较大的副本。</p>
-<p data-tx-id="b19">可以通过为 non-const rvalue 添加以下重载的 getter 来实现：</p>
+<p data-tx-id="b18">当隐式对象是非 const 临时对象时，上面的 <code>getName()</code> 右值 重载版本在性能上可能不是最优的。在这种情况下，隐式对象反正会在表达式结束时销毁。因此，我们可以让 右值 getter 尝试移动成员（使用 <code>std::move</code>），而不是返回一份可能开销较大的副本。</p>
+<p data-tx-id="b19">可以通过为非 const 右值 添加以下重载的 getter 来实现：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">        // If the implicit object is a non-const rvalue, use std::move to try to move m_name
 	std::string getName() &amp;&amp; { return std::move(m_name); }</code></pre>
-<p data-tx-id="b20">它既可以与 const rvalue getter 共存，也可以直接用它替代后者，因为 const rvalue 相当少见。</p>
+<p data-tx-id="b20">它既可以与 const 右值 getter 共存，也可以直接用它替代后者，因为 const 右值 相当少见。</p>
 <p data-tx-id="b21">我们在 <a href="cpp-tutorial__stdmove.html">22.4 — std::move</a> 一节中介绍 <code>std::move</code>。</p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-1" style="clear: both">关于带 ref qualifier 的成员函数的几点说明</p>
-<p data-tx-id="b23">首先，对于给定的函数，未带 ref qualifier 的 overload 与带 ref qualifier 的 overload 不能共存。二者只能选一种。</p>
-<p data-tx-id="b24">其次，与 const lvalue 引用可以绑定到 rvalue 类似，如果只存在带 const lvalue qualifier 的函数，它既能接受 lvalue 隐式对象，也能接受 rvalue 隐式对象。</p>
-<p data-tx-id="b25">第三，可以使用 <code>= delete</code> 显式删除任一带 qualifier 的 overload，从而禁止调用该函数。例如，删除带 rvalue qualifier 的版本可以防止在 rvalue 隐式对象上使用该函数。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b26" id="sec-2" style="clear: both">那么为什么我们不推荐使用 ref qualifier？</p>
-<p data-tx-id="b27">虽然 ref qualifier 很巧妙，但以这种方式使用它们有一些缺点。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-1" style="clear: both">关于带引用限定符的成员函数的几点说明</p>
+<p data-tx-id="b23">首先，对于给定的函数，未带引用限定符的重载版本与带引用限定符的重载版本不能共存。二者只能选一种。</p>
+<p data-tx-id="b24">其次，与 const 左值引用可以绑定到 右值 类似，如果只存在带 const 左值 限定符的函数，它既能接受 左值 隐式对象，也能接受 右值 隐式对象。</p>
+<p data-tx-id="b25">第三，可以使用 <code>= delete</code> 显式删除任一带限定符的重载版本，从而禁止调用该函数。例如，删除带 右值 限定符的版本可以防止在 右值 隐式对象上使用该函数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b26" id="sec-2" style="clear: both">那么为什么我们不推荐使用引用限定符？</p>
+<p data-tx-id="b27">虽然引用限定符很巧妙，但以这种方式使用它们有一些缺点。</p>
 <ul>
-<li data-tx-id="b28">为每个返回引用的 getter 添加 rvalue overload 会使类 更杂乱，而它防范的情况并不常见，通过良好的习惯也很容易避免。</li>
-<li data-tx-id="b29">让 rvalue overload 按值返回，意味着即使在可以安全使用引用的情况下（例如本节开头示例中的情况 1），我们也必须承担复制或移动的开销。</li>
+<li data-tx-id="b28">为每个返回引用的 getter 添加 右值 重载版本会使类更杂乱，而它防范的情况并不常见，通过良好的习惯也很容易避免。</li>
+<li data-tx-id="b29">让 右值 重载版本按值返回，意味着即使在可以安全使用引用的情况下（例如本课开头示例中的情况 1），我们也必须承担拷贝或移动的开销。</li>
 </ul>
 <p data-tx-id="b30">此外：</p>
 <ul>
 <li data-tx-id="b31">大多数 C++ 开发者不了解这一特性，可能导致使用错误或效率低下。</li>
 <li data-tx-id="b32">标准库通常不使用这一特性。</li>
 </ul>
-<p data-tx-id="b33">基于以上原因，我们不推荐将使用 ref qualifier 作为最佳实践。我们建议始终立即使用访问函数的结果，不要保存返回的引用留待以后使用。</p>
+<p data-tx-id="b33">基于以上原因，我们不推荐将使用引用限定符作为最佳实践。我们建议始终立即使用访问函数的结果，不要保存返回的引用留待以后使用。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__chapter-15-summary-and-quiz.html">
 <div class="nav-button nav-button-next">
@@ -168,7 +168,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b37">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b38"><span class="nav-button-lesson-number">15.9</span>Friend 类与 friend 成员函数</div>
+<div class="nav-button-lesson" data-tx-id="b38"><span class="nav-button-lesson-number">15.9</span>友元类与友元成员函数</div>
 </div>
 </div></a>
 </div></div>

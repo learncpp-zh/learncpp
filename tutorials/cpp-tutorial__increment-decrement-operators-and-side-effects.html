@@ -98,7 +98,7 @@ int main()
 <pre>6 6
 </pre>
 <p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-2" style="clear: both">后缀递增与递减</p>
-<p data-tx-id="b28">后缀递增/递减运算符则稍微棘手一些。首先会创建操作数的一个副本；然后对原操作数（而非副本）进行递增或递减；最后求值并返回的是那个副本（而非原操作数）。例如：</p>
+<p data-tx-id="b28">后缀递增/递减运算符则稍微棘手一些。首先会创建操作数的一个副本；然后对原操作数（而非副本）进行递增或递减；最后，表达式求值为那个副本（而非原操作数）。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
@@ -112,7 +112,7 @@ int main()
 <p data-tx-id="b29">这将打印：</p>
 <pre>6 5
 </pre>
-<p data-tx-id="b30">让我们更详细地剖析第 6 行的工作原理。首先，系统会创建 <em>x</em> 的一个临时副本，其初始值与 <em>x</em> 相同（5）。接着，真正的 <em>x</em> 从 <em>5</em> 递增为 <em>6</em>。随后，<em>x</em> 的副本（其值仍为 <em>5</em>）被返回并赋值给 <em>y</em>。最后，临时副本被丢弃。</p>
+<p data-tx-id="b30">让我们更详细地剖析第 6 行的工作原理。首先，系统会创建 <em>x</em> 的一个临时副本，其初始值与 <em>x</em> 相同（5）。接着，真正的 <em>x</em> 从 <em>5</em> 递增为 <em>6</em>。随后，程序返回 <em>x</em> 的副本（其值仍为 <em>5</em>）并赋值给 <em>y</em>，最后丢弃该临时副本。</p>
 <p data-tx-id="b31">因此，<em>y</em> 最终得到的值是 <em>5</em>（递增前的值），而 <em>x</em> 最终得到的值是 <em>6</em>（递增后的值）。</p>
 <p data-tx-id="b32">注意，后缀版本需要执行更多的步骤，因此性能可能不如前缀版本。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-3" style="clear: both">更多示例</p>
@@ -194,16 +194,16 @@ int main()
 <p data-tx-id="b55">C++ 标准是有意不规定这些顺序的，以便编译器能够针对特定的硬件架构采用最自然（从而性能最高）的方式。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b56" id="sec-7" style="clear: both">副作用的定序（Sequencing）</p>
-<p data-tx-id="b57">在许多情况下，C++ 也没有规定运算符的副作用必须在何时生效。如果在同一条语句中多次使用一个被施加了副作用的对象，这可能会导致未定义行为（undefined behavior）。</p>
-<p data-tx-id="b58">例如，表达式 <code>x + ++x</code> 属于未指明行为（unspecified behavior）。当 <code>x</code> 初始化为 <code>1</code> 时，Visual Studio 和 GCC 会将其求值为 <code>2 + 2</code>，而 Clang 则会将其求值为 <code>1 + 2</code>！这是由于不同编译器在何时应用递增 <code>x</code> 的副作用上存在差异。</p>
-<p data-tx-id="b59">即使在 C++ 标准确实明确规定了求值方式的地方，历史上这也是编译器 bug 频发的领域。通常，只要确保任何被施加了副作用的变量在给定语句中最多只使用一次，就可以避免<em>所有</em>这些问题。</p>
+<p data-tx-id="b57">在许多情况下，C++ 也没有规定运算符的副作用必须在何时生效。如果在同一条语句中多次使用带有副作用的对象，就可能导致未定义行为（undefined behavior）。</p>
+<p data-tx-id="b58">例如，表达式 <code>x + ++x</code> 属于未指明行为（unspecified behavior）。当 <code>x</code> 初始化为 <code>1</code> 时，Visual Studio 和 GCC 会将其求值为 <code>2 + 2</code>，而 Clang 则会将其求值为 <code>1 + 2</code>！这是因为不同编译器在何时使递增 <code>x</code> 的副作用生效上存在差异。</p>
+<p data-tx-id="b59">即使在 C++ 标准确实明确规定了求值方式的地方，历史上这也是编译器 bug 频发的领域。通常，只要确保任何产生副作用的变量在同一条语句中最多只出现一次，就能避免<em>所有</em>这些问题。</p>
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b60">注意（Warning）</p>
 <p data-tx-id="b61">C++ 没有规定函数实参或运算符操作数的求值顺序。
 </p></div>
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b62">注意（Warning）</p>
-<p data-tx-id="b63">不要在同一个语句中多次使用被施加了副作用的变量。如果这样做，结果可能是未定义的。
+<p data-tx-id="b63">不要在同一条语句中多次使用带有副作用的变量。否则，结果可能是未定义的。
 </p>
 <p data-tx-id="b64">一个例外是简单的赋值表达式，例如 <code>x = x + y</code>（它本质上等价于 <code>x += y</code>）。
 </p></div>

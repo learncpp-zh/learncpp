@@ -48,7 +48,7 @@
 <p data-tx-id="b1">在上一节 <a href="cpp-tutorial__constant-expressions.html#whywecare">5.5 节——常量表达式</a>中，我们定义了常量表达式，讨论了它为什么有用，并以常量表达式实际何时在编译期求值作为结束。</p>
 <p data-tx-id="b2">本节将更仔细地看看如何在现代 C++ 中创建能够用于常量表达式的变量。我们还将探索第一种确保代码实际在编译期执行的方法。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">编译期 <code>const</code> 的挑战</p>
-<p data-tx-id="b4">上一节提到，创建可用于常量表达式的变量的一种方法是使用 <code>const</code> 关键字。具有 integral 类型和常量表达式初始化器的 <code>const</code> 变量可以用于常量表达式。其他所有 <code>const</code> 变量都不能用于常量表达式。</p>
+<p data-tx-id="b4">上一节提到，创建可用于常量表达式的变量的一种方法是使用 <code>const</code> 关键字。具有整型（integral type）和常量表达式初始化器的 <code>const</code> 变量可以用于常量表达式。其他所有 <code>const</code> 变量都不能用于常量表达式。</p>
 <p data-tx-id="b5">不过，使用 <code>const</code> 创建可用于常量表达式的变量存在一些挑战。</p>
 <p data-tx-id="b6">首先，使用 <code>const</code> 不能立即看出变量是否可用于常量表达式。在某些情况下，我们可以比较容易地判断：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int a { 5 };       // not const at all
@@ -59,7 +59,7 @@ const int c { 5 }; // clearly a constant expression (since initializer is a cons
 const int e { getValue() }; // not obvious whether e is usable in a constant expression or not</code></pre>
 <p data-tx-id="b8">在上面的例子中，变量 <code>d</code> 和 <code>e</code> 是否可用于常量表达式，取决于 <code>someVar</code> 和 <code>getValue()</code> 的定义。这意味着我们必须检查这些初始化器的定义并推断属于哪种情况。这样甚至可能仍然不够：如果 <code>someVar</code> 是 const，并且使用变量或函数调用初始化，我们还必须检查其初始化器的定义！</p>
 <p data-tx-id="b9">其次，使用 <code>const</code> 无法告诉编译器我们要求一个可用于常量表达式的变量，并要求在不满足时停止编译。相反，它只会静默地创建一个只能用于运行时表达式的变量。</p>
-<p data-tx-id="b10">第三，使用 <code>const</code> 创建编译期常量变量的方法不适用于非 integral 变量。而在许多情况下，我们也希望非 integral 变量是编译期常量。</p>
+<p data-tx-id="b10">第三，使用 <code>const</code> 创建编译期常量变量的方法不适用于非整型变量。而在许多情况下，我们也希望非整型变量是编译期常量。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-1" style="clear: both"><code>constexpr</code> 关键字</p>
 <p data-tx-id="b12">幸运的是，我们可以借助编译器确保在需要时得到编译期常量变量。为此，在变量的声明中使用 <code>constexpr</code> 关键字（“constant expression”的缩写）代替 <code>const</code>。<strong>constexpr</strong> 变量始终是编译期常量。因此，constexpr 变量必须使用常量表达式初始化，否则会产生编译错误。</p>
 <p data-tx-id="b13">例如：</p>
@@ -90,7 +90,7 @@ int main()
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b15">相关内容</p>
 <p data-tx-id="b16">我们在 <a href="cpp-tutorial__constexpr-functions.html">F.1 节——Constexpr 函数</a>讨论返回值可以用于常量表达式的函数。</p></div>
-<p data-tx-id="b17">此外，<code>constexpr</code> 适用于非 integral 类型的变量：</p>
+<p data-tx-id="b17">此外，<code>constexpr</code> 适用于非整型类型的变量：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr double d { 1.2 }; // d can be used in constant expressions!</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-2" style="clear: both">const 与 constexpr 对变量的含义</p>
 <p data-tx-id="b19">对于变量：</p>
@@ -98,7 +98,7 @@ int main()
 <li data-tx-id="b20"><code>const</code> 表示对象的值在初始化后不能改变。初始化器的值可以在编译期或运行时已知。const 对象可以在运行时求值。</li>
 <li data-tx-id="b21"><code>constexpr</code> 表示对象可以用于常量表达式。初始化器的值必须在编译期已知。constexpr 对象可以在运行时或编译期求值。</li>
 </ul>
-<p data-tx-id="b22">Constexpr 变量隐式为 const。const 变量不会隐式成为 constexpr，具有常量表达式初始化器的 const integral 变量除外。虽然变量可以同时定义为 <code>constexpr</code> 和 <code>const</code>，但大多数情况下这是多余的，只需要使用 <code>const</code> 或 <code>constexpr</code> 之一。</p>
+<p data-tx-id="b22">Constexpr 变量隐式为 const。const 变量不会隐式成为 constexpr，具有常量表达式初始化器的 const 整型变量除外。虽然变量可以同时定义为 <code>constexpr</code> 和 <code>const</code>，但大多数情况下这是多余的，只需要使用 <code>const</code> 或 <code>constexpr</code> 之一。</p>
 <p data-tx-id="b23">与 <code>const</code> 不同，<code>constexpr</code> 不是对象类型的一部分。因此，定义为 <code>constexpr int</code> 的变量实际类型是 <code>const int</code>，因为 <code>constexpr</code> 为对象提供了隐式 <code>const</code>。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b24">最佳实践（Best practice）</p>
@@ -114,11 +114,11 @@ int main()
 <p data-tx-id="b32">本站的一些例子编写于建议使用 <code>constexpr</code> 这一最佳实践之前，因此你会发现某些例子没有遵循上述最佳实践。我们目前正在遇到不符合要求的例子时逐步更新它们。</p></div>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b33">进阶阅读</p>
-<p data-tx-id="b34">在 C 和 C++ 中，声明数组对象（能保存多个值的 object）时，要求数组的长度，即它能保存的值的数量，在编译期已知，以便编译器确保为数组对象分配正确数量的内存。</p>
+<p data-tx-id="b34">在 C 和 C++ 中，声明数组对象（能保存多个值的对象）时，要求数组的长度，即它能保存的值的数量，在编译期已知，以便编译器确保为数组对象分配正确数量的内存。</p>
 <p data-tx-id="b35">由于字面量在编译期已知，它们可以用作数组长度：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int arr[5]; // an array of 5 int values, length of 5 is known at compile-time</code></pre>
 <p data-tx-id="b36">在许多情况下，使用符号常量作为数组长度更好，例如为了避免魔数，并在多个地方使用数组长度时使其更容易更改。在 C 中，可以通过预处理器宏或枚举项实现，但不能使用 const 变量，不考虑有其他缺点的 VLA。C++ 希望改善这种情况，允许使用 const 变量代替宏。但变量的值通常被假定为仅在运行时已知，因此不适合用作数组长度。</p>
-<p data-tx-id="b37">为解决这个问题，C++ 语言标准添加了一项例外，使具有常量表达式初始化器的 const integral 类型被视为编译期已知的值，从而可以用作数组长度：</p>
+<p data-tx-id="b37">为解决这个问题，C++ 语言标准添加了一项例外，使具有常量表达式初始化器的 const 整型被视为编译期已知的值，从而可以用作数组长度：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int arrLen = 5;
 int arr[arrLen]; // ok: array of 5 ints</code></pre>
 <p data-tx-id="b38">当 C++11 引入常量表达式时，将具有常量表达式初始化器的 const int 沿用进该定义是合理的。委员会讨论过是否也应包含其他类型，但最终决定不这样做。</p></div>
@@ -149,7 +149,7 @@ int arr[arrLen]; // ok: array of 5 ints</code></pre>
 </tr>
 <tr>
 <td data-tx-id="b53">常量表达式</td>
-<td data-tx-id="b54">只包含编译期常量及支持编译期求值的 operator/函数的表达式。</td>
+<td data-tx-id="b54">只包含编译期常量及支持编译期求值的运算符/函数的表达式。</td>
 </tr>
 <tr>
 <td data-tx-id="b55">运行时表达式</td>

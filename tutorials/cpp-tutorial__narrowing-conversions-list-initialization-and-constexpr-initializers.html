@@ -45,7 +45,7 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">10.4 — 窄化转换、列表初始化和 constexpr 初始化器</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__numeric-conversions.html">10.3 — 数值转换</a>）中，我们介绍了 numeric 转换，它涵盖基础类型之间多种不同的类型转换。</p>
+<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__numeric-conversions.html">10.3 -- 数值转换</a>）中，我们介绍了数值转换（numeric conversions），它涵盖基础类型之间多种不同的类型转换。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b2" id="sec-0" style="clear: both">窄化转换</p>
 <p data-tx-id="b3">在 C++ 中，<strong>窄化转换（narrowing conversion）</strong>是潜在不安全的数值转换，目标类型可能无法容纳源类型的所有值。</p>
 <p data-tx-id="b4">以下转换被定义为窄化转换：</p>
@@ -82,8 +82,8 @@ int main()
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b17">最佳实践（Best practice）</p>
 <p data-tx-id="b18">如果需要进行窄化转换，使用 <code>static_cast</code> 将其转换为显式转换。</p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-2" style="clear: both">brace 初始化禁止窄化转换</p>
-<p data-tx-id="b20">使用 brace 初始化时不允许窄化转换（这是优先使用这种初始化形式的主要原因之一），尝试这样做会产生编译错误。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-2" style="clear: both">大括号（列表）初始化禁止窄化转换</p>
+<p data-tx-id="b20">使用大括号初始化（brace initialization）时不允许窄化转换（这是优先使用这种初始化形式的主要原因之一），尝试这样做会产生编译错误。</p>
 <p data-tx-id="b21">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
@@ -94,7 +94,7 @@ int main()
 <p data-tx-id="b22">Visual Studio 产生以下错误：</p>
 <pre>error C2397: conversion from 'double' to 'int' requires a narrowing conversion
 </pre>
-<p data-tx-id="b23">如果确实想在 brace 初始化中进行窄化转换，使用 <code>static_cast</code> 将其转换为显式转换：</p>
+<p data-tx-id="b23">如果确实想在大括号初始化中进行窄化转换，使用 <code>static_cast</code> 将其转换为显式转换：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     double d { 3.5 };
@@ -123,7 +123,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b26">在上面的程序中，编译器不知道用户会为 <code>n</code> 输入什么值。调用 <code>print(n)</code> 时，才会执行从 <code>int</code> 到 <code>unsigned int</code> 的转换，结果是否保留值取决于输入的 <code>n</code> 值。因此，启用了 signed/unsigned 警告的编译器会对此发出警告。</p>
-<p data-tx-id="b27">不过，你可能注意到大多数窄化转换定义都带有以“除非待转换值是 constexpr 且……”开头的例外条款。例如，以下情况属于窄化转换：“从 integer 类型到无法表示原类型所有值的另一种 integer 类型，除非待转换值是 constexpr 且其值能够在目标类型中精确存储。”</p>
+<p data-tx-id="b27">不过，你可能注意到大多数窄化转换定义都带有以“除非待转换值是 constexpr 且……”开头的例外条款。例如，以下情况属于窄化转换：“从整数类型到无法表示原类型所有值的另一种整数类型，除非待转换值是 constexpr 且其值能够在目标类型中精确存储。”</p>
 <p data-tx-id="b28">当窄化转换的源值是 constexpr 时，编译器必须知道要转换的具体值。此时编译器可以自行执行转换，然后检查值是否保留。如果没有保留，编译器可以报错并停止编译。如果保留了值，则该转换不被视为窄化转换（并且编译器可以安全地用转换结果替换整个转换）。</p>
 <p data-tx-id="b29">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -138,9 +138,9 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b30">让我们将“从 integer 类型到无法表示原类型所有值的另一种 integer 类型，除非待转换值是 constexpr 且其值能够在目标类型中精确存储”这一规则应用于上面的两个转换。</p>
-<p data-tx-id="b31">对于 <code>n1</code> 和 <code>u1</code>，<code>n1</code> 是 <code>int</code>，<code>u1</code> 是 <code>unsigned int</code>，所以这是从一种整数类型到无法表示原类型所有值的另一种整数类型的转换。但 <code>n1</code> 是 constexpr，且其值 <code>5</code> 可以在目标类型中精确表示（作为 unsigned 值 <code>5</code>）。因此，这不被视为窄化转换，我们可以使用 <code>n1</code> 对 <code>u1</code> 进行 list 初始化。</p>
-<p data-tx-id="b32">对于 <code>n2</code> 和 <code>u2</code>，情况类似。虽然 <code>n2</code> 是 constexpr，但其值 <code>-5</code> 无法在目标类型中精确表示，因此这被视为窄化转换；由于我们使用 list 初始化，编译器会报错并停止编译。</p>
+<p data-tx-id="b30">让我们将“从整数类型到无法表示原类型所有值的另一种整数类型，除非待转换值是 constexpr 且其值能够在目标类型中精确存储”这一规则应用于上面的两个转换。</p>
+<p data-tx-id="b31">对于 <code>n1</code> 和 <code>u1</code>，<code>n1</code> 是 <code>int</code>，<code>u1</code> 是 <code>unsigned int</code>，所以这是从一种整数类型到无法表示原类型所有值的另一种整数类型的转换。但 <code>n1</code> 是 constexpr，且其值 <code>5</code> 可以在目标类型中精确表示（作为 unsigned 值 <code>5</code>）。因此，这不被视为窄化转换，我们可以使用 <code>n1</code> 对 <code>u1</code> 进行列表初始化。</p>
+<p data-tx-id="b32">对于 <code>n2</code> 和 <code>u2</code>，情况类似。虽然 <code>n2</code> 是 constexpr，但其值 <code>-5</code> 无法在目标类型中精确表示，因此这被视为窄化转换；由于我们使用列表初始化，编译器会报错并停止编译。</p>
 <p data-tx-id="b33">奇怪的是，从浮点类型到整数类型的转换没有 constexpr 例外条款，因此即使待转换值是 constexpr 且在目标类型范围内，这类转换也始终被视为窄化转换：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int n { 5.0 }; // compile error: narrowing conversion</code></pre>
 <p data-tx-id="b34">更奇怪的是，即使会损失精度，从 constexpr 浮点类型到更窄浮点类型的转换也不被视为窄化！</p>
@@ -149,8 +149,8 @@ float f { d }; // not narrowing, even though loss of precision results</code></p
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b35">注意（Warning）</p>
 <p data-tx-id="b36">从 constexpr 浮点类型到更窄浮点类型的转换，即使导致精度损失，也不被视为窄化转换。</p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-4" style="clear: both">使用 constexpr 初始化器的 list 初始化</p>
-<p data-tx-id="b38">这些 constexpr 例外条款在对非 int／非 double 对象进行 list 初始化时极为有用，因为我们可以使用 int 或 double 字面量（或 constexpr 对象）作为初始化值。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-4" style="clear: both">使用 constexpr 初始化器的列表初始化</p>
+<p data-tx-id="b38">这些 constexpr 例外条款在对非 int／非 double 对象进行列表初始化时极为有用，因为我们可以使用 int 或 double 字面量（或 constexpr 对象）作为初始化值。</p>
 <p data-tx-id="b39">这使我们能够避免：</p>
 <ul>
 <li data-tx-id="b40">在大多数情况下使用字面量后缀</li>
@@ -170,7 +170,7 @@ float f { d }; // not narrowing, even though loss of precision results</code></p
 
     return 0;
 }</code></pre>
-<p data-tx-id="b43">这同样适用于 copy 初始化和 direct 初始化。</p>
+<p data-tx-id="b43">这同样适用于拷贝初始化（copy initialization）和直接初始化（direct initialization）。</p>
 <p data-tx-id="b44">一个值得一提的注意事项：只要 constexpr 值在目标类型的范围内，就允许用它初始化更窄或等级更低的浮点类型，即使目标类型没有足够精度精确存储该值！</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b45">核心洞见（Key insight）</p>

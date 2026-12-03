@@ -298,11 +298,11 @@ int main()
 <pre>Result: (3, 16)
 </pre>
 <p data-tx-id="b24">你会注意到，这正是我们加到 mFinal 中的最小值和最大值。</p>
-<p data-tx-id="b25">让我们稍微深入讨论一下 “MinMax mFinal { m1 + m2 + 5 + 8 + m3 + 16 }” 是如何求值的。请记住 operator+ 是从左到右求值的，因此先计算 m1 + m2。这会变成对 operator+(m1, m2) 的调用，返回 MinMax(8, 15)。接下来计算 MinMax(8, 15) + 5，这变成对 operator+(MinMax(8, 15), 5) 的调用，返回 MinMax(5, 15)。随后 MinMax(5, 15) + 8 以相同方式求值，得到 MinMax(5, 15)。接着 MinMax(5, 15) + m3 求值得到 MinMax(3, 15)。最后，MinMax(3, 15) + 16 求值得到 MinMax(3, 16)。这个最终结果随后被用来初始化 mFinal。</p>
+<p data-tx-id="b25">让我们稍微深入讨论一下 “MinMax mFinal { m1 + m2 + 5 + 8 + m3 + 16 }” 是如何求值的。请记住 operator+ 是从左到右求值的，因此先计算 m1 + m2。这会变成对 operator+(m1, m2) 的调用，返回 MinMax(8, 15)。接下来计算 MinMax(8, 15) + 5，这变成对 operator+(MinMax(8, 15), 5) 的调用，返回 MinMax(5, 15)。随后 MinMax(5, 15) + 8 以相同方式求值，得到 MinMax(5, 15)。接着 MinMax(5, 15) + m3 求值得到 MinMax(3, 15)。最后，MinMax(3, 15) + 16 求值得到 MinMax(3, 16)。这个最终结果随后用于初始化 mFinal。</p>
 <p data-tx-id="b26">换句话说，这个表达式的求值顺序相当于 “MinMax mFinal = (((((m1 + m2) + 5) + 8) + m3) + 16)”，每一次连续运算都返回一个 MinMax 对象，并成为下一个运算符的左操作数。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-4" style="clear: both">使用其他运算符来实现运算符</p>
 <p data-tx-id="b28">在上面的例子中，请注意我们是通过调用 operator+(MinMax, int) 来定义 operator+(int, MinMax) 的（两者产生相同的结果）。这使我们能将 operator+(int, MinMax) 的实现缩减为一行代码，通过减少冗余让代码更易于维护，也让函数更易于理解。</p>
-<p data-tx-id="b29">通过调用其他重载运算符来定义重载运算符往往是可行的。当这样做能产生更简洁的代码时，就应该这么做。而在实现本身已经极其简单的情况下（例如只有一行代码），这样做与否就见仁见智了。</p>
+<p data-tx-id="b29">通过调用其他重载运算符来定义重载运算符往往是可行的。当这样做能产生更简洁的代码时，就应该这么做。而在实现本身非常简单（例如只有一行代码）的情况下，是否值得这样做就视情况而定了。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-5" style="clear: both">测验时间（Quiz time）</p>
 <div class="quiz" style="clear: both">
 <p class="quiz-header" data-tx-id="b31">问题 #1</p>
@@ -475,7 +475,7 @@ Fraction operator*(int value, const Fraction&amp; f1);</code></pre>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2)</code></pre>
 <p data-tx-id="b44">当我们将一个分数与一个整数相乘时，例如 </p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Fraction f5{ 2 * f2 };</code></pre>
-<p data-tx-id="b45">非 explicit 的 <code>Fraction(int, int)</code> 构造函数会被用来从 2 构造一个新的 <code>Fraction</code>。随后，这个新的 <code>Fraction</code> 会使用 <code>Fraction * Fraction</code> 运算符与 <code>f2</code> 相乘。</p>
+<p data-tx-id="b45">非 explicit 的 <code>Fraction(int, int)</code> 构造函数会用 2 来构造一个新的 <code>Fraction</code>。随后，这个新的 <code>Fraction</code> 会使用 <code>Fraction * Fraction</code> 运算符与 <code>f2</code> 相乘。</p>
 <p data-tx-id="b46">由于这需要将 <code>2</code> 转换为一个 <code>Fraction</code>，因此它的性能会比专门为整数乘法重载运算符的实现略慢一些。
 </p></div>
 <p data-tx-id="b47">d) 如果我们将 <code>operator*(Fraction, Fraction)</code> 的引用形参改为非 const，下面这行来自 <code>main</code> 函数的代码就不再工作了。为什么？</p>

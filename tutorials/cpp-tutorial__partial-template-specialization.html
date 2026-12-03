@@ -45,9 +45,9 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">26.5 — 模板偏特化</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">本课和下一课是希望深入了解 C++ template 的读者的选读内容。template 偏特化不太常用，但在特定情况下可能有用。</p>
-<p data-tx-id="b2">在第 <a href="cpp-tutorial__template-non-type-parameters.html">26.2 课——template non-类型参数</a> 中，你学习了如何使用表达式参数为 template 类参数化。</p>
-<p data-tx-id="b3">再次看看我们在之前某个例子中使用的 Static 数组类：</p>
+<p data-tx-id="b1">本课和下一课是希望深入了解 C++ 模板 的读者的选读内容。模板偏特化不太常用，但在特定情况下可能有用。</p>
+<p data-tx-id="b2">在第 <a href="cpp-tutorial__template-non-type-parameters.html">26.2 课——模板非类型参数</a> 中，你学习了如何使用表达式参数为 模板类参数化。</p>
+<p data-tx-id="b3">再次看看我们在之前某个例子中使用的 StaticArray 类：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, int size&gt; // size is the expression parameter
 class StaticArray
 {
@@ -61,9 +61,9 @@ public:
     const T&amp; operator[](int index) const { return m_array[index]; }
     T&amp; operator[](int index) { return m_array[index]; }
 };</code></pre>
-<p data-tx-id="b4">这个类 接受两个模板参数：一个类型参数和一个表达式参数。</p>
+<p data-tx-id="b4">这个类接受两个模板参数：一个类型参数和一个表达式参数。</p>
 <p data-tx-id="b5">现在假设我们想写一个函数来打印整个数组。虽然可以将其实现为成员函数，但这里将其实现为非成员函数，以便后续示例更容易理解。</p>
-<p data-tx-id="b6">使用 template，可以写成这样：</p>
+<p data-tx-id="b6">使用模板，可以写成这样：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, int size&gt;
 void print(const StaticArray&lt;T, size&gt;&amp; array)
 {
@@ -135,8 +135,8 @@ int main()
 </pre>
 <p data-tx-id="b12">对于非 char 类型，在数组元素之间放空格是合理的，可以避免它们连在一起。但对于 char 类型，将所有内容连在一起作为 C 风格字符串打印更合理，而我们的 print() 函数没有这样做。</p>
 <p data-tx-id="b13">那么如何修复？</p>
-<p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-0" style="clear: both">template 特化能解决吗？</p>
-<p data-tx-id="b15">人们可能首先想到使用 template 特化。全特化的问题在于，所有模板参数都必须显式定义。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-0" style="clear: both">模板特化能解决吗？</p>
+<p data-tx-id="b15">人们可能首先想到使用 模板特化。全特化的问题在于，所有模板参数都必须显式定义。</p>
 <p data-tx-id="b16">考虑：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
 #include &lt;iostream&gt;
@@ -188,7 +188,7 @@ int main()
 <p data-tx-id="b17">如你所见，我们现在为完全特化的 <code>StaticArray&lt;char, 14&gt;</code> 提供了重载的 print 函数。它确实会打印：</p>
 <pre>Hello, world!
 </pre>
-<p data-tx-id="b18">虽然这确保了可以用 <code>StaticArray&lt;char, 14&gt;</code> 调用 print()，但又带来另一个问题：使用 template 全特化意味着必须显式定义此函数接受的数组长度！请看以下示例：</p>
+<p data-tx-id="b18">虽然这确保了可以用 <code>StaticArray&lt;char, 14&gt;</code> 调用 print()，但又带来另一个问题：使用模板 全特化意味着必须显式定义此函数接受的数组长度！请看以下示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     // Declare a char array
@@ -205,9 +205,9 @@ int main()
 }</code></pre>
 <p data-tx-id="b19">使用 <code>char12</code> 调用 <code>print()</code> 时，会调用接受 <code>StaticArray&lt;T, size&gt;</code> 的 <code>print()</code> 版本，因为 <code>char12</code> 的类型是 <code>StaticArray&lt;char, 12&gt;</code>，而重载的 print() 只有在传入 <code>StaticArray&lt;char, 14&gt;</code> 时才会被调用。</p>
 <p data-tx-id="b20">虽然可以复制一个处理 <code>StaticArray&lt;char, 12&gt;</code> 的 print()，但如果想用长度为 5 或 22 的数组调用 print() 呢？我们必须为每个不同数组大小复制函数，十分重复。</p>
-<p data-tx-id="b21">显然，template 全特化在这里限制太多。我们要找的解决方案是 template 偏特化。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-1" style="clear: both">template 偏特化</p>
-<p data-tx-id="b23">template 偏特化允许我们在显式定义部分而非全部模板参数的情况下特化类，但不能特化单个函数！对于上面的问题，理想的解决方法是让重载的 print 函数适用于 char 类型的 StaticArray，但让长度表达式参数保持模板化，使其能够按需变化。template 偏特化恰好可以做到这一点！</p>
+<p data-tx-id="b21">显然，模板 全特化在这里限制太多。我们要找的解决方案是 模板偏特化。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-1" style="clear: both">模板偏特化</p>
+<p data-tx-id="b23">模板偏特化允许我们在显式定义部分而非全部模板参数的情况下特化类，但不能特化单个函数！对于上面的问题，理想的解决方法是让重载的 print 函数适用于 char 类型的 StaticArray，但让长度表达式参数保持模板化，使其能够按需变化。模板偏特化恰好可以做到这一点！</p>
 <p data-tx-id="b24">下面的示例包含一个接受偏特化 StaticArray 的重载 print 函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// overload of print() function for partially specialized StaticArray&lt;char, size&gt;
 template &lt;int size&gt; // size is still a template non-type parameter
@@ -281,8 +281,8 @@ int main()
 <pre>Hello, world! Hello, mom!
 </pre>
 <p data-tx-id="b28">正如我们所预期的那样。</p>
-<p data-tx-id="b29">template 偏特化只能用于类，不能用于 template 函数（函数必须完全特化）。我们的 <code>void print(StaticArray&lt;char, size&gt; &amp;array)</code> 示例之所以有效，是因为 print 函数没有被偏特化：它只是一个重载的 template 函数，恰好有一个偏特化的类 参数。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-2" style="clear: both">成员函数的 template 偏特化</p>
+<p data-tx-id="b29">模板偏特化只能用于类，不能用于 模板函数（函数必须完全特化）。我们的 <code>void print(StaticArray&lt;char, size&gt; &amp;array)</code> 示例之所以有效，是因为 print 函数没有被偏特化：它只是一个重载的 模板函数，恰好有一个偏特化的类参数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-2" style="clear: both">成员函数的 模板偏特化</p>
 <p data-tx-id="b31">对函数偏特化的限制，在处理成员函数时可能带来一些挑战。例如，如果我们这样定义 StaticArray 呢？</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, int size&gt;
 class StaticArray
@@ -306,7 +306,7 @@ void StaticArray&lt;T, size&gt;::print() const
         std::cout &lt;&lt; m_array[i] &lt;&lt; ' ';
     std::cout &lt;&lt; '\n';
 }</code></pre>
-<p data-tx-id="b32">print() 现在是类 <code>StaticArray&lt;T, int&gt;</code> 的成员函数。如果我们想对 print() 进行偏特化，让它表现不同，会发生什么？你可能会尝试这样写：</p>
+<p data-tx-id="b32">print() 现在是类<code>StaticArray&lt;T, int&gt;</code> 的成员函数。如果我们想对 print() 进行偏特化，让它表现不同，会发生什么？你可能会尝试这样写：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Doesn't work, can't partially specialize functions
 template &lt;int size&gt;
 void StaticArray&lt;double, size&gt;::print() const
@@ -316,7 +316,7 @@ void StaticArray&lt;double, size&gt;::print() const
 	std::cout &lt;&lt; '\n';
 }</code></pre>
 <p data-tx-id="b33">遗憾的是，这行不通，因为我们试图对函数进行偏特化，而这是不允许的。</p>
-<p data-tx-id="b34">那么如何解决？一种显而易见的方法是对整个类 进行偏特化：</p>
+<p data-tx-id="b34">那么如何解决？一种显而易见的方法是对整个类进行偏特化：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 template &lt;typename T, int size&gt;
@@ -392,7 +392,7 @@ int main()
 <pre>0 1 2 3 4 5
 4.000000e+00 4.100000e+00 4.200000e+00 4.300000e+00
 </pre>
-<p data-tx-id="b36">这样有效，是因为 <code>StaticArray&lt;double, size&gt;::print()</code> 不再是偏特化函数，而是偏特化类 <code>StaticArray&lt;double, size&gt;</code> 的非特化成员。</p>
+<p data-tx-id="b36">这样有效，是因为 <code>StaticArray&lt;double, size&gt;::print()</code> 不再是偏特化函数，而是偏特化类<code>StaticArray&lt;double, size&gt;</code> 的非特化成员。</p>
 <p data-tx-id="b37">但这不是很好的解决方案，因为我们必须将 <code>StaticArray&lt;T, size&gt;</code> 中的大量代码复制到 <code>StaticArray&lt;double, size&gt;</code>。</p>
 <p data-tx-id="b38">如果能在 <code>StaticArray&lt;double, size&gt;</code> 中复用 <code>StaticArray&lt;T, size&gt;</code> 的代码就好了。听起来该让继承出场了！</p>
 <p data-tx-id="b39">你可能一开始尝试这样写：</p>
@@ -474,7 +474,7 @@ int main()
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b45">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b46"><span class="nav-button-lesson-number">26.6</span>指针的 template 偏特化</div>
+<div class="nav-button-lesson" data-tx-id="b46"><span class="nav-button-lesson-number">26.6</span>指针的模板偏特化</div>
 </div>
 </div></a>
 
@@ -482,7 +482,7 @@ int main()
 <div class="nav-button nav-button-prev">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b48">上一页</div>
-<div class="nav-button-lesson" data-tx-id="b49"><span class="nav-button-lesson-number">26.4</span>类 template 特化</div>
+<div class="nav-button-lesson" data-tx-id="b49"><span class="nav-button-lesson-number">26.4</span>类模板特化</div>
 </div>
 </div></a>
 </div></div>

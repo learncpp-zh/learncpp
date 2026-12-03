@@ -47,7 +47,7 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.6 — 内部链接性</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在课程 <a href="cpp-tutorial__local-variables.html">7.3 -- 局部变量</a> 中，我们提到过：“标识符的链接性决定了该名称的其他声明是否指向同一个对象”，并且讨论了局部变量具有 <code>no linkage</code>（无链接性）。</p>
 <p data-tx-id="b2">全局变量和函数标识符可以具有 <code>internal linkage</code>（内部链接性）或 <code>external linkage</code>（外部链接性）。我们将在本课中介绍内部链接性，并在课程 <a href="cpp-tutorial__external-linkage-and-variable-forward-declarations.html">7.7 -- 外部链接性与变量前向声明</a> 中介绍外部链接性。</p>
-<p data-tx-id="b3">具有<strong>内部链接性（internal linkage）</strong>的标识符可以在单个翻译单元内被看到和使用，但无法从其他翻译单元访问。这意味着如果两个源文件中有同名的内部链接性标识符，这些标识符将被视为彼此独立（不会因为存在重复定义而导致违反 ODR）。</p>
+<p data-tx-id="b3">具有<strong>内部链接性（internal linkage）</strong>的标识符可以在单个翻译单元内可见并使用，但无法从其他翻译单元访问。这意味着如果两个源文件中有同名的内部链接性标识符，这些标识符将被视为彼此独立（不会因为存在重复定义而导致违反 ODR）。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b4">核心洞见（Key insight）</p>
 <p data-tx-id="b5">具有内部链接性的标识符对链接器来说可能完全不可见；或者它们对链接器可见，但被标记为仅供特定的翻译单元使用。
@@ -92,21 +92,21 @@ int main()
 <p data-tx-id="b16">因为 <code>g_x</code> 对于每个文件都是内部的，所以 <code>main.cpp</code> 并不知道 <code>a.cpp</code> 中也有一个名为 <code>g_x</code> 的变量（反之亦然）。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b17">进阶阅读</p>
-<p data-tx-id="b18">上面使用 <code>static</code> 关键字的例子属于<strong>存储类说明符（storage class specifier）</strong>，它同时设置名称的链接性和存储期。最常用的 <code>storage class specifiers</code> 是 <code>static</code>、<code>extern</code> 和 <code>mutable</code>。术语 <code>storage class specifier</code> 主要用于技术文档中。
+<p data-tx-id="b18">上面使用 <code>static</code> 关键字的例子属于<strong>存储类说明符（storage class specifier）</strong>，它同时设置名称的链接性和存储期。最常用的 <code>storage class specifiers</code>（存储类说明符）是 <code>static</code>、<code>extern</code> 和 <code>mutable</code>。术语 <code>storage class specifier</code> 主要用于技术文档中。
 </p></div>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b19">进阶阅读</p>
 <p data-tx-id="b20">C++11 标准（附录 C）解释了为什么 const 变量默认具有内部链接性：“因为 const 对象在 C++ 中可以用作编译期值，这一特性促使程序员为每个 const 提供显式的初始化值。这一特性允许用户将 const 对象放在被许多编译单元包含的头文件中。”</p>
 <p data-tx-id="b21">C++ 的设计者意图实现两件事：</p>
 <ul>
-<li data-tx-id="b22">const 对象应该能够用于常量表达式中。为了能在常量表达式中使用，编译器必须已经看到了定义（而不仅仅是声明），这样才能在编译期对其进行求值。
+<li data-tx-id="b22">const 对象应该能够用于常量表达式中。为了能在常量表达式中使用，编译器必须能够看到其定义（而不仅仅是声明），以便在编译期对其进行求值。
 </li>
 <li data-tx-id="b23">const 对象应该能够通过头文件进行传播。
 </li>
 </ul>
 <p data-tx-id="b24">具有外部链接性的对象只能在一个翻译单元中定义，否则就会违反 ODR——其他翻译单元必须通过前向声明来访问这些对象。如果 const 对象默认具有外部链接性，那么它们就只能在包含定义的那一个翻译单元中用于常量表达式，并且无法通过头文件有效传播，因为将头文件 #include 到多个源文件中会导致违反 ODR。</p>
 <p data-tx-id="b25">具有内部链接性的对象可以在每个需要它们的翻译单元中各有一份定义，而不会违反 ODR。这使得我们可以将 const 对象放在头文件中，并 #include 到任意数量的翻译单元中而不会违反 ODR。而且由于每个翻译单元都有定义而非仅仅是声明，这确保了这些常量可以在该翻译单元内的常量表达式中使用。</p>
-<p data-tx-id="b26">直到 C++17 才引入了内联变量（它们可以具有外部链接性而不会引起 ODR 违规）。
+<p data-tx-id="b26">C++17 才引入了内联变量（inline variables，它们可以具有外部链接性而不会违反 ODR）。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-1" style="clear: both">具有内部链接性的函数</p>
 <p data-tx-id="b28">如前所述，函数标识符也具有链接性。函数默认具有外部链接性（我们将在下一课介绍），但可以通过 <code>static</code> 关键字将其设置为内部链接性：</p>

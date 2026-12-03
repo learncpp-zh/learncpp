@@ -47,7 +47,7 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">27.3 — 异常、函数与栈展开</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在上一课 <a href="cpp-tutorial__basic-exception-handling.html">27.2 — 基本异常处理</a> 中，我们解释了 throw、try 和 catch 如何共同实现异常处理。本课将讨论异常处理如何与函数交互。</p>
 <p data-tx-id="b2"><strong>从被调用函数中抛出异常</strong></p>
-<p data-tx-id="b3">上一课我们指出：“try block 检测其中 statement 抛出的任何 exception。”在对应的例子中，throw 语句位于 try 代码块内，由关联的 catch 代码块捕获，所有这些都在同一个函数中完成。如果必须在一个函数内同时抛出和捕获异常，其价值有限。</p>
+<p data-tx-id="b3">上一课我们指出：“try 代码块检测其中语句抛出的任何异常。”在对应的示例中，throw 语句位于 try 代码块内，由关联的 catch 代码块捕获，所有这些都在同一个函数中完成。如果必须在一个函数内同时抛出和捕获异常，其价值有限。</p>
 <p data-tx-id="b4">更有意思的是，如果 try 代码块内的一条语句是函数调用，而被调用函数抛出异常，会发生什么？try 代码块会检测到从其中调用的函数抛出的异常吗？</p>
 <p data-tx-id="b5">幸运的是，答案是会！</p>
 <p data-tx-id="b6">异常处理最有用的特性之一是 throw 语句不必直接放在 try 代码块内。异常可以从函数的任何地方抛出，并由调用方的 try 代码块（或调用方的调用方等）捕获。以这种方式捕获异常时，执行会从异常抛出的位置跳转到处理该异常的 catch 代码块。</p>
@@ -90,19 +90,20 @@ int main()
 <pre>Enter a number: -4
 Error: Can not take sqrt of negative number
 </pre>
-<p data-tx-id="b11">确实如此！在 mySqrt() 中抛出异常时，mySqrt() 内没有处理它的 handler。但对 mySqrt() 的调用（在 main() 中）位于具有匹配异常 handler 的 try 代码块内。因此，执行从 mySqrt() 中的 throw 语句跳转到 main() 中 catch 代码块的开头，然后继续。</p>
+<p data-tx-id="b11">确实如此！在 mySqrt() 中抛出异常时，mySqrt() 内没有处理它的处理程序。但对 mySqrt() 的调用（在 main() 中）位于具有匹配异常处理程序的 try 代码块内。因此，执行从 mySqrt() 中的 throw 语句跳转到 main() 中 catch 代码块的开头，然后继续。</p>
 <p data-tx-id="b12">上述程序最有意思的部分是，mySqrt() 函数可以抛出异常，但自己不处理它！这实际上意味着 mySqrt() 愿意说“嘿，出了问题！”，却不愿意自己处理问题。本质上，它将处理异常的责任委托给调用方，这相当于使用返回码将处理错误的责任传回函数调用方。</p>
 <p data-tx-id="b13">此时你们中的一些人可能想知道，为什么把错误传回调用方是好主意？为什么不让 MySqrt() 自己处理错误？问题在于不同应用程序可能希望以不同方式处理错误。控制台应用可能想打印文本消息，Windows 应用可能想弹出错误对话框。在一个应用中这可能是致命错误，在另一个应用中则未必。通过将错误传出函数，每个应用都可以用最适合自身上下文的方式处理 mySqrt() 的错误！最终，这使 mySqrt() 尽可能保持模块化，错误处理可以放到代码中模块化程度较低的部分。</p>
 <p data-tx-id="b14"><strong>异常处理与栈展开</strong></p>
 <p data-tx-id="b15">本节将了解涉及多个函数时异常处理的实际工作方式。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b16">相关内容</p>
-<p data-tx-id="b17">继续之前，如果需要复习调用栈和栈展开，请参见第 <a href="cpp-tutorial__the-stack-and-the-heap.html">20.2 课——stack 和 heap</a>。</p></div>
+<p data-tx-id="b17">继续之前，如果需要复习调用栈和栈展开，请参见第 <a href="cpp-tutorial__the-stack-and-the-heap.html">20.2 -- 栈与堆</a> 课。
+</p></div>
 <p data-tx-id="b18">抛出异常时，程序首先检查当前函数是否能立即处理它，即异常是否在当前函数内的 try 代码块中抛出，并且是否有关联的相应 catch 代码块。如果当前函数能处理，就会处理它。</p>
 <p data-tx-id="b19">否则，程序接着检查函数调用方（调用栈中向上一层的函数）是否能处理该异常。要让调用方处理异常，对当前函数的调用必须位于 try 代码块中，且有匹配的关联 catch 代码块。如果找不到匹配，就检查调用方的调用方（调用栈中向上两层的函数）。同样，调用方的调用方要处理异常，对调用方的调用必须位于 try 代码块中，且有匹配的关联 catch 代码块。</p>
-<p data-tx-id="b20">沿调用栈向上逐个检查函数的过程会持续进行，直到找到 handler，或者检查完调用栈上所有函数仍找不到 handler。</p>
-<p data-tx-id="b21">如果找到匹配的异常 handler，执行就从抛出异常的位置跳转到匹配 catch 代码块的开头。这需要按需多次展开调用栈（从调用栈中移除当前函数），使处理异常的函数成为调用栈顶部的函数。</p>
-<p data-tx-id="b22">如果没有找到匹配的异常 handler，调用栈可能展开，也可能不展开。下一课（<a href="cpp-tutorial__uncaught-exceptions-catch-all-handlers.html">27.4 — 未捕获的异常和 catch-all handler</a>）将进一步讨论。</p>
+<p data-tx-id="b20">沿调用栈向上逐个检查函数的过程会持续进行，直到找到处理程序，或者检查完调用栈上所有函数仍找不到处理程序。</p>
+<p data-tx-id="b21">如果找到匹配的异常处理程序，执行就从抛出异常的位置跳转到匹配 catch 代码块的开头。这需要按需多次展开调用栈（从调用栈中移除当前函数），使处理异常的函数成为调用栈顶部的函数。</p>
+<p data-tx-id="b22">如果没有找到匹配的异常处理程序，调用栈可能展开，也可能不展开。下一课（<a href="cpp-tutorial__uncaught-exceptions-catch-all-handlers.html">27.4 -- 未捕获的异常与全捕获处理程序</a>）将进一步讨论。</p>
 <p data-tx-id="b23">当前函数从调用栈中移除时，所有局部变量照常被销毁，但不会返回任何值。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b24">核心洞见（Key insight）</p>
@@ -202,13 +203,13 @@ End main
 </pre>
 <p data-tx-id="b29">让我们分析这里发生了什么。所有“Start”语句的打印很直接，无需进一步解释。函数 D() 打印“D throwing int exception”，然后抛出 int 异常。事情从这里开始变得有趣。</p>
 <p data-tx-id="b30">由于 D() 自己不处理异常，程序会检查其调用方（调用栈上的函数）是否有能够处理异常的函数。C() 不处理任何异常，因此在那里没有找到匹配。</p>
-<p data-tx-id="b31">函数 B() 有两个独立的 try 代码块。包含对 C() 调用的 try 代码块有处理 double 类型异常的 handler，但它与我们的 int 类型异常不匹配，而且异常不进行类型转换，因此没有匹配。空的 try 代码块确实有 int 类型异常的 handler，但由于对 C() 的调用不在关联的 try 代码块内，这个 catch 代码块不被视为匹配。</p>
-<p data-tx-id="b32">A() 也有 try 代码块，且对 B() 的调用位于其中，因此程序查看是否有处理 int 异常的 catch handler。确实有！于是 A() 处理异常，并打印“A caught int exception”。</p>
+<p data-tx-id="b31">函数 B() 有两个独立的 try 代码块。包含对 C() 调用的 try 代码块有处理 double 类型异常的处理程序，但它与我们的 int 类型异常不匹配（而且异常不进行类型转换），因此没有匹配。空的 try 代码块确实有 int 类型异常的处理程序，但由于对 C() 的调用不在关联的 try 代码块内，这个 catch 代码块不被视为匹配。</p>
+<p data-tx-id="b32">A() 也有 try 代码块，且对 B() 的调用位于其中，因此程序查看是否有处理 int 异常的 catch 处理程序。确实有！于是 A() 处理异常，并打印“A caught int exception”。</p>
 <p data-tx-id="b33">由于异常已处理，控制流在 A() 的 catch 代码块之后正常继续。这意味着 A() 打印“End A”，然后正常终止。</p>
-<p data-tx-id="b34">控制返回 main()。虽然 main() 有 int 的异常 handler，但异常已经由 A() 处理，因此 main() 中的 catch 代码块不会执行。main() 只打印“End main”，然后正常终止。</p>
+<p data-tx-id="b34">控制返回 main()。虽然 main() 有 int 的异常处理程序，但异常已经由 A() 处理，因此 main() 中的 catch 代码块不会执行。main() 只打印“End main”，然后正常终止。</p>
 <p data-tx-id="b35">这个程序展示了几个有意思的原则：</p>
 <p data-tx-id="b36">第一，抛出异常的函数的直接调用方如果不想处理异常，就不必处理。这里 C() 没有处理 D() 抛出的异常，而是将责任交给调用栈上它的某个调用方。</p>
-<p data-tx-id="b37">第二，如果 try 代码块没有处理所抛出异常类型的 catch handler，栈展开就像完全没有 try 代码块一样发生。这里 B() 也没有处理异常，因为它没有正确类型的 catch 代码块。</p>
+<p data-tx-id="b37">第二，如果 try 代码块没有处理所抛出异常类型的 catch 处理程序，栈展开就像完全没有 try 代码块一样发生。这里 B() 也没有处理异常，因为它没有正确类型的 catch 代码块。</p>
 <p data-tx-id="b38">第三，如果函数有匹配的 catch 代码块，但对当前函数的调用没有发生在关联的 try 代码块中，该 catch 代码块就不会被使用。我们在 B() 中也看到了这一点。</p>
 <p data-tx-id="b39">最后，一旦匹配的 catch 代码块执行，控制流就从最后一个 catch 代码块之后的第一条语句开始正常继续。A() 处理错误、继续执行“End A”，然后返回调用方，展示了这一点。当程序回到 main() 时，异常早已被抛出并处理——main() 完全不知道曾经发生过异常！</p>
 <p data-tx-id="b40">如你所见，栈展开提供了一些非常有用的行为：如果函数不想处理异常，就不必处理。异常会沿调用栈向上传播，直到找到愿意处理它的地方！这让我们可以决定调用栈中哪个位置最适合处理可能发生的错误。</p>
@@ -218,7 +219,7 @@ End main
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b42">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b43"><span class="nav-button-lesson-number">27.4</span>未捕获的异常和 catch-all handler</div>
+<div class="nav-button-lesson" data-tx-id="b43"><span class="nav-button-lesson-number">27.4</span>未捕获的异常与全捕获处理程序（catch-all handler）</div>
 </div>
 </div></a>
 

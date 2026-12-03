@@ -1,0 +1,77 @@
+name: 发布 Learncpp 中文教程
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: 检查并构建站点
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v7
+
+      - name: 配置 Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: 安装构建依赖
+        run: python -m pip install -r requirements.txt
+
+      - name: 运行抽取回归检查
+        run: |
+          python -m unittest discover -s scripts -p 'test_*.py'
+          python -m py_compile scripts/*.py
+
+      - name: 构建中文页面
+        run: python scripts/03_build_html.py
+
+      - name: 检查前端脚本
+        run: |
+          node --check assets/local_ui.js
+          node --check assets/toc_data.js
+          node --check assets/search_index.js
+
+      - name: 准备站点产物
+        # 只发布阅读所需文件，英文缓存、审校数据和脚本不进入 Pages 产物。
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -R assets tutorials _site/
+          touch _site/.nojekyll
+
+      - name: 上传 Pages 产物
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    name: 部署 GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 配置 GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: 发布站点
+        id: deployment
+        uses: actions/deploy-pages@v5

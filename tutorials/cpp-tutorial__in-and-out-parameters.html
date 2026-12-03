@@ -48,7 +48,7 @@
 <p data-tx-id="b1">函数与其调用方之间通过两种机制进行通信：形参（parameter）和返回值（return value）。调用函数时，调用方提供实参（argument），函数通过形参接收这些实参。实参可以通过按值、按引用或按地址的方式传递。</p>
 <p data-tx-id="b2">通常情况下，我们会按值或按 const 引用传递实参。但有时我们可能需要采取其他方式。</p>
 <p class="cpp-section" data-tx-id="b3" id="sec-0">输入形参（In parameters）</p>
-<p data-tx-id="b4">在绝大多数情况下，函数形参仅用于从调用方接收输入。仅用于接收来自调用方输入的形参有时被称为 <strong>in 参数（输入形参）</strong>。</p>
+<p data-tx-id="b4">在绝大多数情况下，函数形参仅用于从调用方接收输入。仅用于接收来自调用方输入的形参有时被称为<strong>输入形参（in parameter）</strong>。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void print(int x) // x is an in parameter
@@ -71,8 +71,8 @@ int main()
 }</code></pre>
 <p data-tx-id="b5">输入形参通常按值或按 const 引用传递。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-1" style="clear: both">输出形参（Out parameters）</p>
-<p data-tx-id="b7">按 non-const 引用（或按指向 non-const 的指针）传递的函数实参允许函数修改作为实参传入的对象的值。这为函数在因某种原因不方便使用返回值时，提供了一种将数据传回给调用方的途径。</p>
-<p data-tx-id="b8">仅用于向调用方传回信息的函数形参称为 <strong>out 参数（输出形参）</strong>。</p>
+<p data-tx-id="b7">按 non-const 引用（或按指向 non-const 的指针）传递的函数实参允许函数修改作为实参传入的对象的值。这为函数在因某种原因仅使用返回值还不足以满足需求时，提供了一种将数据传回给调用方的途径。</p>
+<p data-tx-id="b8">仅用于向调用方传回信息的函数形参称为<strong>输出形参（out parameter）</strong>。</p>
 <p data-tx-id="b9">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt;    // for std::sin() and std::cos()
 #include &lt;iostream&gt;
@@ -110,7 +110,7 @@ int main()
 <p data-tx-id="b13">如果 <code>sin</code> 和 <code>cos</code> 是按值传递而非按引用传递，<code>getSinCos()</code> 修改的就只是 <code>sin</code> 和 <code>cos</code> 的副本，导致所有修改在函数结束时都被丢弃。但因为 <code>sin</code> 和 <code>cos</code> 是按引用传递的，通过引用对 <code>sin</code> 或 <code>cos</code> 所做的任何修改在函数结束后依然保留。因此，我们可以利用这种机制将值传回给调用方。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b14">顺带一提……</p>
-<p data-tx-id="b15"><a href="https://stackoverflow.com/a/9779765">StackOverflow 上的这个回答</a> 值得一读，它解释了为什么不允许 non-const lvalue 引用绑定到 rvalue/临时对象（因为隐式类型转换与输出形参结合时会产生意料之外的行为）。</p></div>
+<p data-tx-id="b15"><a href="https://stackoverflow.com/a/9779765">StackOverflow 上的这个回答</a> 值得一读，它解释了为什么不允许 non-const 左值引用绑定到 右值/临时对象（因为隐式类型转换与输出形参结合时会产生意料之外的行为）。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-2" style="clear: both">输出形参的使用语法不够自然</p>
 <p data-tx-id="b17">输出形参虽然能用，但有几个缺点。</p>
 <p data-tx-id="b18">首先，调用方必须先实例化（并初始化）对象再把它们作为实参传入，哪怕调用方并不打算使用它们。这些对象还必须是可以被赋值的，这意味着它们不能被定义为 const。</p>
@@ -146,7 +146,7 @@ int main()
 <p data-tx-id="b23">当我们把函数的返回值赋给一个对象时，很明显该对象的值正在被修改：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">x = getByValue(); // obvious that x is being modified</code></pre>
 <p data-tx-id="b24">这样很好，因为它清楚地表明我们应该预期 <code>x</code> 的值会发生变化。</p>
-<p data-tx-id="b25">然而，让我们再看一遍上面例子中对 <code>getSinCos()</code> 的函数调用：</p>
+<p data-tx-id="b25">然而，我们再来看看上例中对 <code>getSinCos()</code> 的函数调用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    getSinCos(degrees, sin, cos);</code></pre>
 <p data-tx-id="b26">从这次函数调用本身，并不能直观看出 <code>degrees</code> 是输入形参，而 <code>sin</code> 和 <code>cos</code> 是输出形参。如果调用方没有意识到 <code>sin</code> 和 <code>cos</code> 将被修改，很可能会引发语义错误。</p>
 <p data-tx-id="b27">改用按地址传递而非按引用传递，在某些情况下可以通过要求调用方传入对象地址作为实参，使输出形参的意图更加明显。</p>
@@ -169,15 +169,15 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b29">注意，在调用 <code>foo3(&amp;i)</code> 时，我们必须传入 <code>&amp;i</code> 而不是 <code>i</code>，这有助于更清楚地表明我们应该预期 <code>i</code> 会被修改。</p>
-<p data-tx-id="b30">不过，这种方法也并非万无一失，因为 <code>foo3(ptr)</code> 同样允许 <code>foo3()</code> 修改 <code>i</code>，却并不要求调用方对 <code>ptr</code> 取地址。</p>
-<p data-tx-id="b31">调用方还可能会误以为在不允许传入空指针的情况下可以传入 <code>nullptr</code> 或空指针作为有效实参。这样一来，函数就不得不进行空指针检查和处理，从而增加了复杂度。这种对额外空指针处理的需求往往会引发比坚持使用按引用传递更多的问题。</p>
+<p data-tx-id="b30">不过，这种方法也并非万无一失，因为 <code>foo3(ptr)</code> 同样会让 <code>foo3()</code> 修改 <code>i</code>，却并不要求调用方对 <code>ptr</code> 取地址。</p>
+<p data-tx-id="b31">调用方还可能在函数不允许传入空指针时，误以为可以传入 <code>nullptr</code> 或空指针作为有效实参。这样一来，函数就不得不进行空指针检查和处理，从而增加了复杂度。这种对额外空指针处理的需求往往会引发比坚持使用按引用传递更多的问题。</p>
 <p data-tx-id="b32">基于上述所有原因，除非没有其他更好的选择，否则应当避免使用输出形参。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b33">最佳实践（Best practice）</p>
 <p data-tx-id="b34">避免使用输出形参（除非在极少数没有更好选择的场合）。</p>
 <p data-tx-id="b35">对于非可选的输出形参，优先使用按引用传递。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b36" id="sec-4" style="clear: both">输入/输出形参（In/out parameters）</p>
-<p data-tx-id="b37">在极少数情况下，函数实际上会在覆盖输出形参的值之前先使用它原有的值。这样的形参称为 <strong>in-out 参数（输入/输出形参）</strong>。输入/输出形参的工作方式与输出形参相同，也面临着完全相同的挑战。</p>
+<p data-tx-id="b37">在极少数情况下，函数实际上会在覆盖输出形参的值之前先使用它原有的值。这样的形参称为<strong>输入/输出形参（in-out parameter）</strong>。输入/输出形参的工作方式与输出形参相同，也面临着完全相同的挑战。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b38" id="sec-5" style="clear: both">何时使用按 non-const 引用传递</p>
 <p data-tx-id="b39">如果你按引用传递只是为了避免拷贝实参，那么你几乎总是应该按 const 引用传递。</p>
 <div class="cpp-note cpp-lightgraybackground">

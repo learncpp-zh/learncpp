@@ -45,10 +45,10 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">11.3 — 函数重载决议与有歧义的匹配</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__function-overload-differentiation.html">11.2 — 重载函数的区分</a>）中，我们讨论了函数的哪些属性用于区分重载函数。如果一个重载函数没有与同名的其他 overload 正确区分，编译器就会报编译错误。</p>
+<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__function-overload-differentiation.html">11.2 — 重载函数的区分</a>）中，我们讨论了函数的哪些属性用于区分重载函数。如果一个重载函数没有与同名的其他重载函数正确区分，编译器就会报编译错误。</p>
 <p data-tx-id="b2">但拥有一组可区分的重载函数只是问题的一半。进行任何函数调用时，编译器还必须确保能找到匹配的函数声明。</p>
 <p data-tx-id="b3">对于未重载的函数（名称唯一的函数），最多只有一个函数可能匹配某次调用。该函数要么匹配（或通过类型转换后可以匹配），要么不匹配（并产生编译错误）。对于重载函数，可能有多个函数与一次调用匹配。由于一次函数调用只能解析到其中一个，编译器必须确定哪个重载函数最匹配。将函数调用匹配到特定重载函数的过程称为<strong>重载决议（overload resolution）</strong>。</p>
-<p data-tx-id="b4">在函数实参类型与函数参数类型完全匹配的简单情况下，这通常很直接：</p>
+<p data-tx-id="b4">在简单情况下，函数实参与形参的类型完全一致，匹配通常很容易确定：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void print(int x)
@@ -116,10 +116,10 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b17">由于函数调用 <code>foo(0)</code> 中的 <code>0</code> 是 int，编译器会查找是否声明了 <code>foo(int)</code> overload。由于它已经声明，编译器确定 <code>foo(int)</code> 是完全匹配。</p>
+<p data-tx-id="b17">由于函数调用 <code>foo(0)</code> 中的 <code>0</code> 是 int，编译器会查找是否声明了 <code>foo(int)</code> 这一重载。这里已经有对应声明，因此编译器判定 <code>foo(int)</code> 是完全匹配。</p>
 <p data-tx-id="b18">其次，编译器对函数调用中的实参应用若干平凡转换。<strong>平凡转换（trivial conversions）</strong>是一组用于查找匹配的特定转换规则，它们会修改类型但不修改值，包括：</p>
 <ul>
-<li data-tx-id="b19">lvalue 到 rvalue 的转换</li>
+<li data-tx-id="b19">左值到右值 的转换</li>
 <li data-tx-id="b20">限定转换（例如非 const 到 const）</li>
 <li data-tx-id="b21">非引用到引用的转换</li>
 </ul>
@@ -145,7 +145,7 @@ int main()
 <p data-tx-id="b23">在上面的例子中，我们调用了 <code>foo(x)</code>，其中 <code>x</code> 是 <code>int</code>。编译器会将 <code>x</code> 从 <code>int</code> 平凡转换为 <code>const int</code>，进而匹配 <code>foo(const int)</code>。我们还调用了 <code>foo(d)</code>，其中 <code>d</code> 是 <code>double</code>。编译器会将 <code>d</code> 从 <code>double</code> 平凡转换为 <code>const double&amp;</code>，进而匹配 <code>foo(const double&amp;)</code>。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b24">相关内容</p>
-<p data-tx-id="b25">我们在第 <a href="cpp-tutorial__lvalue-references.html">12.3 课——lvalue 引用</a> 中介绍引用。</p></div>
+<p data-tx-id="b25">我们在第 <a href="cpp-tutorial__lvalue-references.html">12.3 课——左值引用</a> 中介绍引用。</p></div>
 <p data-tx-id="b26">通过平凡转换得到的匹配被视为完全匹配。这意味着以下程序会产生有歧义的匹配：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int)
 {
@@ -162,7 +162,7 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b27">步骤 2）如果没有找到完全匹配，编译器尝试对实参应用 numeric promotion 来查找匹配。在第 <a href="cpp-tutorial__implicit-type-conversion.html">10.1 课——隐式类型转换</a> 中，我们介绍了某些较窄的整数和浮点类型如何自动提升为较宽的类型，例如 <code>int</code> 或 <code>double</code>。如果数值提升后找到匹配，函数调用就得以解析。</p>
+<p data-tx-id="b27">步骤 2）如果没有找到完全匹配，编译器尝试对实参应用数值提升来查找匹配。在第 <a href="cpp-tutorial__implicit-type-conversion.html">10.1 课——隐式类型转换</a> 中，我们介绍了某些较窄的整数和浮点类型如何自动提升为较宽的类型，例如 <code>int</code> 或 <code>double</code>。如果数值提升后找到匹配，函数调用就得以解析。</p>
 <p data-tx-id="b28">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int)
 {
@@ -181,7 +181,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b29">对于 <code>foo('a')</code>，由于上一步没有找到 <code>foo(char)</code> 的完全匹配，编译器会将 char <code>'a'</code> 提升为 <code>int</code>，然后查找匹配。这匹配 <code>foo(int)</code>，因此函数调用解析到 <code>foo(int)</code>。</p>
-<p data-tx-id="b30">步骤 3）如果通过 numeric promotion 没有找到匹配，编译器尝试对实参应用 numeric 转换（<a href="cpp-tutorial__numeric-conversions.html">10.3 — 数值转换</a>）来查找匹配。</p>
+<p data-tx-id="b30">步骤 3）如果通过数值提升没有找到匹配，编译器尝试对实参应用数值转换（<a href="cpp-tutorial__numeric-conversions.html">10.3 — 数值转换</a>）来查找匹配。</p>
 <p data-tx-id="b31">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt; // for std::string
 
@@ -202,8 +202,8 @@ int main()
 <p data-tx-id="b32">这里既没有 <code>foo(char)</code>（完全匹配），也没有 <code>foo(int)</code>（提升匹配），因此 <code>'a'</code> 被数值转换为 double，并匹配 <code>foo(double)</code>。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心洞见（Key insight）</p>
-<p data-tx-id="b34">通过 numeric promotion 得到的匹配优先于通过 numeric 转换得到的任何匹配。</p></div>
-<p data-tx-id="b35">步骤 4）如果通过 numeric 转换没有找到匹配，编译器尝试通过用户定义的转换查找匹配。虽然我们还没有介绍用户定义的转换，但某些类型（例如 class）可以定义到其他类型的转换，并可隐式调用。下面是一个仅用于说明的例子：</p>
+<p data-tx-id="b34">通过数值提升得到的匹配优先于通过数值转换得到的任何匹配。</p></div>
+<p data-tx-id="b35">步骤 4）如果通过数值转换没有找到匹配，编译器尝试通过用户定义的转换查找匹配。虽然我们还没有介绍用户定义的转换，但某些类型（例如类）可以定义到其他类型的转换，并可隐式调用。下面是一个仅用于说明的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// We haven't covered classes yet, so don't worry if this doesn't make sense
 class X // this defines a new type called X
 {
@@ -230,14 +230,14 @@ int main()
 <p data-tx-id="b37">应用用户定义的转换后，编译器可能进一步应用隐式提升或转换以找到匹配。因此，如果用户定义的转换是转为 <code>char</code> 而不是 <code>int</code>，编译器会先将其转换为 <code>char</code>，然后将结果提升为 <code>int</code> 来匹配。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b38">相关内容</p>
-<p data-tx-id="b39">我们在第 <a href="cpp-tutorial__overloading-typecasts.html">21.11 课——重载类型转换</a> 中讨论如何通过重载类型转换运算符为类 类型创建用户定义的转换。</p></div>
+<p data-tx-id="b39">我们在第 <a href="cpp-tutorial__overloading-typecasts.html">21.11 课——重载类型转换</a> 中讨论如何通过重载类型转换运算符为类类型创建用户定义的转换。</p></div>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b40">进阶阅读</p>
-<p data-tx-id="b41">类的构造函数也充当从其他类型到该类 类型的用户定义转换，可以在此步骤中用于查找匹配的函数。</p></div>
-<p data-tx-id="b42">步骤 5）如果通过用户定义转换没有找到匹配，编译器会查找使用 ellipsis 的匹配函数。</p>
+<p data-tx-id="b41">类的构造函数也充当从其他类型到该类类型的用户定义转换，可以在此步骤中用于查找匹配的函数。</p></div>
+<p data-tx-id="b42">步骤 5）如果通过用户定义转换没有找到匹配，编译器会查找使用省略号的匹配函数。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b43">相关内容</p>
-<p data-tx-id="b44">我们在第 <a href="cpp-tutorial__ellipsis-and-why-to-avoid-them.html">20.5 课——ellipsis（以及为何应避免使用）</a> 中介绍 ellipsis。</p></div>
+<p data-tx-id="b44">我们在第 <a href="cpp-tutorial__ellipsis-and-why-to-avoid-them.html">20.5 课——省略号（以及为何应避免使用）</a> 中介绍省略号。</p></div>
 <p data-tx-id="b45">步骤 6）如果到此仍未找到匹配，编译器会放弃，并报无法找到匹配函数的编译错误。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-2" style="clear: both">有歧义的匹配</p>
 <p data-tx-id="b47">对于未重载的函数，每次函数调用要么解析到某个函数，要么找不到匹配并由编译器报编译错误：</p>
@@ -252,7 +252,7 @@ int main()
 
      return 0;
 }</code></pre>
-<p data-tx-id="b48">对于重载函数，还有第三种可能的结果：可能找到 <code>ambiguous match</code>。当编译器在同一步中找到两个或更多可以匹配的函数时，就会发生<strong>有歧义的匹配（ambiguous match）</strong>。此时编译器会停止匹配，并报编译错误，指出发现了有歧义的函数调用。</p>
+<p data-tx-id="b48">对于重载函数，还有第三种结果：出现歧义匹配，即 <code>ambiguous match</code>。当编译器在同一步中找到两个或更多能够匹配的函数时，就会产生<strong>歧义匹配（ambiguous match）</strong>。此时编译器会停止匹配并报告编译错误，指出该函数调用存在歧义。</p>
 <p data-tx-id="b49">由于每个重载函数都必须可区分才能编译，你可能想知道一次函数调用怎么可能产生多个匹配。让我们看一个说明这一点的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int)
 {
@@ -295,8 +295,8 @@ int main()
 
     return 0;
 }</code></pre>
-<p data-tx-id="b56">虽然你可能期望 <code>0</code> 解析到 <code>foo(unsigned int)</code>、<code>3.14159</code> 解析到 <code>foo(float)</code>，但这两个调用都会产生有歧义的匹配。<code>int</code> 值 <code>0</code> 可以数值转换为 <code>unsigned int</code> 或 <code>float</code>，因此两个 overload 的匹配程度相同，结果就是有歧义的函数调用。</p>
-<p data-tx-id="b57">从 <code>double</code> 转换为 <code>float</code> 或 <code>unsigned int</code> 的情况也是如此。两者都是数值转换，因此两个 overload 的匹配程度相同，结果再次出现歧义。</p>
+<p data-tx-id="b56">虽然你可能期望 <code>0</code> 解析到 <code>foo(unsigned int)</code>、<code>3.14159</code> 解析到 <code>foo(float)</code>，但这两个调用都会产生有歧义的匹配。<code>int</code> 值 <code>0</code> 可以数值转换为 <code>unsigned int</code> 或 <code>float</code>，因此两个重载函数的匹配程度相同，结果就是有歧义的函数调用。</p>
+<p data-tx-id="b57">从 <code>double</code> 转换为 <code>float</code> 或 <code>unsigned int</code> 的情况也是如此。两者都是数值转换，因此两个重载函数的匹配程度相同，结果再次出现歧义。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b58">进阶阅读</p>
 <p data-tx-id="b59">默认实参也可能导致有歧义的匹配。我们在第 <a href="cpp-tutorial__default-arguments.html">11.5 课——默认实参</a> 中讨论这些情况。</p></div>
@@ -340,7 +340,7 @@ int main()
 
 	return 0;
 }</code></pre>
-<p data-tx-id="b70">在上述程序中，所有函数都与第一个实参完全匹配。但最上面的函数通过提升匹配第二个参数，而其他函数需要转换。因此 <code>print(char, int)</code> 是唯一的最佳匹配。</p>
+<p data-tx-id="b70">在上述程序中，所有函数都与第一个实参完全匹配。但最上面的函数只需对第二个实参进行提升就能匹配，而其他函数需要数值转换。因此，<code>print(char, int)</code> 是唯一的最佳匹配。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__deleting-functions.html">
 <div class="nav-button nav-button-next">

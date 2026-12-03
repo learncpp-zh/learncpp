@@ -45,83 +45,55 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.3 — std::string 长度和容量</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">创建字符串后，了解它们的长度通常很有用。长度和容量操作正是在这里发挥作用。我们还将讨论将 std::string 转换回 C 风格字符串的各种方法，以便将其用于期望 char* 类型字符串的函数。</p>
+<p data-tx-id="b1">创建字符串后，我们经常需要知道它有多长，这就要用到长度和容量相关的操作。本课还会介绍将 std::string 转回 C 风格字符串的方法，以便将它传给接受 char* 类型字符串的函数。</p>
 <p data-tx-id="b2"><strong>字符串的长度</strong></p>
-<p data-tx-id="b3">字符串的长度很简单：就是其中的字符数。有两个相同的函数用于确定字符串长度：</p>
+<p data-tx-id="b3">字符串的长度就是其中的字符数。可以用两个功能相同的函数来获取长度：</p>
 <div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
 <tbody><tr>
-<td>
-<b>size_type string::length() const</b><br/>
-<b>size_type string::size() const</b><p></p>
-<ul>
-<li data-tx-id="b4">这两个函数都返回字符串当前的字符数，不包括 null terminator。</li></ul>
-<p data-tx-id="b5">示例代码：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string s { "012345678" };
-std::cout &lt;&lt; s.length() &lt;&lt; '\n';</code></pre>
-<p data-tx-id="b6">输出：</p>
-<pre>9
-</pre>
-</td>
+<td><p data-tx-id="b44"><b>size_type string::length() const</b><br/>
+<b>size_type string::size() const</b></p><p></p><ul>
+<li data-tx-id="b4">这两个函数都返回字符串当前的字符数，不包括空终止符。</li></ul><p data-tx-id="b5">示例代码：</p><pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string s { "012345678" };
+std::cout &lt;&lt; s.length() &lt;&lt; '\n';</code></pre><p data-tx-id="b6">输出：</p><pre>9
+</pre></td>
 </tr>
 </tbody></table></div>
 <p data-tx-id="b7">虽然可以使用 length() 判断字符串是否有字符，但使用 empty() 函数更高效：</p>
 <div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
 <tbody><tr>
-<td>
-<b>bool string::empty() const</b><p></p>
-<ul>
-<li data-tx-id="b8">如果字符串没有字符则返回 true，否则返回 false。</li></ul>
-<p data-tx-id="b9">示例代码：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string string1 { "Not Empty" };
+<td><p data-tx-id="b45"><b>bool string::empty() const</b></p><p></p><ul>
+<li data-tx-id="b8">如果字符串没有字符则返回 true，否则返回 false。</li></ul><p data-tx-id="b9">示例代码：</p><pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string string1 { "Not Empty" };
 std::cout &lt;&lt; (string1.empty() ? "true" : "false") &lt;&lt; '\n';
 std::string string2; // empty
-std::cout &lt;&lt; (string2.empty() ? "true" : "false")  &lt;&lt; '\n';</code></pre>
-<p data-tx-id="b10">输出：</p>
-<pre>false
+std::cout &lt;&lt; (string2.empty() ? "true" : "false")  &lt;&lt; '\n';</code></pre><p data-tx-id="b10">输出：</p><pre>false
 true
-</pre>
-</td>
+</pre></td>
 </tr>
 </tbody></table></div>
 <p data-tx-id="b11">还有一个你可能永远不会使用的大小相关函数，但为了完整性，我们在此列出：</p>
 <div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
 <tbody><tr>
-<td>
-<b>size_type string::max_size() const</b><p></p>
-<ul>
-<li data-tx-id="b12">返回字符串允许拥有的最大字符数。</li><li data-tx-id="b13">这个值会因操作系统和系统架构而异。</li></ul>
-<p data-tx-id="b14">示例代码：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string s { "MyString" };
-std::cout &lt;&lt; s.max_size() &lt;&lt; '\n';</code></pre>
-<p data-tx-id="b15">输出：</p>
-<pre>4294967294
-</pre>
-</td>
+<td><p data-tx-id="b46"><b>size_type string::max_size() const</b></p><p></p><ul>
+<li data-tx-id="b12">返回字符串允许拥有的最大字符数。</li><li data-tx-id="b13">这个值会因操作系统和系统架构而异。</li></ul><p data-tx-id="b14">示例代码：</p><pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string s { "MyString" };
+std::cout &lt;&lt; s.max_size() &lt;&lt; '\n';</code></pre><p data-tx-id="b15">输出：</p><pre>4294967294
+</pre></td>
 </tr>
 </tbody></table></div>
 <p data-tx-id="b16"><strong>字符串的容量</strong></p>
-<p data-tx-id="b17">字符串的容量反映了字符串为保存内容分配了多少内存。这个值以字符串字符数衡量，不包括 NULL terminator。例如，容量为 8 的字符串可以容纳 8 个字符。</p>
+<p data-tx-id="b17">字符串的容量表示它为存储内容预留了多少空间，以能容纳的字符数计，不包括空终止符。例如，容量为 8 的字符串能够存放 8 个字符。</p>
 <div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
 <tbody><tr>
-<td>
-<b>size_type string::capacity() const</b><p></p>
-<ul>
-<li data-tx-id="b18">返回无需重新分配时字符串可以容纳的字符数。</li></ul>
-<p data-tx-id="b19">示例代码：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string s { "01234567" };
+<td><p data-tx-id="b47"><b>size_type string::capacity() const</b></p><p></p><ul>
+<li data-tx-id="b18">返回在不重新分配内存的情况下，字符串能够容纳的字符数。</li></ul><p data-tx-id="b19">示例代码：</p><pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string s { "01234567" };
 std::cout &lt;&lt; "Length: " &lt;&lt; s.length() &lt;&lt; '\n';
-std::cout &lt;&lt; "Capacity: " &lt;&lt; s.capacity() &lt;&lt; '\n';</code></pre>
-<p data-tx-id="b20">输出：</p>
-<pre>Length: 8
+std::cout &lt;&lt; "Capacity: " &lt;&lt; s.capacity() &lt;&lt; '\n';</code></pre><p data-tx-id="b20">输出：</p><pre>Length: 8
 Capacity: 15
-</pre>
-</td>
+</pre></td>
 </tr>
 </tbody></table></div>
 <p data-tx-id="b21">注意，容量大于字符串的长度！虽然字符串长度为 8，但实际上分配了足够容纳 15 个字符的内存！为什么要这样做？</p>
-<p data-tx-id="b22">这里重要的是，如果用户想向字符串放入超过其容量的字符，字符串必须重新分配为更大的容量。例如，如果字符串的长度和容量都是 8，那么添加任何字符都会迫使它重新分配。通过让容量大于实际字符串，可以在需要重新分配之前，为用户扩展字符串留出一些余量。</p>
+<p data-tx-id="b22">如果加入的字符会使字符串超过当前容量，就必须重新分配更大的存储空间。例如，当长度和容量都是 8 时，再添加任何字符都会触发内存重新分配。因此，让容量大于当前长度，就能为后续扩展预留余量，推迟重新分配内存的时机。</p>
 <p data-tx-id="b23">重新分配有几个缺点：</p>
-<p data-tx-id="b24">首先，重新分配字符串的代价相对较高。首先必须分配新内存，然后将字符串中的每个字符复制到新内存。如果字符串很大，这可能花费很长时间。最后必须释放旧内存。如果进行多次重新分配，这个过程可能显著降低程序速度。</p>
+<p data-tx-id="b24">首先，重新分配字符串的内存开销较大：需要先分配新内存，再把每个字符复制过去，最后释放旧内存。字符串较大时，复制可能花费较长时间；如果反复重新分配，程序就可能明显变慢。</p>
 <p data-tx-id="b25">其次，每当重新分配字符串时，其内容会移动到新的内存地址。这意味着所有指向该字符串的引用、指针和迭代器都会失效！</p>
 <p data-tx-id="b26">注意，字符串并不总是被分配大于长度的容量。请看下面的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string s { "0123456789abcde" };
@@ -149,13 +121,9 @@ Capacity: 31
 </pre>
 <div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
 <tbody><tr>
-<td>
-<b>void string::reserve() </b><br/>
-<b>void string::reserve(size_type unSize) </b><p></p>
-<ul>
-<li data-tx-id="b31">这个函数的第二种形式将字符串的容量设置为至少 unSize，实际可以更大。注意，这可能需要重新分配。</li><li data-tx-id="b32">如果调用函数的第一种形式，或调用第二种形式时 unSize 小于当前容量，函数会尝试缩小容量以匹配长度。根据实现不同，这个缩小容量的请求可能被忽略。</li></ul>
-<p data-tx-id="b33">示例代码：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string s { "01234567" };
+<td><p data-tx-id="b48"><b>void string::reserve() </b><br/>
+<b>void string::reserve(size_type unSize) </b></p><p></p><ul>
+<li data-tx-id="b31">这个函数的第二种形式将字符串的容量设置为至少 unSize，实际可以更大。注意，这可能需要重新分配。</li><li data-tx-id="b32">如果调用函数的第一种形式，或调用第二种形式时 unSize 小于当前容量，函数会尝试缩小容量以匹配长度。根据实现不同，这个缩小容量的请求可能被忽略。</li></ul><p data-tx-id="b33">示例代码：</p><pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string s { "01234567" };
 std::cout &lt;&lt; "Length: " &lt;&lt; s.length() &lt;&lt; '\n';
 std::cout &lt;&lt; "Capacity: " &lt;&lt; s.capacity() &lt;&lt; '\n';
 
@@ -165,19 +133,16 @@ std::cout &lt;&lt; "Capacity: " &lt;&lt; s.capacity() &lt;&lt; '\n';
 
 s.reserve();
 std::cout &lt;&lt; "Length: " &lt;&lt; s.length() &lt;&lt; '\n';
-std::cout &lt;&lt; "Capacity: " &lt;&lt; s.capacity() &lt;&lt; '\n';</code></pre>
-<p data-tx-id="b34">输出：</p>
-<pre>Length: 8
+std::cout &lt;&lt; "Capacity: " &lt;&lt; s.capacity() &lt;&lt; '\n';</code></pre><p data-tx-id="b34">输出：</p><pre>Length: 8
 Capacity: 15
 Length: 8
 Capacity: 207
 Length: 8
 Capacity: 207
-</pre>
-</td>
+</pre></td>
 </tr>
 </tbody></table></div>
-<p data-tx-id="b35">这个例子展示了两件有趣的事。首先，虽然我们请求的容量是 200，实际得到的容量是 207。容量保证至少与请求一样大，但可能更大。然后我们请求改变容量以适合字符串。这个请求被忽略，因为容量没有改变。</p>
+<p data-tx-id="b35">这个例子展示了两点。首先，我们请求的容量是 200，实际得到的却是 207：实现保证容量不小于请求值，但可以更大。随后，我们要求把容量缩减到与字符串长度一致，但这个请求被忽略了，容量没有变化。</p>
 <p data-tx-id="b36">如果提前知道将通过大量会增加字符串大小的操作构造一个大字符串，可以从一开始预留足够容量，避免多次重新分配：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
@@ -200,7 +165,7 @@ int main()
 <p data-tx-id="b37">这个程序的结果每次都会变化，但下面是一次执行的输出：</p>
 <pre>wzpzujwuaokbakgijqdawvzjqlgcipiiuuxhyfkdppxpyycvytvyxwqsbtielxpy
 </pre>
-<p data-tx-id="b38">我们不必多次重新分配 s，而是设置一次容量，然后填充字符串。通过拼接构造大型字符串时，这可能使性能产生巨大差异。</p>
+<p data-tx-id="b38">我们只需一次性预留足够容量，再逐步填入字符，就不必反复为 s 重新分配内存。通过拼接构造大型字符串时，这可能带来显著的性能差异。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__stdstring-character-access-and-conversion-to-c-style-arrays.html">
 <div class="nav-button nav-button-next">

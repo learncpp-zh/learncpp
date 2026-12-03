@@ -46,7 +46,7 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">15.4 — 析构函数简介</h1><div class="entry-content" itemprop="articleBody">
 <p class="cpp-section" data-tx-id="b1" id="sec-0">清理问题</p>
-<p data-tx-id="b2">假设你正在编写一个需要通过网络发送数据的程序。但是，建立服务器连接的开销很高，因此你想先收集一批数据，再一次性发送。这样的类 可能有如下结构：</p>
+<p data-tx-id="b2">假设你正在编写一个需要通过网络发送数据的程序。但是，建立服务器连接的开销很高，因此你想先收集一批数据，再一次性发送。这样的类可能有如下结构：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// This example won't compile because it is (intentionally) incomplete
 class NetworkData
 {
@@ -99,20 +99,20 @@ int main()
     return true;
 }</code></pre>
 <p data-tx-id="b4">在这种情况下，如果 <code>someCondition</code> 为 <code>true</code>，函数就会提前返回，而 <code>sendData()</code> 不会被调用。这种错误更容易发生，因为调用 <code>sendData()</code> 的代码确实存在，只是程序并非在所有情况下都能执行到那里。</p>
-<p data-tx-id="b5">更一般地说，使用资源（最常见的是内存，有时也可能是文件、数据库、网络连接等）的类，通常需要在使用资源的类 对象销毁之前显式发送数据或关闭资源。在其他情况下，我们可能希望在对象销毁前记录一些信息，例如写入日志文件，或向服务器发送遥测数据。为了使类 按预期运行，在其对象销毁之前必须执行的所有任务通常称为“清理”。如果必须依靠类 的使用者确保在对象销毁前调用清理函数，我们很可能会在某处出错。</p>
+<p data-tx-id="b5">更一般地说，使用资源（最常见的是内存，有时也可能是文件、数据库、网络连接等）的类，通常需要在使用资源的类对象销毁之前显式发送数据或关闭资源。在其他情况下，我们可能希望在对象销毁前记录一些信息，例如写入日志文件，或向服务器发送遥测数据。为了使类按预期运行，在其对象销毁之前必须执行的所有任务通常称为“清理”。如果必须依靠类的使用者确保在对象销毁前调用清理函数，我们很可能会在某处出错。</p>
 <p data-tx-id="b6">但为什么一定要让使用者来保证这一点呢？如果对象即将销毁，我们就知道此时需要执行清理。那么清理不应该自动进行吗？</p>
 <p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-1" style="clear: both">析构函数来解决问题</p>
-<p data-tx-id="b8">在 <a href="cpp-tutorial__introduction-to-constructors.html">14.9 — 构造函数简介</a> 中，我们介绍了构造函数：创建 non-aggregate 类类型的对象时调用的特殊成员函数。构造函数用于初始化成员变量，并执行确保类 对象可以使用所需的其他准备工作。</p>
-<p data-tx-id="b9">类似地，类还有另一种特殊的成员函数，它会在 non-aggregate 类类型的对象销毁时自动调用。这个函数称为 <strong>析构函数</strong>（析构函数）。析构函数的用途是让类 在其对象销毁之前执行必要的清理工作。</p>
+<p data-tx-id="b8">在 <a href="cpp-tutorial__introduction-to-constructors.html">14.9 -- 构造函数简介</a> 一课中，我们介绍了构造函数：创建非聚合类类型的对象时调用的特殊成员函数。构造函数用于初始化成员变量，并执行确保类对象可以使用所需的其他准备工作。</p>
+<p data-tx-id="b9">类似地，类还有另一种特殊的成员函数，它会在非聚合类类型的对象销毁时自动调用。这个函数称为 <strong>析构函数（destructor）</strong>。析构函数的用途是让类在其对象销毁之前执行必要的清理工作。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-2" style="clear: both">析构函数命名</p>
 <p data-tx-id="b11">与构造函数一样，析构函数也有特定的命名规则：</p>
 <ol start="1">
-<li data-tx-id="b12">析构函数必须与类 同名，并在名称前加波浪号（~）。</li>
+<li data-tx-id="b12">析构函数必须与类同名，并在名称前加波浪号（~）。</li>
 <li data-tx-id="b13">析构函数不能接收实参。</li>
 <li data-tx-id="b14">析构函数没有返回类型。</li>
 </ol>
-<p data-tx-id="b15">一个类 只能有一个析构函数。</p>
-<p data-tx-id="b16">通常不应显式调用析构函数（因为 object 销毁时它会自动调用），毕竟很少有情况需要对一个对象清理多次。</p>
+<p data-tx-id="b15">一个类只能有一个析构函数。</p>
+<p data-tx-id="b16">通常不应显式调用析构函数（因为对象销毁时它会自动调用），毕竟很少有情况需要对一个对象清理多次。</p>
 <p data-tx-id="b17">析构函数可以安全地调用其他成员函数，因为对象要到析构函数执行完毕后才会销毁。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-3" style="clear: both">析构函数示例</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -154,7 +154,7 @@ Destructing Simple 2
 Destructing Simple 1
 </pre>
 <p data-tx-id="b20">注意，每个 <code>Simple</code> 对象销毁时都会调用析构函数，打印一条消息。“Destructing Simple 1” 在 “Destructing Simple 2” 之后打印，是因为 <code>simple2</code> 在函数结束之前就被销毁，而 <code>simple1</code> 要到 <code>main()</code> 结束时才销毁。</p>
-<p data-tx-id="b21">请记住，静态变量（包括全局 variable 和 static 局部 variable）在程序启动时构造，并在程序关闭时销毁。</p>
+<p data-tx-id="b21">请记住，静态变量（包括全局变量和静态局部变量）在程序启动时构造，并在程序关闭时销毁。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-4" style="clear: both">改进 NetworkData 程序</p>
 <p data-tx-id="b23">回到本节开头的例子，我们可以让析构函数调用 <code>sendData()</code>，从而无需使用者显式调用该函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class NetworkData
@@ -198,19 +198,19 @@ int main()
 }</code></pre>
 <p data-tx-id="b24">有了这样的析构函数，我们的 <code>NetworkData</code> 对象就总会在销毁前发送其已有数据！清理会自动进行，这意味着出错的机会更少，也少了一件需要操心的事。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b25" id="sec-5" style="clear: both">隐式析构函数</p>
-<p data-tx-id="b26">如果 non-aggregate 类类型的对象没有用户声明的析构函数，编译器会生成一个函数体为空的析构函数。它称为隐式析构函数，实际上只是一个占位函数。</p>
-<p data-tx-id="b27">如果你的类 在销毁时不需要进行任何清理，可以完全不定义析构函数，让编译器为它生成隐式析构函数。</p>
+<p data-tx-id="b26">如果非聚合类类型的对象没有用户声明的析构函数，编译器会生成一个函数体为空的析构函数。它称为隐式析构函数，实际上只是一个占位函数。</p>
+<p data-tx-id="b27">如果你的类在销毁时不需要进行任何清理，可以完全不定义析构函数，让编译器为它生成隐式析构函数。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-6" style="clear: both">关于 <code>std::exit()</code> 函数的警告</p>
 <p data-tx-id="b29">在 <a href="cpp-tutorial__halts-exiting-your-program-early.html">8.12 — 停止执行（提前退出程序）</a> 一节中，我们讨论了可以立即终止程序的 <code>std::exit()</code> 函数。程序立即终止时会直接结束，不会先销毁局部变量，因此也不会调用其析构函数。如果依赖析构函数执行必要的清理工作，遇到这种情况时要格外小心。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b30">进阶阅读</p>
-<p data-tx-id="b31">未处理的异常也会导致程序终止，并且终止前不一定会展开 stack。如果没有发生 stack unwinding，程序终止前就不会调用析构函数。</p></div>
+<p data-tx-id="b31">未处理的异常也会导致程序终止，并且终止前不一定会进行栈展开（stack unwinding）。如果没有发生栈展开，程序终止前就不会调用析构函数。</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__class-templates-with-member-functions.html">
 <div class="nav-button nav-button-next">
 <div class="nav-button-text">
 <div class="nav-button-title" data-tx-id="b32">下一页</div>
-<div class="nav-button-lesson" data-tx-id="b33"><span class="nav-button-lesson-number">15.5</span>带成员函数的类 template</div>
+<div class="nav-button-lesson" data-tx-id="b33"><span class="nav-button-lesson-number">15.5</span>带成员函数的类模板</div>
 </div>
 </div></a>
 

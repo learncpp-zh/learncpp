@@ -51,7 +51,7 @@
 {
     return 5;
 }</code></pre>
-<p data-tx-id="b3">标识符 <code>foo()</code> 是函数的名称。但这个函数是什么类型呢？函数有自己的函数类型——在这个例子中，它是一个不接受参数并返回整数的函数类型。就像变量一样，函数也位于内存中分配的某个地址处（因此它们也是 lvalue）。</p>
+<p data-tx-id="b3">标识符 <code>foo()</code> 是函数的名称。但这个函数是什么类型呢？函数有自己的函数类型——在这个例子中，它是一个不接受参数并返回整数的函数类型。就像变量一样，函数也位于内存中分配的某个地址处（因此它们也是 左值）。</p>
 <p data-tx-id="b4">当调用一个函数时（通过 <code>operator()</code>），程序执行流会跳转到被调用函数的地址：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int foo() // code for foo starts at memory address 0x002717f0
 {
@@ -309,10 +309,10 @@ void SelectionSort(int* array, int size)
         std::swap(array[startIndex], array[smallestIndex]);
     }
 }</code></pre>
-<p data-tx-id="b48">现在，为了让调用者决定排序的方式，我们将不再硬编码使用自己的比较函数，而是允许调用者提供自己的排序函数！这可以通过函数指针来实现。</p>
+<p data-tx-id="b48">现在，为了让调用者决定排序的方式，我们将不再硬编码使用自己的比较函数，而是让调用者自行提供排序函数！这可以通过函数指针来实现。</p>
 <p data-tx-id="b49">因为调用者的比较函数需要比较两个整数并返回一个布尔值，所以指向此类函数的指针大概长这样：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool (*comparisonFcn)(int, int);</code></pre>
-<p data-tx-id="b50">因此，我们将允许调用者把指向他们所需比较函数的指针作为第三个实参传给我们的排序例程，然后我们使用调用者提供的函数来进行比较。</p>
+<p data-tx-id="b50">因此，我们将让调用者把指向所需比较函数的指针作为第三个实参传给我们的排序例程，然后我们使用调用者提供的函数来进行比较。</p>
 <p data-tx-id="b51">下面是一个完整示例，展示使用函数指针形参执行用户自定义比较的选择排序，以及如何调用它：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::swap
 #include &lt;iostream&gt;
@@ -390,7 +390,7 @@ int main()
 <pre>9 8 7 6 5 4 3 2 1
 1 2 3 4 5 6 7 8 9
 </pre>
-<p data-tx-id="b53">这不是很酷吗？我们已经赋予了调用者控制选择排序工作方式的能力。</p>
+<p data-tx-id="b53">这不是很酷吗？现在调用者已经可以控制选择排序的工作方式了。</p>
 <p data-tx-id="b54">调用者甚至可以定义自己的“奇特”比较函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool evensFirst(int x, int y)
 {
@@ -427,11 +427,11 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    bool (*ptr)(int, int); // definition of function pointer ptr
     bool fcn(int, int);    // forward declaration of function fcn</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-5" style="clear: both">提供默认函数</p>
-<p data-tx-id="b61">如果你打算允许调用者传入函数作为形参，通常会很希望同时提供一些标准函数以方便调用者使用。例如，在上面的选择排序示例中，将 ascending() 和 descending() 函数随 selectionSort() 一起提供会极大地方便调用者，因为他们不必每次想用的时候都重新编写 ascending() 或 descending()。</p>
-<p data-tx-id="b62">你甚至可以将其中一个设为默认形参：</p>
+<p data-tx-id="b61">如果你打算让调用者将函数作为实参传入，通常最好同时提供一些标准函数，方便调用者直接使用。例如，在上面的选择排序示例中，将 ascending() 和 descending() 函数随 selectionSort() 一起提供会极大地方便调用者，因为他们不必每次想用的时候都重新编写 ascending() 或 descending()。</p>
+<p data-tx-id="b62">你甚至可以将其中一个设为默认实参：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Default the sort to ascending sort
 void selectionSort(int* array, int size, bool (*comparisonFcn)(int, int) = ascending);</code></pre>
-<p data-tx-id="b63">在这种情况下，只要用户正常调用而不是通过函数指针调用（selectionSort），comparisonFcn 形参就会默认使用 ascending。你需要确保在此之前已经声明了 <code>ascending</code> 函数，否则编译器会抱怨它不知道 <code>ascending</code> 是什么。</p>
+<p data-tx-id="b63">在这种情况下，只要用户正常调用 selectionSort（而不是通过函数指针调用），comparisonFcn 形参就会默认使用 ascending。你需要确保在此之前已经声明了 <code>ascending</code> 函数，否则编译器会抱怨它不知道 <code>ascending</code> 是什么。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b64" id="sec-6" style="clear: both">使用类型别名（type alias）美化函数指针</p>
 <p data-tx-id="b65">面对现实吧——函数指针的语法确实很丑陋。不过，我们可以使用类型别名（type alias）让函数指针看起来更像普通变量：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using ValidateFunction = bool(*)(int, int);</code></pre>
@@ -495,7 +495,7 @@ int main()
 <p data-tx-id="b80">函数指针主要在你需要将函数存储在数组（或其他数据结构）中，或者需要将函数传递给另一个函数时非常有用。由于声明函数指针的原生语法既丑陋又容易出错，我们推荐使用 std::function。在某个函数指针类型仅使用一次的地方（例如单个形参或返回值），可以直接使用 std::function；而在需要多次使用同一函数指针类型的地方，为 std::function 定义一个类型别名是更好的选择（避免重复编写）。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b81" id="sec-10" style="clear: both">测验时间（Quiz time）</p>
 <ol start="1">
-<li data-tx-id="b82">在本次测验中，我们将使用函数指针编写一个基础计算器版本。
+<li data-tx-id="b82">在本次测验中，我们将使用函数指针编写一个基础计算器。
 </li>
 </ol>
 <p data-tx-id="b83">1a) 创建一个简短的程序，向用户请求两个整数输入和一个数学运算符（‘+’、‘-’、‘*’、‘/’）。确保用户输入的是有效的运算符。</p>

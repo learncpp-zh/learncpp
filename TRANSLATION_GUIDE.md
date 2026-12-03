@@ -1,6 +1,6 @@
 # Learncpp 中文翻译准则、术语标准与提示词规范
 
-> 本文档作为全站（396 页 / 26,775 个文本块 / 约 51.8 万英文词）翻译的唯一权威规范，确保多批次、跨会话翻译的风格、术语与 HTML 结构完全一致。
+> 本文档作为全站（396 页 / 26,819 个文本块 / 约 51.9 万英文词）翻译的唯一权威规范，确保多批次、跨会话翻译的风格、术语与 HTML 结构完全一致。
 
 ---
 
@@ -10,7 +10,7 @@
    - 准确传达作者（Alex）的逻辑推导、因果关系、限定条件（如 *usually*、*in most cases*、*as of C++20*、*prior to C++17*）与语气。
    - 不省略原文的补充说明、脚注感提示或反讽/幽默语气，但用符合中文技术阅读习惯的自然语序表达。
 2. **面向技术开发人员，拒绝机翻腔**
-   - 避免“当一个变量被实例化时，它被分配了一个内存地址”这类被动长定语，改为自然的主动/流水句：“程序运行时，每个被定义的变量都会被实例化（instantiated），即为其分配一块内存地址”。
+   - 避免“当一个变量被实例化时，它被分配了一个内存地址”这类被动长定语，改为自然的主动/流水句：“程序运行时，每个被定义的变量都会被实例化（instantiated），即为其分配一块内存空间”。
    - 善用中文技术文档常用的连接词与节奏，保持解释清晰、干脆、不啰嗦。
 3. **代码、标识符与关键字不翻译；常见概念优先使用中文**
    - 所有代码片段、关键字（`int`, `const`, `constexpr`, `auto`, `static`, `inline`, `virtual`, `override`, `nullptr`, `sizeof`, `decltype` 等）、标准库名（`std::cout`, `std::vector`, `std::string_view`, `std::unique_ptr` 等）、编译器/IDE 名称（GCC, Clang, MSVC, Visual Studio, Code::Blocks, CMake）一律保持英文原样。
@@ -18,60 +18,53 @@
 
 ---
 
-## 二、 统一术语规范（Glossary）
+## 二、统一术语规范（以最后确认的要求为准）
 
-下表括号中的中文是优先译法；英文供首次解释术语时参考，代码关键字和标识符除外。
+常见概念优先使用自然中文，不能把一句话拆成大量中英夹杂的词组。重要概念首次定义时，可采用“中文（英文）”；后文不必反复附英文。标题和页面目录以中文为主，代码名称保留原样。
 
-### 1. 基础与语法
-| 英文原文 | 推荐译法（保留术语） |
+| 英文 | 推荐中文 |
 | :--- | :--- |
-| statement / expression statement | statement（语句）/ expression statement（表达式语句） |
-| expression / evaluation / result | expression（表达式）/ evaluation（求值）/ result（结果） |
-| identifier / keyword | identifier（标识符）/ keyword（关键字） |
-| variable / object | variable（变量）/ object（对象） |
-| definition / declaration / forward declaration | definition（定义）/ declaration（声明）/ forward declaration（前向声明） |
-| instantiation / instantiate | instantiation（实例化）/ instantiate（实例化） |
-| initialization / initializer / assignment | initialization（初始化）/ initializer（初始化器）/ assignment（赋值） |
-| default / copy / direct / list / value initialization | default-initialization（默认初始化）等，保留英文形式 |
-| narrowing conversion | narrowing conversion（窄化转换） |
-| literal / literal constant | literal（字面量）/ literal constant（字面量常量） |
-| undefined behavior (UB) / unspecified / implementation-defined | undefined behavior（未定义行为，UB）/ unspecified behavior / implementation-defined behavior |
-
-### 2. 类型、作用域与内存模型
-| 英文原文 | 推荐译法（保留术语） |
-| :--- | :--- |
-| fundamental type / compound type | fundamental type（基本类型）/ compound type（复合类型） |
-| signed / unsigned / overflow | signed（有符号）/ unsigned（无符号）/ overflow（溢出） |
-| implicit / explicit type conversion | implicit conversion（隐式转换）/ explicit conversion（显式转换） |
-| type deduction / type alias | type deduction（类型推导）/ type alias（类型别名） |
-| scope / duration / linkage (internal / external) | scope（作用域）/ duration（存储期）/ linkage（链接性） |
-| translation unit / ODR (One Definition Rule) | translation unit（翻译单元）/ ODR（单一定义规则） |
-| header file / header guard | header file（头文件）/ header guard（头文件保护） |
-| lvalue / rvalue / value category | lvalue / rvalue / value category（值类别，不强行意译为左值/右值） |
-| reference / lvalue reference / pointer / null pointer | reference（引用）/ lvalue reference / pointer（指针）/ null pointer（空指针） |
-| dereference / address-of | dereference（解引用）/ address-of（取地址） |
-| stack / heap (free store) / dynamic allocation | stack（栈）/ heap（堆）/ dynamic allocation（动态内存分配） |
-| memory leak / dangling pointer | memory leak（内存泄漏）/ dangling pointer（悬垂指针） |
-
-### 3. 函数、面向对象与泛型
-| 英文原文 | 推荐译法（保留术语） |
-| :--- | :--- |
-| parameter / argument | parameter（形参）/ argument（实参） |
-| pass by value / reference / address | pass by value（按值传递）/ pass by reference（按引用传递）/ pass by address（按地址传递） |
+| statement / expression / evaluation | 语句 / 表达式 / 求值 |
+| identifier / keyword / variable / object | 标识符 / 关键字 / 变量 / 对象 |
+| definition / declaration / forward declaration | 定义 / 声明 / 前向声明 |
+| instantiation / initialization / initializer / assignment | 实例化 / 初始化 / 初始化器 / 赋值 |
+| default / copy / direct / list / value initialization | 默认初始化 / 拷贝初始化 / 直接初始化 / 列表初始化 / 值初始化 |
+| narrowing conversion | 窄化转换 |
+| literal / string literal | 字面量 / 字符串字面量 |
+| undefined / unspecified / implementation-defined behavior | 未定义行为 / 未指定行为 / 由实现定义的行为 |
+| fundamental type / compound type | 基础类型 / 复合类型 |
+| signed / unsigned / overflow | 有符号 / 无符号 / 溢出（代码中的 signed、unsigned 不翻译） |
+| implicit / explicit conversion | 隐式转换 / 显式转换 |
+| type deduction / type alias | 类型推导 / 类型别名 |
+| scope / duration / linkage | 作用域 / 存储期 / 链接性 |
+| translation unit / one-definition rule | 翻译单元 / 单一定义规则（ODR） |
+| header file / header guard / preprocessor macro | 头文件 / 头文件保护 / 预处理器宏 |
+| lvalue / rvalue / value category | 左值 / 右值 / 值类别 |
+| reference / pointer / null pointer | 引用 / 指针 / 空指针 |
+| dereference / address-of | 解引用 / 取地址 |
+| stack / heap / dynamic allocation | 栈 / 堆 / 动态内存分配 |
+| memory leak / dangling pointer | 内存泄漏 / 悬垂指针 |
+| parameter / argument | 形参 / 实参；无需区分时可用“参数” |
+| pass by value / reference / address | 按值传递 / 按引用传递 / 按地址传递 |
 | function overloading / overload resolution | 函数重载 / 重载决议 |
-| function template / template argument deduction | 函数模板 / 模板实参推导 |
-| class / struct / member / access specifier | class（类）/ struct（结构体）/ member（成员）/ access specifier（访问说明符） |
-| constructor / destructor / copy constructor / move constructor | constructor（构造函数）/ destructor（析构函数）/ copy constructor / move constructor |
-| encapsulation / inheritance / polymorphism | encapsulation（封装）/ inheritance（继承）/ polymorphism（多态） |
-| virtual function / override / pure virtual | virtual function（虚函数）/ override / pure virtual function（纯虚函数） |
-| move semantics / smart pointer / RAII | move semantics（移动语义）/ smart pointer（智能指针）/ RAII |
-| lambda / capture clause | lambda / capture clause（捕获子句） |
+| template / function template / primary template | 模板 / 函数模板 / 主模板 |
+| type / non-type template parameter | 类型模板参数 / 非类型模板参数 |
+| class / struct / member / access specifier | 类 / 结构体 / 成员 / 访问说明符（关键字保持英文） |
+| constructor / destructor / copy / move constructor | 构造函数 / 析构函数 / 拷贝构造函数 / 移动构造函数 |
+| encapsulation / inheritance / polymorphism | 封装 / 继承 / 多态 |
+| virtual / pure virtual function | 虚函数 / 纯虚函数 |
+| move semantics / smart pointer / capture clause | 移动语义 / 智能指针 / 捕获子句 |
+| length / capacity / index / array decay | 长度 / 容量 / 索引 / 数组退化 |
+| container / iterator / view | 容器 / 迭代器 / 视图 |
+| exception handler / stack unwinding | 异常处理程序 / 栈展开 |
+
+同一个单词可能是概念，也可能是标识符，必须结合原文判断。例如变量名 `value`、`length`、`array`，类型名 `string`、`container::iterator`，文件名 `functions.php` 都不能按术语表替换。`std::any（暂无教程）` 不能改写为 `std::暂无教程（any）`。术语表用于审校参考，不用于无条件全局替换。
 
 ---
 
 ## 三、 LearnCpp 高频模块固定译法
 
-经全站 26,775 个文本块统计，以下高频提示框与导航标签统一译法：
+经全站 26,772 个文本块统计，以下高频提示框与导航标签统一译法：
 
 | 原文 | 出现次数 | 固定中文译法 |
 | :--- | :---: | :--- |
@@ -137,11 +130,11 @@
    - 遵循 `robots.txt` 与 `sitemap.xml` 串行抓取全部 398 个页面（含 356 篇目录主教程与 40 篇附属页面），并本地化核心 CSS、字体与 `prism.js` 到 `assets/`。
 2. **清洗与抽取（[scripts/02_extract_and_clean.py](scripts/02_extract_and_clean.py)）**：
    - 剔除广告位、评论区（wpDiscuz）、图片及外部追踪脚本；
-   - 将 `.entry-content` 及容器 `<div>` 内的裸文本自动包裹为 `<p>`，隔离 `<pre>`/`<code>` 代码块，共抽取 **396 页 / 26,775 个文本块**（主教程 356 篇共 485,012 英文词）；
+   - 将 `.entry-content` 及容器 `<div>` 内的裸文本自动包裹为 `<p>`，隔离 `<pre>`/`<code>` 代码块，共抽取 **396 页 / 26,772 个文本块**（主教程 356 篇共 485,012 英文词）；
    - 将站内 `learncpp.com` 链接重写为本地相对路径。
 3. **预填充与协同翻译（[scripts/04_prefill_common.py](scripts/04_prefill_common.py)、[scripts/apply_translations.py](scripts/apply_translations.py)）**：
    - 预先统一填充了 2,735 处高频固定模块（`最佳实践`、`核心洞见`、`测验时间`、`显示答案/隐藏答案`、`上一页/下一页` 等）；
-   - 通过 4 个并行子 Agent + 接续翻译完成全站 396 页 / 26,775 块翻译，校验结果 `empty_blocks=0`、`dropped_tags=0`。
+   - 通过 4 个并行子 Agent + 接续翻译完成全站 396 页 / 26,772 块翻译，校验结果 `empty_blocks=0`、`dropped_tags=0`。
 4. **全站术语与双语格式统一**：
    - 确立**纯中文为主，关键术语采用 `中文（英文）` 格式**（如 `拷贝列表初始化（Copy-list-initialization）`），去掉标题中冗余的双语括号；
    - 扫描并统一中文化了正文中遗留的 `variable`（变量）、`parameter`（参数）、`argument`（实参）、`fundamental type`（基础类型）、`initialization`（初始化）、`constructor`/`destructor`（构造/析构函数）、`base/derived class`（基类/派生类）、`preprocessor macro`（预处理器宏）、`object-like/function-like macro`（类对象宏/类函数宏）等基础概念。
@@ -163,3 +156,21 @@
    - 代码块采用 **CLion（IntelliJ Light / Darcula New UI）** 配色，带行号（CSS 计数器生成，复制不带行号）、斑马纹与内部右上角 `COPY` 按钮；
    - 统一修复了深暗模式下的细窄滚动条、搜索框样式、`.cpp-note` 提示框内外边距、列表缩进，以及表格外边框与深浅色对比度；
    - 底部导航精简为左右对齐的「上一页 / 下一页」单行卡片，支持 Quiz 答案「显示答案 / 隐藏答案」本地折叠交互。
+
+
+## 七、全量逐句审校与交接要求（2026-12-03）
+
+- 按页面上下文逐块对照 `en_html` 与 `zh_html`，保留否定、条件、因果、数量、版本限定和原作者语气；不要将历史文章改写成当前技术建议。
+- 先理解整句再润色。可将“考虑下面的程序”改为“请看下面的程序”，但不能为求流畅删掉实质内容。模式扫描用于寻找候选问题，不能替代逐句审校。
+- `<code>` 中的内容必须逐字保留；`<em>`、`<strong>` 以及裸文本中的标识符同样需要保留。对头文件使用 `&lt;iterator&gt;` 等转义，不能让它们成为 HTML 标签，也不能翻译头文件名。
+- 保留链接目标、锚点、导航编号、折叠答案行为及代码块。删除与正文无关的隐藏垃圾外链时，单独记录原因，不能将有意删除伪报成结构完全一致。
+- 完成一页的逐句审校后，才设置 `polished: true`，记录文件名、审阅块数、修改块数及代表性修正。该标记表示审校进度，不是无错误的保证。
+- 修改结构化译文后，重建 HTML、目录和搜索索引，再检查完整性与页面交互。不要只修改生成后的网页。
+- 本轮接续范围及验证结果见 `REVIEW_REPORT.md`，逐页记录见 `review/`。
+
+## 八、全量复核后的抽取覆盖要求（2026-12-03）
+
+- 翻译块完成率不能证明页面没有漏译；必须同时检查生成页面中未纳入翻译块的可见正文。
+- 含子段落的列表项、表格单元格和引用署名也必须覆盖，代码签名与文件名按原样保留。
+- 本轮重新复读全部 396 页，补入 47 块后总数为 26,819；历史章节中的 26,772 指补块前快照。
+- 原文技术疑点与翻译错误分开记录，不擅自改变历史论断。全量覆盖与限制见 [FULL_REVIEW_REPORT.md](FULL_REVIEW_REPORT.md)。

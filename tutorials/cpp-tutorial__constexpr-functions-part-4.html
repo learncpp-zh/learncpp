@@ -47,7 +47,7 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">F.4 — constexpr 函数（第 4 部分）</h1><div class="entry-content" itemprop="articleBody">
 <p class="cpp-section" data-tx-id="b1" id="sec-0">constexpr／consteval 函数可以使用非 const 局部变量</p>
 <p data-tx-id="b2">在 constexpr 或 consteval 函数中，可以使用非 constexpr 的局部变量，并且可以改变这些变量的值。</p>
-<p data-tx-id="b3">下面是一个简单的例子：</p>
+<p data-tx-id="b3">举个有点傻气的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 consteval int doSomething(int x, int y) // function is consteval
@@ -71,7 +71,7 @@ int main()
 <p data-tx-id="b4">此类函数在编译时求值时，编译器基本上会“执行”函数并返回计算出的值。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-1" style="clear: both">constexpr／consteval 函数可以将函数参数和局部变量作为 constexpr 函数调用的实参</p>
 <p data-tx-id="b6">上面我们指出：“constexpr（或 consteval）函数在编译时求值时，它调用的任何其他函数都必须在编译时求值。”</p>
-<p data-tx-id="b7">也许令人意外，constexpr 或 consteval 函数可以将其函数参数（不是 constexpr），甚至局部变量（可能完全不是 const）作为 constexpr 函数调用的实参。当 constexpr 或 consteval 函数在编译时求值时，编译器必须知道所有函数参数和局部变量的值，否则无法在编译时对它们求值。因此，在这个特定上下文中，C++ 允许将这些值作为调用 constexpr 函数的实参，而该 constexpr 函数调用仍然可以在编译时求值。</p>
+<p data-tx-id="b7">constexpr 或 consteval 函数竟然可以把自身的形参（并非 constexpr），甚至局部变量（可能连 const 都不是），作为调用 constexpr 函数的实参。这是因为，在对 constexpr 或 consteval 函数进行编译期求值时，编译器必须知道所有形参和局部变量的值，否则便无法完成求值。因此，在这一特定上下文中，C++ 允许将这些值传给 constexpr 函数，而被调用的 constexpr 函数仍可在编译期求值。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 constexpr int goo(int c) // goo() is now constexpr
@@ -90,7 +90,7 @@ int main()
     
     return 0;
 }</code></pre>
-<p data-tx-id="b8">在上面的例子中，<code>foo(5)</code> 可能在编译时求值，也可能不在编译时求值。如果在编译时求值，编译器就知道 <code>b</code> 是 <code>5</code>。尽管 <code>b</code> 不是 constexpr，编译器仍可以把对 <code>goo(b)</code> 的调用视为 <code>goo(5)</code>，并在编译时对该函数调用求值。如果 <code>foo(5)</code> 改为在运行时解析，<code>goo(b)</code> 也会在运行时解析。</p>
+<p data-tx-id="b8">在上例中，<code>foo(5)</code> 可能在编译期求值，也可能在运行时求值。如果在编译期求值，编译器就知道 <code>b</code> 的值是 <code>5</code>。虽然 <code>b</code> 不是 constexpr，编译器仍能把 <code>goo(b)</code> 当作 <code>goo(5)</code>，在编译期完成这次调用的求值。如果 <code>foo(5)</code> 在运行时求值，那么 <code>goo(b)</code> 也会在运行时求值。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-2" style="clear: both">constexpr 函数可以调用非 constexpr 函数吗？</p>
 <p data-tx-id="b10">答案是可以，但仅限于 constexpr 函数在非常量上下文中求值时。constexpr 函数在常量上下文中求值时不能调用非 constexpr 函数，因为这样 constexpr 函数就无法产生编译时常量值，而且会产生编译错误。</p>
 <p data-tx-id="b11">允许调用非 constexpr 函数，是为了让 constexpr 函数能够这样做：</p>
@@ -103,7 +103,7 @@ constexpr int someFunction()
     else
         return someNonConstexprFcn();
 }</code></pre>
-<p data-tx-id="b12">现在考虑这个变体：</p>
+<p data-tx-id="b12">再看下面这个变体：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr int someFunction(bool b)
 {
     if (b)
@@ -122,21 +122,21 @@ constexpr int someFunction()
 <li data-tx-id="b19">始终在常量上下文中测试 constexpr 函数，因为它们可能在非常量上下文中调用时有效，但在常量上下文中失败。</li>
 </ol>
 <p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-3" style="clear: both">什么时候应该将函数设为 constexpr？</p>
-<p data-tx-id="b21">一般来说，如果函数可以作为必需常量表达式的一部分求值，就应将其设为 <code>constexpr</code>。</p>
+<p data-tx-id="b21">一般来说，如果函数能够在要求常量表达式的上下文中求值，就应将它声明为 <code>constexpr</code>。</p>
 <p data-tx-id="b22"><strong>纯函数（pure function）</strong>是满足以下条件的函数：</p>
 <ul>
 <li data-tx-id="b23">对于相同的实参，函数始终返回相同结果。</li>
-<li data-tx-id="b24">函数没有副作用，例如不改变 static 局部变量或全局变量的值、不进行输入输出等。</li>
+<li data-tx-id="b24">函数没有副作用，例如不改变静态局部变量或全局变量的值，也不进行输入输出。</li>
 </ul>
 <p data-tx-id="b25">通常应将纯函数设为 constexpr。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b26">顺带一提……</p>
-<p data-tx-id="b27">constexpr 函数不一定必须是纯函数。在 C++23 中，constexpr 函数可以使用和修改 static 局部变量。由于 static 局部变量的值在函数调用之间持续存在，修改它被视为副作用。</p></div>
+<p data-tx-id="b27">constexpr 函数并不一定是纯函数。在 C++23 中，constexpr 函数可以使用和修改静态局部变量。由于静态局部变量的值会保留到后续调用，修改这类变量属于副作用。</p></div>
 <p data-tx-id="b28">话虽如此，如果你的程序很简单或用完即弃，而你没有将某个函数设为 constexpr，世界也不会因此毁灭。希望如此。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b29">最佳实践（Best practice）</p>
 <p data-tx-id="b30">除非有特定理由不这样做，否则能够作为常量表达式一部分求值的函数应设为 <code>constexpr</code>，即使目前没有这样使用。</p>
-<p data-tx-id="b31">不能作为必需常量表达式的一部分求值的函数不应标记为 <code>constexpr</code>。</p></div>
+<p data-tx-id="b31">如果函数无法在要求常量表达式的上下文中求值，就不应将它标记为 <code>constexpr</code>。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b32" id="sec-4" style="clear: both">为什么不把每个函数都设为 constexpr？</p>
 <p data-tx-id="b33">有几个原因可能让你不想将函数设为 <code>constexpr</code>：</p>
 <ol start="1">
@@ -145,12 +145,12 @@ constexpr int someFunction()
 <li data-tx-id="b36"><code>constexpr</code> 函数可能更难调试，因为你无法在调试器中对它们设置断点或单步执行。</li>
 </ol>
 <p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-5" style="clear: both"><a name="constexprruntimeeval"></a>函数实际上不在编译时求值时，为什么还要将其设为 constexpr？ <a href="#constexprruntimeeval"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
-<p data-tx-id="b38">新程序员有时会问：“我的程序只在运行时对函数求值，例如因为函数调用中的 argument 不是 const，为什么还应该将函数设为 constexpr？”</p>
+<p data-tx-id="b38">初学者有时会问：“我的程序只在运行时调用这个函数，比如调用时传入的实参不是 const，为什么还要把函数声明为 constexpr？”</p>
 <p data-tx-id="b39">原因有以下几点：</p>
 <ol start="1">
 <li data-tx-id="b40">使用 constexpr 的缺点很少，而且它可能帮助编译器将程序优化得更小、更快。</li>
 <li data-tx-id="b41">现在没有在可以编译时求值的上下文中调用函数，并不意味着修改或扩展程序时也不会这样调用。如果尚未将函数设为 constexpr，开始在这种上下文中调用它时，你可能想不到这样做，从而错过性能收益。或者以后需要在要求常量表达式的地方使用返回值时，可能不得不将其设为 constexpr。</li>
-<li data-tx-id="b42">重复有助于养成最佳实践。</li>
+<li data-tx-id="b42">反复遵循最佳实践，有助于养成习惯。</li>
 </ol>
 <p data-tx-id="b43">在具有一定复杂度的项目中，最好以函数将来可能被复用或扩展的心态来实现它们。每次修改现有函数都有破坏它的风险，这意味着需要重新测试，耗费时间和精力。通常值得多花一两分钟“一开始就做对”，以免以后重新做一遍并重新测试。</p>
 <div class="prevnext"><div class="prevnext-inline">

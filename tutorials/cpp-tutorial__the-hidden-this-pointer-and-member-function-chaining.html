@@ -45,8 +45,8 @@
     </aside>
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">15.1 — 隐藏的 this 指针与成员函数链式调用</h1><div class="entry-content" itemprop="articleBody">
-<p data-tx-id="b1">刚开始学习编程的人经常会对类 提出一个问题：“调用 member function 时，C++ 如何知道这个函数是在哪个 object 上调用的？”</p>
-<p data-tx-id="b2">首先定义一个简单的类 作为示例。这个类 封装了一个整数值，并提供用于读取和设置该值的访问函数：</p>
+<p data-tx-id="b1">初学者经常会对类提出一个问题：“调用成员函数时，C++ 如何知道这个函数是在哪个对象上调用的？”</p>
+<p data-tx-id="b2">首先定义一个简单的类作为示例。这个类封装了一个整数值，并提供用于读取和设置该值的访问函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 class Simple
@@ -135,7 +135,7 @@ int main()
 <p data-tx-id="b21">注意，我们的 <code>setId</code> 函数最左边新增了一个名为 <code>this</code> 的参数，它是一个 const 指针（也就是说，不能让它指向别处，但可以修改它所指向的内容）。成员 <code>m_id</code> 也被改写为 <code>this-&gt;m_id</code>，以使用 <code>this</code> 指针。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b22">进阶阅读</p>
-<p data-tx-id="b23">在这里，关键字 <code>static</code> 表示该函数不与类 的对象关联，而是被视为类 作用域内的普通函数。我们在 <a href="cpp-tutorial__static-member-functions.html">15.7 — Static 成员函数</a> 一节中介绍 static 成员函数。</p></div>
+<p data-tx-id="b23">在这里，关键字 <code>static</code> 表示该函数不与类的对象关联，而是被视为类作用域内的普通函数。我们在 <a href="cpp-tutorial__static-member-functions.html">15.7 -- 静态成员函数</a> 一课中介绍静态成员函数。</p></div>
 <p data-tx-id="b24">将这些内容串起来看：</p>
 <ol start="1">
 <li data-tx-id="b25">调用 <code>simple.setID(2)</code> 时，编译器实际调用的是 <code>Simple::setID(&amp;simple, 2)</code>，并将 <code>simple</code> 的地址传给函数。</li>
@@ -158,7 +158,7 @@ int main()
     return 0;
 }</code></pre>
 <p data-tx-id="b33">注意，<code>this</code> 指针保存的是对象 <code>a</code> 还是 <code>b</code> 的地址，取决于我们是在对象 <code>a</code> 还是 <code>b</code> 上调用成员函数。</p>
-<p data-tx-id="b34">由于 <code>this</code> 只是一个函数参数（而非 member），它不会增加类 实例占用的内存。</p>
+<p data-tx-id="b34">由于 <code>this</code> 只是一个函数参数（而非成员），它不会增加类实例占用的内存。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-3" style="clear: both">显式引用 <code>this</code></p>
 <p data-tx-id="b36">大多数时候，你无需显式引用 <code>this</code> 指针。不过，在以下几种情况下这么做可能有用：</p>
 <p data-tx-id="b37">首先，如果成员函数的参数与数据成员同名，可以使用 <code>this</code> 来消除歧义：</p>
@@ -171,10 +171,10 @@ int main()
         this-&gt;data = data; // this-&gt;data is the member, data is the local parameter
     }
 };</code></pre>
-<p data-tx-id="b38">这个 <code>Something</code> 类有一个名为 <code>data</code> 的成员。函数 <code>setData()</code> 的参数也叫 <code>data</code>。在 <code>setData()</code> 内，<code>data</code> 指的是函数参数（因为它遮蔽了 data member）；因此，如果想引用 <code>data</code> 成员，就要使用 <code>this-&gt;data</code>。</p>
-<p data-tx-id="b39">有些开发者喜欢显式地为所有类 成员加上 <code>this-&gt;</code>，以表明引用的是成员。我们建议不要这么做，因为收益很小，却往往会降低代码的可读性。使用 “m_” 前缀来区分 private 成员变量和局部（non-member）变量更加简洁。</p>
+<p data-tx-id="b38">这个 <code>Something</code> 类有一个名为 <code>data</code> 的成员。函数 <code>setData()</code> 的形参也叫 <code>data</code>。在 <code>setData()</code> 内，<code>data</code> 指的是函数形参（因为它遮蔽了数据成员）；因此，如果想引用 <code>data</code> 成员，就要使用 <code>this-&gt;data</code>。</p>
+<p data-tx-id="b39">有些开发者喜欢显式地为所有类成员加上 <code>this-&gt;</code>，以表明引用的是成员。我们建议不要这么做，因为收益很小，却往往会降低代码的可读性。使用 “m_” 前缀来区分私有成员变量和非成员（局部）变量更加简洁。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b40" id="sec-4" style="clear: both">返回 <code>*this</code></p>
-<p data-tx-id="b41">其次，有时让成员函数将隐式对象作为返回值很有用。主要原因是这样可以将成员函数 “串联”起来，从而在一个表达式中对同一个对象调用多个成员函数！这称为 <strong>函数 chaining</strong>（或 <strong>method chaining</strong>）。</p>
+<p data-tx-id="b41">其次，有时让成员函数将隐式对象作为返回值很有用。主要原因是这样可以将成员函数“串联”起来，从而在一个表达式中对同一个对象调用多个成员函数！这称为 <strong>函数链式调用（function chaining）</strong>（或 <strong>方法链式调用，method chaining</strong>）。</p>
 <p data-tx-id="b42">来看一个常见的例子：使用 <code>std::cout</code> 输出多段文本：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; "Hello, " &lt;&lt; userName;</code></pre>
 <p data-tx-id="b43">编译器按如下方式对上面的代码片段求值：</p>
@@ -243,10 +243,10 @@ int main()
 <p data-tx-id="b54">由于每个函数执行时都修改了 <code>calc</code>，现在 <code>calc</code> 的 <code>m_value</code> 保存的是 (((0 + 5) - 3) * 4)，即 <code>8</code>。</p>
 <p data-tx-id="b55">这大概是显式使用 <code>this</code> 最常见的场景；只要让成员函数支持串联有意义，就可以考虑这种做法。</p>
 <p data-tx-id="b56">因为 <code>this</code> 始终指向隐式对象，所以解引用前无需检查它是否为空指针。</p>
-<p class="cpp-section cpp-topline" data-tx-id="b57" id="sec-5" style="clear: both">将类 重置为默认状态</p>
-<p data-tx-id="b58">如果你的类 有默认构造函数，也许会希望提供一种方法，让现有对象恢复到默认状态。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b57" id="sec-5" style="clear: both">将类重置为默认状态</p>
+<p data-tx-id="b58">如果你的类有默认构造函数，也许会希望提供一种方法，让现有对象恢复到默认状态。</p>
 <p data-tx-id="b59">如前面的课程（<a href="cpp-tutorial__delegating-constructors.html">14.12 — 委托构造函数</a>）所述，构造函数只用于初始化新对象，不应直接调用，否则会产生意料之外的行为。</p>
-<p data-tx-id="b60">将类 重置为默认状态的最佳方法是创建一个 <code>reset()</code> 成员函数，让它使用默认构造函数创建新对象，然后将新对象赋值给当前隐式对象，如下所示：</p>
+<p data-tx-id="b60">将类重置为默认状态的最佳方法是创建一个 <code>reset()</code> 成员函数，让它使用默认构造函数创建新对象，然后将新对象赋值给当前隐式对象，如下所示：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    void reset()
     {
         *this = {}; // value initialize a new object and overwrite the implicit object
@@ -284,14 +284,14 @@ int main()
     return 0;
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b62" id="sec-6" style="clear: both"><code>this</code> 与 const 对象</p>
-<p data-tx-id="b63">对于 non-const 成员函数，<code>this</code> 是指向 non-const 值的 const 指针（也就是说，不能让 <code>this</code> 指向别处，但可以修改它指向的对象）。对于 const 成员函数，<code>this</code> 是指向 const 值的 const 指针（也就是说，既不能让 pointer 指向别处，也不能修改它指向的 object）。</p>
-<p data-tx-id="b64">尝试在 const 对象上调用 non-const 成员函数时产生的错误信息可能有些费解：</p>
+<p data-tx-id="b63">对于非 const 成员函数，<code>this</code> 是指向非 const 值的 const 指针（也就是说，不能让 <code>this</code> 指向别处，但可以修改它指向的对象）。对于 const 成员函数，<code>this</code> 是指向 const 值的 const 指针（也就是说，既不能让指针指向别处，也不能修改它指向的对象）。</p>
+<p data-tx-id="b64">尝试在 const 对象上调用非 const 成员函数时产生的错误信息可能有些费解：</p>
 <pre>error C2662: 'int Something::getValue(void)': cannot convert 'this' pointer from 'const Something' to 'Something &amp;'
 error: passing 'const Something' as 'this' argument discards qualifiers [-fpermissive]
 </pre>
-<p data-tx-id="b65">在 const 对象上调用 non-const 成员函数时，隐式的 <code>this</code> 函数参数是指向 <em>non-const</em> 对象的 const 指针，而实参的类型却是指向 <em>const</em> 对象的 const 指针。将指向 const 对象的指针转换为指向 non-const 对象的指针，需要丢弃 const qualifier，而这不能隐式完成。有些编译器产生的错误信息，反映的就是编译器对被要求执行这种转换的抱怨。</p>
+<p data-tx-id="b65">在 const 对象上调用非 const 成员函数时，隐式的 <code>this</code> 函数形参是指向 <em>非 const</em> 对象的 const 指针，而实参的类型却是指向 <em>const</em> 对象的 const 指针。将指向 const 对象的指针转换为指向非 const 对象的指针，需要丢弃 const 限定符，而这不能隐式完成。有些编译器产生的错误信息，反映的就是编译器对被要求执行这种转换的抱怨。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b66" id="sec-7" style="clear: both">为什么 <code>this</code> 是指针而不是引用</p>
-<p data-tx-id="b67">由于 <code>this</code> 指针始终指向隐式对象（除非我们做了导致 undefined behavior 的事，否则它不可能是 null pointer），你可能会好奇为什么 <code>this</code> 是指针而不是引用。答案很简单：<code>this</code> 加入 C++ 时，引用还不存在。</p>
+<p data-tx-id="b67">由于 <code>this</code> 指针始终指向隐式对象（除非我们做了导致未定义行为的事，否则它不可能是空指针），你可能会好奇为什么 <code>this</code> 是指针而不是引用。答案很简单：<code>this</code> 加入 C++ 时，引用还不存在。</p>
 <p data-tx-id="b68">如果今天才将 <code>this</code> 加入 C++，它无疑会是引用而非指针。在 Java 和 C# 等其他更现代的类 C++ 语言中，<code>this</code> 就实现为引用。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__classes-and-header-files.html">

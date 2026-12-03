@@ -54,7 +54,7 @@
 
     delete ptr;
 }</code></pre>
-<p data-tx-id="b2">虽然上面的代码看起来相当直接，但我们很容易忘记释放 ptr。即使你记得在函数末尾 delete ptr，如果函数提前退出，仍然有无数种可能使 ptr 得不到释放。例如通过提前 return：</p>
+<p data-tx-id="b2">虽然上面的代码看起来相当直接，但我们很容易忘记释放 ptr。即使你记得在函数末尾 delete ptr，如果函数提前退出，仍然有无数种情况会导致 ptr 未被释放。例如通过提前 return：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 void someFunction()
@@ -90,7 +90,7 @@ void someFunction()
 
     delete ptr;
 }</code></pre>
-<p data-tx-id="b4">在上面这两个程序中，提前 return 或 throw 语句被执行，导致函数在变量 ptr 被 delete 之前就终止了。结果，为变量 ptr 分配的内存就泄漏了（而且每次调用该函数并提前返回时都会再次泄漏）。</p>
+<p data-tx-id="b4">在上面这两个程序中，提前 return 或 throw 语句会先执行，导致函数在变量 ptr 被 delete 之前就终止了。结果，为变量 ptr 分配的内存就泄漏了（而且每次调用该函数并提前返回时都会再次泄漏）。</p>
 <p data-tx-id="b5">归根结底，这类问题之所以发生，是因为指针变量本身并没有内置的自我清理机制。</p>
 <p data-tx-id="b6"><strong>智能指针类前来救场？</strong></p>
 <p data-tx-id="b7">类最棒的特性之一是它们拥有析构函数，当类的对象离开作用域时，析构函数会自动执行。因此，如果你在构造函数中分配（或获取）内存，就可以在析构函数中释放它，并且能够保证当类对象被销毁时（无论是离开作用域、被显式删除，还是其他情况），内存一定会被释放。这正是我们在第 <a href="cpp-tutorial__destructors.html">19.3 -- 析构函数</a> 课中讨论过的 RAII 编程范式的核心。</p>
@@ -146,7 +146,7 @@ Resource destroyed
 </pre>
 <p data-tx-id="b12">来看看这个程序和类是如何工作的。首先，我们动态创建一个 Resource，并将其作为实参传递给我们的模板类 Auto_ptr1。从那一刻起，我们的 Auto_ptr1 变量 res 就拥有了该 Resource 对象（Auto_ptr1 与 m_ptr 之间是组合关系）。因为 res 被声明为局部变量且具有块作用域，当代码块结束时它就会离开作用域并被销毁（无需担心忘记释放它）。又因为它是一个类，当它被销毁时，Auto_ptr1 的析构函数会被调用，从而确保它所持有的 Resource 指针得到释放！</p>
 <p data-tx-id="b13">只要 Auto_ptr1 被定义为局部变量（具有自动存储期，automatic duration——类名中的 “Auto” 正来源于此），无论函数如何终止（即使是提前终止），Resource 都保证会在其声明所在的代码块结束时被销毁。</p>
-<p data-tx-id="b14">这样的类被称为智能指针。<strong>智能指针（Smart pointer）</strong>是一种组合类（composition class），专门用于管理动态分配的内存，并确保当智能指针对象离开作用域时该内存会被释放。（相应地，内置指针有时被称为“愚蠢指针（dumb pointers）”，因为它们无法自行清理）。</p>
+<p data-tx-id="b14">这样的类被称为智能指针。<strong>智能指针（Smart pointer）</strong>是一种组合类（composition class），专门用于管理动态分配的内存，并确保当智能指针对象离开作用域时该内存会被释放。（相应地，内置指针有时被称为“哑指针（dumb pointers）”，因为它们无法自行清理。）</p>
 <p data-tx-id="b15">现在让我们回到上面的 someFunction() 示例，看看智能指针类如何解决我们的难题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -260,7 +260,7 @@ int main()
 Resource destroyed
 Resource destroyed
 </pre>
-<p data-tx-id="b27">你的程序极有可能（但不一定每次都）在这里崩溃。现在看出问题所在了吗？因为我们没有提供拷贝构造函数或赋值运算符，C++ 会为我们自动生成默认版本，而它提供的函数执行的是浅拷贝（shallow copy）。因此，当我们用 res1 初始化 res2 时，两个 Auto_ptr1 变量指向了同一个 Resource。当 res2 离开作用域时，它销毁了该资源，使 res1 留下了一个悬垂指针。当 res1 随后再去删除它（已经被删除）的 Resource 时，就会导致未定义行为（很可能会崩溃）！</p>
+<p data-tx-id="b27">你的程序极有可能（但不一定每次都）在这里崩溃。现在看出问题所在了吗？因为我们没有提供拷贝构造函数或赋值运算符，C++ 会为我们自动生成默认版本，而默认版本执行的是浅拷贝（shallow copy）。因此，当我们用 res1 初始化 res2 时，两个 Auto_ptr1 变量指向了同一个 Resource。当 res2 离开作用域时，它会销毁该资源，使 res1 留下一个悬垂指针（dangling pointer）。随后当 res1 试图删除它（已被删除）的 Resource 时，就会引发未定义行为（很可能会崩溃）！</p>
 <p data-tx-id="b28">下面这样的函数也会遇到类似的问题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void passByValue(Auto_ptr1&lt;Resource&gt; res)
 {
@@ -276,14 +276,14 @@ int main()
 <p data-tx-id="b29">在这个程序中，<code>res1</code> 会按值拷贝到形参 <code>res</code> 中，因此 <code>res1.m_ptr</code> 和 <code>res.m_ptr</code> 将持有相同的地址。</p>
 <p data-tx-id="b30">当 <code>res</code> 在函数末尾被销毁时，<code>res1.m_ptr</code> 就变成了悬垂指针。随后当 <code>res1.m_ptr</code> 被删除时，就会产生未定义行为。</p>
 <p data-tx-id="b31">显然这样可不行。我们该如何解决这个问题呢？</p>
-<p data-tx-id="b32">一种做法是显式定义并 delete 掉拷贝构造函数和赋值运算符，从而从根本上阻止任何拷贝的发生。这能防止按值传递的情况（这很好，我们本来也不应该按值传递它们）。</p>
+<p data-tx-id="b32">一种做法是显式定义并 delete 拷贝构造函数和赋值运算符，从而从根本上阻止任何拷贝的发生。这能防止按值传递的情况（这很好，我们本来也不应该按值传递它们）。</p>
 <p data-tx-id="b33">但那样的话，我们又该如何从函数中把一个 Auto_ptr1 返回给调用者呢？</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">??? generateResource()
 {
      Resource* r{ new Resource() };
      return Auto_ptr1(r);
 }</code></pre>
-<p data-tx-id="b34">我们不能按引用返回 Auto_ptr1，因为局部的 Auto_ptr1 会在函数结束时被销毁，调用者将得到一个悬垂引用。我们可以以 <code>Resource*</code> 的形式返回指针 r，但那样我们日后又可能会忘记 delete r，而这正是最初使用智能指针的意义所在，所以这也不行。按值返回 Auto_ptr1 是唯一合理的选择——但那样我们又会面临浅拷贝、重复指针和程序崩溃的问题。</p>
+<p data-tx-id="b34">我们不能按引用返回 Auto_ptr1，因为局部的 Auto_ptr1 会在函数结束时被销毁，调用者将得到一个悬垂引用。我们也可以以 <code>Resource*</code> 的形式返回指针 r，但那样之后还是可能会忘记 delete r——而这正是我们最初使用智能指针的意义所在，所以这条路走不通。按值返回 Auto_ptr1 是唯一合理的选择——但那样我们又会面临浅拷贝、重复指针和程序崩溃的问题。</p>
 <p data-tx-id="b35">另一种选择是重载拷贝构造函数和赋值运算符来执行深拷贝（deep copy）。这样一来，至少能保证避免多个指针指向同一个对象。但拷贝可能开销很大（而且可能并不可取甚至根本不可行），我们也不想仅仅为了从函数返回一个 Auto_ptr1 就制造不必要的对象拷贝。况且，赋值或初始化一个普通指针并不会拷贝它所指向的对象，那我们为什么要期望智能指针反其道而行之呢？</p>
 <p data-tx-id="b36">那该怎么办呢？</p>
 <p data-tx-id="b37"><strong>移动语义（Move semantics）</strong></p>
@@ -364,20 +364,20 @@ res1 is null
 res2 is not null
 Resource destroyed
 </pre>
-<p data-tx-id="b41">请注意，我们重载的 operator= 将 m_ptr 的所有权从 res1 交给了 res2！因此，我们最终没有产生重复的指针副本，一切都被干干净净地清理了。</p>
+<p data-tx-id="b41">请注意，我们重载的 operator= 将 m_ptr 的所有权从 res1 转移给了 res2！因此，我们最终没有产生重复的指针副本，一切都得到了妥善清理。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b42">提醒</p>
 <p data-tx-id="b43">delete 一个 nullptr 是完全安全的，什么也不会发生。
 </p></div>
 <p data-tx-id="b44"><strong>std::auto_ptr，以及为什么它是个糟糕的设计</strong></p>
-<p data-tx-id="b45">现在正是讨论 std::auto_ptr 的好时机。std::auto_ptr 于 C++98 引入并在 C++17 中被移除，它是 C++ 首次尝试标准化的智能指针。std::auto_ptr 选择了就像上面的 Auto_ptr2 类那样实现移动语义。</p>
+<p data-tx-id="b45">现在正是讨论 std::auto_ptr 的好时机。std::auto_ptr 于 C++98 引入并在 C++17 中被移除，它是 C++ 首次尝试标准化的智能指针。std::auto_ptr 采用的正是与上面 Auto_ptr2 类相同的移动语义实现方式。</p>
 <p data-tx-id="b46">然而，std::auto_ptr（以及我们的 Auto_ptr2 类）存在许多问题，使得使用它非常危险。</p>
-<p data-tx-id="b47">首先，因为 std::auto_ptr 是通过拷贝构造函数和赋值运算符来实现移动语义的，按值将 std::auto_ptr 传递给函数会导致你的资源被移动到函数形参中（并在函数结束、形参离开作用域时被销毁）。随后当你从调用者处访问你的 auto_ptr 实参时（没有意识到它已经被转移并销毁），你突然就在解引用一个空指针。崩溃！</p>
+<p data-tx-id="b47">首先，因为 std::auto_ptr 是通过拷贝构造函数和赋值运算符来实现移动语义的，按值将 std::auto_ptr 传递给函数会导致资源被移动到函数形参中（并在函数结束、形参离开作用域时被销毁）。随后当你在调用方继续访问 auto_ptr 实参时（没有意识到资源已被转移并销毁），就会突然解引用一个空指针——程序崩溃！</p>
 <p data-tx-id="b48">其次，std::auto_ptr 总是使用非数组形式的 delete 来删除其内容。这意味着 auto_ptr 无法正确配合动态分配的数组工作，因为它使用了错误的释放方式。更糟的是，它不会阻止你向它传递一个动态数组，然后错误地管理它，导致内存泄漏。</p>
-<p data-tx-id="b49">最后，auto_ptr 与标准库中的许多其他类（包括绝大多数容器和算法）相处得并不融洽。这是因为那些标准库类假设当它们拷贝一个元素时，执行的确实是拷贝，而不是移动。</p>
+<p data-tx-id="b49">最后，auto_ptr 与标准库中的许多其他类（包括绝大多数容器和算法）无法很好地配合使用。这是因为那些标准库类假设当它们拷贝一个元素时，执行的确实是拷贝，而不是移动。</p>
 <p data-tx-id="b50">由于上述缺陷，std::auto_ptr 已在 C++11 中被弃用（deprecated），并在 C++17 中被彻底移除。</p>
 <p data-tx-id="b51"><strong>迈向未来</strong></p>
-<p data-tx-id="b52">std::auto_ptr 设计的核心问题在于，在 C++11 之前，C++ 语言根本没有区分“拷贝语义”和“移动语义”的机制。强行覆写拷贝语义来实现移动语义会导致各种诡异的边界情况和无意中的 bug。例如，你写了 <code>res1 = res2</code>，却根本不知道 res2 会不会被修改！</p>
+<p data-tx-id="b52">std::auto_ptr 设计的核心问题在于，在 C++11 之前，C++ 语言根本没有区分“拷贝语义”和“移动语义”的机制。通过覆写拷贝语义来实现移动语义，会导致各种古怪的边界情况和难以察觉的 bug。例如，你写了 <code>res1 = res2</code>，却根本不知道 res2 会不会被修改！</p>
 <p data-tx-id="b53">正因如此，C++11 正式定义了“移动（move）”的概念，并将“移动语义（move semantics）”引入语言，以正确地区分拷贝与移动。既然我们已经铺垫好了为什么移动语义如此有用，接下来在本章的其余部分，我们将深入探讨移动语义这一主题。我们还将使用移动语义来修复我们的 Auto_ptr2 类。</p>
 <p data-tx-id="b54">在 C++11 中，std::auto_ptr 已被一系列支持移动语义的智能指针所取代：std::unique_ptr、std::weak_ptr 和 std::shared_ptr。我们还将探讨其中最常用的两个：unique_ptr（它是 auto_ptr 的直接替代品）和 shared_ptr。</p>
 <div class="prevnext"><div class="prevnext-inline">
