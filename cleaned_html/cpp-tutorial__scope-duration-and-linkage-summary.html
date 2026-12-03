@@ -1,0 +1,261 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.12 — Scope, duration, and linkage summary</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">The concepts of scope, duration, and linkage cause a lot of confusion, so we’re going to take an extra lesson to summarize everything.  Some of these things we haven’t covered yet, and they’re here just for completeness / reference later.</p>
+<p style="clear: both">
+</p><p> <!-- break around image --></p>
+<p class="cpp-section cpp-topline" data-tx-id="b2" style="clear: both">Scope summary</p>
+<p data-tx-id="b3">An identifier’s <em>scope</em> determines where the identifier can be accessed within the source code.</p>
+<ul>
+<li data-tx-id="b4">Variables with <strong>block (local) scope</strong> can only be accessed from the point of declaration until the end of the block in which they are declared (including nested blocks).  This includes:</li>
+<ul>
+<li data-tx-id="b5">Local variables</li>
+<li data-tx-id="b6">Function parameters</li>
+<li data-tx-id="b7">Program-defined type definitions (such as enums and classes) declared inside a block</li>
+</ul>
+<li data-tx-id="b8">Variables and functions with <strong>global scope</strong> can be accessed from the point of declaration until the end of the file.  This includes:</li>
+<ul>
+<li data-tx-id="b9">Global variables</li>
+<li data-tx-id="b10">Functions</li>
+<li data-tx-id="b11">Program-defined type definitions (such as enums and classes) declared inside a namespace or in the global scope</li>
+</ul>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b12" style="clear: both">Duration summary</p>
+<p data-tx-id="b13">A variable’s <em>duration</em> determines when it is created and destroyed.</p>
+<ul>
+<li data-tx-id="b14">Variables with <strong>automatic duration</strong> are created at the point of definition, and destroyed when the block they are part of is exited.  This includes:</li>
+<ul>
+<li data-tx-id="b15">Local variables</li>
+<li data-tx-id="b16">Function parameters</li>
+</ul>
+<li data-tx-id="b17">Variables with <strong>static duration</strong> are created when the program begins and destroyed when the program ends.  This includes:</li>
+<ul>
+<li data-tx-id="b18">Global variables</li>
+<li data-tx-id="b19">Static local variables</li>
+</ul>
+<li data-tx-id="b20">Variables with <strong>dynamic duration</strong> are created and destroyed by programmer request.  This includes:</li>
+<ul>
+<li data-tx-id="b21">Dynamically allocated variables</li>
+</ul>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b22" style="clear: both">Linkage summary</p>
+<p data-tx-id="b23">An identifier’s <strong>linkage</strong> determines whether a declaration of that same identifier in a different scope refers to the same entity (object, function, reference, etc…) or not.  </p>
+<p data-tx-id="b24">Local variables have no linkage.  Each declaration of an identifier with no linkage refers to a unique object or function.</p>
+<ul>
+<li data-tx-id="b25">An identifier with <strong>no linkage</strong> means another declaration of the same identifier refers to a unique entity.  Entities whose identifiers have no linkage include:</li>
+<ul>
+<li data-tx-id="b26">Local variables</li>
+<li data-tx-id="b27">Program-defined type identifiers (such as enums and classes) declared inside a block</li>
+</ul>
+<li data-tx-id="b28">An identifier with <strong>internal linkage</strong> means a declaration of the same identifier within the same translation unit refers to the same object or function.  Entities whose identifiers have internal linkage include:</li>
+<ul>
+<li data-tx-id="b29">Static global variables (initialized or uninitialized)</li>
+<li data-tx-id="b30">Static functions</li>
+<li data-tx-id="b31">Const global variables</li>
+<li data-tx-id="b32">Unnamed namespaces and anything defined within them</li>
+</ul>
+<li data-tx-id="b33">An identifier with <strong>external linkage</strong> means a declaration of the same identifier within the entire program refers to the same object or function.  Entities whose identifiers have external linkage include:</li>
+<ul>
+<li data-tx-id="b34">Non-static functions</li>
+<li data-tx-id="b35">Non-const global variables (initialized or uninitialized)</li>
+<li data-tx-id="b36">Extern const global variables</li>
+<li data-tx-id="b37">Inline const global variables</li>
+<li data-tx-id="b38">Namespaces</li>
+</ul>
+</ul>
+<p data-tx-id="b39">Identifiers with external linkage will generally cause a duplicate definition linker error if the definitions are compiled into more than one .cpp file (due to violating the one-definition rule).  There are some exceptions to this rule (for types, templates, and inline functions and variables) -- we’ll cover these further in future lessons when we talk about those topics.</p>
+<p data-tx-id="b40">Also note that functions have external linkage by default.  They can be made internal by using the static keyword.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b41" style="clear: both">Variable scope, duration, and linkage summary</p>
+<p data-tx-id="b42">Because variables have scope, duration, and linkage, let’s summarize in a chart:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b43">Type</th>
+<th data-tx-id="b44">Example</th>
+<th data-tx-id="b45">Scope</th>
+<th data-tx-id="b46">Duration</th>
+<th data-tx-id="b47">Linkage</th>
+<th data-tx-id="b48">Notes</th>
+</tr>
+<tr>
+<td data-tx-id="b49">Local variable</td>
+<td data-tx-id="b50">int x;</td>
+<td data-tx-id="b51">Block</td>
+<td data-tx-id="b52">Automatic</td>
+<td data-tx-id="b53">None</td>
+<td></td>
+</tr>
+<tr>
+<td data-tx-id="b54">Static local variable</td>
+<td data-tx-id="b55">static int s_x;</td>
+<td data-tx-id="b56">Block</td>
+<td data-tx-id="b57">Static</td>
+<td data-tx-id="b58">None</td>
+<td></td>
+</tr>
+<tr>
+<td data-tx-id="b59">Dynamic local variable</td>
+<td data-tx-id="b60">int* x { new int{} };</td>
+<td data-tx-id="b61">Block</td>
+<td data-tx-id="b62">Dynamic</td>
+<td data-tx-id="b63">None</td>
+<td></td>
+</tr>
+<tr>
+<td data-tx-id="b64">Function parameter</td>
+<td data-tx-id="b65">void foo(int x)</td>
+<td data-tx-id="b66">Block</td>
+<td data-tx-id="b67">Automatic</td>
+<td data-tx-id="b68">None</td>
+<td></td>
+</tr>
+<tr>
+<td data-tx-id="b69">Internal non-const global variable</td>
+<td data-tx-id="b70">static int g_x;</td>
+<td data-tx-id="b71">Global</td>
+<td data-tx-id="b72">Static</td>
+<td data-tx-id="b73">Internal</td>
+<td data-tx-id="b74">Initialized or uninitialized</td>
+</tr>
+<tr>
+<td data-tx-id="b75">External non-const global variable</td>
+<td data-tx-id="b76">int g_x;</td>
+<td data-tx-id="b77">Global</td>
+<td data-tx-id="b78">Static</td>
+<td data-tx-id="b79">External</td>
+<td data-tx-id="b80">Initialized or uninitialized</td>
+</tr>
+<tr>
+<td data-tx-id="b81">Inline non-const global variable (C++17)</td>
+<td data-tx-id="b82">inline int g_x;</td>
+<td data-tx-id="b83">Global</td>
+<td data-tx-id="b84">Static</td>
+<td data-tx-id="b85">External</td>
+<td data-tx-id="b86">Initialized or uninitialized</td>
+</tr>
+<tr>
+<td data-tx-id="b87">Internal constant global variable</td>
+<td data-tx-id="b88">constexpr int g_x { 1 };</td>
+<td data-tx-id="b89">Global</td>
+<td data-tx-id="b90">Static</td>
+<td data-tx-id="b91">Internal</td>
+<td data-tx-id="b92">Must be initialized</td>
+</tr>
+<tr>
+<td data-tx-id="b93">External constant global variable</td>
+<td data-tx-id="b94">extern const int g_x { 1 };</td>
+<td data-tx-id="b95">Global</td>
+<td data-tx-id="b96">Static</td>
+<td data-tx-id="b97">External</td>
+<td data-tx-id="b98">Must be initialized</td>
+</tr>
+<tr>
+<td data-tx-id="b99">Inline constant global variable (C++17)</td>
+<td data-tx-id="b100">inline constexpr int g_x { 1 };</td>
+<td data-tx-id="b101">Global</td>
+<td data-tx-id="b102">Static</td>
+<td data-tx-id="b103">External</td>
+<td data-tx-id="b104">Must be initialized</td>
+</tr>
+</tbody></table></div>
+<p class="cpp-section cpp-topline" data-tx-id="b105" style="clear: both">Forward declaration summary</p>
+<p data-tx-id="b106">You can use a forward declaration to access a function or variable in another file.  The scope of the declared variable is as per usual (global scope for globals, block scope for locals).</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b107">Type</th>
+<th data-tx-id="b108">Example</th>
+<th data-tx-id="b109">Notes</th>
+</tr>
+<tr>
+<td data-tx-id="b110">Function forward declaration</td>
+<td data-tx-id="b111">void foo(int x);</td>
+<td data-tx-id="b112">Prototype only, no function body</td>
+</tr>
+<tr>
+<td data-tx-id="b113">Non-constant variable forward declaration</td>
+<td data-tx-id="b114">extern int g_x;</td>
+<td data-tx-id="b115">Must be uninitialized</td>
+</tr>
+<tr>
+<td data-tx-id="b116">Const variable forward declaration</td>
+<td data-tx-id="b117">extern const int g_x;</td>
+<td data-tx-id="b118">Must be uninitialized</td>
+</tr>
+<tr>
+<td data-tx-id="b119">Constexpr variable forward declaration</td>
+<td data-tx-id="b120">extern constexpr int g_x;</td>
+<td data-tx-id="b121">Not allowed, constexpr cannot be forward declared</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b122">A constexpr variable (which is implicitly const) can be forward declared using a const variable forward declaration.  When accessed through the forward declaration, the variable will be considered const (not constexpr).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b123" style="clear: both">What the heck is a storage class specifier?</p>
+<p data-tx-id="b124">When used as part of an identifier declaration, the <code>static</code> and <code>extern</code> keywords are called <strong>storage class specifiers</strong>.  In this context, they set the storage duration and linkage of the identifier.</p>
+<p data-tx-id="b125">C++ supports 4 active storage class specifiers:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b126">Specifier</th>
+<th data-tx-id="b127">Meaning</th>
+<th data-tx-id="b128">Note</th>
+</tr>
+<tr>
+<td data-tx-id="b129">extern</td>
+<td data-tx-id="b130">static (or thread_local) storage duration and external linkage</td>
+<td></td>
+</tr>
+<tr>
+<td data-tx-id="b131">static</td>
+<td data-tx-id="b132">static (or thread_local) storage duration and internal linkage</td>
+<td></td>
+</tr>
+<tr>
+<td data-tx-id="b133">thread_local</td>
+<td data-tx-id="b134">thread storage duration</td>
+<td></td>
+</tr>
+<tr>
+<td data-tx-id="b135">mutable</td>
+<td data-tx-id="b136">object allowed to be modified even if containing class is const</td>
+<td></td>
+</tr>
+<tr>
+<td data-tx-id="b137">auto</td>
+<td data-tx-id="b138">automatic storage duration</td>
+<td data-tx-id="b139">Deprecated in C++11</td>
+</tr>
+<tr>
+<td data-tx-id="b140">register</td>
+<td data-tx-id="b141">automatic storage duration and hint to the compiler to place in a register</td>
+<td data-tx-id="b142">Deprecated in C++17</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b143">The term <em>storage class specifier</em> is typically only used in formal documentation.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__using-declarations-and-using-directives.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b144">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b145">
+<span class="nav-button-lesson-number">7.13</span>Using declarations and using directives
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b146">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__static-local-variables.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b147">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b148">
+<span class="nav-button-lesson-number">7.11</span>Static local variables
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

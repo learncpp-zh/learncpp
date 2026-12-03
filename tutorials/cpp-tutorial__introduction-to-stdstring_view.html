@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5.8 — std::string_view 简介 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-stdstring_view/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">5.8 — std::string_view 简介</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">考虑下面的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 }; // x makes a copy of its initializer
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">执行 <code>x</code> 的定义时，初始化值 <code>5</code> 被复制到为变量 <code>int x</code> 分配的内存中。对于基础类型，初始化和复制变量很快。</p>
+<p data-tx-id="b3">现在考虑这个类似的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string s{ "Hello, world!" }; // s makes a copy of its initializer
+    std::cout &lt;&lt; s &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">初始化 <code>s</code> 时，C 风格 string 字面量 <code>"Hello, world!"</code> 被复制到为 <code>std::string s</code> 分配的内存中。与基础类型不同，初始化和复制 <code>std::string</code> 较慢。</p>
+<p data-tx-id="b5">在上面的程序中，我们对 <code>s</code> 所做的只是将其值打印到控制台，然后 <code>s</code> 被销毁。我们实际上复制了“Hello, world!”，只是为了打印然后销毁这个副本。这效率不高。</p>
+<p data-tx-id="b6">在这个例子中，我们看到类似情况：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+void printString(std::string str) // str makes a copy of its initializer
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::string s{ "Hello, world!" }; // s makes a copy of its initializer
+    printString(s);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b7">这个例子对 C 风格 string“Hello, world!”进行了两次复制：一次是在 <code>main()</code> 中初始化 <code>s</code> 时，另一次是在 <code>printString()</code> 中初始化参数 <code>str</code> 时。仅仅为了打印 string 就进行了这么多不必要的复制！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">std::string_view <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
+<p data-tx-id="b9">为了解决 <code>std::string</code> 初始化或复制代价较高的问题，C++17 引入了 <code>std::string_view</code>，它位于 &lt;string_view&gt; header 中。<code>std::string_view</code> 提供对<em>现有</em> string 的只读访问，而不进行复制；该 string 可以是 C 风格 string、<code>std::string</code> 或另一个 <code>std::string_view</code>。<strong>只读（read-only）</strong>意味着我们可以访问和使用被查看的值，但不能修改它。</p>
+<p data-tx-id="b10">下面的例子与前一个相同，只是我们将 <code>std::string</code> 替换为 <code>std::string_view</code>。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt; // C++17
+
+// str provides read-only access to whatever argument is passed in
+void printSV(std::string_view str) // now a std::string_view
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::string_view s{ "Hello, world!" }; // now a std::string_view
+    printSV(s);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">这个程序产生与前一个相同的输出，但没有复制 string“Hello, world!”。</p>
+<p data-tx-id="b12">当使用 C 风格 string 字面量 <code>"Hello, world!"</code> 初始化 <code>std::string_view s</code> 时，<code>s</code> 提供对“Hello, world!”的只读访问，不复制 string。将 <code>s</code> 传给 <code>printSV()</code> 时，参数 <code>str</code> 使用 <code>s</code> 初始化。这让我们可以通过 <code>str</code> 访问“Hello, world!”，同样不复制 string。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">最佳实践（Best practice）</p>
+<p data-tx-id="b14">需要只读 string 时，优先使用 <code>std::string_view</code> 而不是 <code>std::string</code>，尤其是函数参数。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both"><code>std::string_view</code> 可以使用多种不同类型的 string 初始化</p>
+<p data-tx-id="b16"><code>std::string_view</code> 的一个优点是非常灵活。<code>std::string_view</code> 对象可以使用 C 风格 string、<code>std::string</code> 或另一个 <code>std::string_view</code> 初始化：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string_view s1 { "Hello, world!" }; // initialize with C-style string literal
+    std::cout &lt;&lt; s1 &lt;&lt; '\n';
+
+    std::string s{ "Hello, world!" };
+    std::string_view s2 { s };  // initialize with std::string
+    std::cout &lt;&lt; s2 &lt;&lt; '\n';
+
+    std::string_view s3 { s2 }; // initialize with std::string_view
+    std::cout &lt;&lt; s3 &lt;&lt; '\n';
+       
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-2" style="clear: both"><code>std::string_view</code> 参数接受多种不同类型的 string 实参</p>
+<p data-tx-id="b18">C 风格 string 和 <code>std::string</code> 都会隐式转换为 <code>std::string_view</code>。因此，<code>std::string_view</code> 参数接受 C 风格 string、<code>std::string</code> 或 <code>std::string_view</code> 类型的实参：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+void printSV(std::string_view str)
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    printSV("Hello, world!"); // call with C-style string literal
+
+    std::string s2{ "Hello, world!" };
+    printSV(s2); // call with std::string
+
+    std::string_view s3 { s2 };
+    printSV(s3); // call with std::string_view
+       
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-3" style="clear: both"><code>std::string_view</code> 不会隐式转换为 <code>std::string</code></p>
+<p data-tx-id="b20">由于 <code>std::string</code> 会复制其初始化器，代价较高，C++ 不允许将 <code>std::string_view</code> 隐式转换为 <code>std::string</code>。这样可以防止意外将 <code>std::string_view</code> 实参传给 <code>std::string</code> 参数，从而在可能不需要复制的地方无意中产生昂贵的复制。</p>
+<p data-tx-id="b21">不过，如果确实需要这样做，有两个选择：</p>
+<ol start="1">
+<li data-tx-id="b22">显式创建一个以 <code>std::string_view</code> 为初始化器的 <code>std::string</code>。这是允许的，因为很少会无意中这样做。</li>
+<li data-tx-id="b23">使用 <code>static_cast</code> 将现有 <code>std::string_view</code> 转换为 <code>std::string</code>。</li>
+</ol>
+<p data-tx-id="b24">下面的例子展示了这两种选择：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+void printString(std::string str)
+{
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+	std::string_view sv{ "Hello, world!" };
+
+	// printString(sv);   // compile error: won't implicitly convert std::string_view to a std::string
+
+	std::string s{ sv }; // okay: we can create std::string using std::string_view initializer
+	printString(s);      // and call the function with the std::string
+
+	printString(static_cast&lt;std::string&gt;(sv)); // okay: we can explicitly cast a std::string_view to a std::string
+
+	return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b25" id="sec-4" style="clear: both">赋值会改变 <code>std::string_view</code> 所查看的内容</p>
+<p data-tx-id="b26">给 <code>std::string_view</code> 赋予新的 string，会使 <code>std::string_view</code> 查看新 string。它不会以任何方式修改先前查看的 string。</p>
+<p data-tx-id="b27">下面的例子说明了这一点：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string name { "Alex" };
+    std::string_view sv { name }; // sv is now viewing name
+    std::cout &lt;&lt; sv &lt;&lt; '\n'; // prints Alex
+
+    sv = "John"; // sv is now viewing "John" (does not change name)
+    std::cout &lt;&lt; sv &lt;&lt; '\n'; // prints John
+
+    std::cout &lt;&lt; name &lt;&lt; '\n'; // prints Alex
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b28">在上面的例子中，<code>sv = "John"</code> 使 <code>sv</code> 现在查看 string <code>"John"</code>。它不会改变 <code>name</code> 保存的值，后者仍为 <code>"Alex"</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-5" style="clear: both"><code>std::string_view</code> 的字面量</p>
+<p data-tx-id="b30">默认情况下，双引号 string 字面量是 C 风格 string 字面量。可以在双引号 string 字面量后使用 <code>sv</code> 后缀，创建 <code>std::string_view</code> 类型的 string 字面量。<code>sv</code> 必须小写。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;      // for std::string
+#include &lt;string_view&gt; // for std::string_view
+
+int main()
+{
+    using namespace std::string_literals;      // access the s suffix
+    using namespace std::string_view_literals; // access the sv suffix
+
+    std::cout &lt;&lt; "foo\n";   // no suffix is a C-style string literal
+    std::cout &lt;&lt; "goo\n"s;  // s suffix is a std::string literal
+    std::cout &lt;&lt; "moo\n"sv; // sv suffix is a std::string_view literal
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b31">相关内容</p>
+<p data-tx-id="b32">我们在 <a href="cpp-tutorial__introduction-to-stdstring.html">5.7 节——std::string 简介</a>讨论了这种 <code>using namespace</code> 的用法。同样的建议也适用于此处。</p></div>
+<p data-tx-id="b33">使用 C 风格 string 字面量初始化 <code>std::string_view</code> 对象是可以的，不需要使用 <code>std::string_view</code> 字面量初始化。</p>
+<p data-tx-id="b34">话虽如此，使用 <code>std::string_view</code> 字面量初始化 <code>std::string_view</code> 也不会造成问题，因为这类字面量实际上是经过包装的 C 风格 string 字面量。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-6" style="clear: both">constexpr <code>std::string_view</code></p>
+<p data-tx-id="b36">与 <code>std::string</code> 不同，<code>std::string_view</code> 完全支持 constexpr：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    constexpr std::string_view s{ "Hello, world!" }; // s is a string symbolic constant
+    std::cout &lt;&lt; s &lt;&lt; '\n'; // s will be replaced with "Hello, world!" at compile-time
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b37">这使得需要 string 符号常量时，<code>constexpr std::string_view</code> 成为首选。</p>
+<p data-tx-id="b38">我们将在下一节继续讨论 <code>std::string_view</code>。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdstring_view-part-2.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b39">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b40"><span class="nav-button-lesson-number">5.9</span>std::string_view（第 2 部分）</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-stdstring.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b43"><span class="nav-button-lesson-number">5.7</span>std::string 简介</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

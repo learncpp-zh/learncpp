@@ -1,0 +1,290 @@
+{
+  "filename": "cpp-tutorial__exception-dangers-and-downsides.html",
+  "title": "27.8 — Exception dangers and downsides",
+  "word_count": 959,
+  "block_count": 35,
+  "translated_blocks": 35,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 6,
+      "en_text": "27.8 — Exception dangers and downsides",
+      "en_html": "27.8 — Exception dangers and downsides",
+      "zh_html": "27.8 — 异常的风险和缺点"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 47,
+      "en_text": "As with almost everything that has benefits, there are some potential downsides to exceptions as well.  This article is not meant to be comprehensive, but just to point out some of the major issues that should be considered when using exceptions (or deciding whether to use them).",
+      "en_html": "As with almost everything that has benefits, there are some potential downsides to exceptions as well.  This article is not meant to be comprehensive, but just to point out some of the major issues that should be considered when using exceptions (or deciding whether to use them).",
+      "zh_html": "与几乎所有有好处的事物一样，异常也有一些潜在缺点。本文并非要全面覆盖，而是指出使用异常或决定是否使用时应考虑的一些主要问题。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Cleaning up resources",
+      "en_html": "<strong>Cleaning up resources</strong>",
+      "zh_html": "<strong>清理资源</strong>"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 28,
+      "en_text": "One of the biggest problems that new programmers run into when using exceptions is the issue of cleaning up resources when an exception occurs.  Consider the following example:",
+      "en_html": "One of the biggest problems that new programmers run into when using exceptions is the issue of cleaning up resources when an exception occurs.  Consider the following example:",
+      "zh_html": "新程序员使用异常时遇到的最大问题之一，是发生异常时如何清理资源。考虑以下示例："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 47,
+      "en_text": "What happens if WriteFile() fails and throws a FileException?  At this point, we’ve already opened the file, and now control flow jumps to the FileException handler, which prints an error and exits.  Note that the file was never closed!  This example should be rewritten as follows:",
+      "en_html": "What happens if WriteFile() fails and throws a FileException?  At this point, we’ve already opened the file, and now control flow jumps to the FileException handler, which prints an error and exits.  Note that the file was never closed!  This example should be rewritten as follows:",
+      "zh_html": "如果 WriteFile() 失败并抛出 FileException，会发生什么？此时我们已打开文件，而控制流跳转到 FileException handler，后者打印错误并退出。注意文件从未关闭！应将此示例改写为："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 16,
+      "en_text": "This kind of error often crops up in another form when dealing with dynamically allocated memory:",
+      "en_html": "This kind of error often crops up in another form when dealing with dynamically allocated memory:",
+      "zh_html": "处理动态分配的内存时，这类错误经常以另一种形式出现："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 74,
+      "en_text": "If processPerson() throws an exception, control flow jumps to the catch handler.  As a result, john is never deallocated!  This example is a little more tricky than the previous one -- because john is local to the try block, it goes out of scope when the try block exits.  That means the exception handler can not access john at all (its been destroyed already), so there’s no way for it to deallocate the memory.",
+      "en_html": "If processPerson() throws an exception, control flow jumps to the catch handler.  As a result, john is never deallocated!  This example is a little more tricky than the previous one -- because john is local to the try block, it goes out of scope when the try block exits.  That means the exception handler can not access john at all (its been destroyed already), so there’s no way for it to deallocate the memory.",
+      "zh_html": "如果 processPerson() 抛出异常，控制流会跳转到 catch handler，因此 john 永远不会被释放！这个例子比前一个稍微棘手：由于 john 是 try block 的局部变量，try block 退出时它就离开作用域。这意味着异常 handler 根本无法访问它已被销毁（john），因此无法释放内存。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 31,
+      "en_text": "However, there are two relatively easy ways to fix this.  First, declare john outside of the try block so it does not go out of scope when the try block exits:",
+      "en_html": "However, there are two relatively easy ways to fix this.  First, declare john outside of the try block so it does not go out of scope when the try block exits:",
+      "zh_html": "不过有两种相对简单的方法解决。首先，在 try block 之外声明 john，使其不会在 try block 退出时离开作用域："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Because john is declared outside the try block, it is accessible both within the try block and the catch handlers.  This means the catch handler can do cleanup properly.",
+      "en_html": "Because john is declared outside the try block, it is accessible both within the try block and the catch handlers.  This means the catch handler can do cleanup properly.",
+      "zh_html": "由于 john 在 try block 之外声明，因此在 try block 和 catch handler 中都可以访问。这意味着 catch handler 可以正确清理。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 64,
+      "en_text": "The second way is to use a local variable of a class that knows how to cleanup itself when it goes out of scope (often called a “smart pointer”).  The standard library provides a class called std::unique_ptr that can be used for this purpose. std::unique_ptr is a template class that holds a pointer, and deallocates it when it goes out of scope.",
+      "en_html": "The second way is to use a local variable of a class that knows how to cleanup itself when it goes out of scope (often called a “smart pointer”).  The standard library provides a class called std::unique_ptr that can be used for this purpose.  <strong>std::unique_ptr</strong> is a template class that holds a pointer, and deallocates it when it goes out of scope.",
+      "zh_html": "第二种方法是使用一个 class 的局部变量，该 class 知道如何在离开作用域时自行清理，通常称为“smart pointer”。标准库提供了可用于此目的的 std::unique_ptr。<strong>std::unique_ptr</strong> 是保存指针的 template class，并在离开作用域时将其释放。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 10,
+      "en_text": "We cover std::unique_ptr in lesson 22.5 -- std::unique_ptr .",
+      "en_html": "We cover <code>std::unique_ptr</code> in lesson <a href=\"cpp-tutorial__stdunique_ptr.html\">22.5 -- std::unique_ptr</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__stdunique_ptr.html\">22.5 课——std::unique_ptr</a> 中介绍 <code>std::unique_ptr</code>。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 55,
+      "en_text": "The best option (whenever possible) is to prefer to stack allocate objects that implement RAII (automatically allocate resources on construction, deallocate resource on destruction).  That way when the object managing the resource goes out of scope for any reason, it will automatically deallocate as appropriate, so we don’t have to worry about such things!",
+      "en_html": "The best option (whenever possible) is to prefer to stack allocate objects that implement RAII (automatically allocate resources on construction, deallocate resource on destruction).  That way when the object managing the resource goes out of scope for any reason, it will automatically deallocate as appropriate, so we don’t have to worry about such things!",
+      "zh_html": "只要可能，最佳选择是优先在栈上分配实现 RAII 的对象，即构造时自动分配资源、析构时释放资源。这样，无论管理资源的对象出于何种原因离开作用域，它都会按需自动释放资源，我们就不必担心这些事情！"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Exceptions and destructors",
+      "en_html": "<strong>Exceptions and destructors</strong>",
+      "zh_html": "<strong>异常与析构函数</strong>"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Unlike constructors, where throwing exceptions can be a useful way to indicate that object creation did not succeed, exceptions should never be thrown in destructors.",
+      "en_html": "Unlike constructors, where throwing exceptions can be a useful way to indicate that object creation did not succeed, exceptions should <em>never</em> be thrown in destructors.",
+      "zh_html": "与构造函数不同，抛出异常可以是表明对象创建失败的有用方式；析构函数中则<em>绝不</em>应抛出异常。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 55,
+      "en_text": "The problem occurs when an exception is thrown out of a destructor during the stack unwinding process.  If that happens, the compiler is put in a situation where it doesn’t know whether to continue the stack unwinding process or handle the new exception.  The end result is that your program will be terminated immediately.",
+      "en_html": "The problem occurs when an exception is thrown out of a destructor during the stack unwinding process.  If that happens, the compiler is put in a situation where it doesn’t know whether to continue the stack unwinding process or handle the new exception.  The end result is that your program will be terminated immediately.",
+      "zh_html": "问题发生在栈展开期间从析构函数抛出异常时。如果发生这种情况，编译器不知道应该继续栈展开还是处理新异常。最终结果是程序立即终止。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Consequently, the best course of action is just to abstain from using exceptions in destructors altogether.  Write a message to a log file instead.",
+      "en_html": "Consequently, the best course of action is just to abstain from using exceptions in destructors altogether.  Write a message to a log file instead.",
+      "zh_html": "因此，最好的做法是在析构函数中完全避免使用异常，改为向日志文件写入消息。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Rule",
+      "en_html": "Rule",
+      "zh_html": "规则"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 17,
+      "en_text": "If an exception is thrown out of a destructor during stack unwinding, the program will be halted.",
+      "en_html": "If an exception is thrown out of a destructor during stack unwinding, the program will be halted.\n",
+      "zh_html": "如果在栈展开期间从析构函数抛出异常，程序会停止。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Performance concerns",
+      "en_html": "<strong>Performance concerns</strong>",
+      "zh_html": "<strong>性能方面的考虑</strong>"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 70,
+      "en_text": "Exceptions do come with a small performance price to pay.  They increase the size of your executable, and they may also cause it to run slower due to the additional checking that has to be performed.  However, the main performance penalty for exceptions happens when an exception is actually thrown.  In this case, the stack must be unwound and an appropriate exception handler found, which is a relatively expensive operation.",
+      "en_html": "Exceptions do come with a small performance price to pay.  They increase the size of your executable, and they may also cause it to run slower due to the additional checking that has to be performed.  However, the main performance penalty for exceptions happens when an exception is actually thrown.  In this case, the stack must be unwound and an appropriate exception handler found, which is a relatively expensive operation.",
+      "zh_html": "异常确实需要付出少量性能代价。它会增加可执行文件的大小，也可能因为必须进行额外检查而导致运行变慢。但异常的主要性能开销发生在实际抛出异常时。此时必须展开调用栈并找到适当的异常 handler，这是一项相对昂贵的操作。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 51,
+      "en_text": "As a note, some modern computer architectures support an exception model called zero-cost exceptions.  Zero-cost exceptions, if supported, have no additional runtime cost in the non-error case (which is the case we most care about performance).  However, they incur an even larger penalty in the case where an exception is found.",
+      "en_html": "As a note, some modern computer architectures support an exception model called zero-cost exceptions.  Zero-cost exceptions, if supported, have no additional runtime cost in the non-error case (which is the case we most care about performance).  However, they incur an even larger penalty in the case where an exception is found.",
+      "zh_html": "另外，一些现代计算机架构支持称为 zero-cost 异常的模型。如果支持，zero-cost 异常在无错误情况下没有额外运行时成本，而这正是我们最关心性能的情况。但在发现异常时，它的代价甚至更大。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 6,
+      "en_text": "So when should I use exceptions?",
+      "en_html": "<strong>So when should I use exceptions?</strong>",
+      "zh_html": "<strong>那么什么时候应该使用异常？</strong>"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Exception handling is best used when all of the following are true:",
+      "en_html": "Exception handling is best used when all of the following are true:",
+      "zh_html": "当以下条件全部成立时，最适合使用异常处理："
+    },
+    {
+      "id": "b24",
+      "tag": "li",
+      "words": 10,
+      "en_text": "The error being handled is likely to occur only infrequently.",
+      "en_html": "The error being handled is likely to occur only infrequently.",
+      "zh_html": "被处理的错误很可能只会偶尔发生。"
+    },
+    {
+      "id": "b25",
+      "tag": "li",
+      "words": 10,
+      "en_text": "The error is serious and execution could not continue otherwise.",
+      "en_html": "The error is serious and execution could not continue otherwise.",
+      "zh_html": "错误严重，否则执行无法继续。"
+    },
+    {
+      "id": "b26",
+      "tag": "li",
+      "words": 11,
+      "en_text": "The error cannot be handled at the place where it occurs.",
+      "en_html": "The error cannot be handled at the place where it occurs.",
+      "zh_html": "无法在错误发生的位置处理它。"
+    },
+    {
+      "id": "b27",
+      "tag": "li",
+      "words": 16,
+      "en_text": "There isn’t a good alternative way to return an error code back to the caller.",
+      "en_html": "There isn’t a good alternative way to return an error code back to the caller.",
+      "zh_html": "没有其他合适的方法将错误码返回给调用方。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 77,
+      "en_text": "As an example, let’s consider the case where you’ve written a function that expects the user to pass in the name of a file on disk.  Your function will open this file, read some data, close the file, and pass back some result to the caller.  Now, let’s say the user passes in the name of a file that doesn’t exist, or a null string.  Is this a good candidate for an exception?",
+      "en_html": "As an example, let’s consider the case where you’ve written a function that expects the user to pass in the name of a file on disk.  Your function will open this file, read some data, close the file, and pass back some result to the caller.  Now, let’s say the user passes in the name of a file that doesn’t exist, or a null string.  Is this a good candidate for an exception?",
+      "zh_html": "例如，假设你编写了一个函数，期望用户传入磁盘上的文件名。函数会打开该文件、读取一些数据、关闭文件并向调用方返回结果。现在假设用户传入不存在的文件名或 null 字符串。这适合使用异常吗？"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 137,
+      "en_text": "In this case, the first two bullets above are trivially met -- this isn’t something that’s going to happen often, and your function can’t calculate a result when it doesn’t have any data to work with.  The function can’t handle the error either -- it’s not the job of the function to re-prompt the user for a new filename, and that might not even be appropriate, depending on how your program is designed.  The fourth bullet is the key -- is there a good alternative way to return an error code back to the caller?  It depends on the details of your program.  If so (e.g. you can return a null pointer, or a status code to indicate failure), that’s probably the better choice.  If not, then an exception would be reasonable.",
+      "en_html": "In this case, the first two bullets above are trivially met -- this isn’t something that’s going to happen often, and your function can’t calculate a result when it doesn’t have any data to work with.  The function can’t handle the error either -- it’s not the job of the function to re-prompt the user for a new filename, and that might not even be appropriate, depending on how your program is designed.  The fourth bullet is the key -- is there a good alternative way to return an error code back to the caller?  It depends on the details of your program.  If so (e.g. you can return a null pointer, or a status code to indicate failure), that’s probably the better choice.  If not, then an exception would be reasonable.",
+      "zh_html": "此时上面前两条显然满足：这种情况不常发生，而函数没有数据可用时无法计算结果。函数也无法处理错误，因为重新提示用户输入文件名不是它的职责，而且根据程序设计，这甚至可能不合适。第四条是关键：是否有其他合适方法将错误码返回给调用方？这取决于程序的细节。如果有，例如可以返回空指针或表示失败的状态码，那可能是更好的选择。如果没有，使用异常就是合理的。"
+    },
+    {
+      "id": "b30",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b31",
+      "tag": "div",
+      "words": 6,
+      "en_text": "27.9 Exception specifications and noexcept",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.9</span>Exception specifications and noexcept\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.9</span>异常 specification 和 noexcept"
+    },
+    {
+      "id": "b32",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b33",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b34",
+      "tag": "div",
+      "words": 5,
+      "en_text": "27.7 Function try blocks",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.7</span>Function try blocks\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.7</span>函数 try block"
+    }
+  ]
+}

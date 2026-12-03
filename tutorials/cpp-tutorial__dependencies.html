@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>23.5 — 依赖（Dependencies） - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/dependencies/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">23.5 — 依赖（Dependencies）</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">到目前为止，我们已经探讨了 3 种关系类型：组合、聚合和关联。我们把最简单的一种留到了最后：依赖（dependencies）。</p>
+<p data-tx-id="b2">在日常交流中，我们使用“依赖（dependency）”一词来表示一个对象为了完成某项特定任务而依赖另一个对象。例如，如果你摔伤了脚，就需要依赖拐杖来走动（但平时并不需要）；花朵依赖蜜蜂授粉才能结果或繁衍（但在其他方面并不依赖蜜蜂）。</p>
+<p data-tx-id="b3">当一个对象为了完成某项特定任务而调用另一个对象的功能时，就产生了<strong>依赖（dependency）</strong>。这是一种比关联更弱的关系，但尽管如此，对被依赖对象所做的任何更改都可能破坏（依赖它的）调用方的功能。依赖始终是一种单向关系。</p>
+<p data-tx-id="b4">你已经见过很多次的 std::ostream 就是一个很好的依赖示例。我们的类之所以使用 std::ostream，只是为了完成向控制台打印内容的任务，在其他方面并不需要它。</p>
+<p data-tx-id="b5">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+ 
+class Point
+{
+private:
+    double m_x{};
+    double m_y{};
+    double m_z{};
+ 
+public:
+    Point(double x=0.0, double y=0.0, double z=0.0): m_x{x}, m_y{y}, m_z{z}
+    {
+    }
+ 
+    friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point); // Point has a dependency on std::ostream here
+};
+ 
+std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point)
+{
+    // Since operator&lt;&lt; is a friend of the Point class, we can access Point's members directly.
+    out &lt;&lt; "Point(" &lt;&lt; point.m_x &lt;&lt; ", " &lt;&lt; point.m_y &lt;&lt; ", " &lt;&lt; point.m_z &lt;&lt; ')';
+ 
+    return out;
+}
+ 
+int main()
+{
+    Point point1 { 2.0, 3.0, 4.0 };
+ 
+    std::cout &lt;&lt; point1; // the program has a dependency on std::cout here
+ 
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">在上面的代码中，Point 与 std::ostream 并没有直接关系，但它对 std::ostream 存在依赖，因为 operator&lt;&lt; 使用了 std::ostream 将 Point 打印到控制台。</p>
+<p data-tx-id="b7"><strong>C++ 中的依赖 vs 关联</strong></p>
+<p data-tx-id="b8">人们通常会对如何区分依赖和关联感到有些困惑。</p>
+<p data-tx-id="b9">在 C++ 中，关联是一种关系，其中一个类会以成员变量的形式保留与被关联类的直接或间接“链接”。例如，Doctor 类将一个指向其 Patients 的指针数组作为成员，你随时可以询问 Doctor 它的患者是谁；Driver 类将一个整数成员作为其拥有的 Car 的 id，Driver 始终知道与它关联的是哪辆 Car。</p>
+<p data-tx-id="b10">而依赖通常不是成员变量。相反，被依赖的对象通常是在需要时才被实例化（例如打开一个文件写入数据），或者作为形参传递给函数（例如上面重载 operator&lt;&lt; 中的 std::ostream）。</p>
+<p data-tx-id="b11"><strong>幽默一刻</strong></p>
+<p data-tx-id="b12">依赖关系（图片来自 <a href="https://xkcd.com/754/">xkcd</a> 的朋友们）：</p>
+<p></p>
+<p data-tx-id="b13">当然，你我都知道这实际上是一种自反关联（reflexive association）！</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__container-classes.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b14">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b15"><span class="nav-button-lesson-number">23.6</span>容器类
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__association.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b17">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b18"><span class="nav-button-lesson-number">23.4</span>关联（Association）
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

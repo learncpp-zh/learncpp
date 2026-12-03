@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F.2 — constexpr 函数（第 2 部分） - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/constexpr-functions-part-2/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">F.2 — constexpr 函数（第 2 部分）</h1><div class="entry-content" itemprop="articleBody">
+<p class="cpp-section" data-tx-id="b1" id="sec-0">非必需常量表达式中的 constexpr 函数调用</p>
+<p data-tx-id="b2">你可能期望 constexpr 函数只要可能就会在编译时求值，但遗憾的是事实并非如此。</p>
+<p data-tx-id="b3">在第 <a href="cpp-tutorial__constant-expressions.html">5.5 课——常量表达式</a> 中，我们指出，在不<em>要求</em>常量表达式的上下文中，编译器可以选择在编译时或运行时对常量表达式求值。因此，属于非必需常量表达式一部分的任何 constexpr 函数调用，都可能在编译时或运行时求值。</p>
+<p data-tx-id="b4">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+constexpr int getValue(int x)
+{
+    return x;
+}
+
+int main()
+{
+    int x { getValue(5) }; // may evaluate at runtime or compile-time
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b5">在上面的例子中，由于 <code>getValue()</code> 是 constexpr，调用 <code>getValue(5)</code> 是常量表达式。但由于变量 <code>x</code> 不是 constexpr，它不要求常量表达式初始化器。因此，即使我们提供了常量表达式初始化器，编译器也可以自由选择让 <code>getValue(5)</code> 在运行时还是编译时求值。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b6">核心洞见（Key insight）</p>
+<p data-tx-id="b7">只有在要求常量表达式时，才能保证 constexpr 函数在编译时求值。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-1" style="clear: both">必需常量表达式中 constexpr 函数的诊断</p>
+<p data-tx-id="b9">在 constexpr 函数实际于编译时求值之前，编译器<em>不</em>需要确定该函数是否可以在编译时求值。很容易写出一个可以为运行时使用而成功编译、但在编译时求值时无法编译的 constexpr 函数。</p>
+<p data-tx-id="b10">下面是一个简单的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValue(int x)
+{
+    return x;
+}
+
+// This function can be evaluated at runtime
+// When evaluated at compile-time, the function will produce a compilation error
+// because the call to getValue(x) cannot be resolved at compile-time
+constexpr int foo(int x)
+{
+    if (x &lt; 0) return 0; // needed prior to adoption of P2448R1 in C++23 (see note below)
+    return getValue(x);  // call to non-constexpr function here
+}
+
+int main()
+{
+    int x { foo(5) };           // okay: will evaluate at runtime
+    constexpr int y { foo(5) }; // compile error: foo(5) can't evaluate at compile-time
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">在上面的例子中，当 <code>foo(5)</code> 用作非 constexpr 变量 <code>x</code> 的初始化器时，它会在运行时求值。这能够正常工作并返回值 <code>5</code>。</p>
+<p data-tx-id="b12">但当 <code>foo(5)</code> 用作 constexpr 变量 <code>y</code> 的初始化器时，它必须在编译时求值。此时，编译器会确定对 <code>foo(5)</code> 的调用无法在编译时求值，因为 <code>getValue()</code> 不是 constexpr 函数。</p>
+<p data-tx-id="b13">因此，编写 constexpr 函数时，始终应显式测试它在编译时求值时是否能编译，方法是在要求常量表达式的上下文中调用它，例如初始化 constexpr 变量。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">最佳实践（Best practice）</p>
+<p data-tx-id="b15">所有 constexpr 函数都应能在编译时求值，因为在要求常量表达式的上下文中必须这样做。</p>
+<p data-tx-id="b16">始终在要求常量表达式的上下文中测试 constexpr 函数，因为 constexpr 函数可能在运行时求值时有效，却在编译时求值时编译失败。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b17">进阶阅读</p>
+<p data-tx-id="b18">在 C++23 之前，如果不存在任何实参值能让 constexpr 函数在编译时求值，程序就是不合法的（不要求诊断）。如果没有 <code>if (x &lt; 0) return 0</code> 这一行，上例中就不存在能使函数在编译时求值的实参组合，程序因此不合法。由于不要求诊断，编译器可能不会强制执行此规则。</p>
+<p data-tx-id="b19">C++23 取消了这一要求（<a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2022/p2448r1.html">P2448R1</a>）。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">constexpr／consteval 函数的参数不是 constexpr</p>
+<p data-tx-id="b21">constexpr 函数的参数不会隐式成为 constexpr，也不能声明为 <code>constexpr</code>。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b22">核心洞见（Key insight）</p>
+<p data-tx-id="b23">constexpr 函数参数意味着该函数只能使用 constexpr 实参调用。但事实并非如此：函数在运行时求值时，constexpr 函数可以使用非 constexpr 实参调用。</p></div>
+<p data-tx-id="b24">由于这些参数不是 constexpr，它们不能在函数内的常量表达式中使用。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">consteval int goo(int c)    // c is not constexpr, and cannot be used in constant expressions
+{
+    return c;
+}
+
+constexpr int foo(int b)    // b is not constexpr, and cannot be used in constant expressions
+{
+    constexpr int b2 { b }; // compile error: constexpr variable requires constant expression initializer
+
+    return goo(b);          // compile error: consteval function call requires constant expression argument
+}
+
+int main()
+{
+    constexpr int a { 5 };
+
+    std::cout &lt;&lt; foo(a); // okay: constant expression a can be used as argument to constexpr function foo()
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b25">在上述示例中，函数参数 <code>b</code> 不是 constexpr，即使实参 <code>a</code> 是常量表达式。这意味着 <code>b</code> 不能用于任何要求常量表达式的地方，例如 constexpr 变量的初始化器（如 <code>b2</code>）或对 consteval 函数的调用（<code>goo(b)</code>）。</p>
+<p data-tx-id="b26">constexpr 函数的参数可以声明为 <code>const</code>，此时被视为运行时常量。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">相关内容</p>
+<p data-tx-id="b28">如果需要作为常量表达式的参数，请参见 <a href="cpp-tutorial__non-type-template-parameters.html">11.9 — non-type 模板参数</a>。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-3" style="clear: both">constexpr 函数隐式为 inline</p>
+<p data-tx-id="b30">constexpr 函数在编译时求值时，编译器必须能够在此类函数调用之前看到该函数的完整定义，以便自行求值。此时前向声明不够，即使实际的函数定义出现在同一个 compilation unit 的后面也不够。</p>
+<p data-tx-id="b31">这意味着在多个文件中调用的 constexpr 函数，其定义需要包含到每个 translation unit 中，而这通常会违反单一定义规则。为避免这些问题，constexpr 函数隐式为 inline，因此不受单一定义规则的限制。</p>
+<p data-tx-id="b32">因此，constexpr 函数通常定义在头文件中，以便通过 #include 引入需要完整定义的任何 .cpp 文件。</p>
+<div class="cpp-note cpp-lightpurplebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">规则</p>
+<p data-tx-id="b34">编译器必须能看到 constexpr（或 consteval）函数的完整定义，而不仅是前向声明。</p></div>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b35">最佳实践（Best practice）</p>
+<p data-tx-id="b36">只在单个源文件（.cpp）中使用的 constexpr／consteval 函数应定义在源文件中，且位于使用位置之前。</p>
+<p data-tx-id="b37">在多个源文件中使用的 constexpr／consteval 函数应定义在头文件中，以便包含到每个源文件。</p></div>
+<p data-tx-id="b38">对于仅在运行时求值的 constexpr 函数调用，前向声明足以满足编译器。这意味着你可以使用前向声明调用定义在另一个 translation unit 中的 constexpr 函数，但只能在不要求编译时求值的上下文中调用。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b39">进阶阅读</p>
+<p data-tx-id="b40">根据 <a href="https://www.open-std.org/jtc1/sc22/wg21/docs/cwg_active.html#2166">CWG2166</a>，对在编译时求值的 constexpr 函数的前向声明的实际要求是：“constexpr 函数必须在最终导致该调用的最外层求值之前定义。”因此，以下代码是允许的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+constexpr int foo(int);
+
+constexpr int goo(int c)
+{
+	return foo(c);   // note that foo is not defined yet
+}
+
+constexpr int foo(int b) // okay because foo is still defined before any calls to goo
+{
+	return b;
+}
+
+int main()
+{
+	 constexpr int a{ goo(5) }; // this is the outermost invocation
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b41">这样做是为了允许相互递归的 constexpr 函数（两个 constexpr 函数互相调用），否则这种情况不可能实现。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-4" style="clear: both">回顾</p>
+<p data-tx-id="b43">将函数标记为 <code>constexpr</code> 意味着它可以在常量表达式中使用，并不意味着“会在编译时求值”。</p>
+<p data-tx-id="b44">只有在要求常量表达式的上下文中，常量表达式（其中可能包含 constexpr 函数调用）才必须在编译时求值。</p>
+<p data-tx-id="b45">在不要求常量表达式的上下文中，编译器可以选择在编译时或运行时对常量表达式（其中可能包含 constexpr 函数调用）求值。</p>
+<p data-tx-id="b46">运行时（非常量）表达式（其中可能包含 constexpr 或非 constexpr 函数调用）会在运行时求值。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-5" style="clear: both">另一个例子</p>
+<p data-tx-id="b48">再看一个例子，进一步探讨 constexpr 函数必须或可能如何求值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+constexpr int greater(int x, int y)
+{
+    return (x &gt; y ? x : y);
+}
+
+int main()
+{
+    constexpr int g { greater(5, 6) };              // case 1: always evaluated at compile-time
+    std::cout &lt;&lt; g &lt;&lt; " is greater!\n";
+
+    std::cout &lt;&lt; greater(5, 6) &lt;&lt; " is greater!\n"; // case 2: may be evaluated at either runtime or compile-time
+
+    int x{ 5 }; // not constexpr but value is known at compile-time
+    std::cout &lt;&lt; greater(x, 6) &lt;&lt; " is greater!\n"; // case 3: likely evaluated at runtime
+
+    std::cin &gt;&gt; x;
+    std::cout &lt;&lt; greater(x, 6) &lt;&lt; " is greater!\n"; // case 4: always evaluated at runtime
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b49">情况 1 中，我们在要求常量表达式的上下文中调用 <code>greater()</code>，因此 <code>greater()</code> 必须在编译时求值。</p>
+<p data-tx-id="b50">情况 2 中，<code>greater()</code> 函数在不要求常量表达式的上下文中调用，因为输出语句必须在运行时执行。但由于实参是常量表达式，函数有资格在编译时求值。因此编译器可以自由选择让这次 <code>greater()</code> 调用在编译时还是运行时求值。</p>
+<p data-tx-id="b51">情况 3 中，我们调用 <code>greater()</code> 时有一个实参不是常量表达式，因此通常会在运行时执行。</p>
+<p data-tx-id="b52">但这个实参的值在编译时已知。根据 as-if 规则，编译器可以选择将 <code>x</code> 的求值视为常量表达式，并在编译时对这次 <code>greater()</code> 调用求值。但更有可能的是在运行时求值。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b53">相关内容</p>
+<p data-tx-id="b54">我们在第 <a href="cpp-tutorial__constant-expressions.html">5.5 课——常量表达式</a> 中介绍 as-if 规则。</p>
+<p data-tx-id="b55">注意，根据 as-if 规则，即使是非 constexpr 函数也可能在编译时求值！</p></div>
+<p data-tx-id="b56">情况 4 中，实参 <code>x</code> 的值在编译时无法知道，因此这次 <code>greater()</code> 调用总是在运行时求值。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b57">核心洞见（Key insight）</p>
+<p data-tx-id="b58">换句话说，可以按函数实际在编译时求值的可能性分类如下：</p>
+<p data-tx-id="b59">始终（标准要求）：</p>
+<ul>
+<li data-tx-id="b60">在要求常量表达式的地方调用 constexpr 函数。</li>
+<li data-tx-id="b61">从另一个正在编译时求值的函数中调用 constexpr 函数。</li>
+</ul>
+<p data-tx-id="b62">很可能（几乎没有理由不这样做）：</p>
+<ul>
+<li data-tx-id="b63">在不要求常量表达式的地方调用 constexpr 函数，所有实参都是常量表达式。</li>
+</ul>
+<p data-tx-id="b64">可能（如果根据 as-if 规则优化）：</p>
+<ul>
+<li data-tx-id="b65">在不要求常量表达式的地方调用 constexpr 函数，部分实参不是常量表达式，但其值在编译时已知。</li>
+<li data-tx-id="b66">能够在编译时求值的非 constexpr 函数，所有实参都是常量表达式。</li>
+</ul>
+<p data-tx-id="b67">绝不（不可能）：</p>
+<ul>
+<li data-tx-id="b68">在不要求常量表达式的地方调用 constexpr 函数，部分实参的值在编译时未知。</li>
+</ul>
+</div>
+<p data-tx-id="b69">注意，编译器的优化级别设置可能影响其选择在编译时还是运行时对函数求值。这也意味着编译器对 debug 和 release 构建可能作出不同选择，因为 debug 构建通常关闭优化。</p>
+<p data-tx-id="b70">例如，gcc 和 Clang 都不会在不要求常量表达式的地方对 constexpr 函数进行编译时求值，除非指示编译器优化代码，例如使用 <code>-O2</code> 编译器选项。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b71">进阶阅读</p>
+<p data-tx-id="b72">编译器也可能选择将函数调用内联，甚至完全优化掉函数调用。这两种情况都可能影响函数调用内容何时求值，甚至是否求值。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__constexpr-functions-part-3-and-consteval.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b73">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b74"><span class="nav-button-lesson-number">F.3</span>constexpr 函数（第 3 部分）和 consteval</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__constexpr-functions.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b76">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b77"><span class="nav-button-lesson-number">F.1</span>constexpr 函数</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

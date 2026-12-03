@@ -1,0 +1,472 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.5 — Public and private members and access specifiers</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Let’s say you’re walking down the street on a brisk autumn day, eating a burrito.  You want somewhere to sit, so you look around.  To your left is a park, with mowed grass and shade trees, a few uncomfortable benches, and screaming kids on the nearby playground.  To your right is a stranger’s residence.  Through the window, you see a comfy reclining chair and a crackling fireplace.</p>
+<p data-tx-id="b2">With a heavy sigh, you choose the park.</p>
+<p data-tx-id="b3">The key determinant for your choice is that the park is a public space, whereas the residence is private.  You (and anyone else) are allowed to freely access public spaces.  But only the members of the residence (or those given explicit permission to enter) are permitted to access the private residence.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" style="clear: both">Member access</p>
+<p data-tx-id="b5">A similar concept applies to the members of a class type.  Each member of a class type has a property called an <strong>access level</strong> that determines who can access that member.</p>
+<p data-tx-id="b6">C++ has three different access levels: <em>public</em>, <em>private</em>, and <em>protected</em>.  In this lesson, we’ll cover the two commonly used access levels: public and private.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">Related content</p>
+<p data-tx-id="b8">We discuss the protected access level in the chapter on inheritance (lesson <a href="cpp-tutorial__inheritance-and-access-specifiers.html">24.5 -- Inheritance and access specifiers</a>).
+</p></div>
+<p data-tx-id="b9">Whenever a member is accessed, the compiler checks whether the access level of the member permits that member to be accessed.  If the access is not permitted, the compiler will generate a compilation error.  This access level system is sometimes informally called <strong>access controls</strong>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" style="clear: both">The members of a struct are public by default</p>
+<p data-tx-id="b11">Members that have the <em>public</em> access level are called <em>public members</em>.  <strong>Public members</strong> are members of a class type that do not have any restrictions on how they can be accessed.  Much like the park in our opening analogy, public members can be accessed by anyone (as long as they are in scope).</p>
+<p data-tx-id="b12">Public members can be accessed by other members of the same class.  Notably, public members can also be accessed by <strong>the public</strong>, which is what we call code that exists <em>outside</em> the members of a given class type.  Examples of <em>the public</em> include non-member functions, as well as the members of other class types.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">Key insight</p>
+<p data-tx-id="b14">The members of a struct are public by default.  Public members can be accessed by other members of the class type, and by the public.</p>
+<p data-tx-id="b15">The term “the public” is used to refer to code that exists outside of the members of a given class type.  This includes non-member functions, as well as the members of other class types.
+</p></div>
+<p data-tx-id="b16">By default, all members of a struct are public members.</p>
+<p data-tx-id="b17">Consider the following struct:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    // struct members are public by default, can be accessed by anyone
+    int year {};       // public by default
+    int month {};      // public by default
+    int day {};        // public by default
+
+    void print() const // public by default
+    {
+        // public members can be accessed in member functions of the class type
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+// non-member function main is part of "the public"
+int main()
+{
+    Date today { 2020, 10, 14 }; // aggregate initialize our struct
+
+    // public members can be accessed by the public
+    today.day = 16; // okay: the day member is public
+    today.print();  // okay: the print() member function is public
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">In this example, members are accessed in three places:</p>
+<ul>
+<li data-tx-id="b19">Within member function <code>print()</code>, we access the <code>year</code>, <code>month</code>, and <code>day</code> members of the implicit object.
+</li>
+<li data-tx-id="b20">In <code>main()</code>, we directly access <code>today.day</code> to set its value.
+</li>
+<li data-tx-id="b21">In <code>main()</code>, we call member function <code>today.print()</code>.
+</li>
+</ul>
+<p data-tx-id="b22">All three of these accesses are allowed because public members can be accessed from anywhere.</p>
+<p data-tx-id="b23">Because <code>main()</code> is not a member of <code>Date</code>, it is considered to be part of <em>the public</em>.  However, because <em>the public</em> has access to public members, <code>main()</code> can directly access the members of <code>Date</code> (which includes the call to <code>today.print()</code>).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b24" style="clear: both">The members of a class are private by default</p>
+<p data-tx-id="b25">Members that have the <em>private</em> access level are called <em>private members</em>.  <strong>Private members</strong> are members of a class type that can only be accessed by other members of the same class.</p>
+<p data-tx-id="b26">Consider the following example, which is almost identical to the one above:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Date // now a class instead of a struct
+{
+    // class members are private by default, can only be accessed by other members
+    int m_year {};     // private by default
+    int m_month {};    // private by default
+    int m_day {};      // private by default
+
+    void print() const // private by default
+    {
+        // private members can be accessed in member functions
+        std::cout &lt;&lt; m_year &lt;&lt; '/' &lt;&lt; m_month &lt;&lt; '/' &lt;&lt; m_day;
+    }
+};
+
+int main()
+{
+    Date today { 2020, 10, 14 }; // compile error: can no longer use aggregate initialization
+
+    // private members can not be accessed by the public
+    today.m_day = 16; // compile error: the m_day member is private
+    today.print();    // compile error: the print() member function is private
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b27">In this example, members are accessed in the same three places:</p>
+<ul>
+<li data-tx-id="b28">Within member function <code>print()</code>, we access the <code>m_year</code>, <code>m_month</code>, and <code>m_day</code> members of the implicit object.
+</li>
+<li data-tx-id="b29">In <code>main()</code>, we directly access <code>today.m_day</code> to set its value.
+</li>
+<li data-tx-id="b30">In <code>main()</code>, we call member function <code>today.print()</code>.
+</li>
+</ul>
+<p data-tx-id="b31">However, if you compile this program, you will note that three compilation errors are generated.</p>
+<p data-tx-id="b32">Within <code>main()</code>, the statements <code>today.m_day = 16</code> and <code>today.print()</code> now both generate compilation errors.  This is because <code>main()</code> is part of the public, and the public is not allowed to directly access private members.</p>
+<p data-tx-id="b33">Within <code>print()</code>, access to members <code>m_year</code>, <code>m_month</code>, and <code>m_day</code> is allowed.  This is because <code>print()</code> is a member of the class, and members of the class are allowed to access private members.</p>
+<p data-tx-id="b34">So where does the third compilation error come from?  Perhaps surprisingly, the initialization of <code>today</code> now causes a compilation error.  In lesson <a href="cpp-tutorial__struct-aggregate-initialization.html">13.8 -- Struct aggregate initialization</a>, we noted that an aggregate can have “no private or protected non-static data members.”  Our <code>Date</code> class has private data members (because the members of classes are private by default), so our <code>Date</code> class does not qualify as an aggregate.  Therefore, we can not use aggregate initialization to initialize it any more.</p>
+<p data-tx-id="b35">We’ll discuss how to properly initialize classes (which are generally non-aggregates) in upcoming lesson <a href="cpp-tutorial__introduction-to-constructors.html">14.9 -- Introduction to constructors</a>.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">Key insight</p>
+<p data-tx-id="b37">The members of a class are private by default.  Private members can be accessed by other members of the class, but can not be accessed by the public.</p>
+<p data-tx-id="b38">A class with private members is no longer an aggregate, and therefore can no longer use aggregate initialization.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" style="clear: both">Naming your private member variables</p>
+<p data-tx-id="b40">In C++, it is a common convention to name private data members starting with an “m_” prefix.  This is done for a couple of important reasons.</p>
+<p data-tx-id="b41">Consider the following member function of some class:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Some member function that sets private member m_name to the value of the name parameter
+void setName(std::string_view name)
+{
+    m_name = name;
+}</code></pre>
+<p data-tx-id="b42">First, the “m_” prefix allows us to easily differentiate data members from function parameters or local variables within a member function.  We can easily see that “m_name” is a member, and “name” is not.  This helps make it clear that this function is changing the state of the class.  And that is important because when we change the value of a data member, it persists beyond the scope of the member function (whereas changes to function parameters or local variables typically do not).</p>
+<p data-tx-id="b43">This is the same reason we recommend using “s_” prefixes for local static variables, and “g_” prefixes for globals.</p>
+<p data-tx-id="b44">Second, the “m_” prefix helps prevent naming collisions between private member variables and the names of local variables, function parameters, and member functions.</p>
+<p data-tx-id="b45">If we had named our private member <code>name</code> instead of <code>m_name</code>, then:</p>
+<ul>
+<li data-tx-id="b46">Our <code>name</code> function parameter would have shadowed the <code>name</code> private data member.
+</li>
+<li data-tx-id="b47">If we had a member function named <code>name</code>, we’d get a compile error due to a redefinition of identifier <code>name</code>.
+</li>
+</ul>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">Best practice</p>
+<p data-tx-id="b49">Consider naming your private data members starting with an “m_” prefix to help distinguish them from the names of local variables, function parameters, and member functions.</p>
+<p data-tx-id="b50">Public members of classes may also follow this convention if desired.  However, the public members of structs typically do not use this prefix since structs generally do not have many member functions (if any).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b51" style="clear: both">Setting access levels via access specifiers</p>
+<p data-tx-id="b52">By default, the members of structs (and unions) are public, and the members of classes are private.</p>
+<p data-tx-id="b53">However, we can explicitly set the access level of our members by using an <strong>access specifier</strong>.  An access specifier sets the access level of <em>all members</em> that follow the specifier.  C++ provides three access specifiers: <code>public:</code>, <code>private:</code>, and <code>protected:</code>.</p>
+<p data-tx-id="b54">In the following example, we use both the <code>public:</code> access specifier to make sure the <code>print()</code> member function can be used by the public, and the <code>private:</code> access specifier to make our data members private.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Date
+{
+// Any members defined here would default to private
+
+public: // here's our public access specifier
+
+    void print() const // public due to above public: specifier
+    {
+        // members can access other private members
+        std::cout &lt;&lt; m_year &lt;&lt; '/' &lt;&lt; m_month &lt;&lt; '/' &lt;&lt; m_day;
+    }
+
+private: // here's our private access specifier 
+
+    int m_year { 2020 };  // private due to above private: specifier
+    int m_month { 14 }; // private due to above private: specifier
+    int m_day { 10 };   // private due to above private: specifier
+};
+
+int main()
+{
+    Date d{};
+    d.print();  // okay, main() allowed to access public members
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b55">This example compiles.  Because <code>print()</code> is a public member due to the <code>public:</code> access specifier, <code>main()</code> (which is part of the public) is allowed to access it.</p>
+<p data-tx-id="b56">Because we have private members, we can not aggregate initialize <code>d</code>.  For this example, we’re using default member initialization instead (as a temporary workaround).</p>
+<p data-tx-id="b57">Since classes default to private access, you can omit a leading <code>private:</code> access specifier:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Foo
+{
+// private access specifier not required here since classes default to private members
+    int m_something {};  // private by default
+};</code></pre>
+<p data-tx-id="b58">However, because classes and structs have different access level defaults, many developers prefer to be explicit:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Foo
+{
+private: // redundant, but makes it clear that what follows is private
+    int m_something {};  // private by default
+};</code></pre>
+<p data-tx-id="b59">Although this is technically redundant, use of an explicit <code>private:</code> specifier makes it clear that the following members are private, without having to infer what the default access level is based on whether <code>Foo</code> was defined as a class or a struct.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b60" style="clear: both">Access level summary</p>
+<p data-tx-id="b61">Here’s a quick summary table of the different access levels:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b62"> Access level </th>
+<th data-tx-id="b63"> Access specifier </th>
+<th data-tx-id="b64"> Member access </th>
+<th data-tx-id="b65"> Derived class access </th>
+<th data-tx-id="b66"> Public access </th>
+</tr>
+<tr>
+<td data-tx-id="b67"> Public    </td>
+<td data-tx-id="b68"> public:    </td>
+<td data-tx-id="b69"> yes </td>
+<td data-tx-id="b70"> yes </td>
+<td data-tx-id="b71"> yes </td>
+</tr>
+<tr>
+<td data-tx-id="b72"> Protected </td>
+<td data-tx-id="b73"> protected: </td>
+<td data-tx-id="b74"> yes </td>
+<td data-tx-id="b75"> yes </td>
+<td data-tx-id="b76"> no  </td>
+</tr>
+<tr>
+<td data-tx-id="b77"> Private   </td>
+<td data-tx-id="b78"> private:   </td>
+<td data-tx-id="b79"> yes </td>
+<td data-tx-id="b80"> no  </td>
+<td data-tx-id="b81"> no  </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b82">A class type is allowed to use any number of access specifiers in any order, and they can be used repeatedly (e.g. you can have some public members, then some private ones, then more public ones).</p>
+<p data-tx-id="b83">Most classes make use of both the private and public access specifiers for various members.  We’ll see an example of this in the next section.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b84" style="clear: both">Access level best practices for structs and classes</p>
+<p data-tx-id="b85">Now that we’ve covered what access levels are, let’s talk about how we should use them.</p>
+<p data-tx-id="b86">Structs should avoid access specifiers altogether, meaning all struct members will be public by default.  We want our structs to be aggregates, and aggregates can only have public members.  Using the <code>public:</code> access specifier would be redundant with the default, and using <code>private:</code> or <code>protected:</code> would make the struct a non-aggregate.</p>
+<p data-tx-id="b87">Classes should generally only have private (or protected) data members (either by using the default private access level, or the <code>private:</code> (or <code>protected:</code>) access specifier).  We’ll discuss the rationale for this in the next lesson <a href="cpp-tutorial__access-functions.html">14.6 -- Access functions</a>.  </p>
+<p data-tx-id="b88">Classes normally have public member functions (so those member functions can be used by the public after the object is created).  However, occasionally member functions are made private (or protected) if they are not intended to be used by the public.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b89">Best practice</p>
+<p data-tx-id="b90">Classes should generally make member variables private (or protected), and member functions public.</p>
+<p data-tx-id="b91">Structs should generally avoid using access specifiers (all members will default to public).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b92" style="clear: both">Access levels work on a per-class basis</p>
+<p data-tx-id="b93">One nuance of C++ access levels that is often missed or misunderstood is that access to members is defined on a per-class basis, not on a per-object basis.</p>
+<p data-tx-id="b94">You already know that a member function can directly access private members (of the implicit object).  However, because access levels are per-class, not per-object, a member function can also directly access the private members of ANY other object of the same class type that is in scope.</p>
+<p data-tx-id="b95">Let’s illustrate this with an example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Person
+{
+private:
+    std::string m_name{};
+
+public:
+    void kisses(const Person&amp; p) const
+    {
+        std::cout &lt;&lt; m_name &lt;&lt; " kisses " &lt;&lt; p.m_name &lt;&lt; '\n';
+    }
+
+    void setName(std::string_view name)
+    {
+        m_name = name;
+    }
+};
+
+int main()
+{
+    Person joe;
+    joe.setName("Joe");
+    
+    Person kate;
+    kate.setName("Kate");
+
+    joe.kisses(kate);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b96">This prints:</p>
+<pre>Joe kisses Kate
+</pre>
+<p data-tx-id="b97">There are a few things to note here.</p>
+<p data-tx-id="b98">First, <code>m_name</code> has been made private, so it can only be accessed by members of the <code>Person</code> class (not the public).</p>
+<p data-tx-id="b99">Second, because our class has private members, it is not an aggregate, and we can’t use aggregate initialization to initialize our Person objects.  As a workaround (until we cover a proper solution to this issue), we’ve created a public member function named <code>setName()</code> that allows us to assign a name to our Person objects.</p>
+<p data-tx-id="b100">Third, because <code>kisses()</code> is a member function, it has direct access to private member <code>m_name</code>.  However, you might be surprised to see that it also has direct access to <code>p.m_name</code>!  This works because <code>p</code> is a <code>Person</code> object, and <code>kisses()</code> can access the private members of any <code>Person</code> object in scope!</p>
+<p data-tx-id="b101">We’ll see additional examples where we make use of this in the chapter on operator overloading.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b102" style="clear: both">The technical and practical difference between structs and classes</p>
+<p data-tx-id="b103">Now that we’ve covered access levels, we can finally discuss the technical differences between structs and classes.  Ready?</p>
+<p data-tx-id="b104">A class defaults its members to private, whereas a struct defaults its members to public.</p>
+<p data-tx-id="b105">…</p>
+<p data-tx-id="b106">Yup, that’s it.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b107">Author’s note</p>
+<p data-tx-id="b108">To be pedantic, there’s one more minor difference -- structs inherit from other class types publicly and classes inherit privately.  We’ll cover what this means in the chapter on inheritance, but this particular point is practically irrelevant since you shouldn’t rely on the defaults for inheritance anyway.
+</p></div>
+<p data-tx-id="b109">In practice, we use structs and classes differently.</p>
+<p data-tx-id="b110">As a rule of thumb, use a struct when all of the following are true:</p>
+<ul>
+<li data-tx-id="b111">You have a simple collection of data that doesn’t benefit from restricting access.
+</li>
+<li data-tx-id="b112">Aggregate initialization is sufficient.
+</li>
+<li data-tx-id="b113">You have no class invariants, setup needs, or cleanup needs.
+</li>
+</ul>
+<p data-tx-id="b114">A few examples of where structs might be used: constexpr global program data, a point struct (a simple collection of int members that don’t benefit from being made private), structs used to return a set of data from a function.</p>
+<p data-tx-id="b115">Use a class otherwise.</p>
+<p data-tx-id="b116">We want our structs to be aggregates.  So if you use any capabilities that makes your struct a non-aggregate, you should probably be using a class instead (and following all of the best practices for classes).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b117" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b118" style="clear: both">Question #1</p>
+<p data-tx-id="b119">a) What is a public member?</p>
+<p data-tx-id="b120"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none"><p data-tx-id="b121">
+A public member is a member of a class that can be accessed by anyone, including other members of the same class and the public.</p></div>
+<p data-tx-id="b122">b) What is a private member?</p>
+<p data-tx-id="b123"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none"><p data-tx-id="b124">
+A private member is a member of a class that can only be accessed by other members of the class.</p></div>
+<p data-tx-id="b125">c) What is an access specifier?</p>
+<p data-tx-id="b126"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none"><p data-tx-id="b127">
+An access specifier determines who has access to the members that follow the specifier.</p></div>
+<p data-tx-id="b128">d) How many access specifiers are there, and what are they?</p>
+<p data-tx-id="b129"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none"><p data-tx-id="b130">
+Three.  Public, private, and protected.</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b131" style="clear: both">Question #2</p>
+<p data-tx-id="b132">a) Write a class named <code>Point3d</code>.  The class should contain:</p>
+<ul>
+<li data-tx-id="b133">Three private member variables of type <code>int</code> named <code>m_x</code>, <code>m_y</code>, and <code>m_z</code>;
+</li>
+<li data-tx-id="b134">A public member function named <code>setValues()</code> that allows you to set values for <code>m_x</code>, <code>m_y</code>, and <code>m_z</code>.
+</li>
+<li data-tx-id="b135">A public member function named <code>print()</code> that prints the Point in the following format: &lt;m_x, m_y, m_z&gt;
+</li>
+</ul>
+<p data-tx-id="b136">Make sure the following program executes correctly:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    Point3d point;
+    point.setValues(1, 2, 3);
+
+    point.print();
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b137">This should print:</p>
+<pre>&lt;1, 2, 3&gt;
+</pre>
+<p data-tx-id="b138"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Point3d
+{
+private:
+    int m_x {};
+    int m_y {};
+    int m_z {};
+
+public:
+	void setValues(int x, int y, int z)
+	{
+		m_x = x;
+		m_y = y;
+		m_z = z;
+	}
+
+	void print() const
+	{
+		std::cout &lt;&lt; '&lt;' &lt;&lt; m_x &lt;&lt; ", " &lt;&lt; m_y &lt;&lt; ", " &lt;&lt; m_z &lt;&lt; '&gt;';
+	}
+};
+
+int main()
+{
+    Point3d point;
+    point.setValues(1, 2, 3);
+
+    point.print();
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+<p data-tx-id="b139">b) Add a function named <code>isEqual()</code> to your Point3d class.  The following code should run correctly:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+	Point3d point1{};
+	point1.setValues(1, 2, 3);
+
+	Point3d point2{};
+	point2.setValues(1, 2, 3);
+
+	std::cout &lt;&lt; "point 1 and point 2 are" &lt;&lt; (point1.isEqual(point2) ? "" : " not") &lt;&lt; " equal\n";
+
+	Point3d point3{};
+	point3.setValues(3, 4, 5);
+
+	std::cout &lt;&lt; "point 1 and point 3 are" &lt;&lt; (point1.isEqual(point3) ? "" : " not") &lt;&lt; " equal\n";
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b140">This should print:</p>
+<pre>point 1 and point 2 are equal
+point 1 and point 3 are not equal
+</pre>
+<p data-tx-id="b141"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Point3d
+{
+private:
+	int m_x {};
+	int m_y {};
+	int m_z {};
+
+public:
+	void setValues(int x, int y, int z)
+	{
+		m_x = x;
+		m_y = y;
+		m_z = z;
+	}
+
+	void print() const
+	{
+		std::cout &lt;&lt; '&lt;' &lt;&lt; m_x &lt;&lt; ", " &lt;&lt; m_y &lt;&lt; ", " &lt;&lt; m_z &lt;&lt; '&gt;';
+	}
+
+	// We can use the fact that access controls work on a per-class basis here
+	// to directly access the private members of Point3d parameter p
+	bool isEqual(const Point3d&amp; p) const
+	{
+		return (m_x == p.m_x) &amp;&amp; (m_y == p.m_y) &amp;&amp; (m_z == p.m_z);
+	}
+};
+
+int main()
+{
+	Point3d point1{};
+	point1.setValues(1, 2, 3);
+
+	Point3d point2{};
+	point2.setValues(1, 2, 3);
+
+	std::cout &lt;&lt; "point 1 and point 2 are" &lt;&lt; (point1.isEqual(point2) ? "" : " not") &lt;&lt; " equal\n";
+
+	Point3d point3{};
+	point3.setValues(3, 4, 5);
+
+	std::cout &lt;&lt; "point 1 and point 3 are" &lt;&lt; (point1.isEqual(point3) ? "" : " not") &lt;&lt; " equal\n";
+
+	return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__access-functions.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b142">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b143">
+<span class="nav-button-lesson-number">14.6</span>Access functions
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b144">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__const-class-objects-and-const-member-functions.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b145">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b146">
+<span class="nav-button-lesson-number">14.4</span>Const class objects and const member functions
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

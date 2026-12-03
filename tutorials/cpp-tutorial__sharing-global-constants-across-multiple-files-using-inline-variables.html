@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7.10 — 使用内联变量在多个文件间共享全局常量 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/sharing-global-constants-across-multiple-files-using-inline-variables/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.10 — 使用内联变量在多个文件间共享全局常量</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在一些应用程序中，某些符号常量可能需要在整个代码库中随处使用（而不仅仅是在单个位置）。这些常量可能包括不会改变的物理或数学常数（例如圆周率 pi 或阿伏伽德罗常数），或者特定于应用程序的“调优”参数（例如摩擦系数或重力系数）。与其在每个需要它们的文件中重复定义这些常量（这违反了“不要重复自己，DRY”原则），不如在一个中心位置声明一次，并在需要的地方使用它们。这样一来，如果你以后需要修改它们，只需在一处修改，所有改动就能传播出去。</p>
+<p data-tx-id="b2">本课将讨论实现这一目标的最常见方法。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">将全局常量作为内部变量</p>
+<p data-tx-id="b4">在 C++17 之前，以下是最简单且最常见的解决方案：</p>
+<ol start="1">
+<li data-tx-id="b5">创建一个头文件来存放这些常量
+</li>
+<li data-tx-id="b6">在该头文件内部定义一个命名空间（在课程 <a href="cpp-tutorial__user-defined-namespaces-and-the-scope-resolution-operator.html">7.2 -- 用户自定义命名空间与作用域解析运算符</a> 中讨论过）
+</li>
+<li data-tx-id="b7">将所有常量添加到该命名空间内（确保它们都是 <em>constexpr</em>）
+</li>
+<li data-tx-id="b8">在任何需要的地方 #include 该头文件
+</li>
+</ol>
+<p data-tx-id="b9">例如：</p>
+<p data-tx-id="b10">constants.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef CONSTANTS_H
+#define CONSTANTS_H
+
+// Define your own namespace to hold constants
+namespace constants
+{
+    // Global constants have internal linkage by default
+    constexpr double pi { 3.14159 };
+    constexpr double avogadro { 6.0221413e23 };
+    constexpr double myGravity { 9.2 }; // m/s^2 -- gravity is light on this planet
+    // ... other related constants
+}
+#endif</code></pre>
+<p data-tx-id="b11">然后在 .cpp 文件中使用作用域解析运算符（::），左侧为命名空间名称，右侧为你的变量名称，即可访问你的常量：</p>
+<p data-tx-id="b12">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h" // include a copy of each constant in this file
+
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a radius: ";
+    double radius{};
+    std::cin &gt;&gt; radius;
+
+    std::cout &lt;&lt; "The circumference is: " &lt;&lt; 2 * radius * constants::pi &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">当这个头文件被 #include 到 .cpp 文件中时，头文件中定义的每一个变量都会在包含点被复制到该代码文件中。因为这些变量位于函数外部，它们在被包含到的文件中被视为全局变量，这就是为什么你可以在该文件的任何地方使用它们。</p>
+<p data-tx-id="b14">由于 const 全局变量具有内部链接性，每个 .cpp 文件都会得到一个链接器看不见的独立版本全局变量。在大多数情况下，因为这些都是 constexpr，编译器会直接将变量优化掉。</p>
+<p data-tx-id="b15">虽然这种方法很简单（对于小型程序也完全够用），但每次 <em>constants.h</em> 被 #include 到不同的代码文件中时，这些变量都会被复制到包含它的代码文件中。因此，如果 constants.h 被包含到 20 个不同的代码文件中，这些变量就会被复制 20 份。头文件保护（header guards）无法阻止这种情况发生，因为它们只防止同一个头文件在单个包含文件中被包含超过一次，而不能阻止它被分别包含到多个不同的代码文件中。这会带来两个挑战：</p>
+<ol start="1">
+<li data-tx-id="b16">更改单个常量值都需要重新编译每一个包含该常量头文件的文件，这对于大型项目可能会导致漫长的重新构建时间。
+</li>
+<li data-tx-id="b17">如果这些常量体积较大且无法被优化掉，这可能会占用大量内存。
+</li>
+</ol>
+<p data-tx-id="b18">优点：</p>
+<ul>
+<li data-tx-id="b19">在 C++17 之前即可工作。
+</li>
+<li data-tx-id="b20">可以在包含它们的任何翻译单元中的常量表达式里使用。
+</li>
+</ul>
+<p data-tx-id="b21">缺点：</p>
+<ul>
+<li data-tx-id="b22">更改头文件中的任何内容都需要重新编译包含该头文件的文件。
+</li>
+<li data-tx-id="b23">每个包含该头文件的翻译单元都会得到该变量的一份独立副本。
+</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-1" style="clear: both">将全局常量作为外部变量</p>
+<p data-tx-id="b25">如果你正在频繁修改常量值或添加新常量，前面的方案可能会带来麻烦，至少在一切稳定下来之前是这样。</p>
+<p data-tx-id="b26">避免这些问题的一种方法是将这些常量变成外部变量，这样我们就可以拥有一个在所有文件之间共享的单一变量（只初始化一次）。在这种方法中，我们将在 .cpp 文件中定义常量（以确保定义只存在于一处），并将前向声明放在头文件中（供其他文件包含）。</p>
+<p data-tx-id="b27">constants.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h"
+
+namespace constants
+{
+    // We use extern to ensure these have external linkage
+    extern constexpr double pi { 3.14159 };
+    extern constexpr double avogadro { 6.0221413e23 };
+    extern constexpr double myGravity { 9.2 }; // m/s^2 -- gravity is light on this planet
+}</code></pre>
+<p data-tx-id="b28">constants.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef CONSTANTS_H
+#define CONSTANTS_H
+
+namespace constants
+{
+    // Since the actual variables are inside a namespace, the forward declarations need to be inside a namespace as well
+    // We can't forward declare variables as constexpr, but we can forward declare them as (runtime) const
+    extern const double pi;
+    extern const double avogadro;
+    extern const double myGravity;
+}
+
+#endif</code></pre>
+<p data-tx-id="b29">代码文件中的用法保持不变：</p>
+<p data-tx-id="b30">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h" // include all the forward declarations
+
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a radius: ";
+    double radius{};
+    std::cin &gt;&gt; radius;
+
+    std::cout &lt;&lt; "The circumference is: " &lt;&lt; 2 * radius * constants::pi &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">现在，这些符号常量只会在 <em>constants.cpp</em> 中被实例化一次，而不是在每个 #include 了 <em>constants.h</em> 的代码文件中都实例化，所有对这些常量的使用都会链接到 <em>constants.cpp</em> 中实例化的那个版本。对 <em>constants.cpp</em> 所做的任何更改都只需要重新编译 <em>constants.cpp</em> 这一个文件。</p>
+<p data-tx-id="b32">然而，这种方法也有几个缺点。首先，因为只有变量定义是 constexpr（前向声明不是，也不能是 constexpr），这些常量仅在实际定义它们的文件（<em>constants.cpp</em>）内部才是常量表达式。在其他文件中，编译器只能看到前向声明，而前向声明并没有定义一个 constexpr 值（必须由链接器来解析）。这意味着在定义它们的文件之外，这些变量不能用于常量表达式中。其次，由于常量表达式通常比运行时表达式能获得更多的优化，编译器可能无法对它们进行同等程度的优化。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心洞见（Key insight）</p>
+<p data-tx-id="b34">为了使变量能够在编译期上下文（例如数组大小）中使用，编译器必须看到变量的定义（而不仅仅是前向声明）。
+</p></div>
+<p data-tx-id="b35">因为编译器是单独编译每个源文件的，它只能看到出现在当前正在编译的源文件（包括任何被包含的头文件）中的变量定义。例如，<em>constants.cpp</em> 中的变量定义在编译器编译 <em>main.cpp</em> 时是不可见的。出于这个原因，constexpr 变量不能拆分为头文件和源文件，它们必须定义在头文件中。</p>
+<p data-tx-id="b36">鉴于上述缺点，建议优先在头文件中定义常量（按照上一节或下一节的方法）。如果你发现常量的值经常变动（例如因为你正在调优程序）并导致编译时间过长，你可以根据需要临时将那些频繁变动的常量（使用本节的方法）移入 .cpp 文件中。</p>
+<p data-tx-id="b37">优点：</p>
+<ul>
+<li data-tx-id="b38">在 C++17 之前即可工作。
+</li>
+<li data-tx-id="b39">每个变量只需要一份副本。
+</li>
+<li data-tx-id="b40">如果常量值发生变化，只需要重新编译一个文件。
+</li>
+</ul>
+<p data-tx-id="b41">缺点：</p>
+<ul>
+<li data-tx-id="b42">前向声明和变量定义位于不同的文件中，必须保持同步。
+</li>
+<li data-tx-id="b43">变量在定义它们的文件之外不能用于常量表达式。
+</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b44" id="sec-2" style="clear: both">将全局常量作为内联变量 <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
+<p data-tx-id="b45">在课程 <a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- 内联函数与内联变量</a> 中，我们介绍了内联变量——只要多个定义完全一致，就允许拥有多个定义的变量。通过将我们的 constexpr 变量设为 inline，我们可以把它们定义在头文件中，然后 #include 到任何需要它们的 .cpp 文件中。这既避免了违反 ODR，又避免了变量副本重复的缺点。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b46">温馨提示</p>
+<p data-tx-id="b47">constexpr 函数是隐式内联的，但 constexpr 变量并不是隐式内联的。如果你想要一个 inline constexpr 变量，必须显式地将其标记为 <code>inline</code>。
+</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">核心洞见（Key insight）</p>
+<p data-tx-id="b49">内联变量默认具有外部链接性，因此对链接器可见。这是必需的，以便链接器能够对定义进行去重。</p>
+<p data-tx-id="b50">非内联的 constexpr 变量具有内部链接性。如果被包含到多个翻译单元中，每个翻译单元都会得到该变量的一份独立副本。这并不违反 ODR，因为它们没有暴露给链接器。
+</p></div>
+<p data-tx-id="b51">constants.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef CONSTANTS_H
+#define CONSTANTS_H
+
+// define your own namespace to hold constants
+namespace constants
+{
+    inline constexpr double pi { 3.14159 }; // note: now inline constexpr
+    inline constexpr double avogadro { 6.0221413e23 };
+    inline constexpr double myGravity { 9.2 }; // m/s^2 -- gravity is light on this planet
+    // ... other related constants
+}
+#endif</code></pre>
+<p data-tx-id="b52">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h"
+
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a radius: ";
+    double radius{};
+    std::cin &gt;&gt; radius;
+
+    std::cout &lt;&lt; "The circumference is: " &lt;&lt; 2 * radius * constants::pi &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b53">我们可以将 <code>constants.h</code> 包含到任意多个代码文件中，但这些变量只会实例化一次，并在所有代码文件之间共享。</p>
+<p data-tx-id="b54">这种方法仍然保留了一个缺点：如果任何常量值发生改变，仍然需要重新编译所有包含该常量头文件的文件。</p>
+<p data-tx-id="b55">优点：</p>
+<ul>
+<li data-tx-id="b56">可以在包含它们的任何翻译单元中的常量表达式里使用。
+</li>
+<li data-tx-id="b57">每个变量只需要一份副本。
+</li>
+</ul>
+<p data-tx-id="b58">缺点：</p>
+<ul>
+<li data-tx-id="b59">仅适用于 C++17 及更高版本。
+</li>
+<li data-tx-id="b60">更改头文件中的任何内容都需要重新编译包含该头文件的文件。
+</li>
+</ul>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b61">最佳实践（Best practice）</p>
+<p data-tx-id="b62">如果你需要全局常量，并且你的编译器支持 C++17，优先在头文件中定义 inline constexpr 全局变量。
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b63">温馨提示</p>
+<p data-tx-id="b64">对于 <code>constexpr</code> 字符串，请使用 <code>std::string_view</code>。我们在课程 <a href="cpp-tutorial__introduction-to-stdstring_view.html">5.8 -- std::string_view 简介</a> 中介绍这一点。
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b65">相关内容</p>
+<p data-tx-id="b66">我们在课程 <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- 作用域、存储期与链接性总结</a> 中汇总了各类变量的作用域、存储期和链接性。
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__static-local-variables.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b67">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b68"><span class="nav-button-lesson-number">7.11</span>静态局部变量
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__inline-functions-and-variables.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b70">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b71"><span class="nav-button-lesson-number">7.9</span>内联函数与内联变量
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

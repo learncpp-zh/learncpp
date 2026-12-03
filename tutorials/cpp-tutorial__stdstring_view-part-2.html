@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5.9 — std::string_view（第 2 部分） - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/stdstring_view-part-2/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">5.9 — std::string_view（第 2 部分）</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">前面的课程介绍了两种 string 类型：<code>std::string</code>（<a href="cpp-tutorial__introduction-to-stdstring.html">5.7 节——std::string 简介</a>）和 <code>std::string_view</code>（<a href="cpp-tutorial__introduction-to-stdstring_view.html">5.8 节——std::string_view 简介</a>）。</p>
+<p data-tx-id="b2">由于 <code>std::string_view</code> 是我们第一次接触 view 类型，我们将花一些时间进一步讨论。我们会重点介绍如何安全使用 <code>std::string_view</code>，并通过例子说明可能的错误用法。最后会给出何时使用 <code>std::string</code> 或 <code>std::string_view</code> 的一些指导。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">Owner 和 viewer 简介</p>
+<p data-tx-id="b4">让我们暂时用一个类比。假设你决定画一幅自行车的画，但你没有自行车！该怎么办？</p>
+<p data-tx-id="b5">你可以去当地自行车店买一辆，这样你就拥有了它。这有一些好处：你现在有了一辆可以骑的自行车，可以保证想用时它始终可用，还可以装饰或移动它。这个选择也有一些缺点：自行车很贵，而且购买后就由你负责。你必须定期保养它，最终决定不再需要时还必须妥善处理它。</p>
+<p data-tx-id="b6">拥有的代价可能很高。作为 owner，你有责任获取、管理并妥善处理你拥有的对象。</p>
+<p data-tx-id="b7">出门时，你向窗外瞥了一眼，发现邻居把自行车停在你的窗户对面。你也可以画从窗户看到的邻居的自行车。这个选择有很多好处：省去了获取自己自行车的费用，不必保养，也不负责处理它。看完后，只需拉上窗帘，继续自己的生活。这结束了你对对象的观察，但对象本身不受影响。这个选择也有潜在缺点：你不能给邻居的自行车上漆或改装；而且观察期间，邻居可能决定改变自行车的外观，或把它移出你的视野。最后你看到的可能是意料之外的东西。</p>
+<p data-tx-id="b8">观察的代价很低。作为 viewer，你不负责所观察的对象，但也无法控制它们。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-1" style="clear: both"><code>std::string</code> 是（唯一）owner</p>
+<p data-tx-id="b10">你可能想知道为什么 <code>std::string</code> 要对初始化器进行代价较高的复制。对象实例化时，会为它分配内存，以存储其生命周期内需要使用的数据。这块内存为该对象保留，并保证在对象存在期间一直存在，是一块安全的空间。<code>std::string</code> 和大多数其他对象将给定的初始化值复制到这块内存中，从而拥有自己的独立值，以便以后访问和操作。一旦初始化值被复制，对象就不再以任何方式依赖初始化器。</p>
+<p data-tx-id="b11">这是一件好事，因为初始化完成后通常无法信赖初始化器。如果把初始化过程想象成初始化对象的函数调用，谁提供初始化器？调用者。初始化完成后，控制权返回调用者。此时初始化语句已完成，通常会发生以下两种情况之一：</p>
+<ul>
+<li data-tx-id="b12">如果初始化器是临时值或临时对象，该临时对象会立即销毁。</li>
+<li data-tx-id="b13">如果初始化器是变量，调用者仍可访问该对象。调用者随后可以对它做任何事情，包括修改或销毁它。</li>
+</ul>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">核心洞见（Key insight）</p>
+<p data-tx-id="b15">初始化完成后，已初始化的对象无法控制初始化值会发生什么。</p></div>
+<p data-tx-id="b16">由于 <code>std::string</code> 自己复制了初始化器，因此不必担心初始化完成后初始化器会发生什么。初始化器可以被销毁或修改，<code>std::string</code> 不受影响。缺点是这种独立性要付出一次代价较高的复制。</p>
+<p data-tx-id="b17">在我们的类比中，<code>std::string</code> 是 owner：它负责从初始化器获取自己的 string 数据、管理对数据的访问，并在 <code>std::string</code> 对象销毁时妥善处理数据。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b18">核心洞见（Key insight）</p>
+<p data-tx-id="b19">在编程中，当我们称一个对象为 owner 时，通常指它是唯一 owner，除非另有说明。唯一所有权（也称单一所有权）确保数据的责任归属明确。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">我们并非总需要副本</p>
+<p data-tx-id="b21">让我们回顾上一节的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+void printString(std::string str) // str makes a copy of its initializer
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::string s{ "Hello, world!" };
+    printString(s);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">调用 <code>printString(s)</code> 时，<code>str</code> 对 <code>s</code> 进行一次代价较高的复制。函数打印复制的 string，然后销毁它。</p>
+<p data-tx-id="b23">注意，<code>s</code> 已经保存了我们想打印的 string。能否直接使用 <code>s</code> 保存的 string，而不创建副本？答案是可能可以，但需要评估三个问题：</p>
+<ul>
+<li data-tx-id="b24">在 <code>str</code> 仍在使用 s 时，<code>s</code> 可能被销毁吗？不会，<code>str</code> 在函数结束时销毁，而 <code>s</code> 存在于调用者的作用域中，不能在函数返回前销毁。</li>
+<li data-tx-id="b25">在 <code>str</code> 仍在使用 s 时，<code>s</code> 可能被修改吗？不会，<code>str</code> 在函数结束时销毁，而函数返回前调用者没有机会修改 <code>s</code>。</li>
+<li data-tx-id="b26"><code>str</code> 会以调用者意料之外的方式修改 string 吗？不会，函数完全不修改 string。</li>
+</ul>
+<p data-tx-id="b27">由于这三个问题的答案都是否定的，直接使用 <code>s</code> 保存的 string 而不创建副本没有风险。而既然复制 string 代价较高，为什么要为不需要的副本付出代价？</p>
+<p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-3" style="clear: both"><code>std::string_view</code> 是 viewer</p>
+<p data-tx-id="b29"><code>std::string_view</code> 采用不同的初始化方式：它不对初始化 string 进行昂贵的复制，而是由 <code>std::string_view</code> 以较低代价创建初始化 string 的一个 <em>view</em>。随后每当需要访问 string 时，都可以使用该 <code>std::string_view</code>。</p>
+<p data-tx-id="b30">在我们的类比中，<code>std::string_view</code> 是 viewer。它查看存在于其他地方的对象，不能修改该对象。view 销毁时，被查看的对象不受影响。多个 viewer 同时查看一个对象也是可以的。</p>
+<p data-tx-id="b31">要注意，<code>std::string_view</code> 在其整个生命周期中都依赖初始化器。如果 view 仍在使用时，被查看的 string 被修改或销毁，就会产生意外行为或未定义行为。</p>
+<p data-tx-id="b32">每次使用 view 时，都需要由我们确保这些情况不会发生。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">注意（Warning）</p>
+<p data-tx-id="b34">View 依赖于被查看的对象。如果 view 仍在使用时被查看的对象被修改或销毁，就会产生意外行为或未定义行为。</p></div>
+<p data-tx-id="b35">正在查看已销毁 string 的 <code>std::string_view</code> 有时称为 <strong>悬垂（dangling）</strong>view。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b36" id="sec-4" style="clear: both"><code>std::string_view</code> 最适合作为只读函数参数</p>
+<p data-tx-id="b37"><code>std::string_view</code> 最适合用作只读函数参数。由于 <code>std::string_view</code> 会创建实参的 view，这让我们可以传入 C 风格 string、<code>std::string</code> 或 <code>std::string_view</code> 实参，而不进行复制。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+void printSV(std::string_view str) // now a std::string_view, creates a view of the argument
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    printSV("Hello, world!"); // call with C-style string literal
+
+    std::string s2{ "Hello, world!" };
+    printSV(s2); // call with std::string
+
+    std::string_view s3 { s2 };
+    printSV(s3); // call with std::string_view
+       
+    return 0;
+}</code></pre>
+<p data-tx-id="b38">由于函数参数 <code>str</code> 的创建、初始化、使用和销毁都发生在控制权返回调用者之前，因此不存在被查看的 string（函数 argument）在 <code>str</code> 参数之前被修改或销毁的风险。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-5" style="clear: both">函数参数应优先使用 <code>std::string_view</code> 还是 <code>const std::string&amp;</code>？ <span class="cpp-section-pill cpp-section-advanced">Advanced</span></p>
+<p data-tx-id="b40">大多数情况下优先使用 <code>std::string_view</code>。我们在 <a href="cpp-tutorial__pass-by-const-lvalue-reference.html#stringparameter">12.6 节——按 const lvalue 引用传递</a>进一步讨论这个话题。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b41" id="sec-6" style="clear: both">不正确地使用 <code>std::string_view</code></p>
+<p data-tx-id="b42">让我们看看一些误用 <code>std::string_view</code> 带来问题的情况。</p>
+<p data-tx-id="b43">第一个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string_view sv{};
+
+    { // create a nested block
+        std::string s{ "Hello, world!" }; // create a std::string local to this nested block
+        sv = s; // sv is now viewing s
+    } // s is destroyed here, so sv is now viewing an invalid string
+
+    std::cout &lt;&lt; sv &lt;&lt; '\n'; // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b44">在这个例子中，我们在嵌套 block 内创建 <code>std::string s</code>，暂时不必担心嵌套 block 是什么。然后让 <code>sv</code> 查看 <code>s</code>。<code>s</code> 随后在嵌套 block 结束时销毁。<code>sv</code> 不知道 <code>s</code> 已经销毁。之后使用 <code>sv</code> 时，我们访问了无效对象，从而产生未定义行为。</p>
+<p data-tx-id="b45">下面是同一问题的另一种形式：使用函数返回的 <code>std::string</code> 值初始化 <code>std::string_view</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::string getName()
+{
+    std::string s { "Alex" };
+    return s;
+}
+
+int main()
+{
+  std::string_view name { getName() }; // name initialized with return value of function
+  std::cout &lt;&lt; name &lt;&lt; '\n'; // undefined behavior
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b46">它的行为与前一个例子类似。<code>getName()</code> 函数返回包含 string“Alex”的 <code>std::string</code>。返回值是临时对象，会在包含函数调用的完整表达式结束时销毁。我们必须立即使用这个返回值，或者复制它以供以后使用。</p>
+<p data-tx-id="b47">但 <code>std::string_view</code> 不会复制。它创建临时返回值的 view，而该临时值随后被销毁。这使 <code>std::string_view</code> 悬垂，即查看无效对象；打印该 view 会产生未定义行为。</p>
+<p data-tx-id="b48">下面是上述问题不那么明显的另一种形式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    using namespace std::string_literals;
+    std::string_view name { "Alex"s }; // "Alex"s creates a temporary std::string
+    std::cout &lt;&lt; name &lt;&lt; '\n'; // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b49">通过 <code>s</code> 字面量后缀创建的 <code>std::string</code> 字面量会创建临时 <code>std::string</code> 对象。因此在这个例子中，<code>"Alex"s</code> 创建一个临时 <code>std::string</code>，我们用它作为 <code>name</code> 的初始化器。此时 <code>name</code> 正在查看临时 <code>std::string</code>。随后临时 <code>std::string</code> 被销毁，导致 <code>name</code> 悬垂。之后使用 <code>name</code> 会产生未定义行为。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b50">注意（Warning）</p>
+<p data-tx-id="b51">不要使用 <code>std::string</code> 字面量初始化 <code>std::string_view</code>，因为这会使 <code>std::string_view</code> 悬垂。</p>
+<p data-tx-id="b52">可以使用 C 风格 string 字面量或 <code>std::string_view</code> 字面量初始化 <code>std::string_view</code>。也可以使用 C 风格 string 对象、<code>std::string</code> 对象或 <code>std::string_view</code> 对象初始化 <code>std::string_view</code>，只要该 string 对象的生命周期长于 view。</p></div>
+<p data-tx-id="b53">底层 string 被修改时也可能发生未定义行为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string s { "Hello, world!" };
+    std::string_view sv { s }; // sv is now viewing s
+
+    s = "Hello, a!";    // modifies s, which invalidates sv (s is still valid)
+    std::cout &lt;&lt; sv &lt;&lt; '\n';   // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b54">在这个例子中，<code>sv</code> 再次被设置为查看 <code>s</code>，随后 <code>s</code> 被修改。当 <code>std::string</code> 被修改时，所有指向该 <code>std::string</code> 的 view 很可能<strong>失效（invalidated）</strong>，意味着这些 view 现在无效或不正确。使用失效的 view 会导致未定义行为。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b55">进阶阅读</p>
+<ul>
+<li data-tx-id="b56">如果 <code>std::string</code> 为容纳新 string 数据而重新分配内存，它会将旧 string 数据使用的内存归还给操作系统。由于 <code>std::string_view</code> 仍在查看旧 string 数据，它现在悬垂，指向一个已无效的对象。</li>
+<li data-tx-id="b57">如果 <code>std::string</code> 没有重新分配内存，它会将新 string 数据复制到旧 string 数据的位置，从同一内存地址开始。<code>std::string_view</code> 此时会查看新 string 数据，因为它位于之前查看的同一地址，但不会意识到 <code>std::string</code> 的长度可能已经改变。如果新 string 比旧 string 长，<code>std::string_view</code> 现在会查看新 string 的一个 substring，长度与旧 string 相同。如果新 string 比旧 string 短，<code>std::string_view</code> 现在会查看新 string 的一个超串，包括整个新 string 加上 string 末尾之后的内存中仍然存在的垃圾字符。</li>
+</ul>
+</div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">核心洞见（Key insight）</p>
+<p data-tx-id="b59">修改 <code>std::string</code> 很可能使所有指向该 <code>std::string</code> 的 view 失效。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-7" style="clear: both">使无效的 <code>std::string_view</code> 重新有效</p>
+<p data-tx-id="b61">失效的对象通常可以通过将其设置回已知的良好状态而重新有效。对于失效的 <code>std::string_view</code>，可以给该失效的 <code>std::string_view</code> 对象赋予一个有效的 string 供其查看。</p>
+<p data-tx-id="b62">还是前面的例子，但这次我们会使 <code>sv</code> 重新有效：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string s { "Hello, world!" };
+    std::string_view sv { s }; // sv is now viewing s
+
+    s = "Hello, universe!";    // modifies s, which invalidates sv (s is still valid)
+    std::cout &lt;&lt; sv &lt;&lt; '\n';   // undefined behavior
+
+    sv = s;                    // revalidate sv: sv is now viewing s again
+    std::cout &lt;&lt; sv &lt;&lt; '\n';   // prints "Hello, universe!"
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b63"><code>sv</code> 因修改 <code>s</code> 而失效后，我们通过语句 <code>sv = s</code> 使 <code>sv</code> 重新有效，该操作使 <code>sv</code> 再次成为 <code>s</code> 的有效 view。第二次打印 <code>sv</code> 时，它打印“Hello, universe!”。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b64" id="sec-8" style="clear: both">返回 <code>std::string_view</code> 时要小心</p>
+<p data-tx-id="b65"><code>std::string_view</code> 可以用作函数返回值，但这样做通常很危险。</p>
+<p data-tx-id="b66">由于局部变量在函数结束时销毁，返回查看局部变量的 <code>std::string_view</code> 会使返回的 <code>std::string_view</code> 无效，进一步使用该 <code>std::string_view</code> 会导致未定义行为。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::string_view getBoolName(bool b)
+{
+    std::string t { "true" };  // local variable
+    std::string f { "false" }; // local variable
+
+    if (b)
+        return t;  // return a std::string_view viewing t
+
+    return f; // return a std::string_view viewing f
+} // t and f are destroyed at the end of the function
+
+int main()
+{
+    std::cout &lt;&lt; getBoolName(true) &lt;&lt; ' ' &lt;&lt; getBoolName(false) &lt;&lt; '\n'; // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b67">在上面的例子中，调用 <code>getBoolName(true)</code> 时，函数返回查看 <code>t</code> 的 <code>std::string_view</code>。然而，<code>t</code> 在函数结束时被销毁。这意味着返回的 <code>std::string_view</code> 正在查看已销毁的对象。因此，打印返回的 <code>std::string_view</code> 时会产生未定义行为。</p>
+<p data-tx-id="b68">编译器可能会也可能不会对这种情况发出警告。</p>
+<p data-tx-id="b69">有两种主要情况可以安全返回 <code>std::string_view</code>。首先，由于 C 风格 string 字面量在整个程序期间存在，从返回类型为 <code>std::string_view</code> 的函数返回 C 风格 string 字面量是可以的，而且很有用。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+std::string_view getBoolName(bool b)
+{
+    if (b)
+        return "true";  // return a std::string_view viewing "true"
+
+    return "false"; // return a std::string_view viewing "false"
+} // "true" and "false" are not destroyed at the end of the function
+
+int main()
+{
+    std::cout &lt;&lt; getBoolName(true) &lt;&lt; ' ' &lt;&lt; getBoolName(false) &lt;&lt; '\n'; // ok
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b70">打印结果：</p>
+<pre>true false
+</pre>
+<p data-tx-id="b71">调用 <code>getBoolName(true)</code> 时，函数返回一个查看 C 风格 string <code>"true"</code> 的 <code>std::string_view</code>。由于 <code>"true"</code> 在整个程序期间存在，在 <code>main()</code> 中使用返回的 <code>std::string_view</code> 打印 <code>"true"</code> 没有问题。</p>
+<p data-tx-id="b72">其次，返回 <code>std::string_view</code> 类型的函数参数通常是可以的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::string_view firstAlphabetical(std::string_view s1, std::string_view s2)
+{
+    if (s1 &lt; s2)
+        return s1;
+    return s2;
+}
+
+int main()
+{
+    std::string a { "World" };
+    std::string b { "Hello" };
+
+    std::cout &lt;&lt; firstAlphabetical(a, b) &lt;&lt; '\n'; // prints "Hello"
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b73">为什么这样做可以，可能不那么明显。首先注意实参 <code>a</code> 和 <code>b</code> 存在于调用者的作用域中。调用函数时，函数参数 <code>s1</code> 是 <code>a</code> 的 view，函数参数 <code>s2</code> 是 <code>b</code> 的 view。当函数返回 <code>s1</code> 或 <code>s2</code> 时，它把 <code>a</code> 或 <code>b</code> 的 view 返回给调用者。由于此时 <code>a</code> 和 <code>b</code> 仍然存在，使用返回的、指向 <code>a</code> 或 <code>b</code> 的 <code>std::string_view</code> 没有问题。</p>
+<p data-tx-id="b74">这里有一个重要的细节：如果实参是临时对象，会在包含函数调用的完整表达式结束时销毁，那么必须在同一个表达式中使用 <code>std::string_view</code> 返回值。此后临时对象被销毁，std::string_view 就会悬垂。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b75">注意（Warning）</p>
+<p data-tx-id="b76">如果实参是在包含函数调用的完整表达式结束时销毁的临时对象，必须立即使用返回的 <code>std::string_view</code>，因为临时对象销毁后它会悬垂。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b77" id="sec-9" style="clear: both">View 修改函数</p>
+<p data-tx-id="b78">想象你家的窗户，透过它可以看到停在街上的电动汽车。你可以从窗户看到车，但不能触摸或移动车。窗户只是提供了一个车的 view，而车是完全独立的对象。</p>
+<p data-tx-id="b79">许多窗户有窗帘，可以改变我们的 view。我们可以拉上左侧或右侧窗帘，减少看到的内容。我们没有改变外面的东西，只是缩小了可见区域。</p>
+<p data-tx-id="b80">由于 <code>std::string_view</code> 是一个 view，它包含允许我们通过“拉窗帘”修改 view 的函数。这不会以任何方式修改被查看的 string，只改变 view 本身。</p>
+<ul>
+<li data-tx-id="b81"><code>remove_prefix()</code> 成员函数从 view 左侧移除字符。</li>
+<li data-tx-id="b82"><code>remove_suffix()</code> 成员函数从 view 右侧移除字符。</li>
+</ul>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+	std::string_view str{ "Peach" };
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+
+	// Remove 1 character from the left side of the view
+	str.remove_prefix(1);
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+
+	// Remove 2 characters from the right side of the view
+	str.remove_suffix(2);
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+
+	str = "Peach"; // reset the view
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b83">这个程序产生以下输出：</p>
+<pre>Peach
+each
+ea
+Peach
+</pre>
+<p data-tx-id="b84">与真正的窗帘不同，一旦调用 <code>remove_prefix()</code> 和 <code>remove_suffix()</code>，重置 view 的唯一方法是重新向它赋予源 string。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b85" id="sec-10" style="clear: both"><code>std::string_view</code> 可以查看 substring</p>
+<p data-tx-id="b86">这引出了 <code>std::string_view</code> 的一个重要用途。虽然 <code>std::string_view</code> 可以在不复制的情况下查看整个 string，但当我们想不复制地查看 substring 时，它们也很有用。<strong>子串（Substring）</strong>是现有 string 中连续的一组字符。例如，给定 string“snowball”，一些 substring 包括“snow”“all”和“now”。“owl”不是“snowball”的 substring，因为这些字符在“snowball”中不是连续出现的。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b87" id="sec-11" style="clear: both"><code>std::string_view</code> 可能以 null 终止，也可能不以 null 终止</p>
+<p data-tx-id="b88">只查看较大 string 的 substring 的能力有一个值得注意的后果：<code>std::string_view</code> 可能以 null 终止，也可能不以 null 终止。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b89">相关内容</p>
+<p data-tx-id="b90">我们在 <a href="cpp-tutorial__literals.html">5.2 节——字面量</a>介绍什么是 null-terminated string。</p></div>
+<p data-tx-id="b91">考虑 string“snowball”，它以 null 终止，因为它是始终以 null 终止的 C 风格 string 字面量。如果 <code>std::string_view</code> 查看整个 string，它查看的就是以 null 终止的 string。但如果 <code>std::string_view</code> 只查看 substring“now”，该 substring 就不以 null 终止，因为下一个字符是‘b’。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b92">核心洞见（Key insight）</p>
+<p data-tx-id="b93">C 风格 string 字面量和 <code>std::string</code> 始终以 null 终止。<br/><code>std::string_view</code> 可能以 null 终止，也可能不以 null 终止。</p></div>
+<p data-tx-id="b94">几乎所有情况下，这都无关紧要：<code>std::string_view</code> 会记录它查看的 string 或 substring 的长度，因此不需要 null terminator。无论 <code>std::string_view</code> 是否以 null 终止，将 <code>std::string_view</code> 转换为 <code>std::string</code> 都可以工作。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b95">注意（Warning）</p>
+<p data-tx-id="b96">注意不要编写任何假定 <code>std::string_view</code> 以 null 终止的代码。</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b97">小贴士（Tip）</p>
+<p data-tx-id="b98">如果有一个不以 null 终止的 <code>std::string_view</code>，而出于某种原因需要以 null 终止的 string，请将 <code>std::string_view</code> 转换为 <code>std::string</code>。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b99" id="sec-12" style="clear: both"><a name="stringvsstringview"></a>何时使用 <code>std::string</code> 或 <code>std::string_view</code> 的简要指南 <a href="#stringvsstringview"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b100">本指南并非意在涵盖所有情况，而是突出最常见的情况：</p>
+<p data-tx-id="b101"><strong>变量</strong></p>
+<p data-tx-id="b102">以下情况使用 <code>std::string</code> 变量：</p>
+<ul>
+<li data-tx-id="b103">需要可以修改的 string。</li>
+<li data-tx-id="b104">需要存储用户输入的文本。</li>
+<li data-tx-id="b105">需要存储返回 <code>std::string</code> 的函数的返回值。</li>
+</ul>
+<p data-tx-id="b106">以下情况使用 <code>std::string_view</code> 变量：</p>
+<ul>
+<li data-tx-id="b107">需要只读访问存在于其他地方的 string 的部分或全部内容，且该 string 不会在 <code>std::string_view</code> 使用结束之前被修改或销毁。</li>
+<li data-tx-id="b108">需要 C 风格 string 的符号常量。</li>
+<li data-tx-id="b109">需要继续查看返回 C 风格 string 或非悬垂 <code>std::string_view</code> 的函数的返回值。</li>
+</ul>
+<p data-tx-id="b110"><strong>函数参数</strong></p>
+<p data-tx-id="b111">以下情况使用 <code>std::string</code> 函数参数：</p>
+<ul>
+<li data-tx-id="b112">函数需要修改作为实参传入的 string，同时不影响调用者。这种情况很少见。</li>
+<li data-tx-id="b113">使用 C++14 或更早的语言标准，并且还不熟悉使用引用。</li>
+</ul>
+<p data-tx-id="b114">以下情况使用 <code>std::string_view</code> 函数参数：</p>
+<ul>
+<li data-tx-id="b115">函数需要只读 string。</li>
+<li data-tx-id="b116">函数需要处理不以 null 终止的 string。</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b117">进阶阅读</p>
+<p data-tx-id="b118">另请参见 <a href="cpp-tutorial__pass-by-const-lvalue-reference.html#stringparameter">12.6 节——按 const lvalue 引用传递</a>。</p>
+<p data-tx-id="b119">以下情况使用 <code>const std::string&amp;</code> 函数参数：</p>
+<ul>
+<li data-tx-id="b120">使用 C++14 或更早的语言标准，且函数需要处理只读 string，因为 <code>std::string_view</code> 从 C++17 才可用。</li>
+<li data-tx-id="b121">调用要求 <code>const std::string</code>、<code>const std::string&amp;</code> 或 const C 风格 string 的其他函数，因为 <code>std::string_view</code> 可能不以 null 终止。</li>
+</ul>
+<p data-tx-id="b122">以下情况使用 <code>std::string&amp;</code> 函数参数：</p>
+<ul>
+<li data-tx-id="b123">将 <code>std::string</code> 用作 out-参数（见 <a href="cpp-tutorial__in-and-out-parameters.html">12.13 节——In 参数和 out 参数</a>）。</li>
+<li data-tx-id="b124">调用要求 <code>std::string&amp;</code> 或非 const C 风格 string 的其他函数。</li>
+</ul>
+</div>
+<p data-tx-id="b125"><strong>返回类型</strong></p>
+<p data-tx-id="b126">以下情况使用 <code>std::string</code> 返回类型：</p>
+<ul>
+<li data-tx-id="b127">返回值是 <code>std::string</code> 局部变量或函数参数。</li>
+<li data-tx-id="b128">返回值是按值返回 <code>std::string</code> 的函数调用或 operator。</li>
+</ul>
+<p data-tx-id="b129">以下情况使用 <code>std::string_view</code> 返回类型：</p>
+<ul>
+<li data-tx-id="b130">函数返回 C 风格 string 字面量，或使用 C 风格 string 字面量初始化的局部 <code>std::string_view</code>。</li>
+<li data-tx-id="b131">函数返回 <code>std::string_view</code> 参数。</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b132">进阶阅读</p>
+<p data-tx-id="b133">关于返回引用 type 的更多信息，参见 <a href="cpp-tutorial__return-by-reference-and-return-by-address.html">12.12 节——按引用返回和按 address 返回</a>。</p>
+<p data-tx-id="b134">以下情况使用 <code>std::string_view</code> 返回类型：</p>
+<ul>
+<li data-tx-id="b135">为 <code>std::string_view</code> member 编写 accessor。</li>
+</ul>
+<p data-tx-id="b136">以下情况使用 <code>std::string&amp;</code> 返回类型：</p>
+<ul>
+<li data-tx-id="b137">函数返回 <code>std::string&amp;</code> 参数。</li>
+</ul>
+<p data-tx-id="b138">以下情况使用 <code>const std::string&amp;</code> 返回类型：</p>
+<ul>
+<li data-tx-id="b139">函数返回 <code>const std::string&amp;</code> 参数。</li>
+<li data-tx-id="b140">为 <code>std::string</code> 或 <code>const std::string</code> member 编写 accessor。</li>
+<li data-tx-id="b141">函数返回 static（局部或全局）<code>const std::string</code>。</li>
+</ul>
+</div>
+<p data-tx-id="b142"><strong>要点</strong></p>
+<p data-tx-id="b143">关于 <code>std::string</code> 需要记住：</p>
+<ul>
+<li data-tx-id="b144">初始化和复制 <code>std::string</code> 代价较高，应尽量避免。</li>
+<li data-tx-id="b145">避免按值传递 <code>std::string</code>，因为这会产生副本。</li>
+<li data-tx-id="b146">如果可能，避免创建生命周期短的 <code>std::string</code> 对象。</li>
+<li data-tx-id="b147">修改 <code>std::string</code> 会使指向该 string 的所有 view 失效。</li>
+<li data-tx-id="b148">按值返回局部 <code>std::string</code> 是可以的。</li>
+</ul>
+<p data-tx-id="b149">关于 <code>std::string_view</code> 需要记住：</p>
+<ul>
+<li data-tx-id="b150"><code>std::string_view</code> 通常用于传递 string 函数参数和返回 string 字面量。</li>
+<li data-tx-id="b151">由于 C 风格 string 字面量在整个程序期间存在，将 <code>std::string_view</code> 设为 C 风格 string 字面量总是可以的。</li>
+<li data-tx-id="b152">string 被销毁时，所有指向它的 view 都会失效。</li>
+<li data-tx-id="b153">使用失效的 view 会导致未定义行为，使用赋值使 view 重新有效的情况除外。</li>
+<li data-tx-id="b154"><code>std::string_view</code> 可能以 null 终止，也可能不以 null 终止。</li>
+</ul>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-5-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b155">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b156"><span class="nav-button-lesson-number">5.x</span>第 5 章总结与测验</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-stdstring_view.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b158">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b159"><span class="nav-button-lesson-number">5.8</span>std::string_view 简介</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

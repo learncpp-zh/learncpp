@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14.6 — 访问函数 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/access-functions/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.6 — 访问函数</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">14.5 -- 公有、私有成员与访问说明符</a>）中，我们讨论了 public 和 private 访问级别。回顾一下，类通常将其数据成员设为 private，而私有成员不能被外部公众直接访问。</p>
+<p data-tx-id="b2">考虑下面这个 <code>Date</code> 类：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Date
+{
+private:
+    int m_year{ 2020 };
+    int m_month{ 10 };
+    int m_day{ 14 };
+
+public:
+    void print() const
+    {
+        std::cout &lt;&lt; m_year &lt;&lt; '/' &lt;&lt; m_month &lt;&lt; '/' &lt;&lt; m_day &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    Date d{};  // create a Date object
+    d.print(); // print the date
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">虽然这个类提供了 <code>print()</code> 成员函数来打印整个日期，但这可能不足以满足用户的需求。例如，如果 <code>Date</code> 对象的用户想要获取年份呢？或者想把年份修改为另一个值呢？他们将无法做到，因为 <code>m_year</code> 是私有的（因而不能被外部公众直接访问）。</p>
+<p data-tx-id="b4">对于某些类而言，（结合该类的职责来看）允许我们获取或设置私有成员变量的值是恰当的。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">访问函数（Access functions）</p>
+<p data-tx-id="b6"><strong>access 函数（访问函数）</strong>是一个简短的公有成员函数，其职责是读取或修改某个私有成员变量的值。</p>
+<p data-tx-id="b7">访问函数有两种形式：getter 和 setter。<strong>Getters</strong>（有时也称 <strong>accessors，访问器</strong>）是返回私有成员变量值的公有成员函数；<strong>Setters</strong>（有时也称 <strong>mutators，修改器</strong>）是设置私有成员变量值的公有成员函数。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b8">术语说明（Nomenclature）</p>
+<p data-tx-id="b9">“mutator” 一词常与 “setter” 互换使用。但更广义地说，<strong>mutator</strong> 是指任何会修改（mutate）对象状态的成员函数。按照这一定义，setter 是 mutator 的一种特定形式；不过，也可能存在并非 setter 但属于 mutator 的函数。</p></div>
+<p data-tx-id="b10">getter 通常设为 const，以便既能在 const 对象上也能在非 const 对象上调用；setter 应当是非 const 的，以便能够修改数据成员。</p>
+<p data-tx-id="b11">为了演示，让我们为 <code>Date</code> 类添加一整套 getter 和 setter：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Date
+{
+private:
+    int m_year { 2020 };
+    int m_month { 10 };
+    int m_day { 14 };
+
+public:
+    void print()
+    {
+        std::cout &lt;&lt; m_year &lt;&lt; '/' &lt;&lt; m_month &lt;&lt; '/' &lt;&lt; m_day &lt;&lt; '\n';
+    }
+
+    int getYear() const { return m_year; }        // getter for year
+    void setYear(int year) { m_year = year; }     // setter for year
+
+    int getMonth() const  { return m_month; }     // getter for month
+    void setMonth(int month) { m_month = month; } // setter for month
+
+    int getDay() const { return m_day; }          // getter for day
+    void setDay(int day) { m_day = day; }         // setter for day
+};
+
+int main()
+{
+    Date d{};
+    d.setYear(2021);
+    std::cout &lt;&lt; "The year is: " &lt;&lt; d.getYear() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">该程序输出：</p>
+<pre>The year is: 2021
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both">访问函数的命名</p>
+<p data-tx-id="b14">访问函数的命名并没有全行业统一的惯例。不过，有几种命名习惯比其他写法更流行。</p>
+<ul>
+<li data-tx-id="b15">使用 “get” 和 “set” 前缀：</li>
+</ul>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int getDay() const { return m_day; }  // getter
+    void setDay(int day) { m_day = day; } // setter</code></pre>
+<p data-tx-id="b16">使用 “get” 和 “set” 前缀的优点在于，能一眼看出这些是访问函数（且调用开销应当很低）。</p>
+<ul>
+<li data-tx-id="b17">不使用前缀：</li>
+</ul>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int day() const { return m_day; }  // getter
+    void day(int day) { m_day = day; } // setter</code></pre>
+<p data-tx-id="b18">这种风格更简洁，getter 和 setter 使用相同的名称（依靠函数重载来区分两者）。C++ 标准库采用的就是这种惯例。</p>
+<p data-tx-id="b19">无前缀惯例的缺点在于，下面这种写法看不太出来它正在设置 day 成员的值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">d.day(5); // does this look like it's setting the day member to 5?</code></pre>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">核心洞见（Key insight）</p>
+<p data-tx-id="b21">为私有数据成员加上 “m_” 前缀的最佳理由之一，就是避免数据成员和 getter 拥有相同的名称（C++ 不支持两者同名，尽管 Java 等其他语言支持）。</p></div>
+<ul>
+<li data-tx-id="b22">仅使用 “set” 前缀：</li>
+</ul>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int day() const { return m_day; }     // getter
+    void setDay(int day) { m_day = day; } // setter</code></pre>
+<p data-tx-id="b23">上述几种风格选择哪一种属于个人偏好。不过，我们强烈建议为 setter 使用 “set” 前缀；getter 既可以使用 “get” 前缀，也可以不加前缀。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b24">小贴士（Tip）</p>
+<p data-tx-id="b25">在 setter 上使用 “set” 前缀，以更明显地表明它们正在改变对象的状态。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b26" id="sec-2" style="clear: both">getter 应当按值或按 const lvalue 引用返回</p>
+<p data-tx-id="b27">getter 应当提供对数据的“只读”访问。因此，最佳实践是它们应当要么按值返回（如果拷贝该成员的开销很小），要么按 const lvalue 引用返回（如果拷贝该成员的开销很大）。</p>
+<p data-tx-id="b28">由于按引用返回数据成员是一个值得深入探讨的话题，我们将在 <a href="cpp-tutorial__member-functions-returning-references-to-data-members.html">14.7 -- 返回数据成员引用的成员函数</a> 一课中详细讲解。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-3" style="clear: both">关于访问函数的考量</p>
+<p data-tx-id="b30">关于在哪些情况下应当使用或避免使用访问函数，业界存在相当多的讨论。许多开发者认为使用访问函数违背了良好的类设计（这个话题足以写满一整本书）。</p>
+<p data-tx-id="b31">目前，我们推荐一种务实的做法。在创建类时，请考虑以下几点：</p>
+<ul>
+<li data-tx-id="b32">如果你的类没有任何不变式，且需要一大堆访问函数，不妨考虑改用 struct（其数据成员是公有的），直接提供对成员的访问。</li>
+<li data-tx-id="b33">优先实现行为（behaviors）或动作（actions），而不是访问函数。例如，与其提供一个 <code>setAlive(bool)</code> setter，不如实现一个 <code>kill()</code> 函数和一个 <code>revive()</code> 函数。</li>
+<li data-tx-id="b34">仅在外部公众确实有合理需求读取或设置单个成员的值时，才提供访问函数。</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-4" style="clear: both">既然要提供公有访问函数，为什么还要把数据设为私有？</p>
+<p data-tx-id="b36">问得好！我们将在接下来的 <a href="cpp-tutorial__the-benefits-of-data-hiding-encapsulation.html">14.8 -- 数据隐藏（封装）的好处</a> 一课中回答这个问题。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__member-functions-returning-references-to-data-members.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b37">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b38"><span class="nav-button-lesson-number">14.7</span>返回数据成员引用的成员函数
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b40">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b41"><span class="nav-button-lesson-number">14.5</span>公有、私有成员与访问说明符
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

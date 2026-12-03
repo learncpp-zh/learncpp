@@ -1,0 +1,714 @@
+{
+  "filename": "cpp-tutorial__dynamic-memory-allocation-with-new-and-delete.html",
+  "title": "19.1 — Dynamic memory allocation with new and delete",
+  "word_count": 2435,
+  "block_count": 88,
+  "translated_blocks": 88,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 9,
+      "en_text": "19.1 — Dynamic memory allocation with new and delete",
+      "en_html": "19.1 — Dynamic memory allocation with new and delete",
+      "zh_html": "19.1 — 使用 new 和 delete 进行动态内存分配"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 6,
+      "en_text": "The need for dynamic memory allocation",
+      "en_html": "The need for dynamic memory allocation",
+      "zh_html": "动态内存分配的必要性"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 15,
+      "en_text": "C++ supports three basic types of memory allocation, of which you’ve already seen two.",
+      "en_html": "C++ supports three basic types of memory allocation, of which you’ve already seen two.",
+      "zh_html": "C++ 支持三种基本的内存分配方式，其中两种你已经见过了。"
+    },
+    {
+      "id": "b3",
+      "tag": "li",
+      "words": 31,
+      "en_text": "Static memory allocation happens for static and global variables.  Memory for these types of variables is allocated once when your program is run and persists throughout the life of your program.",
+      "en_html": "<strong>Static memory allocation</strong> happens for static and global variables.  Memory for these types of variables is allocated once when your program is run and persists throughout the life of your program.",
+      "zh_html": "<strong>静态内存分配（Static memory allocation）</strong>用于静态变量和全局变量。这类变量的内存会在程序运行时分配一次，并在整个程序生命周期内持续存在。"
+    },
+    {
+      "id": "b4",
+      "tag": "li",
+      "words": 36,
+      "en_text": "Automatic memory allocation happens for function parameters and local variables.  Memory for these types of variables is allocated when the relevant block is entered, and freed when the block is exited, as many times as necessary.",
+      "en_html": "<strong>Automatic memory allocation</strong> happens for function parameters and local variables.  Memory for these types of variables is allocated when the relevant block is entered, and freed when the block is exited, as many times as necessary.",
+      "zh_html": "<strong>自动内存分配（Automatic memory allocation）</strong>用于函数形参和局部变量。这类变量的内存会在进入对应作用域块时分配，并在退出该块时释放，可根据需要反复进行。"
+    },
+    {
+      "id": "b5",
+      "tag": "li",
+      "words": 9,
+      "en_text": "Dynamic memory allocation is the topic of this article.",
+      "en_html": "<strong>Dynamic memory allocation</strong> is the topic of this article.",
+      "zh_html": "<strong>动态内存分配（Dynamic memory allocation）</strong>则是本文的主题。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Both static and automatic allocation have two things in common:",
+      "en_html": "Both static and automatic allocation have two things in common:",
+      "zh_html": "静态分配和自动分配有两个共同点："
+    },
+    {
+      "id": "b7",
+      "tag": "li",
+      "words": 12,
+      "en_text": "The size of the variable / array must be known at compile time.",
+      "en_html": "The size of the variable / array must be known at compile time.",
+      "zh_html": "变量或数组的大小必须在编译期已知。"
+    },
+    {
+      "id": "b8",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Memory allocation and deallocation happens automatically (when the variable is instantiated / destroyed).",
+      "en_html": "Memory allocation and deallocation happens automatically (when the variable is instantiated / destroyed).",
+      "zh_html": "内存的分配与释放会自动发生（分别在变量实例化和销毁时）。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Most of the time, this is just fine.  However, you will come across situations where one or both of these constraints cause problems, usually when dealing with external (user or file) input.",
+      "en_html": "Most of the time, this is just fine.  However, you will come across situations where one or both of these constraints cause problems, usually when dealing with external (user or file) input.",
+      "zh_html": "大多数情况下，这完全没问题。然而，你会遇到其中一种或两种限制带来麻烦的场景，尤其是在处理外部（用户或文件）输入时。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 84,
+      "en_text": "For example, we may want to use a string to hold someone’s name, but we do not know how long their name is until they enter it.  Or we may want to read in a number of records from disk, but we don’t know in advance how many records there are.  Or we may be creating a game, with a variable number of monsters (that changes over time as some monsters die and new ones are spawned) trying to kill the player.",
+      "en_html": "For example, we may want to use a string to hold someone’s name, but we do not know how long their name is until they enter it.  Or we may want to read in a number of records from disk, but we don’t know in advance how many records there are.  Or we may be creating a game, with a variable number of monsters (that changes over time as some monsters die and new ones are spawned) trying to kill the player.",
+      "zh_html": "例如，我们可能想用字符串保存某人的姓名，但在用户输入之前并不知道姓名有多长；或者我们想从磁盘读取若干条记录，但事先不知道共有多少条记录；再或者我们在制作一款游戏，试图击杀玩家的怪物数量是动态变化的（随着一些怪物死亡、另一些新怪物生成而不断变化）。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 36,
+      "en_text": "If we have to declare the size of everything at compile time, the best we can do is try to make a guess the maximum size of variables we’ll need and hope that’s enough:",
+      "en_html": "If we have to declare the size of everything at compile time, the best we can do is try to make a guess the maximum size of variables we’ll need and hope that’s enough:",
+      "zh_html": "如果必须在编译期声明所有内容的大小，我们能做的最好办法就是猜测所需变量的最大尺寸，并祈祷它够用："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 10,
+      "en_text": "This is a poor solution for at least four reasons:",
+      "en_html": "This is a poor solution for at least four reasons:",
+      "zh_html": "这是一个糟糕的解决方案，至少有四个原因："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 66,
+      "en_text": "First, it leads to wasted memory if the variables aren’t actually used.  For example, if we allocate 25 chars for every name, but names on average are only 12 chars long, we’re using over twice what we really need.  Or consider the rendering array above: if a rendering only uses 10,000 polygons, we have 20,000 Polygons worth of memory not being used!",
+      "en_html": "First, it leads to wasted memory if the variables aren’t actually used.  For example, if we allocate 25 chars for every name, but names on average are only 12 chars long, we’re using over twice what we really need.  Or consider the rendering array above: if a rendering only uses 10,000 polygons, we have 20,000 Polygons worth of memory not being used!",
+      "zh_html": "第一，如果分配的空间没有被实际使用，会造成内存浪费。例如，如果我们为每个姓名分配 25 个字符，而姓名平均只有 12 个字符长，就浪费了超过实际需求两倍的内存。或者看看上面的渲染数组：如果一次渲染只用到 10,000 个多边形，就会有 20,000 个多边形的内存处于闲置状态！"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 71,
+      "en_text": "Second, how do we tell which bits of memory are actually used?  For strings, it’s easy: a string that starts with a \\0 is clearly not being used.  But what about monster[24]?  Is it alive or dead right now?  Has it even been initialized in the first place?  That necessitates having some way to tell the status of each monster, which adds complexity and can use up additional memory.",
+      "en_html": "Second, how do we tell which bits of memory are actually used?  For strings, it’s easy: a string that starts with a \\0 is clearly not being used.  But what about monster[24]?  Is it alive or dead right now?  Has it even been initialized in the first place?  That necessitates having some way to tell the status of each monster, which adds complexity and can use up additional memory.",
+      "zh_html": "第二，我们如何判断哪些内存块正在被实际使用？对于字符串来说很简单：以 \\0 开头的字符串显然未被使用。但 monster[24] 呢？它现在是活的还是死的？甚至它一开始有没有被初始化？这就迫使我们必须想办法追踪每个怪物的状态，不仅增加了复杂度，还可能消耗额外内存。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 56,
+      "en_text": "Third, most normal variables (including fixed arrays) are allocated in a portion of memory called the stack .  The amount of stack memory for a program is generally quite small -- Visual Studio defaults the stack size to 1MB.  If you exceed this number, stack overflow will result, and the operating system will probably close down the program.",
+      "en_html": "Third, most normal variables (including fixed arrays) are allocated in a portion of memory called the <strong>stack</strong>.  The amount of stack memory for a program is generally quite small -- Visual Studio defaults the stack size to 1MB.  If you exceed this number, stack overflow will result, and the operating system will probably close down the program.",
+      "zh_html": "第三，大多数普通变量（包括固定大小数组）都分配在称为<strong>栈（stack）</strong>的内存区域中。程序的栈内存通常非常有限——Visual Studio 默认的栈大小为 1MB。如果超出这个限制，就会导致栈溢出（stack overflow），操作系统很可能会强制关闭程序。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 12,
+      "en_text": "On Visual Studio, you can see this happen when running this program:",
+      "en_html": "On Visual Studio, you can see this happen when running this program:",
+      "zh_html": "在 Visual Studio 中运行下面这个程序，就能看到这种情况发生："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Being limited to just 1MB of memory would be problematic for many programs, especially those that deal with graphics.",
+      "en_html": "Being limited to just 1MB of memory would be problematic for many programs, especially those that deal with graphics.",
+      "zh_html": "被限制在区区 1MB 的内存中对许多程序来说都是致命的，尤其是处理图形的程序。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 76,
+      "en_text": "Fourth, and most importantly, it can lead to artificial limitations and/or array overflows.  What happens when the user tries to read in 600 records from disk, but we’ve only allocated memory for a maximum of 500 records?  Either we have to give the user an error, only read the 500 records, or (in the worst case where we don’t handle this case at all) overflow the record array and watch something bad happen.",
+      "en_html": "Fourth, and most importantly, it can lead to artificial limitations and/or array overflows.  What happens when the user tries to read in 600 records from disk, but we’ve only allocated memory for a maximum of 500 records?  Either we have to give the user an error, only read the 500 records, or (in the worst case where we don’t handle this case at all) overflow the record array and watch something bad happen.",
+      "zh_html": "第四，也是最重要的一点，这会导致人为的容量限制和/或数组越界溢出。当用户试图从磁盘读取 600 条记录，而我们只分配了最多容纳 500 条记录的内存时，会发生什么？我们要么只能向用户报错，要么只读取前 500 条记录，要么（在最坏情况下，如果根本没做边界处理）直接溢出记录数组，眼睁睁看着程序出严重问题。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 69,
+      "en_text": "Fortunately, these problems are easily addressed via dynamic memory allocation. Dynamic memory allocation is a way for running programs to request memory from the operating system when needed.  This memory does not come from the program’s limited stack memory -- instead, it is allocated from a much larger pool of memory managed by the operating system called the heap .  On modern machines, the heap can be gigabytes in size.",
+      "en_html": "Fortunately, these problems are easily addressed via dynamic memory allocation.  <strong>Dynamic memory allocation</strong> is a way for running programs to request memory from the operating system when needed.  This memory does not come from the program’s limited stack memory -- instead, it is allocated from a much larger pool of memory managed by the operating system called the <strong>heap</strong>.  On modern machines, the heap can be gigabytes in size.",
+      "zh_html": "幸运的是，这些问题可以通过动态内存分配轻松解决。<strong>动态内存分配（Dynamic memory allocation）</strong>是运行中的程序在需要时向操作系统请求内存的一种方式。这块内存并不来自程序有限的栈内存——相反，它分配自操作系统管理的一块大得多的内存池，称为<strong>堆（heap）</strong>。在现代机器上，堆的大小可以达到数 GB。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Dynamically allocating single variables",
+      "en_html": "Dynamically allocating single variables",
+      "zh_html": "动态分配单个变量"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 16,
+      "en_text": "To allocate a single variable dynamically, we use the scalar (non-array) form of the new operator:",
+      "en_html": "To allocate a <em>single</em> variable dynamically, we use the scalar (non-array) form of the <strong>new</strong> operator:",
+      "zh_html": "要动态分配<em>单个</em>变量，我们使用标量（非数组）形式的 <strong>new</strong> 运算符："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 41,
+      "en_text": "In the above case, we’re requesting an integer’s worth of memory from the operating system.  The new operator creates the object using that memory, and then returns a pointer containing the address of the memory that has been allocated.",
+      "en_html": "In the above case, we’re requesting an integer’s worth of memory from the operating system.  The new operator creates the object using that memory, and then returns a pointer containing the <i>address</i> of the memory that has been allocated.",
+      "zh_html": "在上面的代码中，我们向操作系统请求一个整型大小的内存。new 运算符会利用这块内存创建对象，然后返回一个包含所分配内存<i>地址</i>的指针。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Most often, we’ll assign the return value to our own pointer variable so we can access the allocated memory later.",
+      "en_html": "Most often, we’ll assign the return value to our own pointer variable so we can access the allocated memory later.",
+      "zh_html": "最常见的做法是将返回值赋给我们自己的指针变量，以便后续访问这块分配的内存。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 10,
+      "en_text": "We can then dereference the pointer to access the memory:",
+      "en_html": "We can then dereference the pointer to access the memory:",
+      "zh_html": "然后我们可以对该指针解引用（dereference）来访问这块内存："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 48,
+      "en_text": "If it wasn’t before, it should now be clear at least one case in which pointers are useful.  Without a pointer to hold the address of the memory that was just allocated, we’d have no way to access the memory that was just allocated for us!",
+      "en_html": "If it wasn’t before, it should now be clear at least one case in which pointers are useful.  Without a pointer to hold the address of the memory that was just allocated, we’d have no way to access the memory that was just allocated for us!",
+      "zh_html": "如果之前还不清楚指针有什么用，现在至少应该明白指针的一个重要用途了。没有指针来保存刚分配的内存地址，我们就无法访问刚刚为我们分配出来的内存！"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 61,
+      "en_text": "Note that accessing heap-allocated objects is generally slower than accessing stack-allocated objects.  Because the compiler knows the address of stack-allocated objects, it can go directly to that address to get a value.  Heap allocated objects are typically accessed via pointer.  This requires two steps: one to get the address of the object (from the pointer), and another to get the value.",
+      "en_html": "Note that accessing heap-allocated objects is generally slower than accessing stack-allocated objects.  Because the compiler knows the address of stack-allocated objects, it can go directly to that address to get a value.  Heap allocated objects are typically accessed via pointer.  This requires two steps: one to get the address of the object (from the pointer), and another to get the value.",
+      "zh_html": "请注意，访问堆上分配的对象通常比访问栈上分配的对象慢。因为编译器知道栈上对象的地址，可以直接前往该地址获取值；而堆上分配的对象通常通过指针访问，这需要两步：一步从指针获取对象的地址，另一步再去获取该地址上的值。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 6,
+      "en_text": "How does dynamic memory allocation work?",
+      "en_html": "How does dynamic memory allocation work?",
+      "zh_html": "动态内存分配是如何工作的？"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 102,
+      "en_text": "Your computer has memory (probably lots of it) that is available for applications to use.  When you run an application, your operating system loads the application into some of that memory.  This memory used by your application is divided into different areas, each of which serves a different purpose.  One area contains your code.  Another area is used for normal operations (keeping track of which functions were called, creating and destroying global and local variables, etc…).  We’ll talk more about those later.  However, much of the memory available just sits there, waiting to be handed out to programs that request it.",
+      "en_html": "Your computer has memory (probably lots of it) that is available for applications to use.  When you run an application, your operating system loads the application into some of that memory.  This memory used by your application is divided into different areas, each of which serves a different purpose.  One area contains your code.  Another area is used for normal operations (keeping track of which functions were called, creating and destroying global and local variables, etc…).  We’ll talk more about those later.  However, much of the memory available just sits there, waiting to be handed out to programs that request it.",
+      "zh_html": "你的计算机拥有内存（通常容量很大）供应用程序使用。当你运行一个应用程序时，操作系统会将该程序加载到其中的一部分内存中。你的应用程序所使用的内存被划分为不同的区域，每个区域承担不同的职责：一块区域存放你的代码；另一块区域用于常规运行（记录调用了哪些函数、创建和销毁全局与局部变量等），这些我们稍后再谈。而大部分可用内存只是静静地待在那里，等待分配给提出请求的程序。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 76,
+      "en_text": "When you dynamically allocate memory, you’re asking the operating system to reserve some of that memory for your program’s use.  If it can fulfill this request, it will return the address of that memory to your application.  From that point forward, your application can use this memory as it wishes.  When your application is done with the memory, it can return the memory back to the operating system to be given to another program.",
+      "en_html": "When you dynamically allocate memory, you’re asking the operating system to reserve some of that memory for your program’s use.  If it can fulfill this request, it will return the address of that memory to your application.  From that point forward, your application can use this memory as it wishes.  When your application is done with the memory, it can return the memory back to the operating system to be given to another program.",
+      "zh_html": "当你动态分配内存时，你是在请求操作系统为你的程序预留一部分内存。如果系统能够满足这一请求，就会将该内存的地址返回给你的应用程序。从那一刻起，你的应用程序就可以随心所欲地使用这块内存。当你的应用程序用完这块内存后，可以将其归还给操作系统，以便重新分配给其他程序。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Unlike static or automatic memory, the program itself is responsible for requesting and disposing of dynamically allocated memory.",
+      "en_html": "Unlike static or automatic memory, the program itself is responsible for requesting and disposing of dynamically allocated memory.",
+      "zh_html": "与静态内存或自动内存不同，程序自身必须负责动态分配内存的申请与释放。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 31,
+      "en_text": "The allocation and deallocation for stack objects is done automatically. There is no need for us to deal with memory addresses -- the code the compiler writes can do this for us.",
+      "en_html": "The allocation and deallocation for stack objects is done automatically. There is no need for us to deal with memory addresses -- the code the compiler writes can do this for us.",
+      "zh_html": "栈上对象的分配与释放是自动完成的。我们无需亲自处理内存地址——编译器生成的代码会替我们完成。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 53,
+      "en_text": "The allocation and deallocation for heap objects is not done automatically. We need to be involved. That means we need some unambiguous way to refer to a specific heap allocated object, so that we can request its destruction when we’re ready. And the way we reference such objects is via memory address.",
+      "en_html": "The allocation and deallocation for heap objects is not done automatically. We need to be involved. That means we need some unambiguous way to refer to a specific heap allocated object, so that we can request its destruction when we’re ready. And the way we reference such objects is via memory address.",
+      "zh_html": "堆上对象的分配与释放则不会自动完成，需要我们亲自介入。这意味着我们需要一种明确无误的方式来指代堆上分配的特定对象，以便在合适的时候请求销毁它。而引用这些对象的方式就是通过内存地址。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 43,
+      "en_text": "When we use operator new, it returns a pointer containing the memory address of the newly allocated object. We generally want to store that in a pointer so we can use that address later to access the object (and eventually, request its destruction).",
+      "en_html": "When we use operator new, it returns a pointer containing the memory address of the newly allocated object. We generally want to store that in a pointer so we can use that address later to access the object (and eventually, request its destruction).\n",
+      "zh_html": "当我们使用 operator new 时，它会返回一个包含新分配对象内存地址的指针。我们通常需要将其保存在指针变量中，以便稍后通过该地址访问对象（并最终请求销毁它）。\n"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Initializing a dynamically allocated variable",
+      "en_html": "Initializing a dynamically allocated variable",
+      "zh_html": "初始化动态分配的变量"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 17,
+      "en_text": "When you dynamically allocate a variable, you can also initialize it via direct initialization or uniform initialization:",
+      "en_html": "When you dynamically allocate a variable, you can also initialize it via direct initialization or uniform initialization:",
+      "zh_html": "动态分配变量时，你也可以使用直接初始化（direct-initialization）或统一初始化（uniform initialization）对其进行初始化："
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Deleting a single variable",
+      "en_html": "Deleting a single variable",
+      "zh_html": "删除单个变量"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 36,
+      "en_text": "When we are done with a dynamically allocated variable, we need to explicitly tell C++ to free the memory for reuse.  For single variables, this is done via the scalar (non-array) form of the delete operator:",
+      "en_html": "When we are done with a dynamically allocated variable, we need to explicitly tell C++ to free the memory for reuse.  For single variables, this is done via the scalar (non-array) form of the <strong>delete</strong> operator:",
+      "zh_html": "当我们用完动态分配的变量后，需要显式通知 C++ 释放该内存以便重用。对于单个变量，这通过标量（非数组）形式的 <strong>delete</strong> 运算符来完成："
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 7,
+      "en_text": "What does it mean to delete memory?",
+      "en_html": "What does it mean to delete memory?",
+      "zh_html": "删除内存意味着什么？"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 40,
+      "en_text": "The delete operator does not actually delete anything.  It simply returns the memory being pointed to back to the operating system.  The operating system is then free to reassign that memory to another application (or to this application again later).",
+      "en_html": "The delete operator does not <em>actually</em> delete anything.  It simply returns the memory being pointed to back to the operating system.  The operating system is then free to reassign that memory to another application (or to this application again later).",
+      "zh_html": "delete 运算符<em>实际上</em>并不会删除任何东西。它只是将指针所指向的内存归还给操作系统。随后，操作系统就可以自由地将该内存重新分配给其他应用程序（或者稍后再次分配给当前程序）。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Although the syntax makes it look like we’re deleting a variable , this is not the case!  The pointer variable still has the same scope as before, and can be assigned a new value (e.g. nullptr ) just like any other variable.",
+      "en_html": "Although the syntax makes it look like we’re deleting a <em>variable</em>, this is not the case!  The pointer variable still has the same scope as before, and can be assigned a new value (e.g. <code>nullptr</code>) just like any other variable.",
+      "zh_html": "虽然语法看起来像是在删除一个<em>变量</em>，但事实并非如此！该指针变量的作用域仍然和以前一样，并且可以像其他任何变量一样被赋予新值（例如 <code>nullptr</code>）。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Note that deleting a pointer that is not pointing to dynamically allocated memory may cause bad things to happen.",
+      "en_html": "Note that deleting a pointer that is not pointing to dynamically allocated memory may cause bad things to happen.",
+      "zh_html": "请注意，对并非指向动态分配内存的指针执行 delete 可能会引发严重问题。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Dangling pointers",
+      "en_html": "Dangling pointers",
+      "zh_html": "悬垂指针（Dangling pointers）"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 58,
+      "en_text": "C++ does not make any guarantees about what will happen to the contents of deallocated memory, or to the value of the pointer being deleted.  In most cases, the memory returned to the operating system will contain the same values it had before it was returned, and the pointer will be left pointing to the now deallocated memory.",
+      "en_html": "C++ does not make any guarantees about what will happen to the contents of deallocated memory, or to the value of the pointer being deleted.  In most cases, the memory returned to the operating system will contain the same values it had before it was returned, and the pointer will be left pointing to the now deallocated memory.",
+      "zh_html": "C++ 不会对已释放内存中的内容以及被 delete 后的指针值做任何保证。在大多数情况下，归还给操作系统的内存中仍保留着归还前的值，而指针也依然指向这块已经释放的内存。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 28,
+      "en_text": "A pointer that is pointing to deallocated memory is called a dangling pointer .  Dereferencing or deleting a dangling pointer will lead to undefined behavior.  Consider the following program:",
+      "en_html": "A pointer that is pointing to deallocated memory is called a <strong>dangling pointer</strong>.  Dereferencing or deleting a dangling pointer will lead to undefined behavior.  Consider the following program:",
+      "zh_html": "指向已释放内存的指针称为<strong>悬垂指针（dangling pointer）</strong>。解引用或再次删除悬垂指针都会导致未定义行为（undefined behavior）。请看下面这个程序："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 71,
+      "en_text": "In the above program, the value of 7 that was previously assigned to the allocated memory will probably still be there, but it’s possible that the value at that memory address could have changed.  It’s also possible the memory could be allocated to another application (or for the operating system’s own usage), and trying to access that memory will cause the operating system to shut the program down.",
+      "en_html": "In the above program, the value of 7 that was previously assigned to the allocated memory will probably still be there, but it’s possible that the value at that memory address could have changed.  It’s also possible the memory could be allocated to another application (or for the operating system’s own usage), and trying to access that memory will cause the operating system to shut the program down.",
+      "zh_html": "在上面的程序中，之前赋给已分配内存的值 7 可能还留在那里，但该内存地址上的值也有可能已经被改变了。此外，这块内存还有可能已经被分配给了另一个应用程序（或被操作系统自身占用），此时尝试访问该内存会导致操作系统强制关闭你的程序。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Deallocating memory may create multiple dangling pointers.  Consider the following example:",
+      "en_html": "Deallocating memory may create multiple dangling pointers.  Consider the following example:",
+      "zh_html": "释放内存可能会制造出多个悬垂指针。请看下面这个例子："
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 10,
+      "en_text": "There are a few best practices that can help here.",
+      "en_html": "There are a few best practices that can help here.",
+      "zh_html": "这里有几条最佳实践（best practice）可以帮到你。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 41,
+      "en_text": "First, try to avoid having multiple pointers point at the same piece of dynamic memory.  If this is not possible, be clear about which pointer “owns” the memory (and is responsible for deleting it) and which pointers are just accessing it.",
+      "en_html": "First, try to avoid having multiple pointers point at the same piece of dynamic memory.  If this is not possible, be clear about which pointer “owns” the memory (and is responsible for deleting it) and which pointers are just accessing it.",
+      "zh_html": "首先，尽量避免让多个指针指向同一块动态内存。如果无法避免，请明确哪个指针“拥有”该内存（并负责 delete 它），哪些指针只是借用访问。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 37,
+      "en_text": "Second, when you delete a pointer, if that pointer is not going out of scope immediately afterward, set the pointer to nullptr.  We’ll talk more about null pointers, and why they are useful in a bit.",
+      "en_html": "Second, when you delete a pointer, if that pointer is not going out of scope immediately afterward, set the pointer to nullptr.  We’ll talk more about null pointers, and why they are useful in a bit.",
+      "zh_html": "其次，当你 delete 一个指针时，如果该指针不会紧接着离开作用域，请将其设置为 nullptr。我们稍后会详细讨论空指针及其用途。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Set deleted pointers to nullptr unless they are going out of scope immediately afterward.",
+      "en_html": "Set deleted pointers to nullptr unless they are going out of scope immediately afterward.\n",
+      "zh_html": "除非指针在被 delete 后立即离开作用域，否则请将其设为 nullptr。\n"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Operator new can fail",
+      "en_html": "Operator new can fail",
+      "zh_html": "operator new 可能会失败"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 23,
+      "en_text": "When requesting memory from the operating system, in rare circumstances, the operating system may not have any memory to grant the request with.",
+      "en_html": "When requesting memory from the operating system, in rare circumstances, the operating system may not have any memory to grant the request with.",
+      "zh_html": "在向操作系统请求内存时，极少数情况下，操作系统可能没有足够的内存来满足请求。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 43,
+      "en_text": "By default, if new fails, a bad_alloc exception is thrown.  If this exception isn’t properly handled (and it won’t be, since we haven’t covered exceptions or exception handling yet), the program will simply terminate (crash) with an unhandled exception error.",
+      "en_html": "By default, if new fails, a <em>bad_alloc</em> exception is thrown.  If this exception isn’t properly handled (and it won’t be, since we haven’t covered exceptions or exception handling yet), the program will simply terminate (crash) with an unhandled exception error.",
+      "zh_html": "默认情况下，如果 new 失败，会抛出一个 <em>bad_alloc</em> 异常。如果该异常未被妥善处理（由于我们尚未学习异常及异常处理，这里确实不会处理），程序将直接因未捕获异常错误而终止（崩溃）。"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 59,
+      "en_text": "In many cases, having new throw an exception (or having your program crash) is undesirable, so there’s an alternate form of new that can be used instead to tell new to return a null pointer if memory can’t be allocated.  This is done by adding the constant std::nothrow between the new keyword and the allocation type:",
+      "en_html": "In many cases, having new throw an exception (or having your program crash) is undesirable, so there’s an alternate form of new that can be used instead to tell new to return a null pointer if memory can’t be allocated.  This is done by adding the constant std::nothrow between the new keyword and the allocation type:",
+      "zh_html": "在许多情况下，我们不希望 new 抛出异常（或导致程序崩溃），因此可以使用 new 的另一种形式，指示 new 在无法分配内存时返回空指针（null pointer）。只需在 new 关键字和分配类型之间加上常量 std::nothrow 即可："
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 24,
+      "en_text": "In the above example, if new fails to allocate memory, it will return a null pointer instead of the address of the allocated memory.",
+      "en_html": "In the above example, if new fails to allocate memory, it will return a null pointer instead of the address of the allocated memory.",
+      "zh_html": "在上面的例子中，如果 new 分配内存失败，它将返回一个空指针，而不是已分配内存的地址。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Note that if you then attempt to dereference this pointer, undefined behavior will result (most likely, your program will crash).  Consequently, the best practice is to check all memory requests to ensure they actually succeeded before using the allocated memory.",
+      "en_html": "Note that if you then attempt to dereference this pointer, undefined behavior will result (most likely, your program will crash).  Consequently, the best practice is to check all memory requests to ensure they actually succeeded before using the allocated memory.",
+      "zh_html": "注意，如果你随后尝试解引用这个空指针，就会导致未定义行为（很可能会导致程序崩溃）。因此，最佳实践是在使用分配的内存前，检查所有内存请求以确保其确实成功。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Because asking new for memory only fails rarely (and almost never in a dev environment), it’s common to forget to do this check!",
+      "en_html": "Because asking new for memory only fails rarely (and almost never in a dev environment), it’s common to forget to do this check!",
+      "zh_html": "由于向 new 请求内存很少失败（在开发环境中几乎从不失败），人们很容易忘记做这项检查！"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Null pointers and dynamic memory allocation",
+      "en_html": "Null pointers and dynamic memory allocation",
+      "zh_html": "空指针与动态内存分配"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Null pointers (pointers set to nullptr) are particularly useful when dealing with dynamic memory allocation.  In the context of dynamic memory allocation, a null pointer basically says “no memory has been allocated to this pointer”.  This allows us to do things like conditionally allocate memory:",
+      "en_html": "Null pointers (pointers set to nullptr) are particularly useful when dealing with dynamic memory allocation.  In the context of dynamic memory allocation, a null pointer basically says “no memory has been allocated to this pointer”.  This allows us to do things like conditionally allocate memory:",
+      "zh_html": "空指针（设置为 nullptr 的指针）在处理动态内存分配时特别有用。在动态内存分配的语境下，空指针基本上表示“尚未给该指针分配任何内存”。这使得我们可以实现诸如按条件分配内存的操作："
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Deleting a null pointer has no effect.  Thus, there is no need for the following:",
+      "en_html": "Deleting a null pointer has no effect.  Thus, there is no need for the following:",
+      "zh_html": "删除空指针没有任何效果。因此，完全不需要写成下面这样："
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Instead, you can just write:",
+      "en_html": "Instead, you can just write:",
+      "zh_html": "相反，你可以直接写："
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 18,
+      "en_text": "If ptr is non-null, the dynamically allocated memory will be deleted.  If ptr is null, nothing will happen.",
+      "en_html": "If ptr is non-null, the dynamically allocated memory will be deleted.  If ptr is null, nothing will happen.",
+      "zh_html": "如果 ptr 非空，动态分配的内存就会被释放；如果 ptr 为空，则什么也不会发生。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Deleting a null pointer is okay, and does nothing.  There is no need to conditionalize your delete statements.",
+      "en_html": "Deleting a null pointer is okay, and does nothing.  There is no need to conditionalize your delete statements.\n",
+      "zh_html": "对空指针执行 delete 是完全安全的，而且不会产生任何副作用。没有必要为 delete 语句加上条件判断。\n"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Memory leaks",
+      "en_html": "Memory leaks",
+      "zh_html": "内存泄漏（Memory leaks）"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 52,
+      "en_text": "Dynamically allocated memory stays allocated until it is explicitly deallocated or until the program ends (and the operating system cleans it up, assuming your operating system does that).  However, the pointers used to hold dynamically allocated memory addresses follow the normal scoping rules for local variables.  This mismatch can create interesting problems.",
+      "en_html": "Dynamically allocated memory stays allocated until it is explicitly deallocated or until the program ends (and the operating system cleans it up, assuming your operating system does that).  However, the pointers used to hold dynamically allocated memory addresses follow the normal scoping rules for local variables.  This mismatch can create interesting problems.",
+      "zh_html": "动态分配的内存会一直保持已分配状态，直到被显式释放或程序结束（届时由操作系统清理回收，前提是你的操作系统支持这样做）。然而，用于保存动态内存地址的指针变量遵循普通局部变量的作用域（scoping）规则。这种生命周期的不匹配会引发有趣的问题。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Consider the following function:",
+      "en_html": "Consider the following function:",
+      "zh_html": "请看下面这个函数："
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 83,
+      "en_text": "This function allocates an integer dynamically, but never frees it using delete.  Because pointers variables are just normal variables, when the function ends, ptr will go out of scope.  And because ptr is the only variable holding the address of the dynamically allocated integer, when ptr is destroyed there are no more references to the dynamically allocated memory.  This means the program has now “lost” the address of the dynamically allocated memory.  As a result, this dynamically allocated integer can not be deleted.",
+      "en_html": "This function allocates an integer dynamically, but never frees it using delete.  Because pointers variables are just normal variables, when the function ends, ptr will go out of scope.  And because ptr is the only variable holding the address of the dynamically allocated integer, when ptr is destroyed there are no more references to the dynamically allocated memory.  This means the program has now “lost” the address of the dynamically allocated memory.  As a result, this dynamically allocated integer can not be deleted.",
+      "zh_html": "该函数动态分配了一个整数，但从未使用 delete 释放它。因为指针变量只是普通变量，当函数结束时，ptr 会离开作用域。又因为 ptr 是唯一保存该动态分配整数地址的变量，当 ptr 被销毁后，就不再有任何引用指向这块动态内存了。这意味着程序已经“丢失”了这块动态内存的地址。结果就是，这个动态分配的整数永远无法被 delete 了。"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 72,
+      "en_text": "This is called a memory leak .  Memory leaks happen when your program loses the address of some bit of dynamically allocated memory before giving it back to the operating system.  When this happens, your program can’t delete the dynamically allocated memory, because it no longer knows where it is.  The operating system also can’t use this memory, because that memory is considered to be still in use by your program.",
+      "en_html": "This is called a <strong>memory leak</strong>.  Memory leaks happen when your program loses the address of some bit of dynamically allocated memory before giving it back to the operating system.  When this happens, your program can’t delete the dynamically allocated memory, because it no longer knows where it is.  The operating system also can’t use this memory, because that memory is considered to be still in use by your program.",
+      "zh_html": "这就叫做<strong>内存泄漏（memory leak）</strong>。当你的程序在将某块动态分配的内存归还给操作系统之前就丢失了它的地址，就会发生内存泄漏。此时，你的程序无法删除这块动态内存，因为它已经不知道它在哪里了；而操作系统也无法使用这块内存，因为系统认为它仍被你的程序占用着。"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 66,
+      "en_text": "Memory leaks eat up free memory while the program is running, making less memory available not only to this program, but to other programs as well.  Programs with severe memory leak problems can eat all the available memory, causing the entire machine to run slowly or even crash.  Only after your program terminates is the operating system able to clean up and “reclaim” all leaked memory.",
+      "en_html": "Memory leaks eat up free memory while the program is running, making less memory available not only to this program, but to other programs as well.  Programs with severe memory leak problems can eat all the available memory, causing the entire machine to run slowly or even crash.  Only after your program terminates is the operating system able to clean up and “reclaim” all leaked memory.",
+      "zh_html": "内存泄漏会在程序运行期间不断蚕食空闲内存，不仅减少本程序可用的内存，也减少其他程序可用的内存。存在严重内存泄漏问题的程序甚至可能耗尽所有可用内存，导致整台机器运行缓慢甚至崩溃。只有在你的程序终止后，操作系统才能清理并“回收”所有泄漏的内存。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 43,
+      "en_text": "Although memory leaks can result from a pointer going out of scope, there are other ways that memory leaks can result.  For example, a memory leak can occur if a pointer holding the address of the dynamically allocated memory is assigned another value:",
+      "en_html": "Although memory leaks can result from a pointer going out of scope, there are other ways that memory leaks can result.  For example, a memory leak can occur if a pointer holding the address of the dynamically allocated memory is assigned another value:",
+      "zh_html": "虽然指针离开作用域会导致内存泄漏，但还有其他方式也会引发内存泄漏。例如，如果保存着动态分配内存地址的指针被赋予了另一个值，也会发生内存泄漏："
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 11,
+      "en_text": "This can be fixed by deleting the pointer before reassigning it:",
+      "en_html": "This can be fixed by deleting the pointer before reassigning it:",
+      "zh_html": "可以通过在重新赋值前先 delete 该指针来修复这个问题："
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Relatedly, it is also possible to get a memory leak via double-allocation:",
+      "en_html": "Relatedly, it is also possible to get a memory leak via double-allocation:",
+      "zh_html": "类似地，通过二次分配也可能导致内存泄漏："
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 22,
+      "en_text": "The address returned from the second allocation overwrites the address of the first allocation.  Consequently, the first allocation becomes a memory leak!",
+      "en_html": "The address returned from the second allocation overwrites the address of the first allocation.  Consequently, the first allocation becomes a memory leak!",
+      "zh_html": "第二次分配返回的地址覆盖了第一次分配的地址。结果，第一次分配的内存就成了内存泄漏！"
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Similarly, this can be avoided by ensuring you delete the pointer before reassigning.",
+      "en_html": "Similarly, this can be avoided by ensuring you delete the pointer before reassigning.",
+      "zh_html": "同样地，通过在重新赋值前确保先 delete 指针，即可避免这种情况。"
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Conclusion",
+      "en_html": "Conclusion",
+      "zh_html": "总结"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Operators new and delete allow us to dynamically allocate single variables for our programs.",
+      "en_html": "Operators new and delete allow us to dynamically allocate single variables for our programs.",
+      "zh_html": "new 和 delete 运算符允许我们为程序动态分配单个变量。"
+    },
+    {
+      "id": "b80",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Dynamically allocated memory has dynamic duration and will stay allocated until you deallocate it or the program terminates.",
+      "en_html": "Dynamically allocated memory has dynamic duration and will stay allocated until you deallocate it or the program terminates.",
+      "zh_html": "动态分配的内存具有动态存储期（dynamic duration），会一直保持已分配状态，直到你将其释放或程序终止。"
+    },
+    {
+      "id": "b81",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Be careful not to perform dereference a dangling or null pointers.",
+      "en_html": "Be careful not to perform dereference a dangling or null pointers.",
+      "zh_html": "务必小心，不要解引用悬垂指针或空指针。"
+    },
+    {
+      "id": "b82",
+      "tag": "p",
+      "words": 19,
+      "en_text": "In the next lesson, we’ll take a look at using new and delete to allocate and delete arrays.",
+      "en_html": "In the next lesson, we’ll take a look at using new and delete to allocate and delete arrays.",
+      "zh_html": "在下一课中，我们将学习如何使用 new 和 delete 来分配和释放数组。"
+    },
+    {
+      "id": "b83",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b84",
+      "tag": "div",
+      "words": 5,
+      "en_text": "19.2 Dynamically allocating arrays",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">19.2</span>Dynamically allocating arrays\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">19.2</span>动态分配数组\n      "
+    },
+    {
+      "id": "b85",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b86",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b87",
+      "tag": "div",
+      "words": 5,
+      "en_text": "18.4 Timing your code",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">18.4</span>Timing your code\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">18.4</span>为代码计时\n      "
+    }
+  ]
+}

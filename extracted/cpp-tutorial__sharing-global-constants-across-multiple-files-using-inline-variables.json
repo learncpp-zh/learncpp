@@ -1,0 +1,586 @@
+{
+  "filename": "cpp-tutorial__sharing-global-constants-across-multiple-files-using-inline-variables.html",
+  "title": "7.10 — Sharing global constants across multiple files (using inline variables)",
+  "word_count": 1341,
+  "block_count": 72,
+  "translated_blocks": 72,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 11,
+      "en_text": "7.10 — Sharing global constants across multiple files (using inline variables)",
+      "en_html": "7.10 — Sharing global constants across multiple files (using inline variables)",
+      "zh_html": "7.10 — 使用内联变量在多个文件间共享全局常量"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 108,
+      "en_text": "In some applications, certain symbolic constants may need to be used throughout your code (not just in one location).  These can include physics or mathematical constants that don’t change (e.g. pi or Avogadro’s number), or application-specific “tuning” values (e.g. friction or gravity coefficients).  Instead of redefining these constants in every file that needs them (a violation of the “Don’t Repeat Yourself” rule), it’s better to declare them once in a central location and use them wherever needed.  That way, if you ever need to change them, you only need to change them in one place, and those changes can be propagated out.",
+      "en_html": "In some applications, certain symbolic constants may need to be used throughout your code (not just in one location).  These can include physics or mathematical constants that don’t change (e.g. pi or Avogadro’s number), or application-specific “tuning” values (e.g. friction or gravity coefficients).  Instead of redefining these constants in every file that needs them (a violation of the “Don’t Repeat Yourself” rule), it’s better to declare them once in a central location and use them wherever needed.  That way, if you ever need to change them, you only need to change them in one place, and those changes can be propagated out.",
+      "zh_html": "在一些应用程序中，某些符号常量可能需要在整个代码库中随处使用（而不仅仅是在单个位置）。这些常量可能包括不会改变的物理或数学常数（例如圆周率 pi 或阿伏伽德罗常数），或者特定于应用程序的“调优”参数（例如摩擦系数或重力系数）。与其在每个需要它们的文件中重复定义这些常量（这违反了“不要重复自己，DRY”原则），不如在一个中心位置声明一次，并在需要的地方使用它们。这样一来，如果你以后需要修改它们，只需在一处修改，所有改动就能传播出去。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 10,
+      "en_text": "This lesson discusses the most common ways to do this.",
+      "en_html": "This lesson discusses the most common ways to do this.",
+      "zh_html": "本课将讨论实现这一目标的最常见方法。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Global constants as internal variables",
+      "en_html": "Global constants as internal variables",
+      "zh_html": "将全局常量作为内部变量"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Prior to C++17, the following is the easiest and most common solution:",
+      "en_html": "Prior to C++17, the following is the easiest and most common solution:",
+      "zh_html": "在 C++17 之前，以下是最简单且最常见的解决方案："
+    },
+    {
+      "id": "b5",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Create a header file to hold these constants",
+      "en_html": "Create a header file to hold these constants\n",
+      "zh_html": "创建一个头文件来存放这些常量\n"
+    },
+    {
+      "id": "b6",
+      "tag": "li",
+      "words": 19,
+      "en_text": "Inside this header file, define a namespace (discussed in lesson 7.2 -- User-defined namespaces and the scope resolution operator )",
+      "en_html": "Inside this header file, define a namespace (discussed in lesson <a href=\"cpp-tutorial__user-defined-namespaces-and-the-scope-resolution-operator.html\">7.2 -- User-defined namespaces and the scope resolution operator</a>)\n",
+      "zh_html": "在该头文件内部定义一个命名空间（在课程 <a href=\"cpp-tutorial__user-defined-namespaces-and-the-scope-resolution-operator.html\">7.2 -- 用户自定义命名空间与作用域解析运算符</a> 中讨论过）\n"
+    },
+    {
+      "id": "b7",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Add all your constants inside the namespace (make sure they’re constexpr )",
+      "en_html": "Add all your constants inside the namespace (make sure they’re <em>constexpr</em>)\n",
+      "zh_html": "将所有常量添加到该命名空间内（确保它们都是 <em>constexpr</em>）\n"
+    },
+    {
+      "id": "b8",
+      "tag": "li",
+      "words": 8,
+      "en_text": "#include the header file wherever you need it",
+      "en_html": "#include the header file wherever you need it\n",
+      "zh_html": "在任何需要的地方 #include 该头文件\n"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 2,
+      "en_text": "constants.h:",
+      "en_html": "constants.h:",
+      "zh_html": "constants.h："
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Then use the scope resolution operator (::) with the namespace name to the left, and your variable name to the right in order to access your constants in .cpp files:",
+      "en_html": "Then use the scope resolution operator (::) with the namespace name to the left, and your variable name to the right in order to access your constants in .cpp files:",
+      "zh_html": "然后在 .cpp 文件中使用作用域解析运算符（::），左侧为命名空间名称，右侧为你的变量名称，即可访问你的常量："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 61,
+      "en_text": "When this header gets #included into a .cpp file, each of these variables defined in the header will be copied into that code file at the point of inclusion.  Because these variables live outside of a function, they’re treated as global variables within the file they are included into, which is why you can use them anywhere in that file.",
+      "en_html": "When this header gets #included into a .cpp file, each of these variables defined in the header will be copied into that code file at the point of inclusion.  Because these variables live outside of a function, they’re treated as global variables within the file they are included into, which is why you can use them anywhere in that file.",
+      "zh_html": "当这个头文件被 #include 到 .cpp 文件中时，头文件中定义的每一个变量都会在包含点被复制到该代码文件中。因为这些变量位于函数外部，它们在被包含到的文件中被视为全局变量，这就是为什么你可以在该文件的任何地方使用它们。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Because const globals have internal linkage, each .cpp file gets an independent version of the global variable that the linker can’t see.  In most cases, because these are constexpr, the compiler will simply optimize the variables away.",
+      "en_html": "Because const globals have internal linkage, each .cpp file gets an independent version of the global variable that the linker can’t see.  In most cases, because these are constexpr, the compiler will simply optimize the variables away.",
+      "zh_html": "由于 const 全局变量具有内部链接性，每个 .cpp 文件都会得到一个链接器看不见的独立版本全局变量。在大多数情况下，因为这些都是 constexpr，编译器会直接将变量优化掉。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 90,
+      "en_text": "While this is simple (and fine for smaller programs), every time constants.h gets #included into a different code file, each of these variables is copied into the including code file.  Therefore, if constants.h gets included into 20 different code files, each of these variables is duplicated 20 times.  Header guards won’t stop this from happening, as they only prevent a header from being included more than once into a single including file, not from being included one time into multiple different code files.  This introduces two challenges:",
+      "en_html": "While this is simple (and fine for smaller programs), every time <em>constants.h</em> gets #included into a different code file, each of these variables is copied into the including code file.  Therefore, if constants.h gets included into 20 different code files, each of these variables is duplicated 20 times.  Header guards won’t stop this from happening, as they only prevent a header from being included more than once into a single including file, not from being included one time into multiple different code files.  This introduces two challenges:",
+      "zh_html": "虽然这种方法很简单（对于小型程序也完全够用），但每次 <em>constants.h</em> 被 #include 到不同的代码文件中时，这些变量都会被复制到包含它的代码文件中。因此，如果 constants.h 被包含到 20 个不同的代码文件中，这些变量就会被复制 20 份。头文件保护（header guards）无法阻止这种情况发生，因为它们只防止同一个头文件在单个包含文件中被包含超过一次，而不能阻止它被分别包含到多个不同的代码文件中。这会带来两个挑战："
+    },
+    {
+      "id": "b16",
+      "tag": "li",
+      "words": 25,
+      "en_text": "Changing a single constant value would require recompiling every file that includes the constants header, which can lead to lengthy rebuild times for larger projects.",
+      "en_html": "Changing a single constant value would require recompiling every file that includes the constants header, which can lead to lengthy rebuild times for larger projects.\n",
+      "zh_html": "更改单个常量值都需要重新编译每一个包含该常量头文件的文件，这对于大型项目可能会导致漫长的重新构建时间。\n"
+    },
+    {
+      "id": "b17",
+      "tag": "li",
+      "words": 20,
+      "en_text": "If the constants are large in size and can’t be optimized away, this can use a lot of memory.",
+      "en_html": "If the constants are large in size and can’t be optimized away, this can use a lot of memory.\n",
+      "zh_html": "如果这些常量体积较大且无法被优化掉，这可能会占用大量内存。\n"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Advantages:",
+      "en_html": "Advantages:",
+      "zh_html": "优点："
+    },
+    {
+      "id": "b19",
+      "tag": "li",
+      "words": 5,
+      "en_text": "Works prior to C++17.",
+      "en_html": "Works prior to C++17.\n",
+      "zh_html": "在 C++17 之前即可工作。\n"
+    },
+    {
+      "id": "b20",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Can be used in constant expressions in any translation unit that includes them.",
+      "en_html": "Can be used in constant expressions in any translation unit that includes them.\n",
+      "zh_html": "可以在包含它们的任何翻译单元中的常量表达式里使用。\n"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Downsides:",
+      "en_html": "Downsides:",
+      "zh_html": "缺点："
+    },
+    {
+      "id": "b22",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Changing anything in the header file requires recompiling files including the header.",
+      "en_html": "Changing anything in the header file requires recompiling files including the header.\n",
+      "zh_html": "更改头文件中的任何内容都需要重新编译包含该头文件的文件。\n"
+    },
+    {
+      "id": "b23",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Each translation unit including the header gets its own copy of the variable.",
+      "en_html": "Each translation unit including the header gets its own copy of the variable.\n",
+      "zh_html": "每个包含该头文件的翻译单元都会得到该变量的一份独立副本。\n"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Global constants as external variables",
+      "en_html": "Global constants as external variables",
+      "zh_html": "将全局常量作为外部变量"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 21,
+      "en_text": "If you’re actively changing values or adding new constants, the prior solution might be problematic, at least until things settle.",
+      "en_html": "If you’re actively changing values or adding new constants, the prior solution might be problematic, at least until things settle.",
+      "zh_html": "如果你正在频繁修改常量值或添加新常量，前面的方案可能会带来麻烦，至少在一切稳定下来之前是这样。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 65,
+      "en_text": "One way to avoid these problems is by turning these constants into external variables, since we can then have a single variable (initialized once) that is shared across all files.  In this method, we’ll define the constants in a .cpp file (to ensure the definitions only exist in one place), and put forward declarations in the header (which will be included by other files).",
+      "en_html": "One way to avoid these problems is by turning these constants into external variables, since we can then have a single variable (initialized once) that is shared across all files.  In this method, we’ll define the constants in a .cpp file (to ensure the definitions only exist in one place), and put forward declarations in the header (which will be included by other files).",
+      "zh_html": "避免这些问题的一种方法是将这些常量变成外部变量，这样我们就可以拥有一个在所有文件之间共享的单一变量（只初始化一次）。在这种方法中，我们将在 .cpp 文件中定义常量（以确保定义只存在于一处），并将前向声明放在头文件中（供其他文件包含）。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 2,
+      "en_text": "constants.cpp:",
+      "en_html": "constants.cpp:",
+      "zh_html": "constants.cpp："
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 2,
+      "en_text": "constants.h:",
+      "en_html": "constants.h:",
+      "zh_html": "constants.h："
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Use in the code file stays the same:",
+      "en_html": "Use in the code file stays the same:",
+      "zh_html": "代码文件中的用法保持不变："
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 51,
+      "en_text": "Now the symbolic constants will get instantiated only once (in constants.cpp ) instead of in each code file where constants.h is #included, and all uses of these constants will be linked to the version instantiated in constants.cpp .  Any changes made to constants.cpp will require recompiling only constants.cpp .",
+      "en_html": "Now the symbolic constants will get instantiated only once (in <em>constants.cpp</em>) instead of in each code file where <em>constants.h</em> is #included, and all uses of these constants will be linked to the version instantiated in <em>constants.cpp</em>.  Any changes made to <em>constants.cpp</em> will require recompiling only <em>constants.cpp</em>.",
+      "zh_html": "现在，这些符号常量只会在 <em>constants.cpp</em> 中被实例化一次，而不是在每个 #include 了 <em>constants.h</em> 的代码文件中都实例化，所有对这些常量的使用都会链接到 <em>constants.cpp</em> 中实例化的那个版本。对 <em>constants.cpp</em> 所做的任何更改都只需要重新编译 <em>constants.cpp</em> 这一个文件。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 111,
+      "en_text": "However, there are a couple of downsides to this method.  First, because only the variable definitions are constexpr (the forward declarations aren’t, and can’t be), these constants are constant expressions only within the file they are actually defined in ( constants.cpp ).  In other files, the compiler will only see the forward declaration, which doesn’t define a constexpr value (and must be resolved by the linker).  This means outside of the file where they are defined, these variables can’t be used in a constant expression.  Second, because constant expressions can typically be optimized more than runtime expressions, the compiler may not be able to optimize these as much.",
+      "en_html": "However, there are a couple of downsides to this method.  First, because only the variable definitions are constexpr (the forward declarations aren’t, and can’t be), these constants are constant expressions only within the file they are actually defined in (<em>constants.cpp</em>).  In other files, the compiler will only see the forward declaration, which doesn’t define a constexpr value (and must be resolved by the linker).  This means outside of the file where they are defined, these variables can’t be used in a constant expression.  Second, because constant expressions can typically be optimized more than runtime expressions, the compiler may not be able to optimize these as much.",
+      "zh_html": "然而，这种方法也有几个缺点。首先，因为只有变量定义是 constexpr（前向声明不是，也不能是 constexpr），这些常量仅在实际定义它们的文件（<em>constants.cpp</em>）内部才是常量表达式。在其他文件中，编译器只能看到前向声明，而前向声明并没有定义一个 constexpr 值（必须由链接器来解析）。这意味着在定义它们的文件之外，这些变量不能用于常量表达式中。其次，由于常量表达式通常比运行时表达式能获得更多的优化，编译器可能无法对它们进行同等程度的优化。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 28,
+      "en_text": "In order for variables to be usable in compile-time contexts, such as array sizes, the compiler has to see the variable’s definition (not just a forward declaration).",
+      "en_html": "In order for variables to be usable in compile-time contexts, such as array sizes, the compiler has to see the variable’s definition (not just a forward declaration).\n",
+      "zh_html": "为了使变量能够在编译期上下文（例如数组大小）中使用，编译器必须看到变量的定义（而不仅仅是前向声明）。\n"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 65,
+      "en_text": "Because the compiler compiles each source file individually, it can only see variable definitions that appear in the source file being compiled (which includes any included headers). For example, variable definitions in constants.cpp are not visible when the compiler compiles main.cpp . For this reason, constexpr variables cannot be separated into header and source file, they have to be defined in the header file.",
+      "en_html": "Because the compiler compiles each source file individually, it can only see variable definitions that appear in the source file being compiled (which includes any included headers). For example, variable definitions in <em>constants.cpp</em> are not visible when the compiler compiles <em>main.cpp</em>. For this reason, constexpr variables cannot be separated into header and source file, they have to be defined in the header file.",
+      "zh_html": "因为编译器是单独编译每个源文件的，它只能看到出现在当前正在编译的源文件（包括任何被包含的头文件）中的变量定义。例如，<em>constants.cpp</em> 中的变量定义在编译器编译 <em>main.cpp</em> 时是不可见的。出于这个原因，constexpr 变量不能拆分为头文件和源文件，它们必须定义在头文件中。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 68,
+      "en_text": "Given the above downsides, prefer defining your constants in a header file (either per the prior section, or per the next section).  If you find that the values for your constants are changing a lot (e.g. because you are tuning the program) and this is leading to long compilation times, you can temporarily move just the offending constants into a .cpp file (using this method) as needed.",
+      "en_html": "Given the above downsides, prefer defining your constants in a header file (either per the prior section, or per the next section).  If you find that the values for your constants are changing a lot (e.g. because you are tuning the program) and this is leading to long compilation times, you can temporarily move just the offending constants into a .cpp file (using this method) as needed.",
+      "zh_html": "鉴于上述缺点，建议优先在头文件中定义常量（按照上一节或下一节的方法）。如果你发现常量的值经常变动（例如因为你正在调优程序）并导致编译时间过长，你可以根据需要临时将那些频繁变动的常量（使用本节的方法）移入 .cpp 文件中。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Advantages:",
+      "en_html": "Advantages:",
+      "zh_html": "优点："
+    },
+    {
+      "id": "b38",
+      "tag": "li",
+      "words": 5,
+      "en_text": "Works prior to C++17.",
+      "en_html": "Works prior to C++17.\n",
+      "zh_html": "在 C++17 之前即可工作。\n"
+    },
+    {
+      "id": "b39",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Only one copy of each variable is required.",
+      "en_html": "Only one copy of each variable is required.\n",
+      "zh_html": "每个变量只需要一份副本。\n"
+    },
+    {
+      "id": "b40",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Only requires recompilation of one file if the value of a constant changes.",
+      "en_html": "Only requires recompilation of one file if the value of a constant changes.\n",
+      "zh_html": "如果常量值发生变化，只需要重新编译一个文件。\n"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Disadvantages:",
+      "en_html": "Disadvantages:",
+      "zh_html": "缺点："
+    },
+    {
+      "id": "b42",
+      "tag": "li",
+      "words": 15,
+      "en_text": "Forward declarations and variable definitions are in separate files, and must be kept in sync.",
+      "en_html": "Forward declarations and variable definitions are in separate files, and must be kept in sync.\n",
+      "zh_html": "前向声明和变量定义位于不同的文件中，必须保持同步。\n"
+    },
+    {
+      "id": "b43",
+      "tag": "li",
+      "words": 15,
+      "en_text": "Variables not usable in constant expressions outside of the file in which they are defined.",
+      "en_html": "Variables not usable in constant expressions outside of the file in which they are defined.\n",
+      "zh_html": "变量在定义它们的文件之外不能用于常量表达式。\n"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Global constants as inline variables C++17",
+      "en_html": "Global constants as inline variables <span class=\"cpp-section-pill cpp-section-standard\">C++17</span>",
+      "zh_html": "将全局常量作为内联变量 <span class=\"cpp-section-pill cpp-section-standard\">C++17</span>"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 65,
+      "en_text": "In lesson 7.9 -- Inline functions and variables , we covered inline variables, which are variables that can have more than one definition, so long as those definitions are identical.  By making our constexpr variables inline, we can define them in a header file and then #include them into any .cpp file that requires them.  This avoids both ODR violations and the downside of duplicated variables.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__inline-functions-and-variables.html\">7.9 -- Inline functions and variables</a>, we covered inline variables, which are variables that can have more than one definition, so long as those definitions are identical.  By making our constexpr variables inline, we can define them in a header file and then #include them into any .cpp file that requires them.  This avoids both ODR violations and the downside of duplicated variables.",
+      "zh_html": "在课程 <a href=\"cpp-tutorial__inline-functions-and-variables.html\">7.9 -- 内联函数与内联变量</a> 中，我们介绍了内联变量——只要多个定义完全一致，就允许拥有多个定义的变量。通过将我们的 constexpr 变量设为 inline，我们可以把它们定义在头文件中，然后 #include 到任何需要它们的 .cpp 文件中。这既避免了违反 ODR，又避免了变量副本重复的缺点。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "A reminder",
+      "en_html": "A reminder",
+      "zh_html": "温馨提示"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Constexpr functions are implicitly inline, but constexpr variables are not implicitly inline.  If you want an inline constexpr variable, you must explicitly mark it as inline .",
+      "en_html": "Constexpr functions are implicitly inline, but constexpr variables are not implicitly inline.  If you want an inline constexpr variable, you must explicitly mark it as <code>inline</code>.\n",
+      "zh_html": "constexpr 函数是隐式内联的，但 constexpr 变量并不是隐式内联的。如果你想要一个 inline constexpr 变量，必须显式地将其标记为 <code>inline</code>。\n"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Inline variables have external linkage by default, so that they are visible to the linker.  This is necessary so the linker can de-duplicate the definitions.",
+      "en_html": "Inline variables have external linkage by default, so that they are visible to the linker.  This is necessary so the linker can de-duplicate the definitions.",
+      "zh_html": "内联变量默认具有外部链接性，因此对链接器可见。这是必需的，以便链接器能够对定义进行去重。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 37,
+      "en_text": "Non-inline constexpr variables have internal linkage.  If included into multiple translation units, each translation unit will get its own copy of the variable.  This is not an ODR violation because they are not exposed to the linker.",
+      "en_html": "Non-inline constexpr variables have internal linkage.  If included into multiple translation units, each translation unit will get its own copy of the variable.  This is not an ODR violation because they are not exposed to the linker.\n",
+      "zh_html": "非内联的 constexpr 变量具有内部链接性。如果被包含到多个翻译单元中，每个翻译单元都会得到该变量的一份独立副本。这并不违反 ODR，因为它们没有暴露给链接器。\n"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 2,
+      "en_text": "constants.h:",
+      "en_html": "constants.h:",
+      "zh_html": "constants.h："
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 27,
+      "en_text": "We can include constants.h into as many code files as we want, but these variables will only be instantiated once and shared across all code files.",
+      "en_html": "We can include <code>constants.h</code> into as many code files as we want, but these variables will only be instantiated once and shared across all code files.",
+      "zh_html": "我们可以将 <code>constants.h</code> 包含到任意多个代码文件中，但这些变量只会实例化一次，并在所有代码文件之间共享。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 23,
+      "en_text": "This method does retain the downside of requiring every file that includes the constants header be recompiled if any constant value is changed.",
+      "en_html": "This method does retain the downside of requiring every file that includes the constants header be recompiled if any constant value is changed.",
+      "zh_html": "这种方法仍然保留了一个缺点：如果任何常量值发生改变，仍然需要重新编译所有包含该常量头文件的文件。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Advantages:",
+      "en_html": "Advantages:",
+      "zh_html": "优点："
+    },
+    {
+      "id": "b56",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Can be used in constant expressions in any translation unit that includes them.",
+      "en_html": "Can be used in constant expressions in any translation unit that includes them.\n",
+      "zh_html": "可以在包含它们的任何翻译单元中的常量表达式里使用。\n"
+    },
+    {
+      "id": "b57",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Only one copy of each variable is required.",
+      "en_html": "Only one copy of each variable is required.\n",
+      "zh_html": "每个变量只需要一份副本。\n"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Downsides:",
+      "en_html": "Downsides:",
+      "zh_html": "缺点："
+    },
+    {
+      "id": "b59",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Only works in C++17 onward.",
+      "en_html": "Only works in C++17 onward.\n",
+      "zh_html": "仅适用于 C++17 及更高版本。\n"
+    },
+    {
+      "id": "b60",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Changing anything in the header file requires recompiling files including the header.",
+      "en_html": "Changing anything in the header file requires recompiling files including the header.\n",
+      "zh_html": "更改头文件中的任何内容都需要重新编译包含该头文件的文件。\n"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 22,
+      "en_text": "If you need global constants and your compiler is C++17 capable, prefer defining inline constexpr global variables in a header file.",
+      "en_html": "If you need global constants and your compiler is C++17 capable, prefer defining inline constexpr global variables in a header file.\n",
+      "zh_html": "如果你需要全局常量，并且你的编译器支持 C++17，优先在头文件中定义 inline constexpr 全局变量。\n"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 2,
+      "en_text": "A reminder",
+      "en_html": "A reminder",
+      "zh_html": "温馨提示"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Use std::string_view for constexpr strings.  We cover this in lesson 5.8 -- Introduction to std::string_view .",
+      "en_html": "Use <code>std::string_view</code> for <code>constexpr</code> strings.  We cover this in lesson <a href=\"cpp-tutorial__introduction-to-stdstring_view.html\">5.8 -- Introduction to std::string_view</a>.\n",
+      "zh_html": "对于 <code>constexpr</code> 字符串，请使用 <code>std::string_view</code>。我们在课程 <a href=\"cpp-tutorial__introduction-to-stdstring_view.html\">5.8 -- std::string_view 简介</a> 中介绍这一点。\n"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 21,
+      "en_text": "We summarize the scope, duration, and linkage of various kinds of variables in lesson 7.12 -- Scope, duration, and linkage summary .",
+      "en_html": "We summarize the scope, duration, and linkage of various kinds of variables in lesson <a href=\"cpp-tutorial__scope-duration-and-linkage-summary.html\">7.12 -- Scope, duration, and linkage summary</a>.\n",
+      "zh_html": "我们在课程 <a href=\"cpp-tutorial__scope-duration-and-linkage-summary.html\">7.12 -- 作用域、存储期与链接性总结</a> 中汇总了各类变量的作用域、存储期和链接性。\n"
+    },
+    {
+      "id": "b67",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b68",
+      "tag": "div",
+      "words": 5,
+      "en_text": "7.11 Static local variables",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">7.11</span>Static local variables\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">7.11</span>静态局部变量\n      "
+    },
+    {
+      "id": "b69",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b70",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b71",
+      "tag": "div",
+      "words": 6,
+      "en_text": "7.9 Inline functions and variables",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">7.9</span>Inline functions and variables\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">7.9</span>内联函数与内联变量\n      "
+    }
+  ]
+}

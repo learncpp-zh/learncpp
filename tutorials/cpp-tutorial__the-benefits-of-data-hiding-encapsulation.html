@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14.8 — 数据隐藏（封装）的好处 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/the-benefits-of-data-hiding-encapsulation/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.8 — 数据隐藏（封装）的好处</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在前面的一课（<a href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">14.5 -- 公有、私有成员与访问说明符</a>）中，我们提到类的成员变量通常设为 private。初次学习类的程序员常常难以理解为什么要这样做。毕竟，把变量设为私有意味着外部公众无法直接访问它们。往好了说，这让编写类变得更麻烦；往坏了说，这似乎完全多此一举（尤其是当我们还为私有成员数据提供公有访问函数的时候）。</p>
+<p data-tx-id="b2">这个问题的答案如此基础且重要，以至于我们要专门用一整课来探讨这个主题！</p>
+<p data-tx-id="b3">让我们从一个比喻开始。</p>
+<p data-tx-id="b4">在现代生活中，我们会使用许多机械或电子设备。你用遥控器开关电视；踩下油门让汽车前进；拨动开关打开电灯。所有这些设备都有一个共同点：它们都提供了一个简单的用户界面（一组按钮、一个踏板、一个开关等），让你能够执行关键操作。</p>
+<p data-tx-id="b5">这些设备实际是如何运作的，则对你隐藏了起来。当你按下遥控器上的按钮时，你无需知道遥控器是如何与电视通信的；当你踩下汽车油门时，你无需知道内燃机是如何驱动车轮转动的；当你拍照时，你无需知道传感器是如何采集光线并将其转化为像素图像的。</p>
+<p data-tx-id="b6">这种接口（interface）与实现（implementation）的分离非常有用，因为它让我们无需理解对象的工作原理就能使用它们——我们只需了解如何与它们交互即可。这极大地降低了使用这些对象的复杂度，也增加了我们能够驾驭的对象数量。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">类类型中的实现与接口</p>
+<p data-tx-id="b8">出于类似的原因，接口与实现的分离在编程中也同样有用。不过首先，让我们明确在类类型中“接口”和“实现”分别指什么。</p>
+<p data-tx-id="b9">类类型的 <strong>interface（接口，也称 class interface）</strong>定义了类类型的使用者将如何与该类类型的对象进行交互。由于只有公有成员才能从类类型外部访问，因此类类型的公有成员构成了它的接口。正因如此，由公有成员组成的接口有时也被称为 <strong>公有接口（public interface）</strong>。</p>
+<p data-tx-id="b10">接口是类的作者与类的使用者之间的一份隐式契约。如果现有的接口被改动，任何使用它的代码都可能崩溃。因此，确保我们类类型的接口设计良好且保持稳定（不经常变动）非常重要。</p>
+<p data-tx-id="b11">类类型的 <strong>实现（implementation）</strong>由实际使类按预期运行的代码组成。这既包括用于存储数据的成员变量，也包括包含程序逻辑并操纵这些成员变量的成员函数体。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-1" style="clear: both">数据隐藏（Data hiding）</p>
+<p data-tx-id="b13">在编程中，<strong>data hiding（数据隐藏</strong>，也称 <strong>information hiding，信息隐藏</strong> 或 <strong>data abstraction，数据抽象</strong>）是一种通过向用户隐藏（使其不可访问）程序自定义数据类型的实现细节，从而强制分离接口与实现的技术。</p>
+<p data-tx-id="b14">在 C++ 类类型中实现数据隐藏非常简单。首先，我们确保类类型的数据成员是 private 的（使得用户无法直接访问它们）。成员函数体内部的语句本来就已经对用户不可直接访问，因此那里无需额外操作。接着，我们确保成员函数是 public 的，以便用户能够调用它们。</p>
+<p data-tx-id="b15">通过遵循这些规则，我们强制类类型的使用者必须通过公有接口来操纵对象，并防止他们直接访问实现细节。</p>
+<p data-tx-id="b16">C++ 中定义的类应当使用数据隐藏。事实上，标准库提供的所有类都是这样做的。而 struct 则不应当使用数据隐藏，因为拥有非公有成员会使它们无法被视为聚合类型。</p>
+<p data-tx-id="b17">以这种方式定义类需要类的作者多花一点心思，而要求类的使用者通过公有接口来操作，表面上似乎也比直接开放成员变量麻烦一些。但这样做带来了大量有益的好处，有助于提升类的可复用性和可维护性。本课剩下的部分，我们将逐一讨论这些好处。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b18">术语说明（Nomenclature）</p>
+<p data-tx-id="b19">在编程中，<strong>封装（encapsulation）</strong>一词通常指以下两种含义之一：</p>
+<ul>
+<li data-tx-id="b20">将一项或多项内容包裹在某种容器之中。</li>
+<li data-tx-id="b21">将数据以及用于操作该数据实例的函数打包在一起。</li>
+</ul>
+<p data-tx-id="b22">在 C++ 中，一个同时拥有数据以及用于创建和操纵该类对象的公有接口的类类型，就是被封装的（encapsulated）。由于封装是数据隐藏的前提，且数据隐藏是一项如此重要的技术，因此按照惯例，“封装”一词通常也包含了数据隐藏的含义。</p>
+<p data-tx-id="b23">在本教程系列中，我们默认所有封装的类都实现了数据隐藏。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-2" style="clear: both">数据隐藏使类更易于使用，并降低复杂度</p>
+<p data-tx-id="b25">要使用一个封装好的类，你无需知道它是如何实现的。你只需要了解它的接口：有哪些公有成员函数可用、它们接收什么实参，以及它们返回什么值。</p>
+<p data-tx-id="b26">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string_view sv{ "Hello, world!" };
+    std::cout &lt;&lt; sv.length();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b27">在这个简短的程序中，<code>std::string_view</code> 内部是如何实现的细节并没有暴露给我们。我们看不到 <code>std::string_view</code> 有多少个数据成员、它们叫什么名字、是什么类型，也不知道 <code>length()</code> 成员函数是如何返回所观察字符串的长度的。</p>
+<p data-tx-id="b28">最棒的是，我们根本不需要知道！程序直接就能正常运行。我们只需要知道如何初始化一个 <code>std::string_view</code> 类型的对象，以及 <code>length()</code> 成员函数会返回什么。</p>
+<p data-tx-id="b29">不必关心这些细节极大地降低了程序的复杂度，进而减少了出错的可能。相比其他任何理由，这正是封装最核心的优势。</p>
+<p data-tx-id="b30">试想一下，如果每次使用 <code>std::string</code>、<code>std::vector</code> 或 <code>std::cout</code> 都必须先弄懂它们的内部实现，C++ 该会变得多么复杂！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-3" style="clear: both">数据隐藏使我们能够维护不变式</p>
+<p data-tx-id="b32">回到类的入门课程（<a href="cpp-tutorial__introduction-to-classes.html">14.2 -- 类简介</a>），我们介绍了 <em>类不变式（class invariant）</em>的概念，即为了使对象保持在有效状态，在对象的整个生命周期内必须保持为真的条件。</p>
+<p data-tx-id="b33">考虑下面这个程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+struct Employee // members are public by default
+{
+    std::string name{ "John" };
+    char firstInitial{ 'J' }; // should match first initial of name
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Employee " &lt;&lt; name &lt;&lt; " has first initial " &lt;&lt; firstInitial &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    Employee e{}; // defaults to "John" and 'J'
+    e.print();
+
+    e.name = "Mark"; // change employee's name to "Mark"
+    e.print(); // prints wrong initial
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b34">该程序输出：</p>
+<pre>John has first initial J
+Mark has first initial J
+</pre>
+<p data-tx-id="b35">我们的 <code>Employee</code> 结构体有一个类不变式：<code>firstInitial</code> 应当始终等于 <code>name</code> 的第一个字符。如果这一条在任何时候不成立，那么 <code>print()</code> 函数就会出错。</p>
+<p data-tx-id="b36">由于 <code>name</code> 成员是公有的，<code>main()</code> 中的代码可以直接把 <code>e.name</code> 设为 <code>"Mark"</code>，而 <code>firstInitial</code> 成员却没有得到更新。我们的不变式被破坏了，第二次调用 <code>print()</code> 就无法按预期工作。</p>
+<p data-tx-id="b37">当我们把类的实现直接暴露给用户时，用户就得负责维护所有的不变式——而他们很可能做不到（要么做错了，要么干脆忘了）。把这个负担强加给用户会增加大量复杂度。</p>
+<p data-tx-id="b38">让我们重写这个程序，把成员变量设为私有，并暴露一个成员函数来设置 Employee 的姓名：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Employee // members are private by default
+{
+    std::string m_name{};
+    char m_firstInitial{};
+
+public:
+    void setName(std::string_view name)
+    {
+        m_name = name;
+        m_firstInitial = name.front(); // use std::string::front() to get first letter of `name`
+    }
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " has first initial " &lt;&lt; m_firstInitial &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    Employee e{};
+    e.setName("John");
+    e.print();
+
+    e.setName("Mark");
+    e.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b39">现在这个程序按预期工作了：</p>
+<pre>John has first initial J
+Mark has first initial M
+</pre>
+<p data-tx-id="b40">从用户的角度来看，唯一的变化是不再直接给 <code>name</code> 赋值，而是调用成员函数 <code>setName()</code>，由它同时完成设置 <code>m_name</code> 和 <code>m_firstInitial</code> 的工作。用户从此彻底摆脱了维护这一不变式的负担！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b41" id="sec-4" style="clear: both">数据隐藏使我们能够更好地进行错误检测（与处理）</p>
+<p data-tx-id="b42">在上面的程序中，<code>m_firstInitial</code> 必须匹配 <code>m_name</code> 首字符的这个不变式之所以存在，是因为 <code>m_firstInitial</code> 独立于 <code>m_name</code> 存在。我们可以通过用一个返回首字母的成员函数替代数据成员 <code>m_firstInitial</code> 来消除这个特定不变式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Employee
+{
+    std::string m_name{ "John" };
+
+public:
+    void setName(std::string_view name)
+    {
+        m_name = name;
+    }
+
+    // use std::string::front() to get first letter of `m_name`
+    char firstInitial() const { return m_name.front(); }
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " has first initial " &lt;&lt; firstInitial() &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    Employee e{}; // defaults to "John"
+    e.setName("Mark");
+    e.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b43">然而，这个程序还有另一个类不变式。花点时间看看你能不能找出来。我们就在这儿等着，顺便看着油漆慢慢晾干……</p>
+<p data-tx-id="b44">答案是：<code>m_name</code> 不应该是一个空字符串（因为每个 <code>Employee</code> 都应该有名字）。如果把 <code>m_name</code> 设为空字符串，不会立刻发生坏事；但随后如果调用了 <code>firstInitial()</code>，<code>std::string</code> 的 <code>front()</code> 成员函数就会尝试获取空字符串的第一个字母，从而导致未定义行为。</p>
+<p data-tx-id="b45">理想情况下，我们希望彻底防止 <code>m_name</code> 变成空字符串。</p>
+<p data-tx-id="b46">如果用户拥有对 <code>m_name</code> 成员的公有访问权限，他们就可以直接写 <code>m_name = ""</code>，对此我们毫无办法。</p>
+<p data-tx-id="b47">然而，由于我们强制用户必须通过公有接口函数 <code>setName()</code> 来设置 <code>m_name</code>，我们就可以让 <code>setName()</code> 校验用户传入的名字是否有效。如果名字非空，就将其赋给 <code>m_name</code>；如果名字是空字符串，我们可以采取多种响应措施：</p>
+<ul>
+<li data-tx-id="b48">忽略将名字设为 “” 的请求并直接返回给调用方。</li>
+<li data-tx-id="b49">触发断言（Assert out）。</li>
+<li data-tx-id="b50">抛出异常（Throw an exception）。</li>
+<li data-tx-id="b51">跳一段 Hokey Pokey 舞。等等，这个不算。</li>
+</ul>
+<p data-tx-id="b52">关键在于，我们可以检测到误用，并按照我们认为最合适的方式来处理它。至于如何最有效地处理这类情况，则是另一天的主题了。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-5" style="clear: both">数据隐藏使得在不破坏现有程序的前提下修改实现细节成为可能</p>
+<p data-tx-id="b54">考虑下面这个简单的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Something
+{
+    int value1 {};
+    int value2 {};
+    int value3 {};
+};
+
+int main()
+{
+    Something something;
+    something.value1 = 5;
+    std::cout &lt;&lt; something.value1 &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b55">虽然这个程序能正常工作，但如果我们决定修改类的内部实现细节，改成下面这样，会发生什么呢？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Something
+{
+    int value[3] {}; // uses an array of 3 values
+};
+
+int main()
+{
+    Something something;
+    something.value1 = 5;
+    std::cout &lt;&lt; something.value1 &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b56">我们还没有学过数组，不过别担心。这里的重点是，这个程序不再能通过编译，因为名为 <code>value1</code> 的成员已经不存在了，而 <code>main()</code> 中的一条语句还在使用那个标识符。</p>
+<p data-tx-id="b57">数据隐藏赋予了我们修改类的内部实现而不会破坏使用它们的程序的能力。</p>
+<p data-tx-id="b58">下面是该类最初版本的封装版，它使用函数来访问 <code>m_value1</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Something
+{
+private:
+    int m_value1 {};
+    int m_value2 {};
+    int m_value3 {};
+
+public:
+    void setValue1(int value) { m_value1 = value; }
+    int getValue1() const { return m_value1; }
+};
+
+int main()
+{
+    Something something;
+    something.setValue1(5);
+    std::cout &lt;&lt; something.getValue1() &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b59">现在，让我们把类的实现改回数组：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Something
+{
+private:
+    int m_value[3]; // note: we changed the implementation of this class!
+
+public:
+    // We have to update any member functions to reflect the new implementation
+    void setValue1(int value) { m_value[0] = value; }
+    int getValue1() const { return m_value[0]; }
+};
+
+int main()
+{
+    // But our programs that use the class do not need to be updated!
+    Something something;
+    something.setValue1(5);
+    std::cout &lt;&lt; something.getValue1() &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b60">由于我们没有改变类的公有接口，使用该接口的程序完全不需要做任何修改，依然能一模一样地正常运行。</p>
+<p data-tx-id="b61">打个比方，如果有小精灵半夜溜进你家，把你电视遥控器的内部元件换成了一种不同（但兼容）的技术，你大概根本不会察觉到任何异样！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b62" id="sec-6" style="clear: both">带接口的类更容易调试</p>
+<p data-tx-id="b63">最后，当程序出错时，封装还能帮助你更轻松地调试。通常当程序不能正常运行时，是因为某个成员变量被赋予了错误的值。如果任何人都能直接修改该成员变量，追查究竟是哪段代码把成员变量改成了错误的值就会非常困难。这可能需要你在所有修改该成员变量的语句上打断点——而这样的语句可能有非常多处。</p>
+<p data-tx-id="b64">然而，如果一个成员只能通过单一的成员函数来修改，那么你只需在这一个函数上打断点，就能观察到每个调用方是如何改变该值的。这会让找出“罪魁祸首”变得容易得多。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b65" id="sec-7" style="clear: both"><a name="prefer-non-member-functions"></a>优先使用非成员函数而非成员函数 <a href="#prefer-non-member-functions"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b66">在 C++ 中，如果一个函数可以合理地实现为非成员函数，那么优先将其实现为非成员函数，而不是成员函数。</p>
+<p data-tx-id="b67">这样做有诸多好处：</p>
+<ul>
+<li data-tx-id="b68">非成员函数不属于类的接口。因此，你的类的接口会更小巧、更直观，使类更容易理解。</li>
+<li data-tx-id="b69">非成员函数能够强制保持封装性，因为这类函数必须通过类的公有接口来工作，不会因为图方便而直接去访问内部实现。</li>
+<li data-tx-id="b70">当修改类的内部实现时，无需考虑非成员函数（只要接口没有发生不兼容的变动）。</li>
+<li data-tx-id="b71">非成员函数往往更容易调试。</li>
+<li data-tx-id="b72">包含特定应用数据和逻辑的非成员函数可以与类中可复用的部分分离开来。</li>
+</ul>
+<p data-tx-id="b73">如果你之前有现代 OOP 语言（如 Java 或 C#）的经验，这一做法可能会让你感到意外。那些语言采用了不同的概念模型：类是宇宙的中心，一切都围绕着类转。因此，这些语言把成员函数放在最核心的位置（事实上，Java 和 C# 甚至不支持非成员函数）。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b74">最佳实践（Best practice）</p>
+<p data-tx-id="b75">尽可能优先将函数实现为非成员函数（尤其是包含特定应用数据或逻辑的函数）。</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b76">小贴士（Tip）</p>
+<p data-tx-id="b77">下面是一份关于何时将函数设为成员函数 vs 非成员函数的简化指南：</p>
+<ul>
+<li data-tx-id="b78">在必须使用成员函数时使用成员函数。C++ 要求某些特定种类的函数必须定义为成员函数。我们将在下一课讲构造函数时看到一个例子；其他的还包括析构函数（destructor）、虚函数（virtual function）以及某些特定运算符。</li>
+<li data-tx-id="b79">当函数需要访问不应暴露的 private（或 protected）数据时，优先使用成员函数。</li>
+<li data-tx-id="b80">其他情况则优先使用非成员函数（尤其是那些不修改对象状态的函数）。</li>
+</ul>
+<p data-tx-id="b81">后两条也有例外情况——我们会在讨论相关主题时逐步介绍其中一部分。</p>
+<p data-tx-id="b82">一个常见但棘手的情况是：为了优先使用非成员函数，不得不在类中添加访问函数来配合。这时，你需要权衡利弊。</p>
+<ul>
+<li data-tx-id="b83">添加访问函数意味着要新建一两个成员函数（getter 以及可能的 setter），这会增大类接口的体积和复杂度。除非你能在多个地方复用这些新增的访问函数，否则这样做可能得不偿失。</li>
+<li data-tx-id="b84">不要为本不应被直接访问的数据（例如内部状态）或会让用户有机会破坏类不变式的数据添加访问函数。</li>
+</ul>
+</div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b85">相关内容</p>
+<p data-tx-id="b86">Scott Meyers 的文章 <a href="https://embeddedartistry.com/fieldatlas/how-non-member-functions-improve-encapsulation/">非成员函数如何改善封装性（How Non-Member Functions Improve Encapsulation）</a> 对优先使用非成员函数的理念进行了更深入的探讨。</p></div>
+<p data-tx-id="b87">让我们用三个相似的例子来演示这一点，按从最差到最佳的顺序排列：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Yogurt
+{
+    std::string m_flavor{ "vanilla" };
+
+public:
+    void setFlavor(std::string_view flavor)
+    {
+        m_flavor = flavor;
+    }
+
+    const std::string&amp; getFlavor() const { return m_flavor; }
+
+    // Worst: member function print() uses direct access to m_flavor when getter exists
+    void print() const
+    {
+        std::cout &lt;&lt; "The yogurt has flavor " &lt;&lt; m_flavor &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    Yogurt y{};
+    y.setFlavor("cherry");
+    y.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b88">上面是最差的版本。<code>print()</code> 成员函数在已经存在 flavor getter 的情况下，依然直接访问了 <code>m_flavor</code>。如果类的实现日后更新，<code>print()</code> 也很可能需要跟着修改。而且 <code>print()</code> 打印的字符串是特定于当前应用的（另一个使用该类的应用可能想打印别的内容，这就不得不克隆或修改该类）。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Yogurt
+{
+    std::string m_flavor{ "vanilla" };
+
+public:
+    void setFlavor(std::string_view flavor)
+    {
+        m_flavor = flavor;
+    }
+
+    const std::string&amp; getFlavor() const { return m_flavor; }
+
+    // Better: member function print() has no direct access to members
+    void print(std::string_view prefix) const
+    {
+        std::cout &lt;&lt; prefix &lt;&lt; ' ' &lt;&lt; getFlavor() &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    Yogurt y{};
+    y.setFlavor("cherry");
+    y.print("The yogurt has flavor");
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b89">上面这个版本好一些，但仍不够理想。<code>print()</code> 依然是成员函数，不过至少现在它不再直接访问任何数据成员了。如果类的实现日后更新，我们仍需要检查 <code>print()</code> 以确认它是否需要修改（尽管实际上不需要）。<code>print()</code> 函数的前缀现在参数化了，使我们能够把前缀移到非成员函数 <code>main()</code> 中。但该函数仍然对输出格式施加了限制（例如它总是按“前缀、空格、口味、换行”的格式打印）。如果这不能满足某个应用的需要，就得再添加另一个函数。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+class Yogurt
+{
+    std::string m_flavor{ "vanilla" };
+
+public:
+    void setFlavor(std::string_view flavor)
+    {
+        m_flavor = flavor;
+    }
+
+    const std::string&amp; getFlavor() const { return m_flavor; }
+};
+
+// Best: non-member function print() is not part of the class interface
+void print(const Yogurt&amp; y)
+{
+        std::cout &lt;&lt; "The yogurt has flavor " &lt;&lt; y.getFlavor() &lt;&lt; '\n';
+}
+
+int main()
+{
+    Yogurt y{};
+    y.setFlavor("cherry");
+    print(y);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b90">上面这个版本是最好的。<code>print()</code> 现在是一个非成员函数，它不直接访问任何成员。如果类的实现日后发生变化，完全不需要去检查 <code>print()</code>。此外，每个应用都可以提供自己的 <code>print()</code> 函数，完全按照该应用想要的方式进行打印。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b91" id="sec-8" style="clear: both">类成员声明的顺序</p>
+<p data-tx-id="b92">在类外部编写代码时，我们必须先声明变量和函数，然后才能使用它们。但在类内部，这条限制并不存在。正如 <a href="cpp-tutorial__member-functions.html">14.3 -- 成员函数</a> 一课中提到的，我们可以按任意喜欢的顺序排列成员。</p>
+<p data-tx-id="b93">那么我们应当如何排列它们呢？</p>
+<p data-tx-id="b94">这里有两种流派：</p>
+<ul>
+<li data-tx-id="b95">先列出私有成员，再列出公有成员函数。这遵循了传统的“先声明后使用”风格。任何查看你类代码的人在看到数据成员被使用之前，就能先看到你是如何定义它们的，这有助于阅读和理解实现细节。</li>
+<li data-tx-id="b96">先列出公有成员，把私有成员放在底部。因为使用你类的人最关心的是公有接口，把公有成员放在最前面能让他们在顶部就看到所需信息，而把（最不重要的）实现细节放在最后。</li>
+</ul>
+<p data-tx-id="b97">在现代 C++ 中，第二种方式（公有成员放前面）更常被推荐，尤其是对于需要与其他开发者共享的代码。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b98">最佳实践（Best practice）</p>
+<p data-tx-id="b99">先声明 public 成员，接着是 protected 成员，最后是 private 成员。这能突出公有接口，并淡化实现细节。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b100">作者注</p>
+<p data-tx-id="b101">本网站上的绝大多数示例使用的声明顺序与上述建议相反。这在一定程度上是历史原因，但也因为我们发现在学习语言机制时，这种顺序更符合直觉——因为在学习阶段，我们关注的是实现细节，并剖析事物是如何运作的。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b102">进阶阅读</p>
+<p data-tx-id="b103"><a href="https://google.github.io/styleguide/cppguide.html#Declaration_Order">Google C++ 风格指南</a> 推荐以下顺序：</p>
+<ul>
+<li data-tx-id="b104">类型与类型别名（typedef、using、enum、嵌套的 struct 和 class，以及友元类型）</li>
+<li data-tx-id="b105">静态常量</li>
+<li data-tx-id="b106">工厂函数（Factory functions）</li>
+<li data-tx-id="b107">构造函数与赋值运算符</li>
+<li data-tx-id="b108">析构函数</li>
+<li data-tx-id="b109">所有其他函数（静态与非静态成员函数，以及友元函数）</li>
+<li data-tx-id="b110">数据成员（静态与非静态）</li>
+</ul>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-constructors.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b111">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b112"><span class="nav-button-lesson-number">14.9</span>构造函数简介
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__member-functions-returning-references-to-data-members.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b114">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b115"><span class="nav-button-lesson-number">14.7</span>返回数据成员引用的成员函数
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

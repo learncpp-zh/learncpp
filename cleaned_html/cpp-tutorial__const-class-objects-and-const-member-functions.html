@@ -1,0 +1,284 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.4 — Const class objects and const member functions</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__constant-variables-named-constants.html">5.1 -- Constant variables (named constants)</a>, you learned that objects of a fundamental data type (<code>int</code>, <code>double</code>, <code>char</code>, etc…) can be made constant via the <code>const</code> keyword.  All const variables must be initialized at time of creation.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int x;      // compile error: not initialized
+const int y{};    // ok: value initialized
+const int z{ 5 }; // ok: list initialized</code></pre>
+<p data-tx-id="b2">Similarly, class type objects (struct, classes, and unions) can also be made const by using the <code>const</code> keyword.  Such objects must also be initialized at the time of creation.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const class type object
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">Just like with normal variables, you’ll generally want to make your class type objects const (or constexpr) when you need to ensure they aren’t modified after creation.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" style="clear: both">Modifying the data members of const objects is disallowed</p>
+<p data-tx-id="b5">Once a const class type object has been initialized, any attempt to modify the data members of the object is disallowed, as it would violate the const-ness of the object.  This includes both changing member variables directly (if they are public), or calling member functions that set the value of member variables.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void incrementDay()
+    {
+        ++day;
+    }
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const
+
+    today.day += 1;        // compile error: can't modify member of const object
+    today.incrementDay();  // compile error: can't call member function that modifies member of const object
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b6" style="clear: both">Const objects may not call non-const member functions</p>
+<p data-tx-id="b7">You may be surprised to find that this code also causes a compilation error:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print()
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const
+
+    today.print();  // compile error: can't call non-const member function
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">Even though <code>print()</code> does not try to modify a member variable, our call to <code>today.print()</code> is still a const violation.  This happens because the <code>print()</code> member function itself is not declared as const.  The compiler won’t let us call a non-const member function on a const object.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" style="clear: both">Const member functions</p>
+<p data-tx-id="b10">To address the above issue, we need to make <code>print()</code> a const member function.  A <strong>const member function</strong> is a member function that guarantees it will not modify the object or call any non-const member functions (as they may modify the object).</p>
+<p data-tx-id="b11">Making <code>print()</code> a const member function is easy -- we simply append the <code>const</code> keyword to the function prototype, after the parameter list, but before the function body:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print() const // now a const member function
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const
+
+    today.print();  // ok: const object can call const member function
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">In the above example, <code>print()</code> has been made a const member function, which means we can call it on const objects (such as <code>today</code>).</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">For advanced readers</p>
+<p data-tx-id="b14">For member functions defined outside of the class definition, the <code>const</code> keyword must be used on both the function declaration in the class definition, and on the function definition outside the class definition.  We show an example of this in lesson <a href="cpp-tutorial__classes-and-header-files.html">15.2 -- Classes and header files</a>.</p>
+<p data-tx-id="b15">Constructors may not be made const, as they need to initialize the members of the object, which requires modifying them.  We cover constructors in lesson <a href="cpp-tutorial__introduction-to-constructors.html">14.9 -- Introduction to constructors</a>.
+</p></div>
+<p data-tx-id="b16">A const member function that attempts to change a data member or call a non-const member function will cause a compiler error to occur.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void incrementDay() const // made const
+    {
+        ++day; // compile error: const function can't modify member
+    }
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const
+
+    today.incrementDay();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">In this example, <code>incrementDay()</code> has been marked as a const member function, but it attempts to change <code>day</code>.  This will cause a compiler error.</p>
+<p data-tx-id="b18">Const member functions can modify non-members (such as local variables and function parameters) and call non-member functions per usual.  The const only applies to members.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">Key insight</p>
+<p data-tx-id="b20">A const member function may not: modify the implicit object, call non-const member functions.<br/>
+A const member function may: modify objects that aren’t the implicit object, call const member functions, call non-member functions.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b21" style="clear: both">Const member functions may be called on non-const objects</p>
+<p data-tx-id="b22">Const member functions may also be called on non-const objects:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print() const // const
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+int main()
+{
+    Date today { 2020, 10, 14 }; // non-const
+
+    today.print();  // ok: can call const member function on non-const object
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b23">Because const member functions can be called on both const and non-const objects, if a member function does not modify the state of the object, it should be made const.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b24">Best practice</p>
+<p data-tx-id="b25">A member function that does not (and will not ever) modify the state of the object should be made const, so that it can be called on both const and non-const objects.
+</p></div>
+<p data-tx-id="b26">Be careful about what member functions you apply <code>const</code> to.  Once a member function is made const, that function can be called on const objects.  Later removal of <code>const</code> on a member function will break any code that calls that member function on a const object.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" style="clear: both">Const objects via pass by const reference</p>
+<p data-tx-id="b28">Although instantiating const local variables is one way to create const objects, a more common way to get a const object is by passing an object to a function by const reference.</p>
+<p data-tx-id="b29">In lesson <a href="cpp-tutorial__pass-by-lvalue-reference.html">12.5 -- Pass by lvalue reference</a>, we covered the merits of passing class type arguments by const reference instead of by value.  To recap, passing a class type argument by value causes a copy of the class to be made (which is slow) -- most of the time, we don’t need a copy, a reference to the original argument works just fine and avoids making a copy.  We typically make the reference const to allow the function to accept const lvalue arguments and rvalue arguments (e.g. literals and temporary objects).</p>
+<p data-tx-id="b30">Can you figure out what’s wrong with the following code?</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print() // non-const
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+void doSomething(const Date&amp; date)
+{
+    date.print();
+}
+
+int main()
+{
+    Date today { 2020, 10, 14 }; // non-const
+    today.print();
+
+    doSomething(today);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">The answer is that inside of the <code>doSomething()</code> function, <code>date</code> is treated as a const object (because it was passed by const reference).  And with that const <code>date</code>, we’re calling non-const member function <code>print()</code>.  Since we can’t call non-const member functions on const objects, this will cause a compile error.</p>
+<p data-tx-id="b32">The fix is simple: make <code>print()</code> const:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print() const // now const
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+void doSomething(const Date&amp; date)
+{
+    date.print();
+}
+
+int main()
+{
+    Date today { 2020, 10, 14 }; // non-const
+    today.print();
+
+    doSomething(today);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b33">Now in function <code>doSomething()</code>, <code>const date</code> will be able to successfully call const member function <code>print()</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b34" style="clear: both">Member function const and non-const overloading</p>
+<p data-tx-id="b35">Finally, although it is not done very often, it is possible to overload a member function to have a const and non-const version of the same function.  This works because the const qualifier is considered part of the function’s signature, so two functions which differ only in their const-ness are considered distinct.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Something
+{
+    void print()
+    {
+        std::cout &lt;&lt; "non-const\n";
+    }
+
+    void print() const
+    {
+        std::cout &lt;&lt; "const\n";
+    }
+};
+
+int main()
+{
+    Something s1{};
+    s1.print(); // calls print()
+
+    const Something s2{};
+    s2.print(); // calls print() const
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b36">This prints:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">non-const
+const</code></pre>
+<p data-tx-id="b37">Overloading a function with a const and non-const version is typically done when the return value needs to differ in constness.  This is pretty rare.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b38">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b39">
+<span class="nav-button-lesson-number">14.5</span>Public and private members and access specifiers
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b40">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__member-functions.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b41">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b42">
+<span class="nav-button-lesson-number">14.3</span>Member functions
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

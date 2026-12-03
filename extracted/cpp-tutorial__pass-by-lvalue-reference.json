@@ -1,0 +1,322 @@
+{
+  "filename": "cpp-tutorial__pass-by-lvalue-reference.html",
+  "title": "12.5 — Pass by lvalue reference",
+  "word_count": 1056,
+  "block_count": 39,
+  "translated_blocks": 39,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 6,
+      "en_text": "12.5 — Pass by lvalue reference",
+      "en_html": "12.5 — Pass by lvalue reference",
+      "zh_html": "12.5 — 按左值引用传递"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 47,
+      "en_text": "In the previous lessons, we introduced lvalue references ( 12.3 --  Lvalue references ) and lvalue references to const ( 12.4 -- Lvalue references to const ).  In isolation, these may not have seemed very useful -- why create an alias to a variable when you can just use the variable itself?",
+      "en_html": "In the previous lessons, we introduced lvalue references (<a href=\"cpp-tutorial__lvalue-references.html\">12.3 --  Lvalue references</a>) and lvalue references to const (<a href=\"cpp-tutorial__lvalue-references-to-const.html\">12.4 -- Lvalue references to const</a>).  In isolation, these may not have seemed very useful -- why create an alias to a variable when you can just use the variable itself?",
+      "zh_html": "在前面几课中，我们介绍了 lvalue 引用（<a href=\"cpp-tutorial__lvalue-references.html\">12.3 -- lvalue 引用</a>）和 lvalue 引用 to const（<a href=\"cpp-tutorial__lvalue-references-to-const.html\">12.4 -- 指向 const 的 lvalue 引用</a>）。孤立地看，它们似乎用处不大——既然可以直接使用变量本身，为什么还要给变量创建别名呢？"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 27,
+      "en_text": "In this lesson, we’ll finally provide some insight into what makes references useful.  And then starting later in this chapter, you’ll see references used regularly.",
+      "en_html": "In this lesson, we’ll finally provide some insight into what makes references useful.  And then starting later in this chapter, you’ll see references used regularly.",
+      "zh_html": "在本课中，我们终于要揭示引用真正有用的地方。从本章后面开始，你会频繁地看到引用的身影。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 33,
+      "en_text": "First, some context.  Back in lesson 2.4 -- Introduction to function parameters and arguments we discussed pass by value , where an argument passed to a function is copied into the function’s parameter:",
+      "en_html": "First, some context.  Back in lesson <a href=\"cpp-tutorial__introduction-to-function-parameters-and-arguments.html\">2.4 -- Introduction to function parameters and arguments</a> we discussed <code>pass by value</code>, where an argument passed to a function is copied into the function’s parameter:",
+      "zh_html": "先看一点背景知识。回到 <a href=\"cpp-tutorial__introduction-to-function-parameters-and-arguments.html\">2.4 -- 函数形参与实参简介</a> 一课，我们讨论过 <code>pass by value</code>（按值传递），即把传递给函数的实参（argument）拷贝到函数的形参（parameter）中："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 30,
+      "en_text": "In the above program, when printValue(x) is called, the value of x ( 2 ) is copied into parameter y .  Then, at the end of the function, object y is destroyed.",
+      "en_html": "In the above program, when <code>printValue(x)</code> is called, the value of <code>x</code> (<code>2</code>) is <em>copied</em> into parameter <code>y</code>.  Then, at the end of the function, object <code>y</code> is destroyed.",
+      "zh_html": "在上面的程序中，当调用 <code>printValue(x)</code> 时，<code>x</code> 的值（<code>2</code>）会被<em>拷贝</em>到形参 <code>y</code> 中。随后在函数结束时，对象 <code>y</code> 被销毁。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 39,
+      "en_text": "This means that when we called the function, we made a copy of our argument’s value, only to use it briefly and then destroy it!  Fortunately, because fundamental types are cheap to copy, this isn’t a problem.",
+      "en_html": "This means that when we called the function, we made a copy of our argument’s value, only to use it briefly and then destroy it!  Fortunately, because fundamental types are cheap to copy, this isn’t a problem.",
+      "zh_html": "这意味着我们在调用函数时拷贝了一份实参的值，仅仅短暂使用了一下就把它销毁了！幸运的是，由于基本类型的拷贝开销很小，这并不成问题。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Some objects are expensive to copy",
+      "en_html": "Some objects are expensive to copy",
+      "zh_html": "某些对象的拷贝开销很大"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 48,
+      "en_text": "Most of the types provided by the standard library (such as std::string ) are class types.  Class types are usually expensive to copy.  Whenever possible, we want to avoid making unnecessary copies of objects that are expensive to copy, especially when we will destroy those copies almost immediately.",
+      "en_html": "Most of the types provided by the standard library (such as <code>std::string</code>) are class types.  Class types are usually expensive to copy.  Whenever possible, we want to avoid making unnecessary copies of objects that are expensive to copy, especially when we will destroy those copies almost immediately.",
+      "zh_html": "标准库提供的绝大多数类型（例如 <code>std::string</code>）都是类类型。类类型通常拷贝开销很大。只要有可能，我们就应避免对拷贝开销大的对象进行不必要的拷贝，尤其是当这些副本几乎立刻就会被销毁时。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Consider the following program illustrating this point:",
+      "en_html": "Consider the following program illustrating this point:",
+      "zh_html": "请看下面这个说明该问题的程序："
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints",
+      "en_html": "This prints",
+      "zh_html": "程序输出："
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 65,
+      "en_text": "While this program behaves like we expect, it’s also inefficient.  Identically to the prior example, when printValue() is called, argument x is copied into printValue() parameter y .  However, in this example, the argument is a std::string instead of an int , and std::string is a class type that is expensive to copy.  And this expensive copy is made every time printValue() is called!",
+      "en_html": "While this program behaves like we expect, it’s also inefficient.  Identically to the prior example, when <code>printValue()</code> is called, argument <code>x</code> is copied into <code>printValue()</code> parameter <code>y</code>.  However, in this example, the argument is a <code>std::string</code> instead of an <code>int</code>, and <code>std::string</code> is a class type that is expensive to copy.  And this expensive copy is made every time <code>printValue()</code> is called!",
+      "zh_html": "虽然这个程序的行为符合预期，但它的效率很低。与前一个例子完全相同，当调用 <code>printValue()</code> 时，实参 <code>x</code> 会被拷贝到 <code>printValue()</code> 的形参 <code>y</code> 中。然而在这个例子中，实参是一个 <code>std::string</code> 而不是 <code>int</code>，而 <code>std::string</code> 是一个拷贝开销很大的类类型。每次调用 <code>printValue()</code> 时，都会发生一次这样昂贵的拷贝！"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 4,
+      "en_text": "We can do better.",
+      "en_html": "We can do better.",
+      "zh_html": "我们可以做得更好。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Pass by reference",
+      "en_html": "Pass by reference",
+      "zh_html": "按引用传递（Pass by reference）"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 81,
+      "en_text": "One way to avoid making an expensive copy of an argument when calling a function is to use pass by reference instead of pass by value .  When using pass by reference , we declare a function parameter as a reference type (or const reference type) rather than as a normal type.  When the function is called, each reference parameter is bound to the appropriate argument.  Because the reference acts as an alias for the argument, no copy of the argument is made.",
+      "en_html": "One way to avoid making an expensive copy of an argument when calling a function is to use <code>pass by reference</code> instead of <code>pass by value</code>.  When using <strong>pass by reference</strong>, we declare a function parameter as a reference type (or const reference type) rather than as a normal type.  When the function is called, each reference parameter is bound to the appropriate argument.  Because the reference acts as an alias for the argument, no copy of the argument is made.",
+      "zh_html": "在调用函数时避免对实参进行昂贵拷贝的一种方式，就是使用 <code>pass by reference</code>（按引用传递）代替 <code>pass by value</code>（按值传递）。使用 <strong>pass by 引用（按引用传递）</strong>时，我们将函数形参声明为引用类型（或 const 引用类型），而不是普通类型。当函数被调用时，每个引用形参会绑定到对应的实参上。因为引用充当实参的别名，所以不会产生实参的拷贝。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Here’s the same example as above, using pass by reference instead of pass by value:",
+      "en_html": "Here’s the same example as above, using pass by reference instead of pass by value:",
+      "zh_html": "下面是上面那个例子的改写版，使用按引用传递代替按值传递："
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 86,
+      "en_text": "This program is identical to the prior one, except the type of parameter y has been changed from std::string to std::string& (an lvalue reference).  Now, when printValue(x) is called, lvalue reference parameter y is bound to argument x .  Binding a reference is always inexpensive, and no copy of x needs to be made.  Because a reference acts as an alias for the object being referenced, when printValue() uses reference y , it’s accessing the actual argument x (rather than a copy of x ).",
+      "en_html": "This program is identical to the prior one, except the type of parameter <code>y</code> has been changed from <code>std::string</code> to <code>std::string&amp;</code> (an lvalue reference).  Now, when <code>printValue(x)</code> is called, lvalue reference parameter <code>y</code> is bound to argument <code>x</code>.  Binding a reference is always inexpensive, and no copy of <code>x</code> needs to be made.  Because a reference acts as an alias for the object being referenced, when <code>printValue()</code> uses reference <code>y</code>, it’s accessing the actual argument <code>x</code> (rather than a copy of <code>x</code>).",
+      "zh_html": "这个程序与前一个完全相同，只是把形参 <code>y</code> 的类型从 <code>std::string</code> 改成了 <code>std::string&amp;</code>（一个 lvalue reference）。现在，当调用 <code>printValue(x)</code> 时，lvalue 引用形参 <code>y</code> 会绑定到实参 <code>x</code>。绑定引用的开销总是微乎其微，而且不需要拷贝 <code>x</code>。由于引用充当被引用对象的别名，当 <code>printValue()</code> 使用引用 <code>y</code> 时，它访问的是真正的实参 <code>x</code>（而不是 <code>x</code> 的副本）。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Pass by reference allows us to pass arguments to a function without making copies of those arguments each time the function is called.",
+      "en_html": "Pass by reference allows us to pass arguments to a function without making copies of those arguments each time the function is called.\n",
+      "zh_html": "按引用传递使我们能够在不拷贝实参的情况下将其传递给函数。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 27,
+      "en_text": "The following program demonstrates that a value parameter is a separate object from the argument, while a reference parameter is treated as if it were the argument:",
+      "en_html": "The following program demonstrates that a value parameter is a separate object from the argument, while a reference parameter is treated as if it were the argument:",
+      "zh_html": "下面的程序演示了：值形参是一个与实参相互独立的对象，而引用形参则被视为实参本身："
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 9,
+      "en_text": "One run of this program produced the following output:",
+      "en_html": "One run of this program produced the following output:",
+      "zh_html": "该程序某次运行产生了如下输出："
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 56,
+      "en_text": "We can see that the argument has a different address than the value parameter, meaning the value parameter is a different object.  Since they have separate memory addresses, in order for the value parameter to have the same value as the argument, the argument’s value must be copied into memory held by the value parameter.",
+      "en_html": "We can see that the argument has a different address than the value parameter, meaning the value parameter is a different object.  Since they have separate memory addresses, in order for the value parameter to have the same value as the argument, the argument’s value must be copied into memory held by the value parameter.",
+      "zh_html": "我们可以看到，实参的内存地址与值形参不同，这说明值形参是一个不同的对象。由于它们拥有各自独立的内存地址，为了让值形参拥有与实参相同的值，必须把实参的值拷贝到值形参所占用的内存中。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 43,
+      "en_text": "On the other hand, we can see that taking the address of the reference parameter yields an address identical to that of the argument.  This means that the reference parameter is being treated as if it were the same object as the argument.",
+      "en_html": "On the other hand, we can see that taking the address of the reference parameter yields an address identical to that of the argument.  This means that the reference parameter is being treated as if it were the same object as the argument.",
+      "zh_html": "另一方面，我们可以看到对引用形参取地址得到的地址与实参的地址完全相同。这意味着引用形参被视为与实参同一个对象。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Pass by reference allows us to change the value of an argument",
+      "en_html": "Pass by reference allows us to change the value of an argument",
+      "zh_html": "按引用传递允许我们修改实参的值"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 39,
+      "en_text": "When an object is passed by value, the function parameter receives a copy of the argument.  This means that any changes to the value of the parameter are made to the copy of the argument, not the argument itself:",
+      "en_html": "When an object is passed by value, the function parameter receives a copy of the argument.  This means that any changes to the value of the parameter are made to the copy of the argument, not the argument itself:",
+      "zh_html": "当对象按值传递时，函数形参接收的是实参的副本。这意味着对形参值的任何修改都只会作用于实参的副本，而不会影响实参本身："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 24,
+      "en_text": "In the above program, because value parameter y is a copy of x , when we increment y , this only affects y .  This program outputs:",
+      "en_html": "In the above program, because value parameter <code>y</code> is a copy of <code>x</code>, when we increment <code>y</code>, this only affects <code>y</code>.  This program outputs:",
+      "zh_html": "在上面的程序中，由于值形参 <code>y</code> 是 <code>x</code> 的副本，当我们递增 <code>y</code> 时，受影响的只有 <code>y</code>。该程序输出："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 27,
+      "en_text": "However, since a reference acts identically to the object being referenced, when using pass by reference, any changes made to the reference parameter will affect the argument:",
+      "en_html": "However, since a reference acts identically to the object being referenced, when using pass by reference, any changes made to the reference parameter <em>will</em> affect the argument:",
+      "zh_html": "然而，由于引用等同于被引用对象，使用按引用传递时，对引用形参所做的任何修改<em>都会</em>影响实参："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This program outputs:",
+      "en_html": "This program outputs:",
+      "zh_html": "该程序输出："
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 54,
+      "en_text": "In the above example, x initially has value 5 .  When addOne(x) is called, reference parameter y is bound to argument x .  When the addOne() function increments reference y , it’s actually incrementing argument x from 5 to 6 (not a copy of x ).  This changed value persists even after addOne() has finished executing.",
+      "en_html": "In the above example, <code>x</code> initially has value <code>5</code>.  When <code>addOne(x)</code> is called, reference parameter <code>y</code> is bound to argument <code>x</code>.  When the <code>addOne()</code> function increments reference <code>y</code>, it’s actually incrementing argument <code>x</code> from <code>5</code> to <code>6</code> (not a copy of <code>x</code>).  This changed value persists even after <code>addOne()</code> has finished executing.",
+      "zh_html": "在上面的例子中，<code>x</code> 初始值为 <code>5</code>。当调用 <code>addOne(x)</code> 时，引用形参 <code>y</code> 绑定到实参 <code>x</code>。当 <code>addOne()</code> 函数递增引用 <code>y</code> 时，它实际上是在把实参 <code>x</code> 从 <code>5</code> 递增到 <code>6</code>（而不是 <code>x</code> 的副本）。这一修改在 <code>addOne()</code> 执行结束后依然保留。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Passing values by reference to non-const allows us to write functions that modify the value of arguments passed in.",
+      "en_html": "Passing values by reference to non-const allows us to write functions that modify the value of arguments passed in.\n",
+      "zh_html": "按指向 non-const 的引用传递，使我们能够编写修改传入实参值的函数。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 96,
+      "en_text": "The ability for functions to modify the value of arguments passed in can be useful.  Imagine you’ve written a function that determines whether a monster has successfully attacked the player.  If so, the monster should do some amount of damage to the player’s health.  If you pass your player object by reference, the function can directly modify the health of the actual player object that was passed in.  If you pass the player object by value, you could only modify the health of a copy of the player object, which isn’t as useful.",
+      "en_html": "The ability for functions to modify the value of arguments passed in can be useful.  Imagine you’ve written a function that determines whether a monster has successfully attacked the player.  If so, the monster should do some amount of damage to the player’s health.  If you pass your player object by reference, the function can directly modify the health of the actual player object that was passed in.  If you pass the player object by value, you could only modify the health of a copy of the player object, which isn’t as useful.",
+      "zh_html": "让函数能够修改传入实参的值非常有用。设想你写了一个函数，用来判断怪物是否成功攻击了玩家。如果攻击成功，怪物就应对玩家的生命值造成一定伤害。如果你按引用传递玩家对象，函数就能直接修改传入的真实玩家对象的生命值；而如果你按值传递玩家对象，你只能修改玩家对象副本的生命值，这就没那么有用了。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Pass by reference can only accept modifiable lvalue arguments",
+      "en_html": "Pass by reference can only accept modifiable lvalue arguments",
+      "zh_html": "按引用传递只能接受可修改的 lvalue 实参"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 59,
+      "en_text": "Because a reference to a non-const value can only bind to a modifiable lvalue (essentially a non-const variable), this means that pass by reference only works with arguments that are modifiable lvalues.  In practical terms, this significantly limits the usefulness of pass by reference to non-const, as it means we can not pass const variables or literals.  For example:",
+      "en_html": "Because a reference to a non-const value can only bind to a modifiable lvalue (essentially a non-const variable), this means that pass by reference only works with arguments that are modifiable lvalues.  In practical terms, this significantly limits the usefulness of pass by reference to non-const, as it means we can not pass const variables or literals.  For example:",
+      "zh_html": "由于指向 non-const 值的引用只能绑定到可修改的 lvalue（本质上是非 const 变量），这意味着按引用传递只能接收作为可修改 lvalue 的实参。在实际应用中，这极大地限制了按 non-const 引用传递的用途，因为这意味着我们不能传入 const 变量或字面量。例如："
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Fortunately, there’s an easy way around this, which we will discuss next lesson.  We’ll also take a look at when to pass by value vs. pass by reference.",
+      "en_html": "Fortunately, there’s an easy way around this, which we will discuss next lesson.  We’ll also take a look at when to pass by value vs. pass by reference.",
+      "zh_html": "幸运的是，有一个简单的方法可以绕过这个限制，我们将在下一课讨论。我们还将探讨何时该按值传递、何时该按引用传递。"
+    },
+    {
+      "id": "b34",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b35",
+      "tag": "div",
+      "words": 7,
+      "en_text": "12.6 Pass by const lvalue reference",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">12.6</span>Pass by const lvalue reference\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">12.6</span>按 const lvalue 引用传递\n      "
+    },
+    {
+      "id": "b36",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b37",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b38",
+      "tag": "div",
+      "words": 6,
+      "en_text": "12.4 Lvalue references to const",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">12.4</span>Lvalue references to const\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">12.4</span>指向 const 的 lvalue 引用\n      "
+    }
+  ]
+}

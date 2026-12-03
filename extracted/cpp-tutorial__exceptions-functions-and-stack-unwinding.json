@@ -1,0 +1,386 @@
+{
+  "filename": "cpp-tutorial__exceptions-functions-and-stack-unwinding.html",
+  "title": "27.3 — Exceptions, functions, and stack unwinding",
+  "word_count": 1666,
+  "block_count": 47,
+  "translated_blocks": 47,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "27.3 — Exceptions, functions, and stack unwinding",
+      "en_html": "27.3 — Exceptions, functions, and stack unwinding",
+      "zh_html": "27.3 — 异常、函数与栈展开"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 36,
+      "en_text": "In the previous lesson on 27.2 -- Basic exception handling , we explained how throw, try, and catch work together to enable exception handling.  In this lesson, we’ll talk about how exception handling interacts with functions.",
+      "en_html": "In the previous lesson on <a href=\"cpp-tutorial__basic-exception-handling.html\">27.2 -- Basic exception handling</a>, we explained how throw, try, and catch work together to enable exception handling.  In this lesson, we’ll talk about how exception handling interacts with functions.",
+      "zh_html": "在上一课 <a href=\"cpp-tutorial__basic-exception-handling.html\">27.2 — 基本异常处理</a> 中，我们解释了 throw、try 和 catch 如何共同实现异常处理。本课将讨论异常处理如何与函数交互。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Throwing exceptions from a called function",
+      "en_html": "<strong>Throwing exceptions from a called function</strong>",
+      "zh_html": "<strong>从被调用函数中抛出异常</strong>"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 61,
+      "en_text": "In the prior lesson, we noted, “a try block detects any exceptions that are thrown by statements within the try block”.  In the corresponding examples, our throw statements were placed within a try block, and caught by an associated catch block, all within the same function.  Having to both throw and catch exceptions within a single function is of limited value.",
+      "en_html": "In the prior lesson, we noted, “a try block detects any exceptions that are thrown by statements within the try block”.  In the corresponding examples, our throw statements were placed within a try block, and caught by an associated catch block, all within the same function.  Having to both throw and catch exceptions within a single function is of limited value.",
+      "zh_html": "上一课我们指出：“try block 检测其中 statement 抛出的任何 exception。”在对应的例子中，throw 语句位于 try block 内，由关联的 catch block 捕获，所有这些都在同一个函数中完成。如果必须在一个函数内同时抛出和捕获异常，其价值有限。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 43,
+      "en_text": "Of more interest is what happens if a statement inside a try block is a function call, and the called function throws an exception.  Will the try block detect an exception thrown by a function that is called from within the try block?",
+      "en_html": "Of more interest is what happens if a statement inside a try block is a function call, and the called function throws an exception.  Will the try block detect an exception thrown by a function that is called from within the try block?",
+      "zh_html": "更有意思的是，如果 try block 内的一条语句是函数调用，而被调用函数抛出异常，会发生什么？try block 会检测到从其中调用的函数抛出的异常吗？"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 5,
+      "en_text": "The answer, fortunately, is yes!",
+      "en_html": "The answer, fortunately, is yes!",
+      "zh_html": "幸运的是，答案是会！"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 79,
+      "en_text": "One of the most useful properties of exception handling is that the throw statements do NOT have to be placed directly inside a try block.  Instead, exceptions can be thrown from anywhere in a function, and those exceptions can be caught by the try block of the caller (or the caller’s caller, etc…).  When an exception is caught in this manner, execution jumps from the point where the exception is thrown to the catch block handling the exception.",
+      "en_html": "One of the most useful properties of exception handling is that the throw statements do NOT have to be placed directly inside a try block.  Instead, exceptions can be thrown from anywhere in a function, and those exceptions can be caught by the try block of the caller (or the caller’s caller, etc…).  When an exception is caught in this manner, execution jumps from the point where the exception is thrown to the catch block handling the exception.",
+      "zh_html": "异常处理最有用的特性之一是 throw 语句不必直接放在 try block 内。异常可以从函数的任何地方抛出，并由调用方的 try block（或调用方的调用方等）捕获。以这种方式捕获异常时，执行会从异常抛出的位置跳转到处理该异常的 catch block。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Try blocks catch exceptions not only from statements within the try block, but also from functions that are called within the try block.",
+      "en_html": "Try blocks catch exceptions not only from statements within the try block, but also from functions that are called within the try block.\n",
+      "zh_html": "try block 不仅捕获其内部语句抛出的异常，也捕获从中调用的函数抛出的异常。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 32,
+      "en_text": "This allows us to use exception handling in a much more modular fashion.  We’ll demonstrate this by rewriting the square root program from the previous lesson to use a modular function.",
+      "en_html": "This allows us to use exception handling in a much more modular fashion.  We’ll demonstrate this by rewriting the square root program from the previous lesson to use a modular function.",
+      "zh_html": "这使我们能够以更模块化的方式使用异常处理。下面通过改写上一课的平方根程序、使用模块化函数来演示。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 48,
+      "en_text": "In this program, we’ve taken the code that checks for an exception and calculates the square root and put it inside a modular function called mySqrt().  We’ve then called this mySqrt() function from inside a try block.  Let’s verify that it still works as expected:",
+      "en_html": "In this program, we’ve taken the code that checks for an exception and calculates the square root and put it inside a modular function called mySqrt().  We’ve then called this mySqrt() function from inside a try block.  Let’s verify that it still works as expected:",
+      "zh_html": "在这个程序中，我们将检查异常和计算平方根的代码放入名为 mySqrt() 的模块化函数，然后从 try block 内调用 mySqrt()。让我们验证它是否仍按预期工作："
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 59,
+      "en_text": "It does!  When the exception is thrown within mySqrt(), there is no handler in mySqrt() to handle the exception.  However, the call to mySqrt() (in main()) is within a try block that has an associated matching exception handler.  Therefore execution jumps from the throw statement in mySqrt() to the top of the catch block in main() and then resumes.",
+      "en_html": "It does!  When the exception is thrown within mySqrt(), there is no handler in mySqrt() to handle the exception.  However, the call to mySqrt() (in main()) is within a try block that has an associated matching exception handler.  Therefore execution jumps from the throw statement in mySqrt() to the top of the catch block in main() and then resumes.",
+      "zh_html": "确实如此！在 mySqrt() 中抛出异常时，mySqrt() 内没有处理它的 handler。但对 mySqrt() 的调用（在 main() 中）位于具有匹配异常 handler 的 try block 内。因此，执行从 mySqrt() 中的 throw 语句跳转到 main() 中 catch block 的开头，然后继续。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 80,
+      "en_text": "The most interesting part of the above program is that the mySqrt() function can throw an exception, but does not handle this exception itself!  This essentially means mySqrt() is willing to say, “Hey, there’s a problem!”, but is unwilling to handle the problem itself.  It is, in essence, delegating the responsibility for handling the exception to its caller (the equivalent of how using a return code passes the responsibility of handling an error back to a function’s caller).",
+      "en_html": "The most interesting part of the above program is that the mySqrt() function can throw an exception, but does not handle this exception itself!  This essentially means mySqrt() is willing to say, “Hey, there’s a problem!”, but is unwilling to handle the problem itself.  It is, in essence, delegating the responsibility for handling the exception to its caller (the equivalent of how using a return code passes the responsibility of handling an error back to a function’s caller).",
+      "zh_html": "上述程序最有意思的部分是，mySqrt() 函数可以抛出异常，但自己不处理它！这实际上意味着 mySqrt() 愿意说“嘿，出了问题！”，却不愿意自己处理问题。本质上，它将处理异常的责任委托给调用方，这相当于使用返回码将处理错误的责任传回函数调用方。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 132,
+      "en_text": "At this point, some of you are probably wondering why it’s a good idea to pass errors back to the caller.  Why not just make MySqrt() handle its own error?  The problem is that different applications may want to handle errors in different ways.  A console application may want to print a text message.  A windows application may want to pop up an error dialog.  In one application, this may be a fatal error, and in another application it may not be.  By passing the error out of the function, each application can handle an error from mySqrt() in a way that is the most context appropriate for it!  Ultimately, this keeps mySqrt() as modular as possible, and the error handling can be placed in the less-modular parts of the code.",
+      "en_html": "At this point, some of you are probably wondering why it’s a good idea to pass errors back to the caller.  Why not just make MySqrt() handle its own error?  The problem is that different applications may want to handle errors in different ways.  A console application may want to print a text message.  A windows application may want to pop up an error dialog.  In one application, this may be a fatal error, and in another application it may not be.  By passing the error out of the function, each application can handle an error from mySqrt() in a way that is the most context appropriate for it!  Ultimately, this keeps mySqrt() as modular as possible, and the error handling can be placed in the less-modular parts of the code.",
+      "zh_html": "此时你们中的一些人可能想知道，为什么把错误传回调用方是好主意？为什么不让 MySqrt() 自己处理错误？问题在于不同应用程序可能希望以不同方式处理错误。控制台应用可能想打印文本消息，Windows 应用可能想弹出错误对话框。在一个应用中这可能是致命错误，在另一个应用中则未必。通过将错误传出函数，每个应用都可以用最适合自身上下文的方式处理 mySqrt() 的错误！最终，这使 mySqrt() 尽可能保持模块化，错误处理可以放到代码中模块化程度较低的部分。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Exception handling and stack unwinding",
+      "en_html": "<strong>Exception handling and stack unwinding</strong>",
+      "zh_html": "<strong>异常处理与栈展开</strong>"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 19,
+      "en_text": "In this section, we’ll take a look at how exception handling actually works when multiple functions are involved.",
+      "en_html": "In this section, we’ll take a look at how exception handling actually works when multiple functions are involved.",
+      "zh_html": "本节将了解涉及多个函数时异常处理的实际工作方式。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Before proceeding, see lesson 20.2 -- The stack and the heap if you need a refresher on call stacks and stack unwinding.",
+      "en_html": "Before proceeding, see lesson <a href=\"cpp-tutorial__the-stack-and-the-heap.html\">20.2 -- The stack and the heap</a> if you need a refresher on call stacks and stack unwinding.\n",
+      "zh_html": "继续之前，如果需要复习调用栈和栈展开，请参见第 <a href=\"cpp-tutorial__the-stack-and-the-heap.html\">20.2 课——stack 和 heap</a>。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 54,
+      "en_text": "When an exception is thrown, the program first looks to see if the exception can be handled immediately inside the current function (meaning the exception was thrown within a try block inside the current function, and there is a corresponding catch block associated).  If the current function can handle the exception, it does so.",
+      "en_html": "When an exception is thrown, the program first looks to see if the exception can be handled immediately inside the current function (meaning the exception was thrown within a try block inside the current function, and there is a corresponding catch block associated).  If the current function can handle the exception, it does so.",
+      "zh_html": "抛出异常时，程序首先检查当前函数是否能立即处理它，即异常是否在当前函数内的 try block 中抛出，并且是否有关联的相应 catch block。如果当前函数能处理，就会处理它。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 102,
+      "en_text": "If not, the program next checks whether the function’s caller (the next function up the call stack) can handle the exception.  In order for the function’s caller to handle the exception, the call to the current function must be inside a try block, and a matching catch block must be associated.  If no match is found, then the caller’s caller (two functions up the call stack) is checked.  Similarly, in order for the caller’s caller to handle the exception, the call to the caller must be inside a try block, and a matching catch block must be associated.",
+      "en_html": "If not, the program next checks whether the function’s caller (the next function up the call stack) can handle the exception.  In order for the function’s caller to handle the exception, the call to the current function must be inside a try block, and a matching catch block must be associated.  If no match is found, then the caller’s caller (two functions up the call stack) is checked.  Similarly, in order for the caller’s caller to handle the exception, the call to the caller must be inside a try block, and a matching catch block must be associated.",
+      "zh_html": "否则，程序接着检查函数调用方（调用栈中向上一层的函数）是否能处理该异常。要让调用方处理异常，对当前函数的调用必须位于 try block 中，且有匹配的关联 catch block。如果找不到匹配，就检查调用方的调用方（调用栈中向上两层的函数）。同样，调用方的调用方要处理异常，对调用方的调用必须位于 try block 中，且有匹配的关联 catch block。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 35,
+      "en_text": "The process of checking each function up the call stack continues until either a handler is found, or all of the functions on the call stack have been checked and no handler can be found.",
+      "en_html": "The process of checking each function up the call stack continues until either a handler is found, or all of the functions on the call stack have been checked and no handler can be found.",
+      "zh_html": "沿调用栈向上逐个检查函数的过程会持续进行，直到找到 handler，或者检查完调用栈上所有函数仍找不到 handler。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 58,
+      "en_text": "If a matching exception handler is found, then execution jumps from the point where the exception is thrown to the top of the matching catch block.  This requires unwinding the stack (removing the current function from the call stack) as many times as necessary to make the function handling the exception the top function on the call stack.",
+      "en_html": "If a matching exception handler is found, then execution jumps from the point where the exception is thrown to the top of the matching catch block.  This requires unwinding the stack (removing the current function from the call stack) as many times as necessary to make the function handling the exception the top function on the call stack.",
+      "zh_html": "如果找到匹配的异常 handler，执行就从抛出异常的位置跳转到匹配 catch block 的开头。这需要按需多次展开调用栈（从调用栈中移除当前函数），使处理异常的函数成为调用栈顶部的函数。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 33,
+      "en_text": "If no matching exception handler is found, the stack may or may not be unwound.  We will talk more about this case in the next lesson ( 27.4 -- Uncaught exceptions and catch-all handlers ).",
+      "en_html": "If no matching exception handler is found, the stack may or may not be unwound.  We will talk more about this case in the next lesson (<a href=\"cpp-tutorial__uncaught-exceptions-catch-all-handlers.html\">27.4 -- Uncaught exceptions and catch-all handlers</a>).",
+      "zh_html": "如果没有找到匹配的异常 handler，调用栈可能展开，也可能不展开。下一课（<a href=\"cpp-tutorial__uncaught-exceptions-catch-all-handlers.html\">27.4 — 未捕获的异常和 catch-all handler</a>）将进一步讨论。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 22,
+      "en_text": "When the current function is removed from the call stack, all local variables are destroyed as usual, but no value is returned.",
+      "en_html": "When the current function is removed from the call stack, all local variables are destroyed as usual, but no value is returned.",
+      "zh_html": "当前函数从调用栈中移除时，所有局部变量照常被销毁，但不会返回任何值。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Unwinding the stack destroys local variables in the functions that are unwound (which is good, because it ensures their destructors execute).",
+      "en_html": "Unwinding the stack destroys local variables in the functions that are unwound (which is good, because it ensures their destructors execute).\n",
+      "zh_html": "栈展开会销毁被展开函数中的局部变量，这很好，因为它确保这些变量的析构函数会执行。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Another stack unwinding example",
+      "en_html": "<strong>Another stack unwinding example</strong>",
+      "zh_html": "<strong>另一个栈展开示例</strong>"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 44,
+      "en_text": "To illustrate the above, let’s take a look at a more complex example, using a larger stack.  Although this program is long, it’s pretty simple: main() calls A(), A() calls B(), B() calls C(), C() calls D(), and D() throws an exception.",
+      "en_html": "To illustrate the above, let’s take a look at a more complex example, using a larger stack.  Although this program is long, it’s pretty simple: main() calls A(), A() calls B(), B() calls C(), C() calls D(), and D() throws an exception.",
+      "zh_html": "为了说明上述过程，让我们看一个使用更大调用栈的复杂示例。虽然程序很长，但相当简单：main() 调用 A()，A() 调用 B()，B() 调用 C()，C() 调用 D()，而 D() 抛出异常。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Take a look at this program in more detail, and see if you can figure out what gets printed and what doesn’t when it is run.  The answer follows:",
+      "en_html": "Take a look at this program in more detail, and see if you can figure out what gets printed and what doesn’t when it is run.  The answer follows:",
+      "zh_html": "仔细查看此程序，看看能否判断运行时哪些内容会打印、哪些不会。答案如下："
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 44,
+      "en_text": "Let’s examine what happens in this case.  The printing of all the “Start” statements is straightforward and doesn’t warrant further explanation.  Function D() prints “D throwing int exception” and then throws an int exception.  This is where things start to get interesting.",
+      "en_html": "Let’s examine what happens in this case.  The printing of all the “Start” statements is straightforward and doesn’t warrant further explanation.  Function D() prints “D throwing int exception” and then throws an int exception.  This is where things start to get interesting.",
+      "zh_html": "让我们分析这里发生了什么。所有“Start”语句的打印很直接，无需进一步解释。函数 D() 打印“D throwing int exception”，然后抛出 int 异常。事情从这里开始变得有趣。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Because D() doesn’t handle the exception itself, its callers (the functions up the call stack) are checked to see if one of them can handle the exception.  Function C() doesn’t handle any exceptions, so no match is found there.",
+      "en_html": "Because D() doesn’t handle the exception itself, its callers (the functions up the call stack) are checked to see if one of them can handle the exception.  Function C() doesn’t handle any exceptions, so no match is found there.",
+      "zh_html": "由于 D() 自己不处理异常，程序会检查其调用方（调用栈上的函数）是否有能够处理异常的函数。C() 不处理任何异常，因此在那里没有找到匹配。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 80,
+      "en_text": "Function B() has two separate try blocks.  The try block containing the call to C() has a handler for exceptions of type double, but that does not match our exception of type int (and exceptions do not do type conversion), so no match is found.  The empty try block does have an exception handler for exceptions of type int, but this catch block is not considered a match because the call to C() is not within the associated try block.",
+      "en_html": "Function B() has two separate try blocks.  The try block containing the call to C() has a handler for exceptions of type double, but that does not match our exception of type int (and exceptions do not do type conversion), so no match is found.  The empty try block does have an exception handler for exceptions of type int, but this catch block is not considered a match because the call to C() is not within the associated try block.",
+      "zh_html": "函数 B() 有两个独立的 try block。包含对 C() 调用的 try block 有处理 double 类型异常的 handler，但它与我们的 int 类型异常不匹配，而且异常不进行类型转换，因此没有匹配。空的 try block 确实有 int 类型异常的 handler，但由于对 C() 的调用不在关联的 try block 内，这个 catch block 不被视为匹配。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 42,
+      "en_text": "A() also has a try block, and the call to B() is within it, so the program looks to see if there is a catch handler for int exceptions.  There is!  Consequently, A() handles the exception, and prints “A caught int exception”.",
+      "en_html": "A() also has a try block, and the call to B() is within it, so the program looks to see if there is a catch handler for int exceptions.  There is!  Consequently, A() handles the exception, and prints “A caught int exception”.",
+      "zh_html": "A() 也有 try block，且对 B() 的调用位于其中，因此程序查看是否有处理 int 异常的 catch handler。确实有！于是 A() 处理异常，并打印“A caught int exception”。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Because the exception has now been handled, control continues normally after the catch blocks within A().  This means A() prints “End A” and then terminates normally.",
+      "en_html": "Because the exception has now been handled, control continues normally after the catch blocks within A().  This means A() prints “End A” and then terminates normally.",
+      "zh_html": "由于异常已处理，控制流在 A() 的 catch block 之后正常继续。这意味着 A() 打印“End A”，然后正常终止。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 39,
+      "en_text": "Control returns to main().  Although main() has an exception handler for int, our exception has already been handled by A(), so the catch block within main() does not get executed.  main() simply prints “End main” and then terminates normally.",
+      "en_html": "Control returns to main().  Although main() has an exception handler for int, our exception has already been handled by A(), so the catch block within main() does not get executed.  main() simply prints “End main” and then terminates normally.",
+      "zh_html": "控制返回 main()。虽然 main() 有 int 的异常 handler，但异常已经由 A() 处理，因此 main() 中的 catch block 不会执行。main() 只打印“End main”，然后正常终止。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 11,
+      "en_text": "There are quite a few interesting principles illustrated by this program:",
+      "en_html": "There are quite a few interesting principles illustrated by this program:",
+      "zh_html": "这个程序展示了几个有意思的原则："
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 48,
+      "en_text": "First, the immediate caller of a function that throws an exception doesn’t have to handle the exception if it doesn’t want to.  In this case, C() didn’t handle the exception thrown by D().  It delegated that responsibility to one of its callers up the stack.",
+      "en_html": "First, the immediate caller of a function that throws an exception doesn’t have to handle the exception if it doesn’t want to.  In this case, C() didn’t handle the exception thrown by D().  It delegated that responsibility to one of its callers up the stack.",
+      "zh_html": "第一，抛出异常的函数的直接调用方如果不想处理异常，就不必处理。这里 C() 没有处理 D() 抛出的异常，而是将责任交给调用栈上它的某个调用方。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 52,
+      "en_text": "Second, if a try block doesn’t have a catch handler for the type of exception being thrown, stack unwinding occurs just as if there were no try block at all.  In this case, B() didn’t handle the exception either because it didn’t have the right kind of catch block.",
+      "en_html": "Second, if a try block doesn’t have a catch handler for the type of exception being thrown, stack unwinding occurs just as if there were no try block at all.  In this case, B() didn’t handle the exception either because it didn’t have the right kind of catch block.",
+      "zh_html": "第二，如果 try block 没有处理所抛出异常类型的 catch handler，栈展开就像完全没有 try block 一样发生。这里 B() 也没有处理异常，因为它没有正确类型的 catch block。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 36,
+      "en_text": "Third, if a function has a matching catch block but the call to the current function did not occur within the associated try block, that catch block isn’t used.  We also saw this in B().",
+      "en_html": "Third, if a function has a matching catch block but the call to the current function did not occur within the associated try block, that catch block isn’t used.  We also saw this in B().",
+      "zh_html": "第三，如果函数有匹配的 catch block，但对当前函数的调用没有发生在关联的 try block 中，该 catch block 就不会被使用。我们在 B() 中也看到了这一点。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 70,
+      "en_text": "Finally, once a matching catch block executes, control flow proceeds as normal, starting with the first statement after the last catch block.  This was demonstrated by A() handling the error, then continuing with “End A”, and then returning back to the caller.  By the time the program got back to main(), the exception had been thrown and handled already -- main() had no idea there even was an exception at all!",
+      "en_html": "Finally, once a matching catch block executes, control flow proceeds as normal, starting with the first statement after the last catch block.  This was demonstrated by A() handling the error, then continuing with “End A”, and then returning back to the caller.  By the time the program got back to main(), the exception had been thrown and handled already -- main() had no idea there even was an exception at all!",
+      "zh_html": "最后，一旦匹配的 catch block 执行，控制流就从最后一个 catch block 之后的第一条语句开始正常继续。A() 处理错误、继续执行“End A”，然后返回调用方，展示了这一点。当程序回到 main() 时，异常早已被抛出并处理——main() 完全不知道曾经发生过异常！"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 63,
+      "en_text": "As you can see, stack unwinding provides us with some very useful behavior -- if a function does not want to handle an exception, it doesn’t have to.  The exception will propagate up the stack until it finds someone who will!  This allows us to decide where in the call stack is the most appropriate place to handle any errors that may occur.",
+      "en_html": "As you can see, stack unwinding provides us with some very useful behavior -- if a function does not want to handle an exception, it doesn’t have to.  The exception will propagate up the stack until it finds someone who will!  This allows us to decide where in the call stack is the most appropriate place to handle any errors that may occur.",
+      "zh_html": "如你所见，栈展开提供了一些非常有用的行为：如果函数不想处理异常，就不必处理。异常会沿调用栈向上传播，直到找到愿意处理它的地方！这让我们可以决定调用栈中哪个位置最适合处理可能发生的错误。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 27,
+      "en_text": "In the next lesson, we’ll take a look at what happens when you don’t capture an exception, and a method to prevent that from happening.",
+      "en_html": "In the next lesson, we’ll take a look at what happens when you don’t capture an exception, and a method to prevent that from happening.",
+      "zh_html": "下一课将了解没有捕获异常时会发生什么，以及防止这种情况发生的一种方法。"
+    },
+    {
+      "id": "b42",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b43",
+      "tag": "div",
+      "words": 7,
+      "en_text": "27.4 Uncaught exceptions and catch-all handlers",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.4</span>Uncaught exceptions and catch-all handlers\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.4</span>未捕获的异常和 catch-all handler"
+    },
+    {
+      "id": "b44",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b45",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b46",
+      "tag": "div",
+      "words": 5,
+      "en_text": "27.2 Basic exception handling",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.2</span>Basic exception handling\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.2</span>基本异常处理"
+    }
+  ]
+}

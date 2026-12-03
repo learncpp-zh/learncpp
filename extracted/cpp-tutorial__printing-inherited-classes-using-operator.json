@@ -1,0 +1,354 @@
+{
+  "filename": "cpp-tutorial__printing-inherited-classes-using-operator.html",
+  "title": "25.11 — Printing inherited classes using operator<<",
+  "word_count": 930,
+  "block_count": 43,
+  "translated_blocks": 43,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "25.11 — Printing inherited classes using operator<<",
+      "en_html": "25.11 — Printing inherited classes using operator<<",
+      "zh_html": "25.11 — 使用 operator&lt;&lt; 打印继承的类"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Consider the following program that makes use of a virtual function:",
+      "en_html": "Consider the following program that makes use of a virtual function:",
+      "zh_html": "考虑以下使用虚函数的程序："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 36,
+      "en_text": "By now, you should be comfortable with the fact that b.print() will call Derived::print() (because b is referencing a Derived class object, Base::print() is a virtual function, and Derived::print() is an override).",
+      "en_html": "By now, you should be comfortable with the fact that b.print() will call Derived::print() (because b is referencing a Derived class object, Base::print() is a virtual function, and Derived::print() is an override).",
+      "zh_html": "现在你应该已经理解，b.print() 会调用 Derived::print()，因为 b 引用派生类对象，Base::print() 是虚函数，而 Derived::print() 是 override。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 22,
+      "en_text": "While calling member functions like this to do output is okay, this style of function doesn’t mix well with std::cout:",
+      "en_html": "While calling member functions like this to do output is okay, this style of function doesn’t mix well with std::cout:",
+      "zh_html": "虽然像这样调用成员函数进行输出没有问题，但这种函数风格与 std::cout 配合得不好："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 25,
+      "en_text": "In this lesson, we’ll look at how to override operator<< for classes using inheritance, so that we can use operator<< as expected, like this:",
+      "en_html": "In this lesson, we’ll look at how to override operator<< for classes using inheritance, so that we can use operator<< as expected, like this:",
+      "zh_html": "本节将看看如何为使用继承的 class 覆盖 operator<<，以便按预期使用 operator<<，像这样："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The challenges with operator<<",
+      "en_html": "The challenges with operator<<",
+      "zh_html": "operator&lt;&lt; 的难题"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Let’s start by overloading operator<< in the typical way:",
+      "en_html": "Let’s start by overloading operator<< in the typical way:",
+      "zh_html": "首先按通常方式重载 operator&lt;&lt;："
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Because there is no need for virtual function resolution here, this program works as we’d expect, and prints:",
+      "en_html": "Because there is no need for virtual function resolution here, this program works as we’d expect, and prints:",
+      "zh_html": "由于这里不需要虚函数 resolution，程序按预期工作并打印："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Now, consider the following main() function instead:",
+      "en_html": "Now, consider the following main() function instead:",
+      "zh_html": "现在考虑换用下面的 main() 函数："
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This program prints:",
+      "en_html": "This program prints:",
+      "zh_html": "程序打印："
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 39,
+      "en_text": "That’s probably not what we were expecting.  This happens because our version of operator<< that handles Base objects isn’t virtual, so std::cout << bref calls the version of operator<< that handles Base objects rather than Derived objects.",
+      "en_html": "That’s probably not what we were expecting.  This happens because our version of operator<< that handles Base objects isn’t virtual, so std::cout << bref calls the version of operator<< that handles Base objects rather than Derived objects.",
+      "zh_html": "这可能不是我们预期的结果。这是因为处理 Base 对象的 operator<< 版本不是 virtual，因此 std::cout << bref 调用的是处理 Base 对象的 operator<< 版本，而不是处理 Derived 对象的版本。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Therein lies the challenge.",
+      "en_html": "Therein lies the challenge.",
+      "zh_html": "难题就在这里。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Can we make operator<< virtual?",
+      "en_html": "Can we make operator<< virtual?",
+      "zh_html": "能否将 operator&lt;&lt; 设为 virtual？"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 16,
+      "en_text": "If this issue is that operator<< isn’t virtual, can’t we simply make it virtual?",
+      "en_html": "If this issue is that operator<< isn’t virtual, can’t we simply make it virtual?",
+      "zh_html": "如果问题在于 operator&lt;&lt; 不是 virtual，能否直接将它设为 virtual？"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 13,
+      "en_text": "The short answer is no.  There are a number of reasons for this.",
+      "en_html": "The short answer is no.  There are a number of reasons for this.",
+      "zh_html": "简短的答案是不行，原因有几个。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 87,
+      "en_text": "First, only member functions can be virtualized -- this makes sense, since only classes can inherit from other classes, and there’s no way to override a function that lives outside of a class (you can overload non-member functions, but not override them).  Because we typically implement operator<< as a friend, and friends aren’t considered member functions, a friend version of operator<< is ineligible to be virtualized.  (For a review of why we implement operator<< this way, please revisit lesson 21.5 -- Overloading operators using member functions ).",
+      "en_html": "First, only member functions can be virtualized -- this makes sense, since only classes can inherit from other classes, and there’s no way to override a function that lives outside of a class (you can overload non-member functions, but not override them).  Because we typically implement operator<< as a friend, and friends aren’t considered member functions, a friend version of operator<< is ineligible to be virtualized.  (For a review of why we implement operator<< this way, please revisit lesson <a href=\"cpp-tutorial__overloading-operators-using-member-functions.html\">21.5 -- Overloading operators using member functions</a>).",
+      "zh_html": "首先，只有成员函数可以设为 virtual。这很合理，因为只有 class 可以继承其他 class，无法覆盖位于 class 外部的函数：可以重载 non-成员函数，但不能覆盖它们。由于我们通常将 operator<< 实现为 friend，而 friend 不被视为成员函数，friend 版本的 operator<< 无法设为 virtual。关于为什么这样实现 operator<<，请回顾 <a href=\"cpp-tutorial__overloading-operators-using-member-functions.html\">21.5 — 使用成员函数重载 operator</a>。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 61,
+      "en_text": "Second, even if we could virtualize operator<< there’s the problem that the function parameters for Base::operator<< and Derived::operator<< differ (the Base version would take a Base parameter and the Derived version would take a Derived parameter).  Consequently, the Derived version wouldn’t be considered an override of the Base version, and thus be ineligible for virtual function resolution.",
+      "en_html": "Second, even if we could virtualize operator<< there’s the problem that the function parameters for Base::operator<< and Derived::operator<< differ (the Base version would take a Base parameter and the Derived version would take a Derived parameter).  Consequently, the Derived version wouldn’t be considered an override of the Base version, and thus be ineligible for virtual function resolution.",
+      "zh_html": "其次，即使可以将 operator<< 设为 virtual，仍有一个问题：Base::operator<< 和 Derived::operator<< 的函数参数不同，Base 版本接收 Base 参数，Derived 版本接收 Derived 参数。因此，Derived 版本不会被视为 Base 版本的 override，无法参与虚函数 resolution。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 7,
+      "en_text": "So what’s a programmer to do?",
+      "en_html": "So what’s a programmer to do?",
+      "zh_html": "那么程序员该怎么办？"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 2,
+      "en_text": "A solution",
+      "en_html": "A solution",
+      "zh_html": "一种解决方案"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 9,
+      "en_text": "The answer, as it turns out, is surprisingly simple.",
+      "en_html": "The answer, as it turns out, is surprisingly simple.",
+      "zh_html": "答案实际上出奇地简单。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 52,
+      "en_text": "First, we set up operator<< as a friend in our base class as usual.  But rather than have operator<< determine what to print, we will instead have it call a normal member function that can be virtualized!  This virtual function will do the work of determining what to print for each class.",
+      "en_html": "First, we set up <code>operator&lt;&lt;</code> as a friend in our base class as usual.  But rather than have <code>operator&lt;&lt;</code> determine what to print, we will instead have it call a normal member function that <em>can</em> be virtualized!  This virtual function will do the work of determining what to print for each class.",
+      "zh_html": "首先像往常一样在基类中将 <code>operator&lt;&lt;</code> 设为 friend。但我们不让 <code>operator&lt;&lt;</code> 决定打印什么，而是让它调用一个<em>可以</em>设为 virtual 的普通成员函数！这个虚函数将负责决定每个 class 打印什么。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In this first solution, our virtual member function (which we call identify() ) returns a std::string , which is printed by Base::operator<< :",
+      "en_html": "In this first solution, our virtual member function (which we call <code>identify()</code>) returns a <code>std::string</code>, which is printed by <code>Base::operator&lt;&lt;</code>:",
+      "zh_html": "在第一个方案中，virtual 成员函数（我们称之为 <code>identify()</code>）返回 <code>std::string</code>，由 <code>Base::operator&lt;&lt;</code> 打印："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 5,
+      "en_text": "This prints the expected result:",
+      "en_html": "This prints the expected result:",
+      "zh_html": "打印预期结果："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Let’s examine how this works in more detail.",
+      "en_html": "Let’s examine how this works in more detail.",
+      "zh_html": "让我们更详细地看看它如何工作。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 36,
+      "en_text": "In the case of Base b , operator<< is called with parameter b referencing the Base object.  Virtual function call b.identify() thus resolves to Base::identify() , which returns “Base” to be printed.  Nothing too special here.",
+      "en_html": "In the case of <code>Base b</code>, <code>operator&lt;&lt;</code> is called with parameter <code>b</code> referencing the Base object.  Virtual function call <code>b.identify()</code> thus resolves to <code>Base::identify()</code>, which returns “Base” to be printed.  Nothing too special here.",
+      "zh_html": "对于 <code>Base b</code>，调用 <code>operator&lt;&lt;</code> 时，参数 <code>b</code> 引用 Base 对象。因此虚函数调用 <code>b.identify()</code> 解析为 <code>Base::identify()</code>，返回 “Base” 以供打印。这里没有什么特别之处。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 106,
+      "en_text": "In the case of Derived d , the compiler first looks to see if there’s an operator<< that takes a Derived object.  There isn’t one, because we didn’t define one.  Next the compiler looks to see if there’s an operator<< that takes a Base object.  There is, so the compiler does an implicit upcast of our Derived object to a Base& and calls the function (we could have done this upcast ourselves, but the compiler is helpful in this regard).  Because parameter b is referencing a Derived object, virtual function call b.identify() resolves to Derived::identify() , which returns “Derived” to be printed.",
+      "en_html": "In the case of <code>Derived d</code>, the compiler first looks to see if there’s an <code>operator&lt;&lt;</code> that takes a Derived object.  There isn’t one, because we didn’t define one.  Next the compiler looks to see if there’s an <code>operator&lt;&lt;</code> that takes a Base object.  There is, so the compiler does an implicit upcast of our Derived object to a Base& and calls the function (we could have done this upcast ourselves, but the compiler is helpful in this regard).  Because parameter <code>b</code> is referencing a Derived object, virtual function call <code>b.identify()</code> resolves to <code>Derived::identify()</code>, which returns “Derived” to be printed.",
+      "zh_html": "对于 <code>Derived d</code>，编译器首先查找是否有接收 Derived 对象的 <code>operator&lt;&lt;</code>。由于我们没有定义，因此没有找到。接着编译器查找是否有接收 Base 对象的 <code>operator&lt;&lt;</code>。这次找到一个，于是编译器将 Derived 对象隐式 upcast 为 Base& 并调用该函数；我们也可以自己进行 upcast，但编译器在这里帮了忙。由于参数 <code>b</code> 引用 Derived 对象，虚函数调用 <code>b.identify()</code> 解析为 <code>Derived::identify()</code>，返回 “Derived” 以供打印。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Note that we don’t need to define an operator<< for each derived class!  The version that handles Base objects works just fine for both Base objects and any class derived from Base!",
+      "en_html": "Note that we don’t need to define an <code>operator&lt;&lt;</code> for each derived class!  The version that handles Base objects works just fine for both Base objects and any class derived from Base!",
+      "zh_html": "注意，不需要为每个派生类定义 <code>operator&lt;&lt;</code>！处理 Base 对象的版本既适用于 Base 对象，也适用于任何从 Base 派生的 class！"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 41,
+      "en_text": "The third case proceeds as a mix of the first two.  First, the compiler matches variable bref with operator<< that takes a Base reference.  Because parameter b is referencing a Derived object, b.identify() resolves to Derived::identify() , which returns “Derived”.",
+      "en_html": "The third case proceeds as a mix of the first two.  First, the compiler matches variable bref with <code>operator&lt;&lt;</code> that takes a Base reference.  Because parameter <code>b</code> is referencing a Derived object, <code>b.identify()</code> resolves to <code>Derived::identify()</code>, which returns “Derived”.",
+      "zh_html": "第三种情况是前两种的结合。首先编译器将变量 bref 与接收 Base 引用的 <code>operator&lt;&lt;</code> 匹配。由于参数 <code>b</code> 引用 Derived 对象，<code>b.identify()</code> 解析为 <code>Derived::identify()</code>，返回 “Derived”。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Problem solved.",
+      "en_html": "Problem solved.",
+      "zh_html": "问题解决了。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 4,
+      "en_text": "A more flexible solution",
+      "en_html": "A more flexible solution",
+      "zh_html": "更灵活的方案"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 10,
+      "en_text": "The above solution works great, but has two potential shortcomings:",
+      "en_html": "The above solution works great, but has two potential shortcomings:",
+      "zh_html": "上面的方案工作得很好，但有两个潜在不足："
+    },
+    {
+      "id": "b31",
+      "tag": "li",
+      "words": 16,
+      "en_text": "It makes the assumption that the desired output can be represented as a single std::string.",
+      "en_html": "It makes the assumption that the desired output can be represented as a single std::string.\n",
+      "zh_html": "它假设所需输出可以表示为单个 std::string。"
+    },
+    {
+      "id": "b32",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Our identify() member function does not have access to the stream object.",
+      "en_html": "Our <code>identify()</code> member function does not have access to the stream object.\n",
+      "zh_html": "我们的 <code>identify()</code> 成员函数无法访问 stream 对象。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 30,
+      "en_text": "The latter is problematic in cases where we need a stream object, such as when we want to print the value of a member variable that has an overloaded operator<<.",
+      "en_html": "The latter is problematic in cases where we need a stream object, such as when we want to print the value of a member variable that has an overloaded operator<<.",
+      "zh_html": "当需要 stream 对象时，后一个问题会造成麻烦，例如希望打印具有重载 operator<< 的成员变量的值。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 51,
+      "en_text": "Fortunately, it’s straightforward to modify the above example to resolve both of these issues.  In the previous version, virtual function identify() returned a string to be printed by Base::operator<< .  In this version, we’ll instead define virtual member function print() and delegate responsibility for printing directly to that function.",
+      "en_html": "Fortunately, it’s straightforward to modify the above example to resolve both of these issues.  In the previous version, virtual function <code>identify()</code> returned a string to be printed by <code>Base::operator&lt;&lt;</code>.  In this version, we’ll instead define virtual member function <code>print()</code> and delegate responsibility for printing <em>directly</em> to that function.",
+      "zh_html": "好在修改上面的例子以解决这两个问题很直接。在之前的版本中，虚函数 <code>identify()</code> 返回一个 string，由 <code>Base::operator&lt;&lt;</code> 打印。在这个版本中，我们改为定义 virtual 成员函数 <code>print()</code>，并将打印责任<em>直接</em>委托给该函数。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Here’s an example that illustrates the idea:",
+      "en_html": "Here’s an example that illustrates the idea:",
+      "zh_html": "下面的示例说明了这一思路："
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This outputs:",
+      "en_html": "This outputs:",
+      "zh_html": "输出如下："
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 84,
+      "en_text": "In this version, Base::operator<< doesn’t do any printing itself.  Instead, it just calls virtual member function print() and passes it the stream object.  The print() function then uses this stream object to do its own printing. Base::print() uses the stream object to print “Base”.  More interestingly, Derived::print() uses the stream object to print both “Derived: ” and to call Employee::operator<< to print the value of member m_e .  The latter would have been more challenging to do in the prior example!",
+      "en_html": "In this version, <code>Base::operator&lt;&lt;</code> doesn’t do any printing itself.  Instead, it just calls virtual member function <code>print()</code> and passes it the stream object.  The <code>print()</code> function then uses this stream object to do its own printing.  <code>Base::print()</code> uses the stream object to print “Base”.  More interestingly, <code>Derived::print()</code> uses the stream object to print both “Derived: ” and to call <code>Employee::operator&lt;&lt;</code> to print the value of member <code>m_e</code>.  The latter would have been more challenging to do in the prior example!",
+      "zh_html": "在这个版本中，<code>Base::operator&lt;&lt;</code> 自身不打印任何内容，而是调用 virtual 成员函数 <code>print()</code> 并向其传递 stream 对象。<code>print()</code> 函数随后使用该 stream 对象完成自己的打印。<code>Base::print()</code> 使用 stream 对象打印 “Base”。更有趣的是，<code>Derived::print()</code> 使用 stream 对象打印 “Derived: ”，并调用 <code>Employee::operator&lt;&lt;</code> 打印 member <code>m_e</code> 的值。后一项在之前的例子中实现起来会更困难！"
+    },
+    {
+      "id": "b38",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b39",
+      "tag": "div",
+      "words": 7,
+      "en_text": "25.x Chapter 25 summary and quiz",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">25.x</span>Chapter 25 summary and quiz\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">25.x</span>第 25 章总结与测验"
+    },
+    {
+      "id": "b40",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b41",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b42",
+      "tag": "div",
+      "words": 4,
+      "en_text": "25.10 Dynamic casting",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">25.10</span>Dynamic casting\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">25.10</span>Dynamic casting"
+    }
+  ]
+}

@@ -1,0 +1,770 @@
+{
+  "filename": "cpp-tutorial__user-defined-namespaces-and-the-scope-resolution-operator.html",
+  "title": "7.2 — User-defined namespaces and the scope resolution operator",
+  "word_count": 2001,
+  "block_count": 95,
+  "translated_blocks": 95,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 9,
+      "en_text": "7.2 — User-defined namespaces and the scope resolution operator",
+      "en_html": "7.2 — User-defined namespaces and the scope resolution operator",
+      "zh_html": "7.2 — 用户自定义命名空间与作用域解析运算符"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 68,
+      "en_text": "In lesson 2.9 -- Naming collisions and an introduction to namespaces , we introduced the concept of naming collisions and namespaces .  As a reminder, a naming collision occurs when two identical identifiers are introduced into the same scope, and the compiler can’t disambiguate which one to use.  When this happens, compiler or linker will produce an error because they do not have enough information to resolve the ambiguity.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__naming-collisions-and-an-introduction-to-namespaces.html\">2.9 -- Naming collisions and an introduction to namespaces</a>, we introduced the concept of <code>naming collisions</code> and <code>namespaces</code>.  As a reminder, a naming collision occurs when two identical identifiers are introduced into the same scope, and the compiler can’t disambiguate which one to use.  When this happens, compiler or linker will produce an error because they do not have enough information to resolve the ambiguity.",
+      "zh_html": "在课程 <a href=\"cpp-tutorial__naming-collisions-and-an-introduction-to-namespaces.html\">2.9 -- 命名冲突与命名空间简介</a> 中，我们介绍了 <code>naming collisions</code>（命名冲突）和 <code>namespaces</code>（命名空间）的概念。回顾一下，当两个相同的标识符被引入同一个作用域，而编译器无法分辨应当使用哪一个时，就会发生命名冲突。此时，编译器或链接器会报错，因为它们没有足够的信息来消除歧义。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 70,
+      "en_text": "As programs become larger, the number of identifiers increases, which in turn causes the probability of a naming collision occurring to increase significantly.  Because every name in a given scope can potentially collide with every other name in the same scope, a linear increase in identifiers will result in an exponential increase in potential collisions!  This is one of the key reasons for defining identifiers in the smallest scope possible.",
+      "en_html": "As programs become larger, the number of identifiers increases, which in turn causes the probability of a naming collision occurring to increase significantly.  Because every name in a given scope can potentially collide with every other name in the same scope, a linear increase in identifiers will result in an exponential increase in potential collisions!  This is one of the key reasons for defining identifiers in the smallest scope possible.\n",
+      "zh_html": "随着程序变得越来越大，标识符的数量也会增加，这进而导致发生命名冲突的概率显著上升。由于给定作用域中的每个名称都有可能与同一作用域中的其他所有名称发生冲突，标识符数量的线性增长会导致潜在冲突数量的指数级增长！这也是为什么我们应尽量在最小作用域内定义标识符的关键原因之一。\n"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 46,
+      "en_text": "Let’s revisit an example of a naming collision, and then show how we can improve things using namespaces.  In the following example, foo.cpp and goo.cpp are the source files that contain functions that do different things but have the same name and parameters.",
+      "en_html": "Let’s revisit an example of a naming collision, and then show how we can improve things using namespaces.  In the following example, <code>foo.cpp</code> and <code>goo.cpp</code> are the source files that contain functions that do different things but have the same name and parameters.",
+      "zh_html": "让我们重新回顾一个命名冲突的例子，然后展示如何使用命名空间来改善这种情况。在下面的例子中，<code>foo.cpp</code> 和 <code>goo.cpp</code> 是两个源文件，它们包含功能不同但名称和形参完全相同的函数。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 2,
+      "en_text": "foo.cpp:",
+      "en_html": "foo.cpp:",
+      "zh_html": "foo.cpp："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 2,
+      "en_text": "goo.cpp:",
+      "en_html": "goo.cpp:",
+      "zh_html": "goo.cpp："
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 62,
+      "en_text": "If this project contains only foo.cpp or goo.cpp (but not both), it will compile and run without incident.  However, by compiling both into the same program, we have now introduced two different functions with the same name and parameters into the same scope (the global scope), which causes a naming collision.  As a result, the linker will issue an error:",
+      "en_html": "If this project contains only <code>foo.cpp</code> <em>or</em> <code>goo.cpp</code> (but not both), it will compile and run without incident.  However, by compiling both into the same program, we have now introduced two different functions with the same name and parameters into the same scope (the global scope), which causes a naming collision.  As a result, the linker will issue an error:",
+      "zh_html": "如果这个项目只包含 <code>foo.cpp</code> <em>或</em> <code>goo.cpp</code>（而不是同时包含两者），它就能毫无问题地编译和运行。然而，如果将两者编译进同一个程序，我们就在同一个作用域（全局作用域）中引入了两个具有相同名称和形参的不同函数，从而引发了命名冲突。结果，链接器会报出错误："
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Note that this error happens at the point of redefinition, so it doesn’t matter whether function doSomething is ever called.",
+      "en_html": "Note that this error happens at the point of redefinition, so it doesn’t matter whether function <code>doSomething</code> is ever called.",
+      "zh_html": "注意，这个错误发生在重定义（redefinition）处，因此无论函数 <code>doSomething</code> 是否曾被调用，都会报错。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 69,
+      "en_text": "One way to resolve this would be to rename one of the functions, so the names no longer collide.  But this would also require changing the names of all the function calls, which can be a pain, and is subject to error.  A better way to avoid collisions is to put your functions into your own namespaces. For this reason the standard library was moved into the std namespace.",
+      "en_html": "One way to resolve this would be to rename one of the functions, so the names no longer collide.  But this would also require changing the names of all the function calls, which can be a pain, and is subject to error.  A better way to avoid collisions is to put your functions into your own namespaces. For this reason the standard library was moved into the <code>std</code> namespace.",
+      "zh_html": "解决这个问题的一种方法是重命名其中一个函数，使它们的名称不再冲突。但这也需要修改所有调用该函数的地方，既繁琐又容易出错。避免冲突的更好方法是将你的函数放进你自己的命名空间中。正是出于这个原因，标准库才被移入了 <code>std</code> 命名空间。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Defining your own namespaces",
+      "en_html": "Defining your own namespaces",
+      "zh_html": "定义自己的命名空间"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 36,
+      "en_text": "C++ allows us to define our own namespaces via the namespace keyword.  Namespaces that you create in your own programs are casually called user-defined namespaces (though it would be more accurate to call them program-defined namespaces ).",
+      "en_html": "C++ allows us to define our own namespaces via the <code>namespace</code> keyword.  Namespaces that you create in your own programs are casually called <strong>user-defined namespaces</strong> (though it would be more accurate to call them <strong>program-defined namespaces</strong>).",
+      "zh_html": "C++ 允许我们通过 <code>namespace</code> 关键字定义自己的命名空间。你在自己程序中创建的命名空间通常被称为<strong>用户自定义命名空间（user-defined namespaces）</strong>（不过更准确的叫法是<strong>程序自定义命名空间，program-defined namespaces</strong>）。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 8,
+      "en_text": "The syntax for a namespace is as follows:",
+      "en_html": "The syntax for a namespace is as follows:",
+      "zh_html": "命名空间的语法如下："
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 24,
+      "en_text": "We start with the namespace keyword, followed by an identifier for the namespace, and then curly braces with the content of the namespace inside.",
+      "en_html": "We start with the <code>namespace</code> keyword, followed by an identifier for the namespace, and then curly braces with the content of the namespace inside.",
+      "zh_html": "我们以 <code>namespace</code> 关键字开头，后跟命名空间的标识符，然后是一对花括号，里面放置命名空间的内容。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Historically, namespace names have not been capitalized, and many style guides still recommend this convention.",
+      "en_html": "Historically, namespace names have not been capitalized, and many style guides still recommend this convention.",
+      "zh_html": "历史上，命名空间的名称通常不大写，许多代码风格指南至今仍推荐这一惯例。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Some reasons to prefer namespace names starting with a capital letter:",
+      "en_html": "Some reasons to prefer namespace names starting with a capital letter:",
+      "zh_html": "倾向于让命名空间名称以大写字母开头的一些理由："
+    },
+    {
+      "id": "b18",
+      "tag": "li",
+      "words": 41,
+      "en_text": "It is convention to name program-defined types starting with a capital letter.  Using the same convention for program-defined namespaces is consistent (especially when using a qualified name such as Foo::x , where Foo could be a namespace or a class type).",
+      "en_html": "It is convention to name program-defined types starting with a capital letter.  Using the same convention for program-defined namespaces is consistent (especially when using a qualified name such as <code>Foo::x</code>, where <code>Foo</code> could be a namespace or a class type).\n",
+      "zh_html": "按照惯例，程序自定义类型（program-defined types）通常以大写字母开头。对程序自定义命名空间采用相同的惯例可以保持风格一致（尤其是在使用限定名如 <code>Foo::x</code> 时，这里的 <code>Foo</code> 既可能是命名空间，也可能是类类型）。\n"
+    },
+    {
+      "id": "b19",
+      "tag": "li",
+      "words": 12,
+      "en_text": "It helps prevent naming collisions with other system-provided or library-provided lower-cased names.",
+      "en_html": "It helps prevent naming collisions with other system-provided or library-provided lower-cased names.\n",
+      "zh_html": "这有助于防止与系统提供或库提供的其他小写名称发生命名冲突。\n"
+    },
+    {
+      "id": "b20",
+      "tag": "li",
+      "words": 8,
+      "en_text": "The C++20 standards document uses this style.",
+      "en_html": "The C++20 standards document uses this style.\n",
+      "zh_html": "C++20 标准文档采用了这种风格。\n"
+    },
+    {
+      "id": "b21",
+      "tag": "li",
+      "words": 8,
+      "en_text": "The C++ Core guidelines document uses this style.",
+      "en_html": "The C++ Core guidelines document uses this style.\n",
+      "zh_html": "C++ Core Guidelines 文档采用了这种风格。\n"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 17,
+      "en_text": "We recommend starting namespace names with a capital letter.  However, either style should be seen as acceptable.",
+      "en_html": "We recommend starting namespace names with a capital letter.  However, either style should be seen as acceptable.",
+      "zh_html": "我们建议命名空间名称以大写字母开头。不过，两种风格都可以被视为可接受的。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 46,
+      "en_text": "A namespace must be defined either in the global scope, or inside another namespace.  Much like the content of a function, the content of a namespace is conventionally indented one level.  You may occasionally see an optional semicolon placed after the closing brace of a namespace.",
+      "en_html": "A namespace must be defined either in the global scope, or inside another namespace.  Much like the content of a function, the content of a namespace is conventionally indented one level.  You may occasionally see an optional semicolon placed after the closing brace of a namespace.",
+      "zh_html": "命名空间必须定义在全局作用域中，或者定义在另一个命名空间内部。与函数体类似，命名空间的内容通常缩进一级。你偶尔也可能会看到在命名空间的右花括号后面放了一个可选的分号。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Here is an example of the files in the prior example rewritten using namespaces:",
+      "en_html": "Here is an example of the files in the prior example rewritten using namespaces:",
+      "zh_html": "下面是使用命名空间重写前面示例中文件的写法："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 2,
+      "en_text": "foo.cpp:",
+      "en_html": "foo.cpp:",
+      "zh_html": "foo.cpp："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 2,
+      "en_text": "goo.cpp:",
+      "en_html": "goo.cpp:",
+      "zh_html": "goo.cpp："
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Now doSomething() inside of foo.cpp is inside the Foo namespace, and the doSomething() inside of goo.cpp is inside the Goo namespace.  Let’s see what happens when we recompile our program.",
+      "en_html": "Now <code>doSomething()</code> inside of <code>foo.cpp</code> is inside the <code>Foo</code> namespace, and the <code>doSomething()</code> inside of <code>goo.cpp</code> is inside the <code>Goo</code> namespace.  Let’s see what happens when we recompile our program.",
+      "zh_html": "现在，<code>foo.cpp</code> 中的 <code>doSomething()</code> 位于 <code>Foo</code> 命名空间内，而 <code>goo.cpp</code> 中的 <code>doSomething()</code> 位于 <code>Goo</code> 命名空间内。让我们看看重新编译程序时会发生什么。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 9,
+      "en_text": "The answer is that we now get another error!",
+      "en_html": "The answer is that we now get another error!",
+      "zh_html": "答案是我们现在会遇到另一个错误！"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 51,
+      "en_text": "In this case, the compiler was satisfied (by our forward declaration), but the linker could not find a definition for doSomething in the global namespace.  This is because both of our versions of doSomething are no longer in the global namespace!  They are now in the scope of their respective namespaces!",
+      "en_html": "In this case, the compiler was satisfied (by our forward declaration), but the linker could not find a definition for <code>doSomething</code> in the global namespace.  This is because both of our versions of <code>doSomething</code> are no longer in the global namespace!  They are now in the scope of their respective namespaces!",
+      "zh_html": "在这个例子中，编译器感到满意（因为有我们的前向声明），但链接器在全局命名空间中找不到 <code>doSomething</code> 的定义。这是因为我们的两个版本的 <code>doSomething</code> 都不再位于全局命名空间中了！它们现在各自处于自己命名空间的作用域内！"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 35,
+      "en_text": "There are two different ways to tell the compiler which version of doSomething() to use, via the scope resolution operator , or via using statements (which we’ll discuss in a later lesson in this chapter).",
+      "en_html": "There are two different ways to tell the compiler which version of <code>doSomething()</code> to use, via the <code>scope resolution operator</code>, or via <code>using statements</code> (which we’ll discuss in a later lesson in this chapter).",
+      "zh_html": "有两种不同的方法可以告诉编译器使用哪个版本的 <code>doSomething()</code>：通过 <code>scope resolution operator</code>（作用域解析运算符），或者通过 <code>using statements</code>（using 语句，我们将在本章稍后的课程中讨论）。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 18,
+      "en_text": "For the subsequent examples, we’ll collapse our examples down to a one-file solution for ease of reading.",
+      "en_html": "For the subsequent examples, we’ll collapse our examples down to a one-file solution for ease of reading.",
+      "zh_html": "为了便于阅读，在接下来的示例中，我们将把示例合并为单文件写法。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Accessing a namespace with the scope resolution operator (::)",
+      "en_html": "Accessing a namespace with the scope resolution operator (::)",
+      "zh_html": "使用作用域解析运算符（::）访问命名空间"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 49,
+      "en_text": "The best way to tell the compiler to look in a particular namespace for an identifier is to use the scope resolution operator (::).  The scope resolution operator tells the compiler that the identifier specified by the right-hand operand should be looked for in the scope of the left-hand operand.",
+      "en_html": "The best way to tell the compiler to look in a particular namespace for an identifier is to use the <strong>scope resolution operator</strong> (::).  The scope resolution operator tells the compiler that the identifier specified by the right-hand operand should be looked for in the scope of the left-hand operand.",
+      "zh_html": "告诉编译器在特定命名空间中查找标识符的最佳方式是使用<strong>作用域解析运算符（scope resolution operator）</strong>（::）。作用域解析运算符告诉编译器，应在左操作数所指的作用域中查找右操作数所指定的标识符。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Here is an example of using the scope resolution operator to tell the compiler that we explicitly want to use the version of doSomething() that lives in the Foo namespace:",
+      "en_html": "Here is an example of using the scope resolution operator to tell the compiler that we explicitly want to use the version of <code>doSomething()</code> that lives in the <code>Foo</code> namespace:",
+      "zh_html": "下面是一个使用作用域解析运算符告诉编译器我们显式想要使用 <code>Foo</code> 命名空间中 <code>doSomething()</code> 版本的示例："
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 5,
+      "en_text": "This produces the expected result:",
+      "en_html": "This produces the expected result:",
+      "zh_html": "这将产生预期结果："
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 14,
+      "en_text": "If we wanted to use the version of doSomething() that lives in Goo instead:",
+      "en_html": "If we wanted to use the version of <code>doSomething()</code> that lives in <code>Goo</code> instead:",
+      "zh_html": "如果我们想改用 <code>Goo</code> 中的 <code>doSomething()</code> 版本："
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 4,
+      "en_text": "This produces the result:",
+      "en_html": "This produces the result:",
+      "zh_html": "这将产生结果："
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 32,
+      "en_text": "The scope resolution operator is great because it allows us to explicitly pick which namespace we want to look in, so there’s no potential ambiguity.  We can even do the following:",
+      "en_html": "The scope resolution operator is great because it allows us to <em>explicitly</em> pick which namespace we want to look in, so there’s no potential ambiguity.  We can even do the following:",
+      "zh_html": "作用域解析运算符非常棒，因为它允许我们<em>显式地</em>选择要在哪个命名空间中查找，从而没有任何潜在的歧义。我们甚至可以这样做："
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 4,
+      "en_text": "This produces the result:",
+      "en_html": "This produces the result:",
+      "zh_html": "这将产生结果："
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Using the scope resolution operator with no name prefix",
+      "en_html": "Using the scope resolution operator with no name prefix",
+      "zh_html": "不带名称前缀使用作用域解析运算符"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 37,
+      "en_text": "The scope resolution operator can also be used in front of an identifier without providing a namespace name (e.g. ::doSomething ).  In such a case, the identifier (e.g. doSomething ) is looked for in the global namespace.",
+      "en_html": "The scope resolution operator can also be used in front of an identifier without providing a namespace name (e.g. <code>::doSomething</code>).  In such a case, the identifier (e.g. <code>doSomething</code>) is looked for in the global namespace.",
+      "zh_html": "作用域解析运算符也可以用在标识符前面而不提供命名空间名称（例如 <code>::doSomething</code>）。在这种情况下，标识符（例如 <code>doSomething</code>）会在全局命名空间中查找。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 50,
+      "en_text": "In the above example, the ::print() performs the same as if we’d called print() with no scope resolution, so use of the scope resolution operator is superfluous in this case.  But the next example will show a case where the scope resolution operator with no namespace can be useful.",
+      "en_html": "In the above example, the <code>::print()</code> performs the same as if we’d called <code>print()</code> with no scope resolution, so use of the scope resolution operator is superfluous in this case.  But the next example will show a case where the scope resolution operator with no namespace can be useful.",
+      "zh_html": "在上面的例子中，<code>::print()</code> 的效果与不带作用域解析直接调用 <code>print()</code> 完全相同，因此在这里使用作用域解析运算符是多余的。但下一个例子将展示不带命名空间前缀的作用域解析运算符何时能派上用场。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Identifier resolution from within a namespace",
+      "en_html": "Identifier resolution from within a namespace",
+      "zh_html": "在命名空间内部进行标识符解析"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 58,
+      "en_text": "If an identifier inside a namespace is used and no scope resolution is provided, the compiler will first try to find a matching declaration in that same namespace.  If no matching identifier is found, the compiler will then check each containing namespace in sequence to see if a match is found, with the global namespace being checked last.",
+      "en_html": "If an identifier inside a namespace is used and no scope resolution is provided, the compiler will first try to find a matching declaration in that same namespace.  If no matching identifier is found, the compiler will then check each containing namespace in sequence to see if a match is found, with the global namespace being checked last.",
+      "zh_html": "如果在命名空间内部使用一个标识符且未提供作用域解析，编译器会首先尝试在同一个命名空间中查找匹配的声明。如果找不到匹配的标识符，编译器接着会按顺序检查包含它的外层命名空间，最后再检查全局命名空间。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "这将打印："
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 43,
+      "en_text": "In the above example, print() is called with no scope resolution provided.  Because this use of print() is inside the Foo namespace, the compiler will first see if a declaration for Foo::print() can be found.  Since one exists, Foo::print() is called.",
+      "en_html": "In the above example, <code>print()</code> is called with no scope resolution provided.  Because this use of <code>print()</code> is inside the <code>Foo</code> namespace, the compiler will first see if a declaration for <code>Foo::print()</code> can be found.  Since one exists, <code>Foo::print()</code> is called.",
+      "zh_html": "在上面的例子中，调用 <code>print()</code> 时没有提供作用域解析。由于这次对 <code>print()</code> 的使用位于 <code>Foo</code> 命名空间内部，编译器会先查看是否存在 <code>Foo::print()</code> 的声明。由于存在该声明，因此调用了 <code>Foo::print()</code>。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 30,
+      "en_text": "If Foo::print() had not been found, the compiler would have checked the containing namespace (in this case, the global namespace) to see if it could match a print() there.",
+      "en_html": "If <code>Foo::print()</code> had not been found, the compiler would have checked the containing namespace (in this case, the global namespace) to see if it could match a <code>print()</code> there.",
+      "zh_html": "如果找不到 <code>Foo::print()</code>，编译器就会去检查包含它的外层命名空间（在这里是全局命名空间），看能否在那里匹配到一个 <code>print()</code>。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Note that we also make use of the scope resolution operator with no namespace ( ::print() ) to explicitly call the global version of print() .",
+      "en_html": "Note that we also make use of the scope resolution operator with no namespace (<code>::print()</code>) to explicitly call the global version of <code>print()</code>.",
+      "zh_html": "注意，我们还使用了不带命名空间的的作用域解析运算符（<code>::print()</code>）来显式调用全局版本的 <code>print()</code>。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Forward declaration of content in namespaces",
+      "en_html": "Forward declaration of content in namespaces",
+      "zh_html": "命名空间中内容的前向声明"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 34,
+      "en_text": "In lesson 2.11 -- Header files , we discussed how we can use header files to propagate forward declarations.  For identifiers inside a namespace, those forward declarations also need to be inside the same namespace:",
+      "en_html": "In lesson <a href=\"cpp-tutorial__header-files.html\">2.11 -- Header files</a>, we discussed how we can use header files to propagate forward declarations.  For identifiers inside a namespace, those forward declarations also need to be inside the same namespace:",
+      "zh_html": "在课程 <a href=\"cpp-tutorial__header-files.html\">2.11 -- 头文件</a> 中，我们讨论了如何使用头文件来传播前向声明。对于命名空间内部的标识符，这些前向声明也必须位于同一个命名空间内："
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 2,
+      "en_text": "add.h",
+      "en_html": "add.h",
+      "zh_html": "add.h"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 2,
+      "en_text": "add.cpp",
+      "en_html": "add.cpp",
+      "zh_html": "add.cpp"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp",
+      "en_html": "main.cpp",
+      "zh_html": "main.cpp"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 73,
+      "en_text": "If the forward declaration for add() wasn’t placed inside namespace BasicMath , then add() would be declared in the global namespace instead, and the compiler would complain that it hadn’t seen a declaration for the call to BasicMath::add(4, 3) .  If the definition of function add() wasn’t inside namespace BasicMath , the linker would complain that it couldn’t find a matching definition for the call to BasicMath::add(4, 3) .",
+      "en_html": "If the forward declaration for <code>add()</code> wasn’t placed inside namespace <code>BasicMath</code>, then <code>add()</code> would be declared in the global namespace instead, and the compiler would complain that it hadn’t seen a declaration for the call to <code>BasicMath::add(4, 3)</code>.  If the definition of function <code>add()</code> wasn’t inside namespace <code>BasicMath</code>, the linker would complain that it couldn’t find a matching definition for the call to <code>BasicMath::add(4, 3)</code>.",
+      "zh_html": "如果 <code>add()</code> 的前向声明没有放在命名空间 <code>BasicMath</code> 中，那么 <code>add()</code> 就会被声明在全局命名空间中，编译器在遇到对 <code>BasicMath::add(4, 3)</code> 的调用时就会抱怨没有见过它的声明。如果函数 <code>add()</code> 的定义没有放在命名空间 <code>BasicMath</code> 中，链接器就会抱怨找不到与 <code>BasicMath::add(4, 3)</code> 调用相匹配的定义。"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Multiple namespace blocks are allowed",
+      "en_html": "Multiple namespace blocks are allowed",
+      "zh_html": "允许多个同名的命名空间块"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 32,
+      "en_text": "It’s legal to declare namespace blocks in multiple locations (either across multiple files, or multiple places within the same file).  All declarations within the namespace are considered part of the namespace.",
+      "en_html": "It’s legal to declare namespace blocks in multiple locations (either across multiple files, or multiple places within the same file).  All declarations within the namespace are considered part of the namespace.",
+      "zh_html": "在多个位置（无论是在多个文件中，还是在同一个文件的多个位置）声明同名的命名空间块是合法的。该命名空间内的所有声明都被视为同一个命名空间的一部分。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 2,
+      "en_text": "circle.h:",
+      "en_html": "circle.h:",
+      "zh_html": "circle.h："
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 2,
+      "en_text": "growth.h:",
+      "en_html": "growth.h:",
+      "zh_html": "growth.h："
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 7,
+      "en_text": "This works exactly as you would expect:",
+      "en_html": "This works exactly as you would expect:",
+      "zh_html": "这完全按你的预期工作："
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 43,
+      "en_text": "The standard library makes extensive use of this feature, as each standard library header file contains its declarations inside a namespace std block contained within that header file.  Otherwise the entire standard library would have to be defined in a single header file!",
+      "en_html": "The standard library makes extensive use of this feature, as each standard library header file contains its declarations inside a <code>namespace std</code> block contained within that header file.  Otherwise the entire standard library would have to be defined in a single header file!",
+      "zh_html": "标准库广泛使用了这一特性，因为每个标准库头文件都将自己的声明包含在该头文件内部的 <code>namespace std</code> 块中。否则，整个标准库就必须定义在单个头文件里了！"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Note that this capability also means you could add your own functionality to the std namespace.  Doing so causes undefined behavior most of the time, because the std namespace has a special rule prohibiting extension from user code.",
+      "en_html": "Note that this capability also means you could add your own functionality to the <code>std</code> namespace.  Doing so causes undefined behavior most of the time, because the <code>std</code> namespace has a special rule prohibiting extension from user code.",
+      "zh_html": "注意，这一能力也意味着你可以向 <code>std</code> 命名空间添加自己的功能。但这样做在大多数情况下会导致未定义行为（undefined behavior），因为 <code>std</code> 命名空间有一条特殊规则，禁止用户代码对其进行扩展。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Do not add custom functionality to the std namespace.",
+      "en_html": "Do not add custom functionality to the std namespace.\n",
+      "zh_html": "不要向 std 命名空间添加自定义功能。\n"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Nested namespaces",
+      "en_html": "Nested namespaces",
+      "zh_html": "嵌套命名空间"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Namespaces can be nested inside other namespaces.  For example:",
+      "en_html": "Namespaces can be nested inside other namespaces.  For example:",
+      "zh_html": "命名空间可以嵌套在其他命名空间内部。例如："
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Note that because namespace Goo is inside of namespace Foo , we access add as Foo::Goo::add .",
+      "en_html": "Note that because namespace <code>Goo</code> is inside of namespace <code>Foo</code>, we access <code>add</code> as <code>Foo::Goo::add</code>.",
+      "zh_html": "注意，因为命名空间 <code>Goo</code> 位于命名空间 <code>Foo</code> 内部，所以我们通过 <code>Foo::Goo::add</code> 来访问 <code>add</code>。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Since C++17, nested namespaces can also be declared this way:",
+      "en_html": "Since C++17, nested namespaces can also be declared this way:",
+      "zh_html": "从 C++17 开始，嵌套命名空间也可以这样声明："
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 7,
+      "en_text": "This is equivalent to the prior example.",
+      "en_html": "This is equivalent to the prior example.",
+      "zh_html": "这与前面的示例等价。"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 22,
+      "en_text": "If you later need to add declarations to the Foo namespace (only), you can define a separate Foo namespace to do so:",
+      "en_html": "If you later need to add declarations to the <code>Foo</code> namespace (only), you can define a separate <code>Foo</code> namespace to do so:",
+      "zh_html": "如果你之后需要（仅）向 <code>Foo</code> 命名空间添加声明，可以单独定义一个 <code>Foo</code> 命名空间块来实现："
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Whether you keep the separate Foo::Goo definition or nest Goo inside Foo is a stylistic choice.",
+      "en_html": "Whether you keep the separate <code>Foo::Goo</code> definition or nest <code>Goo</code> inside <code>Foo</code> is a stylistic choice. ",
+      "zh_html": "是保留独立的 <code>Foo::Goo</code> 定义，还是将 <code>Goo</code> 嵌套在 <code>Foo</code> 内部，这纯粹是代码风格的选择。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Namespace aliases",
+      "en_html": "Namespace aliases",
+      "zh_html": "命名空间别名（Namespace aliases）"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Because typing the qualified name of a variable or function inside a nested namespace can be painful, C++ allows you to create namespace aliases , which allow us to temporarily shorten a long sequence of namespaces into something shorter:",
+      "en_html": "Because typing the qualified name of a variable or function inside a nested namespace can be painful, C++ allows you to create <strong>namespace aliases</strong>, which allow us to temporarily shorten a long sequence of namespaces into something shorter:",
+      "zh_html": "由于在嵌套命名空间内部输入变量或函数的限定名可能非常繁琐，C++ 允许你创建<strong>命名空间别名（namespace aliases）</strong>，让我们能够临时将一长串命名空间缩短为更简短的名称："
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 44,
+      "en_text": "One nice advantage of namespace aliases: If you ever want to move the functionality within Foo::Goo to a different place, you can just update the Active alias to reflect the new destination, rather than having to find/replace every instance of Foo::Goo .",
+      "en_html": "One nice advantage of namespace aliases: If you ever want to move the functionality within <code>Foo::Goo</code> to a different place, you can just update the <code>Active</code> alias to reflect the new destination, rather than having to find/replace every instance of <code>Foo::Goo</code>.",
+      "zh_html": "命名空间别名的一个很好的优点是：如果你以后想把 <code>Foo::Goo</code> 中的功能移动到其他地方，只需更新 <code>Active</code> 别名以指向新的目标位置即可，而无需查找并替换代码中每一处 <code>Foo::Goo</code>。"
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 4,
+      "en_text": "How to use namespaces",
+      "en_html": "How to use namespaces",
+      "zh_html": "如何使用命名空间"
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 76,
+      "en_text": "It’s worth noting that namespaces in C++ were not originally designed as a way to implement an information hierarchy -- they were designed primarily as a mechanism for preventing naming collisions.  As evidence of this, note that the entirety of the standard library lives under the single top-level namespace std .  Newer standard library features that introduce lots of names have started using nested namespaces (e.g. std::ranges ) to avoid naming collisions within the std namespace.",
+      "en_html": "It’s worth noting that namespaces in C++ were not originally designed as a way to implement an information hierarchy -- they were designed primarily as a mechanism for preventing naming collisions.  As evidence of this, note that the entirety of the standard library lives under the single top-level namespace <code>std</code>.  Newer standard library features that introduce lots of names have started using nested namespaces (e.g. <code>std::ranges</code>) to avoid naming collisions within the <code>std</code> namespace.",
+      "zh_html": "值得注意的是，C++ 中的命名空间最初并不是作为实现信息层级结构的方式而设计的——它们主要是作为一种防止命名冲突的机制而设计的。这方面的证据就是，整个标准库都位于单一的顶层命名空间 <code>std</code> 下。引入大量新名称的较新标准库特性开始使用嵌套命名空间（例如 <code>std::ranges</code>），以避免在 <code>std</code> 命名空间内部发生命名冲突。"
+    },
+    {
+      "id": "b78",
+      "tag": "li",
+      "words": 43,
+      "en_text": "Small applications developed for your own use typically do not need to be placed in namespaces.  However, for larger personal projects that include lots of third party libraries, namespacing your code can help prevent naming collisions with libraries that aren’t properly namespaced.",
+      "en_html": "Small applications developed for your own use typically do not need to be placed in namespaces.  However, for larger personal projects that include lots of third party libraries, namespacing your code can help prevent naming collisions with libraries that aren’t properly namespaced.\n",
+      "zh_html": "自己开发的小型应用程序通常不需要放入命名空间中。不过，对于包含大量第三方库的大型个人项目，将你的代码放入命名空间有助于防止与那些没有妥善使用命名空间的库发生命名冲突。\n"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b80",
+      "tag": "p",
+      "words": 24,
+      "en_text": "The examples in these tutorials will typically not be namespaced unless we are illustrating something specific about namespaces, to help keep the examples concise.",
+      "en_html": "The examples in these tutorials will typically not be namespaced unless we are illustrating something specific about namespaces, to help keep the examples concise.\n",
+      "zh_html": "本教程中的示例通常不会放入命名空间，除非我们正在专门演示与命名空间相关的特性，以保持示例的简洁性。\n"
+    },
+    {
+      "id": "b81",
+      "tag": "li",
+      "words": 78,
+      "en_text": "Any code that will be distributed to others should definitely be namespaced to prevent conflicts with the code it is integrated into.  Often a single top-level namespace will suffice (e.g. Foologger ).  As an additional advantage, placing library code inside a namespace also allows the user to see the contents of your library by using their editor’s auto-complete and suggestion feature (e.g. if you type Foologger , autocomplete will show you all of the names inside Foologger ).",
+      "en_html": "Any code that will be distributed to others should definitely be namespaced to prevent conflicts with the code it is integrated into.  Often a single top-level namespace will suffice (e.g. <code>Foologger</code>).  As an additional advantage, placing library code inside a namespace also allows the user to see the contents of your library by using their editor’s auto-complete and suggestion feature (e.g. if you type <code>Foologger</code>, autocomplete will show you all of the names inside <code>Foologger</code>).\n",
+      "zh_html": "任何将分发给他人的代码都绝对应该放入命名空间，以防止与集成它的代码发生冲突。通常一个顶层命名空间就足够了（例如 <code>Foologger</code>）。把库代码放入命名空间的另一个好处是，用户可以通过编辑器的自动补全和提示功能查看你库中的内容（例如，如果你输入 <code>Foologger</code>，自动补全会向你展示 <code>Foologger</code> 内部的所有名称）。\n"
+    },
+    {
+      "id": "b82",
+      "tag": "li",
+      "words": 31,
+      "en_text": "In multi-team organizations, two-level or even three-level namespaces are often used to prevent naming conflicts between code generated by different teams.  These often take the form of one of the following:",
+      "en_html": "In multi-team organizations, two-level or even three-level namespaces are often used to prevent naming conflicts between code generated by different teams.  These often take the form of one of the following:\n",
+      "zh_html": "在多团队组织中，经常使用两级甚至三级命名空间来防止不同团队生成的代码之间发生命名冲突。这些命名空间通常采用以下形式之一：\n"
+    },
+    {
+      "id": "b83",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Project or library :: module (e.g. Foologger::Lang )",
+      "en_html": "Project or library :: module (e.g. <code>Foologger::Lang</code>)\n",
+      "zh_html": "项目或库 :: 模块（例如 <code>Foologger::Lang</code>）\n"
+    },
+    {
+      "id": "b84",
+      "tag": "li",
+      "words": 10,
+      "en_text": "Company or org :: project or library (e.g. Foosoft::Foologger )",
+      "en_html": "Company or org :: project or library (e.g. <code>Foosoft::Foologger</code>)\n",
+      "zh_html": "公司或组织 :: 项目或库（例如 <code>Foosoft::Foologger</code>）\n"
+    },
+    {
+      "id": "b85",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Company or org :: project or library :: module (e.g. Foosoft::Foologger::Lang )",
+      "en_html": "Company or org :: project or library :: module (e.g. <code>Foosoft::Foologger::Lang</code>)\n",
+      "zh_html": "公司或组织 :: 项目或库 :: 模块（例如 <code>Foosoft::Foologger::Lang</code>）\n"
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 70,
+      "en_text": "Use of module-level namespaces can help separate code that might be reusable later from application-specific code that will not be reusable.  For example, physics and math functions could go into one namespace (e.g. Math:: ).  Language and localization functions in another (e.g. Lang:: ).  However, directory structures can also be used for this (with app-specific code in the project directory tree, and reusable code in a separate shared directory tree).",
+      "en_html": "Use of module-level namespaces can help separate code that might be reusable later from application-specific code that will not be reusable.  For example, physics and math functions could go into one namespace (e.g. <code>Math::</code>).  Language and localization functions in another (e.g. <code>Lang::</code>).  However, directory structures can also be used for this (with app-specific code in the project directory tree, and reusable code in a separate shared directory tree).",
+      "zh_html": "使用模块级命名空间有助于将将来可能复用的代码与不可复用的特定应用代码分离开来。例如，物理和数学函数可以放在一个命名空间中（例如 <code>Math::</code>），语言和本地化函数放在另一个命名空间中（例如 <code>Lang::</code>）。不过，目录结构也可以用于实现这一点（将特定应用代码放在项目目录树中，将可复用代码放在单独的共享目录树中）。"
+    },
+    {
+      "id": "b87",
+      "tag": "p",
+      "words": 12,
+      "en_text": "In general, you should avoid deeply nested namespaces (more than 3 levels).",
+      "en_html": "In general, you should avoid deeply nested namespaces (more than 3 levels).",
+      "zh_html": "一般来说，你应该避免过深的命名空间嵌套（超过 3 层）。"
+    },
+    {
+      "id": "b88",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b89",
+      "tag": "p",
+      "words": 25,
+      "en_text": "C++ provides other useful namespace functionality.  We cover unnamed namespaces and inline namespaces later in this chapter, in lesson 7.14 -- Unnamed and inline namespaces .",
+      "en_html": "C++ provides other useful namespace functionality.  We cover unnamed namespaces and inline namespaces later in this chapter, in lesson <a href=\"cpp-tutorial__unnamed-and-inline-namespaces.html\">7.14 -- Unnamed and inline namespaces</a>.\n",
+      "zh_html": "C++ 还提供了其他有用的命名空间功能。我们将在本章后面的课程 <a href=\"cpp-tutorial__unnamed-and-inline-namespaces.html\">7.14 -- 未命名命名空间与内联命名空间</a> 中介绍未命名命名空间和内联命名空间。\n"
+    },
+    {
+      "id": "b90",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b91",
+      "tag": "div",
+      "words": 4,
+      "en_text": "7.3 Local variables",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">7.3</span>Local variables\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">7.3</span>局部变量\n      "
+    },
+    {
+      "id": "b92",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b93",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b94",
+      "tag": "div",
+      "words": 5,
+      "en_text": "7.1 Compound statements (blocks)",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">7.1</span>Compound statements (blocks)\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">7.1</span>复合语句（语句块）\n      "
+    }
+  ]
+}

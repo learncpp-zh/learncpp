@@ -1,0 +1,154 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.3 — Overloading operators using normal functions</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In the previous lesson, we overloaded operator+ as a friend function:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+ 
+class Cents
+{
+private:
+  int m_cents{};
+
+public:
+  Cents(int cents)
+    : m_cents{ cents }
+  {}
+
+  // add Cents + Cents using a friend function
+  friend Cents operator+(const Cents&amp; c1, const Cents&amp; c2);
+
+  int getCents() const { return m_cents; }
+};
+ 
+// note: this function is not a member function!
+Cents operator+(const Cents&amp; c1, const Cents&amp; c2)
+{
+  // use the Cents constructor and operator+(int, int)
+  // we can access m_cents directly because this is a friend function
+  return { c1.m_cents + c2.m_cents };
+}
+ 
+int main()
+{
+  Cents cents1{ 6 };
+  Cents cents2{ 8 };
+  Cents centsSum{ cents1 + cents2 };
+  std::cout &lt;&lt; "I have " &lt;&lt; centsSum.getCents() &lt;&lt; " cents.\n";
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b2">Using a friend function to overload an operator is convenient because it gives you direct access to the internal members of the classes you’re operating on.  In the initial Cents example above, our friend function version of operator+ accessed member variable m_cents directly.</p>
+<p data-tx-id="b3">However, if you don’t need that access, you can write your overloaded operators as normal functions.  Note that the Cents class above contains an access function (getCents()) that allows us to get at m_cents without having to have direct access to private members.  Because of this, we can write our overloaded operator+ as a non-friend:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Cents
+{
+private:
+  int m_cents{};
+
+public:
+  Cents(int cents)
+    : m_cents{ cents }
+  {}
+
+  int getCents() const { return m_cents; }
+};
+
+// note: this function is not a member function nor a friend function!
+Cents operator+(const Cents&amp; c1, const Cents&amp; c2)
+{
+  // use the Cents constructor and operator+(int, int)
+  // we don't need direct access to private members here
+  return Cents{ c1.getCents() + c2.getCents() };
+}
+
+int main()
+{
+  Cents cents1{ 6 };
+  Cents cents2{ 8 };
+  Cents centsSum{ cents1 + cents2 };
+  std::cout &lt;&lt; "I have " &lt;&lt; centsSum.getCents() &lt;&lt; " cents.\n";
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b4">Because the normal and friend functions work almost identically (they just have different levels of access to private members), we generally won’t differentiate them.   The one difference is that the friend function declaration inside the class serves as a prototype as well.  With the normal function version, you’ll have to provide your own function prototype.</p>
+<p data-tx-id="b5">Cents.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef CENTS_H
+#define CENTS_H
+
+class Cents
+{
+private:
+  int m_cents{};
+
+public:
+  Cents(int cents)
+    : m_cents{ cents }
+  {}
+  
+  int getCents() const { return m_cents; }
+};
+
+// Need to explicitly provide prototype for operator+ so uses of operator+ in other files know this overload exists
+Cents operator+(const Cents&amp; c1, const Cents&amp; c2);
+
+#endif</code></pre>
+<p data-tx-id="b6">Cents.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "Cents.h"
+
+// note: this function is not a member function nor a friend function!
+Cents operator+(const Cents&amp; c1, const Cents&amp; c2)
+{
+  // use the Cents constructor and operator+(int, int)
+  // we don't need direct access to private members here
+  return { c1.getCents() + c2.getCents() };
+}</code></pre>
+<p data-tx-id="b7">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "Cents.h"
+#include &lt;iostream&gt;
+
+int main()
+{
+  Cents cents1{ 6 };
+  Cents cents2{ 8 };
+  Cents centsSum{ cents1 + cents2 }; // without the prototype in Cents.h, this would fail to compile
+  std::cout &lt;&lt; "I have " &lt;&lt; centsSum.getCents() &lt;&lt; " cents.\n";
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b8">In general, a normal function should be preferred over a friend function if it’s possible to do so with the existing member functions available (the less functions touching your classes’s internals, the better).  However, don’t add additional access functions just to overload an operator as a normal function instead of a friend function!</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b9">Best practice</p>
+<p data-tx-id="b10">Prefer overloading operators as normal functions instead of friends if it’s possible to do so without adding additional functions.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__overloading-the-io-operators.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b11">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b12">
+<span class="nav-button-lesson-number">21.4</span>Overloading the I/O operators
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b13">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__overloading-the-arithmetic-operators-using-friend-functions.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b14">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b15">
+<span class="nav-button-lesson-number">21.2</span>Overloading the arithmetic operators using friend functions
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

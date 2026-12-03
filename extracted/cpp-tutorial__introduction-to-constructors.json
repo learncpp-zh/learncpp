@@ -1,0 +1,410 @@
+{
+  "filename": "cpp-tutorial__introduction-to-constructors.html",
+  "title": "14.9 — Introduction to constructors",
+  "word_count": 950,
+  "block_count": 50,
+  "translated_blocks": 50,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 5,
+      "en_text": "14.9 — Introduction to constructors",
+      "en_html": "14.9 — Introduction to constructors",
+      "zh_html": "14.9 — 构造函数简介"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 18,
+      "en_text": "When a class type is an aggregate, we can use aggregate initialization to initialize the class type directly:",
+      "en_html": "When a class type is an aggregate, we can use aggregate initialization to initialize the class type directly:",
+      "zh_html": "当一个类类型是聚合类型（aggregate）时，我们可以使用聚合初始化直接初始化该类类型："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Aggregate inititalization does memberwise initialization (members are initialized in the order in which they are defined).  So when foo is instantiated in the above example, foo.x is initialized to 6 , and foo.y is initialized to 7 .",
+      "en_html": "Aggregate inititalization does memberwise initialization (members are initialized in the order in which they are defined).  So when <code>foo</code> is instantiated in the above example, <code>foo.x</code> is initialized to <code>6</code>, and <code>foo.y</code> is initialized to <code>7</code>.",
+      "zh_html": "聚合初始化会执行逐成员初始化（成员按其定义的顺序依次初始化）。因此，在上面的例子中实例化 <code>foo</code> 时，<code>foo.x</code> 被初始化为 <code>6</code>，<code>foo.y</code> 被初始化为 <code>7</code>。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 17,
+      "en_text": "We discuss the definition of an aggregate and aggregate initialization in lesson 13.8 -- Struct aggregate initialization .",
+      "en_html": "We discuss the definition of an aggregate and aggregate initialization in lesson <a href=\"cpp-tutorial__struct-aggregate-initialization.html\">13.8 -- Struct aggregate initialization</a>.\n",
+      "zh_html": "我们在 <a href=\"cpp-tutorial__struct-aggregate-initialization.html\">13.8 -- 结构体聚合初始化</a> 一课中讲解了聚合类型的定义及聚合初始化。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 40,
+      "en_text": "However, as soon as we make any member variables private (to hide our data), our class type is no longer an aggregate (because aggregates cannot have private members).  And that means we’re no longer able to use aggregate initialization:",
+      "en_html": "However, as soon as we make any member variables private (to hide our data), our class type is no longer an aggregate (because aggregates cannot have private members).  And that means we’re no longer able to use aggregate initialization:",
+      "zh_html": "然而，一旦我们将任何成员变量设为为了隐藏数据（private），我们的类类型就不再是聚合类型（因为聚合类型不能有私有成员）。这意味着我们再也不能使用聚合初始化了："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Not allowing class types with private members to be initialized via aggregate initialization makes sense for a number of reasons:",
+      "en_html": "Not allowing class types with private members to be initialized via aggregate initialization makes sense for a number of reasons:",
+      "zh_html": "不允许带有私有成员的类类型通过聚合初始化进行初始化，出于以下几个原因是非常合理的："
+    },
+    {
+      "id": "b7",
+      "tag": "li",
+      "words": 39,
+      "en_text": "Aggregate initialization requires knowing about the implementation of the class (since you have to know what the members are, and what order they were defined in), which we’re intentionally trying to avoid when we hide our data members.",
+      "en_html": "Aggregate initialization requires knowing about the implementation of the class (since you have to know what the members are, and what order they were defined in), which we’re intentionally trying to avoid when we hide our data members.\n",
+      "zh_html": "聚合初始化需要了解类的内部实现（因为你必须知道有哪些成员，以及它们是按什么顺序定义的），而我们在隐藏数据成员时恰恰是刻意避免暴露这些信息。"
+    },
+    {
+      "id": "b8",
+      "tag": "li",
+      "words": 26,
+      "en_text": "If our class had some kind of invariant, we’d be relying on the user to initialize the class in a way that preserves the invariant.",
+      "en_html": "If our class had some kind of invariant, we’d be relying on the user to initialize the class in a way that preserves the invariant.\n",
+      "zh_html": "如果我们的类存在某种不变式，聚合初始化就会变成指望用户以维护不变式的方式去初始化该类。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 34,
+      "en_text": "So then how do we initialize a class with private member variables?  The error message given by the compiler for the prior example provides a clue: “error: no matching constructor for initialization of ‘Foo'”",
+      "en_html": "So then how do we initialize a class with private member variables?  The error message given by the compiler for the prior example provides a clue: “error: no matching constructor for initialization of ‘Foo'”",
+      "zh_html": "那么，我们究竟该如何初始化带有私有成员变量的类呢？编译器对上面那个例子给出的错误信息提供了一条线索：“error: no matching constructor for initialization of ‘Foo'”"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 12,
+      "en_text": "We must need a matching constructor.  But what the heck is that?",
+      "en_html": "We must need a matching constructor.  But what the heck is that?",
+      "zh_html": "我们显然需要一个匹配的构造函数（constructor）。可这到底是什么东西？"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Constructors",
+      "en_html": "Constructors",
+      "zh_html": "构造函数（Constructors）"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 19,
+      "en_text": "A constructor is a special member function that is automatically called after a non-aggregate class type object is created.",
+      "en_html": "A <strong>constructor</strong> is a special member function that is automatically called after a non-aggregate class type object is created.",
+      "zh_html": "<strong>构造函数（constructor）</strong>是一种特殊的成员函数，在非聚合类类型的对象被创建后会自动调用。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 34,
+      "en_text": "When a non-aggregate class type object is defined, the compiler looks to see if it can find an accessible constructor that is a match for the initialization values provided by the caller (if any).",
+      "en_html": "When a non-aggregate class type object is defined, the compiler looks to see if it can find an accessible constructor that is a match for the initialization values provided by the caller (if any).",
+      "zh_html": "当定义一个非聚合类类型的对象时，编译器会查找是否能找到一个可访问的构造函数，能够匹配调用方提供的初始化值（如果有的话）。"
+    },
+    {
+      "id": "b14",
+      "tag": "li",
+      "words": 20,
+      "en_text": "If an accessible matching constructor is found, memory for the object is allocated, and then the constructor function is called.",
+      "en_html": "If an accessible matching constructor is found, memory for the object is allocated, and then the constructor function is called.\n",
+      "zh_html": "如果找到了可访问的匹配构造函数，系统就会为该对象分配内存，然后调用该构造函数。"
+    },
+    {
+      "id": "b15",
+      "tag": "li",
+      "words": 14,
+      "en_text": "If no accessible matching constructor can be found, a compilation error will be generated.",
+      "en_html": "If no accessible matching constructor can be found, a compilation error will be generated.\n",
+      "zh_html": "如果找不到可访问的匹配构造函数，就会产生编译错误。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Many new programmers are confused about whether constructors create the objects or not.  They do not -- the compiler sets up the memory allocation for the object prior to the constructor call.  The constructor is then called on the uninitialized object.",
+      "en_html": "Many new programmers are confused about whether constructors create the objects or not.  They do not -- the compiler sets up the memory allocation for the object prior to the constructor call.  The constructor is then called on the uninitialized object.",
+      "zh_html": "许多初学者对“构造函数是否负责创建对象”感到困惑。答案是否定的——编译器在调用构造函数之前就已经为对象安排好了内存分配，随后才在该未初始化的对象上调用构造函数。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 36,
+      "en_text": "However, if a matching constructor cannot be found for a set of initializers, the compiler will error.  So while constructors don’t create objects, the lack of a matching constructor will prevent creation of an object.",
+      "en_html": "However, if a matching constructor cannot be found for a set of initializers, the compiler will error.  So while constructors don’t create objects, the lack of a matching constructor will prevent creation of an object.\n",
+      "zh_html": "不过，如果找不到与初始化器集合相匹配的构造函数，编译器就会报错。因此，虽然构造函数本身不创建对象，但缺少匹配的构造函数会阻止对象的创建。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Beyond determining how an object may be created, constructors generally perform two functions:",
+      "en_html": "Beyond determining how an object may be created, constructors generally perform two functions:",
+      "zh_html": "除了决定对象可以如何被创建之外，构造函数通常还履行两项职责："
+    },
+    {
+      "id": "b20",
+      "tag": "li",
+      "words": 13,
+      "en_text": "They typically perform initialization of any member variables (via a member initialization list)",
+      "en_html": "They typically perform initialization of any member variables (via a member initialization list)\n",
+      "zh_html": "它们通常（通过成员初始化列表）对所有成员变量执行初始化。"
+    },
+    {
+      "id": "b21",
+      "tag": "li",
+      "words": 31,
+      "en_text": "They may perform other setup functions (via statements in the body of the constructor).  This might include things such as error checking the initialization values, opening a file or database, etc…",
+      "en_html": "They may perform other setup functions (via statements in the body of the constructor).  This might include things such as error checking the initialization values, opening a file or database, etc…\n",
+      "zh_html": "它们还可以（通过构造函数体中的语句）执行其他初始化准备工作，例如对初始化值进行错误检查、打开文件或数据库等。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 24,
+      "en_text": "After the constructor finishes executing, we say that the object has been “constructed”, and the object should now be in a consistent, usable state.",
+      "en_html": "After the constructor finishes executing, we say that the object has been “constructed”, and the object should now be in a consistent, usable state.",
+      "zh_html": "当构造函数执行完毕后，我们就说对象已经“构造完成（constructed）”，此时对象应当处于一致且可用的状态。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Note that aggregates are not allowed to have constructors -- so if you add a constructor to an aggregate, it is no longer an aggregate.",
+      "en_html": "Note that aggregates are not allowed to have constructors -- so if you add a constructor to an aggregate, it is no longer an aggregate.",
+      "zh_html": "注意，聚合类型不允许拥有构造函数——因此如果你给一个聚合类型添加了构造函数，它就不再是聚合类型了。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Naming constructors",
+      "en_html": "Naming constructors",
+      "zh_html": "命名构造函数"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Unlike normal member functions, constructors have specific rules for how they must be named:",
+      "en_html": "Unlike normal member functions, constructors have specific rules for how they must be named:",
+      "zh_html": "与普通成员函数不同，构造函数对其命名有着严格的规则："
+    },
+    {
+      "id": "b26",
+      "tag": "li",
+      "words": 22,
+      "en_text": "Constructors must have the same name as the class (with the same capitalization).  For template classes, this name excludes the template parameters.",
+      "en_html": "Constructors must have the same name as the class (with the same capitalization).  For template classes, this name excludes the template parameters.\n",
+      "zh_html": "构造函数必须与类同名（且大小写完全一致）。对于模板类，这个名称不包含模板形参。"
+    },
+    {
+      "id": "b27",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Constructors have no return type (not even void ).",
+      "en_html": "Constructors have no return type (not even <code>void</code>).\n",
+      "zh_html": "构造函数没有返回类型（连 <code>void</code> 也不能写）。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Because constructors are typically part of the interface for your class, they are usually public.",
+      "en_html": "Because constructors are typically part of the interface for your class, they are usually public.",
+      "zh_html": "由于构造函数通常是类接口的一部分，它们一般设为 public。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 4,
+      "en_text": "A basic constructor example",
+      "en_html": "A basic constructor example",
+      "zh_html": "一个基础的构造函数示例"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Let’s add a basic constructor to our example above:",
+      "en_html": "Let’s add a basic constructor to our example above:",
+      "zh_html": "让我们为上面的示例添加一个基础构造函数："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 9,
+      "en_text": "This program will now compile and produce the result:",
+      "en_html": "This program will now compile and produce the result:",
+      "zh_html": "现在这个程序可以编译并产生如下结果："
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 36,
+      "en_text": "When the compiler sees the definition Foo foo{ 6, 7 } , it looks for a matching Foo constructor that will accept two int arguments. Foo(int, int) is a match, so the compiler will allow the definition.",
+      "en_html": "When the compiler sees the definition <code>Foo foo{ 6, 7 }</code>, it looks for a matching <code>Foo</code> constructor that will accept two <code>int</code> arguments.  <code>Foo(int, int)</code> is a match, so the compiler will allow the definition.",
+      "zh_html": "当编译器看到定义 <code>Foo foo{ 6, 7 }</code> 时，它会寻找一个能接受两个 <code>int</code> 实参的匹配 <code>Foo</code> 构造函数。<code>Foo(int, int)</code> 匹配成功，因此编译器允许该定义。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 46,
+      "en_text": "At runtime, when foo is instantiated, memory for foo is allocated, and then the Foo(int, int) constructor is called with parameter x initialized to 6 and parameter y initialized to 7 .  The body of the constructor function then executes and prints Foo(6, 7) constructed .",
+      "en_html": "At runtime, when <code>foo</code> is instantiated, memory for <code>foo</code> is allocated, and then the <code>Foo(int, int)</code> constructor is called with parameter <code>x</code> initialized to <code>6</code> and parameter <code>y</code> initialized to <code>7</code>.  The body of the constructor function then executes and prints <code>Foo(6, 7) constructed</code>.",
+      "zh_html": "在运行时，当 <code>foo</code> 被实例化时，系统先为 <code>foo</code> 分配内存，然后调用 <code>Foo(int, int)</code> 构造函数，其中形参 <code>x</code> 初始化为 <code>6</code>，形参 <code>y</code> 初始化为 <code>7</code>。接着构造函数体执行，打印出 <code>Foo(6, 7) constructed</code>。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 48,
+      "en_text": "When we call the print() member function, you’ll note that members m_x and m_y have value 0.  This is because although our Foo(int, int) constructor function was called, it did not actually initialize the members.  We’ll show how to do that in the next lesson.",
+      "en_html": "When we call the <code>print()</code> member function, you’ll note that members <code>m_x</code> and <code>m_y</code> have value 0.  This is because although our <code>Foo(int, int)</code> constructor function was called, it did not actually initialize the members.  We’ll show how to do that in the next lesson.",
+      "zh_html": "当我们调用 <code>print()</code> 成员函数时，你会注意到成员 <code>m_x</code> 和 <code>m_y</code> 的值是 0。这是因为尽管我们的 <code>Foo(int, int)</code> 构造函数被调用了，但它实际上并没有初始化这两个成员。我们将在下一课中展示如何做到这一点。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 26,
+      "en_text": "We discuss the differences between using copy, direct, and list initialization to initialize objects with a constructor in lesson 14.15 -- Class initialization and copy elision .",
+      "en_html": "We discuss the differences between using copy, direct, and list initialization to initialize objects with a constructor in lesson <a href=\"cpp-tutorial__class-initialization-and-copy-elision.html\">14.15 -- Class initialization and copy elision</a>.\n",
+      "zh_html": "我们在 <a href=\"cpp-tutorial__class-initialization-and-copy-elision.html\">14.15 -- 类初始化与拷贝消除</a> 一课中讨论使用拷贝初始化、直接初始化和列表初始化配合构造函数初始化对象的区别。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Constructor implicit conversion of arguments",
+      "en_html": "Constructor implicit conversion of arguments",
+      "zh_html": "构造函数对实参的隐式转换"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 38,
+      "en_text": "In lesson 10.1 -- Implicit type conversion , we noted that the compiler will perform implicit conversion of arguments in a function call (if needed) in order to match a function definition where the parameters are a different type:",
+      "en_html": "In lesson <a href=\"cpp-tutorial__implicit-type-conversion.html\">10.1 -- Implicit type conversion</a>, we noted that the compiler will perform implicit conversion of arguments in a function call (if needed) in order to match a function definition where the parameters are a different type:",
+      "zh_html": "在 <a href=\"cpp-tutorial__implicit-type-conversion.html\">10.1 -- 隐式类型转换</a> 一课中，我们提到编译器在函数调用时（如有需要）会对实参执行隐式转换，以匹配形参类型不同的函数定义："
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 22,
+      "en_text": "This is no different for constructors: the Foo(int, int) constructor will match any call whose arguments are implicitly convertible to int :",
+      "en_html": "This is no different for constructors: the <code>Foo(int, int)</code> constructor will match any call whose arguments are implicitly convertible to <code>int</code>:",
+      "zh_html": "构造函数也是如此：<code>Foo(int, int)</code> 构造函数会匹配任何其实参可隐式转换为 <code>int</code> 的调用："
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Constructors should not be const",
+      "en_html": "Constructors should not be const",
+      "zh_html": "构造函数不应为 const"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 19,
+      "en_text": "A constructor needs to be able to initialize the object being constructed -- therefore, a constructor must not be const.",
+      "en_html": "A constructor needs to be able to initialize the object being constructed -- therefore, a constructor must not be const.",
+      "zh_html": "构造函数需要能够初始化正在构造的对象——因此，构造函数绝不能是 const。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 43,
+      "en_text": "Normally a non-const member function can’t be invoked on a const object.  However, the C++ standard explicitly states (per class.ctor.general#5 ) that const doesn’t apply to an object under construction, and only comes into effect after the constructor ends.",
+      "en_html": "Normally a non-const member function can’t be invoked on a const object.  However, the C++ standard explicitly states (per <a href=\"https://eel.is/c++draft/class.ctor.general#5\">class.ctor.general#5</a>) that const doesn’t apply to an object under construction, and only comes into effect after the constructor ends.",
+      "zh_html": "通常情况下，非 const 成员函数不能在 const 对象上调用。然而，C++ 标准明确规定（见 <a href=\"https://eel.is/c++draft/class.ctor.general#5\">class.ctor.general#5</a>），const 并不适用于正在构造中的对象，只有在构造函数结束之后才生效。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Constructors vs setters",
+      "en_html": "Constructors vs setters",
+      "zh_html": "构造函数 vs setter"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Constructors are designed to initialize an entire object at the point of instantiation.  Setters are designed to assign a value to a single member of an existing object.",
+      "en_html": "Constructors are designed to initialize an entire object at the point of instantiation.  Setters are designed to assign a value to a single member of an existing object.",
+      "zh_html": "构造函数旨在在实例化对象时初始化整个对象；而 setter 旨在为已有对象的单个成员赋值。"
+    },
+    {
+      "id": "b45",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b46",
+      "tag": "div",
+      "words": 6,
+      "en_text": "14.10 Constructor member initializer lists",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">14.10</span>Constructor member initializer lists\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">14.10</span>构造函数成员初始化列表\n      "
+    },
+    {
+      "id": "b47",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b48",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b49",
+      "tag": "div",
+      "words": 8,
+      "en_text": "14.8 The benefits of data hiding (encapsulation)",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">14.8</span>The benefits of data hiding (encapsulation)\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">14.8</span>数据隐藏（封装）的好处\n      "
+    }
+  ]
+}

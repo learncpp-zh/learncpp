@@ -1,0 +1,690 @@
+{
+  "filename": "cpp-tutorial__exception-specifications-and-noexcept.html",
+  "title": "27.9 — Exception specifications and noexcept",
+  "word_count": 2029,
+  "block_count": 85,
+  "translated_blocks": 85,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 6,
+      "en_text": "27.9 — Exception specifications and noexcept",
+      "en_html": "27.9 — Exception specifications and noexcept",
+      "zh_html": "27.9 — 异常规范和 noexcept"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 13,
+      "en_text": "(h/t to reader Koe for providing the first draft of this lesson!)",
+      "en_html": "(h/t to reader Koe for providing the first draft of this lesson!)",
+      "zh_html": "（感谢读者 Koe 提供本课初稿！）"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Looking at a typical function declaration, it is not possible to determine whether a function might throw an exception or not:",
+      "en_html": "Looking at a typical function declaration, it is not possible to determine whether a function might throw an exception or not:",
+      "zh_html": "查看典型的函数声明，无法确定函数是否可能抛出异常："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 119,
+      "en_text": "In the above example, can doSomething() throw an exception?  It’s not clear.  But the answer is important in some contexts.  In lesson 27.8 -- Exception dangers and downsides , we described how an exception that is thrown out of a destructor during stack unwinding will cause the program to halt.  If doSomething() can throw an exception, then calling it from a destructor (or any other place where a thrown exception is undesirable) is risky.  Although we could have the destructor handle exceptions thrown by doSomething() (so those exceptions don’t propagate out of the destructor), we have to remember to do this, and we have to ensure we cover all the different types of exceptions that may be thrown.",
+      "en_html": "In the above example, can <code>doSomething()</code> throw an exception?  It’s not clear.  But the answer is important in some contexts.  In lesson <a href=\"cpp-tutorial__exception-dangers-and-downsides.html\">27.8 -- Exception dangers and downsides</a>, we described how an exception that is thrown out of a destructor during stack unwinding will cause the program to halt.  If <code>doSomething()</code> can throw an exception, then calling it from a destructor (or any other place where a thrown exception is undesirable) is risky.  Although we could have the destructor handle exceptions thrown by <code>doSomething()</code> (so those exceptions don’t propagate out of the destructor), we have to remember to do this, and we have to ensure we cover all the different types of exceptions that may be thrown.",
+      "zh_html": "上例中，<code>doSomething()</code> 会抛出异常吗？并不清楚。但在某些上下文中答案很重要。在第 <a href=\"cpp-tutorial__exception-dangers-and-downsides.html\">27.8 课——异常的风险和缺点</a> 中，我们介绍了在栈展开期间从析构函数抛出的异常如何导致程序停止。如果 <code>doSomething()</code> 可能抛出异常，那么从析构函数或其他不希望抛出异常的地方调用它就有风险。虽然可以让析构函数处理 <code>doSomething()</code> 抛出的异常，避免其传播出析构函数，但我们必须记得这样做，还必须确保覆盖所有可能抛出的不同异常类型。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 31,
+      "en_text": "While comments may help enumerate whether a function throws exceptions or not (and if so, what kind of exceptions), documentation can grow stale and there is no compiler enforcement for comments.",
+      "en_html": "While comments may help enumerate whether a function throws exceptions or not (and if so, what kind of exceptions), documentation can grow stale and there is no compiler enforcement for comments.",
+      "zh_html": "虽然注释可能有助于列出函数是否抛出异常以及抛出什么类型的异常，但文档可能过时，编译器也不会强制执行注释。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Exception specifications are a language mechanism that was originally designed to document what kind of exceptions a function might throw as part of a function specification.  While most of the exception specifications have now been deprecated or removed, one useful exception specification was added as a replacement, which we’ll cover in this lesson.",
+      "en_html": "<strong>Exception specifications</strong> are a language mechanism that was originally designed to document what kind of exceptions a function might throw as part of a function specification.  While most of the exception specifications have now been deprecated or removed, one useful exception specification was added as a replacement, which we’ll cover in this lesson.",
+      "zh_html": "<strong>异常 specification</strong> 是一种语言机制，最初设计为函数规范的一部分，用于记录函数可能抛出哪类异常。虽然大多数异常 specification 现已弃用或移除，但新增了一种有用的替代 specification，本课将介绍它。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The noexcept specifier",
+      "en_html": "The noexcept specifier",
+      "zh_html": "noexcept 说明符"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 42,
+      "en_text": "In C++, all functions are classified as either non-throwing or potentially throwing .  A non-throwing function is one that promises not to throw exceptions that are visible to the caller.  A potentially throwing function may throw exceptions that are visible to the caller.",
+      "en_html": "In C++, all functions are classified as either <em>non-throwing</em> or <em>potentially throwing</em>.  A <strong>non-throwing function</strong> is one that promises not to throw exceptions that are visible to the caller.  A <strong>potentially throwing function</strong> may throw exceptions that are visible to the caller.",
+      "zh_html": "在 C++ 中，所有函数都分为<em>不抛出</em>或<em>可能抛出</em>两类。<strong>不抛出函数（non-throwing function）</strong>承诺不抛出对调用方可见的异常。<strong>可能抛出函数（potentially throwing function）</strong>可能抛出对调用方可见的异常。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 33,
+      "en_text": "To define a function as non-throwing, we can use the noexcept specifier .  To do so, we use the noexcept keyword in the function declaration, placed to the right of the function parameter list:",
+      "en_html": "To define a function as non-throwing, we can use the <strong>noexcept specifier</strong>.  To do so, we use the <code>noexcept</code> keyword in the function declaration, placed to the right of the function parameter list:",
+      "zh_html": "要将函数定义为不抛出，可以使用 <strong>noexcept 说明符</strong>：在函数声明的参数列表右侧使用 <code>noexcept</code> 关键字："
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 44,
+      "en_text": "Note that noexcept doesn’t actually prevent the function from throwing exceptions or calling other functions that are potentially throwing.  This is allowed so long as the noexcept function catches and handles those exceptions internally, and those exceptions do not exit the noexcept function.",
+      "en_html": "Note that <code>noexcept</code> doesn’t actually prevent the function from throwing exceptions or calling other functions that are potentially throwing.  This is allowed so long as the noexcept function catches and handles those exceptions internally, and those exceptions do not exit the noexcept function.",
+      "zh_html": "注意，<code>noexcept</code> 实际上不会阻止函数抛出异常或调用其他可能抛出的函数。只要 noexcept 函数在内部捕获并处理这些异常，且它们不传出该函数，这就是允许的。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 69,
+      "en_text": "If an unhandled exception would exit a noexcept function, std::terminate will be called (even if there is an exception handler that would otherwise handle such an exception somewhere up the stack).  And if std::terminate is called from inside a noexcept function, stack unwinding may or may not occur (depending on implementation and optimizations), which means your objects may or may not be destructed properly prior to termination.",
+      "en_html": "If an unhandled exception would exit a noexcept function, <code>std::terminate</code> will be called (even if there is an exception handler that would otherwise handle such an exception somewhere up the stack).  And if <code>std::terminate</code> is called from inside a noexcept function, stack unwinding may or may not occur (depending on implementation and optimizations), which means your objects may or may not be destructed properly prior to termination.",
+      "zh_html": "如果未处理的异常将要传出 noexcept 函数，就会调用 <code>std::terminate</code>，即使调用栈上某处存在本来可以处理它的异常 handler 也是如此。如果从 noexcept 函数内部调用 <code>std::terminate</code>，调用栈可能展开，也可能不展开，取决于实现和优化；这意味着终止前对象可能被正确析构，也可能不会。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 67,
+      "en_text": "The promise that a noexcept function makes to not throw exceptions that are visible to the caller is a contractual promise, not a promise enforced by the compiler.  So while calling a noexcept function should be safe, any exception handling bugs in the noexcept function that cause the contract to be broken will result in termination of the program!  This shouldn’t happen, but neither should bugs.",
+      "en_html": "The promise that a noexcept function makes to not throw exceptions that are visible to the caller is a contractual promise, not a promise enforced by the compiler.  So while calling a noexcept function should be safe, any exception handling bugs in the noexcept function that cause the contract to be broken will result in termination of the program!  This shouldn’t happen, but neither should bugs.",
+      "zh_html": "noexcept 函数不抛出对调用方可见的异常的承诺是一种契约承诺，并非由编译器强制保证。因此，虽然调用 noexcept 函数应当安全，但函数内部的异常处理 bug 如果导致违反契约，就会使程序终止！这不应该发生，但 bug 也不应该发生。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 47,
+      "en_text": "For this reason, it’s best that noexcept functions don’t mess with exceptions at all, or call potentially throwing functions that could raise an exception.  A noexcept function can’t have an exception handling bug if no exceptions can possibly be raised in the first place!",
+      "en_html": "For this reason, it’s best that noexcept functions don’t mess with exceptions at all, or call potentially throwing functions that could raise an exception.  A noexcept function can’t have an exception handling bug if no exceptions can possibly be raised in the first place!\n",
+      "zh_html": "因此，最好让 noexcept 函数完全不处理异常，也不调用可能引发异常的函数。如果从一开始就不可能引发异常，noexcept 函数就不可能出现异常处理 bug！"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Much like functions that differ only in their return values can not be overloaded, functions differing only in their exception specification can not be overloaded.",
+      "en_html": "Much like functions that differ only in their return values can not be overloaded, functions differing only in their exception specification can not be overloaded.",
+      "zh_html": "与仅返回值不同的函数不能重载类似，仅异常 specification 不同的函数也不能重载。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Illustrating the behavior of noexcept functions and exceptions",
+      "en_html": "Illustrating the behavior of noexcept functions and exceptions",
+      "zh_html": "展示 noexcept 函数和异常的行为"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 14,
+      "en_text": "The following program illustrates the behavior of noexcept functions and exceptions in various cases:",
+      "en_html": "The following program illustrates the behavior of noexcept functions and exceptions in various cases:",
+      "zh_html": "以下程序展示了各种情况下 noexcept 函数和异常的行为："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 8,
+      "en_text": "On the author’s machine, this program printed:",
+      "en_html": "On the author’s machine, this program printed:",
+      "zh_html": "在作者的机器上，该程序打印："
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 5,
+      "en_text": "and then the program aborted.",
+      "en_html": "and then the program aborted.",
+      "zh_html": "然后程序中止。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Let’s explore what’s happening here in more detail.  Note that tester is a noexcept function, and thus promises not to expose any exception to the caller ( main ).",
+      "en_html": "Let’s explore what’s happening here in more detail.  Note that <code>tester</code> is a noexcept function, and thus promises not to expose any exception to the caller (<code>main</code>).",
+      "zh_html": "让我们更详细地分析发生了什么。注意 <code>tester</code> 是 noexcept 函数，因此承诺不向调用方（<code>main</code>）暴露任何异常。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 92,
+      "en_text": "The first case illustrates that noexcept functions can call potentially throwing functions and even handle any exceptions those functions throw.  First, tester(1) is called, which calls potentially throwing function pt , which calls thrower , which throws an exception.  The first handler for this exception is in tester , so the exception unwinds the stack (destroying local variable doomed in the process), and the exception is caught and handled within tester .  Because tester does not expose this exception to the caller ( main ),  there is no violation of noexcept here, and control returns to main .",
+      "en_html": "The first case illustrates that noexcept functions can call potentially throwing functions and even handle any exceptions those functions throw.  First, <code>tester(1)</code> is called, which calls potentially throwing function <code>pt</code> , which calls <code>thrower</code>, which throws an exception.  The first handler for this exception is in <code>tester</code>, so the exception unwinds the stack (destroying local variable <code>doomed</code> in the process), and the exception is caught and handled within <code>tester</code>.  Because <code>tester</code> does not expose this exception to the caller (<code>main</code>),  there is no violation of noexcept here, and control returns to <code>main</code>.",
+      "zh_html": "第一种情况说明 noexcept 函数可以调用可能抛出异常的函数，甚至处理这些函数抛出的异常。首先调用 <code>tester(1)</code>，它调用可能抛出的函数 <code>pt</code>，后者调用 <code>thrower</code> 并抛出异常。该异常的第一个 handler 位于 <code>tester</code> 中，因此异常展开调用栈（过程中销毁局部变量 <code>doomed</code>），并在 <code>tester</code> 中被捕获和处理。由于 <code>tester</code> 没有向调用方（<code>main</code>）暴露该异常，这里没有违反 noexcept，控制返回 <code>main</code>。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 106,
+      "en_text": "The second case illustrates what happens when a noexcept function tries to pass an exception back to its caller.  First, tester(2) is called, which calls non-throwing function nt , which calls thrower , which throws an exception.  The first handler for this exception is in tester .  However, nt is noexcept, and to get to the handler in tester , the exception would have to propagate to the caller of nt .  That is a violation of the noexcept of nt , and so std::terminate is called, and our program is aborted immediately.  On the author’s machine, the stack was not unwound (as illustrated by doomed not being destroyed).",
+      "en_html": "The second case illustrates what happens when a noexcept function tries to pass an exception back to its caller.  First, <code>tester(2)</code> is called, which calls non-throwing function <code>nt</code>, which calls <code>thrower</code>, which throws an exception.  The first handler for this exception is in <code>tester</code>.  However, <code>nt</code> is noexcept, and to get to the handler in <code>tester</code>, the exception would have to propagate to the caller of <code>nt</code>.  That is a violation of the noexcept of <code>nt</code>, and so <code>std::terminate</code> is called, and our program is aborted immediately.  On the author’s machine, the stack was not unwound (as illustrated by <code>doomed</code> not being destroyed).",
+      "zh_html": "第二种情况说明 noexcept 函数试图将异常传回调用方时会发生什么。首先调用 <code>tester(2)</code>，它调用不抛出函数 <code>nt</code>，后者调用 <code>thrower</code> 并抛出异常。该异常的第一个 handler 位于 <code>tester</code> 中。但 <code>nt</code> 是 noexcept，要到达 <code>tester</code> 中的 handler，异常必须传播到 <code>nt</code> 的调用方。这违反了 <code>nt</code> 的 noexcept，因此调用 <code>std::terminate</code>，程序立即中止。在作者的机器上，调用栈没有展开（从 <code>doomed</code> 未被销毁可以看出）。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 7,
+      "en_text": "The noexcept specifier with a Boolean parameter",
+      "en_html": "The noexcept specifier with a Boolean parameter",
+      "zh_html": "带布尔参数的 noexcept 说明符"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 55,
+      "en_text": "The noexcept specifier has an optional Boolean parameter. noexcept(true) is equivalent to noexcept , meaning the function is non-throwing. noexcept(false) means the function is potentially throwing.  These parameters are typically only used in template functions, so that a template function can be dynamically created as non-throwing or potentially throwing based on some parameterized value.",
+      "en_html": "The <code>noexcept</code> specifier has an optional Boolean parameter.  <code>noexcept(true)</code> is equivalent to <code>noexcept</code>, meaning the function is non-throwing.  <code>noexcept(false)</code> means the function is potentially throwing.  These parameters are typically only used in template functions, so that a template function can be dynamically created as non-throwing or potentially throwing based on some parameterized value.",
+      "zh_html": "<code>noexcept</code> 说明符有一个可选的布尔参数。<code>noexcept(true)</code> 等价于 <code>noexcept</code>，表示函数不抛出；<code>noexcept(false)</code> 表示函数可能抛出。这些参数通常只用于 template 函数，以便根据某个参数化的值将 template 函数动态创建为不抛出或可能抛出。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Which functions are non-throwing and potentially-throwing",
+      "en_html": "Which functions are non-throwing and potentially-throwing",
+      "zh_html": "哪些函数不抛出，哪些函数可能抛出"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Functions that are implicitly non-throwing:",
+      "en_html": "Functions that are implicitly non-throwing:",
+      "zh_html": "隐式不抛出的函数："
+    },
+    {
+      "id": "b26",
+      "tag": "li",
+      "words": 1,
+      "en_text": "Destructors",
+      "en_html": "Destructors\n",
+      "zh_html": "析构函数"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Functions that are non-throwing by default for implicitly-declared or defaulted functions:",
+      "en_html": "Functions that are non-throwing by default for implicitly-declared or defaulted functions:",
+      "zh_html": "对于隐式声明或默认生成的函数，默认不抛出的函数："
+    },
+    {
+      "id": "b28",
+      "tag": "li",
+      "words": 4,
+      "en_text": "Constructors: default, copy, move",
+      "en_html": "Constructors: default, copy, move\n",
+      "zh_html": "构造函数：默认、复制、移动"
+    },
+    {
+      "id": "b29",
+      "tag": "li",
+      "words": 3,
+      "en_text": "Assignments: copy, move",
+      "en_html": "Assignments: copy, move\n",
+      "zh_html": "赋值：复制、移动"
+    },
+    {
+      "id": "b30",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Comparison operators (as of C++20)",
+      "en_html": "Comparison operators (as of C++20)\n",
+      "zh_html": "比较运算符（自 C++20 起）"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 79,
+      "en_text": "However, if any of these functions call (explicitly or implicitly) another function which is potentially throwing, then the listed function will be treated as potentially throwing as well.  For example, if a class has a data member with a potentially throwing constructor, then the class’s constructors will be treated as potentially throwing as well.  As another example, if a copy assignment operator calls a potentially throwing assignment operator, then the copy assignment will be potentially throwing as well.",
+      "en_html": "However, if any of these functions call (explicitly or implicitly) another function which is potentially throwing, then the listed function will be treated as potentially throwing as well.  For example, if a class has a data member with a potentially throwing constructor, then the class’s constructors will be treated as potentially throwing as well.  As another example, if a copy assignment operator calls a potentially throwing assignment operator, then the copy assignment will be potentially throwing as well.  ",
+      "zh_html": "但如果这些函数中的任何一个显式或隐式调用另一个可能抛出的函数，列出的函数也会被视为可能抛出。例如，如果 class 的数据成员有可能抛出的构造函数，该 class 的构造函数也会被视为可能抛出。再如，如果 copy 赋值运算符调用了可能抛出的赋值运算符，该 copy 赋值也会被视为可能抛出。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Functions that are potentially throwing (if not implicitly-declared or defaulted):",
+      "en_html": "Functions that are potentially throwing (if not implicitly-declared or defaulted):",
+      "zh_html": "可能抛出的函数（如果不是隐式声明或默认生成）："
+    },
+    {
+      "id": "b33",
+      "tag": "li",
+      "words": 2,
+      "en_text": "Normal functions",
+      "en_html": "Normal functions\n",
+      "zh_html": "普通函数"
+    },
+    {
+      "id": "b34",
+      "tag": "li",
+      "words": 2,
+      "en_text": "User-defined constructors",
+      "en_html": "User-defined constructors\n",
+      "zh_html": "用户定义的构造函数"
+    },
+    {
+      "id": "b35",
+      "tag": "li",
+      "words": 2,
+      "en_text": "User-defined operators",
+      "en_html": "User-defined operators\n",
+      "zh_html": "用户定义的运算符"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The noexcept operator",
+      "en_html": "The noexcept operator",
+      "zh_html": "noexcept 运算符"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 48,
+      "en_text": "The noexcept operator can also be used inside expressions.  It takes an expression as an argument, and returns true or false if the compiler thinks it will throw an exception or not. The noexcept operator is checked statically at compile-time, and doesn’t actually evaluate the input expression.",
+      "en_html": "The noexcept operator can also be used inside expressions.  It takes an expression as an argument, and returns <code>true</code> or <code>false</code> if the compiler thinks it will throw an exception or not. The noexcept operator is checked statically at compile-time, and doesn’t actually evaluate the input expression.",
+      "zh_html": "noexcept 运算符也可用于表达式。它接收一个表达式作为实参，根据编译器认为它是否会抛出异常返回 <code>true</code> 或 <code>false</code>。noexcept 运算符在编译时静态检查，实际上不会对输入表达式求值。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 37,
+      "en_text": "The noexcept operator can be used to conditionally execute code depending on whether it is potentially throwing or not. This is required to fulfill certain exception safety guarantees , which we’ll talk about in the next section.",
+      "en_html": "The noexcept operator can be used to conditionally execute code depending on whether it is potentially throwing or not. This is required to fulfill certain <strong>exception safety guarantees</strong>, which we’ll talk about in the next section.",
+      "zh_html": "noexcept 运算符可用于根据代码是否可能抛出异常来有条件地执行代码。这是满足某些 <strong>异常 safety guarantee</strong> 所必需的，下一节将讨论。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Exception safety guarantees",
+      "en_html": "Exception safety guarantees",
+      "zh_html": "异常安全保证"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 29,
+      "en_text": "An exception safety guarantee is a contractual guideline about how functions or classes will behave in the event an exception occurs.  There are four levels of exception safety guarantees:",
+      "en_html": "An <strong>exception safety guarantee</strong> is a contractual guideline about how functions or classes will behave in the event an exception occurs.  There are four levels of exception safety guarantees:",
+      "zh_html": "<strong>异常 safety guarantee</strong> 是关于发生异常时函数或 class 如何表现的契约性准则。有四个级别："
+    },
+    {
+      "id": "b41",
+      "tag": "li",
+      "words": 26,
+      "en_text": "No guarantee -- There are no guarantees about what will happen if an exception is thrown (e.g. a class may be left in an unusable state)",
+      "en_html": "No guarantee -- There are no guarantees about what will happen if an exception is thrown (e.g. a class may be left in an unusable state)",
+      "zh_html": "无保证——不保证抛出异常后会发生什么，例如 class 可能处于不可用状态。"
+    },
+    {
+      "id": "b42",
+      "tag": "li",
+      "words": 28,
+      "en_text": "Basic guarantee -- If an exception is thrown, no memory will be leaked and the object is still usable, but the program may be left in a modified state.",
+      "en_html": "Basic guarantee -- If an exception is thrown, no memory will be leaked and the object is still usable, but the program may be left in a modified state.",
+      "zh_html": "基本保证——如果抛出异常，不会泄漏内存且对象仍可用，但程序可能处于已修改状态。"
+    },
+    {
+      "id": "b43",
+      "tag": "li",
+      "words": 70,
+      "en_text": "Strong guarantee -- If an exception is thrown, no memory will be leaked and the program state will not be changed.  This means the function must either completely succeed or have no side effects if it fails.  This is easy if the failure happens before anything is modified in the first place, but can also be achieved by rolling back any changes so the program is returned to the pre-failure state.",
+      "en_html": "Strong guarantee -- If an exception is thrown, no memory will be leaked and the program state will not be changed.  This means the function must either completely succeed or have no side effects if it fails.  This is easy if the failure happens before anything is modified in the first place, but can also be achieved by rolling back any changes so the program is returned to the pre-failure state.",
+      "zh_html": "强保证——如果抛出异常，不会泄漏内存且程序状态不会改变。这意味着函数必须完全成功，或者失败时没有副作用。如果失败发生在任何内容修改之前，这很容易；也可以通过回滚所有更改，将程序恢复到失败前的状态来实现。"
+    },
+    {
+      "id": "b44",
+      "tag": "li",
+      "words": 43,
+      "en_text": "No throw / No fail guarantee -- The function will always succeed (no-fail) or fail without throwing an exception that is exposed to the caller (no-throw).  Exceptions may be thrown internally if not exposed.  The noexcept specifier maps to this level of exception safety guarantee.",
+      "en_html": "No throw / No fail guarantee -- The function will always succeed (no-fail) or fail without throwing an exception that is exposed to the caller (no-throw).  Exceptions may be thrown internally if not exposed.  The <code>noexcept</code> specifier maps to this level of exception safety guarantee.",
+      "zh_html": "不抛出／不失败保证——函数总会成功（no-fail），或者失败时不会抛出对调用方可见的异常（no-throw）。只要不向外暴露，内部可以抛出异常。<code>noexcept</code> 说明符对应这个级别的异常安全保证。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Let’s look at the no-throw/no-fail guarantees in more detail:",
+      "en_html": "Let’s look at the no-throw/no-fail guarantees in more detail:",
+      "zh_html": "让我们更详细地看看 no-throw／no-fail 保证："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 62,
+      "en_text": "The no-throw guarantee: if a function fails, then it won’t throw an exception. Instead, it will return an error code or ignore the problem. No-throw guarantees are required during stack unwinding when an exception is already being handled; for example, all destructors should have a no-throw guarantee (as should any functions those destructors call).  Examples of code that should be no-throw:",
+      "en_html": "The no-throw guarantee: if a function fails, then it won’t throw an exception. Instead, it will return an error code or ignore the problem. No-throw guarantees are required during stack unwinding when an exception is already being handled; for example, all destructors should have a no-throw guarantee (as should any functions those destructors call).  Examples of code that should be no-throw:",
+      "zh_html": "no-throw 保证：如果函数失败，它不会抛出异常，而是返回错误码或忽略问题。当异常已在处理中、调用栈正在展开时，需要 no-throw 保证；例如所有析构函数都应具有 no-throw 保证，析构函数调用的任何函数也应如此。应当 no-throw 的代码例子："
+    },
+    {
+      "id": "b47",
+      "tag": "li",
+      "words": 6,
+      "en_text": "destructors and memory deallocation/cleanup functions",
+      "en_html": "destructors and memory deallocation/cleanup functions",
+      "zh_html": "析构函数和内存释放／清理函数"
+    },
+    {
+      "id": "b48",
+      "tag": "li",
+      "words": 8,
+      "en_text": "functions that higher-level no-throw functions need to call",
+      "en_html": "functions that higher-level no-throw functions need to call",
+      "zh_html": "更高层的 no-throw 函数需要调用的函数"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 40,
+      "en_text": "The no-fail guarantee: a function will always succeed in what it tries to do (and thus never has a need to throw an exception, thus, no-fail is a slightly stronger form of no-throw). Examples of code that should be no-fail:",
+      "en_html": "The no-fail guarantee: a function will always succeed in what it tries to do (and thus never has a need to throw an exception, thus, no-fail is a slightly stronger form of no-throw). Examples of code that should be no-fail:",
+      "zh_html": "no-fail 保证：函数总能成功完成其尝试的操作，因此从不需要抛出异常；所以 no-fail 是比 no-throw 稍强的形式。应当 no-fail 的代码例子："
+    },
+    {
+      "id": "b50",
+      "tag": "li",
+      "words": 11,
+      "en_text": "move constructors and move assignment (move semantics, covered in chapter 22 )",
+      "en_html": "move constructors and move assignment (move semantics, covered in <a href=\"../index.html\">chapter 22</a>)\n",
+      "zh_html": "移动构造函数和 move 赋值（移动语义在<a href=\"../index.html\">第 22 章</a>中介绍）"
+    },
+    {
+      "id": "b51",
+      "tag": "li",
+      "words": 2,
+      "en_text": "swap functions",
+      "en_html": "swap functions",
+      "zh_html": "swap 函数"
+    },
+    {
+      "id": "b52",
+      "tag": "li",
+      "words": 6,
+      "en_text": "clear/erase/reset functions on containers",
+      "en_html": "clear/erase/reset functions on containers",
+      "zh_html": "容器的 clear／erase／reset 函数"
+    },
+    {
+      "id": "b53",
+      "tag": "li",
+      "words": 9,
+      "en_text": "operations on std::unique_ptr (also covered in chapter 22 )",
+      "en_html": "operations on std::unique_ptr (also covered in <a href=\"../index.html\">chapter 22</a>)",
+      "zh_html": "std::unique_ptr 上的操作（也在<a href=\"../index.html\">第 22 章</a>中介绍）"
+    },
+    {
+      "id": "b54",
+      "tag": "li",
+      "words": 8,
+      "en_text": "functions that higher-level no-fail functions need to call",
+      "en_html": "functions that higher-level no-fail functions need to call",
+      "zh_html": "更高层的 no-fail 函数需要调用的函数"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 4,
+      "en_text": "When to use noexcept",
+      "en_html": "When to use noexcept",
+      "zh_html": "何时使用 noexcept"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Just because your code doesn’t explicitly throw any exceptions doesn’t mean you should start sprinkling noexcept around your code.  By default, most functions are potentially throwing, so if your function calls other functions, there is a good chance it calls a function that is potentially throwing, and thus is potentially throwing too.",
+      "en_html": "Just because your code doesn’t explicitly throw any exceptions doesn’t mean you should start sprinkling <code>noexcept</code> around your code.  By default, most functions are potentially throwing, so if your function calls other functions, there is a good chance it calls a function that is potentially throwing, and thus is potentially throwing too.",
+      "zh_html": "代码没有显式抛出任何异常，并不意味着应该开始在代码中到处添加 <code>noexcept</code>。默认情况下多数函数都可能抛出，所以如果你的函数调用其他函数，很可能调用了可能抛出的函数，因此自身也可能抛出。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 11,
+      "en_text": "There are a few good reasons to mark functions a non-throwing:",
+      "en_html": "There are a few good reasons to mark functions a non-throwing:",
+      "zh_html": "将函数标记为不抛出有几个充分的理由："
+    },
+    {
+      "id": "b58",
+      "tag": "li",
+      "words": 15,
+      "en_text": "Non-throwing functions can be safely called from functions that are not exception-safe, such as destructors",
+      "en_html": "Non-throwing functions can be safely called from functions that are not exception-safe, such as destructors\n",
+      "zh_html": "不抛出函数可以从不具备异常安全性的函数中安全调用，例如析构函数。"
+    },
+    {
+      "id": "b59",
+      "tag": "li",
+      "words": 53,
+      "en_text": "Functions that are noexcept can enable the compiler to perform some optimizations that would not otherwise be available.  Because a noexcept function cannot throw an exception outside the function, the compiler doesn’t have to worry about keeping the runtime stack in an unwindable state, which can allow it to produce faster code.",
+      "en_html": "Functions that are noexcept can enable the compiler to perform some optimizations that would not otherwise be available.  Because a noexcept function cannot throw an exception outside the function, the compiler doesn’t have to worry about keeping the runtime stack in an unwindable state, which can allow it to produce faster code.\n",
+      "zh_html": "noexcept 函数可以让编译器执行原本无法进行的一些优化。由于 noexcept 函数不能向函数外抛出异常，编译器不必担心保持运行时栈处于可展开状态，从而可能生成更快的代码。"
+    },
+    {
+      "id": "b60",
+      "tag": "li",
+      "words": 69,
+      "en_text": "There are significant cases where knowing a function is noexcept allows us to produce more efficient implementations in our own code: the standard library containers (such as std::vector ) are noexcept aware and will use the noexcept operator to determine whether to use move semantics (faster) or copy semantics (slower) in some places.   We cover move semantics in chapter 22 , and this optimization in lesson 27.10 -- std::move_if_noexcept .",
+      "en_html": "There are significant cases where knowing a function is noexcept allows us to produce more efficient implementations in our own code: the standard library containers (such as <code>std::vector</code>) are noexcept aware and will use the noexcept operator to determine whether to use <code>move semantics</code> (faster) or <code>copy semantics</code> (slower) in some places.   We cover move semantics in <a href=\"../index.html\">chapter 22</a>, and this optimization in lesson <a href=\"cpp-tutorial__stdmove_if_noexcept.html\">27.10 -- std::move_if_noexcept</a>.\n",
+      "zh_html": "在一些重要情况下，知道函数是 noexcept 可以让我们在自己的代码中实现更高效的方案：标准库容器（如 <code>std::vector</code>）了解 noexcept，并在某些地方使用 noexcept 运算符决定采用较快的 <code>move semantics</code> 还是较慢的 <code>copy semantics</code>。我们在<a href=\"../index.html\">第 22 章</a>介绍移动语义，并在第 <a href=\"cpp-tutorial__stdmove_if_noexcept.html\">27.10 课——std::move_if_noexcept</a> 中介绍这一优化。"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 38,
+      "en_text": "The standard library’s policy is to use noexcept only on functions that must not throw or fail.  Functions that are potentially throwing but do not actually throw exceptions (due to implementation) typically are not marked as noexcept .",
+      "en_html": "The standard library’s policy is to use <code>noexcept</code> only on functions that <em>must not</em> throw or fail.  Functions that are potentially throwing but do not actually throw exceptions (due to implementation) typically are not marked as <code>noexcept</code>.",
+      "zh_html": "标准库的策略是只对<em>不得</em>抛出或失败的函数使用 <code>noexcept</code>。可能抛出但由于实现原因实际上不抛出异常的函数通常不标记为 <code>noexcept</code>。"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 10,
+      "en_text": "For your own code, always mark the following as noexcept :",
+      "en_html": "For your own code, always mark the following as <code>noexcept</code>:",
+      "zh_html": "对于自己的代码，始终将以下函数标记为 <code>noexcept</code>："
+    },
+    {
+      "id": "b63",
+      "tag": "li",
+      "words": 2,
+      "en_text": "Move constructors",
+      "en_html": "Move constructors\n",
+      "zh_html": "移动构造函数"
+    },
+    {
+      "id": "b64",
+      "tag": "li",
+      "words": 3,
+      "en_text": "Move assignment operators",
+      "en_html": "Move assignment operators\n",
+      "zh_html": "move 赋值运算符"
+    },
+    {
+      "id": "b65",
+      "tag": "li",
+      "words": 2,
+      "en_text": "Swap functions",
+      "en_html": "Swap functions\n",
+      "zh_html": "swap 函数"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 9,
+      "en_text": "For your code, consider marking the following as noexcept :",
+      "en_html": "For your code, consider marking the following as <code>noexcept</code>:",
+      "zh_html": "对于自己的代码，考虑将以下函数标记为 <code>noexcept</code>："
+    },
+    {
+      "id": "b67",
+      "tag": "li",
+      "words": 28,
+      "en_text": "Functions for which you want to express a no-throw or no-fail guarantee (e.g. to document that they can be safely called from destructors or other noexcept functions)",
+      "en_html": "Functions for which you want to express a no-throw or no-fail guarantee (e.g. to document that they can be safely called from destructors or other noexcept functions)\n",
+      "zh_html": "希望表达 no-throw 或 no-fail 保证的函数，例如记录它们可以从析构函数或其他 noexcept 函数中安全调用。"
+    },
+    {
+      "id": "b68",
+      "tag": "li",
+      "words": 14,
+      "en_text": "Copy constructors and copy assignment operators that are no-throw (to take advantage of optimizations).",
+      "en_html": "Copy constructors and copy assignment operators that are no-throw (to take advantage of optimizations).\n",
+      "zh_html": "不抛出的拷贝构造函数和 copy 赋值运算符，以利用优化。"
+    },
+    {
+      "id": "b69",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Destructors.  Destructors are implicitly noexcept so long as all members have noexcept destructors",
+      "en_html": "Destructors.  Destructors are implicitly noexcept so long as all members have noexcept destructors\n",
+      "zh_html": "析构函数。只要所有成员都具有 noexcept 析构函数，析构函数就隐式为 noexcept。"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Always make move constructors, move assignment, and swap functions noexcept .",
+      "en_html": "Always make move constructors, move assignment, and swap functions <code>noexcept</code>.",
+      "zh_html": "始终将移动构造函数、move 赋值和 swap 函数设为 <code>noexcept</code>。"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Make copy constructors and copy assignment operators noexcept when you can.",
+      "en_html": "Make copy constructors and copy assignment operators <code>noexcept</code> when you can.",
+      "zh_html": "在可能时将拷贝构造函数和 copy 赋值运算符设为 <code>noexcept</code>。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Use noexcept on other functions to express a no-fail or no-throw guarantee.",
+      "en_html": "Use <code>noexcept</code> on other functions to express a no-fail or no-throw guarantee.\n",
+      "zh_html": "在其他函数上使用 <code>noexcept</code> 表达 no-fail 或 no-throw 保证。"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 68,
+      "en_text": "If you are uncertain whether a function should have a no-fail/no-throw guarantee, err on the side of caution and do not mark it with noexcept . Reversing a decision to use noexcept violates an interface commitment to the user about the behavior of the function, and may break existing code.  Making guarantees stronger by later adding noexcept to a function that was not originally noexcept is considered safe.",
+      "en_html": "If you are uncertain whether a function should have a no-fail/no-throw guarantee, err on the side of caution and do not mark it with <code>noexcept</code>. Reversing a decision to use noexcept violates an interface commitment to the user about the behavior of the function, and may break existing code.  Making guarantees stronger by later adding noexcept to a function that was not originally noexcept is considered safe.\n",
+      "zh_html": "如果不确定函数是否应有 no-fail／no-throw 保证，应谨慎行事，不要将其标记为 <code>noexcept</code>。撤销使用 noexcept 的决定会违反向用户作出的关于函数行为的接口承诺，并可能破坏现有代码。以后向原本不是 noexcept 的函数添加 noexcept、从而加强保证，被视为安全的做法。"
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Dynamic exception specifications",
+      "en_html": "Dynamic exception specifications",
+      "zh_html": "动态异常 specification"
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Optional reading",
+      "en_html": "Optional reading",
+      "zh_html": "选读"
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 37,
+      "en_text": "Before C++11, and until C++17, dynamic exception specifications were used in place of noexcept . The dynamic exception specifications syntax uses the throw keyword to list which exception types a function might directly or indirectly throw:",
+      "en_html": "Before C++11, and until C++17, <em>dynamic exception specifications</em> were used in place of <code>noexcept</code>. The <strong>dynamic exception specifications</strong> syntax uses the <code>throw</code> keyword to list which exception types a function might directly or indirectly throw:",
+      "zh_html": "在 C++11 之前以及直到 C++17，使用的是<em>动态异常 specification</em>，而不是 <code>noexcept</code>。<strong>动态异常 specification</strong> 的语法使用 <code>throw</code> 关键字列出函数可能直接或间接抛出的异常类型："
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 57,
+      "en_text": "Due to factors such as incomplete compiler implementations, some incompatibility with template functions, common misunderstandings about how they worked, and the fact that the standard library mostly didn’t use them, the dynamic exception specifications were deprecated in C++11 and removed from the language in C++17 and C++20.  See this paper for more context.",
+      "en_html": "Due to factors such as incomplete compiler implementations, some incompatibility with template functions, common misunderstandings about how they worked, and the fact that the standard library mostly didn’t use them, the dynamic exception specifications were deprecated in C++11 and removed from the language in C++17 and C++20.  See <a href=\"http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0003r0.html#2.0\">this paper</a> for more context.\n",
+      "zh_html": "由于编译器实现不完整、与 template 函数存在一些不兼容、人们普遍误解其工作方式，以及标准库基本不使用它等因素，动态异常 specification 在 C++11 中被弃用，并在 C++17 和 C++20 中从语言中移除。更多背景参见<a href=\"http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0003r0.html#2.0\">这篇论文</a>。"
+    },
+    {
+      "id": "b80",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b81",
+      "tag": "div",
+      "words": 4,
+      "en_text": "27.10 std::move_if_noexcept",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.10</span>std::move_if_noexcept\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.10</span>std::move_if_noexcept"
+    },
+    {
+      "id": "b82",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b83",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b84",
+      "tag": "div",
+      "words": 6,
+      "en_text": "27.8 Exception dangers and downsides",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.8</span>Exception dangers and downsides\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.8</span>异常的风险和缺点"
+    }
+  ]
+}

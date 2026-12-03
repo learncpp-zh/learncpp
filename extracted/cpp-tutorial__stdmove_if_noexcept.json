@@ -1,0 +1,290 @@
+{
+  "filename": "cpp-tutorial__stdmove_if_noexcept.html",
+  "title": "27.10 — std::move_if_noexcept",
+  "word_count": 1125,
+  "block_count": 35,
+  "translated_blocks": 35,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "27.10 — std::move_if_noexcept",
+      "en_html": "27.10 — std::move_if_noexcept",
+      "zh_html": "27.10 — std::move_if_noexcept"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 13,
+      "en_text": "(h/t to reader Koe for providing the first draft of this lesson!)",
+      "en_html": "(h/t to reader Koe for providing the first draft of this lesson!)",
+      "zh_html": "（感谢读者 Koe 提供本课初稿！）"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 48,
+      "en_text": "In lesson 22.4 -- std::move , we covered std::move , which casts its lvalue argument to an rvalue so that we can invoke move semantics.  And in lesson 27.9 -- Exception specifications and noexcept , we covered the noexcept exception specifier and operator.  This lesson builds on both concepts.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__stdmove.html\">22.4 -- std::move</a>, we covered <code>std::move</code>, which casts its lvalue argument to an rvalue so that we can invoke move semantics.  And in lesson <a href=\"cpp-tutorial__exception-specifications-and-noexcept.html\">27.9 -- Exception specifications and noexcept</a>, we covered the <code>noexcept</code> exception specifier and operator.  This lesson builds on both concepts.",
+      "zh_html": "在第 <a href=\"cpp-tutorial__stdmove.html\">22.4 课——std::move</a> 中，我们介绍了 <code>std::move</code>，它将 lvalue 实参转换为 rvalue，以便调用移动语义。在第 <a href=\"cpp-tutorial__exception-specifications-and-noexcept.html\">27.9 课——异常 specification 和 noexcept</a> 中，我们介绍了 <code>noexcept</code> 异常说明符和运算符。本课以这两个概念为基础。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 62,
+      "en_text": "We also covered the strong exception guarantee , which guarantees that if a function is interrupted by an exception, no memory will be leaked and the program state will not be changed.  In particular, all constructors should uphold the strong exception guarantee, so that the rest of the program won’t be left in an altered state if construction of an object fails.",
+      "en_html": "We also covered the <code>strong exception guarantee</code>, which guarantees that if a function is interrupted by an exception, no memory will be leaked and the program state will not be changed.  In particular, all constructors should uphold the strong exception guarantee, so that the rest of the program won’t be left in an altered state if construction of an object fails.",
+      "zh_html": "我们还介绍了 <code>strong exception guarantee</code>，它保证如果函数被异常中断，不会泄漏内存，程序状态也不会改变。特别是，所有构造函数都应遵守 strong 异常 guarantee，以便对象构造失败时不会使程序其余部分处于改变后的状态。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 5,
+      "en_text": "The move constructors exception problem",
+      "en_html": "The move constructors exception problem",
+      "zh_html": "移动构造函数的异常问题"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 67,
+      "en_text": "Consider the case where we are copying some object, and the copy fails for some reason (e.g. the machine is out of memory).  In such a case, the object being copied is not harmed in any way, because the source object doesn’t need to be modified to create a copy.  We can discard the failed copy, and move on.  The strong exception guarantee is upheld.",
+      "en_html": "Consider the case where we are copying some object, and the copy fails for some reason (e.g. the machine is out of memory).  In such a case, the object being copied is not harmed in any way, because the source object doesn’t need to be modified to create a copy.  We can discard the failed copy, and move on.  The <code>strong exception guarantee</code> is upheld.",
+      "zh_html": "考虑正在复制某个对象，而复制因某种原因失败（例如机器内存不足）的情况。此时被复制对象不会受到任何损害，因为创建副本不需要修改源对象。我们可以丢弃失败的副本并继续，<code>strong exception guarantee</code> 得到了保持。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 123,
+      "en_text": "Now consider the case where we are instead moving an object.  A move operation transfers ownership of a given resource from the source to the destination object.  If the move operation is interrupted by an exception after the transfer of ownership occurs, then our source object will be left in a modified state.  This isn’t a problem if the source object is a temporary object and going to be discarded after the move anyway -- but for non-temporary objects, we’ve now damaged the source object.  To comply with the strong exception guarantee , we’d need to move the resource back to the source object, but if the move failed the first time, there’s no guarantee the move back will succeed either.",
+      "en_html": "Now consider the case where we are instead moving an object.  A move operation transfers ownership of a given resource from the source to the destination object.  If the move operation is interrupted by an exception after the transfer of ownership occurs, then our source object will be left in a modified state.  This isn’t a problem if the source object is a temporary object and going to be discarded after the move anyway -- but for non-temporary objects, we’ve now damaged the source object.  To comply with the <code>strong exception guarantee</code>, we’d need to move the resource back to the source object, but if the move failed the first time, there’s no guarantee the move back will succeed either.",
+      "zh_html": "现在考虑改为移动对象的情况。移动操作将给定资源的所有权从源对象转移到目标对象。如果所有权转移后移动操作被异常中断，源对象就会处于已修改状态。如果源对象是临时对象且移动后本来就会丢弃，这没有问题；但对于非临时对象，我们已经损坏了源对象。为了遵守 <code>strong exception guarantee</code>，需要将资源移回源对象，但如果第一次移动失败，也无法保证移回会成功。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 62,
+      "en_text": "How can we give move constructors the strong exception guarantee ? It is simple enough to avoid throwing exceptions in the body of a move constructor, but a move constructor may invoke other constructors that are potentially throwing . Take for example the move constructor for std::pair , which must try to move each subobject in the source pair into the new pair object.",
+      "en_html": "How can we give move constructors the <code>strong exception guarantee</code>? It is simple enough to avoid throwing exceptions in the body of a move constructor, but a move constructor may invoke other constructors that are <code>potentially throwing</code>. Take for example the move constructor for <code>std::pair</code>, which must try to move each subobject in the source pair into the new pair object.",
+      "zh_html": "如何让移动构造函数提供 <code>strong exception guarantee</code>？在移动构造函数函数体中避免抛出异常很简单，但移动构造函数可能调用其他 <code>potentially throwing</code> 构造函数。例如 <code>std::pair</code> 的移动构造函数必须尝试将源 pair 中的每个子对象移动到新的 pair 对象。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Now lets use two classes, MoveClass and CopyClass , which we will pair together to demonstrate the strong exception guarantee problem with move constructors:",
+      "en_html": "Now lets use two classes, <code>MoveClass</code> and <code>CopyClass</code>, which we will <code>pair</code> together to demonstrate the <code>strong exception guarantee</code> problem with move constructors:",
+      "zh_html": "现在使用两个 class：<code>MoveClass</code> 和 <code>CopyClass</code>，将它们组合为 <code>pair</code>，以演示移动构造函数的 <code>strong exception guarantee</code> 问题："
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The above program prints:",
+      "en_html": "The above program prints:",
+      "zh_html": "上述程序打印："
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 60,
+      "en_text": "Let’s explore what happened. The first printed line shows the temporary MoveClass object used to initialize my_pair gets destroyed as soon as the my_pair instantiation statement has been executed. It is empty since the MoveClass subobject in my_pair was move constructed from it, demonstrated by the next line which shows my_pair.first contains the MoveClass object with value 13 .",
+      "en_html": "Let’s explore what happened. The first printed line shows the temporary <code>MoveClass</code> object used to initialize <code>my_pair</code> gets destroyed as soon as the <code>my_pair</code> instantiation statement has been executed. It is <code>empty</code> since the <code>MoveClass</code> subobject in <code>my_pair</code> was move constructed from it, demonstrated by the next line which shows <code>my_pair.first</code> contains the <code>MoveClass</code> object with value <code>13</code>.",
+      "zh_html": "让我们看看发生了什么。第一行输出表明，用于初始化 <code>my_pair</code> 的临时 <code>MoveClass</code> 对象在 <code>my_pair</code> 实例化语句执行后立即被销毁。它是 <code>empty</code>，因为 <code>my_pair</code> 中的 <code>MoveClass</code> 子对象由它移动构造而来；下一行显示 <code>my_pair.first</code> 包含值为 <code>13</code> 的 <code>MoveClass</code> 对象，证明了这一点。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 74,
+      "en_text": "It gets interesting in the third line. We created moved_pair by copy constructing its CopyClass subobject (it doesn’t have a move constructor), but that copy construction threw an exception since we changed the Boolean flag. Construction of moved_pair was aborted by the exception, and its already-constructed members were destroyed. In this case, the MoveClass member was destroyed, printing destroying MoveClass(13) variable . Next we see the Error found: abort! message printed by main() .",
+      "en_html": "It gets interesting in the third line. We created <code>moved_pair</code> by copy constructing its <code>CopyClass</code> subobject (it doesn’t have a move constructor), but that copy construction threw an exception since we changed the Boolean flag. Construction of <code>moved_pair</code> was aborted by the exception, and its already-constructed members were destroyed. In this case, the <code>MoveClass</code> member was destroyed, printing <code>destroying MoveClass(13) variable</code>. Next we see the <code>Error found: abort!</code> message printed by <code>main()</code>.",
+      "zh_html": "第三行开始有意思了。我们通过复制构造 <code>CopyClass</code> 子对象来创建 <code>moved_pair</code>（它没有 move constructor），但由于我们更改了布尔标志，该复制构造抛出了异常。异常中止了 <code>moved_pair</code> 的构造，已构造的成员被销毁。这里 <code>MoveClass</code> 成员被销毁，打印 <code>destroying MoveClass(13) variable</code>。接着看到 <code>main()</code> 打印的 <code>Error found: abort!</code> 消息。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 38,
+      "en_text": "When we try to print my_pair.first again, it shows the MoveClass member is empty. Since moved_pair was initialized with std::move , the MoveClass member (which has a move constructor) got move constructed and my_pair.first was nulled.",
+      "en_html": "When we try to print <code>my_pair.first</code> again, it shows the <code>MoveClass</code> member is empty. Since <code>moved_pair</code> was initialized with <code>std::move</code>, the <code>MoveClass</code> member (which has a move constructor) got move constructed and <code>my_pair.first</code> was nulled.",
+      "zh_html": "再次尝试打印 <code>my_pair.first</code> 时，它显示 <code>MoveClass</code> 成员为空。由于 <code>moved_pair</code> 使用 <code>std::move</code> 初始化，拥有移动构造函数的 <code>MoveClass</code> 成员被移动构造，<code>my_pair.first</code> 被置空。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Finally, my_pair was destroyed at the end of main().",
+      "en_html": "Finally, <code>my_pair</code> was destroyed at the end of main().",
+      "zh_html": "最后，<code>my_pair</code> 在 main() 结束时被销毁。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 45,
+      "en_text": "To summarize the above results: the move constructor of std::pair used the throwing copy constructor of CopyClass .  This copy constructor threw an exception, causing the creation of moved_pair to abort, and my_pair.first to be permanently damaged.  The strong exception guarantee was not preserved.",
+      "en_html": "To summarize the above results: the move constructor of <code>std::pair</code> used the throwing copy constructor of <code>CopyClass</code>.  This copy constructor threw an exception, causing the creation of <code>moved_pair</code> to abort, and <code>my_pair.first</code> to be permanently damaged.  The <code>strong exception guarantee</code> was not preserved.",
+      "zh_html": "总结上述结果：<code>std::pair</code> 的移动构造函数使用了 <code>CopyClass</code> 可能抛出异常的拷贝构造函数。这个拷贝构造函数抛出了异常，导致 <code>moved_pair</code> 的创建中止，并永久损坏了 <code>my_pair.first</code>。<code>strong exception guarantee</code> 没有得到保持。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 5,
+      "en_text": "std::move_if_noexcept to the rescue",
+      "en_html": "std::move_if_noexcept to the rescue",
+      "zh_html": "std::move_if_noexcept 来帮忙"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Note that the above problem could have been avoided if std::pair had tried to do a copy instead of a move.  In that case, moved_pair would have failed to construct, but my_pair would not have been altered.",
+      "en_html": "Note that the above problem could have been avoided if <code>std::pair</code> had tried to do a copy instead of a move.  In that case, <code>moved_pair</code> would have failed to construct, but <code>my_pair</code> would not have been altered.",
+      "zh_html": "注意，如果 <code>std::pair</code> 尝试复制而不是移动，就可以避免上面的问题。此时 <code>moved_pair</code> 仍会构造失败，但 <code>my_pair</code> 不会改变。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 36,
+      "en_text": "But copying instead of moving has a performance cost that we don’t want to pay for all objects -- ideally we want to do a move if we can do so safely, and a copy otherwise.",
+      "en_html": "But copying instead of moving has a performance cost that we don’t want to pay for all objects -- ideally we want to do a move if we can do so safely, and a copy otherwise.",
+      "zh_html": "但复制代替移动有性能成本，我们不希望对所有对象都承担这个成本：理想情况下，能安全移动就移动，否则就复制。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Fortunately, C++ has two mechanisms that, when used in combination, let us do exactly that.  First, because noexcept functions are no-throw/no-fail, they implicitly meet the criteria for the strong exception guarantee .  Thus, a noexcept move constructor is guaranteed to succeed.",
+      "en_html": "Fortunately, C++ has two mechanisms that, when used in combination, let us do exactly that.  First, because <code>noexcept</code> functions are no-throw/no-fail, they implicitly meet the criteria for the <code>strong exception guarantee</code>.  Thus, a <code>noexcept</code> move constructor is guaranteed to succeed.",
+      "zh_html": "幸运的是，C++ 有两种机制，结合使用时恰好可以做到这一点。首先，由于 <code>noexcept</code> 函数是 no-throw／no-fail，它们隐式满足 <code>strong exception guarantee</code> 的条件。因此，<code>noexcept</code> 移动构造函数保证成功。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 36,
+      "en_text": "Second, we can use the standard library function std::move_if_noexcept() to determine whether a move or a copy should be performed. std::move_if_noexcept is a counterpart to std::move , and is used in the same way.",
+      "en_html": "Second, we can use the standard library function <code>std::move_if_noexcept()</code> to determine whether a move or a copy should be performed.  <code>std::move_if_noexcept</code> is a counterpart to <code>std::move</code>, and is used in the same way.",
+      "zh_html": "其次，可以使用标准库函数 <code>std::move_if_noexcept()</code> 判断应执行移动还是复制。<code>std::move_if_noexcept</code> 与 <code>std::move</code> 对应，用法相同。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 65,
+      "en_text": "If the compiler can tell that an object passed as an argument to std::move_if_noexcept won’t throw an exception when it is move constructed (or if the object is move-only and has no copy constructor), then std::move_if_noexcept will perform identically to std::move() (and return the object converted to an r-value).  Otherwise, std::move_if_noexcept will return a normal l-value reference to the object.",
+      "en_html": "If the compiler can tell that an object passed as an argument to <code>std::move_if_noexcept</code> won’t throw an exception when it is move constructed (or if the object is move-only and has no copy constructor), then <code>std::move_if_noexcept</code> will perform identically to <code>std::move()</code> (and return the object converted to an r-value).  Otherwise, <code>std::move_if_noexcept</code> will return a normal l-value reference to the object.",
+      "zh_html": "如果编译器能判断传给 <code>std::move_if_noexcept</code> 的对象在移动构造时不会抛出异常，或者对象只能移动且没有拷贝构造函数，那么 <code>std::move_if_noexcept</code> 的行为与 <code>std::move()</code> 相同，返回转换为 rvalue 的对象。否则，<code>std::move_if_noexcept</code> 返回该对象的普通 lvalue 引用。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 49,
+      "en_text": "std::move_if_noexcept will return a movable r-value if the object has a noexcept move constructor, otherwise it will return a copyable l-value.  We can use the noexcept specifier in conjunction with std::move_if_noexcept to use move semantics only when a strong exception guarantee exists (and use copy semantics otherwise).",
+      "en_html": "<code>std::move_if_noexcept</code> will return a movable r-value if the object has a noexcept move constructor, otherwise it will return a copyable l-value.  We can use the <code>noexcept</code> specifier in conjunction with <code>std::move_if_noexcept</code> to use move semantics only when a strong exception guarantee exists (and use copy semantics otherwise).\n",
+      "zh_html": "如果对象具有 noexcept 移动构造函数，<code>std::move_if_noexcept</code> 返回可移动的 rvalue；否则返回可复制的 lvalue。我们可以将 <code>noexcept</code> 说明符与 <code>std::move_if_noexcept</code> 结合，仅在存在 strong 异常 guarantee 时使用移动语义，否则使用 copy semantics。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Let’s update the code in the previous example as follows:",
+      "en_html": "Let’s update the code in the previous example as follows:",
+      "zh_html": "让我们按如下方式更新前面示例中的代码："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Running the program again prints:",
+      "en_html": "Running the program again prints:",
+      "zh_html": "再次运行程序，打印："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 19,
+      "en_text": "As you can see, after the exception was thrown, the subobject my_pair.first still points to the value 13 .",
+      "en_html": "As you can see, after the exception was thrown, the subobject <code>my_pair.first</code> still points to the value <code>13</code>.",
+      "zh_html": "如你所见，抛出异常后，子对象 <code>my_pair.first</code> 仍指向值 <code>13</code>。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 51,
+      "en_text": "The move constructor of std::pair isn’t noexcept (as of C++20), so std::move_if_noexcept returns my_pair as an l-value reference.  This causes moved_pair to be created via the copy constructor (rather than the move constructor).  The copy constructor can throw safely, because it doesn’t modify the source object.",
+      "en_html": "The move constructor of <code>std::pair</code> isn’t <code>noexcept</code> (as of C++20), so <code>std::move_if_noexcept</code> returns <code>my_pair</code> as an l-value reference.  This causes <code>moved_pair</code> to be created via the copy constructor (rather than the move constructor).  The copy constructor can throw safely, because it doesn’t modify the source object.",
+      "zh_html": "截至 C++20，<code>std::pair</code> 的移动构造函数不是 <code>noexcept</code>，因此 <code>std::move_if_noexcept</code> 将 <code>my_pair</code> 作为 lvalue 引用返回。这使 <code>moved_pair</code> 通过拷贝构造函数而不是移动构造函数创建。拷贝构造函数可以安全抛出异常，因为它不会修改源对象。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 52,
+      "en_text": "The standard library uses std::move_if_noexcept often to optimize for functions that are noexcept .  For example, std::vector::resize will use move semantics if the element type has a noexcept move constructor, and copy semantics otherwise.  This means std::vector will generally operate faster with objects that have a noexcept move constructor.",
+      "en_html": "The standard library uses <code>std::move_if_noexcept</code> often to optimize for functions that are <code>noexcept</code>.  For example, <code>std::vector::resize</code> will use move semantics if the element type has a <code>noexcept</code> move constructor, and copy semantics otherwise.  This means <code>std::vector</code> will generally operate faster with objects that have a <code>noexcept</code> move constructor.",
+      "zh_html": "标准库经常使用 <code>std::move_if_noexcept</code> 来针对 <code>noexcept</code> 函数进行优化。例如，如果元素类型具有 <code>noexcept</code> 移动构造函数，<code>std::vector::resize</code> 会使用移动语义，否则使用 copy semantics。这意味着对于具有 <code>noexcept</code> 移动构造函数的对象，<code>std::vector</code> 通常运行得更快。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 55,
+      "en_text": "If a type has both potentially throwing move semantics and deleted copy semantics (the copy constructor and copy assignment operator are unavailable), then std::move_if_noexcept will waive the strong guarantee and invoke move semantics. This conditional waiving of the strong guarantee is ubiquitous in the standard library container classes, since they use std::move_if_noexcept often.",
+      "en_html": "If a type has both potentially throwing move semantics and deleted copy semantics (the copy constructor and copy assignment operator are unavailable), then <code>std::move_if_noexcept</code> will waive the strong guarantee and invoke move semantics. This conditional waiving of the strong guarantee is ubiquitous in the standard library container classes, since they use std::move_if_noexcept often.\n",
+      "zh_html": "如果类型既有可能抛出的移动语义，又删除了 copy semantics（copy constructor 和 copy assignment 运算符不可用），<code>std::move_if_noexcept</code> 会放弃强保证并调用移动语义。标准库容器 class 经常使用 std::move_if_noexcept，因此这种有条件地放弃强保证的情况随处可见。"
+    },
+    {
+      "id": "b30",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b31",
+      "tag": "div",
+      "words": 7,
+      "en_text": "27.x Chapter 27 summary and quiz",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.x</span>Chapter 27 summary and quiz\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.x</span>第 27 章总结与测验"
+    },
+    {
+      "id": "b32",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b33",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b34",
+      "tag": "div",
+      "words": 6,
+      "en_text": "27.9 Exception specifications and noexcept",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.9</span>Exception specifications and noexcept\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.9</span>异常 specification 和 noexcept"
+    }
+  ]
+}

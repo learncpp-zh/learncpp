@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7.13 — using 声明与 using 指令 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/using-declarations-and-using-directives/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.13 — using 声明与 using 指令</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">你可能在很多教科书和教程中见过下面这个程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+using namespace std;
+
+int main()
+{
+    cout &lt;&lt; "Hello world!\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">如果你看到这样的代码，赶紧跑吧。你的教科书或教程很可能已经过时了。在本课中，我们将探讨其中的原因。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b3">小贴士（Tip）</p>
+<p data-tx-id="b4">一些 IDE 也会在新建 C++ 项目时自动填充类似的程序模板（以便你能立即编译运行点什么，而不是从空白文件开始）。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">简短的历史课</p>
+<p data-tx-id="b6">早在 C++ 还不支持命名空间的时候，如今位于 <code>std</code> 命名空间中的所有名称当时都在全局命名空间中。这导致了程序标识符与标准库标识符之间的命名冲突。在某个 C++ 版本下能正常工作的程序，到了更新的 C++ 版本中就可能会发生命名冲突。</p>
+<p data-tx-id="b7">1995 年，命名空间被纳入标准，标准库中的所有功能都被移出全局命名空间，放进了 <code>std</code> 命名空间。这一改动破坏了那些仍然不带 <code>std::</code> 使用标准库名称的旧代码。</p>
+<p data-tx-id="b8">任何在大型代码库上工作过的人都知道，对代码库的任何修改（无论多么微不足道）都有破坏程序的风险。将如今被移入 <code>std</code> 命名空间的每一个名称都手动更新为使用 <code>std::</code> 前缀是一项巨大的风险。人们需要一个解决方案。</p>
+<p data-tx-id="b9">快进到今天——如果你大量使用标准库，在每一个用到的标准库内容前都输入 <code>std::</code> 可能会显得重复啰嗦，而且在某些情况下会降低代码的可读性。</p>
+<p data-tx-id="b10">C++ 以 using 语句（using-statements）的形式，为这两个问题都提供了解决方案。</p>
+<p data-tx-id="b11">但首先，让我们定义两个术语。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-1" style="clear: both">限定名与非限定名</p>
+<p data-tx-id="b13">一个名称可以是限定的（qualified）或非限定的（unqualified）。</p>
+<p data-tx-id="b14"><strong>限定名（qualified name）</strong>是包含关联作用域的名称。最常见的情况是，名称使用作用域解析运算符（::）与命名空间关联起来。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout // identifier cout is qualified by namespace std
+::foo // identifier foo is qualified by the global namespace</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">进阶阅读</p>
+<p data-tx-id="b16">名称也可以通过作用域解析运算符（::）由类名限定，或者通过成员选择运算符（. 或 -&gt;）由类对象限定。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class C; // some class
+
+C::s_member; // s_member is qualified by class C
+obj.x; // x is qualified by class object obj
+ptr-&gt;y; // y is qualified by pointer to class object ptr</code></pre>
+</div>
+<p data-tx-id="b17"><strong>非限定名（unqualified name）</strong>是不包含作用域限定符的名称。例如，<code>cout</code> 和 <code>x</code> 就是非限定名，因为它们不包含关联的作用域。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-2" style="clear: both">using 声明（Using-declarations）</p>
+<p data-tx-id="b19">减少一遍又一遍输入 <code>std::</code> 的一种方法是使用 using 声明语句。<strong>using 声明（using declaration）</strong>允许我们使用非限定名（不带作用域）作为限定名的别名。</p>
+<p data-tx-id="b20">下面是我们基础的 Hello world 程序，它在第 5 行使用了 using 声明：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+   using std::cout; // this using declaration tells the compiler that cout should resolve to std::cout
+   cout &lt;&lt; "Hello world!\n"; // so no std:: prefix is needed here!
+
+   return 0;
+} // the using declaration expires at the end of the current scope</code></pre>
+<p data-tx-id="b21">using 声明 <code>using std::cout;</code> 告诉编译器，我们将要使用来自 <code>std</code> 命名空间的 <code>cout</code> 对象。因此每当编译器看到 <code>cout</code> 时，就会假定我们指的是 <code>std::cout</code>。如果在 <code>std::cout</code> 与 <code>main()</code> 内可见的另一个 <code>cout</code> 之间发生命名冲突，<code>std::cout</code> 将被优先选用。因此第 6 行我们可以直接写 <code>cout</code> 而不是 <code>std::cout</code>。</p>
+<p data-tx-id="b22">在这个简单的例子中，这并没有省多少力气；但如果你在一个函数内部多次使用 <code>cout</code>，using 声明可以让代码更易读。注意，你需要为每个名称单独写一条 using 声明（例如一条用于 <code>std::cout</code>，一条用于 <code>std::cin</code> 等）。</p>
+<p data-tx-id="b23">using 声明从声明点开始生效，直到其所在作用域的末尾。</p>
+<p data-tx-id="b24">虽然 using 声明不如使用 <code>std::</code> 前缀那么明确，但通常认为在源文件（.cpp）中使用它是安全且可接受的——只有一个例外，我们将在下面讨论。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b25" id="sec-3" style="clear: both">using 指令（Using-directives）</p>
+<p data-tx-id="b26">另一种简化方式是使用 using 指令。<strong>using 指令（using directive）</strong>允许在 using 指令所在的作用域内，无需限定即可引用给定命名空间中的<em>所有</em>标识符。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">进阶阅读</p>
+<p data-tx-id="b28">由于技术原因，using 指令实际上并不会把名称的新含义引入当前作用域——相反，它们是将名称的新含义引入某个外层作用域（关于具体会选择哪个外层作用域的更多细节，可以在<a href="https://quuxplusone.github.io/blog/2020/12/21/using-directive/">这里</a>找到）。
+</p></div>
+<p data-tx-id="b29">下面再次给出我们的 Hello world 程序，这次第 5 行使用的是 using 指令：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+   using namespace std; // all names from std namespace now accessible without qualification
+   cout &lt;&lt; "Hello world!\n"; // so no std:: prefix is needed here
+
+   return 0;
+} // the using-directive ends at the end of the current scope</code></pre>
+<p data-tx-id="b30">using 指令 <code>using namespace std;</code> 告诉编译器，<code>std</code> 命名空间中的所有名称在当前作用域（本例中为 <code>main()</code> 函数的作用域）内都应无需限定即可访问。这样，当我们随后使用非限定标识符 <code>cout</code> 时，它就会解析为 <code>std::cout</code>。</p>
+<p data-tx-id="b31">using 指令原本是为那些使用非限定名调用标准库功能的旧式（命名空间之前的）代码库提供的解决方案。不必手动将每个非限定名更新为限定名（那样风险很大），只需在每个文件顶部放一条 using 指令（<code>using namespace std;</code>），所有被移入 <code>std</code> 命名空间的名称就仍然可以不加限定地使用。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b32" id="sec-4" style="clear: both"><a name="avoidUsingNamespace"></a>using 指令的问题（即为什么你应该避免写“using namespace std;”） <a href="#avoidUsingNamespace"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b33">在现代 C++ 中，与它带来的风险相比，using 指令通常几乎没有什么好处（仅仅省了点打字）。这由两个因素导致：</p>
+<ol start="1">
+<li data-tx-id="b34">using 指令允许对命名空间中的<em>所有</em>名称进行非限定访问（其中可能包含大量你永远不会用到的名称）。
+</li>
+<li data-tx-id="b35">using 指令不会让来自该命名空间的名称优先于其他名称。
+</li>
+</ol>
+<p data-tx-id="b36">最终结果是发生命名冲突的可能性显著增加（尤其是当你导入 <code>std</code> 命名空间时）。</p>
+<p data-tx-id="b37">首先，让我们看一个说明性的例子，展示 using 指令如何导致命名冲突：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+namespace A
+{
+	int x { 10 };
+}
+
+namespace B
+{
+	int x{ 20 };
+}
+
+int main()
+{
+	using namespace A;
+	using namespace B;
+
+	std::cout &lt;&lt; x &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b38">在上面的例子中，编译器无法判断 <code>main</code> 中的 <code>x</code> 指的是 <code>A::x</code> 还是 <code>B::x</code>。在这种情况下，编译会失败并报出“有歧义的符号（ambiguous symbol）”错误。我们可以通过移除其中一条 using 指令、改用 using 声明，或者显式限定 <code>x</code>（写成 <code>A::x</code> 或 <code>B::x</code>）来解决这个问题。</p>
+<p data-tx-id="b39">下面是另一个更微妙的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt; // imports the declaration of std::cout
+
+int cout() // declares our own "cout" function
+{
+    return 5;
+}
+
+int main()
+{
+    using namespace std; // makes std::cout accessible as "cout"
+    cout &lt;&lt; "Hello, world!\n"; // uh oh!  Which cout do we want here?  The one in the std namespace or the one we defined above?
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b40">在这个例子中，编译器无法判断我们非限定使用的 <code>cout</code> 指的是 <code>std::cout</code> 还是我们自己定义的 <code>cout</code> 函数，同样会编译失败并报出“ambiguous symbol”错误。虽然这个例子很简单，但如果我们像这样显式加上前缀 <code>std::cout</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; "Hello, world!\n"; // tell the compiler we mean std::cout</code></pre>
+<p data-tx-id="b41">或者使用 using 声明来代替 using 指令：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    using std::cout; // tell the compiler that cout means std::cout
+    cout &lt;&lt; "Hello, world!\n"; // so this means std::cout</code></pre>
+<p data-tx-id="b42">那么我们的程序从一开始就不会有任何问题。而且，虽然你不太可能自己写一个名叫“cout”的函数，但在 <code>std</code> 命名空间中还有成百上千个其他名称，随时可能与你的名称发生冲突。</p>
+<p data-tx-id="b43">即使 using 指令今天没有引起命名冲突，它也会让你的代码更容易受到未来冲突的冲击。例如，如果你的代码对某个库使用了 using 指令，而该库随后进行了更新，那么更新后的库中引入的所有新名称，现在都成了与你现有代码发生命名冲突的候选者。</p>
+<p data-tx-id="b44">例如，下面这个程序目前能正常编译和运行：</p>
+<p data-tx-id="b45">FooLib.h（某个第三方库的一部分）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef FOOLIB
+#define FOOLIB
+
+namespace Foo
+{
+    int a { 20 };
+}
+
+#endif</code></pre>
+<p data-tx-id="b46">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;FooLib.h&gt; // a third-party library we installed outside our project directory, thus angled brackets used
+
+void print()
+{
+    std::cout &lt;&lt; "Hello\n";
+}
+
+int main()
+{
+    using namespace Foo; // Because we're lazy and want to access Foo:: qualified names without typing the Foo:: prefix
+
+    std::cout &lt;&lt; a &lt;&lt; '\n'; // uses Foo::a
+    print(); // calls ::print()
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b47">现在假设你将 FooLib 更新到了新版本，FooLib.h 变成了这样：</p>
+<p data-tx-id="b48">FooLib.h（已更新）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef FOOLIB
+#define FOOLIB
+
+namespace Foo
+{
+    int a { 20 };
+    void print() { std::cout &lt;&lt; "Timmah!"; } // This function added
+}
+#endif</code></pre>
+<p data-tx-id="b49">你的 main.cpp 一行没改，但它却再也无法编译了！这是因为我们的 using 指令使得 <code>Foo::print()</code> 可以直接以 <code>print()</code> 的形式访问，现在调用 <code>print()</code> 究竟是指 <code>::print()</code> 还是 <code>Foo::print()</code> 就产生了歧义。</p>
+<p data-tx-id="b50">这个问题还有一种更阴险的变体。更新后的库可能会引入一个不仅同名、而且实际上对某次函数调用来说是“更好匹配”的函数。在这种情况下，编译器可能会决定优先选用新函数，从而导致你的程序行为在悄无声息中发生意外改变。</p>
+<p data-tx-id="b51">来看下面这个程序：</p>
+<p data-tx-id="b52">Foolib.h（某个第三方库的一部分）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef FOOLIB_H
+#define FOOLIB_H
+
+namespace Foo
+{
+    int a { 20 };
+}
+#endif</code></pre>
+<p data-tx-id="b53">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;Foolib.h&gt; // a third-party library we installed outside our project directory, thus angled brackets used
+
+int get(long)
+{
+    return 1;
+}
+
+int main()
+{
+    using namespace Foo; // Because we're lazy and want to access Foo:: qualified names without typing the Foo:: prefix
+    std::cout &lt;&lt; a &lt;&lt; '\n'; // uses Foo::a
+
+    std::cout &lt;&lt; get(0) &lt;&lt; '\n'; // calls ::get(long)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b54">该程序运行并打印 <code>1</code>。</p>
+<p data-tx-id="b55">现在，假设我们更新了 Foolib 库，其中包含一个更新后的 Foolib.h，如下所示：</p>
+<p data-tx-id="b56">Foolib.h（已更新）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef FOOLIB_H
+#define FOOLIB_H
+
+namespace Foo
+{
+    int a { 20 };
+
+    int get(int) { return 2; } // new function added
+}
+#endif</code></pre>
+<p data-tx-id="b57">再一次，我们的 <code>main.cpp</code> 文件完全没有改动，但这个程序现在编译、运行后却打印出了 <code>2</code>！</p>
+<p data-tx-id="b58">当编译器遇到函数调用时，必须确定应该将该函数调用与哪个函数定义匹配。在从一组潜在匹配的函数中进行选择时，它会优先选择不需要实参类型转换的函数，而不是需要实参类型转换的函数。由于字面量 <code>0</code> 是整数，C++ 会优先将 <code>print(0)</code> 与新引入的 <code>print(int)</code>（无需转换）匹配，而不是与 <code>print(long)</code>（需要从 <code>int</code> 到 <code>long</code> 的转换）匹配。这导致我们程序的行为发生了意料之外的改变。</p>
+<p data-tx-id="b59">在这个例子中，行为的变化相当明显。但在一个更复杂的程序中，如果返回值不只是被打印出来，这个问题可能会非常难以察觉。
+</p>
+<p data-tx-id="b60">如果我们当初使用的是 using 声明或显式作用域限定符，这就根本不会发生。</p>
+<p data-tx-id="b61">最后，缺少显式的作用域前缀会让读者更难分辨哪些函数属于某个库，哪些函数属于你自己的程序。例如，如果我们使用 using 指令：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using namespace NS;
+
+int main()
+{
+    foo(); // is this foo a user-defined function, or part of the NS library?
+}</code></pre>
+<p data-tx-id="b62">我们很难看清对 <code>foo()</code> 的调用究竟是在调用 <code>NS::foo()</code>，还是在调用用户自定义的函数 <code>foo()</code>。现代 IDE 应该能在你把鼠标悬停在名称上时为你消除歧义，但每次都要悬停在每个名称上才能看出它来自哪里，实在是太繁琐了。</p>
+<p data-tx-id="b63">如果不使用 using 指令，一切就清晰得多：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    NS::foo(); // clearly part of the NS library
+    foo(); // likely a user-defined function
+}</code></pre>
+<p data-tx-id="b64">在这个版本中，对 <code>NS::foo()</code> 的调用显然是库函数调用，而对普通 <code>foo()</code> 的调用则很可能是对用户自定义函数的调用（某些库，包括特定的标准库头文件，确实会把名称放进全局命名空间，因此这并非绝对保证）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b65" id="sec-5" style="clear: both">using 语句的作用域</p>
+<p data-tx-id="b66">如果在语句块内部使用 using 声明或 using 指令，这些名称仅适用于该语句块（遵循正常的块作用域规则）。这是一件好事，因为它将发生命名冲突的风险限制在了该语句块内部。</p>
+<p data-tx-id="b67">如果在命名空间（包括全局命名空间）中使用 using 声明或 using 指令，这些名称将适用于该文件剩下的所有部分（具有文件作用域）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b68" id="sec-6" style="clear: both">不要在头文件中或 #include 指令之前使用 using 语句</p>
+<p data-tx-id="b69">一个很好的经验法则是：不要将 using 语句放在任何可能会影响其他文件代码的地方，也不要放在其他文件的代码可能会影响它的地方。</p>
+<p data-tx-id="b70">更具体地说，这意味着不应在头文件中使用 using 语句，也不应在 #include 指令之前使用 using 语句。</p>
+<p data-tx-id="b71">例如，如果你在头文件的全局命名空间中放了一条 using 语句，那么每一个 #include 了该头文件的其他文件都会连带获得那条 using 语句。这显然很糟糕。出于同样的原因，这也适用于头文件内部的命名空间。</p>
+<p data-tx-id="b72">但定义在头文件中的函数内部的 using 语句呢？既然 using 语句的作用域被限制在函数内部，总不至于有什么坏处吧？即便如此也不行。而且不能这么做的原因，与我们不应在 #include 指令之前使用 using 语句的原因相同。</p>
+<p data-tx-id="b73">事实证明，using 语句的行为取决于此前已经引入了哪些标识符。这使得它们具有顺序依赖性——如果在它们之前引入的标识符发生了变化，它们的作用也可能会随之改变。</p>
+<p data-tx-id="b74">我们将通过一个示例来说明这一点：</p>
+<p data-tx-id="b75">FooInt.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">namespace Foo
+{
+    void print(int)
+    {
+        std::cout &lt;&lt; "print(int)\n" &lt;&lt; std::endl;
+    }
+}</code></pre>
+<p data-tx-id="b76">FooDouble.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">namespace Foo
+{
+    void print(double)
+    {
+        std::cout &lt;&lt; "print(double)\n" &lt;&lt; std::endl;
+    }
+}</code></pre>
+<p data-tx-id="b77">main.cpp（正常）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+#include "FooDouble.h"
+#include "FooInt.h"
+
+using Foo::print; // print means Foo::print
+
+int main()
+{
+    print(5);  // Calls Foo::print(int)
+}</code></pre>
+<p data-tx-id="b78">运行时，该程序会调用 <code>Foo::print(int)</code>，打印出 <code>print(int)</code>。</p>
+<p data-tx-id="b79">现在让我们稍微修改一下 main.cpp。</p>
+<p data-tx-id="b80">main.cpp（糟糕）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+#include "FooDouble.h"
+
+using Foo::print; // we moved the using-statement here, before the #include directive
+#include "FooInt.h"
+
+int main()
+{
+    print(5);  // Calls Foo::print(double)
+}</code></pre>
+<p data-tx-id="b81">我们所做的仅仅是将 <code>using Foo::print;</code> 移到了 <code>#include "FooInt.h"</code> 之前。而我们的程序现在打印出了 <code>print(double)</code>！先不管为什么会这样，你很可能会同意，这正是我们想要避免的那种行为！</p>
+<p data-tx-id="b82">因此绕回来再看，我们之所以不应在头文件中定义的函数里使用 using 语句，原因是一样的——我们无法控制我们的头文件之前可能还会 #include 哪些其他头文件，而那些头文件有可能会做一些改变我们 using 语句行为的事情！</p>
+<p data-tx-id="b83">唯一真正安全使用 using 语句的地方是在我们的源文件（.cpp）中，且位于所有 #include 指令之后。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b84">进阶阅读</p>
+<p data-tx-id="b85">这个例子用到了一个我们尚未介绍的概念，称为“函数重载（function overloading）”（我们在课程 <a href="cpp-tutorial__introduction-to-function-overloading.html">11.1 -- 函数重载简介</a> 中介绍它）。对于这个例子，你只需要知道同一作用域中的两个函数只要各自的形参不同，就可以拥有相同的名称。由于 <code>int</code> 和 <code>double</code> 是不同的类型，让 <code>Foo::print(int)</code> 和 <code>Foo::print(double)</code> 并存没有任何问题。</p>
+<p data-tx-id="b86">在正常版本中，当编译器遇到 <code>using Foo::print</code> 时，它已经看到了 <code>Foo::print(int)</code> 和 <code>Foo::print(double)</code>，因此它使这两个函数都可以直接以 <code>print()</code> 的形式被调用。由于 <code>Foo::print(int)</code> 比 <code>Foo::print(double)</code> 更匹配，所以它调用了 <code>Foo::print(int)</code>。</p>
+<p data-tx-id="b87">在糟糕版本中，当编译器遇到 <code>using Foo::print</code> 时，它只看到了 <code>Foo::print(double)</code> 的声明，因此它只让 <code>Foo::print(double)</code> 可以以非限定形式被调用。于是当我们调用 <code>print(5)</code> 时，甚至只有 <code>Foo::print(double)</code> 有资格参与匹配。因此最终被调用的就是 <code>Foo::print(double)</code>！
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b88" id="sec-7" style="clear: both">取消或替换 using 语句</p>
+<p data-tx-id="b89">一旦声明了 using 语句，在声明它的作用域内就没有办法取消它或用另一条不同的 using 语句替换它。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    using namespace Foo;
+
+    // there's no way to cancel the "using namespace Foo" here!
+    // there's also no way to replace "using namespace Foo" with a different using statement
+
+    return 0;
+} // using namespace Foo ends here</code></pre>
+<p data-tx-id="b90">你能做的最好的事情，就是从一开始就利用块作用域规则有意地限制 using 语句的作用域。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    {
+        using namespace Foo;
+        // calls to Foo:: stuff here
+    } // using namespace Foo expires
+ 
+    {
+        using namespace Goo;
+        // calls to Goo:: stuff here
+    } // using namespace Goo expires
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b91">当然，所有这些麻烦从一开始就可以通过显式使用作用域解析运算符（::）来完全避免。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b92" id="sec-8" style="clear: both">using 语句的最佳实践</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b93">最佳实践（Best practice）</p>
+<p data-tx-id="b94">优先使用显式命名空间限定符，而不是 using 语句。</p>
+<p data-tx-id="b95">完全避免使用 using 指令（除了使用 <code>using namespace std::literals</code> 来访问 <code>s</code> 和 <code>sv</code> 字面量后缀）。在 .cpp 文件中、所有 #include 指令之后使用 using 声明是可以接受的。不要在头文件中使用 using 语句（尤其是在头文件的全局命名空间中）。
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b96">相关内容</p>
+<p data-tx-id="b97"><code>using</code> 关键字还用于定义类型别名（type aliases），这与 using 语句无关。我们在课程 <a href="cpp-tutorial__typedefs-and-type-aliases.html">10.7 -- Typedef 与类型别名</a> 中介绍类型别名。
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__unnamed-and-inline-namespaces.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b98">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b99"><span class="nav-button-lesson-number">7.14</span>未命名命名空间与内联命名空间
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__scope-duration-and-linkage-summary.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b101">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b102"><span class="nav-button-lesson-number">7.12</span>作用域、存储期与链接性总结
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

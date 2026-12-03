@@ -1,0 +1,279 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">16.10 — std::vector resizing and capacity</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In the previous lessons in this chapter, we introduced containers, arrays, and <code>std::vector</code>.  We also discussed topics such as how to access array elements, get the length of an array, and how to traverse an array.  While we used <code>std::vector</code> in our examples, the concepts that we have discussed are generally applicable to all of the array types.</p>
+<p data-tx-id="b2">In the remaining lessons in this chapter, we’re going to focus on the one thing that makes <code>std::vector</code> significantly different than most of the other array types: the ability to resize itself after it has been instantiated.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" style="clear: both">Fixed-size arrays vs dynamic arrays</p>
+<p data-tx-id="b4">Most array types have a significant limitation: the length of the array must be known at the point of instantiation, and then cannot be changed.  Such arrays are called <strong>fixed-size arrays</strong> or <strong>fixed-length arrays</strong>.  Both <code>std::array</code> and <code>C-style arrays</code> are fixed-size array types.  We’ll discuss these further next chapter.</p>
+<p data-tx-id="b5">On the other hand, <code>std::vector</code> is a dynamic array.  A <strong>dynamic array</strong> (also called a <strong>resizable array</strong>) is an array whose size can be changed after instantiation.  This ability to be resized is what makes <code>std::vector</code> special.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" style="clear: both">Resizing a <code>std::vector</code> at runtime</p>
+<p data-tx-id="b7">A <code>std::vector</code> can be resized after instantiation by calling the <code>resize()</code> member function with the new desired length:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector v{ 0, 1, 2 }; // create vector with 3 elements
+    std::cout &lt;&lt; "The length is: " &lt;&lt; v.size() &lt;&lt; '\n';
+
+    v.resize(5);              // resize to 5 elements
+    std::cout &lt;&lt; "The length is: " &lt;&lt; v.size() &lt;&lt; '\n';
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">This prints:</p>
+<pre>The length is: 3
+The length is: 5
+0 1 2 0 0
+</pre>
+<p data-tx-id="b9">There are two things to note here.  First, when we resized the vector, the existing element values were preserved!  Second, the new elements are value-initialized (which performs default-initialization for class types, and zero-initialization for other types).  Thus the two new elements of type <code>int</code> were zero-initialized to value <code>0</code>.</p>
+<p data-tx-id="b10">Vectors may also be resized to be smaller:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printLength(const std::vector&lt;int&gt;&amp; v)
+{
+	std::cout &lt;&lt; "The length is: "	&lt;&lt; v.size() &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector v{ 0, 1, 2, 3, 4 }; // length is initially 5
+    printLength(v);
+
+    v.resize(3);                    // resize to 3 elements
+    printLength(v);
+
+    for (int i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">This prints:</p>
+<pre>The length is: 5
+The length is: 3
+0 1 2
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b12" style="clear: both">The length vs capacity of a <code>std::vector</code></p>
+<p data-tx-id="b13">Consider a row of 12 houses.  We’d say that the count of houses (or the length of the row of houses) is 12.  If we wanted to know which of those houses were currently being occupied… we’d have to determine that in some other way (e.g. ring the doorbell and see if anybody answered).  When we only have a length, we only know how many things exist.</p>
+<p data-tx-id="b14">Now consider a carton of eggs that currently has 5 eggs in it.  We’d say that the count of eggs is 5.  But in this context, there’s another dimension we care about: how many eggs the carton could hold if it were full.  We’d say that the capacity of the carton of eggs is 12.  The carton has room for 12 eggs, and only 5 are being used -- therefore, we could add 7 more eggs without overflowing the carton.  When we have both a length and a capacity, we can differentiate how many things currently exist from how many things there is space for.</p>
+<p data-tx-id="b15">Up to this point, we’ve only talked about the length of a <code>std::vector</code>.  But <code>std::vector</code> also has a capacity.  In the context of a <code>std::vector</code>, <strong>capacity</strong> is how many elements the <code>std::vector</code> has allocated storage for, and <strong>length</strong> is how many elements are currently being used.</p>
+<p data-tx-id="b16">A <code>std::vector</code> with a capacity of 5 has allocated space for 5 elements.  If the vector contains 2 elements in active use, the length (size) of the vector is 2.  The 3 remaining elements have memory allocated for them, but they are not considered to be in active use.  They can be used later without overflowing the vector.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b17">Key insight</p>
+<p data-tx-id="b18">The length of a vector is how many elements are “in use”.<br/>
+The capacity of a vector is how many elements have been allocated in memory.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b19" style="clear: both">Getting the capacity of a <code>std::vector</code></p>
+<p data-tx-id="b20">We can ask a <code>std::vector</code> for its capacity via the <code>capacity()</code> member function.</p>
+<p data-tx-id="b21">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printCapLen(const std::vector&lt;int&gt;&amp; v)
+{
+	std::cout &lt;&lt; "Capacity: " &lt;&lt; v.capacity() &lt;&lt; " Length:"	&lt;&lt; v.size() &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector v{ 0, 1, 2 }; // length is initially 3
+
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    v.resize(5); // resize to 5 elements
+
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">On the author’s machine, this prints the following:</p>
+<pre>Capacity: 3  Length: 3
+0 1 2
+Capacity: 5  Length: 5
+0 1 2 0 0
+</pre>
+<p data-tx-id="b23">First, we’ve initialized the vector with 3 elements.  This causes the vector to allocate storage for 3 elements (capacity is 3), and all 3 elements are considered to be in active use (length = 3).</p>
+<p data-tx-id="b24">We then call <code>resize(5)</code>, meaning we now want a vector with a length of 5.  Since the vector only has storage for 3 elements, but it needs 5, the vector needs to get more storage to hold the additional elements.</p>
+<p data-tx-id="b25">After the call to <code>resize()</code> has completed, we can see that the vector now has space for 5 elements (capacity is 5), and that all 5 elements are now considered to be in use (length is 5).</p>
+<p data-tx-id="b26">Most of the time you won’t need to use the <code>capacity()</code> function, but we’ll use it a lot in the following examples so we can see what’s happening to the storage of the vector.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" style="clear: both">Reallocation of storage, and why it is expensive</p>
+<p data-tx-id="b28">When a <code>std::vector</code> changes the amount of storage it is managing, this process is called <strong>reallocation</strong>.  Informally, the reallocation process goes something like this:</p>
+<ul>
+<li data-tx-id="b29">The <code>std::vector</code> acquires new memory with capacity for the desired number of elements.  These elements are value-initialized.
+</li>
+<li data-tx-id="b30">The elements in the old memory are copied (or moved, if possible) into the new memory.  The old memory is then returned to the system.
+</li>
+<li data-tx-id="b31">The capacity and length of the <code>std::vector</code> are set to the new values.
+</li>
+</ul>
+<p data-tx-id="b32">From the outside, it looks like the <code>std::vector</code> has been resized.  But internally, the memory (and all of the elements) have actually been replaced!</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">Related content</p>
+<p data-tx-id="b34">The process of acquiring new memory at runtime is called dynamic memory allocation.  We cover this in lesson <a href="cpp-tutorial__dynamic-memory-allocation-with-new-and-delete.html">19.1 -- Dynamic memory allocation with new and delete</a>.
+</p></div>
+<p data-tx-id="b35">Because reallocation typically requires every element in the array to be copied, reallocation is an expensive process.  As a result, we want to avoid reallocation as much as reasonable.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">Key insight</p>
+<p data-tx-id="b37">Reallocation is typically expensive.  Avoid unnecessary reallocations.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b38" style="clear: both">Why differentiate length and capacity?</p>
+<p data-tx-id="b39">A <code>std::vector</code> will reallocate its storage if needed, but like Melville’s Bartleby, it would prefer not to, because reallocating storage is computationally expensive.</p>
+<p data-tx-id="b40">If a <code>std::vector</code> only kept track of its length, then every <code>resize()</code> request would result in an expensive reallocation to the new length.  Separating length and capacity gives the <code>std::vector</code> the ability to be smarter about when reallocations are needed.</p>
+<p data-tx-id="b41">The following example illustrates this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printCapLen(const std::vector&lt;int&gt;&amp; v)
+{
+	std::cout &lt;&lt; "Capacity: " &lt;&lt; v.capacity() &lt;&lt; " Length:"	&lt;&lt; v.size() &lt;&lt; '\n';
+}
+
+int main()
+{
+    // Create a vector with length 5
+    std::vector v{ 0, 1, 2, 3, 4 };
+    v = { 0, 1, 2, 3, 4 }; // okay, array length = 5
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    // Resize vector to 3 elements
+    v.resize(3); // we could also assign a list of 3 elements here
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    // Resize vector back to 5 elements
+    v.resize(5);
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b42">This produces the following:</p>
+<pre>Capacity: 5  Length: 5
+0 1 2 3 4 
+Capacity: 5  Length: 3
+0 1 2 
+Capacity: 5  Length: 5
+0 1 2 0 0
+</pre>
+<p data-tx-id="b43">When we initialized our vector with 5 elements, the capacity was set to 5, indicating that our vector initially allocated space for 5 elements.  The length was also set to 5, indicating that all of those elements are in use.</p>
+<p data-tx-id="b44">After we called <code>v.resize(3)</code>, the length was changed to 3 to fulfill our request for a smaller array.  However, note that the capacity is still 5, meaning that the vector did not do a reallocation!</p>
+<p data-tx-id="b45">Finally, we called <code>v.resize(5)</code>.  Because the vector already had a capacity of 5, it did not need to reallocate.  It simply changed the length back to 5, and value-initialized the last two elements.</p>
+<p data-tx-id="b46">By separating length and capacity, in this example we avoided 2 reallocations that would have otherwise occurred.  In the next lesson, we’ll see examples where we are adding elements to a vector one by one.  In such cases, the ability to not reallocate every time length changes is even more important.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b47">Key insight</p>
+<p data-tx-id="b48">Tracking capacity separately from length allows the <code>std::vector</code> to avoid some reallocations when length is changed.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b49" style="clear: both">Vector indexing is based on length, not capacity</p>
+<p data-tx-id="b50">You may be surprised to find that the valid indices for the subscript operator (<code>operator[]</code>) and <code>at()</code> member function is based on the vector’s length, not the capacity.</p>
+<p data-tx-id="b51">In the example above, when <code>v</code> has capacity 5 and length 3, only indices from 0 and 2 are valid.  Even though the elements with indices between the length of 3 (inclusive) and capacity of 5 (exclusive) exist, their indices are considered to be out of bounds.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b52">Warning</p>
+<p data-tx-id="b53">A subscript is only valid if it is between 0 and the vector’s length (not its capacity)!
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b54" style="clear: both">Shrinking a <code>std::vector</code></p>
+<p data-tx-id="b55">Resizing a vector to be larger will increase the vector’s length, and will increase its capacity if required.  However, resizing a vector to be smaller will only decrease its length, and not its capacity.</p>
+<p data-tx-id="b56">Reallocating a vector just to reclaim the memory from a small number of elements that are no longer needed is a poor choice.  However, in the case where we have a vector with a large number of elements that we no longer need, the memory waste could be substantive.</p>
+<p data-tx-id="b57">To help address this situation, <code>std::vector</code> has a member function called <code>shrink_to_fit()</code> that requests that the vector shrink its capacity to match its length.  This request is non-binding, meaning the implementation is free to ignore it.  Depending on what the implementation thinks is best, an implementation may decide to fulfill the request, may partially fulfill it (e.g. reduce the capacity but not all the way), or may completely ignore the request.</p>
+<p data-tx-id="b58">Here’s an example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printCapLen(const std::vector&lt;int&gt;&amp; v)
+{
+	std::cout &lt;&lt; "Capacity: " &lt;&lt; v.capacity() &lt;&lt; " Length:"	&lt;&lt; v.size() &lt;&lt; '\n';
+}
+
+int main()
+{
+
+	std::vector&lt;int&gt; v(1000); // allocate room for 1000 elements
+	printCapLen(v);
+
+	v.resize(0); // resize to 0 elements
+	printCapLen(v);
+
+	v.shrink_to_fit();
+	printCapLen(v);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b59">On the author’s machine, this produces the following result:</p>
+<pre>Capacity: 1000  Length: 1000
+Capacity: 1000  Length: 0
+Capacity: 0  Length: 0
+</pre>
+<p data-tx-id="b60">As you can see, when <code>v.shrink_to_fit()</code> was called, the vector reallocated its capacity to 0, freeing up the memory for 1000 elements.</p>
+<p></p><p class="cpp-section cpp-topline" data-tx-id="b61" style="clear: both">Quiz time</p><p class="cpp-quiz-question" data-tx-id="b62" style="clear: both">Question #1</p><p></p>
+<p data-tx-id="b63">What do the length and capacity of a std::vector represent?</p>
+<p data-tx-id="b64"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b65">Length is the number of elements currently in use.<br/>
+Capacity is the number of elements that have storage allocated.
+</p></div>
+<p data-tx-id="b66">Why are length and capacity separate values?</p>
+<p data-tx-id="b67"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b68">Capacity is tracked separately so that the vector can avoid some reallocations when the length is changed.
+</p></div>
+<p data-tx-id="b69">Are the valid indices for <code>std::vector</code> based on length or capacity?</p>
+<p data-tx-id="b70"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b71">Length.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdvector-and-stack-behavior.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b72">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b73">
+<span class="nav-button-lesson-number">16.11</span>std::vector and stack behavior
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b74">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__array-indexing-and-length-using-enumerators.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b75">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b76">
+<span class="nav-button-lesson-number">16.9</span>Array indexing and length using enumerators
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

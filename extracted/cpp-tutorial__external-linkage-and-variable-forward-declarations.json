@@ -1,0 +1,442 @@
+{
+  "filename": "cpp-tutorial__external-linkage-and-variable-forward-declarations.html",
+  "title": "7.7 — External linkage and variable forward declarations",
+  "word_count": 1040,
+  "block_count": 54,
+  "translated_blocks": 54,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 8,
+      "en_text": "7.7 — External linkage and variable forward declarations",
+      "en_html": "7.7 — External linkage and variable forward declarations",
+      "zh_html": "7.7 — 外部链接性与变量前向声明"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 34,
+      "en_text": "In the prior lesson ( 7.6 -- Internal linkage ), we discussed how internal linkage limits the use of an identifier to a single file.  In this lesson, we’ll explore the concept of external linkage .",
+      "en_html": "In the prior lesson (<a href=\"cpp-tutorial__internal-linkage.html\">7.6 -- Internal linkage</a>), we discussed how <code>internal linkage</code> limits the use of an identifier to a single file.  In this lesson, we’ll explore the concept of <code>external linkage</code>.",
+      "zh_html": "在上一课（<a href=\"cpp-tutorial__internal-linkage.html\">7.6 -- 内部链接性</a>）中，我们讨论了 <code>internal linkage</code>（内部链接性）如何将标识符的使用限制在单个文件内。在本课中，我们将探索 <code>external linkage</code>（外部链接性）的概念。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 48,
+      "en_text": "An identifier with external linkage can be seen and used both from the file in which it is defined, and from other code files (via a forward declaration).  In this sense, identifiers with external linkage are truly “global” in that they can be used anywhere in your program!",
+      "en_html": "An identifier with <strong>external linkage</strong> can be seen and used both from the file in which it is defined, and from other code files (via a forward declaration).  In this sense, identifiers with external linkage are truly “global” in that they can be used anywhere in your program!",
+      "zh_html": "具有<strong>外部链接性（external linkage）</strong>的标识符既可以在定义它的文件中被看到和使用，也可以从其他代码文件（通过前向声明）中被看到和使用。从这个意义上说，具有外部链接性的标识符才是真正“全局”的，因为它们可以在程序中的任何地方使用！"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Identifiers with external linkage are visible to the linker.  This allows the linker to do two things:",
+      "en_html": "Identifiers with external linkage are visible to the linker.  This allows the linker to do two things:",
+      "zh_html": "具有外部链接性的标识符对链接器是可见的。这使得链接器能够做两件事："
+    },
+    {
+      "id": "b5",
+      "tag": "li",
+      "words": 16,
+      "en_text": "Connect an identifier used in one translation unit with the appropriate definition in another translation unit.",
+      "en_html": "Connect an identifier used in one translation unit with the appropriate definition in another translation unit.\n",
+      "zh_html": "将在一个翻译单元中使用的标识符连接到另一个翻译单元中对应的定义。\n"
+    },
+    {
+      "id": "b6",
+      "tag": "li",
+      "words": 22,
+      "en_text": "Deduplicate inline identifiers so one canonical definition remains.  We discuss inline variables and functions in lesson 7.9 -- Inline functions and variables .",
+      "en_html": "Deduplicate inline identifiers so one canonical definition remains.  We discuss inline variables and functions in lesson <a href=\"cpp-tutorial__inline-functions-and-variables.html\">7.9 -- Inline functions and variables</a>.\n",
+      "zh_html": "对内联标识符进行去重，从而只保留一个规范定义。我们在课程 <a href=\"cpp-tutorial__inline-functions-and-variables.html\">7.9 -- 内联函数与内联变量</a> 中讨论内联变量和内联函数。\n"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Functions have external linkage by default",
+      "en_html": "Functions have external linkage by default",
+      "zh_html": "函数默认具有外部链接性"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 33,
+      "en_text": "In lesson 2.8 -- Programs with multiple code files , you learned that you can call a function defined in one file from another file.  This is because functions have external linkage by default.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__programs-with-multiple-code-files.html\">2.8 -- Programs with multiple code files</a>, you learned that you can call a function defined in one file from another file.  This is because functions have external linkage by default.",
+      "zh_html": "在课程 <a href=\"cpp-tutorial__programs-with-multiple-code-files.html\">2.8 -- 多代码文件程序</a> 中，你学到可以从一个文件调用定义在另一个文件中的函数。这是因为函数默认具有外部链接性。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 52,
+      "en_text": "In order to call a function defined in another file, you must place a forward declaration for the function in any other files wishing to use the function.  The forward declaration tells the compiler about the existence of the function, and the linker connects the function calls to the actual function definition.",
+      "en_html": "In order to call a function defined in another file, you must place a <code>forward declaration</code> for the function in any other files wishing to use the function.  The forward declaration tells the compiler about the existence of the function, and the linker connects the function calls to the actual function definition.",
+      "zh_html": "为了调用定义在另一个文件中的函数，你必须在任何希望使用该函数的其他文件中放置该函数的 <code>forward declaration</code>（前向声明）。前向声明告诉编译器该函数的存在，而链接器则将函数调用连接到实际的函数定义。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Here’s an example:",
+      "en_html": "Here’s an example:",
+      "zh_html": "下面是一个示例："
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 2,
+      "en_text": "a.cpp:",
+      "en_html": "a.cpp:",
+      "zh_html": "a.cpp："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The above program prints:",
+      "en_html": "The above program prints:",
+      "zh_html": "上述程序会打印："
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 45,
+      "en_text": "In the above example, the forward declaration of function sayHi() in main.cpp allows main.cpp to access the sayHi() function defined in a.cpp .  The forward declaration satisfies the compiler, and the linker is able to link the function call to the function definition.",
+      "en_html": "In the above example, the forward declaration of function <code>sayHi()</code> in <code>main.cpp</code> allows <code>main.cpp</code> to access the <code>sayHi()</code> function defined in <code>a.cpp</code>.  The forward declaration satisfies the compiler, and the linker is able to link the function call to the function definition.",
+      "zh_html": "在上面的例子中，<code>main.cpp</code> 中函数 <code>sayHi()</code> 的前向声明允许 <code>main.cpp</code> 访问定义在 <code>a.cpp</code> 中的 <code>sayHi()</code> 函数。前向声明满足了编译器的要求，而链接器则能够将函数调用链接到函数定义。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 28,
+      "en_text": "If function sayHi() had internal linkage instead, the linker would not be able to connect the function call to the function definition, and a linker error would result.",
+      "en_html": "If function <code>sayHi()</code> had internal linkage instead, the linker would not be able to connect the function call to the function definition, and a linker error would result.",
+      "zh_html": "如果函数 <code>sayHi()</code> 具有内部链接性，链接器就无法将函数调用连接到函数定义，从而导致链接错误。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Global variables with external linkage",
+      "en_html": "Global variables with external linkage",
+      "zh_html": "具有外部链接性的全局变量"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Global variables with external linkage are sometimes called external variables .  To make a global variable external (and thus accessible by other files), we can use the extern keyword to do so:",
+      "en_html": "Global variables with external linkage are sometimes called <strong>external variables</strong>.  To make a global variable external (and thus accessible by other files), we can use the <code>extern</code> keyword to do so:",
+      "zh_html": "具有外部链接性的全局变量有时称为<strong>外部变量（external variables）</strong>。要使一个全局变量成为外部变量（从而可以被其他文件访问），我们可以使用 <code>extern</code> 关键字："
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Non-const global variables are external by default, so we don’t need to mark them as extern .",
+      "en_html": "Non-const global variables are external by default, so we don’t need to mark them as <code>extern</code>.",
+      "zh_html": "非常量全局变量默认就是外部的，因此我们不需要将它们标记为 <code>extern</code>。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Variable forward declarations via the extern keyword",
+      "en_html": "Variable forward declarations via the extern keyword",
+      "zh_html": "通过 extern 关键字进行变量前向声明"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 51,
+      "en_text": "To actually use an external global variable that has been defined in another file, you also must place a forward declaration for the global variable in any other files wishing to use the variable.  For variables, creating a forward declaration is also done via the extern keyword (with no initialization value).",
+      "en_html": "To actually use an external global variable that has been defined in another file, you also must place a <code>forward declaration</code> for the global variable in any other files wishing to use the variable.  For variables, creating a forward declaration is also done via the <code>extern</code> keyword (with no initialization value).",
+      "zh_html": "要实际使用一个定义在另一个文件中的外部全局变量，你还必须在任何希望使用该变量的其他文件中为该全局变量放置一个 <code>forward declaration</code>（前向声明）。对于变量，创建前向声明同样是通过 <code>extern</code> 关键字（不带初始化值）来完成的。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Here is an example of using variable forward declarations:",
+      "en_html": "Here is an example of using variable forward declarations:",
+      "zh_html": "下面是使用变量前向声明的示例："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Here’s the definitions for those variables:",
+      "en_html": "Here’s the definitions for those variables:",
+      "zh_html": "以下是这些变量的定义："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 2,
+      "en_text": "a.cpp:",
+      "en_html": "a.cpp:",
+      "zh_html": "a.cpp："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 44,
+      "en_text": "In the above example, a.cpp and main.cpp both reference the same global variable named g_x .  So even though g_x is defined and initialized in a.cpp , we are able to use its value in main.cpp via the forward declaration of g_x .",
+      "en_html": "In the above example, <code>a.cpp</code> and <code>main.cpp</code> both reference the same global variable named <code>g_x</code>.  So even though <code>g_x</code> is defined and initialized in <code>a.cpp</code>, we are able to use its value in <code>main.cpp</code> via the forward declaration of <code>g_x</code>.",
+      "zh_html": "在上面的例子中，<code>a.cpp</code> 和 <code>main.cpp</code> 都引用了同一个名为 <code>g_x</code> 的全局变量。因此，即使 <code>g_x</code> 是在 <code>a.cpp</code> 中定义并初始化的，我们也能通过 <code>g_x</code> 的前向声明在 <code>main.cpp</code> 中使用它的值。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 60,
+      "en_text": "Note that the extern keyword has different meanings in different contexts.  In some contexts, extern means “give this variable external linkage”.  In other contexts, extern means “this is a forward declaration for an external variable that is defined somewhere else”.  Yes, this is confusing, so we summarize all of these usages in lesson 7.12 -- Scope, duration, and linkage summary .",
+      "en_html": "Note that the <code>extern</code> keyword has different meanings in different contexts.  In some contexts, <code>extern</code> means “give this variable external linkage”.  In other contexts, <code>extern</code> means “this is a forward declaration for an external variable that is defined somewhere else”.  Yes, this is confusing, so we summarize all of these usages in lesson <a href=\"cpp-tutorial__scope-duration-and-linkage-summary.html\">7.12 -- Scope, duration, and linkage summary</a>.",
+      "zh_html": "注意，<code>extern</code> 关键字在不同的上下文中有不同的含义。在某些上下文中，<code>extern</code> 的意思是“赋予这个变量外部链接性”。在另一些上下文中，<code>extern</code> 的意思是“这是一个定义在别处的外部变量的前向声明”。是的，这确实容易让人困惑，因此我们在课程 <a href=\"cpp-tutorial__scope-duration-and-linkage-summary.html\">7.12 -- 作用域、存储期与链接性总结</a> 中汇总了所有这些用法。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 31,
+      "en_text": "If you want to define an uninitialized non-const global variable, do not use the extern keyword, otherwise C++ will think you’re trying to make a forward declaration for the variable.",
+      "en_html": "If you want to define an uninitialized non-const global variable, do not use the extern keyword, otherwise C++ will think you’re trying to make a forward declaration for the variable.\n",
+      "zh_html": "如果你想定义一个未初始化的非常量全局变量，不要使用 extern 关键字，否则 C++ 会认为你正在试图为该变量做一个前向声明。\n"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 60,
+      "en_text": "Although constexpr variables can be given external linkage via the extern keyword, they can not be forward declared as constexpr.  This is because the compiler needs to know the value of the constexpr variable (at compile time). If that value is defined in some other file, the compiler has no visibility on what value was defined in that other file.",
+      "en_html": "Although constexpr variables can be given external linkage via the <code>extern</code> keyword, they can not be forward declared as constexpr.  This is because the compiler needs to know the value of the constexpr variable (at compile time). If that value is defined in some other file, the compiler has no visibility on what value was defined in that other file.",
+      "zh_html": "虽然可以通过 <code>extern</code> 关键字赋予 constexpr 变量外部链接性，但它们不能被前向声明为 constexpr。这是因为编译器需要（在编译期）知道 constexpr 变量的值。如果该值定义在其他某个文件中，编译器就无法看到那个文件中定义了什么值。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 24,
+      "en_text": "However, you can forward declare a constexpr variable as const, which the compiler will treat as a runtime const.  This isn’t particularly useful.",
+      "en_html": "However, you can forward declare a constexpr variable as const, which the compiler will treat as a runtime const.  This isn’t particularly useful.\n",
+      "zh_html": "不过，你可以将一个 constexpr 变量前向声明为 const，编译器会将其视为运行时 const。这通常没有太大用处。\n"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 61,
+      "en_text": "Note that function forward declarations don’t need the extern keyword -- the compiler is able to tell whether you’re defining a new function or making a forward declaration based on whether you supply a function body or not.  Variables forward declarations do need the extern keyword to help differentiate uninitialized variables definitions from variable forward declarations (they look otherwise identical):",
+      "en_html": "Note that function forward declarations don’t need the <code>extern</code> keyword -- the compiler is able to tell whether you’re defining a new function or making a forward declaration based on whether you supply a function body or not.  Variables forward declarations <em>do</em> need the <code>extern</code> keyword to help differentiate uninitialized variables definitions from variable forward declarations (they look otherwise identical):",
+      "zh_html": "注意，函数前向声明不需要 <code>extern</code> 关键字——编译器能够根据你是否提供函数体来判断你是在定义一个新函数还是在做前向声明。而变量前向声明<em>确实</em>需要 <code>extern</code> 关键字，以帮助区分未初始化的变量定义和变量前向声明（否则它们看起来一模一样）："
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Avoid using extern on a non-const global variable with an initializer",
+      "en_html": "Avoid using <code>extern</code> on a non-const global variable with an initializer",
+      "zh_html": "避免对带有初始化器的非常量全局变量使用 <code>extern</code>"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 7,
+      "en_text": "The following two lines are semantically equivalent:",
+      "en_html": "The following two lines are semantically equivalent:",
+      "zh_html": "下面两行代码在语义上是等价的："
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 17,
+      "en_text": "However, your compiler may issue a warning about the latter statement, even though it is technically valid.",
+      "en_html": "However, your compiler may issue a warning about the latter statement, even though it is technically valid.",
+      "zh_html": "然而，你的编译器可能会对后一条语句发出警告，尽管从技术上讲它是合法的。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 78,
+      "en_text": "Remember when we said compilers have the leeway to issue a diagnostic for things they find suspicious?  This is one of those cases.  Conventionally, extern is applied to a non-const variable when we want a forward declaration.  However, adding an initializer makes the statement a definition instead.  The compiler is telling you that something seems amiss.  To correct it, either remove the initializer (if you intended a forward declaration) or remove the extern (if you intended a definition).",
+      "en_html": "Remember when we said compilers have the leeway to issue a diagnostic for things they find suspicious?  This is one of those cases.  Conventionally, <code>extern</code> is applied to a non-const variable when we want a forward declaration.  However, adding an initializer makes the statement a definition instead.  The compiler is telling you that something seems amiss.  To correct it, either remove the initializer (if you intended a forward declaration) or remove the <code>extern</code> (if you intended a definition).",
+      "zh_html": "还记得我们说过编译器有权对它认为可疑的代码发出诊断信息吗？这就是其中一种情况。按照惯例，当我们想要一个前向声明时，才会对非常量变量使用 <code>extern</code>。然而，加上初始化器会使该语句变成一个定义而非声明。编译器是在提醒你似乎有些不对劲。要修正它，要么去掉初始化器（如果你本意是前向声明），要么去掉 <code>extern</code>（如果你本意是定义）。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Only use extern for global variable forward declarations or const global variable definitions. Do not use extern for non-const global variable definitions (they are implicitly extern ).",
+      "en_html": "Only use <code>extern</code> for global variable forward declarations or const global variable definitions.<br/>\nDo not use <code>extern</code> for non-const global variable definitions (they are implicitly <code>extern</code>).\n",
+      "zh_html": "仅在全局变量前向声明或 const 全局变量定义时使用 <code>extern</code>。<br/>\n不要对非常量全局变量定义使用 <code>extern</code>（它们隐式就是 <code>extern</code> 的）。\n"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quick summary",
+      "en_html": "Quick summary",
+      "zh_html": "快速总结"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 14,
+      "en_text": "We provide a comprehensive summary in lesson 7.12 -- Scope, duration, and linkage summary .",
+      "en_html": "We provide a comprehensive summary in lesson <a href=\"cpp-tutorial__scope-duration-and-linkage-summary.html\">7.12 -- Scope, duration, and linkage summary</a>.",
+      "zh_html": "我们在课程 <a href=\"cpp-tutorial__scope-duration-and-linkage-summary.html\">7.12 -- 作用域、存储期与链接性总结</a> 中提供了全面的总结。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 #1"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 23,
+      "en_text": "What’s the difference between a variable’s scope, duration, and linkage?  What kind of scope, duration, and linkage do global variables have?",
+      "en_html": "\nWhat’s the difference between a variable’s scope, duration, and linkage?  What kind of scope, duration, and linkage do global variables have?",
+      "zh_html": "\n变量的作用域（scope）、存储期（duration）和链接性（linkage）之间有什么区别？全局变量具有什么样的作用域、存储期和链接性？"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Scope determines where a variable is accessible.  Duration determines when a variable is created and destroyed.  Linkage determines whether the variable can be exported to another file or not.",
+      "en_html": "Scope determines where a variable is accessible.  Duration determines when a variable is created and destroyed.  Linkage determines whether the variable can be exported to another file or not.",
+      "zh_html": "作用域决定了变量在何处可被访问。存储期决定了变量何时被创建和销毁。链接性决定了变量是否可以导出到另一个文件。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Global variables have global scope (a.k.a. file scope), which means they can be accessed from the point of declaration to the end of the file in which they are declared.",
+      "en_html": "Global variables have global scope (a.k.a. file scope), which means they can be accessed from the point of declaration to the end of the file in which they are declared.",
+      "zh_html": "全局变量具有全局作用域（也称文件作用域），这意味着它们可以从声明点开始直到其所在文件的末尾被访问。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Global variables have static duration, which means they are created when the program is started, and destroyed when it ends.",
+      "en_html": "Global variables have static duration, which means they are created when the program is started, and destroyed when it ends.",
+      "zh_html": "全局变量具有静态存储期，这意味着它们在程序启动时被创建，并在程序结束时被销毁。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Global variables can have either internal or external linkage, via the static and extern keywords respectively.",
+      "en_html": "Global variables can have either internal or external linkage, via the static and extern keywords respectively.\n",
+      "zh_html": "全局变量可以分别通过 static 和 extern 关键字具有内部链接性或外部链接性。\n"
+    },
+    {
+      "id": "b49",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b50",
+      "tag": "div",
+      "words": 8,
+      "en_text": "7.8 Why (non-const) global variables are evil",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">7.8</span>Why (non-const) global variables are evil\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">7.8</span>为什么（非 const）全局变量是万恶之源\n      "
+    },
+    {
+      "id": "b51",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b52",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b53",
+      "tag": "div",
+      "words": 4,
+      "en_text": "7.6 Internal linkage",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">7.6</span>Internal linkage\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">7.6</span>内部链接性\n      "
+    }
+  ]
+}

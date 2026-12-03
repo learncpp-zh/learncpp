@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14.13 — 临时类对象 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/temporary-class-objects/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.13 — 临时类对象</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">考虑下面这个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y)
+{
+    int sum{ x + y }; // stores x + y in a variable
+    return sum;       // returns value of that variable
+}
+
+int main()
+{
+    std::cout &lt;&lt; add(5, 3) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">在 <code>add()</code> 函数中，变量 <code>sum</code> 用于存储表达式 <code>x + y</code> 的结果，随后在 return 语句中对该变量求值以产生要返回的值。虽然这在调试时偶尔可能有用（方便按需查看 <code>sum</code> 的值），但它实际上定义了一个只使用一次的对象，使函数变得比实际需要的更复杂。</p>
+<p data-tx-id="b3">在大多数变量只使用一次的情况下，我们其实根本不需要变量。相反，我们可以直接把用来初始化该变量的表达式替换到原本使用该变量的位置。下面是用这种方式重写的 <code>add()</code> 函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y)
+{
+    return x + y; // just return x + y directly
+}
+
+int main()
+{
+    std::cout &lt;&lt; add(5, 3) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">这不仅适用于返回值，也适用于大多数函数实参。例如，与其这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printValue(int value)
+{
+    std::cout &lt;&lt; value;
+}
+
+int main()
+{
+    int sum{ 5 + 3 };
+    printValue(sum);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b5">我们可以这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printValue(int value)
+{
+    std::cout &lt;&lt; value;
+}
+
+int main()
+{
+    printValue(5 + 3);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">注意这样能让代码保持多么整洁。我们既不需要定义并命名一个变量，也不必通读整个函数去确认那个变量是否在别处还有使用。因为 <code>5 + 3</code> 是一个表达式，我们一眼就知道它只在这行被用到。</p>
+<p data-tx-id="b7">请务必注意，这仅在允许使用 rvalue 表达式的地方有效。在需要 lvalue 表达式的地方，我们必须拥有一个对象：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void addOne(int&amp; value) // pass by non-const references requires lvalue
+{
+    ++value;
+}
+
+int main()
+{
+    int sum { 5 + 3 };
+    addOne(sum);   // okay, sum is an lvalue
+
+    addOne(5 + 3); // compile error: not an lvalue
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">临时类对象（Temporary class objects）</p>
+<p data-tx-id="b9">同样的道理也适用于类类型的上下文。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b10">作者注</p>
+<p data-tx-id="b11">这里我们将使用 class，但本课中所有使用列表初始化的内容同样适用于使用聚合初始化的 struct。</p></div>
+<p data-tx-id="b12">下面这个例子与上面的类似，只是用程序自定义类类型 <code>IntPair</code> 代替了 <code>int</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class IntPair
+{
+private:
+    int m_x{};
+    int m_y{};
+
+public:
+    IntPair(int x, int y)
+        : m_x { x }, m_y { y }
+    {}
+
+    int x() const { return m_x; }
+    int y() const { return m_y; }
+};
+
+void print(IntPair p)
+{
+    std::cout &lt;&lt; "(" &lt;&lt; p.x() &lt;&lt; ", " &lt;&lt; p.y() &lt;&lt; ")\n";        
+}
+        
+int main()
+{
+    // Case 1: Pass variable
+    IntPair p { 3, 4 };
+    print(p); // prints (3, 4)
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">在情况 1 中，我们实例化了变量 <code>IntPair p</code>，然后将 <code>p</code> 传给函数 <code>print()</code>。</p>
+<p data-tx-id="b14">然而，<code>p</code> 只使用了一次，且函数 <code>print()</code> 接受 rvalue，因此在这里其实没有任何理由专门定义一个变量。那就让我们去掉 <code>p</code> 吧。</p>
+<p data-tx-id="b15">我们可以通过传递一个临时对象（temporary object）来替代具名变量。<strong>temporary 对象（临时对象</strong>，有时也称 <strong>anonymous 对象，匿名对象</strong> 或 <strong>unnamed 对象，未命名对象</strong>）是指没有名字且仅在单个表达式持续期间存在的对象。</p>
+<p data-tx-id="b16">创建临时类类型对象有两种常见方式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class IntPair
+{
+private:
+    int m_x{};
+    int m_y{};
+
+public:
+    IntPair(int x, int y)
+        : m_x { x }, m_y { y }
+    {}
+
+    int x() const { return m_x; }
+    int y() const{ return m_y; }
+};
+
+void print(IntPair p)
+{
+    std::cout &lt;&lt; "(" &lt;&lt; p.x() &lt;&lt; ", " &lt;&lt; p.y() &lt;&lt; ")\n";        
+}
+        
+int main()
+{
+    // Case 1: Pass variable
+    IntPair p { 3, 4 };
+    print(p);
+
+    // Case 2: Construct temporary IntPair and pass to function
+    print(IntPair { 5, 6 } );
+
+    // Case 3: Implicitly convert { 7, 8 } to a temporary Intpair and pass to function
+    print( { 7, 8 } );
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">在情况 2 中，我们告诉编译器构造一个 <code>IntPair</code> 对象，并用 <code>{ 5, 6 }</code> 初始化它。由于这个对象没有名字，它是一个临时对象。该临时对象随后被传给函数 <code>print()</code> 的形参 <code>p</code>。当函数调用返回时，该临时对象被销毁。</p>
+<p data-tx-id="b18">在情况 3 中，我们同样创建了一个临时 <code>IntPair</code> 对象来传给函数 <code>print()</code>。不过，由于我们没有显式指定要构造什么类型，编译器会根据函数形参推导出所需的类型（<code>IntPair</code>），然后隐式地将 <code>{ 7, 8 }</code> 转换为一个 <code>IntPair</code> 对象。</p>
+<p data-tx-id="b19">总结如下：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">IntPair p { 1, 2 }; // create named object p initialized with { 1, 2 }
+IntPair { 1, 2 };   // create temporary object initialized with { 1, 2 }
+{ 1, 2 };           // compiler will try to convert { 1, 2 } to temporary object matching expected type (typically a parameter or return type)</code></pre>
+<p data-tx-id="b20">我们将在 <a href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">14.16 -- 转换构造函数与 explicit 关键字</a> 一课中更详细地讨论最后这种情况。</p>
+<p data-tx-id="b21">再看几个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string { "Hello" }; // create a temporary std::string initialized with "Hello"
+std::string {};          // create a temporary std::string using value initialization / default constructor</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-1" style="clear: both">通过直接初始化创建临时对象 <span class="cpp-section-pill cpp-section-optional">可选</span></p>
+<p data-tx-id="b23">既然我们可以通过直接列表初始化创建临时对象，你可能会好奇是否也可以通过其他初始化形式来创建临时对象。首先，没有语法支持使用拷贝初始化来创建临时对象。</p>
+<p data-tx-id="b24">不过，你可以使用直接初始化来创建临时对象。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Foo (1, 2); //  temporary Foo, direct-initialized with (1, 2) (similar to `Foo { 1, 2 }`)</code></pre>
+<p data-tx-id="b25">先不管它乍一看像个函数调用，这段代码产生的结果与 <code>Foo { 1, 2 }</code> 完全相同（只是没有窄化转换保护）。看起来挺正常的，对吧？</p>
+<p data-tx-id="b26">本节剩下的内容，我们将向你展示为什么你大概不应该这么做。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">作者注</p>
+<p data-tx-id="b28">这部分主要是为了阅读趣味，并不需要你去消化、死记硬背或能够解释清楚。</p>
+<p data-tx-id="b29">就算你读着没觉得有多有趣，它也能帮助你理解为什么现代 C++ 更推荐列表初始化！</p></div>
+<p data-tx-id="b30">现在让我们看看没有任何实参的情况：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Foo();     // temporary Foo, value-initialized (identical to `Foo {}`)</code></pre>
+<p data-tx-id="b31">你可能没料到 <code>Foo()</code> 会像 <code>Foo {}</code> 一样创建一个值初始化的临时对象。这大概是因为这种语法在用于具名变量时有着截然不同的含义！</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Foo bar{}; // definition of variable bar, value-initialized
+Foo bar(); // declaration of function bar that has no parameters and returns a Foo (inconsistent with `Foo bar{}` and `Foo()`)</code></pre>
+<p data-tx-id="b32">准备好迎接真正诡异的事情了吗？！？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Foo(1);    // Function-style cast of literal 1, returns temporary Foo (similar to `Foo { 1 }`)
+Foo(bar);  // Defines variable bar of type Foo (inconsistent with `Foo { bar }` and `Foo(1)`)</code></pre>
+<p data-tx-id="b33">等等，什么情况？</p>
+<ul>
+<li data-tx-id="b34">圆括号中带有字面量 <code>1</code> 的版本，其行为与创建临时对象的其他所有版本一致。</li>
+<li data-tx-id="b35">而圆括号中带有标识符 <code>bar</code> 的版本，则定义了一个名为 <code>bar</code> 的变量（等价于 <code>Foo bar;</code>）。如果 <code>bar</code> 已经定义过，这甚至会导致重定义编译错误。</li>
+</ul>
+<p data-tx-id="b36">编译器知道字面量不能用作变量的标识符，因此它能够将那种情况与其他情况一致地处理。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">顺带一提……</p>
+<p data-tx-id="b38">如果你好奇为什么 <code>Foo(bar);</code> 的行为与 <code>Foo bar;</code> 完全相同……</p>
+<p data-tx-id="b39">圆括号最常见的用途之一就是对事物进行分组。例如在数学中：<code>(1 + 2) * 3</code> 产生结果 <code>9</code>，不同于 <code>1 + 2 * 3</code> 产生的结果 <code>7</code>。既然我们可以写 <code>(1 + 2) * 3</code>，就没有理由不允许写 <code>(3) * 3</code>。</p>
+<p data-tx-id="b40">出于类似的原因，声明语法也允许基于圆括号的分组，而且这些分组里可以只包含单个东西。<code>Foo(bar)</code> 被解释为一个变量定义，由类型 <code>Foo</code> 后跟一个仅包含标识符 <code>bar</code> 的分组组成。它对我们来说只是看起来很滑稽，主要是因为这里的圆括号没有任何实际用途。但语言并没有充分理由禁止这样做（因为那样反而会让语言语法变得复杂得多）。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">进阶阅读</p>
+<p data-tx-id="b42">再看一个稍微复杂一点的例子。考虑语句 <code>Foo * bar();</code>。通过使用（或不使用）圆括号，我们可以彻底改变这条语句的含义：</p>
+<ul>
+<li data-tx-id="b43"><code>Foo * bar();</code>（没有额外圆括号）默认将 <code>*</code> 与 <code>Foo</code> 组合在一起。<code>Foo* bar();</code> 声明了一个名为 <code>bar</code> 的函数，它不接受形参并返回一个 <code>Foo*</code>。</li>
+<li data-tx-id="b44"><code>Foo (*bar)();</code> 显式地将 <code>*</code> 与 <code>bar</code> 组合在一起。这定义了一个名为 <code>bar</code> 的函数指针，保存着一个不接受形参且返回 <code>Foo</code> 的函数的地址。</li>
+<li data-tx-id="b45"><code>Foo (* bar());</code> 与 <code>Foo * bar();</code> 相同——在这个例子里圆括号是多余的。</li>
+</ul>
+<p data-tx-id="b46">最后：</p>
+<ul>
+<li data-tx-id="b47"><code>(Foo *) bar();</code>。你可能以为它和 <code>Foo* bar()</code> 一样，但实际上这是一条表达式语句：它调用函数 <code>bar()</code>，用 C 风格强制转换将返回值转换为 <code>Foo*</code> 类型，然后丢弃它！</li>
+</ul>
+<p data-tx-id="b48">C++ 有时候真是太诡异了。</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">核心洞见（Key insight）</p>
+<p data-tx-id="b50">圆括号之所以复杂，是因为它们被过度重载了，被用于截然不同的语法场景：函数调用、对象的直接初始化、临时对象的值初始化、C 风格强制转换、符号/标识符分组以及变量定义。所以当你在某些语法中看到圆括号时……并不总能一眼看出它到底会干什么！</p>
+<p data-tx-id="b51">另一方面，只要我们看到花括号，就知道我们正在处理对象。</p></div>
+<p data-tx-id="b52">好啦，乐子结束，回到枯燥的正题。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-2" style="clear: both">临时对象与按值返回</p>
+<p data-tx-id="b54">当函数按值返回时，返回的对象就是一个临时对象（使用 return 语句中标识的值或对象进行初始化）。</p>
+<p data-tx-id="b55">下面是一些示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class IntPair
+{
+private:
+    int m_x{};
+    int m_y{};
+
+public:
+    IntPair(int x, int y)
+        : m_x { x }, m_y { y }
+    {}
+
+    int x() const { return m_x; }
+    int y() const { return m_y; }
+};
+
+void print(IntPair p)
+{
+    std::cout &lt;&lt; "(" &lt;&lt; p.x() &lt;&lt; ", " &lt;&lt; p.y() &lt;&lt; ")\n";        
+}
+
+// Case 1: Create named variable and return
+IntPair ret1()
+{
+    IntPair p { 3, 4 };
+    return p; // returns temporary object (initialized using p)
+}
+
+// Case 2: Create temporary IntPair and return
+IntPair ret2()
+{
+    return IntPair { 5, 6 }; // returns temporary object (initialized using another temporary object)
+}
+
+// Case 3: implicitly convert { 7, 8 } to IntPair and return
+IntPair ret3()
+{
+    return { 7, 8 }; // returns temporary object (initialized using another temporary object)
+}
+     
+int main()
+{
+    print(ret1());
+    print(ret2());
+    print(ret3());
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b56">在情况 1 中，当我们执行 <code>return p</code> 时，会创建一个临时对象并用 <code>p</code> 对其进行初始化。</p>
+<p data-tx-id="b57">这个例子中的几种情况与前一个例子中的情况相互对应。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b58" id="sec-3" style="clear: both">几点说明</p>
+<p data-tx-id="b59">首先，就像 <code>int</code> 的情况一样，在表达式中使用时，临时类对象是一个 rvalue。因此，这类对象只能用在接受 rvalue 表达式的地方。</p>
+<p data-tx-id="b60">其次，临时对象在定义处被创建，并在定义它们的完整表达式结束时被销毁。完整表达式（full expression）是指本身不是子表达式的表达式。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b61" id="sec-4" style="clear: both"><code>static_cast</code> vs 显式实例化临时对象</p>
+<p data-tx-id="b62">当我们需要将一个值从一种类型转换为另一种类型且不涉及窄化转换时，我们通常既可以选择使用 <code>static_cast</code>，也可以选择显式实例化一个临时对象。</p>
+<p data-tx-id="b63">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    char c { 'a' };
+
+    std::cout &lt;&lt; static_cast&lt;int&gt;( c ) &lt;&lt; '\n'; // static_cast returns a temporary int direct-initialized with value of c
+    std::cout &lt;&lt; int { c } &lt;&lt; '\n';             // explicitly creates a temporary int list-initialized with value c
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b64"><code>static_cast&lt;int&gt;(c)</code> 返回一个用 <code>c</code> 的值直接初始化的临时 <code>int</code>；<code>int { c }</code> 创建一个用 <code>c</code> 的值列表初始化的临时 <code>int</code>。无论哪种方式，我们都得到了一个用 <code>c</code> 的值初始化的临时 int，这正是我们想要的。</p>
+<p data-tx-id="b65">让我们看一个稍微复杂一点的例子：</p>
+<p data-tx-id="b66">printString.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+void printString(const std::string &amp;s)
+{
+    std::cout &lt;&lt; s &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b67">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "printString.h"
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string_view sv { "Hello" };
+
+    // We want to print sv using the printString() function
+    
+//    printString(sv); // compile error: a std::string_view won't implicitly convert to a std::string
+
+    printString( static_cast&lt;std::string&gt;(sv) ); // Case 1: static_cast returns a temporary std::string direct-initialized with sv
+    printString( std::string { sv } );           // Case 2: explicitly creates a temporary std::string list-initialized with sv
+    printString( std::string ( sv ) );           // Case 3: C-style cast returns temporary std::string direct-initialized with sv (avoid this one!)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b68">假设头文件 <code>printString.h</code> 中的代码不是我们能修改的（例如它是某个我们正在使用的第三方库随附的，且为了兼容不支持 <code>std::string_view</code> 的 C++11 而编写）。那么我们如何用 <code>sv</code> 调用 <code>printString()</code> 呢？由于（出于效率原因）<code>std::string_view</code> 不会隐式转换为 <code>std::string</code>，我们不能直接把 <code>sv</code> 当作实参传入，而必须使用某种显式转换形式。</p>
+<p data-tx-id="b69">在情况 1 中，<code>static_cast&lt;std::string&gt;(sv)</code> 调用 static_cast 运算符将 <code>sv</code> 转换为 <code>std::string</code>。这会返回一个用 <code>sv</code> 直接初始化的临时 <code>std::string</code>，随后作为函数调用的实参。</p>
+<p data-tx-id="b70">在情况 2 中，<code>std::string { sv }</code> 创建一个用 <code>sv</code> 列表初始化的临时 <code>std::string</code>。由于这是显式构造，该转换是允许的。这个临时对象随后作为函数调用的实参。</p>
+<p data-tx-id="b71">在情况 3 中，<code>std::string ( sv )</code> 使用 C 风格强制转换将 <code>sv</code> 转换为 <code>std::string</code>。虽然这里能工作，但 C 风格强制转换总体上比较危险，应当避免。注意它看起来与前一种情况多么相似！</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b72">最佳实践（Best practice）</p>
+<p data-tx-id="b73">一条简单的经验法则：转换为基本类型时优先使用 <code>static_cast</code>，转换为类类型时优先使用列表初始化的临时对象。</p>
+<p data-tx-id="b74">当满足以下任一条件时，优先使用 <code>static_cast</code> 来创建临时对象：</p>
+<ul>
+<li data-tx-id="b75">我们需要执行窄化转换。</li>
+<li data-tx-id="b76">我们希望非常明确地表明正在转换到一个会导致不同行为的类型（例如将 <code>char</code> 转换为 <code>int</code>）。</li>
+<li data-tx-id="b77">我们出于某种原因希望使用直接初始化（例如避免列表构造函数优先匹配）。</li>
+</ul>
+<p data-tx-id="b78">当满足以下任一条件时，优先使用（列表初始化）创建新对象的方式来创建临时对象：</p>
+<ul>
+<li data-tx-id="b79">我们希望使用列表初始化（例如为了防止窄化转换，或者因为需要调用列表构造函数）。</li>
+<li data-tx-id="b80">我们需要向构造函数提供额外的实参以完成转换。</li>
+</ul>
+</div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b81">相关内容</p>
+<p data-tx-id="b82">我们在 <a href="cpp-tutorial__introduction-to-stdvector-and-list-constructors.html">16.2 -- std::vector 与列表构造函数简介</a> 一课中讲解列表构造函数。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-the-copy-constructor.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b83">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b84"><span class="nav-button-lesson-number">14.14</span>拷贝构造函数简介
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__delegating-constructors.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b86">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b87"><span class="nav-button-lesson-number">14.12</span>委托构造函数
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

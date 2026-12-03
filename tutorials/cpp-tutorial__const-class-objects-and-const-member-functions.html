@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14.4 — const 类对象与 const 成员函数 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/const-class-objects-and-const-member-functions/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.4 — const 类对象与 const 成员函数</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在 <a href="cpp-tutorial__constant-variables-named-constants.html">5.1 -- 常量变量（具名常量）</a> 一课中，你学到了基本数据类型（<code>int</code>、<code>double</code>、<code>char</code> 等）的对象可以通过 <code>const</code> 关键字设为常量。所有 const 变量在创建时都必须初始化。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int x;      // compile error: not initialized
+const int y{};    // ok: value initialized
+const int z{ 5 }; // ok: list initialized</code></pre>
+<p data-tx-id="b2">同样，类类型对象（struct、class 和 union）也可以通过使用 <code>const</code> 关键字设为 const。这类对象在创建时同样必须初始化。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const class type object
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">就像普通变量一样，当你需要确保类类型对象在创建后不会被修改时，通常应当将其设为 const（或 constexpr）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">禁止修改 const 对象的数据成员</p>
+<p data-tx-id="b5">一旦 const 类类型对象完成初始化，任何试图修改该对象数据成员的行为都是被禁止的，因为这会破坏对象的 const 属性。这既包括直接修改成员变量（如果它们是 public 的），也包括调用会设置成员变量值的成员函数。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void incrementDay()
+    {
+        ++day;
+    }
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const
+
+    today.day += 1;        // compile error: can't modify member of const object
+    today.incrementDay();  // compile error: can't call member function that modifies member of const object
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-1" style="clear: both">const 对象不能调用非 const 成员函数</p>
+<p data-tx-id="b7">你可能会惊讶地发现，下面这段代码同样会导致编译错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print()
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const
+
+    today.print();  // compile error: can't call non-const member function
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">尽管 <code>print()</code> 并没有试图修改任何成员变量，但我们调用 <code>today.print()</code> 依然构成了对 const 的违背。这是因为 <code>print()</code> 成员函数本身没有被声明为 const。编译器不允许我们在 const 对象上调用非 const 成员函数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-2" style="clear: both">const 成员函数</p>
+<p data-tx-id="b10">为了解决上述问题，我们需要将 <code>print()</code> 设为 const 成员函数。<strong>const 成员函数（const 成员函数）</strong>是指保证不会修改对象、也不会调用任何非 const 成员函数（因为它们可能会修改对象）的成员函数。</p>
+<p data-tx-id="b11">将 <code>print()</code> 设为 const 成员函数非常简单——我们只需在函数原型中，紧接在形参列表之后、函数体之前加上 <code>const</code> 关键字即可：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print() const // now a const member function
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const
+
+    today.print();  // ok: const object can call const member function
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">在上面的例子中，<code>print()</code> 已被设为 const 成员函数，这意味着我们可以在 const 对象（例如 <code>today</code>）上调用它。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">进阶阅读</p>
+<p data-tx-id="b14">对于在类定义外部定义的成员函数，<code>const</code> 关键字必须同时出现在类定义中的函数声明上，以及类定义外部的函数定义上。我们在 <a href="cpp-tutorial__classes-and-header-files.html">15.2 -- 类与头文件</a> 一课中展示了一个示例。</p>
+<p data-tx-id="b15">构造函数不能被设为 const，因为它们需要初始化对象的成员，这要求修改这些成员。我们在 <a href="cpp-tutorial__introduction-to-constructors.html">14.9 -- 构造函数简介</a> 一课中讲解构造函数。</p></div>
+<p data-tx-id="b16">试图修改数据成员或调用非 const 成员函数的 const 成员函数会导致编译错误。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void incrementDay() const // made const
+    {
+        ++day; // compile error: const function can't modify member
+    }
+};
+
+int main()
+{
+    const Date today { 2020, 10, 14 }; // const
+
+    today.incrementDay();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">在这个例子中，<code>incrementDay()</code> 被标记为 const 成员函数，但它却试图修改 <code>day</code>，这将导致编译错误。</p>
+<p data-tx-id="b18">const 成员函数可以像往常一样修改非成员（例如局部变量和函数形参）并调用非成员函数。const 仅作用于成员。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">核心洞见（Key insight）</p>
+<p data-tx-id="b20">const 成员函数不可以：修改隐式对象、调用非 const 成员函数。<br/>
+const 成员函数可以：修改非隐式对象的其他对象、调用 const 成员函数、调用非成员函数。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b21" id="sec-3" style="clear: both">可以在非 const 对象上调用 const 成员函数</p>
+<p data-tx-id="b22">const 成员函数也可以在非 const 对象上调用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print() const // const
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+int main()
+{
+    Date today { 2020, 10, 14 }; // non-const
+
+    today.print();  // ok: can call const member function on non-const object
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b23">由于 const 成员函数既可以在 const 对象上调用，也可以在非 const 对象上调用，因此如果一个成员函数不修改对象的状态，就应当将其设为 const。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b24">最佳实践（Best practice）</p>
+<p data-tx-id="b25">不会（且以后也永远不会）修改对象状态的成员函数应当设为 const，这样它就可以同时在 const 和 non-const 对象上调用。</p></div>
+<p data-tx-id="b26">在决定给哪些成员函数加上 <code>const</code> 时要谨慎。一旦一个成员函数被设为 const，该函数就可以在 const 对象上调用；日后再从该成员函数上移除 <code>const</code>，将会破坏所有在 const 对象上调用该成员函数的代码。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-4" style="clear: both">通过按 const 引用传递得到的 const 对象</p>
+<p data-tx-id="b28">尽管实例化 const 局部变量是创建 const 对象的一种方式，但获得 const 对象更常见的方式是通过按 const 引用将对象传递给函数。</p>
+<p data-tx-id="b29">在 <a href="cpp-tutorial__pass-by-lvalue-reference.html">12.5 -- 按 lvalue 引用传递</a> 一课中，我们讨论过按 const 引用传递类类型实参相对于按值传递的优势。回顾一下：按值传递类类型实参会导致对类进行拷贝（开销大）——大多数时候我们不需要副本，指向原始实参的引用就完全够用，还能避免拷贝。我们通常将引用设为 const，以便函数能够接受 const lvalue 实参和 rvalue 实参（如字面量和临时对象）。</p>
+<p data-tx-id="b30">你能看出下面这段代码有什么问题吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print() // non-const
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+void doSomething(const Date&amp; date)
+{
+    date.print();
+}
+
+int main()
+{
+    Date today { 2020, 10, 14 }; // non-const
+    today.print();
+
+    doSomething(today);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">答案是：在 <code>doSomething()</code> 函数内部，<code>date</code> 被视为一个 const 对象（因为它是按 const 引用传递进来的）。而在那个 const <code>date</code> 上，我们却调用了非 const 成员函数 <code>print()</code>。由于不能在 const 对象上调用非 const 成员函数，这会导致编译错误。</p>
+<p data-tx-id="b32">修复方法很简单：将 <code>print()</code> 设为 const：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int year {};
+    int month {};
+    int day {};
+
+    void print() const // now const
+    {
+        std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
+    }
+};
+
+void doSomething(const Date&amp; date)
+{
+    date.print();
+}
+
+int main()
+{
+    Date today { 2020, 10, 14 }; // non-const
+    today.print();
+
+    doSomething(today);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b33">现在在 <code>doSomething()</code> 函数中，<code>const date</code> 就可以成功调用 const 成员函数 <code>print()</code> 了。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b34" id="sec-5" style="clear: both">成员函数的 const 与非 const 重载</p>
+<p data-tx-id="b35">最后，尽管不常这么做，但确实可以重载一个成员函数，使其同时拥有 const 和非 const 两个版本。之所以可行，是因为 const 限定符被视为函数签名的一部分，因此仅在 const 属性上有所不同的两个函数被视为不同的函数。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Something
+{
+    void print()
+    {
+        std::cout &lt;&lt; "non-const\n";
+    }
+
+    void print() const
+    {
+        std::cout &lt;&lt; "const\n";
+    }
+};
+
+int main()
+{
+    Something s1{};
+    s1.print(); // calls print()
+
+    const Something s2{};
+    s2.print(); // calls print() const
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b36">该程序输出：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">non-const
+const</code></pre>
+<p data-tx-id="b37">用一个 const 版本和一个非 const 版本来重载函数，通常是在返回值的 const 属性需要有所不同时才使用。这种情况相当罕见。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b38">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b39"><span class="nav-button-lesson-number">14.5</span>公有、私有成员与访问说明符
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__member-functions.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b41">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b42"><span class="nav-button-lesson-number">14.3</span>成员函数
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用 PHP 脚本解压并覆盖文件 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/general-programming/a-php-script-to-unzip-files-with-file-overwriting/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">用 PHP 脚本解压并覆盖文件</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">许多网站托管商使用 CPanel，因为它为用户提供了相当直观的账户管理方式。CPanel 自带的文件管理器功能可用，但操作有些笨拙。虽然 CPanel 提供了解压归档文件（.zip 和 .gz）的机制，但该机制有一个主要缺点：解压 .zip 文件时不会覆盖已存在的文件。这使升级以 .zip 包分发的软件变得非常困难。</p>
+<p data-tx-id="b2">为了绕过这个限制，我编写了一个 PHP 脚本，让用户能够解压 .zip 文件并覆盖现有文件。它向用户显示目录中所有 .zip 文件的列表，并允许用户提交其中一个进行解压。整个过程相当直观。界面如下：</p>
+<blockquote><p data-tx-id="b3">请选择要解压的文件：<br/></p><form action="" method=""><input name="file" type="radio" value="test.zip"/> test.zip<br/><input name="file" type="radio" value="test2.zip"/> test2.zip<p></p>
+<p data-tx-id="b4">警告：现有文件将被覆盖。</p>
+<p><input type="button" value="Unzip!"/></p></form>
+<p></p></blockquote>
+<p data-tx-id="b5">随后所选文件将被解压。</p>
+<p data-tx-id="b6">使用该脚本，只需遵循以下步骤：</p>
+<ol start="1">
+<li data-tx-id="b7">通过 FTP 将此脚本上传到包含待解压 .zip 文件的目录（或将脚本粘贴到新文件中）。</li>
+<li data-tx-id="b8">打开浏览器并访问该脚本。</li>
+<li data-tx-id="b9">选择要解压的文件，点击“Unzip”按钮。</li>
+</ol>
+<p data-tx-id="b10">就是这样！</p>
+<p data-tx-id="b11"><strong>运行后务必删除该脚本，因为将它留在机器上可能导致安全问题。</strong></p>
+<p data-tx-id="b12">unzip.php：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">&amp;lt;?php
+    // The unzip script
+    // Created by Alex at http://www.learncpp.com
+    //
+    // This script lists all of the .zip files in a directory
+    // and allows you to select one to unzip.  Unlike CPanel's file
+    // manager, it _will_ overwrite existing files.
+    //
+    // To use this script, FTP or paste this script into a file in the directory
+    // with the .zip you want to unzip.  Then point your web browser at this
+    // script and choose which file to unzip.
+
+    // See if there's a file parameter in the URL string
+    $file = $_GET['file'];
+
+    if (isset($file))
+    {
+       echo &amp;quot;Unzipping &amp;quot; . $file . &amp;quot;&amp;lt;br&amp;gt;&amp;quot;;
+       system('unzip -o ' . $file);
+       exit;
+    }
+
+    // create a handler to read the directory contents
+    $handler = opendir(&amp;quot;.&amp;quot;);
+
+    echo &amp;quot;Please choose a file to unzip: &amp;quot; . &amp;quot;&amp;lt;br&amp;gt;&amp;quot;;
+
+    // A blank action field posts the form to itself
+    echo '&amp;lt;FORM action=&amp;quot;&amp;quot; method=&amp;quot;get&amp;quot;&amp;gt;';
+
+    $found = FALSE; // Used to see if there were any valid files
+
+    // keep going until all files in directory have been read
+    while ($file = readdir($handler))
+    {
+        if (preg_match (&amp;quot;/.zip$/i&amp;quot;, $file))
+        {
+            echo '&amp;lt;input type=&amp;quot;radio&amp;quot; name=&amp;quot;file&amp;quot; value=' . $file . '&amp;gt; ' . $file . '&amp;lt;br&amp;gt;';
+            $found = true;
+        }
+    }
+
+    closedir($handler);
+
+    if ($found == FALSE)
+        echo &amp;quot;No files ending in .zip found&amp;lt;br&amp;gt;&amp;quot;;
+    else
+        echo '&amp;lt;br&amp;gt;Warning: Existing files will be overwritten.&amp;lt;br&amp;gt;&amp;lt;br&amp;gt;&amp;lt;INPUT type=&amp;quot;submit&amp;quot; value=&amp;quot;Unzip!&amp;quot;&amp;gt;';
+
+    echo &amp;quot;&amp;lt;/FORM&amp;gt;&amp;quot;;
+?&amp;gt;</code></pre>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

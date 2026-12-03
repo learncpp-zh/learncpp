@@ -1,0 +1,402 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.3 — Passing and returning std::array</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">An object of type <code>std::array</code> can be passed to a function just like any other object.  That means if we pass a <code>std::array</code> by value, an expensive copy will be made.  Therefore, we typically pass <code>std::array</code> by (const) reference to avoid such copies.</p>
+<p data-tx-id="b2">With a <code>std::array</code>, both the element type and array length are part of the type information of the object.  Therefore, when we use a <code>std::array</code> as a function parameter, we have to explicitly specify both the element type and array length:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+void passByRef(const std::array&lt;int, 5&gt;&amp; arr) // we must explicitly specify &lt;int, 5&gt; here
+{
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 }; // CTAD deduces type std::array&lt;int, 5&gt;
+    passByRef(arr);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">CTAD doesn’t (currently) work with function parameters, so we cannot just specify <code>std::array</code> here and let the compiler deduce the template arguments.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" style="clear: both">Using function templates to pass <code>std::array</code> of different element types or lengths</p>
+<p data-tx-id="b5">To write a function that can accept <code>std::array</code> with any kind of element type or any length, we can create a function template that parameterizes both the element type and length of our <code>std::array</code>, and then C++ will use that function template to instantiate real functions with actual types and lengths.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b6">Related content</p>
+<p data-tx-id="b7">We cover function templates in lesson <a href="cpp-tutorial__function-templates.html">11.6 -- Function templates</a>.
+</p></div>
+<p data-tx-id="b8">Since <code>std::array</code> is defined like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt;typename T, std::size_t N&gt; // N is a non-type template parameter
+struct array;</code></pre>
+<p data-tx-id="b9">We can create a function template that uses the same template parameter declaration:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt; // note that this template parameter declaration matches the one for std::array
+void passByRef(const std::array&lt;T, N&gt;&amp; arr)
+{
+    static_assert(N != 0); // fail if this is a zero-length std::array
+
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 }; // use CTAD to infer std::array&lt;int, 5&gt;
+    passByRef(arr);  // ok: compiler will instantiate passByRef(const std::array&lt;int, 5&gt;&amp; arr)
+
+    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // use CTAD to infer std::array&lt;int, 6&gt;
+    passByRef(arr2); // ok: compiler will instantiate passByRef(const std::array&lt;int, 6&gt;&amp; arr)
+
+    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // use CTAD to infer std::array&lt;double, 5&gt;
+    passByRef(arr3); // ok: compiler will instantiate passByRef(const std::array&lt;double, 5&gt;&amp; arr)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b10">In the above example, we’ve created a single function template named <code>passByRef()</code> that has a parameter of type <code>std::array&lt;T, N&gt;</code>.   <code>T</code> and <code>N</code> are defined in the template parameter declaration on the previous line: <code>template &lt;typename T, std::size_t N&gt;</code>.  <code>T</code> is a standard type template parameter that allows the caller to specify the element type.  <code>N</code> is a non-type template parameter of type <code>std::size_t</code> that allows the caller to specify the array length.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">Warning</p>
+<p data-tx-id="b12">Note that the type of the non-type template parameter for <code>std::array</code> should be <code>std::size_t</code>, not <code>int</code>!  This is because <code>std::array</code> is defined as <code>template&lt;class T, std::size_t N&gt; struct array;</code>.  If you use <code>int</code> as the type of the non-type template parameter, the compiler will be unable to match the argument of type <code>std::array&lt;T, std::size_t&gt;</code> with the parameter of type <code>std::array&lt;T, int&gt;</code> (and templates won’t do conversions).
+</p></div>
+<p data-tx-id="b13">Therefore, when we call <code>passByRef(arr)</code> from <code>main()</code> (where <code>arr</code> is defined as a <code>std::array&lt;int, 5&gt;</code>), the compiler will instantiate and call <code>void passByRef(const std::array&lt;int, 5&gt;&amp; arr)</code>.  A similar process happens for <code>arr2</code> and <code>arr3</code>.</p>
+<p data-tx-id="b14">Thus, we’ve created a single function template that can instantiate functions to handle <code>std::array</code> arguments of any element type and length!</p>
+<p data-tx-id="b15">If desired, it is also possible to only template one of the two template parameters.  In the following example, we parameterize only the length of the <code>std::array</code>, but the element type is explicitly defined as <code>int</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;std::size_t N&gt; // note: only the length has been templated here
+void passByRef(const std::array&lt;int, N&gt;&amp; arr) // we've defined the element type as int
+{
+    static_assert(N != 0); // fail if this is a zero-length std::array
+
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 }; // use CTAD to infer std::array&lt;int, 5&gt;
+    passByRef(arr);  // ok: compiler will instantiate passByRef(const std::array&lt;int, 5&gt;&amp; arr)
+
+    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // use CTAD to infer std::array&lt;int, 6&gt;
+    passByRef(arr2); // ok: compiler will instantiate passByRef(const std::array&lt;int, 6&gt;&amp; arr)
+
+    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // use CTAD to infer std::array&lt;double, 5&gt;
+    passByRef(arr3); // error: compiler can't find matching function
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b16" style="clear: both">Auto non-type template parameters <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b17">Having to remember (or look up) the type of a non-type template parameter so that you can use it in a template parameter declaration for your own function templates is a pain.</p>
+<p data-tx-id="b18">In C++20, we can use <code>auto</code> in a template parameter declaration to have a non-type template parameter deduce its type from the argument:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, auto N&gt; // now using auto to deduce type of N
+void passByRef(const std::array&lt;T, N&gt;&amp; arr)
+{
+    static_assert(N != 0); // fail if this is a zero-length std::array
+
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 }; // use CTAD to infer std::array&lt;int, 5&gt;
+    passByRef(arr);  // ok: compiler will instantiate passByRef(const std::array&lt;int, 5&gt;&amp; arr)
+
+    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // use CTAD to infer std::array&lt;int, 6&gt;
+    passByRef(arr2); // ok: compiler will instantiate passByRef(const std::array&lt;int, 6&gt;&amp; arr)
+
+    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // use CTAD to infer std::array&lt;double, 5&gt;
+    passByRef(arr3); // ok: compiler will instantiate passByRef(const std::array&lt;double, 5&gt;&amp; arr)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">If your compiler is C++20 capable, this is fine to use.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" style="clear: both">Static asserting on array length</p>
+<p data-tx-id="b21">Consider the following template function, which is similar to the one presented above:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printElement3(const std::array&lt;T, N&gt;&amp; arr)
+{
+    std::cout &lt;&lt; arr[3] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 };
+    printElement3(arr);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">While <code>printElement3()</code> works fine in this case, there’s a potential bug waiting for a unwary programmer in this program.  See it?</p>
+<p data-tx-id="b23">The above program prints the value of the array element with index 3.  This is fine as long as the array has a valid element with index 3.  However, the compiler will happily let you pass in arrays where index 3 is out of bounds.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printElement3(const std::array&lt;T, N&gt;&amp; arr)
+{
+    std::cout &lt;&lt; arr[3] &lt;&lt; '\n'; // invalid index
+}
+
+int main()
+{
+    std::array arr{ 9, 7 }; // a 2-element array (valid indexes 0 and 1)
+    printElement3(arr);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b24">This leads to undefined behavior.  Ideally, we’d like the compiler to warn us when we try to do something like this!</p>
+<p data-tx-id="b25">One advantage that template parameters have over function parameters is that template parameters are compile-time constants.  This means we can take advantage of capabilities that require constant expressions.</p>
+<p data-tx-id="b26">So one solution is to use <code>std::get()</code> (which does compile-time bounds checking) instead of <code>operator[]</code> (which does no bounds checking):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printElement3(const std::array&lt;T, N&gt;&amp; arr)
+{
+    std::cout &lt;&lt; std::get&lt;3&gt;(arr) &lt;&lt; '\n'; // checks that index 3 is valid at compile-time
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 };
+    printElement3(arr); // okay
+
+    std::array arr2{ 9, 7 };
+    printElement3(arr2); // compile error
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b27">When the compiler reaches the call to <code>printElement3(arr2)</code>, it will instantiate the function <code>printElement3(const std::array&lt;int, 2&gt;&amp;)</code>.  Inside the body of this function is the line <code>std::get&lt;3&gt;(arr)</code>.  Since the array parameter’s length is 2, this is a invalid access, and the compiler will emit an error.</p>
+<p data-tx-id="b28">An alternative solution is to use <code>static_assert</code> to validate a precondition on the array length ourselves:</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b29">Related content</p>
+<p data-tx-id="b30">We cover preconditions in lesson <a href="cpp-tutorial__assert-and-static_assert.html">9.6 -- Assert and static_assert</a>.
+</p></div>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printElement3(const std::array&lt;T, N&gt;&amp; arr)
+{
+    // precondition: array length must be greater than 3 so element 3 exists
+    static_assert (N &gt; 3);
+
+    // we can assume the array length is greater than 3 beyond this point
+
+    std::cout &lt;&lt; arr[3] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 };
+    printElement3(arr); // okay
+
+    std::array arr2{ 9, 7 };
+    printElement3(arr2); // compile error
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">When the compiler reaches the call to <code>printElement3(arr2)</code>, it will instantiate the function <code>printElement3(const std::array&lt;int, 2&gt;&amp;)</code>.  Inside the body of this function is the line <code>static_assert (N &gt; 3)</code>.  Since the <code>N</code> template non-type parameter has value <code>2</code>, and <code>2 &gt; 3</code> is false, the compiler will emit an error.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b32">Key insight</p>
+<p data-tx-id="b33">In the example above, you may be wondering why we use <code>static_assert (N &gt; 3);</code> instead of <code>static_assert (std::size(arr) &gt; 3)</code>.  The latter won’t compile prior to C++23 due to the language defect mentioned in the prior lesson (<a href="cpp-tutorial__stdarray-length-and-indexing.html">17.2 -- std::array length and indexing</a>).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b34" style="clear: both">Returning a <code>std::array</code></p>
+<p data-tx-id="b35">Syntax aside, passing a <code>std::array</code> to a function is conceptually simple -- pass it by (const) reference.  But what if we have a function that needs to return a <code>std::array</code>?  Things are a little more complicated.  Unlike <code>std::vector</code>, <code>std::array</code> is not move-capable, so returning a <code>std::array</code> by value will make a copy of the array.  The elements inside the array will be moved if they are move-capable, and copied otherwise.</p>
+<p data-tx-id="b36">There are two conventional options here, and which you should pick depends on circumstances.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b37" style="clear: both">Returning a <code>std::array</code> by value</p>
+<p data-tx-id="b38">It is okay to return a <code>std:array</code> by value when all of the following are true:</p>
+<ul>
+<li data-tx-id="b39">The array isn’t huge.
+</li>
+<li data-tx-id="b40">The element type is cheap to copy (or move).
+</li>
+<li data-tx-id="b41">The code isn’t being used in a performance-sensitive context.
+</li>
+</ul>
+<p data-tx-id="b42">In such cases, a copy of the <code>std::array</code> will be made, but if all of the above are true, the performance hit will be minor, and sticking with the most conventional way to return data to the caller may be the best choice.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+
+// return by value
+template &lt;typename T, std::size_t N&gt;
+std::array&lt;T, N&gt; inputArray() // return by value
+{
+	std::array&lt;T, N&gt; arr{};
+	std::size_t index { 0 };
+	while (index &lt; N)
+	{
+		std::cout &lt;&lt; "Enter value #" &lt;&lt; index &lt;&lt; ": ";
+		std::cin &gt;&gt; arr[index];
+
+		if (!std::cin) // handle bad input
+		{
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+			continue;
+		}
+		++index;
+	}
+
+	return arr;
+}
+
+int main()
+{
+	std::array&lt;int, 5&gt; arr { inputArray&lt;int, 5&gt;() };
+
+	std::cout &lt;&lt; "The value of element 2 is " &lt;&lt; arr[2] &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b43">There are a few nice things about this method:</p>
+<ul>
+<li data-tx-id="b44">It uses the most conventional way to return data to the caller.
+</li>
+<li data-tx-id="b45">It’s obvious that the function is returning a value.
+</li>
+<li data-tx-id="b46">We can define an array and use the function to initialize it in a single statement.
+</li>
+</ul>
+<p data-tx-id="b47">There are also a few downsides:</p>
+<ul>
+<li data-tx-id="b48">The function returns a copy of the array and all its elements, which isn’t cheap.
+</li>
+<li data-tx-id="b49">When we call the function, we must explicitly supply the template arguments since there is no parameter to deduce them from.
+</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b50" style="clear: both">Returning a <code>std::array</code> via an out parameter</p>
+<p data-tx-id="b51">In cases where return by value is too expensive, we can use an out-parameter instead.  In this case, the caller is responsible for passing in the <code>std::array</code> by non-const reference (or by address), and the function can then modify this array.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;limits&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void inputArray(std::array&lt;T, N&gt;&amp; arr) // pass by non-const reference
+{
+	std::size_t index { 0 };
+	while (index &lt; N)
+	{
+		std::cout &lt;&lt; "Enter value #" &lt;&lt; index &lt;&lt; ": ";
+		std::cin &gt;&gt; arr[index];
+
+		if (!std::cin) // handle bad input
+		{
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+			continue;
+		}
+		++index;
+	}
+
+}
+
+int main()
+{
+	std::array&lt;int, 5&gt; arr {};
+	inputArray(arr);
+
+	std::cout &lt;&lt; "The value of element 2 is " &lt;&lt; arr[2] &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b52">The primary advantage of this method is that no copy of the array is ever made, so this is efficient.</p>
+<p data-tx-id="b53">There are also a few downsides:</p>
+<ul>
+<li data-tx-id="b54">This method of returning data is non-conventional, and it is not easy to tell that the function is modifying the argument.
+</li>
+<li data-tx-id="b55">We can only use this method to assign values to the array, not initialize it.
+</li>
+<li data-tx-id="b56">Such a function cannot be used to produce temporary objects.
+</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b57" style="clear: both">Returning a <code>std::vector</code> instead</p>
+<p data-tx-id="b58"><code>std::vector</code> is move-capable and can be returned by value without making expensive copies.  If you’re returning a <code>std::array</code> by value, your <code>std::array</code> probably isn’t constexpr, and you should consider using (and returning) <code>std::vector</code> instead.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b59" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b60" style="clear: both">Question #1</p>
+<p data-tx-id="b61">Complete the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    constexpr std::array arr1 { 1, 4, 9, 16 };
+    printArray(arr1);
+
+    constexpr std::array arr2 { 'h', 'e', 'l', 'l', 'o' };
+    printArray(arr2);
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b62">When run, it should print:</p>
+<pre>The array (1, 4, 9, 16) has length 4
+The array (h, e, l, l, o) has length 5
+</pre>
+<p data-tx-id="b63"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printArray(const std::array&lt;T, N&gt;&amp; arr)
+{
+    std::cout &lt;&lt; "The array (";
+
+    auto separator {""};
+    for (const auto&amp; e: arr)
+    {
+        std::cout &lt;&lt; separator &lt;&lt; e;
+        separator = ", ";
+    }
+    
+    std::cout &lt;&lt; ") has length " &lt;&lt; N &lt;&lt; '\n';
+}
+
+int main()
+{
+    constexpr std::array arr1 { 1, 4, 9, 16 };
+    printArray(arr1);
+
+    constexpr std::array arr2 { 'h', 'e', 'l', 'l', 'o' };
+    printArray(arr2);
+    
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdarray-of-class-types-and-brace-elision.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b64">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b65">
+<span class="nav-button-lesson-number">17.4</span>std::array of class types, and brace elision
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b66">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__stdarray-length-and-indexing.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b67">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b68">
+<span class="nav-button-lesson-number">17.2</span>std::array length and indexing
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

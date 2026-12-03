@@ -1,0 +1,614 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">6.1 — Operator precedence and associativity</h1><div class="entry-content" itemprop="articleBody">
+
+<p class="cpp-section" data-tx-id="b1">Chapter introduction</p>
+<p data-tx-id="b2">This chapter builds on top of the concepts from lesson <a href="cpp-tutorial__introduction-to-literals-and-operators.html">1.9 -- Introduction to literals and operators</a>.  A quick review follows:</p>
+<p data-tx-id="b3">An <strong>operation</strong> is a mathematical process involving zero or more input values (called <strong>operands</strong>) that produces a new value (called an output value).  The specific operation to be performed is denoted by a construct (typically a symbol or pair of symbols) called an <strong>operator</strong>.</p>
+<p data-tx-id="b4">For example, as children we all learn that <code>2 + 3</code> equals <code>5</code>.  In this case, the literals <code>2</code> and <code>3</code> are the operands, and the symbol <code>+</code> is the operator that tells us to apply mathematical addition on the operands to produce the new value <code>5</code>.  Because there is only one operator being used here, this is straightforward.</p>
+<p data-tx-id="b5">In this chapter, we’ll discuss topics related to operators, and explore many of the common operators that C++ supports.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" style="clear: both">Evaluation of compound expressions</p>
+<p data-tx-id="b7">Now, let’s consider a compound expression, such as <code>4 + 2 * 3</code>.  Should this be grouped as <code>(4 + 2) * 3</code> which evaluates to <code>18</code>, or <code>4 + (2 * 3)</code> which evaluates to <code>10</code>?  Using normal mathematical precedence rules (which state that multiplication is resolved before addition), we know that the above expression should be grouped as <code>4 + (2 * 3)</code> to produce the value <code>10</code>.  But how does the compiler know?</p>
+<p data-tx-id="b8">In order to evaluate an expression, the compiler must do two things:</p>
+<ul>
+<li data-tx-id="b9">At compile time, the compiler must parse the expression and determine how operands are grouped with operators.  This is done via the precedence and associativity rules, which we’ll discuss momentarily.
+</li>
+<li data-tx-id="b10">At compile time or runtime, the operands are evaluated and operations executed to produce a result.
+</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b11" style="clear: both">Operator precedence</p>
+<p data-tx-id="b12">To assist with parsing a compound expression, all operators are assigned a level of precedence.  Operators with a higher <strong>precedence</strong> level are grouped with operands first.</p>
+<p data-tx-id="b13">You can see in the table below that multiplication and division (precedence level 5) have a higher precedence level than addition and subtraction (precedence level 6).  Thus, multiplication and division will be grouped with operands before addition and subtraction.  In other words, <code>4 + 2 * 3</code> will be grouped as <code>4 + (2 * 3)</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" style="clear: both">Operator associativity</p>
+<p data-tx-id="b15">Consider a compound expression like <code>7 - 4 - 1</code>.  Should this be grouped as <code>(7 - 4) - 1</code> which evaluates to <code>2</code>, or <code>7 - (4 - 1)</code>, which evaluates to <code>4</code>?  Since both subtraction operators have the same precedence level, the compiler can not use precedence alone to determine how this should be grouped.</p>
+<p data-tx-id="b16">If two operators with the same precedence level are adjacent to each other in an expression, the operator’s <strong>associativity</strong> tells the compiler whether to evaluate the operators (not the operands!) from left to right or from right to left.  Subtraction has precedence level 6, and the operators in precedence level 6 have an associativity of left to right.  So this expression is grouped from left to right: <code>(7 - 4) - 1</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b17" style="clear: both">Table of operator precedence and associativity</p>
+<p data-tx-id="b18">The below table is primarily meant to be a reference chart that you can refer back to in the future to resolve any precedence or associativity questions you have.</p>
+<p data-tx-id="b19">Notes:</p>
+<ul>
+<li data-tx-id="b20">Precedence level 1 is the highest precedence level, and level 17 is the lowest.  Operators with a higher precedence level have their operands grouped first.
+</li>
+<li data-tx-id="b21">L-&gt;R means left to right associativity.
+</li>
+<li data-tx-id="b22">R-&gt;L means right to left associativity.
+</li>
+</ul>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b23">Prec/Ass</th>
+<th data-tx-id="b24">Operator</th>
+<th data-tx-id="b25">Description</th>
+<th data-tx-id="b26">Pattern</th>
+</tr>
+<tr>
+<td data-tx-id="b27">1 L-&gt;R</td>
+<td data-tx-id="b28">
+		::<br/>
+		::
+	</td>
+<td data-tx-id="b29">
+		Global scope (unary)<br/>
+		Namespace scope (binary)
+	</td>
+<td data-tx-id="b30">
+		::name<br/>
+		class_name::member_name<br/>
+</td>
+</tr>
+<tr>
+<td data-tx-id="b31">2 L-&gt;R</td>
+<td data-tx-id="b32">
+		()<br/>
+		()<br/>
+		type()<br/>
+		type{}<br/>
+		[]<br/>
+		.<br/>
+		-&gt;<br/>
+		++<br/>
+		––<br/>
+		typeid<br/>
+		const_cast<br/>
+		dynamic_cast<br/>
+		reinterpret_cast<br/>
+		static_cast<br/>
+		sizeof…<br/>
+		noexcept<br/>
+		alignof
+	</td>
+<td data-tx-id="b33">
+		Parentheses<br/>
+		Function call<br/>
+		Functional cast<br/>
+		List init temporary object (C++11)<br/>
+		Array subscript<br/>
+		Member access from object<br/>
+		Member access from object ptr<br/>
+		Post-increment<br/>
+		Post-decrement<br/>
+		Run-time type information<br/>
+		Cast away const<br/>
+		Run-time type-checked cast<br/>
+		Cast one type to another<br/>
+		Compile-time type-checked cast<br/>
+		Get parameter pack size<br/>
+		Compile-time exception check<br/>
+		Get type alignment
+	</td>
+<td data-tx-id="b34">
+		(expression)<br/>
+		function_name(arguments)<br/>
+		type(expression)<br/>
+		type{expression}<br/>
+		pointer[expression]<br/>
+		object.member_name<br/>
+		object_pointer-&gt;member_name<br/>
+		lvalue++<br/>
+		lvalue––<br/>
+		typeid(type) or typeid(expression)<br/>
+		const_cast&lt;type&gt;(expression)<br/>
+		dynamic_cast&lt;type&gt;(expression)<br/>
+		reinterpret_cast&lt;type&gt;(expression)<br/>
+		static_cast&lt;type&gt;(expression)<br/>
+		sizeof…(expression)<br/>
+		noexcept(expression)<br/>
+		alignof(type)
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b35">3 R-&gt;L</td>
+<td data-tx-id="b36">
+		+<br/>
+		-<br/>
+		++<br/>
+		––<br/>
+		!<br/>
+		not<br/>
+		~<br/>
+		(type)<br/>
+		sizeof<br/>
+		co_await<br/>
+		&amp;<br/>
+		*<br/>
+		new<br/>
+		new[]<br/>
+		delete<br/>
+		delete[]
+	</td>
+<td data-tx-id="b37">
+		Unary plus<br/>
+		Unary minus<br/>
+		Pre-increment<br/>
+		Pre-decrement<br/>
+		Logical NOT<br/>
+		Logical NOT<br/>
+		Bitwise NOT<br/>
+		C-style cast<br/>
+		Size in bytes<br/>
+		Await asynchronous call<br/>
+		Address of<br/>
+		Dereference<br/>
+		Dynamic memory allocation<br/>
+		Dynamic array allocation <br/>
+		Dynamic memory deletion<br/>
+		Dynamic array deletion
+	</td>
+<td data-tx-id="b38">
+		+expression<br/>
+		-expression<br/>
+		++lvalue<br/>
+		––lvalue<br/>
+		!expression<br/>
+		not expression<br/>
+		~expression<br/>
+		(new_type)expression<br/>
+		sizeof(type) or sizeof(expression)<br/>
+		co_await expression (C++20)<br/>
+		&amp;lvalue<br/>
+		*expression<br/>
+		new type<br/>
+		new type[expression]<br/>
+		delete pointer<br/>
+		delete[] pointer
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b39">4 L-&gt;R</td>
+<td data-tx-id="b40">
+		-&gt;*<br/>
+		.*
+	</td>
+<td data-tx-id="b41">
+		Member pointer selector<br/>
+		Member object selector
+	</td>
+<td data-tx-id="b42">
+		object_pointer-&gt;*pointer_to_member<br/>
+		object.*pointer_to_member
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b43">5 L-&gt;R</td>
+<td data-tx-id="b44">
+		*<br/>
+		/<br/>
+		%
+	</td>
+<td data-tx-id="b45">
+		Multiplication<br/>
+		Division<br/>
+		Remainder
+	</td>
+<td data-tx-id="b46">
+		expression * expression<br/>
+		expression / expression<br/>
+		expression % expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b47">6 L-&gt;R</td>
+<td data-tx-id="b48">
+		+<br/>
+		-
+	</td>
+<td data-tx-id="b49">
+		Addition<br/>
+		Subtraction
+	</td>
+<td data-tx-id="b50">
+		expression + expression<br/>
+		expression - expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b51">7 L-&gt;R</td>
+<td data-tx-id="b52">
+		&lt;&lt;<br/>
+		&gt;&gt;
+	</td>
+<td data-tx-id="b53">
+		Bitwise shift left / Insertion<br/>
+		Bitwise shift right / Extraction
+	</td>
+<td data-tx-id="b54">
+		expression &lt;&lt; expression<br/>
+		expression &gt;&gt; expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b55">8 L-&gt;R</td>
+<td data-tx-id="b56">
+    	&lt;=&gt;
+    </td>
+<td data-tx-id="b57">
+    	Three-way comparison (C++20)
+    </td>
+<td data-tx-id="b58">
+    	expression &lt;=&gt; expression
+    </td>
+</tr>
+<tr>
+<td data-tx-id="b59">9 L-&gt;R</td>
+<td data-tx-id="b60">
+		&lt;<br/>
+		&lt;=<br/>
+		&gt;<br/>
+		&gt;=
+	</td>
+<td data-tx-id="b61">
+		Comparison less than<br/>
+		Comparison less than or equals<br/>
+		Comparison greater than<br/>
+		Comparison greater than or equals
+	</td>
+<td data-tx-id="b62">
+		expression &lt; expression<br/>
+		expression &lt;= expression<br/>
+		expression &gt; expression<br/>
+		expression &gt;= expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b63">10 L-&gt;R</td>
+<td data-tx-id="b64">
+		==<br/>
+		!=
+	</td>
+<td data-tx-id="b65">
+		Equality<br/>
+		Inequality
+	</td>
+<td data-tx-id="b66">
+		expression == expression<br/>
+		expression != expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b67">11 L-&gt;R</td>
+<td data-tx-id="b68">
+		&amp;
+	</td>
+<td data-tx-id="b69">
+		Bitwise AND
+	</td>
+<td data-tx-id="b70">
+		expression &amp; expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b71">12 L-&gt;R</td>
+<td data-tx-id="b72">
+		^
+	</td>
+<td data-tx-id="b73">
+		Bitwise XOR
+	</td>
+<td data-tx-id="b74">
+		expression ^ expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b75">13 L-&gt;R</td>
+<td data-tx-id="b76">
+		|
+	</td>
+<td data-tx-id="b77">
+		Bitwise OR
+	</td>
+<td data-tx-id="b78">
+		expression | expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b79">14 L-&gt;R</td>
+<td data-tx-id="b80">
+		&amp;&amp;<br/>
+		and
+	</td>
+<td data-tx-id="b81">
+		Logical AND<br/>
+		Logical AND
+	</td>
+<td>
+		expression &amp;&amp; expression<br/>
+		expression and expression<p></p>
+</td>
+</tr>
+<tr>
+<td data-tx-id="b82">15 L-&gt;R</td>
+<td data-tx-id="b83">
+		||<br/>
+		or
+	</td>
+<td data-tx-id="b84">
+		Logical OR<br/>
+		Logical OR
+	</td>
+<td data-tx-id="b85">
+		expression || expression<br/>
+		expression or expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b86">16 R-&gt;L</td>
+<td data-tx-id="b87">
+		throw<br/>
+		co_yield<br/>
+		?:<br/>
+		=<br/>
+		*=<br/>
+		/=<br/>
+		%=<br/>
+		+=<br/>
+		-=<br/>
+		&lt;&lt;=<br/>
+		&gt;&gt;=<br/>
+		&amp;=<br/>
+		|=<br/>
+		^=
+	</td>
+<td data-tx-id="b88">
+		Throw expression<br/>
+		Yield expression (C++20)<br/>
+		Conditional<br/>
+		Assignment<br/>
+		Multiplication assignment<br/>
+		Division assignment<br/>
+		Remainder assignment<br/>
+		Addition assignment<br/>
+		Subtraction assignment<br/>
+		Bitwise shift left assignment<br/>
+		Bitwise shift right assignment<br/>
+		Bitwise AND assignment<br/>
+		Bitwise OR assignment<br/>
+		Bitwise XOR assignment
+	</td>
+<td data-tx-id="b89">
+		throw expression<br/>
+		co_yield expression<br/>
+		expression ? expression : expression<br/>
+		lvalue = expression<br/>
+		lvalue *= expression<br/>
+		lvalue /= expression<br/>
+		lvalue %= expression<br/>
+		lvalue += expression<br/>
+		lvalue -= expression<br/>
+		lvalue &lt;&lt;= expression<br/>
+		lvalue &gt;&gt;= expression<br/>
+		lvalue &amp;= expression<br/>
+		lvalue |= expression<br/>
+		lvalue ^= expression
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b90">17 L-&gt;R</td>
+<td data-tx-id="b91">
+		,
+	</td>
+<td data-tx-id="b92">
+		Comma operator
+	</td>
+<td data-tx-id="b93">
+		expression, expression
+	</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b94">You should already recognize a few of these operators, such as <code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>()</code>, and <code>sizeof</code>.  However, unless you have experience with another programming language, the majority of the operators in this table will probably be incomprehensible to you right now.  That’s expected at this point.  We’ll cover many of them in this chapter, and the rest will be introduced as there is a need for them.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b95">Q: Where is the exponent operator?</p>
+<p data-tx-id="b96">C++ doesn’t include an operator to do exponentiation (<code>operator^</code> has a different function in C++).  We discuss exponentiation more in lesson <a href="cpp-tutorial__remainder-and-exponentiation.html">6.3 -- Remainder and Exponentiation</a>.
+</p></div>
+<p data-tx-id="b97">Note that <code>operator&lt;&lt;</code> handles both bitwise left shift and insertion, and <code>operator&gt;&gt;</code> handles both bitwise right shift and extraction.  The compiler can determine which operation to perform based on the types of the operands.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b98" style="clear: both">Parenthesization</p>
+<p data-tx-id="b99">Due to the precedence rules, <code>4 + 2 * 3</code> will be grouped as <code>4 + (2 * 3)</code>.  But what if we actually meant <code>(4 + 2) * 3</code>?  Just like in normal mathematics, in C++ we can explicitly use parentheses to set the grouping of operands as we desire.  This works because parentheses have one of the highest precedence levels, so parentheses generally evaluate before whatever is inside them.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b100" style="clear: both">Use parenthesis to make compound expressions easier to understand</p>
+<p data-tx-id="b101">Now consider an expression like <code>x &amp;&amp; y || z</code>.  Does this evaluate as <code>(x &amp;&amp; y) || z</code> or <code>x &amp;&amp; (y || z)</code>?  You could look up in the table and see that <code>&amp;&amp;</code> takes precedence over <code>||</code>.  But there are so many operators and precedence levels that it’s hard to remember them all.  And you don’t want to have to look up operators all the time to understand how a compound expression evaluates.</p>
+<p data-tx-id="b102">In order to reduce mistakes and make your code easier to understand without referencing a precedence table, it’s a good idea to parenthesize any non-trivial compound expression, so it’s clear what your intent is.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b103">Best practice</p>
+<p data-tx-id="b104">Use parentheses to make it clear how a non-trivial compound expression should evaluate (even if they are technically unnecessary).
+</p></div>
+<p data-tx-id="b105">A good rule of thumb is: Parenthesize everything, except addition, subtraction, multiplication, and division.</p>
+<p data-tx-id="b106">There is one additional exception to the above best practice:  Expressions that have a single assignment operator (and no comma operator) do not need to have the right operand of the assignment wrapped in parenthesis.</p>
+<p data-tx-id="b107">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">x = (y + z + w);   // instead of this
+x = y + z + w;     // it's okay to do this
+
+x = ((y || z) &amp;&amp; w); // instead of this
+x = (y || z) &amp;&amp; w;   // it's okay to do this
+
+x = (y *= z); // expressions with multiple assignments still benefit from parenthesis</code></pre>
+<p data-tx-id="b108">The assignment operators have the second lowest precedence (only the comma operator is lower, and it’s rarely used).  Therefore, so long as there is only one assignment (and no commas), we know the right operand will fully evaluate before the assignment.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b109">Best practice</p>
+<p data-tx-id="b110">Expressions with a single assignment operator do not need to have the right operand of the assignment wrapped in parenthesis.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b111" style="clear: both">Value computation of operations</p>
+<p data-tx-id="b112">The C++ standard uses the term <strong>value computation</strong> to mean the execution of operators in an expression to produce a value.  The precedence and association rules determine the order in which value computation happens.</p>
+<p data-tx-id="b113">For example, given the expression <code>4 + 2 * 3</code>, due to the precedence rules this groups as <code>4 + (2 * 3)</code>.  The value computation for <code>(2 * 3)</code> must happen first, so that the value computation for <code>4 + 6</code> can be completed.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b114" style="clear: both">Evaluation of operands</p>
+<p data-tx-id="b115">The C++ standard (mostly) uses the term <strong>evaluation</strong> to refer to the evaluation of operands (not the evaluation of operators or expressions!).  For example, given expression <code>a + b</code>, <code>a</code> will be evaluated to produce some value, and <code>b</code> will be evaluated to produce some value.  These values can be then used as operands to <code>operator+</code> for value computation.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b116">Nomenclature</p>
+<p data-tx-id="b117">Informally, we typically use the term “evaluates” to mean the evaluation of an entire expression (value computation), not just the operands of an expression.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b118" style="clear: both"><a name="unspecified"></a>The order of evaluation of operands (including function arguments) is mostly unspecified <a href="#unspecified"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b119">In most cases, the order of evaluation for operands and function arguments is unspecified, meaning they may be evaluated in any order.</p>
+<p data-tx-id="b120">Consider the following expression:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">a * b + c * d</code></pre>
+<p data-tx-id="b121">We know from the precedence and associativity rules above that this expression will be grouped as if we had typed:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">(a * b) + (c * d)</code></pre>
+<p data-tx-id="b122">If <code>a</code> is <code>1</code>, <code>b</code> is <code>2</code>, <code>c</code> is <code>3</code>, and <code>d</code> is <code>4</code>, this expression will always compute the value <code>14</code>.</p>
+<p data-tx-id="b123">However, the precedence and associativity rules only tell us how operators and operands are grouped and the order in which value computation will occur.  They do not tell us the order in which the operands or subexpressions are evaluated.  The compiler is free to evaluate operands <code>a</code>, <code>b</code>, <code>c</code>, or <code>d</code> in any order.  The compiler is also free to calculate <code>a * b</code> or <code>c * d</code> first.</p>
+<p data-tx-id="b124">For most expressions, this is irrelevant.  In our sample expression above, it doesn’t matter in which order variables <code>a</code>, <code>b</code>, <code>c</code>, or <code>d</code> are evaluated for their values: the value calculated will always be <code>14</code>.  There is no ambiguity here.</p>
+<p data-tx-id="b125">But it is possible to write expressions where the order of evaluation does matter.  Consider this program, which contains a mistake often made by new C++ programmers:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValue()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+
+    int x{};
+    std::cin &gt;&gt; x;
+    return x;
+}
+
+void printCalculation(int x, int y, int z)
+{
+    std::cout &lt;&lt; x + (y * z);
+}
+
+int main()
+{
+    printCalculation(getValue(), getValue(), getValue()); // this line is ambiguous
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b126">If you run this program and enter the inputs <code>1</code>, <code>2</code>, and <code>3</code>, you might assume that this program would calculate <code>1 + (2 * 3)</code> and print <code>7</code>.  But that is making the assumption that the arguments to <code>printCalculation()</code> will evaluate in left-to-right order (so parameter <code>x</code> gets value <code>1</code>, <code>y</code> gets value <code>2</code>, and <code>z</code> gets value <code>3</code>).  If instead, the arguments evaluate in right-to-left order (so parameter <code>z</code> gets value <code>1</code>, <code>y</code> gets value <code>2</code>, and <code>x</code> gets value <code>3</code>), then the program will print <code>5</code> instead.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b127">Tip</p>
+<p data-tx-id="b128">The Clang compiler evaluates arguments in left-to-right order.  The GCC compiler evaluates arguments in right-to-left order.</p>
+<p data-tx-id="b129">If you’d like to see this behavior for yourself, you can do so on <a href="https://wandbox.org/#">Wandbox</a>.  Paste in the above program, enter <code>1 2 3</code> in the <em>Stdin</em> tab, select GCC or Clang, and then compile the program.  The output will appear at the bottom of the page (you may have to scroll down to see it).  You will note that the output for GCC and Clang differs!
+</p></div>
+<p data-tx-id="b130">The above program can be made unambiguous by making each function call to <code>getValue()</code> a separate statement:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValue()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+
+    int x{};
+    std::cin &gt;&gt; x;
+    return x;
+}
+
+void printCalculation(int x, int y, int z)
+{
+    std::cout &lt;&lt; x + (y * z);
+}
+
+int main()
+{
+    int a{ getValue() }; // will execute first
+    int b{ getValue() }; // will execute second
+    int c{ getValue() }; // will execute third
+
+    printCalculation(a, b, c); // this line is now unambiguous
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b131">In this version, <code>a</code> will always have value <code>1</code>, <code>b</code> will have value <code>2</code>, and <code>c</code> will have value <code>3</code>.  When the arguments to <code>printCalculation()</code> are evaluated, it doesn’t matter which order the argument evaluation happens in -- parameter <code>x</code> will always get value <code>1</code>, <code>y</code> will get value <code>2</code>, and <code>z</code> will get value <code>3</code>.  This version will deterministically print <code>7</code>.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b132">Key insight</p>
+<p data-tx-id="b133">Operands, function arguments, and subexpressions may be evaluated in any order.</p>
+<p data-tx-id="b134">It is a common mistake to believe that operator precedence and associativity affects order of evaluation.  Precedence and associativity is used only to determine how operands are grouped with operators, and the order of value computation.
+</p></div>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b135">Warning</p>
+<p data-tx-id="b136">Ensure that the expressions (or function calls) you write are not dependent on operand (or argument) evaluation order.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b137">Related content</p>
+<p data-tx-id="b138">Operators with side effects can also cause unexpected evaluation results.  We cover this in lesson <a href="cpp-tutorial__increment-decrement-operators-and-side-effects.html">6.4 -- Increment/decrement operators, and side effects</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b139" style="clear: both">Quiz time</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b140">Question #1</p>
+<p data-tx-id="b141">You know from everyday mathematics that expressions inside of parentheses get evaluated first.  For example, in the expression <code>(2 + 3) * 4</code>, the <code>(2 + 3)</code> part is evaluated first.</p>
+<p data-tx-id="b142">For this exercise, you are given a set of expressions that have no parentheses.  Using the operator precedence and associativity rules in the table above, add parentheses to each expression to make it clear how the compiler will evaluate the expression.</p>
+<p data-tx-id="b143"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, 'Show Hint', '')">Show Hint</a></p>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b144">Hint: Use the pattern column in the table above to determine whether the operator is unary (has one operand) or binary (has two operands).  Review the lesson <a href="cpp-tutorial__introduction-to-literals-and-operators.html">1.9 -- Introduction to literals and operators</a> if you need a refresher on what unary and binary operators are.</p></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+Sample problem: x = 2 + 3 % 4<p></p>
+<p data-tx-id="b145">Binary operator <code>%</code> has higher precedence than operator <code>+</code> or operator <code>=</code>, so it gets evaluated first:</p>
+<p data-tx-id="b146">x = 2 + (3 % 4)</p>
+<p data-tx-id="b147">Binary operator <code>+</code> has a higher precedence than operator <code>=</code>, so it gets evaluated next:</p>
+<p data-tx-id="b148">Final answer: x = (2 + (3 % 4))</p>
+<p data-tx-id="b149">We now no longer need the table above to understand how this expression will evaluate.</p>
+</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b150">a) x = 3 + 4 + 5;</p>
+<p data-tx-id="b151"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b152">Binary operator <code>+</code> has higher precedence than <code>=</code>:</p>
+<p data-tx-id="b153">x = (3 + 4 + 5);</p>
+<p data-tx-id="b154">Binary operator <code>+</code> has left to right association:</p>
+<p data-tx-id="b155">Final answer: x = ((3 + 4) + 5);
+</p></div>
+<p data-tx-id="b156">b) x = y = z;</p>
+<p data-tx-id="b157"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b158">Binary operator <code>=</code> has right to left association:</p>
+<p data-tx-id="b159">Final answer: x = (y = z);
+</p></div>
+<p data-tx-id="b160">c) z *= ++y + 5;</p>
+<p data-tx-id="b161"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b162">Unary operator <code>++</code> has the highest precedence:</p>
+<p data-tx-id="b163">z *= (++y) + 5;</p>
+<p data-tx-id="b164">Binary operator <code>+</code> has the next highest precedence:</p>
+<p data-tx-id="b165">Final answer: z *= ((++y) + 5);
+</p></div>
+<p data-tx-id="b166">d) a || b &amp;&amp; c || d;</p>
+<p data-tx-id="b167"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<p data-tx-id="b168">Binary operator <code>&amp;&amp;</code> has higher precedence than <code>||</code>:</p>
+<p data-tx-id="b169">a || (b &amp;&amp; c) || d;</p>
+<p data-tx-id="b170">Binary operator <code>||</code> has left to right association:</p>
+<p data-tx-id="b171">Final answer: (a || (b &amp;&amp; c)) || d;
+</p></div>
+<p></p>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__arithmetic-operators.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b172">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b173">
+<span class="nav-button-lesson-number">6.2</span>Arithmetic operators
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b174">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__chapter-5-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b175">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b176">
+<span class="nav-button-lesson-number">5.x</span>Chapter 5 summary and quiz
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

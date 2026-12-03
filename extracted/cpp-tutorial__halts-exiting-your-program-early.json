@@ -1,0 +1,482 @@
+{
+  "filename": "cpp-tutorial__halts-exiting-your-program-early.html",
+  "title": "8.12 — Halts (exiting your program early)",
+  "word_count": 1440,
+  "block_count": 59,
+  "translated_blocks": 59,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "8.12 — Halts (exiting your program early)",
+      "en_html": "8.12 — Halts (exiting your program early)",
+      "zh_html": "8.12 — 中止（提前退出程序）"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 45,
+      "en_text": "The last category of flow control statement we’ll cover in this chapter is the halt.  A halt is a flow control statement that terminates the program.  In C++, halts are implemented as functions (rather than keywords), so our halt statements will be function calls.",
+      "en_html": "The last category of flow control statement we’ll cover in this chapter is the halt.  A <strong>halt</strong> is a flow control statement that terminates the program.  In C++, halts are implemented as functions (rather than keywords), so our halt statements will be function calls.",
+      "zh_html": "在本章中我们要介绍的最后一类控制流语句是中止（halt）。<strong>中止（halt）</strong>是一种用于终止程序的控制流语句。在 C++ 中，中止是通过函数（而不是关键字）实现的，因此我们的中止语句实际上就是函数调用。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 39,
+      "en_text": "Let’s take a brief detour, and recap what happens when a program exits normally.  When the main() function returns (either by reaching the end of the function, or via a return statement ), a number of different things happen.",
+      "en_html": "Let’s take a brief detour, and recap what happens when a program exits normally.  When the <code>main()</code> function returns (either by reaching the end of the function, or via a <code>return statement</code>), a number of different things happen.",
+      "zh_html": "让我们先稍微绕个弯，回顾一下程序正常退出时会发生什么。当 <code>main()</code> 函数返回时（无论是到达函数末尾，还是通过 <code>return statement</code> 返回），会发生一系列不同的事情。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 18,
+      "en_text": "First, because we’re leaving the function, all local variables and function parameters are destroyed (as per usual).",
+      "en_html": "First, because we’re leaving the function, all local variables and function parameters are destroyed (as per usual).",
+      "zh_html": "首先，因为我们正在离开该函数，所有局部变量和函数形参都会被销毁（一如既往）。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Next, a special function called std::exit() is called, with the return value from main() (the status code ) passed in as an argument. So what is std::exit() ?",
+      "en_html": "Next, a special function called <code>std::exit()</code> is called, with the return value from <code>main()</code> (the <code>status code</code>) passed in as an argument. So what is <code>std::exit()</code>?",
+      "zh_html": "接下来，一个名为 <code>std::exit()</code> 的特殊函数会被调用，同时将 <code>main()</code> 的返回值（即 <code>status code</code>，状态码）作为实参传入。那么 <code>std::exit()</code> 是什么呢？"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The std::exit() function",
+      "en_html": "The std::exit() function",
+      "zh_html": "std::exit() 函数"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 99,
+      "en_text": "std::exit() is a function that causes the program to terminate normally. Normal termination means the program has exited in an expected way.  Note that the term normal termination does not imply anything about whether the program was successful (that’s what the status code is for).  For example, let’s say you were writing a program where you expected the user to type in a filename to process.  If the user typed in an invalid filename, your program would probably return a non-zero status code to indicate the failure state, but it would still have a normal termination .",
+      "en_html": "<code>std::exit()</code> is a function that causes the program to terminate normally.  <strong>Normal termination</strong> means the program has exited in an expected way.  Note that the term <code>normal termination</code> does not imply anything about whether the program was successful (that’s what the <code>status code</code> is for).  For example, let’s say you were writing a program where you expected the user to type in a filename to process.  If the user typed in an invalid filename, your program would probably return a non-zero <code>status code</code> to indicate the failure state, but it would still have a <code>normal termination</code>.",
+      "zh_html": "<code>std::exit()</code> 是一个使程序正常终止的函数。<strong>正常终止（Normal termination）</strong>意味着程序以预期的方式退出。注意，术语 <code>normal termination</code> 并不暗示程序是否成功执行（那是 <code>status code</code> 的职责）。例如，假设你编写了一个程序，期望用户输入要处理的文件名。如果用户输入了一个无效的文件名，你的程序可能会返回一个非零的 <code>status code</code> 来表示失败状态，但它仍然属于 <code>normal termination</code>。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 49,
+      "en_text": "std::exit() performs a number of cleanup functions.  First, objects with static storage duration are destroyed.  Then some other miscellaneous file cleanup is done if any files were used.  Finally, control is returned back to the OS, with the argument passed to std::exit() used as the status code .",
+      "en_html": "<code>std::exit()</code> performs a number of cleanup functions.  First, objects with static storage duration are destroyed.  Then some other miscellaneous file cleanup is done if any files were used.  Finally, control is returned back to the OS, with the argument passed to <code>std::exit()</code> used as the <code>status code</code>.",
+      "zh_html": "<code>std::exit()</code> 会执行多项清理工作。首先，销毁具有静态存储期的对象；其次，如果使用了任何文件，则执行其他杂项文件清理；最后，将控制权交还给操作系统，并将传递给 <code>std::exit()</code> 的实参用作 <code>status code</code>。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Calling std::exit() explicitly",
+      "en_html": "Calling std::exit() explicitly",
+      "zh_html": "显式调用 std::exit()"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Although std::exit() is called implicitly after function main() returns, std::exit() can also be called explicitly to halt the program before it would normally terminate.  When std::exit() is called this way, you will need to include the cstdlib header.",
+      "en_html": "Although <code>std::exit()</code> is called implicitly after function <code>main()</code> returns, <code>std::exit()</code> can also be called explicitly to halt the program before it would normally terminate.  When <code>std::exit()</code> is called this way, you will need to include the <code>cstdlib</code> header.",
+      "zh_html": "虽然 <code>std::exit()</code> 会在 <code>main()</code> 函数返回后被隐式调用，但也可以显式调用 <code>std::exit()</code>，以便在程序正常终止之前提前中止程序。以这种方式调用 <code>std::exit()</code> 时，你需要包含 <code>cstdlib</code> 头文件。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 8,
+      "en_text": "std::exit is called implicitly when main() returns.",
+      "en_html": "<code>std::exit</code> is called implicitly when <code>main()</code> returns.\n",
+      "zh_html": "当 <code>main()</code> 返回时，会隐式调用 <code>std::exit</code>。\n"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Here is an example of using std::exit() explicitly:",
+      "en_html": "Here is an example of using <code>std::exit()</code> explicitly:",
+      "zh_html": "下面是一个显式使用 <code>std::exit()</code> 的示例："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This program prints:",
+      "en_html": "This program prints:",
+      "zh_html": "该程序会打印："
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Note that the statements after the call to std::exit() never execute because the program has already terminated.",
+      "en_html": "Note that the statements after the call to <code>std::exit()</code> never execute because the program has already terminated.",
+      "zh_html": "注意，调用 <code>std::exit()</code> 之后的语句永远不会执行，因为程序已经终止了。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Although in the program above we call std::exit() from function main() , std::exit() can be called from any function to terminate the program at that point.",
+      "en_html": "Although in the program above we call <code>std::exit()</code> from function <code>main()</code>, <code>std::exit()</code> can be called from any function to terminate the program at that point.",
+      "zh_html": "虽然在上面的程序中我们是从 <code>main()</code> 函数中调用 <code>std::exit()</code> 的，但其实可以从任何函数中调用 <code>std::exit()</code> 来在那个时间点终止程序。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 8,
+      "en_text": "std::exit() does not clean up local variables",
+      "en_html": "<code>std::exit()</code> does not clean up local variables",
+      "zh_html": "<code>std::exit()</code> 不会清理局部变量"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 48,
+      "en_text": "One important note about calling std::exit() explicitly: std::exit() does not clean up any local variables (either in the current function, or in functions up the call stack).  This means calling std::exit() can be dangerous if your program relies on any local variables cleaning themselves up.",
+      "en_html": "One important note about calling <code>std::exit()</code> explicitly: <code>std::exit()</code> does not clean up any local variables (either in the current function, or in functions up the call stack).  This means calling <code>std::exit()</code> can be dangerous if your program relies on any local variables cleaning themselves up.",
+      "zh_html": "关于显式调用 <code>std::exit()</code> 有一点非常重要：<code>std::exit()</code> 不会清理任何局部变量（无论是在当前函数中，还是在调用栈上层的函数中）。这意味着如果你的程序依赖于局部变量自动清理自身，那么调用 <code>std::exit()</code> 可能会很危险。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 19,
+      "en_text": "The std::exit() function does not clean up local variables in the current function or up the call stack.",
+      "en_html": "The <code>std::exit()</code> function does not clean up local variables in the current function or up the call stack.\n",
+      "zh_html": "<code>std::exit()</code> 函数不会清理当前函数或调用栈上层的局部变量。\n"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 2,
+      "en_text": "std::atexit",
+      "en_html": "std::atexit",
+      "zh_html": "std::atexit"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Because std::exit() terminates the program immediately, you may want to manually do some cleanup before terminating.  In this context, cleanup means things like closing database or network connections, deallocating any memory you have allocated, writing information to a log file, etc…",
+      "en_html": "Because <code>std::exit()</code> terminates the program immediately, you may want to manually do some cleanup before terminating.  In this context, cleanup means things like closing database or network connections, deallocating any memory you have allocated, writing information to a log file, etc…",
+      "zh_html": "由于 <code>std::exit()</code> 会立即终止程序，你可能希望在终止前手动执行一些清理工作。在此上下文中，清理指的是关闭数据库或网络连接、释放已分配的内存、向日志文件写入信息等等。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 39,
+      "en_text": "When an application exits, modern OSes will generally clean up any memory that the application does not properly clean up itself.  This leads to the question, “so why bother doing cleanup on exit?”.  There are (at least) two reasons:",
+      "en_html": "When an application exits, modern OSes will generally clean up any memory that the application does not properly clean up itself.  This leads to the question, “so why bother doing cleanup on exit?”.  There are (at least) two reasons:",
+      "zh_html": "当应用程序退出时，现代操作系统通常会清理应用程序自己没有妥善清理的内存。这就引出了一个问题：“那为什么还要在退出时费心清理呢？”。至少有两个原因："
+    },
+    {
+      "id": "b24",
+      "tag": "li",
+      "words": 84,
+      "en_text": "Cleaning up allocated memory is a “good habit” that you will need to use to avoid memory leaks while the application is running.  Cleaning up in some cases and not others is inconsistent and can lead to errors.  Not cleaning up memory properly can also impact the way certain tools like memory profilers behave (they may be unable to distinguish memory that you inadvertently aren’t intentionally cleaning up from memory that you intentionally aren’t cleaning up because you don’t have to).",
+      "en_html": "Cleaning up allocated memory is a “good habit” that you will need to use to avoid memory leaks while the application is running.  Cleaning up in some cases and not others is inconsistent and can lead to errors.  Not cleaning up memory properly can also impact the way certain tools like memory profilers behave (they may be unable to distinguish memory that you inadvertently aren’t intentionally cleaning up from memory that you intentionally aren’t cleaning up because you don’t have to).\n",
+      "zh_html": "清理已分配的内存是一个“好习惯”，在应用程序运行期间你需要养成这个习惯以避免内存泄漏。在某些情况下清理而在另一些情况下不清理是不一致的，容易引发错误。没有妥善清理内存还会影响某些工具（如内存分析器）的行为（它们可能无法区分你是无意中忘记清理内存，还是因为觉得没必要而故意不清理）。\n"
+    },
+    {
+      "id": "b25",
+      "tag": "li",
+      "words": 90,
+      "en_text": "There are other kinds of cleanup that may be necessary for your program to behave predictably.  For example, if you write data to a file and then unexpectedly exit, that data may not have been flushed to the file yet, and may be lost when the program exits.  Closing the file before shutting down helps ensure that all cached data will be written first.  Or you may want to send data about the user’s session, or why the program is shutting down to server before the shutdown actually happens.",
+      "en_html": "There are other kinds of cleanup that may be necessary for your program to behave predictably.  For example, if you write data to a file and then unexpectedly exit, that data may not have been flushed to the file yet, and may be lost when the program exits.  Closing the file before shutting down helps ensure that all cached data will be written first.  Or you may want to send data about the user’s session, or why the program is shutting down to server before the shutdown actually happens.\n",
+      "zh_html": "还有其他类型的清理对于确保程序行为可预测可能是必需的。例如，如果你向文件写入数据然后意外退出，这些数据可能尚未刷新（flush）到文件中，从而在程序退出时丢失。在关闭前先关闭文件有助于确保所有缓存的数据都会先被写入。或者你可能希望在实际关闭之前，向服务器发送关于用户会话或程序关闭原因的数据。\n"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 38,
+      "en_text": "In the above example, we called function cleanup() to handle our cleanup tasks.   However, remembering to manually call a cleanup function before calling every call to exit() adds burden to the programmer and is a recipe for errors.",
+      "en_html": "In the above example, we called function <code>cleanup()</code> to handle our cleanup tasks.   However, remembering to manually call a cleanup function before calling every call to exit() adds burden to the programmer and is a recipe for errors.",
+      "zh_html": "在上面的例子中，我们调用了函数 <code>cleanup()</code> 来处理清理任务。然而，记住在每次调用 exit() 之前都手动调用一个清理函数会给程序员增加负担，而且很容易出错。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 28,
+      "en_text": "To assist with this, C++ offers the std::atexit() function, which allows you to specify a function that will automatically be called on program termination via std::exit() .",
+      "en_html": "To assist with this, C++ offers the <code>std::atexit()</code> function, which allows you to specify a function that will automatically be called on program termination via <code>std::exit()</code>.",
+      "zh_html": "为了辅助解决这一问题，C++ 提供了 <code>std::atexit()</code> 函数，它允许你指定一个函数，在程序通过 <code>std::exit()</code> 终止时自动调用该函数。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 12,
+      "en_text": "We discuss passing functions as arguments in lesson 20.1 -- Function Pointers .",
+      "en_html": "We discuss passing functions as arguments in lesson <a href=\"cpp-tutorial__function-pointers.html\">20.1 -- Function Pointers</a>.\n",
+      "zh_html": "我们在课程 <a href=\"cpp-tutorial__function-pointers.html\">20.1 -- 函数指针</a> 中讨论将函数作为实参传递。\n"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Here’s an example:",
+      "en_html": "Here’s an example:",
+      "zh_html": "下面是一个示例："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 10,
+      "en_text": "This program has the same output as the prior example:",
+      "en_html": "This program has the same output as the prior example:",
+      "zh_html": "这个程序的输出与上一个示例相同："
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Note that when we pass cleanup() function as an argument, we use cleanup (the function’s name), not cleanup() (which would actually call the function).",
+      "en_html": "Note that when we pass <code>cleanup()</code> function as an argument, we use <code>cleanup</code> (the function’s name), not <code>cleanup()</code> (which would actually call the function).",
+      "zh_html": "注意，当我们将 <code>cleanup()</code> 函数作为实参传递时，我们使用的是 <code>cleanup</code>（函数名），而不是 <code>cleanup()</code>（那会实际调用该函数）。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 41,
+      "en_text": "The benefit of std::atexit() is that we only have to call it once (probably from within function main() ).  Since std::atexit() will be automatically called on exit, we don’t have to remember to call anything before calling std::exit() .",
+      "en_html": "The benefit of <code>std::atexit()</code> is that we only have to call it once (probably from within function <code>main()</code>).  Since <code>std::atexit()</code> will be automatically called on exit, we don’t have to remember to call anything before calling <code>std::exit()</code>.",
+      "zh_html": "<code>std::atexit()</code> 的好处是我们只需要调用它一次（通常在 <code>main()</code> 函数内部）。由于 <code>std::atexit()</code> 会在退出时自动被调用，我们就不必记得在调用 <code>std::exit()</code> 之前再去调用任何东西了。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 81,
+      "en_text": "A few notes here about std::atexit() and the cleanup function:  First, because std::exit() is called implicitly when main() terminates, this will invoke any functions registered by std::atexit() if the program exits that way.  Second, the function being registered must take no parameters and have no return value.  Finally, you can register multiple cleanup functions using std::atexit() if you want, and they will be called in reverse order of registration (the last one registered will be called first).",
+      "en_html": "A few notes here about <code>std::atexit()</code> and the cleanup function:  First, because <code>std::exit()</code> is called implicitly when <code>main()</code> terminates, this will invoke any functions registered by <code>std::atexit()</code> if the program exits that way.  Second, the function being registered must take no parameters and have no return value.  Finally, you can register multiple cleanup functions using <code>std::atexit()</code> if you want, and they will be called in reverse order of registration (the last one registered will be called first).",
+      "zh_html": "关于 <code>std::atexit()</code> 和清理函数的几点说明：首先，因为当 <code>main()</code> 终止时会隐式调用 <code>std::exit()</code>，所以如果程序以这种方式退出，也会触发由 <code>std::atexit()</code> 注册的任何函数。其次，被注册的函数必须不接受任何形参且没有返回值。最后，如果你愿意，可以使用 <code>std::atexit()</code> 注册多个清理函数，它们将按照注册的逆序被调用（最后注册的最先被调用）。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 93,
+      "en_text": "In multi-threaded programs, calling std::exit() can cause your program to crash (because the thread calling std::exit() will cleanup static objects that may still be accessed by other threads).  For this reason, C++ has introduced another pair of functions that work similarly to std::exit() and std::atexit() called std::quick_exit() and std::at_quick_exit() . std::quick_exit() terminates the program normally, but does not clean up static objects, and may or may not do other types of cleanup. std::at_quick_exit() performs the same role as std::atexit() for programs terminated with std::quick_exit() .",
+      "en_html": "In multi-threaded programs, calling <code>std::exit()</code> can cause your program to crash (because the thread calling <code>std::exit()</code> will cleanup static objects that may still be accessed by other threads).  For this reason, C++ has introduced another pair of functions that work similarly to <code>std::exit()</code> and <code>std::atexit()</code> called <code>std::quick_exit()</code> and <code>std::at_quick_exit()</code>.  <code>std::quick_exit()</code> terminates the program normally, but does not clean up static objects, and may or may not do other types of cleanup.  <code>std::at_quick_exit()</code> performs the same role as <code>std::atexit()</code> for programs terminated with <code>std::quick_exit()</code>.\n",
+      "zh_html": "在多线程程序中，调用 <code>std::exit()</code> 可能会导致程序崩溃（因为调用 <code>std::exit()</code> 的线程会清理静态对象，而其他线程可能仍在访问这些对象）。为此，C++ 引入了另一对与 <code>std::exit()</code> 和 <code>std::atexit()</code> 工作方式类似的函数，称为 <code>std::quick_exit()</code> 和 <code>std::at_quick_exit()</code>。<code>std::quick_exit()</code> 正常终止程序，但不清理静态对象，且可能执行也可能不执行其他类型的清理。<code>std::at_quick_exit()</code> 对通过 <code>std::quick_exit()</code> 终止的程序起着与 <code>std::atexit()</code> 相同的作用。\n"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 5,
+      "en_text": "std::abort and std::terminate",
+      "en_html": "std::abort and std::terminate",
+      "zh_html": "std::abort 与 std::terminate"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 6,
+      "en_text": "C++ contains two other halt-related functions.",
+      "en_html": "C++ contains two other halt-related functions.",
+      "zh_html": "C++ 还包含另外两个与中止相关的函数。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 50,
+      "en_text": "The std::abort() function causes your program to terminate abnormally. Abnormal termination means the program had some kind of unusual runtime error and the program couldn’t continue to run.  For example, trying to divide by 0 will result in an abnormal termination. std::abort() does not do any cleanup.",
+      "en_html": "The <code>std::abort()</code> function causes your program to terminate abnormally.  <strong>Abnormal termination</strong> means the program had some kind of unusual runtime error and the program couldn’t continue to run.  For example, trying to divide by 0 will result in an abnormal termination.  <code>std::abort()</code> does not do any cleanup.",
+      "zh_html": "<code>std::abort()</code> 函数会导致你的程序异常终止。<strong>异常终止（Abnormal termination）</strong>意味着程序遇到了某种不寻常的运行时错误，无法继续运行。例如，尝试除以 0 就会导致异常终止。<code>std::abort()</code> 不做任何清理工作。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 18,
+      "en_text": "We will see cases in future lesson 9.6 -- Assert and static_assert where std::abort is called implicitly.",
+      "en_html": "We will see cases in future lesson <a href=\"cpp-tutorial__assert-and-static_assert.html\">9.6 -- Assert and static_assert</a> where <code>std::abort</code> is called implicitly.",
+      "zh_html": "我们将在未来的课程 <a href=\"cpp-tutorial__assert-and-static_assert.html\">9.6 -- Assert 与 static_assert</a> 中看到隐式调用 <code>std::abort</code> 的情况。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 52,
+      "en_text": "The std::terminate() function is typically used in conjunction with exceptions (we’ll cover exceptions in a later chapter).  Although std::terminate can be called explicitly, it is more often called implicitly when an exception isn’t handled (and in a few other exception-related cases).  By default, std::terminate() calls std::abort() .",
+      "en_html": "The <code>std::terminate()</code> function is typically used in conjunction with <code>exceptions</code> (we’ll cover exceptions in a later chapter).  Although <code>std::terminate</code> can be called explicitly, it is more often called implicitly when an exception isn’t handled (and in a few other exception-related cases).  By default, <code>std::terminate()</code> calls <code>std::abort()</code>.",
+      "zh_html": "<code>std::terminate()</code> 函数通常与 <code>exceptions</code>（异常，我们将在后面的章节中介绍）结合使用。虽然 <code>std::terminate</code> 可以显式调用，但它更常在异常未被处理时（以及其他少数与异常相关的情况下）被隐式调用。默认情况下，<code>std::terminate()</code> 会调用 <code>std::abort()</code>。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 6,
+      "en_text": "When should you use a halt?",
+      "en_html": "When should you use a halt?",
+      "zh_html": "什么时候应该使用中止？"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 42,
+      "en_text": "The short answer is “almost never”.  Destroying local objects is an important part of C++ (particularly when we get into classes), and none of the above-mentioned functions clean up local variables.  Exceptions are a better and safer mechanism for handling error cases.",
+      "en_html": "The short answer is “almost never”.  Destroying local objects is an important part of C++ (particularly when we get into classes), and none of the above-mentioned functions clean up local variables.  Exceptions are a better and safer mechanism for handling error cases.",
+      "zh_html": "简短的回答是“几乎从不”。销毁局部对象是 C++ 中非常重要的一部分（尤其是当我们学到类的时候），而上述函数全都不会清理局部变量。异常（Exceptions）是处理错误情况的更好、更安全的机制。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Only use a halt if there is no safe or reasonable way to return normally from the main function.  If you haven’t disabled exceptions, prefer using exceptions for handling errors safely.",
+      "en_html": "Only use a halt if there is no safe or reasonable way to return normally from the main function.  If you haven’t disabled exceptions, prefer using exceptions for handling errors safely.\n",
+      "zh_html": "仅当没有安全或合理的方式从 main 函数正常返回时，才使用中止。如果你没有禁用异常，优先使用异常来安全地处理错误。\n"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Although explicit use of halts should be minimized, there are many other ways that a program can shut down unexpectedly.  For example:",
+      "en_html": "Although explicit use of halts should be minimized, there are many other ways that a program can shut down unexpectedly.  For example:",
+      "zh_html": "尽管应尽量减少显式使用中止，但程序仍有很多其他可能意外关闭的方式。例如："
+    },
+    {
+      "id": "b48",
+      "tag": "li",
+      "words": 17,
+      "en_text": "The application could crash due to a bug (in which case the OS will shut it down).",
+      "en_html": "The application could crash due to a bug (in which case the OS will shut it down).\n",
+      "zh_html": "应用程序可能因 bug 而崩溃（此时操作系统会将其关闭）。\n"
+    },
+    {
+      "id": "b49",
+      "tag": "li",
+      "words": 9,
+      "en_text": "The user might kill the application in various ways.",
+      "en_html": "The user might kill the application in various ways.\n",
+      "zh_html": "用户可能通过各种方式强行终止应用程序。\n"
+    },
+    {
+      "id": "b50",
+      "tag": "li",
+      "words": 11,
+      "en_text": "The user might turn off (or lose) power to their computer.",
+      "en_html": "The user might turn off (or lose) power to their computer.\n",
+      "zh_html": "用户可能关闭电脑电源（或遇到断电）。\n"
+    },
+    {
+      "id": "b51",
+      "tag": "li",
+      "words": 15,
+      "en_text": "The sun could go supernova and consume the earth in a giant ball of fire.",
+      "en_html": "The sun could go supernova and consume the earth in a giant ball of fire.\n",
+      "zh_html": "太阳可能变成超新星，在一个巨大的火球中吞噬地球。\n"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 17,
+      "en_text": "A well-designed program should be able to handle being shut down at any point with minimal repercussions.",
+      "en_html": "A well-designed program should be able to handle being shut down at any point with minimal repercussions.",
+      "zh_html": "一个设计良好的程序应该能够应对在任何时间点被关闭的情况，并将不良后果降到最低。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 40,
+      "en_text": "As a common example of this, modern games often autosave game state and user settings periodically, so that if the game is unexpectedly shut down without saving, the user can continue later (using the prior autosave) without much lost progress.",
+      "en_html": "As a common example of this, modern games often autosave game state and user settings periodically, so that if the game is unexpectedly shut down without saving, the user can continue later (using the prior autosave) without much lost progress.\n",
+      "zh_html": "一个常见的例子是，现代游戏经常会定期自动保存游戏状态和用户设置，这样即使游戏在未保存的情况下意外关闭，用户之后也可以继续游戏（使用之前的自动存档），而不会丢失太多进度。\n"
+    },
+    {
+      "id": "b54",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b55",
+      "tag": "div",
+      "words": 7,
+      "en_text": "8.13 Introduction to random number generation",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">8.13</span>Introduction to random number generation\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">8.13</span>随机数生成简介\n      "
+    },
+    {
+      "id": "b56",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b57",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b58",
+      "tag": "div",
+      "words": 5,
+      "en_text": "8.11 Break and continue",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">8.11</span>Break and continue\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">8.11</span>Break 与 continue\n      "
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.1 — Introduction to compound data types</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__introduction-to-fundamental-data-types.html">4.1 -- Introduction to fundamental data types</a>, we introduced the fundamental data types, which are the basic data types that C++ provides as part of the core language.</p>
+<p data-tx-id="b2">We’ve made much use of these fundamental types in our programs so far, especially the <code>int</code> data type.  And while these fundamental types are extremely useful for straightforward uses, they don’t cover our full range of needs as we begin to do more complicated things.  </p>
+<p data-tx-id="b3">For example, imagine you were writing a math program to multiply two fractions.  How would you represent a fraction in your program?  You might use a pair of integers (one for the numerator, one for the denominator), like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    // Our first fraction
+    int num1 {};
+    int den1 {};
+
+    // Our second fraction
+    int num2 {};
+    int den2 {};
+
+    // Used to eat (remove) the slash between the numerator and denominator
+    char ignore {};
+
+    std::cout &lt;&lt; "Enter a fraction: ";
+    std::cin &gt;&gt; num1 &gt;&gt; ignore &gt;&gt; den1;
+
+    std::cout &lt;&lt; "Enter a fraction: ";
+    std::cin &gt;&gt; num2 &gt;&gt; ignore &gt;&gt; den2;
+
+    std::cout &lt;&lt; "The two fractions multiplied: "
+        &lt;&lt; num1 * num2 &lt;&lt; '/' &lt;&lt; den1 * den2 &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">And a run of this program:</p>
+<pre>Enter a fraction: 1/2
+Enter a fraction: 3/4
+The two fractions multiplied: 3/8
+</pre>
+<p data-tx-id="b5">While this program works, it introduces a couple of challenges for us to improve upon.  First, each pair of integers is only loosely linked -- outside of comments and the context of how they are used in the code, there’s little to suggest that each numerator and denominator pair are related.  Second, following the DRY (don’t repeat yourself) principle, we should create a function to handle the user inputting a fraction (along with some error handling).  However, functions can only return a single value, so how would we return the numerator and denominator back to the caller?</p>
+<p data-tx-id="b6">Now imagine another case where you’re writing a program that needs to keep a list of employee IDs.  How might you do so?  You might try something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int id1 { 42 };
+    int id2 { 57 };
+    int id3 { 162 };
+    // and so on
+}</code></pre>
+<p data-tx-id="b7">But what if you had 100 employees?  First, you’d need to type in 100 variable names.  And what if you needed to print them all?  Or pass them to a function?  We’d be in for a lot of typing.  This simply doesn’t scale.</p>
+<p data-tx-id="b8">Clearly fundamental types will only carry us so far.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" style="clear: both">Compound data types</p>
+<p data-tx-id="b10">Fortunately, C++ supports a second set of data types: <strong>compound data types</strong> (also sometimes called <strong>composite data types</strong>) are types that are defined in terms of other existing data types.  Compound data types have additional properties and behaviors that make them useful for solving certain types of problems.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">Key insight</p>
+<p data-tx-id="b12">Every data type is either a fundamental type or a compound type.  The C++ language standard explicitly defines which category each type falls into.
+</p></div>
+<p data-tx-id="b13">As we’ll show in this chapter and future chapters, we can use compound data types to elegantly solve all of the challenges we presented above.</p>
+<p data-tx-id="b14">C++ supports the following compound types:</p>
+<ul>
+<li data-tx-id="b15">Functions</li>
+<li data-tx-id="b16">C-style Arrays</li>
+<li data-tx-id="b17">Pointer types:</li>
+<ul>
+<li data-tx-id="b18">Pointer to object</li>
+<li data-tx-id="b19">Pointer to function</li>
+</ul>
+<li data-tx-id="b20">Pointer to member types:</li>
+<ul>
+<li data-tx-id="b21">Pointer to data member</li>
+<li data-tx-id="b22">Pointer to member function</li>
+</ul>
+<li data-tx-id="b23">Reference types:</li>
+<ul>
+<li data-tx-id="b24">L-value references</li>
+<li data-tx-id="b25">R-value references</li>
+</ul>
+<li data-tx-id="b26">Enumerated types:</li>
+<ul>
+<li data-tx-id="b27">Unscoped enumerations</li>
+<li data-tx-id="b28">Scoped enumerations</li>
+</ul>
+<li data-tx-id="b29">Class types:</li>
+<ul>
+<li data-tx-id="b30">Structs</li>
+<li data-tx-id="b31">Classes</li>
+<li data-tx-id="b32">Unions</li>
+</ul>
+</ul>
+<p data-tx-id="b33">You’ve already been using one compound type regularly: functions.  For example, consider this function:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething(int x, double y)
+{
+}</code></pre>
+<p data-tx-id="b34">The type of this function is <code>void(int, double)</code>.  Note that this type is composed of fundamental types, making it a compound type.  Of course, functions also have their own special behaviors as well (e.g. being callable).</p>
+<p data-tx-id="b35">Because there’s a lot of material to cover here, we’ll do it over multiple chapters.  In this chapter, we’ll cover some of the more straightforward compound types, including <code>l-value references</code>, and <code>pointers</code>.  Next chapter, we’ll cover <code>unscoped enumerations</code>, <code>scoped enumerations</code>, and our first class type: <code>structs</code>.  Then, in the chapters beyond that, we’ll introduce classses and dig into some of the more useful <code>array</code> types.  This includes <code>std::string</code> (introduced in lesson <a href="cpp-tutorial__introduction-to-stdstring.html">5.7 -- Introduction to std::string</a>), which is actually a class type!</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">Nomenclature</p>
+<p data-tx-id="b37">A <strong>class type</strong> is a type that is a struct, class, or union.  We’ll use this term a lot in future lessons.
+</p></div>
+<p data-tx-id="b38">Got your game face on?  Let’s go!</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__value-categories-lvalues-and-rvalues.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b39">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b40">
+<span class="nav-button-lesson-number">12.2</span>Value categories (lvalues and rvalues)
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b41">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__chapter-f-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b43">
+<span class="nav-button-lesson-number">F.X</span>Chapter F summary and quiz
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

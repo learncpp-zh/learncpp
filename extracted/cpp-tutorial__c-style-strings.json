@@ -1,0 +1,506 @@
+{
+  "filename": "cpp-tutorial__c-style-strings.html",
+  "title": "17.10 — C-style strings",
+  "word_count": 1346,
+  "block_count": 62,
+  "translated_blocks": 62,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "17.10 — C-style strings",
+      "en_html": "17.10 — C-style strings",
+      "zh_html": "17.10 — C 风格字符串"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In lesson 17.7 -- Introduction to C-style arrays , we introduced C-style arrays, which allow us to define a sequential collection of elements:",
+      "en_html": "In lesson <a href=\"cpp-tutorial__introduction-to-c-style-arrays.html\">17.7 -- Introduction to C-style arrays</a>, we introduced C-style arrays, which allow us to define a sequential collection of elements:",
+      "zh_html": "在 <a href=\"cpp-tutorial__introduction-to-c-style-arrays.html\">17.7 — C-style array 简介</a> 中，我们介绍了 C-style array，它允许我们定义一组按顺序排列的元素："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 47,
+      "en_text": "In lesson 5.2 -- Literals , we defined a string as a collection of sequential characters (such as “Hello, world!”), and introduced C-style string literals.  We also noted that the C-style string literal “Hello, world!” has type const char[14] (13 explicit characters plus 1 hidden null-terminator character).",
+      "en_html": "In lesson <a href=\"cpp-tutorial__literals.html\">5.2 -- Literals</a>, we defined a string as a collection of sequential characters (such as “Hello, world!”), and introduced C-style string literals.  We also noted that the C-style string literal “Hello, world!” has type <code>const char[14]</code> (13 explicit characters plus 1 hidden null-terminator character).",
+      "zh_html": "在 <a href=\"cpp-tutorial__literals.html\">5.2 — 字面量</a> 中，我们将 string 定义为一组按顺序排列的字符（例如 “Hello, world!”），并介绍了 C-style string 字面量。我们还提到 C-style string 字面量 “Hello, world!” 的类型为 <code>const char[14]</code>，包含 13 个显式字符和 1 个隐藏的 null terminator 字符。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 28,
+      "en_text": "If you hadn’t connected the dots before, it should be obvious now that C-style strings are just C-style arrays whose element type is char or const char !",
+      "en_html": "If you hadn’t connected the dots before, it should be obvious now that C-style strings are just C-style arrays whose element type is <code>char</code> or <code>const char</code>!",
+      "zh_html": "如果你之前还没把这些联系起来，现在应该很明显了：C-style string 就是元素类型为 <code>char</code> 或 <code>const char</code> 的 C-style array！"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 65,
+      "en_text": "Although C-style string literals are fine to use in our code, C-style string objects have fallen out of favor in modern C++ because they are hard to use and dangerous (with std::string and std::string_view being the modern replacements).  Regardless, you may still run across uses of C-style string objects in older code, and we would be remiss not to cover them at all.",
+      "en_html": "Although C-style string literals are fine to use in our code, C-style string objects have fallen out of favor in modern C++ because they are hard to use and dangerous (with <code>std::string</code> and <code>std::string_view</code> being the modern replacements).  Regardless, you may still run across uses of C-style string objects in older code, and we would be remiss not to cover them at all.",
+      "zh_html": "虽然在代码中使用 C-style string 字面量没有问题，但 C-style string 对象因为难用且危险，在现代 C++ 中已不再受青睐；<code>std::string</code> 和 <code>std::string_view</code> 是现代替代品。尽管如此，你仍可能在旧代码中遇到 C-style string 对象，我们不能完全不介绍它们。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Therefore, in this lesson, we’ll take a look at the most important points regarding C-style string objects in modern C++.",
+      "en_html": "Therefore, in this lesson, we’ll take a look at the most important points regarding C-style string objects in modern C++.",
+      "zh_html": "因此，本节将看看现代 C++ 中关于 C-style string 对象最重要的几点。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Defining C-style strings",
+      "en_html": "Defining C-style strings",
+      "zh_html": "定义 C-style string"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 19,
+      "en_text": "To define a C-style string variable, simply declare a C-style array variable of char (or const char / constexpr char ):",
+      "en_html": "To define a C-style string variable, simply declare a C-style array variable of <code>char</code> (or <code>const char</code> / <code>constexpr char</code>):",
+      "zh_html": "要定义 C-style string 变量，只需声明一个 <code>char</code>（或 <code>const char</code>／<code>constexpr char</code>）的 C-style array 变量："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Remember that we need an extra character for the implicit null terminator.",
+      "en_html": "Remember that we need an extra character for the implicit null terminator.",
+      "zh_html": "记住，我们需要额外一个字符来容纳隐式 null terminator。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 57,
+      "en_text": "When defining C-style strings with an initializer, we highly recommend omitting the array length and letting the compiler calculate the length.  That way if the initializer changes in the future, you won’t have to remember to update the length, and there is no risk in forgetting to include an extra element to hold the null terminator.",
+      "en_html": "When defining C-style strings with an initializer, we highly recommend omitting the array length and letting the compiler calculate the length.  That way if the initializer changes in the future, you won’t have to remember to update the length, and there is no risk in forgetting to include an extra element to hold the null terminator.",
+      "zh_html": "定义带初始化器的 C-style string 时，我们强烈建议省略 array length，让编译器计算 length。这样如果初始化器将来改变，就不必记得更新 length，也不存在忘记为 null terminator 多留一个元素的风险。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 4,
+      "en_text": "C-style strings will decay",
+      "en_html": "C-style strings will decay",
+      "zh_html": "C-style string 会 decay"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 77,
+      "en_text": "In lesson 17.8 -- C-style array decay , we discussed how C-style arrays will decay into a pointer in most circumstances.  Because C-style strings are C-style arrays, they will decay -- C-style string literals decay into a const char* , and C-style string arrays decay into either a const char* or char* depending on whether the array is const.  And when a C-style string decays into a pointer, the length of the string (encoded in the type information) is lost.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__c-style-array-decay.html\">17.8 -- C-style array decay</a>, we discussed how C-style arrays will decay into a pointer in most circumstances.  Because C-style strings are C-style arrays, they will decay -- C-style string literals decay into a <code>const char*</code>, and C-style string arrays decay into either a <code>const char*</code> or <code>char*</code> depending on whether the array is const.  And when a C-style string decays into a pointer, the length of the string (encoded in the type information) is lost.",
+      "zh_html": "在 <a href=\"cpp-tutorial__c-style-array-decay.html\">17.8 — C-style array decay</a> 中，我们讨论了 C-style array 在大多数情况下如何 decay 为指针。由于 C-style string 是 C-style array，它也会 decay：C-style string 字面量 decay 为 <code>const char*</code>，C-style string array 则根据 array 是否为 const decay 为 <code>const char*</code> 或 <code>char*</code>。当 C-style string decay 为指针时，编码在类型信息中的 string length 会丢失。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 38,
+      "en_text": "This loss of length information is the reason C-style strings have a null-terminator.  The length of the string can be (inefficiently) regenerated by counting the number of elements between the start of the string and the null terminator.",
+      "en_html": "This loss of length information is the reason C-style strings have a null-terminator.  The length of the string can be (inefficiently) regenerated by counting the number of elements between the start of the string and the null terminator.",
+      "zh_html": "这种 length 信息的丢失正是 C-style string 有 null terminator 的原因。可以通过计算 string 开头与 null terminator 之间的元素数量，重新得到 string length，虽然效率不高。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Outputting a C-style string",
+      "en_html": "Outputting a C-style string",
+      "zh_html": "输出 C-style string"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 38,
+      "en_text": "When outputting a C-style string, std::cout outputs characters until it encounters the null terminator.  This null terminator marks the end of the string, so that decayed strings (which have lost their length information) can still be printed.",
+      "en_html": "When outputting a C-style string, <code>std::cout</code> outputs characters until it encounters the null terminator.  This null terminator marks the end of the string, so that decayed strings (which have lost their length information) can still be printed.",
+      "zh_html": "输出 C-style string 时，<code>std::cout</code> 会输出字符，直到遇到 null terminator。Null terminator 标记 string 的结尾，使已经丢失 length 信息的 decay 后 string 仍能被打印。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 82,
+      "en_text": "If you try to print a string that does not have a null terminator (e.g. because the null-terminator was overwritten somehow), the result will be undefined behavior.  The most likely outcome in this case will be that all the characters in the string are printed, and then it will just keep printing everything in adjacent memory slots (interpreted as a character) until it happens to hit a byte of memory containing a 0 (which will be interpreted as a null terminator)!",
+      "en_html": "If you try to print a string that does not have a null terminator (e.g. because the null-terminator was overwritten somehow), the result will be undefined behavior.  The most likely outcome in this case will be that all the characters in the string are printed, and then it will just keep printing everything in adjacent memory slots (interpreted as a character) until it happens to hit a byte of memory containing a 0 (which will be interpreted as a null terminator)!",
+      "zh_html": "如果尝试打印没有 null terminator 的 string，例如 null terminator 因某种原因被覆盖，结果会是未定义行为。最可能的结果是先打印 string 中所有字符，然后继续将相邻内存位置的内容解释为字符并打印，直到碰巧遇到包含 0 的内存字节，并将其解释为 null terminator！"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Inputting C-style strings",
+      "en_html": "Inputting C-style strings",
+      "zh_html": "输入 C-style string"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Consider the case where we are asking the user to roll a die as many times as they wish and enter the numbers rolled without spaces (e.g. 524412616 ).  How many characters will the user enter?  We have no idea.",
+      "en_html": "Consider the case where we are asking the user to roll a die as many times as they wish and enter the numbers rolled without spaces (e.g. <code>524412616</code>).  How many characters will the user enter?  We have no idea.",
+      "zh_html": "假设我们要求用户随意掷若干次骰子，并不带空格地输入掷出的数字，例如 <code>524412616</code>。用户会输入多少个字符？我们不知道。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Because C-style strings are fixed-size arrays, the solution is to declare an array larger than we are ever likely to need:",
+      "en_html": "Because C-style strings are fixed-size arrays, the solution is to declare an array larger than we are ever likely to need:",
+      "zh_html": "由于 C-style string 是 fixed-size array，解决方法是声明一个比我们预计需要的更大的 array："
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 55,
+      "en_text": "Prior to C++20, std::cin >> rolls would extract as many characters as possible to rolls (stopping at the first non-leading whitespace).  Nothing is stopping the user from entering more than 254 characters (either unintentionally, or maliciously).  And if that happens, the user’s input will overflow the rolls array and undefined behavior will result.",
+      "en_html": "Prior to C++20, <code>std::cin &gt;&gt; rolls</code> would extract as many characters as possible to <code>rolls</code> (stopping at the first non-leading whitespace).  Nothing is stopping the user from entering more than 254 characters (either unintentionally, or maliciously).  And if that happens, the user’s input will overflow the <code>rolls</code> array and undefined behavior will result.",
+      "zh_html": "在 C++20 之前，<code>std::cin &gt;&gt; rolls</code> 会尽可能多地将字符提取到 <code>rolls</code> 中，在遇到第一个非前导空白字符时停止。没有任何机制阻止用户无意或恶意输入超过 254 个字符。如果发生这种情况，用户输入就会使 <code>rolls</code> array 溢出，导致未定义行为。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 64,
+      "en_text": "Array overflow or buffer overflow is a computer security issue that occurs when more data is copied into storage than the storage can hold.  In such cases, the memory just beyond the storage will be overwritten, leading to undefined behavior.  Malicious actors can potentially exploit such flaws to overwrite the contents of memory, hoping to change the program’s behavior in some advantageous way.",
+      "en_html": "<strong>Array overflow</strong> or <strong>buffer overflow</strong> is a computer security issue that occurs when more data is copied into storage than the storage can hold.  In such cases, the memory just beyond the storage will be overwritten, leading to undefined behavior.  Malicious actors can potentially exploit such flaws to overwrite the contents of memory, hoping to change the program’s behavior in some advantageous way.\n",
+      "zh_html": "<strong>Array overflow</strong> 或 <strong>buffer overflow</strong> 是一种计算机安全问题：复制到存储区域的数据超过了该区域能容纳的数量。在这种情况下，紧邻存储区域之后的内存会被覆盖，导致未定义行为。恶意行为者可能利用这类缺陷覆盖内存内容，试图以对其有利的方式改变程序行为。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 51,
+      "en_text": "In C++20, operator>> was changed so that it only works for inputting non-decayed C-style strings.  This allows operator>> to extract only as many characters as the C-style string’s length will allow, preventing overflow.  But this also means you can no longer use operator>> to input to decayed C-style strings.",
+      "en_html": "In C++20, <code>operator&gt;&gt;</code> was changed so that it only works for inputting non-decayed C-style strings.  This allows <code>operator&gt;&gt;</code> to extract only as many characters as the C-style string’s length will allow, preventing overflow.  But this also means you can no longer use <code>operator&gt;&gt;</code> to input to decayed C-style strings.",
+      "zh_html": "在 C++20 中，<code>operator&gt;&gt;</code> 被修改为只支持向未 decay 的 C-style string 输入。这使 <code>operator&gt;&gt;</code> 只提取 C-style string length 允许的字符数量，从而防止溢出。但这也意味着不能再使用 <code>operator&gt;&gt;</code> 向 decay 后的 C-style string 输入。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 13,
+      "en_text": "The recommended way of reading C-style strings using std::cin is as follows:",
+      "en_html": "The recommended way of reading C-style strings using <code>std::cin</code> is as follows:",
+      "zh_html": "使用 <code>std::cin</code> 读取 C-style string 的推荐方式如下："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 82,
+      "en_text": "This call to cin.getline() will read up to 254 characters (including whitespace) into rolls .  Any excess characters will be discarded.  Because getline() takes a length, we can provide the maximum number of characters to accept.  With a non-decayed array, this is easy -- we can use std::size() to get the array length.  With a decayed array, we have to determine the length in some other way.  And if we provide the wrong length, our program may malfunction or have security issues.",
+      "en_html": "This call to <code>cin.getline()</code> will read up to 254 characters (including whitespace) into <code>rolls</code>.  Any excess characters will be discarded.  Because <code>getline()</code> takes a length, we can provide the maximum number of characters to accept.  With a non-decayed array, this is easy -- we can use <code>std::size()</code> to get the array length.  With a decayed array, we have to determine the length in some other way.  And if we provide the wrong length, our program may malfunction or have security issues.",
+      "zh_html": "这次 <code>cin.getline()</code> 调用最多会读取 254 个字符（包括空白字符）到 <code>rolls</code> 中，多余字符会被丢弃。由于 <code>getline()</code> 接收 length，我们可以提供允许接收的最大字符数。对于未 decay 的 array，这很容易：可以使用 <code>std::size()</code> 获取 array length。对于 decay 后的 array，必须通过其他方式确定 length。如果提供了错误的 length，程序可能出错或产生安全问题。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 30,
+      "en_text": "In modern C++, when storing inputted text from the user, it’s safer to use std::string , as std::string will adjust automatically to hold as many characters as needed.",
+      "en_html": "In modern C++, when storing inputted text from the user, it’s safer to use <code>std::string</code>, as <code>std::string</code> will adjust automatically to hold as many characters as needed.",
+      "zh_html": "在现代 C++ 中，保存用户输入的文本时，使用 <code>std::string</code> 更安全，因为 <code>std::string</code> 会自动调整以容纳所需数量的字符。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Modifying C-style strings",
+      "en_html": "Modifying C-style strings",
+      "zh_html": "修改 C-style string"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 39,
+      "en_text": "One important point to note is that C-style strings follow the same rules as C-style arrays.  This means you can initialize the string upon creation, but you can not assign values to it using the assignment operator after that!",
+      "en_html": "One important point to note is that C-style strings follow the same rules as C-style arrays.  This means you can initialize the string upon creation, but you can not assign values to it using the assignment operator after that!",
+      "zh_html": "需要注意的一个重点是，C-style string 遵循与 C-style array 相同的规则。这意味着可以在创建时初始化 string，但之后不能使用赋值 operator 对它赋值！"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 8,
+      "en_text": "This makes using C-style strings a bit awkward.",
+      "en_html": "This makes using C-style strings a bit awkward.",
+      "zh_html": "这使 C-style string 的使用有些不便。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Since C-style strings are arrays, you can use the [] operator to change individual characters in the string:",
+      "en_html": "Since C-style strings are arrays, you can use the [] operator to change individual characters in the string:",
+      "zh_html": "由于 C-style string 是 array，可以使用 [] operator 更改单个字符："
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This program prints:",
+      "en_html": "This program prints:",
+      "zh_html": "这个程序输出："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Getting the length of an C-style string",
+      "en_html": "Getting the length of an C-style string",
+      "zh_html": "获取 C-style string 的 length"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Because C-style strings are C-style arrays, you can use std::size() (or in C++20, std::ssize() ) to get the length of the string as an array.  There are two caveats here:",
+      "en_html": "Because C-style strings are C-style arrays, you can use <code>std::size()</code> (or in C++20, <code>std::ssize()</code>) to get the length of the string as an array.  There are two caveats here:",
+      "zh_html": "由于 C-style string 是 C-style array，可以使用 <code>std::size()</code>（或 C++20 的 <code>std::ssize()</code>）获取作为 array 的 string length。这里有两点注意事项："
+    },
+    {
+      "id": "b33",
+      "tag": "li",
+      "words": 7,
+      "en_text": "This doesn’t work on decayed strings.",
+      "en_html": "This doesn’t work on decayed strings.\n",
+      "zh_html": "这不适用于 decay 后的 string。"
+    },
+    {
+      "id": "b34",
+      "tag": "li",
+      "words": 14,
+      "en_text": "Returns the actual length of the C-style array, not the length of the string.",
+      "en_html": "Returns the actual length of the C-style array, not the length of the string.\n",
+      "zh_html": "返回的是 C-style array 的实际 length，而不是 string 的 length。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 34,
+      "en_text": "An alternate solution is to use the strlen() function, which lives in the <cstring> header. strlen() will work on decayed arrays, and returns the length of the string being held, excluding the null terminator:",
+      "en_html": "An alternate solution is to use the <code>strlen()</code> function, which lives in the <code>&lt;cstring&gt;</code> header.  <code>strlen()</code> will work on decayed arrays, and returns the length of the string being held, excluding the null terminator:",
+      "zh_html": "另一种方法是使用位于 <code>&lt;cstring&gt;</code> header 中的 <code>strlen()</code> 函数。<code>strlen()</code> 可用于 decay 后的 array，返回所保存 string 的 length，不包括 null terminator："
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 22,
+      "en_text": "However, std::strlen() is slow, as it has to traverse through the whole array, counting characters until it hits the null terminator.",
+      "en_html": "However, <code>std::strlen()</code> is slow, as it has to traverse through the whole array, counting characters until it hits the null terminator.",
+      "zh_html": "不过，<code>std::strlen()</code> 很慢，因为它必须遍历整个 array，逐个计数字符，直到遇到 null terminator。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Other C-style string manipulating functions",
+      "en_html": "Other C-style string manipulating functions",
+      "zh_html": "其他 C-style string 操作函数"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Because C-style strings are the primary string type in C, the C language provides many functions for manipulating C-style strings.  These functions have been inherited by C++ as part of the <cstring> header.",
+      "en_html": "Because C-style strings are the primary string type in C, the C language provides many functions for manipulating C-style strings.  These functions have been inherited by C++ as part of the <code>&lt;cstring&gt;</code> header.",
+      "zh_html": "由于 C-style string 是 C 的主要 string 类型，C 语言提供了许多操作 C-style string 的函数。C++ 将这些函数继承到 <code>&lt;cstring&gt;</code> header 中。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Here are a few of the most useful that you may see in older code:",
+      "en_html": "Here are a few of the most useful that you may see in older code:",
+      "zh_html": "下面是一些较有用、可能在旧代码中见到的函数："
+    },
+    {
+      "id": "b40",
+      "tag": "li",
+      "words": 8,
+      "en_text": "strlen() -- returns the length of a C-style string",
+      "en_html": "strlen() -- returns the length of a C-style string\n",
+      "zh_html": "strlen() —— 返回 C-style string 的 length"
+    },
+    {
+      "id": "b41",
+      "tag": "li",
+      "words": 9,
+      "en_text": "strcpy(), strncpy(), strcpy_s() -- overwrites one C-style string with another",
+      "en_html": "strcpy(), strncpy(), strcpy_s() -- overwrites one C-style string with another\n",
+      "zh_html": "strcpy()、strncpy()、strcpy_s() —— 用一个 C-style string 覆盖另一个"
+    },
+    {
+      "id": "b42",
+      "tag": "li",
+      "words": 11,
+      "en_text": "strcat(), strncat() -- Appends one C-style string to the end of another",
+      "en_html": "strcat(), strncat() -- Appends one C-style string to the end of another\n",
+      "zh_html": "strcat()、strncat() —— 将一个 C-style string 追加到另一个末尾"
+    },
+    {
+      "id": "b43",
+      "tag": "li",
+      "words": 10,
+      "en_text": "strcmp(), strncmp() -- Compares two C-style strings (returns 0 if equal)",
+      "en_html": "strcmp(), strncmp() -- Compares two C-style strings (returns <code>0</code> if equal)\n",
+      "zh_html": "strcmp()、strncmp() —— 比较两个 C-style string（相等时返回 <code>0</code>）"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Except for strlen() , we generally recommend avoiding these.",
+      "en_html": "Except for <code>strlen()</code>, we generally recommend avoiding these.",
+      "zh_html": "除 <code>strlen()</code> 外，我们通常建议避免使用这些函数。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Avoid non-const C-style string objects",
+      "en_html": "Avoid non-const C-style string objects",
+      "zh_html": "避免 non-const C-style string 对象"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Unless you have a specific, compelling reason to use non-const C-style strings, they are best avoided, as they are awkward to work with and are prone to overruns, which will cause undefined behavior (and are potential security issues).",
+      "en_html": "Unless you have a specific, compelling reason to use non-const C-style strings, they are best avoided, as they are awkward to work with and are prone to overruns, which will cause undefined behavior (and are potential security issues).",
+      "zh_html": "除非有明确且充分的理由使用 non-const C-style string，否则最好避免使用，因为它们使用不便且容易越界，从而导致未定义行为，并可能造成安全问题。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 37,
+      "en_text": "In the rare case that you do need to work with C-style strings or fixed buffer sizes (e.g. for memory-limited devices), we’d recommend using a well-tested 3rd party fixed-length string library designed for the purpose.",
+      "en_html": "In the rare case that you do need to work with C-style strings or fixed buffer sizes (e.g. for memory-limited devices), we’d recommend using a well-tested 3rd party fixed-length string library designed for the purpose.",
+      "zh_html": "在少数确实需要处理 C-style string 或固定 buffer 大小的情况下，例如内存受限设备，我们建议使用专为此设计且经过充分测试的第三方 fixed-length string library。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Avoid non-const C-style string objects in favor of std::string .",
+      "en_html": "Avoid non-const C-style string objects in favor of <code>std::string</code>.\n",
+      "zh_html": "避免 non-const C-style string 对象，优先使用 <code>std::string</code>。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 1"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 43,
+      "en_text": "Write a function to print a C-style string character by character.  Use a pointer and pointer arithmetic to step through each character of the string and print that character.  Write a main function that tests the function with the string literal “Hello, world!”.",
+      "en_html": "Write a function to print a C-style string character by character.  Use a pointer and pointer arithmetic to step through each character of the string and print that character.  Write a <code>main</code> function that tests the function with the string literal “Hello, world!”.",
+      "zh_html": "编写一个函数，逐字符打印 C-style string。使用指针和指针 arithmetic 依次访问 string 的每个字符并打印。编写一个 <code>main</code> 函数，使用 string 字面量 “Hello, world!” 测试该函数。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #2",
+      "en_html": "Question #2",
+      "zh_html": "问题 2"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Repeat quiz #1, but this time the function should print the string backwards.",
+      "en_html": "Repeat quiz #1, but this time the function should print the string backwards.",
+      "zh_html": "重复问题 1，但这次函数应反向打印 string。"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b57",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b58",
+      "tag": "div",
+      "words": 6,
+      "en_text": "17.11 C-style string symbolic constants",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">17.11</span>C-style string symbolic constants\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">17.11</span>C-style string 符号常量"
+    },
+    {
+      "id": "b59",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b60",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b61",
+      "tag": "div",
+      "words": 6,
+      "en_text": "17.9 Pointer arithmetic and subscripting",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">17.9</span>Pointer arithmetic and subscripting\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">17.9</span>指针 arithmetic 与下标访问"
+    }
+  ]
+}

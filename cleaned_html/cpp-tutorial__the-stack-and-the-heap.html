@@ -1,0 +1,226 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">20.2 — The stack and the heap</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">The memory that a program uses is typically divided into a few different areas, called segments:</p>
+<ul>
+<li data-tx-id="b2">The code segment (also called a text segment), where the compiled program sits in memory.  The code segment is typically read-only.
+</li><li data-tx-id="b3">The bss segment (also called the uninitialized data segment), where zero-initialized global and static variables are stored.
+</li><li data-tx-id="b4">The data segment (also called the initialized data segment), where initialized global and static variables are stored.
+</li><li data-tx-id="b5">The heap, where dynamically allocated variables are allocated from.
+</li><li data-tx-id="b6">The call stack, where function parameters, local variables, and other function-related information are stored.
+</li></ul>
+<p data-tx-id="b7">For this lesson, we’ll focus primarily on the heap and the stack, as that is where most of the interesting stuff takes place.</p>
+<p data-tx-id="b8"><strong>The heap segment</strong></p>
+<p data-tx-id="b9">The heap segment (also known as the “free store”) keeps track of memory used for dynamic memory allocation.  We talked about the heap a bit already in lesson <a href="cpp-tutorial__dynamic-memory-allocation-with-new-and-delete.html">19.1 -- Dynamic memory allocation with new and delete</a>, so this will be a recap.</p>
+<p data-tx-id="b10">In C++, when you use the new operator to allocate memory, this memory is allocated in the application’s heap segment.</p>
+<p data-tx-id="b11">Assuming an int is 4 bytes:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr { new int }; // new int allocates 4 bytes in the heap
+int* array { new int[10] }; // new int[10] allocates 40 bytes in the heap</code></pre>
+<p data-tx-id="b12">The address of this memory is passed back by operator new, and can then be stored in a pointer.  You do not have to worry about the mechanics behind the process of how free memory is located and allocated to the user.  However, it is worth knowing that sequential memory requests may not result in sequential memory addresses being allocated!</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr1 { new int };
+int* ptr2 { new int };
+// ptr1 and ptr2 may not have sequential addresses</code></pre>
+<p data-tx-id="b13">When a dynamically allocated variable is deleted, the memory is “returned” to the heap and can then be reassigned as future allocation requests are received.  Remember that deleting a pointer does not delete the variable, it just returns the memory at the associated address back to the operating system.</p>
+<p data-tx-id="b14">The heap has advantages and disadvantages:</p>
+<ul>
+<li data-tx-id="b15">Allocating memory on the heap is comparatively slow.</li>
+<li data-tx-id="b16">Allocated memory stays allocated until it is specifically deallocated (beware memory leaks) or the application ends (at which point the OS should clean it up).</li>
+<li data-tx-id="b17">Dynamically allocated memory must be accessed through a pointer.  Dereferencing a pointer is slower than accessing a variable directly.</li>
+<li data-tx-id="b18">Because the heap is a big pool of memory, large arrays, structures, or classes can be allocated here.</li>
+</ul>
+<p data-tx-id="b19"><strong>The call stack</strong></p>
+<p data-tx-id="b20">The <strong>call stack</strong> (usually referred to as “the stack”) has a much more interesting role to play.  The call stack keeps track of all the active functions (those that have been called but have not yet terminated) from the start of the program to the current point of execution, and handles allocation of all function parameters and local variables.</p>
+<p data-tx-id="b21">The call stack is implemented as a stack data structure.  So before we can talk about how the call stack works, we need to understand what a stack data structure is.</p>
+<p data-tx-id="b22"><strong>The stack data structure</strong></p>
+<p data-tx-id="b23">A <strong>data structure</strong> is a programming mechanism for organizing data so that it can be used efficiently.  You’ve already seen several types of data structures, such as arrays and structs.  Both of these data structures provide mechanisms for storing data and accessing that data in an efficient way.  There are many additional data structures that are commonly used in programming, quite a few of which are implemented in the standard library, and a stack is one of those.</p>
+<p data-tx-id="b24">Consider a stack of plates in a cafeteria.  Because each plate is heavy and they are stacked, you can really only do one of three things:</p>
+<ol start="1">
+<li data-tx-id="b25">Look at the surface of the top plate
+</li>
+<li data-tx-id="b26">Take the top plate off the stack (exposing the one underneath, if it exists)
+</li>
+<li data-tx-id="b27">Put a new plate on top of the stack (hiding the one underneath, if it exists)
+</li>
+</ol>
+<p data-tx-id="b28">In computer programming, a stack is a container data structure that holds multiple variables (much like an array).  However, whereas an array lets you access and modify elements in any order you wish (called <strong>random access</strong>), a stack is more limited.  The operations that can be performed on a stack correspond to the three things mentioned above:</p>
+<ol start="1">
+<li data-tx-id="b29">Look at the top item on the stack (usually done via a function called top(), but sometimes called peek())
+</li>
+<li data-tx-id="b30">Take the top item off of the stack (done via a function called pop())
+</li>
+<li data-tx-id="b31">Put a new item on top of the stack (done via a function called push())
+</li>
+</ol>
+<p data-tx-id="b32">A stack is a last-in, first-out (LIFO) structure.  The last item pushed onto the stack will be the first item popped off.  If you put a new plate on top of the stack, the first plate removed from the stack will be the plate you just pushed on last.  Last on, first off.  As items are pushed onto a stack, the stack grows larger -- as items are popped off, the stack grows smaller.</p>
+<p data-tx-id="b33">For example, here’s a short sequence showing how pushing and popping on a stack works:</p>
+<pre>Stack: empty
+Push 1
+Stack: 1
+Push 2
+Stack: 1 2
+Push 3
+Stack: 1 2 3
+Pop
+Stack: 1 2
+Pop
+Stack: 1
+</pre>
+<p data-tx-id="b34">The plate analogy is a pretty good analogy as to how the call stack works, but we can make a better analogy.  Consider a bunch of mailboxes, all stacked on top of each other.  Each mailbox can only hold one item, and all mailboxes start out empty.  Furthermore, each mailbox is nailed to the mailbox below it, so the number of mailboxes can not be changed.  If we can’t change the number of mailboxes, how do we get a stack-like behavior?</p>
+<p data-tx-id="b35">First, we use a marker (like a post-it note) to keep track of where the bottom-most empty mailbox is.  In the beginning, this will be the lowest mailbox (on the bottom of the stack).  When we push an item onto our mailbox stack, we put it in the mailbox that is marked (which is the first empty mailbox), and move the marker up one mailbox.  When we pop an item off the stack, we move the marker down one mailbox (so it’s pointed at the top non-empty mailbox) and remove the item from that mailbox.  Anything below the marker is considered “on the stack”.  Anything at the marker or above the marker is not on the stack.</p>
+<p data-tx-id="b36"><strong>The call stack segment</strong></p>
+<p data-tx-id="b37">The call stack segment holds the memory used for the call stack.  When the application starts, the main() function is pushed on the call stack by the operating system.  Then the program begins executing.</p>
+<p data-tx-id="b38">When a function call is encountered, the function is pushed onto the call stack.  When the current function ends, that function is popped off the call stack (this process is sometimes called <strong>unwinding the stack</strong>).  Thus, by looking at the functions that are currently on the call stack, we can see all of the functions that were called to get to the current point of execution.</p>
+<p data-tx-id="b39">Our mailbox analogy above is fairly analogous to how the call stack works.  The stack itself is a fixed-size chunk of memory addresses.  The mailboxes are memory addresses, and the “items” we’re pushing and popping on the stack are called <strong>stack frames</strong>.  A stack frame keeps track of all of the data associated with one function call.  We’ll talk more about stack frames in a bit.  The “marker” is a register (a small piece of memory in the CPU) known as the stack pointer (sometimes abbreviated “SP”).  The stack pointer keeps track of where the top of the call stack currently is.</p>
+<p data-tx-id="b40">We can make one further optimization: When we pop an item off the call stack, we only have to move the stack pointer down -- we don’t have to clean up or zero the memory used by the popped stack frame (the equivalent of emptying the mailbox).  This memory is no longer considered to be “on the stack” (the stack pointer will be at or below this address), so it won’t be accessed.   If we later push a new stack frame to this same memory, it will overwrite the old value we never cleaned up.</p>
+<p data-tx-id="b41"><strong>The call stack in action</strong></p>
+<p data-tx-id="b42">Let’s examine in more detail how the call stack works.  Here is the sequence of steps that takes place when a function is called:</p>
+<ol start="1">
+<li data-tx-id="b43">The program encounters a function call.</li>
+<li data-tx-id="b44">A stack frame is constructed and pushed on the stack. The stack frame consists of:</li>
+</ol>
+<ul>
+<li data-tx-id="b45">The address of the instruction beyond the function call (called the <strong>return address</strong>).  This is how the CPU remembers where to return to after the called function exits.
+</li>
+<li data-tx-id="b46">All function arguments.
+</li>
+<li data-tx-id="b47">Memory for any local variables
+</li>
+<li data-tx-id="b48">Saved copies of any registers modified by the function that need to be restored when the function returns
+</li>
+</ul>
+<ol start="3">
+<li data-tx-id="b49">The CPU jumps to the function’s start point.
+</li>
+<li data-tx-id="b50">The instructions inside of the function begin executing.
+</li>
+</ol>
+<p data-tx-id="b51">When the function terminates, the following steps happen:</p>
+<ol>
+<li data-tx-id="b52">Registers are restored from the call stack</li>
+<li data-tx-id="b53">The stack frame is popped off the stack.  This frees the memory for all local variables and arguments.</li>
+<li data-tx-id="b54">The return value is handled.</li>
+<li data-tx-id="b55">The CPU resumes execution at the return address.</li>
+</ol>
+<p data-tx-id="b56">Return values can be handled in a number of different ways, depending on the computer’s architecture.  Some architectures include the return value as part of the stack frame.  Others use CPU registers.</p>
+<p data-tx-id="b57">Typically, it is not important to know all the details about how the call stack works.  However, understanding that functions are effectively pushed on the stack when they are called and popped off (unwound) when they return gives you the fundamentals needed to understand recursion, as well as some other concepts that are useful when debugging.</p>
+<p data-tx-id="b58">A technical note: on some architectures, the call stack grows away from memory address 0.  On others, it grows towards memory address 0.  As a consequence, newly pushed stack frames may have a higher or a lower memory address than the previous ones.</p>
+<p data-tx-id="b59"><strong>A quick and dirty call stack example</strong></p>
+<p data-tx-id="b60">Consider the following simple application:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int foo(int x)
+{
+    // b
+    return x;
+} // foo is popped off the call stack here
+
+int main()
+{
+    // a
+    foo(5); // foo is pushed on the call stack here
+    // c
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b61">The call stack looks like the following at the labeled points:</p>
+<p data-tx-id="b62">a:</p>
+<pre>main()
+</pre>
+<p data-tx-id="b63">b:</p>
+<pre>foo() (including parameter x)
+main()
+</pre>
+<p data-tx-id="b64">c:</p>
+<pre>main()
+</pre>
+<p data-tx-id="b65"><strong>Stack overflow</strong></p>
+<p data-tx-id="b66">The stack has a limited size, and consequently can only hold a limited amount of information.  On Visual Studio for Windows, the default stack size is 1MB.  With g++/Clang for Unix variants, it can be as large as 8MB.  If the program tries to put too much information on the stack, stack overflow will result.  <strong>Stack overflow</strong> happens when all the memory in the stack has been allocated -- in that case, further allocations begin overflowing into other sections of memory.</p>
+<p data-tx-id="b67">Stack overflow is generally the result of allocating too many variables on the stack, and/or making too many nested function calls (where function A calls function B calls function C calls function D etc…)  On modern operating systems, overflowing the stack will generally cause your OS to issue an access violation and terminate the program.</p>
+<p data-tx-id="b68">Here is an example program that will likely cause a stack overflow.  You can run it on your system and watch it crash:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int stack[10000000];
+    std::cout &lt;&lt; "hi" &lt;&lt; stack[0]; // we'll use stack[0] here so the compiler won't optimize the array away
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b69">This program tries to allocate a huge (likely 40MB) array on the stack.  Because the stack is not large enough to handle this array, the array allocation overflows into portions of memory the program is not allowed to use.</p>
+<p data-tx-id="b70">On Windows (Visual Studio), this program produces the result:</p>
+<pre>HelloWorld.exe (process 15916) exited with code -1073741571.
+</pre>
+<p data-tx-id="b71">-1073741571 is c0000005 in hex, which is the Windows OS code for an access violation.  Note that “hi” is never printed because the program is terminated prior to that point.</p>
+<p data-tx-id="b72">Here’s another program that will cause a stack overflow for a different reason:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// h/t to reader yellowEmu for the idea of adding a counter
+#include &lt;iostream&gt;
+
+int g_counter{ 0 };
+
+void eatStack()
+{
+    std::cout &lt;&lt; ++g_counter &lt;&lt; ' ';
+
+    // We use a conditional here to avoid compiler warnings about infinite recursion
+    if (g_counter &gt; 0)
+        eatStack(); // note that eatStack() calls itself
+
+    // Needed to prevent compiler from doing tail-call optimization
+    std::cout &lt;&lt; "hi";
+}
+
+int main()
+{
+    eatStack();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b73">In the above program, a stack frame is pushed on the stack every time function eatStack() is called.  Since eatStack() calls itself (and never returns to the caller), eventually the stack will run out of memory and cause an overflow.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b74">Author’s note</p>
+<p data-tx-id="b75">When run on the author’s Windows 10 machine (from within the Visual Studio Community IDE), eatStack() crashed after 4848 calls in debug mode, and 128,679 calls in release mode.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b76">Related content</p>
+<p data-tx-id="b77">We talk more about functions that call themselves in upcoming lesson <a href="cpp-tutorial__recursion.html">20.3 -- Recursion</a>.
+</p></div>
+<p data-tx-id="b78">The stack has advantages and disadvantages:</p>
+<ul>
+<li data-tx-id="b79">Allocating memory on the stack is comparatively fast.</li>
+<li data-tx-id="b80">Memory allocated on the stack stays in scope as long as it is on the stack.  It is destroyed when it is popped off the stack.
+</li><li data-tx-id="b81">All memory allocated on the stack is known at compile time.  Consequently, this memory can be accessed directly through a variable.
+</li><li data-tx-id="b82">Because the stack is relatively small, it is generally not a good idea to do anything that eats up lots of stack space.  This includes allocating or copying large arrays or other memory-intensive structures.
+</li></ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b83">Author’s note</p>
+<p data-tx-id="b84"><a href="cpp-tutorial__introduction-to-objects-and-variables.html#comment-560618">This comment</a> has some additional (simplified) information about how variables on the stack are laid out and receive actual memory addresses at runtime.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__recursion.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b85">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b86">
+<span class="nav-button-lesson-number">20.3</span>Recursion
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b87">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__function-pointers.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b88">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b89">
+<span class="nav-button-lesson-number">20.1</span>Function Pointers
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

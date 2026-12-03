@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9.4 — 错误的检测与处理 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/detecting-and-handling-errors/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">9.4 — 错误的检测与处理</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在第 <a href="cpp-tutorial__common-semantic-errors-in-c.html">9.3 课——C++ 中常见的语义错误</a> 中，我们介绍了 C++ 初学者使用该语言时会遇到的许多常见语义错误。如果错误源于误用语言特性或逻辑错误，只需修正错误即可。</p>
+<p data-tx-id="b2">但程序中的大多数错误并不是由于无意中误用语言特性而发生的，而是由于程序员作出了错误的假设和（或）缺少适当的错误检测与处理。</p>
+<p data-tx-id="b3">例如，在一个用于查询学生成绩的函数中，你可能假设：</p>
+<ul>
+<li data-tx-id="b4">被查询的学生一定存在。</li>
+<li data-tx-id="b5">所有学生的名字都是唯一的。</li>
+<li data-tx-id="b6">班级使用字母评分（而不是通过／不通过）。</li>
+</ul>
+<p data-tx-id="b7">如果这些假设中有任何一项不成立，会发生什么？如果程序员没有预想到这些情况，程序在遇到它们时很可能出现故障或崩溃（通常发生在函数写完很久之后的某个时间）。</p>
+<p data-tx-id="b8">假设错误通常发生在以下三个关键位置：</p>
+<ul>
+<li data-tx-id="b9">函数返回时，程序员可能假设被调用的函数执行成功了，实际上却没有。</li>
+<li data-tx-id="b10">程序接收输入时（来自用户或文件），程序员可能假设输入格式正确且语义有效，实际上却不是。</li>
+<li data-tx-id="b11">函数被调用时，程序员可能假设实参在语义上有效，实际上却不是。</li>
+</ul>
+<p data-tx-id="b12">许多新程序员编写代码后只测试 <strong>happy path</strong>：也就是没有错误的情况。但你也应该为可能出现问题的 <strong>sad path</strong> 制定计划并进行测试。在第 <a href="cpp-tutorial__finding-issues-before-they-become-problems.html">3.10 课——在问题发生前发现隐患</a> 中，我们将 <strong>defensive programming</strong> 定义为尝试预见软件可能被最终用户或开发人员（程序员本人或其他人）误用的所有方式。一旦预见（或发现）某种误用，接下来就要处理它。</p>
+<p data-tx-id="b13">本课将讨论函数内部的错误处理策略（即发生问题时该怎么做）。在后续课程中，我们会讨论如何验证用户输入，然后介绍一个有用的工具，帮助记录并验证假设。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-0" style="clear: both">处理函数中的错误</p>
+<p data-tx-id="b15">函数可能因各种原因失败：调用方可能传入无效值作为实参，或函数体内部可能发生错误。例如，如果找不到文件，用于打开文件以供读取的函数就可能失败。</p>
+<p data-tx-id="b16">发生这种情况时，你有不少选择。没有一种处理错误的最佳方法——具体取决于问题的性质，以及问题是否可以修复。</p>
+<p data-tx-id="b17">一般来说有 4 种策略：</p>
+<ul>
+<li data-tx-id="b18">在函数内部处理错误</li>
+<li data-tx-id="b19">将错误传回调用方处理</li>
+<li data-tx-id="b20">终止程序</li>
+<li data-tx-id="b21">抛出异常</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-1" style="clear: both">在函数内部处理错误</p>
+<p data-tx-id="b23">如果可能，最好的策略是在发生错误的同一个函数中恢复，以便在不影响函数外部代码的情况下限制并纠正错误。这里有两个选择：重试直到成功，或取消正在执行的操作。</p>
+<p data-tx-id="b24">如果错误是由于程序无法控制的因素造成的，程序可以重试直到成功。例如，如果程序需要互联网连接，而用户断开了连接，程序可以显示警告，然后用循环定期重新检查网络连接。又如，如果用户输入无效，程序可以要求用户重试，并循环直到用户成功输入有效内容。下一课（<a href="cpp-tutorial__stdcin-and-handling-invalid-input.html">9.5 — std::cin 与无效输入的处理</a>）会展示处理无效输入和使用循环重试的例子。</p>
+<p data-tx-id="b25">另一种策略是直接忽略错误和（或）取消操作。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Silent failure if y=0
+void printIntDivision(int x, int y)
+{
+    if (y != 0)
+        std::cout &lt;&lt; x / y;
+}</code></pre>
+<p data-tx-id="b26">在上面的例子中，如果用户为 <code>y</code> 传入了无效值，我们就直接忽略打印除法结果的请求。这样做的主要问题是调用方或用户无法知道发生了错误。此时，打印错误信息可能会有帮助：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printIntDivision(int x, int y)
+{
+    if (y != 0)
+        std::cout &lt;&lt; x / y;
+    else
+        std::cout &lt;&lt; "Error: Could not divide by zero\n";
+}</code></pre>
+<p data-tx-id="b27">但如果调用函数期望被调用函数产生返回值或某种有用的副作用，那么直接忽略错误可能就不可行。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-2" style="clear: both">将错误传回调用方</p>
+<p data-tx-id="b29">很多情况下，在检测到错误的函数中处理错误并不合理。例如，考虑以下函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int doIntDivision(int x, int y)
+{
+    return x / y;
+}</code></pre>
+<p data-tx-id="b30">如果 <code>y</code> 是 <code>0</code>，我们该怎么办？不能直接跳过程序逻辑，因为函数需要返回一个值。也不应要求用户为 <code>y</code> 输入新值，因为这是一个计算函数，而在其中引入输入例程不一定适合调用该函数的程序。</p>
+<p data-tx-id="b31">在这种情况下，最好的选择可能是将错误传回调用方，希望调用方能够处理它。</p>
+<p data-tx-id="b32">我们该怎么做呢？</p>
+<p data-tx-id="b33">如果函数的返回类型是 <code>void</code>，可以将其改为返回 <code>bool</code>，以表示成功或失败。例如，原来是：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printIntDivision(int x, int y)
+{
+    if (y != 0)
+        std::cout &lt;&lt; x / y;
+    else
+        std::cout &lt;&lt; "Error: Could not divide by zero\n";
+}</code></pre>
+<p data-tx-id="b34">可以改为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool printIntDivision(int x, int y)
+{
+    if (y == 0)
+    {
+        std::cout &lt;&lt; "Error: could not divide by zero\n";
+        return false;
+    }
+    
+    std::cout &lt;&lt; x / y;
+
+    return true;
+}</code></pre>
+<p data-tx-id="b35">这样，调用方就可以检查返回值，判断函数是否因某种原因失败。</p>
+<p data-tx-id="b36">如果函数返回普通值，情况就稍微复杂一些。在某些情况下，返回值的完整范围并未被用到。此时可以用正常情况下不可能出现的返回值表示错误。例如，考虑以下函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// The reciprocal of x is 1/x
+double reciprocal(double x)
+{
+    return 1.0 / x;
+}</code></pre>
+<p data-tx-id="b37">某个数 <code>x</code> 的倒数定义为 <code>1/x</code>，一个数乘以其倒数等于 1。</p>
+<p data-tx-id="b38">但是，如果用户以 <code>reciprocal(0.0)</code> 调用该函数，会发生什么？我们会遇到 <code>divide by zero</code> 错误并导致程序崩溃，因此显然应该防范这种情况。但函数必须返回一个 double 值，那么应该返回什么？事实证明，该函数永远不会将 <code>0.0</code> 作为合法结果，所以我们可以返回 <code>0.0</code> 来表示错误。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// The reciprocal of x is 1/x, returns 0.0 if x=0
+constexpr double error_no_reciprocal { 0.0 }; // could also be placed in namespace
+
+double reciprocal(double x)
+{
+    if (x == 0.0)
+       return error_no_reciprocal;
+
+    return 1.0 / x;
+}</code></pre>
+<p data-tx-id="b39"><strong>sentinel value</strong>（哨兵值）是在函数或算法的上下文中具有某种特殊含义的值。在上面的 <code>reciprocal()</code> 函数中，<code>0.0</code> 是表示函数失败的 sentinel value。调用方可以检查返回值是否与该值匹配；如果匹配，就知道函数失败了。虽然函数通常直接返回 sentinel value，但返回一个描述该值的常量可以提高可读性。</p>
+<p data-tx-id="b40">但是，如果函数可能产生完整范围内的所有返回值，那么使用 sentinel value 表示错误就有问题（因为调用方无法区分返回值是有效值还是错误值）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">相关内容</p>
+<p data-tx-id="b42">此时，返回 <code>std::optional</code>（或 <code>std::expected</code>）是更好的选择。我们会在第 <a href="cpp-tutorial__stdoptional.html">12.15 课——std::optional</a> 中介绍 <code>std::optional</code>。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b43" id="sec-3" style="clear: both">致命错误</p>
+<p data-tx-id="b44">如果错误严重到程序无法继续正常运行，则称为<strong>不可恢复错误（non-recoverable error）</strong>（也称为 <strong>fatal error</strong>，即致命错误）。此时最好的做法是终止程序。如果代码位于 <code>main()</code> 或由 <code>main()</code> 直接调用的函数中，最好的做法是让 <code>main()</code> 返回非零状态码。但如果代码位于多层嵌套的子函数深处，将错误一直传回 <code>main()</code> 可能不方便或不可能。此时可以使用 <code>halt statement</code>（如 <code>std::exit()</code>）。</p>
+<p data-tx-id="b45">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double doIntDivision(int x, int y)
+{
+    if (y == 0)
+    {
+        std::cout &lt;&lt; "Error: Could not divide by zero\n";
+        std::exit(1);
+    }
+    return x / y;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-4" style="clear: both">异常</p>
+<p data-tx-id="b47">由于将错误从函数返回给调用方比较复杂（而多种不同的做法会导致不一致，不一致又会导致错误），C++ 提供了一种完全独立的方式来将错误传回调用方：<code>exceptions</code>。</p>
+<p data-tx-id="b48">基本思路是，发生错误时会“抛出”一个异常。如果当前函数没有“捕获”该错误，函数的调用方就有机会捕获它。如果调用方也没有捕获，调用方的调用方又有机会捕获。错误沿调用栈逐层向上传递，直到被捕获并处理（此时执行正常继续），或者直到 main() 未能处理该错误（此时程序因 exception 错误而终止）。</p>
+<p data-tx-id="b49">我们在本教程系列的 <a href="../index.html">第 27 章</a> 中介绍异常处理。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b50" id="sec-5" style="clear: both">何时使用 <code>std::cout</code>、<code>std::cerr</code> 或日志</p>
+<p data-tx-id="b51">在第 <a href="cpp-tutorial__basic-debugging-tactics.html">3.4 课——基本调试技巧</a> 中，我们介绍了 <code>std::cerr</code>。你可能想知道何时应该（或是否应该）使用 <code>std::cerr</code>、<code>std::cout</code> 或将日志写入文本文件。</p>
+<p data-tx-id="b52">默认情况下，<code>std::cout</code> 和 <code>std::cerr</code> 都会向控制台打印文本。但现代操作系统提供了将输出流重定向到文件的方法，以便捕获输出，供以后查看或自动处理。</p>
+<p data-tx-id="b53">为了便于讨论，区分两种应用程序很有用：</p>
+<ul>
+<li data-tx-id="b54"><strong>交互式应用程序</strong>是用户运行后会与之交互的应用程序。大多数独立应用程序，如游戏和音乐应用，都属于这一类。</li>
+<li data-tx-id="b55"><strong>非交互式应用程序</strong>运行时不需要用户交互。这些程序的输出可能用作另一个应用程序的输入。</li>
+</ul>
+<p data-tx-id="b56">非交互式应用程序又有两种：</p>
+<ul>
+<li data-tx-id="b57"><strong>工具</strong>是非交互式应用程序，通常为立即产生某个结果而启动，并在产生结果后终止。例如 Unix 的 grep 命令，这是一个在文本中搜索匹配特定模式的行的工具。</li>
+<li data-tx-id="b58"><strong>服务</strong>是通常在后台静默运行、执行持续性功能的非交互式应用程序。例如病毒扫描程序。</li>
+</ul>
+<p data-tx-id="b59">以下是一些经验法则：</p>
+<ul>
+<li data-tx-id="b60">对所有面向用户的常规文本使用 <code>std::cout</code>。</li>
+<li data-tx-id="b61">对于交互式程序，使用 <code>std::cout</code> 输出面向用户的普通错误消息（例如“输入无效”）。使用 <code>std::cerr</code> 或日志文件记录有助于诊断问题、但普通用户可能不感兴趣的状态和诊断信息。这可以包括技术性警告和错误（例如函数 x 收到了错误输入）、状态更新（例如成功打开文件 x、连接互联网服务 x 失败）、长时间任务的完成百分比（例如编码完成 50%）等。</li>
+<li data-tx-id="b62">对于非交互式程序（工具或服务），<code>std::cerr</code> 仅用于错误输出（例如无法打开文件 x）。这样可以将错误与正常输出分开显示或解析。</li>
+<li data-tx-id="b63">对于任何具有事务性质的应用程序（例如处理特定事件的交互式网页浏览器或非交互式 Web 服务器），使用日志文件记录事件的事务日志，供以后查看。日志可以包括正在处理的文件、完成百分比更新、开始某些计算阶段时的时间戳、警告和错误消息等。</li>
+</ul>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdcin-and-handling-invalid-input.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b64">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b65"><span class="nav-button-lesson-number">9.5</span>std::cin 与无效输入的处理</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__common-semantic-errors-in-c.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b67">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b68"><span class="nav-button-lesson-number">9.3</span>C++ 中常见的语义错误</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

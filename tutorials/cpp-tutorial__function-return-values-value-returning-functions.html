@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.2 — 函数返回值（有返回值函数） - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/function-return-values-value-returning-functions/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">2.2 — 函数返回值（有返回值函数）</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">考虑下面这个程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	// get a value from the user
+	std::cout &lt;&lt; "Enter an integer: ";
+	int num{};
+	std::cin &gt;&gt; num;
+
+	// print the value doubled
+	std::cout &lt;&lt; num &lt;&lt; " doubled is: " &lt;&lt; num * 2 &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b2">这个程序由概念上的两部分组成：首先，我们从用户那里获取一个值；然后，我们告诉用户这个值的两倍是多少。</p>
+<p data-tx-id="b3">虽然这个程序足够简单，不需要拆分成多个函数，但如果我们想拆呢？从用户那里获取一个整数值是希望程序完成的一项明确任务，因此它非常适合做成一个函数。</p>
+<p data-tx-id="b4">那么我们来写一个程序实现它：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// This program doesn't work
+#include &lt;iostream&gt;
+
+void getValueFromUser()
+{
+ 	std::cout &lt;&lt; "Enter an integer: ";
+	int input{};
+	std::cin &gt;&gt; input;  
+}
+
+int main()
+{
+	getValueFromUser(); // Ask user for input
+
+	int num{}; // How do we get the value from getValueFromUser() and use it to initialize this variable?
+
+	std::cout &lt;&lt; num &lt;&lt; " doubled is: " &lt;&lt; num * 2 &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b5">虽然这个程序是一次很好的尝试，但它并不能正常工作。</p>
+<p data-tx-id="b6">当调用函数 <code>getValueFromUser</code> 时，系统会按预期要求用户输入一个整数。但当 <code>getValueFromUser</code> 终止、控制权返回给 <code>main</code> 时，用户输入的值就丢失了。变量 <code>num</code> 从未被初始化为用户输入的值，因此程序总是打印出答案 <code>0</code>。</p>
+<p data-tx-id="b7">我们缺少的是某种让 <code>getValueFromUser</code> 把用户输入的值返回给 <code>main</code> 的机制，这样 <code>main</code> 才能使用该数据。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">返回值（Return values）</p>
+<p data-tx-id="b9">当你编写用户自定义函数时，你可以决定函数是否要向调用方返回一个值。要向调用方返回一个值，需要做两件事。</p>
+<p data-tx-id="b10">首先，你的函数必须指明将返回什么类型的值。这通过设置函数的<strong>返回类型（return type）</strong>来完成，即定义在函数名之前的类型。在上面的例子中，函数 <code>getValueFromUser</code> 的返回类型是 <code>void</code>（表示不会向调用方返回任何值），而函数 <code>main</code> 的返回类型是 <code>int</code>（表示将向调用方返回一个 <code>int</code> 类型的值）。注意，这并不决定具体返回哪个值——它只决定将返回什么<em>类型</em>的值。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">相关内容</p>
+<p data-tx-id="b12">我们在下一课（<a href="cpp-tutorial__void-functions-non-value-returning-functions.html">2.3 -- Void 函数 (non-value returning functions)</a>）中进一步探讨返回 <code>void</code> 的函数。</p></div>
+<p data-tx-id="b13">其次，在将要返回值的函数内部，我们使用 <strong>return 语句（return statement）</strong>来指明返回给调用方的具体值。return 语句由 <code>return</code> 关键字、后跟一个表达式（有时称为<strong>返回表达式，return 表达式</strong>）以及末尾的分号组成。</p>
+<p data-tx-id="b14">当执行 return 语句时：</p>
+<ul>
+<li data-tx-id="b15">返回表达式会被求值以产生一个值。</li>
+<li data-tx-id="b16">返回表达式产生的值会被拷贝回调用方。这份拷贝称为该函数的<strong>返回值（return value）</strong>。</li>
+<li data-tx-id="b17">函数退出，控制权返回给调用方。</li>
+</ul>
+<p data-tx-id="b18">将拷贝的值返回给调用方的过程称为<strong>按值返回（return by value）</strong>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">术语说明（Nomenclature）</p>
+<p data-tx-id="b20">返回表达式产生要返回的值。返回值是该值的一份拷贝。</p></div>
+<p data-tx-id="b21">有返回值函数每次被调用时都会返回一个值。</p>
+<p data-tx-id="b22">让我们来看一个返回整数值的简单函数，以及一个调用它的示例程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// int is the return type
+// A return type of int means the function will return some integer value to the caller (the specific value is not specified here)
+int returnFive()
+{
+    // the return statement provides the value that will be returned
+    return 5; // return the value 5 back to the caller
+}
+
+int main()
+{
+    std::cout &lt;&lt; returnFive() &lt;&lt; '\n'; // prints 5
+    std::cout &lt;&lt; returnFive() + 2 &lt;&lt; '\n'; // prints 7
+
+    returnFive(); // okay: the value 5 is returned, but is ignored since main() doesn't do anything with it
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b23">运行时，该程序打印：</p>
+<pre>5
+7
+</pre>
+<p data-tx-id="b24">执行从 <code>main</code> 顶部开始。在第一条语句中，对 <code>returnFive()</code> 的函数调用被求值，导致函数 <code>returnFive()</code> 被调用。返回表达式 <code>5</code> 被求值为值 <code>5</code>，该值返回给调用方，并通过 <code>std::cout</code> 打印到控制台。</p>
+<p data-tx-id="b25">在第二个函数调用中，对 <code>returnFive</code> 的函数调用被求值，导致函数 <code>returnFive</code> 再次被调用。函数 <code>returnFive</code> 将值 <code>5</code> 返回给调用方。表达式 <code>5 + 2</code> 被求值为结果 <code>7</code>，随后通过 <code>std::cout</code> 打印到控制台。</p>
+<p data-tx-id="b26">在第三条语句中，函数 <code>returnFive</code> 再次被调用，同样将值 <code>5</code> 返回给调用方。然而，函数 <code>main</code> 没有对这个返回值做任何处理，所以接下来什么也没发生（返回值被忽略了）。</p>
+<p data-tx-id="b27">注意：除非调用方通过 <code>std::cout</code> 将返回值发送到控制台，否则返回值不会被打印出来。在上面最后一种情况中，返回值没有被发送给 <code>std::cout</code>，因此什么也没有打印。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b28">小贴士（Tip）</p>
+<p data-tx-id="b29">当被调用的函数返回一个值时，调用方可以决定在表达式或语句中使用该值（例如用它初始化一个变量，或发送给 <code>std::cout</code>），也可以忽略它（不做任何其他事）。如果调用方忽略了返回值，该值就会被丢弃（不会对它做任何处理）。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-1" style="clear: both">修复我们之前的挑战程序</p>
+<p data-tx-id="b31">理解了这一点后，我们就可以修复本课开头给出的程序了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValueFromUser() // this function now returns an integer value
+{
+ 	std::cout &lt;&lt; "Enter an integer: ";
+	int input{};
+	std::cin &gt;&gt; input;  
+
+	return input; // return the value the user entered back to the caller
+}
+
+int main()
+{
+	int num { getValueFromUser() }; // initialize num with the return value of getValueFromUser()
+
+	std::cout &lt;&lt; num &lt;&lt; " doubled is: " &lt;&lt; num * 2 &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b32">当这个程序执行时，<code>main</code> 中的第一条语句会创建一个名为 <code>num</code> 的 <code>int</code> 变量。当程序准备初始化 <code>num</code> 时，会发现这里有一个对 <code>getValueFromUser()</code> 的函数调用，于是它会去执行该函数。函数 <code>getValueFromUser</code> 要求用户输入一个值，然后将该值返回给调用方（<code>main()</code>）。这个返回值被用作变量 <code>num</code> 的初始值。随后 <code>num</code> 就可以在 <code>main()</code> 中按需使用任意多次。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">小贴士（Tip）</p>
+<p data-tx-id="b34">如果你需要多次使用某次函数调用的返回值，请用该返回值初始化一个变量，然后根据需要多次使用该变量。</p></div>
+<p data-tx-id="b35">自己编译这个程序并运行几次，向自己证明它确实能正常工作。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b36" id="sec-2" style="clear: both">重新审视 main()</p>
+<p data-tx-id="b37">你现在已经具备了理解 <code>main()</code> 函数实际如何工作的概念工具。当程序被执行时，操作系统会对 <code>main()</code> 发起一次函数调用。随后执行流程跳转到 <code>main()</code> 的顶部。<code>main()</code> 中的语句按顺序依次执行。最后，<code>main()</code> 返回一个整数值（通常是 <code>0</code>），你的程序随之终止。</p>
+<p data-tx-id="b38">在 C++ 中，对 <code>main()</code> 有两项特殊要求：</p>
+<ul>
+<li data-tx-id="b39"><code>main()</code> 必须返回一个 <code>int</code>。</li>
+<li data-tx-id="b40">不允许显式调用 <code>main()</code> 函数。</li>
+</ul>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo()
+{
+    main(); // Compile error: main not allowed to be called explicitly
+}
+
+void main() // Compile error: main not allowed to have non-int return type
+{
+    foo();
+}</code></pre>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">核心洞见（Key insight）</p>
+<p data-tx-id="b42">C 语言确实允许显式调用 <code>main()</code>，因此某些 C++ 编译器出于兼容性原因也会允许这样做。</p></div>
+<p data-tx-id="b43">目前来说，你也应该把 <code>main()</code> 函数定义在代码文件的底部（其他函数的下方），并避免显式调用它。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b44">进阶阅读</p>
+<p data-tx-id="b45">认为 <code>main</code> 总是第一个执行的函数是一个常见误解。</p>
+<p data-tx-id="b46">全局变量在 <code>main</code> 执行之前就已经初始化了。如果这类变量的初始化器调用了某个函数，那么该函数就会在 <code>main</code> 之前执行。我们在第 <a href="cpp-tutorial__introduction-to-global-variables.html">7.4 -- Introduction to 全局变量</a> 课中讨论全局变量。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-3" style="clear: both">状态码（Status codes）</p>
+<p data-tx-id="b48">你可能想知道为什么我们从 <code>main()</code> 返回 0，以及什么时候可能会返回其他值。</p>
+<p data-tx-id="b49">来自 <code>main()</code> 的返回值有时称为<strong>状态码（status code）</strong>（较少情况下称为<strong>退出码，exit code</strong>，极少数情况下称为<strong>返回码，return code</strong>）。状态码用于发信号表明你的程序是成功运行还是失败。</p>
+<p data-tx-id="b50">按照惯例，状态码 <code>0</code> 表示程序正常运行（意味着程序按预期执行并表现）。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b51">最佳实践（Best practice）</p>
+<p data-tx-id="b52">如果程序正常运行，你的 <code>main</code> 函数应当返回值 <code>0</code>。</p></div>
+<p data-tx-id="b53">非零状态码通常用于表示某种失败（虽然这在大多数操作系统上都能正常工作，但严格来说，它并不能保证具备跨平台可移植性）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b54">进阶阅读</p>
+<p data-tx-id="b55">C++ 标准仅定义了 3 个状态码的含义：<code>0</code>、<code>EXIT_SUCCESS</code> 和 <code>EXIT_FAILURE</code>。<code>0</code> 和 <code>EXIT_SUCCESS</code> 都表示程序执行成功；<code>EXIT_FAILURE</code> 表示程序未能成功执行。</p>
+<p data-tx-id="b56"><code>EXIT_SUCCESS</code> 和 <code>EXIT_FAILURE</code> 是定义在 &lt;cstdlib&gt; 头文件中的预处理宏：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstdlib&gt; // for EXIT_SUCCESS and EXIT_FAILURE
+
+int main()
+{
+    return EXIT_SUCCESS;
+}</code></pre>
+<p data-tx-id="b57">如果你想最大化可移植性，应当只使用 <code>0</code> 或 <code>EXIT_SUCCESS</code> 表示成功终止，或使用 <code>EXIT_FAILURE</code> 表示失败终止。</p>
+<p data-tx-id="b58">我们在第 <a href="cpp-tutorial__introduction-to-the-preprocessor.html">2.10 -- Introduction to the 预处理器</a> 课中介绍预处理器和预处理宏。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b59">顺带一提……</p>
+<p data-tx-id="b60">状态码会传回给操作系统。操作系统通常会将该状态码提供给启动了这个程序的任何上级程序。这为启动另一个程序的程序提供了一种粗略的机制，以判断被启动的程序是否成功运行。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b61" id="sec-4" style="clear: both">有返回值函数若不返回值将导致未定义行为</p>
+<p data-tx-id="b62">返回值的函数称为<strong>有返回值函数（value-returning function）</strong>。只要返回类型不是 <code>void</code>，该函数就是有返回值函数。</p>
+<p data-tx-id="b63">有返回值函数<em>必须</em>（使用 return 语句）返回一个该类型的值，否则将导致未定义行为。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b64">相关内容</p>
+<p data-tx-id="b65">我们在第 <a href="cpp-tutorial__uninitialized-variables-and-undefined-behavior.html">1.6 -- 未初始化变量 and 未定义行为</a> 课中讨论了未定义行为。</p></div>
+<p data-tx-id="b66">下面是一个会产生未定义行为的函数示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValueFromUserUB() // this function returns an integer value
+{
+ 	std::cout &lt;&lt; "Enter an integer: ";
+	int input{};
+	std::cin &gt;&gt; input;
+
+	// note: no return statement
+}
+
+int main()
+{
+	int num { getValueFromUserUB() }; // initialize num with the return value of getValueFromUserUB()
+
+	std::cout &lt;&lt; num &lt;&lt; " doubled is: " &lt;&lt; num * 2 &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b67">现代编译器应当会生成一条警告，因为 <code>getValueFromUserUB</code> 被定义为返回 <code>int</code>，但却没有提供 return 语句。运行这样的程序会产生未定义行为，因为 <code>getValueFromUserUB()</code> 是一个没有返回值的有返回值函数。</p>
+<p data-tx-id="b68">在大多数情况下，编译器能检测出你忘记返回值了。然而，在一些复杂情况下，编译器可能无法准确判断你的函数是否在所有路径下都返回了值，因此你不应该依赖编译器来兜底。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b69">最佳实践（Best practice）</p>
+<p data-tx-id="b70">确保你所有非 void 返回类型的函数在所有情况下都返回一个值。</p>
+<p data-tx-id="b71">未从有返回值函数中返回值将导致未定义行为。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b72" id="sec-5" style="clear: both">如果未提供 return 语句，main 函数将隐式返回 0</p>
+<p data-tx-id="b73">“有返回值函数必须通过 return 语句返回值”这一规则的唯一例外是 <code>main()</code> 函数。如果没有提供 return 语句，<code>main()</code> 函数会隐式返回值 <code>0</code>。话虽如此，最佳实践依然是从 <code>main</code> 中显式返回一个值，既能表明你的意图，又能与其他函数保持一致（其他函数若未指定返回值会触发未定义行为）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b74" id="sec-6" style="clear: both">函数只能返回单个值</p>
+<p data-tx-id="b75">有返回值函数每次被调用时，只能向调用方返回单个值。</p>
+<p data-tx-id="b76">注意，return 语句中提供的值不必是字面量——它可以是任何有效表达式的结果，包括变量，甚至是对另一个返回值的函数的调用。在上面的 <code>getValueFromUser()</code> 例子中，我们返回了保存用户输入数字的变量 <code>input</code>。</p>
+<p data-tx-id="b77">有多种方法可以绕过函数只能返回单个值的限制，我们将在后续课程中介绍。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b78" id="sec-7" style="clear: both">函数作者可以决定返回值的含义</p>
+<p data-tx-id="b79">函数返回值的含义由函数作者决定。有些函数将返回值用作状态码，以表明操作成功或失败；另一些函数返回一个计算或选出的值；还有些函数什么都不返回（我们将在下一课看到这些例子）。</p>
+<p data-tx-id="b80">由于这里的可能性多种多样，最好用注释为你的函数写明返回值的含义。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Function asks user to enter a value
+// Return value is the integer entered by the user from the keyboard
+int getValueFromUser()
+{
+ 	std::cout &lt;&lt; "Enter an integer: ";
+	int input{};
+	std::cin &gt;&gt; input;  
+
+	return input; // return the value the user entered back to the caller
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b81" id="sec-8" style="clear: both">复用函数（Reusing functions）</p>
+<p data-tx-id="b82">现在我们可以演示一个函数复用的好例子。考虑以下程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	int x{};
+	std::cout &lt;&lt; "Enter an integer: ";
+	std::cin &gt;&gt; x; 
+
+	int y{};
+	std::cout &lt;&lt; "Enter an integer: ";
+	std::cin &gt;&gt; y; 
+
+	std::cout &lt;&lt; x &lt;&lt; " + " &lt;&lt; y &lt;&lt; " = " &lt;&lt; x + y &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b83">虽然这个程序能正常工作，但它有点冗余。事实上，这个程序违反了优秀编程的核心原则之一：<strong>Don’t Repeat Yourself</strong>（不要重复自己，通常简称为 <strong>DRY</strong>）。</p>
+<p data-tx-id="b84">为什么重复代码不好？如果我们想把文本“Enter an integer:”改成别的内容，就不得不在两处地方同时更新。而如果我们要初始化 10 个变量而不是 2 个呢？那就会产生大量冗余代码（让程序更长、更难理解），而且极易在复制修改时引入拼写错误。</p>
+<p data-tx-id="b85">让我们更新这个程序，使用我们上面开发的 <code>getValueFromUser</code> 函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValueFromUser()
+{
+ 	std::cout &lt;&lt; "Enter an integer: ";
+	int input{};
+	std::cin &gt;&gt; input;  
+
+	return input;
+}
+
+int main()
+{
+    int x{ getValueFromUser() }; // first call to getValueFromUser
+    int y{ getValueFromUser() }; // second call to getValueFromUser
+
+    std::cout &lt;&lt; x &lt;&lt; " + " &lt;&lt; y &lt;&lt; " = " &lt;&lt; x + y &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b86">该程序产生以下输出：</p>
+<pre>Enter an integer: 5
+Enter an integer: 7
+5 + 7 = 12
+</pre>
+<p data-tx-id="b87">在这个程序中，我们调用了两次 <code>getValueFromUser</code>，一次用来初始化变量 <code>x</code>，另一次用来初始化变量 <code>y</code>。这省去了复制获取用户输入代码的麻烦，也降低了出错的概率。一旦我们确认 <code>getValueFromUser</code> 工作正常，就可以随心所欲地调用它任意多次。</p>
+<p data-tx-id="b88">这就是模块化编程的精髓：编写一个函数、测试它、确保它工作正常，然后就能放心地在需要时多次复用它，而且它会一直正常工作（只要我们不去修改这个函数——一旦修改了，就需要重新测试它）。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b89">最佳实践（Best practice）</p>
+<p data-tx-id="b90">遵循 DRY 原则：“不要重复自己（Don’t repeat yourself）”。如果你需要不止一次地做某件事，请考虑如何修改代码以尽可能消除冗余。变量可以用来存储需要多次使用的计算结果（这样就不必重复计算）；函数可以用来定义我们想多次执行的语句序列；而循环（我们将在后面章节介绍）可以用来多次执行一条语句。</p>
+<p data-tx-id="b91">像所有最佳实践一样，DRY 只是一条指导方针，而非绝对教条。读者 Yariv <a href="cpp-tutorial__function-return-values-value-returning-functions.html#comment-593257">指出</a>，当代码被拆分成过小的碎片时，DRY 反而会损害整体的可读性。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b92">顺带一提……</p>
+<p data-tx-id="b93">DRY 的（戏谑）反义词是 WET（“Write everything twice”，所有东西写两遍）。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b94" id="sec-9" style="clear: both">总结</p>
+<p data-tx-id="b95">返回值为函数提供了一种向函数调用方返回单个值的方式。</p>
+<p data-tx-id="b96">函数提供了一种尽量减少程序中代码冗余的方式。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b97" id="sec-10" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b98" style="clear: both">问题 #1</p>
+<p data-tx-id="b99">检查（不要编译）以下每个程序。判断程序会输出什么，或者是否会产生编译错误。</p>
+<p data-tx-id="b100">假设你已经关闭了“将警告视为错误”。</p>
+<p data-tx-id="b101">1a)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int return7()
+{
+    return 7;
+}
+
+int return9()
+{
+    return 9;
+}
+
+int main()
+{
+    std::cout &lt;&lt; return7() + return9() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b102"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none"><p data-tx-id="b103">该程序打印数字 16。</p></div>
+<p data-tx-id="b104">1b)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int return7()
+{
+    return 7;
+
+    int return9()
+    {
+        return 9;
+    }
+}
+
+int main()
+{
+    std::cout &lt;&lt; return7() + return9() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b105"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none"><p data-tx-id="b106">该程序无法编译。不允许嵌套函数。</p></div>
+<p data-tx-id="b107">1c)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int return7()
+{
+    return 7;
+}
+
+int return9()
+{
+    return 9;
+}
+
+int main()
+{
+    return7();
+    return9();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b108"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none"><p data-tx-id="b109">该程序可以编译，但不会产生任何输出。函数的返回值没有被用于任何地方（因此被丢弃了）。</p></div>
+<p data-tx-id="b110">1d)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getNumbers()
+{
+    return 5;
+    return 7;
+}
+
+int main()
+{
+    std::cout &lt;&lt; getNumbers() &lt;&lt; '\n';
+    std::cout &lt;&lt; getNumbers() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b111"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none"><p data-tx-id="b112">该程序打印两次 5（分两行）。两次调用函数 <code>getNumbers()</code> 时，<code>return 5;</code> 语句都会执行，程序将值 5 返回给调用方。<code>return 7;</code> 语句永远不会执行。</p></div>
+<p data-tx-id="b113">1e)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int return 5()
+{
+    return 5;
+}
+
+int main()
+{
+    std::cout &lt;&lt; return 5() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b114"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none"><p data-tx-id="b115">该程序无法编译，因为函数名称无效。我们在第 <a href="cpp-tutorial__keywords-and-naming-identifiers.html#rules">1.7 -- 关键字 and naming identifiers</a> 课中讨论过命名规则。</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b116" style="clear: both">问题 #2</p>
+<p data-tx-id="b117">“DRY”代表什么，为什么遵循它是一个有用的实践？</p>
+<p data-tx-id="b118"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none"><p data-tx-id="b119">DRY 代表“Don’不要重复自己（t Repeat Yourself）”。它是一种以尽量减少代码冗余的方式编写代码的实践。这会使你的程序更简洁、更不容易出错，也更易于维护。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__void-functions-non-value-returning-functions.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b120">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b121"><span class="nav-button-lesson-number">2.3</span>Void 函数（无返回值函数）</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-functions.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b123">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b124"><span class="nav-button-lesson-number">2.1</span>函数简介</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14.17 — constexpr 聚合类型与类 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/constexpr-aggregates-and-classes/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.17 — constexpr 聚合类型与类</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在 <a href="cpp-tutorial__constexpr-functions.html">F.1 -- constexpr 函数</a> 一课中，我们讲解了 constexpr 函数，即既可以在编译期求值也可以在运行期求值的函数。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+constexpr int greater(int x, int y)
+{
+    return (x &gt; y ? x : y);
+}
+
+int main()
+{
+    std::cout &lt;&lt; greater(5, 6) &lt;&lt; '\n'; // greater(5, 6) may be evaluated at compile-time or runtime
+
+    constexpr int g { greater(5, 6) };  // greater(5, 6) must be evaluated at compile-time
+    std::cout &lt;&lt; g &lt;&lt; '\n';             // prints 6
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">在这个例子中，<code>greater()</code> 是一个 constexpr 函数，而 <code>greater(5, 6)</code> 是一个常量表达式，既可以在编译期求值也可以在运行期求值。由于 <code>std::cout &lt;&lt; greater(5, 6)</code> 是在非 constexpr 上下文中调用 <code>greater(5, 6)</code>，编译器可以自由选择在编译期还是运行期对 <code>greater(5, 6</code>) 求值；而当用 <code>greater(5, 6)</code> 来初始化 constexpr 变量 <code>g</code> 时，<code>greater(5, 6)</code> 是在 constexpr 上下文中调用的，因此必须在编译期求值。</p>
+<p data-tx-id="b3">现在考虑下面这个类似的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Pair
+{
+    int m_x {};
+    int m_y {};
+
+    int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    Pair p { 5, 6 };                  // inputs are constexpr values
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // p.greater() evaluates at runtime
+
+    constexpr int g { p.greater() };  // compile error: greater() not constexpr
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">在这个版本中，我们有一个名为 <code>Pair</code> 的聚合结构体，且 <code>greater()</code> 现在是一个成员函数。然而，由于成员函数 <code>greater()</code> 不是 constexpr，因此 <code>p.greater()</code> 不是常量表达式。当 <code>std::cout &lt;&lt; p.greater()</code>（在非 constexpr 上下文中）调用 <code>p.greater()</code> 时，<code>p.greater()</code> 将在运行期求值；而当我们尝试用 <code>p.greater()</code> 来初始化 constexpr 变量 <code>g</code> 时，就会得到编译错误，因为 <code>p.greater()</code> 无法在编译期求值。</p>
+<p data-tx-id="b5">既然传入 <code>p</code> 的输入是 constexpr 值（<code>5</code> 和 <code>6</code>），按理说 <code>p.greater()</code> 应该能够在编译期求值才对。但我们该如何做到呢？</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">constexpr 成员函数</p>
+<p data-tx-id="b7">就像非成员函数一样，成员函数也可以通过使用 <code>constexpr</code> 关键字设为 constexpr。constexpr 成员函数既可以在编译期求值，也可以在运行期求值。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Pair
+{
+    int m_x {};
+    int m_y {};
+
+    constexpr int greater() const // can evaluate at either compile-time or runtime
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    Pair p { 5, 6 };
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // okay: p.greater() evaluates at runtime
+
+    constexpr int g { p.greater() };  // compile error: p not constexpr
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">在这个例子中，我们将 <code>greater()</code> 设为了 constexpr 函数，因此编译器既可以在运行期也可以在编译期对它求值。</p>
+<p data-tx-id="b9">当我们在运行期表达式 <code>std::cout &lt;&lt; p.greater()</code> 中调用 <code>p.greater()</code> 时，它在运行期求值。</p>
+<p data-tx-id="b10">然而，当用 <code>p.greater()</code> 初始化 constexpr 变量 <code>g</code> 时，我们依然会得到编译错误。尽管 <code>greater()</code> 现在是 constexpr 了，但 <code>p</code> 仍然不是 constexpr，因此 <code>p.greater()</code> 不是常量表达式。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-1" style="clear: both">constexpr 聚合类型</p>
+<p data-tx-id="b12">好吧，既然需要 <code>p</code> 是 constexpr，那我们就直接把它设为 constexpr：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Pair // Pair is an aggregate
+{
+    int m_x {};
+    int m_y {};
+
+    constexpr int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    constexpr Pair p { 5, 6 };        // now constexpr
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // p.greater() evaluates at runtime or compile-time
+
+    constexpr int g { p.greater() };  // p.greater() must evaluate at compile-time
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">由于 <code>Pair</code> 是聚合类型，而聚合类型隐式支持 constexpr，大功告成，这段代码可以正常工作！既然 <code>p</code> 是 constexpr 类型，且 <code>greater()</code> 是 constexpr 成员函数，那么 <code>p.greater()</code> 就是一个常量表达式，可以用在任何只允许常量表达式的地方。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">相关内容</p>
+<p data-tx-id="b15">我们在 <a href="cpp-tutorial__struct-aggregate-initialization.html">13.8 -- 结构体聚合初始化</a> 一课中讲解过聚合类型。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-2" style="clear: both">constexpr 类对象与 constexpr 构造函数</p>
+<p data-tx-id="b17">现在让我们把 <code>Pair</code> 变成非聚合类型：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Pair // Pair is no longer an aggregate
+{
+private:
+    int m_x {};
+    int m_y {};
+
+public:
+    Pair(int x, int y): m_x { x }, m_y { y } {}
+
+    constexpr int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    constexpr Pair p { 5, 6 };       // compile error: p is not a literal type
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n';
+
+    constexpr int g { p.greater() };
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">这个例子与前一个几乎完全相同，只是 <code>Pair</code> 不再是聚合类型了（因为它有了私有数据成员和构造函数）。</p>
+<p data-tx-id="b19">当我们编译这个程序时，会得到一条编译错误，提示 <code>Pair</code> 不是一个 “字面量类型（literal type）”。啥意思？</p>
+<p data-tx-id="b20">在 C++ 中，<strong>字面量类型（literal type）</strong>是指任何有可能在常量表达式中创建其对象的类型。换句话说，除非一个类型符合字面量类型的条件，否则它的对象就不能是 constexpr。而我们这个非聚合的 <code>Pair</code> 就不符合条件。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b21">术语说明（Nomenclature）</p>
+<p data-tx-id="b22">“字面量（literal）”和“字面量类型（literal type）”是两个不同（但相关）的概念。字面量是直接插入源代码中的 constexpr 值；字面量类型则是可以用作 constexpr 值的类型的类型。字面量总是具有字面量类型，但具有字面量类型的值或对象未必是字面量。</p></div>
+<p data-tx-id="b23">字面量类型的定义相当复杂，可以在 <a href="https://en.cppreference.com/w/cpp/named_req/LiteralType">cppreference</a> 上找到摘要。不过值得注意的是，字面量类型包括：</p>
+<ul>
+<li data-tx-id="b24">标量类型（Scalar types，即保存单个值的类型，如基本类型和指针）</li>
+<li data-tx-id="b25">引用类型</li>
+<li data-tx-id="b26">大多数聚合类型</li>
+<li data-tx-id="b27">拥有 constexpr 构造函数的类</li>
+</ul>
+<p data-tx-id="b28">现在我们明白为什么 <code>Pair</code> 不是字面量类型了。当实例化类对象时，编译器会调用构造函数来初始化该对象。而我们 <code>Pair</code> 类中的构造函数并不是 constexpr，因此无法在编译期被调用。从而 <code>Pair</code> 对象也就不能是 constexpr。</p>
+<p data-tx-id="b29">解决这个问题的方法很简单：我们只需把构造函数也声明为 <code>constexpr</code> 即可：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Pair
+{
+private:
+    int m_x {};
+    int m_y {};
+
+public:
+    constexpr Pair(int x, int y): m_x { x }, m_y { y } {} // now constexpr
+
+    constexpr int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    constexpr Pair p { 5, 6 };
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n';
+
+    constexpr int g { p.greater() };
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b30">这就能按预期工作了，就像之前聚合版本的 <code>Pair</code> 一样。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b31">最佳实践（Best practice）</p>
+<p data-tx-id="b32">如果你希望你的类能够在编译期求值，请将你的成员函数和构造函数设为 constexpr。</p></div>
+<p data-tx-id="b33">隐式定义的构造函数如果符合条件，会自动是 constexpr；而显式默认构造函数则必须显式声明为 constexpr。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">小贴士（Tip）</p>
+<p data-tx-id="b35">constexpr 是类接口的一部分，日后移除它会破坏那些在常量上下文中调用该函数的调用方。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b36" id="sec-3" style="clear: both">非 constexpr / 非 const 对象也可能需要 constexpr 成员</p>
+<p data-tx-id="b37">在上面的例子中，由于 constexpr 变量 <code>g</code> 的初始化器必须是常量表达式，很明显 <code>p.greater()</code> 必须是常量表达式，因此 <code>p</code>、<code>Pair</code> 构造函数以及 <code>greater()</code> 都必须是 constexpr。</p>
+<p data-tx-id="b38">然而，如果我们把 <code>p.greater()</code> 替换为一个 constexpr 函数，事情就不那么显而易见了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Pair
+{
+private:
+    int m_x {};
+    int m_y {};
+
+public:
+    constexpr Pair(int x, int y): m_x { x }, m_y { y } {}
+
+    constexpr int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+constexpr int init()
+{
+    Pair p { 5, 6 };    // requires constructor to be constexpr when evaluated at compile-time
+    return p.greater(); // requires greater() to be constexpr when evaluated at compile-time
+}
+
+int main()
+{
+    constexpr int g { init() }; // init() evaluated in compile-time context
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b39">请记住，constexpr 函数既可以在运行期求值，也可以在编译期求值。当 constexpr 函数在编译期求值时，它只能调用同样能够在编译期求值的函数。对于类类型而言，这就意味着必须是 constexpr 成员函数。</p>
+<p data-tx-id="b40">由于 <code>g</code> 是 constexpr，<code>init()</code> 必须在编译期求值。在 <code>init()</code> 函数内部，我们将 <code>p</code> 定义为非 constexpr / 非 const（只是为了演示能这么做，而不是说应该这么做）。尽管 <code>p</code> 没有被定义为 constexpr，但 <code>p</code> 仍然需要在编译期创建，因此要求 <code>Pair</code> 构造函数必须是 constexpr。同样，为了使 <code>p.greater()</code> 能在编译期求值，<code>greater()</code> 必须是 constexpr 成员函数。如果 <code>Pair</code> 构造函数或 <code>greater()</code> 中任意一个不是 constexpr，编译器就会报错。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">核心洞见（Key insight）</p>
+<p data-tx-id="b42">当 constexpr 函数在编译期上下文中求值时，只能调用 constexpr 函数。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b43" id="sec-4" style="clear: both">constexpr 成员函数可以是 const 或非 const <span class="cpp-section-pill cpp-section-standard">C++14</span></p>
+<p data-tx-id="b44">在 C++11 中，非静态 constexpr 成员函数（构造函数除外）默认是隐式 const 的。</p>
+<p data-tx-id="b45">然而，从 C++14 开始，constexpr 成员函数不再隐式为 const。这意味着如果你希望一个 constexpr 成员函数同时也是 const 函数，必须显式地将其标记为 const。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-5" style="clear: both">constexpr 非 const 成员函数可以修改数据成员 <span class="cpp-section-pill cpp-section-optional">可选</span></p>
+<p data-tx-id="b47">只要隐式对象本身不是 const，constexpr 非 const 成员函数就可以修改类的数据成员——即使该函数正在编译期求值也是如此。</p>
+<p data-tx-id="b48">下面是一个人为构造的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Pair
+{
+private:
+    int m_x {};
+    int m_y {};
+
+public:
+    constexpr Pair(int x, int y): m_x { x }, m_y { y } {}
+
+    constexpr int greater() const // constexpr and const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+
+    constexpr void reset() // constexpr but non-const
+    {
+        m_x = m_y = 0; // non-const member function can change members
+    }
+
+    constexpr const int&amp; getX() const { return m_x; }
+};
+
+// This function is constexpr
+constexpr Pair zero()
+{
+    Pair p { 1, 2 }; // p is non-const
+    p.reset();       // okay to call non-const member function on non-const object
+    return p;
+}
+
+int main()
+{
+    Pair p1 { 3, 4 };
+    p1.reset();                     // okay to call non-const member function on non-const object
+    std::cout &lt;&lt; p1.getX() &lt;&lt; '\n'; // prints 0
+    
+    Pair p2 { zero() };             // zero() will be evaluated at runtime
+    p2.reset();                     // okay to call non-const member function on non-const object
+    std::cout &lt;&lt; p2.getX() &lt;&lt; '\n'; // prints 0
+
+    constexpr Pair p3 { zero() };   // zero() will be evaluated at compile-time
+//    p3.reset();                   // Compile error: can't call non-const member function on const object
+    std::cout &lt;&lt; p3.getX() &lt;&lt; '\n'; // prints 0
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b49">在分析这个例子时，请记住：</p>
+<ul>
+<li data-tx-id="b50">非 const 成员函数可以修改非 const 对象的成员。</li>
+<li data-tx-id="b51">constexpr 成员函数既可以在运行期上下文中调用，也可以在编译期上下文中调用。</li>
+</ul>
+<p data-tx-id="b52">这两条规则是相互独立的。</p>
+<p data-tx-id="b53">对于 <code>p1</code>，<code>p1</code> 是非 const 的。因此，我们被允许调用非 const 成员函数 <code>p1.reset()</code> 来修改 <code>p1</code>。<code>reset()</code> 是否为 constexpr 在这里无关紧要，因为我们做的事情并不需要编译期求值。</p>
+<p data-tx-id="b54"><code>p2</code> 的情况与之类似。在这里，<code>p2</code> 的初始化器是对函数 <code>zero()</code> 的调用。尽管 <code>zero()</code> 是 constexpr 函数，但在这里它是在运行期上下文中被调用的，行为与普通函数无异。在 <code>zero()</code> 内部，我们实例化了非 const 的 <code>p</code>，在其上调用了非 const 成员函数 <code>p.reset()</code>，然后返回 <code>p</code>。返回的 <code>Pair</code> 被用作 <code>p2</code> 的初始化器。<code>zero()</code> 和 <code>reset()</code> 是否为 constexpr 在此同样无关紧要，因为这里并不需要编译期求值。</p>
+<p data-tx-id="b55"><code>p3</code> 的情况就很有意思了。因为 <code>p3</code> 是 constexpr，它必须拥有一个常量表达式初始化器，因此这次对 <code>zero()</code> 的调用必须在编译期求值。又因为我们正在编译期上下文中求值，所以只能调用 constexpr 函数。在 <code>zero()</code> 内部，<code>p</code> 是非 const 的（即使在编译期求值这也是允许的）；但由于处于编译期上下文，用来创建 <code>p</code> 的构造函数必须是 constexpr。而且就像 <code>p2</code> 的情况一样，我们被允许在非 const 对象 <code>p</code> 上调用非 const 成员函数 <code>p.reset()</code>；但因为处于编译期上下文，<code>reset()</code> 成员函数必须是 constexpr。随后函数返回 <code>p</code>，并用它来初始化 <code>p3</code>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b56">作者注</p>
+<p data-tx-id="b57">是的，我们确实用一个非 const 对象初始化了一个 constexpr 对象。如果这把你的大脑绕晕了，多半是因为你还没有把 const 和 constexpr 完全区分开。</p>
+<p data-tx-id="b58">C++ 并不要求 constexpr 变量必须用 const 值来初始化。之所以给人这种错觉，是因为大多数时候我们用字面量（本身是 const）或其他 constexpr 变量（隐式为 const）来初始化 constexpr 变量，再加上 <code>const</code> 和 <code>constexpr</code> 这两个词长得很像。</p>
+<p data-tx-id="b59">真正的要求是：constexpr 变量必须用常量表达式来初始化。对于函数（和运算符）而言，constexpr 并不意味着 const，constexpr 函数（和运算符）完全可以使用非 const 对象，甚至可以返回它们。</p>
+<p data-tx-id="b60">重要的不是 const，而是编译器能否在编译期确定对象的值。而对于 constexpr 函数，即使它们返回的是非 const 对象，编译器也完全做得到！</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b61" id="sec-6" style="clear: both">返回 const 引用（或指针）的 constexpr 函数 <span class="cpp-section-pill cpp-section-optional">可选</span></p>
+<p data-tx-id="b62">通常你不会看到 <code>constexpr</code> 和 <code>const</code> 紧挨着一起使用，但有一种情况确实会这样：当你有一个返回 const 引用（或指向 const 的（const）指针）的 constexpr 成员函数时。</p>
+<p data-tx-id="b63">在我们上面的 <code>Pair</code> 类中，<code>getX()</code> 就是一个返回 const 引用的 constexpr 成员函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    constexpr const int&amp; getX() const { return m_x; }</code></pre>
+<p data-tx-id="b64">这可真是满眼的 const 啊！</p>
+<p data-tx-id="b65">最左边的 <code>constexpr</code> 表示该成员函数可以在编译期求值；<code>const int&amp;</code> 是该函数的返回类型；最右边的 <code>const</code> 表示该成员函数本身是 const 的，从而可以在 const 对象上调用。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b66">顺带一提……</p>
+<p data-tx-id="b67">而一个返回指向 const 的 const 指针的成员函数，看起来大概是这样的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr const int* const getXPtr() const { return &amp;m_x; }</code></pre>
+<p data-tx-id="b68">是不是很美？不美吗？好吧，行吧。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-14-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b69">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b70"><span class="nav-button-lesson-number">14.x</span>第 14 章总结与测验
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b72">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b73"><span class="nav-button-lesson-number">14.16</span>转换构造函数与 explicit 关键字
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

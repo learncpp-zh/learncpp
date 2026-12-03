@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8.15 — 全局随机数（Random.h） - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/global-random-numbers-random-h/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">8.15 — 全局随机数（Random.h）</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">如果我们想在多个函数或文件中使用随机数生成器怎么办？一种方法是在 <code>main()</code> 函数中创建（并设置种子）我们的 PRNG，然后把它传递到每一个需要它的地方。但对于我们可能只是零星在许多不同地方使用的东西来说，这样传来传去太麻烦了。到处传递这样一个对象会给我们的代码增加大量杂乱信息。</p>
+<p data-tx-id="b2">或者，你也可以在每个需要它的函数中创建一个静态局部 <code>std::mt19937</code> 变量（使用 static 以便只设置一次种子）。然而，让每个使用随机数生成器的函数都去定义并设置自己的局部生成器有些杀鸡用牛刀，而且每个生成器的调用次数较少，可能会导致生成的随机质量下降。</p>
+<p data-tx-id="b3">我们真正想要的，是一个可以在所有函数和文件中随处共享和访问的单一 PRNG 对象。这里最好的选择是创建一个全局随机数生成器对象（放在命名空间内！）。还记得我们告诉过你要避免使用非 const 全局变量吗？这就是一个例外情况。</p>
+<p data-tx-id="b4">下面是一个简单的、仅头文件的解决方案，你可以将其 #include 到任何需要访问随机化、自播种（self-seeded）<code>std::mt19937</code> 的代码文件中：</p>
+<p data-tx-id="b5">Random.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef RANDOM_MT_H
+#define RANDOM_MT_H
+
+#include &lt;chrono&gt;
+#include &lt;random&gt;
+
+// This header-only Random namespace implements a self-seeding Mersenne Twister.
+// Requires C++17 or newer.
+// It can be #included into as many code files as needed (The inline keyword avoids ODR violations)
+// Freely redistributable, courtesy of learncpp.com (https://www.learncpp.com/cpp-tutorial/global-random-numbers-random-h/)
+namespace Random
+{
+	// Returns a seeded Mersenne Twister
+	// Note: we'd prefer to return a std::seed_seq (to initialize a std::mt19937), but std::seed can't be copied, so it can't be returned by value.
+	// Instead, we'll create a std::mt19937, seed it, and then return the std::mt19937 (which can be copied).
+	inline std::mt19937 generate()
+	{
+		std::random_device rd{};
+
+		// Create seed_seq with clock and 7 random numbers from std::random_device
+		std::seed_seq ss{
+			static_cast&lt;std::seed_seq::result_type&gt;(std::chrono::steady_clock::now().time_since_epoch().count()),
+				rd(), rd(), rd(), rd(), rd(), rd(), rd() };
+
+		return std::mt19937{ ss };
+	}
+
+	// Here's our global std::mt19937 object.
+	// The inline keyword means we only have one global instance for our whole program.
+	inline std::mt19937 mt{ generate() }; // generates a seeded std::mt19937 and copies it into our global object
+
+	// Generate a random int between [min, max] (inclusive)
+        // * also handles cases where the two arguments have different types but can be converted to int
+	inline int get(int min, int max)
+	{
+		return std::uniform_int_distribution{min, max}(mt);
+	}
+
+	// The following function templates can be used to generate random numbers in other cases
+
+	// See https://www.learncpp.com/cpp-tutorial/function-template-instantiation/
+	// You can ignore these if you don't understand them
+
+	// Generate a random value between [min, max] (inclusive)
+	// * min and max must have the same type
+	// * return value has same type as min and max
+	// * Supported types:
+	// *    short, int, long, long long
+	// *    unsigned short, unsigned int, unsigned long, or unsigned long long
+	// Sample call: Random::get(1L, 6L);             // returns long
+	// Sample call: Random::get(1u, 6u);             // returns unsigned int
+	template &lt;typename T&gt;
+	T get(T min, T max)
+	{
+		return std::uniform_int_distribution&lt;T&gt;{min, max}(mt);
+	}
+
+	// Generate a random value between [min, max] (inclusive)
+	// * min and max can have different types
+        // * return type must be explicitly specified as a template argument
+	// * min and max will be converted to the return type
+	// Sample call: Random::get&lt;std::size_t&gt;(0, 6);  // returns std::size_t
+	// Sample call: Random::get&lt;std::size_t&gt;(0, 6u); // returns std::size_t
+	// Sample call: Random::get&lt;std::int&gt;(0, 6u);    // returns int
+	template &lt;typename R, typename S, typename T&gt;
+	R get(S min, T max)
+	{
+		return get&lt;R&gt;(static_cast&lt;R&gt;(min), static_cast&lt;R&gt;(max));
+	}
+}
+
+#endif</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">使用 Random.h</p>
+<p data-tx-id="b7">使用上面的代码生成随机数就像遵循以下三个步骤一样简单：</p>
+<ol start="1">
+<li data-tx-id="b8">将上面的代码复制/粘贴到项目目录中名为 <code>Random.h</code> 的文件中并保存。（可选）将 Random.h 添加到你的项目中。
+</li>
+<li data-tx-id="b9">在项目中任何需要生成随机数的 .cpp 文件中 <code>#include "Random.h"</code>。
+</li>
+<li data-tx-id="b10">调用 <code>Random::get(min, max)</code> 生成介于 <code>min</code> 和 <code>max</code> 之间（包含两端）的随机数。无需任何初始化或设置。
+</li>
+</ol>
+<p data-tx-id="b11">下面是一个演示 Random.h 不同用法的示例程序：</p>
+<p data-tx-id="b12">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "Random.h" // defines Random::mt, Random::get(), and Random::generate()
+#include &lt;cstddef&gt; // for std::size_t
+#include &lt;iostream&gt;
+
+int main()
+{
+	// We can call Random::get() to generate random integral values
+	// If the two arguments have the same type, the returned value will have that same type.
+	std::cout &lt;&lt; Random::get(1, 6) &lt;&lt; '\n';   // returns int between 1 and 6
+	std::cout &lt;&lt; Random::get(1u, 6u) &lt;&lt; '\n'; // returns unsigned int between 1 and 6
+
+        // In cases where we have two arguments with different types
+        // and/or if we want the return type to be different than the argument types
+        // We must specify the return type using a template type argument (between the angled brackets)
+	// See https://www.learncpp.com/cpp-tutorial/function-template-instantiation/
+	std::cout &lt;&lt; Random::get&lt;std::size_t&gt;(1, 6u) &lt;&lt; '\n'; // returns std::size_t between 1 and 6
+
+	// If we have our own distribution, we can access Random::mt directly
+
+	// Let's create a reusable random number generator that generates uniform numbers between 1 and 6
+	std::uniform_int_distribution die6{ 1, 6 }; // for C++14, use std::uniform_int_distribution&lt;&gt; die6{ 1, 6 };
+	for (int count{ 1 }; count &lt;= 10; ++count)
+	{
+		std::cout &lt;&lt; die6(Random::mt) &lt;&lt; '\t'; // generate a roll of the die here
+	}
+
+	std::cout &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both">关于 Random.h 实现的几点说明 <span class="cpp-section-pill cpp-section-optional">选读</span></p>
+<p data-tx-id="b14">通常情况下，当头文件被包含到多个源文件中时，在头文件中定义变量和函数会导致违反单一定义规则（ODR）。然而，我们将 <code>mt</code> 变量和辅助函数都设为了 <code>inline</code>，这允许我们拥有重复的定义而不违反 ODR，只要这些定义完全一致即可。因为我们是从同一个头文件 #include 这些定义的（而不是手动输入或复制粘贴），所以我们可以确保它们完全一致。inline 函数和 inline 变量被加入 C++ 语言，很大程度上就是为了使这种仅头文件库功能成为可能。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">相关内容</p>
+<p data-tx-id="b16">我们在课程 <a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- 内联函数与内联变量</a> 中介绍了内联函数和内联变量。
+</p></div>
+<p data-tx-id="b17">我们要克服的另一个挑战是如何初始化全局 <code>Random::mt</code> 对象，因为我们希望它能够自播种，这样就不必记住显式调用初始化函数才能让它正常工作。我们的初始化器必须是一个表达式。但为了初始化一个 <code>std::mt19937</code>，我们需要几个辅助对象（一个 <code>std::random_device</code> 和一个 <code>std::seed_seq</code>），而它们必须作为语句来定义。这时辅助函数就派上用场了：函数调用是一个表达式，因此我们可以将函数的返回值用作初始化器；而在函数内部，我们可以拥有所需的任意语句组合。因此，我们的 <code>generate()</code> 函数创建并返回一个已完成播种的 <code>std::mt19937</code> 对象（同时使用系统时钟和 <code>std::random_device</code> 进行播种），我们将其用作全局 <code>Random::mt</code> 对象的初始化器。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-8-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b18">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b19"><span class="nav-button-lesson-number">8.x</span>第 8 章总结与测验
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__generating-random-numbers-using-mersenne-twister.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b21">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b22"><span class="nav-button-lesson-number">8.14</span>使用梅森旋转算法生成随机数
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

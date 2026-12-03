@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14.2 — 类简介 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-classes/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.2 — 类简介</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在上一章中，我们讲解了结构体（<a href="cpp-tutorial__introduction-to-structs-members-and-member-selection.html">13.7 -- 结构体、成员与成员选择简介</a>），并讨论了它们如何非常适合将多个成员变量打包成单个对象，从而作为一个整体进行初始化和传递。换句话说，结构体为存储和传递相关数据值提供了方便的封装包。</p>
+<p data-tx-id="b2">考虑下面这个结构体：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int day{};
+    int month{};
+    int year{};
+};
+
+void printDate(const Date&amp; date)
+{
+    std::cout &lt;&lt; date.day &lt;&lt; '/' &lt;&lt; date.month &lt;&lt; '/' &lt;&lt; date.year; // assume DMY format
+}
+
+int main()
+{
+    Date date{ 4, 10, 21 }; // initialize using aggregate initialization
+    printDate(date);        // can pass entire struct to function
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">在上面的例子中，我们创建了一个 <code>Date</code> 对象，然后将其传给一个打印日期的函数。该程序输出：</p>
+<pre>4/10/21
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b4">提醒</p>
+<p data-tx-id="b5">在本教程中，我们用到的所有结构体都是聚合类型（aggregate）。我们在 <a href="cpp-tutorial__struct-aggregate-initialization.html">13.8 -- 结构体聚合初始化</a> 一课中讨论过聚合类型。</p></div>
+<p data-tx-id="b6">尽管结构体非常有用，但它们存在若干缺陷，在试图构建大型、复杂的程序（尤其是由多名开发者协作开发的程序）时会带来挑战。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">类不变式（Class invariant）问题</p>
+<p data-tx-id="b8">结构体最大的难题或许在于它们无法提供一种有效的方式来记录和强制维护类不变式（class invariant）。在 <a href="cpp-tutorial__assert-and-static_assert.html">9.6 -- Assert 与 static_assert</a> 一课中，我们将不变式（invariant）定义为“在某个组件执行期间必须保持为真的条件”。</p>
+<p data-tx-id="b9">在类类型（包括 struct、class 和 union）的上下文中，<strong>类不变式（class invariant）</strong>是指为了使对象保持在有效状态，在整个对象生命周期内都必须为真的条件。违背了类不变式的对象被称为处于<strong>无效状态（invalid state）</strong>，继续使用该对象可能会导致意料之外的行为或未定义行为。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b10">核心洞见（Key insight）</p>
+<p data-tx-id="b11">使用一个类不变式已被破坏的对象可能会导致意料之外的行为或未定义行为。</p></div>
+<p data-tx-id="b12">首先，考虑下面这个结构体：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Pair
+{
+    int first {};
+    int second {};
+};</code></pre>
+<p data-tx-id="b13"><code>first</code> 和 <code>second</code> 成员可以各自独立地设为任意值，因此 <code>Pair</code> 结构体没有不变式。</p>
+<p data-tx-id="b14">现在考虑下面这个几乎完全相同的结构体：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Fraction
+{
+    int numerator { 0 };
+    int denominator { 1 };
+};</code></pre>
+<p data-tx-id="b15">从数学上我们知道，分母为 <code>0</code> 的分数在数学上是无定义的（因为分数的值等于分子除以分母——而除以 <code>0</code> 在数学上无定义）。因此，我们希望确保 Fraction 对象的 <code>denominator</code> 成员永远不会被设为 <code>0</code>。如果被设为 0，那么该 Fraction 对象就处于无效状态，继续使用它可能会导致未定义行为。</p>
+<p data-tx-id="b16">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Fraction
+{
+    int numerator { 0 };
+    int denominator { 1 }; // class invariant: should never be 0
+};
+
+void printFractionValue(const Fraction&amp; f)
+{
+     std::cout &lt;&lt; f.numerator / f.denominator &lt;&lt; '\n';
+}
+
+int main()
+{
+    Fraction f { 5, 0 };   // create a Fraction with a zero denominator
+    printFractionValue(f); // cause divide by zero error
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">在上面的例子中，我们用注释记录了 Fraction 的不变式。我们还提供了默认成员初始化器，以确保如果用户没有提供初始化值，分母会被设为 <code>1</code>。这保证了当用户决定对 Fraction 对象进行值初始化时，该对象是有效的。这是一个不错的开端。</p>
+<p data-tx-id="b18">但没有任何机制能阻止我们显式地破坏这个类不变式：当我们创建 <code>Fraction f</code> 时，可以使用聚合初始化显式地将分母初始化为 <code>0</code>。虽然这不会立刻引发问题，但我们的对象现在已经处于无效状态，后续对该对象的使用就可能引发意外或未定义行为。</p>
+<p data-tx-id="b19">而这正是我们稍后调用 <code>printFractionValue(f)</code> 时所看到的：程序因除以零错误而崩溃终止。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">顺带一提……</p>
+<p data-tx-id="b21">一个小改进是在 <code>printFractionValue</code> 函数体顶部加上 <code>assert(f.denominator != 0);</code>。这为代码增加了文档价值，并让违背了哪条前置条件变得更加明显。然而从行为上看，这并没有真正改变什么。我们真正希望的是在问题的源头（当成员被初始化或被赋以非法值时）就捕获这些问题，而不是在下游某个地方（当非法值被使用时）才发现。</p></div>
+<p data-tx-id="b22">考虑到 Fraction 示例相对简单，仅仅靠自觉避免创建无效的 Fraction 对象应该不算太难。然而，在一个使用了大量结构体、包含众多成员的结构体、或成员之间存在复杂关系的结构体的复杂代码库中，弄清怎样的数值组合可能会破坏某个类不变式，往往并不那么显而易见。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b23" id="sec-1" style="clear: both">更复杂的类不变式</p>
+<p data-tx-id="b24">Fraction 的类不变式很简单——<code>denominator</code> 成员不能为 <code>0</code>。这在概念上很容易理解，也不算太难避免。</p>
+<p data-tx-id="b25">当结构体的成员之间必须保持关联值时，类不变式就变得更具挑战性了。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+
+struct Employee
+{
+    std::string name { };
+    char firstInitial { }; // should always hold first character of `name` (or `0`)
+};</code></pre>
+<p data-tx-id="b26">在上面这个（设计不佳的）结构体中，存储在成员 <code>firstInitial</code> 中的字符值应当始终与 <code>name</code> 的第一个字符相匹配。</p>
+<p data-tx-id="b27">当初始化一个 <code>Employee</code> 对象时，用户有责任确保类不变式得到维护。如果 <code>name</code> 之后被赋了新值，用户也同样有责任确保 <code>firstInitial</code> 随之更新。对于使用 Employee 对象的开发者来说，这种关联可能并不明显，就算知道，也可能会忘记去更新它。</p>
+<p data-tx-id="b28">即使我们编写了辅助函数来帮我们创建和更新 Employee 对象（确保 <code>firstInitial</code> 始终取自 <code>name</code> 的第一个字符），我们依然是在指望用户知道并主动使用这些函数。</p>
+<p data-tx-id="b29">简而言之，指望对象的使用者来维护类不变式，很可能会导致出问题的代码。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b30">核心洞见（Key insight）</p>
+<p data-tx-id="b31">指望对象的使用者来维护类不变式很可能会引发问题。</p></div>
+<p data-tx-id="b32">理想情况下，我们希望能把类类型打造得“刀枪不入”，使对象要么根本无法被置于无效状态，要么一旦处于无效状态就能立刻发出信号（而不是让 undefined behavior 在未来某个随机时刻爆发）。</p>
+<p data-tx-id="b33">结构体（作为聚合类型）就是缺乏以优雅方式解决这一问题所需的机制。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b34" id="sec-2" style="clear: both">类简介</p>
+<p data-tx-id="b35">在开发 C++ 时，Bjarne Stroustrup 希望引入一种能力，让开发者能够创建使用起来更直观的程序自定义类型。他还致力于为困扰大型复杂程序的常见陷阱和维护难题（例如前面提到的类不变式问题）寻找优雅的解决方案。</p>
+<p data-tx-id="b36">借鉴自己在其他编程语言（尤其是第一种面向对象编程语言 Simula）中的经验，Bjarne 坚信可以开发出一种足够通用且强大的程序自定义类型，几乎可以用于任何场景。为了向 Simula 致敬，他将这种类型称为 <em>类（class）</em>。</p>
+<p data-tx-id="b37">就像结构体一样，<strong>类（class）</strong>是一种程序自定义复合类型，可以拥有许多不同类型的成员变量。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b38">核心洞见（Key insight）</p>
+<p data-tx-id="b39">从技术角度来看，struct 和 class 几乎完全相同——因此，任何用 struct 实现的示例都可以用 class 实现，反之亦然。不过从实践角度来看，我们对 struct 和 class 的使用方式有所不同。</p>
+<p data-tx-id="b40">我们在 <a href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">14.5 -- 公有、私有成员与访问说明符</a> 一课中讲解 struct 和 class 在技术与实践上的差异。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">相关内容</p>
+<p data-tx-id="b42">我们在 <a href="cpp-tutorial__the-benefits-of-data-hiding-encapsulation.html">14.8 -- 数据隐藏（封装）的好处</a> 一课中讲解类如何解决不变式问题。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b43" id="sec-3" style="clear: both">定义一个类</p>
+<p data-tx-id="b44">由于类是一种程序自定义数据类型，因此在使用前必须先定义。类的定义方式与结构体类似，只是我们用 <code>class</code> 关键字代替了 <code>struct</code>。例如，下面是一个简单员工类的定义：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Employee
+{
+    int m_id {};
+    int m_age {};
+    double m_wage {};
+};</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b45">相关内容</p>
+<p data-tx-id="b46">我们将在接下来的 <a href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">14.5 -- 公有、私有成员与访问说明符</a> 一课中讨论为什么类的成员变量通常以 “m_” 作为前缀。</p></div>
+<p data-tx-id="b47">为了演示类和结构体有多么相似，下面这个程序与我们在本课开头展示的程序完全等价，只是 <code>Date</code> 现在是一个 class 而不是 struct：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Date       // we changed struct to class
+{
+public:          // and added this line, which is called an access specifier
+    int m_day{}; // and added "m_" prefixes to each of the member names
+    int m_month{};
+    int m_year{};
+};
+
+void printDate(const Date&amp; date)
+{
+    std::cout &lt;&lt; date.m_day &lt;&lt; '/' &lt;&lt; date.m_month &lt;&lt; '/' &lt;&lt; date.m_year;
+}
+
+int main()
+{
+    Date date{ 4, 10, 21 };
+    printDate(date);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b48">该程序输出：</p>
+<pre>4/10/21
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">相关内容</p>
+<p data-tx-id="b50">我们将在接下来的 <a href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">14.5 -- 公有、私有成员与访问说明符</a> 一课中讲解什么是访问说明符。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b51" id="sec-4" style="clear: both">C++ 标准库的大部分内容都是类</p>
+<p data-tx-id="b52">其实你一直都在使用类对象，也许你自己都没意识到。<code>std::string</code> 和 <code>std::string_view</code> 都是以类的形式定义的。事实上，标准库中大多数非别名的类型都是以类定义的！</p>
+<p data-tx-id="b53">类确实是 C++ 的核心与灵魂——它们是如此基础，以至于 C++ 最初甚至被称为“带类的 C（C with classes）”！一旦你熟悉了类，你在 C++ 中的大量时间都将花在编写、测试和使用类上。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b54" id="sec-5" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b55" style="clear: both">问题 #1</p>
+<p data-tx-id="b56">给定一组值（年龄、门牌号等），我们可能想知道这组值中的最小值和最大值是多少。既然最小值和最大值是相关的，我们可以把它们组织在一个结构体中，像这样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct minMax
+{
+    int min; // holds the minimum value seen so far
+    int max; // holds the maximum value seen so far
+};</code></pre>
+<p data-tx-id="b57">然而，照这样写，这个结构体存在一个未指明的类不变式。这个不变式是什么？</p>
+<p data-tx-id="b58"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b59">不变式是 <code>min &lt;= max</code>。如果 <code>min</code> 一旦大于 <code>max</code>，任何使用该结构体的代码都可能出错。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__member-functions.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b60">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b61"><span class="nav-button-lesson-number">14.3</span>成员函数
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-object-oriented-programming.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b63">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b64"><span class="nav-button-lesson-number">14.1</span>面向对象编程简介
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

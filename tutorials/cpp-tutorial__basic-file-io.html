@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>28.6 — 基本文件 I/O - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/basic-file-io/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">28.6 — 基本文件 I/O</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">C++ 中的文件 I/O 与普通 I/O 的工作方式非常相似（只是增加了一些小的复杂性）。C++ 中有 3 个基本的文件 I/O 类：ifstream（派生自 istream）、ofstream（派生自 ostream）和 fstream（派生自 iostream）。这些类分别用于文件输入、输出和输入/输出。要使用文件 I/O 类，需要包含 fstream 头文件。</p>
+<p data-tx-id="b2">cout、cin、cerr 和 clog 流已经可以直接使用，而文件流必须由程序员显式设置。不过这非常简单：要打开文件进行读取和/或写入，只需实例化相应文件 I/O 类的对象，并将文件名作为参数。然后使用插入（&lt;&lt;）或提取（&gt;&gt;）运算符向文件写入或从文件读取数据。完成后，有几种方式可以关闭文件：显式调用 close() 函数，或直接让文件 I/O 变量离开作用域（文件 I/O 类的 destructor 会为你关闭文件）。</p>
+<p data-tx-id="b3"><strong>文件输出</strong></p>
+<p data-tx-id="b4">下面的例子使用 ofstream 类进行文件输出，过程非常直接：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+ 
+int main()
+{
+    // ofstream is used for writing files
+    // We'll make a file called Sample.txt
+    std::ofstream outf{ "Sample.txt" };
+
+    // If we couldn't open the output file stream for writing
+    if (!outf)
+    {
+        // Print an error and exit
+        std::cerr &lt;&lt; "Uh oh, Sample.txt could not be opened for writing!\n";
+        return 1;
+    }
+
+    // We'll write two lines into this file
+    outf &lt;&lt; "This is line 1\n";
+    outf &lt;&lt; "This is line 2\n";
+
+    return 0;
+	
+    // When outf goes out of scope, the ofstream
+    // destructor will close the file
+}</code></pre>
+<p data-tx-id="b5">查看项目目录时，你应该能看到一个名为 Sample.txt 的文件。如果用文本编辑器打开它，会发现其中确实包含我们写入文件的两行内容。</p>
+<p data-tx-id="b6">注意，也可以使用 put() 函数向文件写入单个字符。</p>
+<p data-tx-id="b7"><strong>文件输入</strong></p>
+<p data-tx-id="b8">现在，我们将上一个例子写入的文件从磁盘读回来。注意，如果已经到达文件末尾（EOF），ifstream 会返回 0。我们将利用这一点来确定读取多少内容。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    // ifstream is used for reading files
+    // We'll read from a file called Sample.txt
+    std::ifstream inf{ "Sample.txt" };
+
+    // If we couldn't open the output file stream for reading
+    if (!inf)
+    {
+        // Print an error and exit
+        std::cerr &lt;&lt; "Uh oh, Sample.txt could not be opened for reading!\n";
+        return 1;
+    }
+
+    // While there's still stuff left to read
+    std::string strInput{};
+    while (inf &gt;&gt; strInput)
+        std::cout &lt;&lt; strInput &lt;&lt; '\n';
+    
+    return 0;
+	
+    // When inf goes out of scope, the ifstream
+    // destructor will close the file
+}</code></pre>
+<p data-tx-id="b9">输出结果：</p>
+<pre>This
+is
+line
+1
+This
+is
+line
+2
+</pre>
+<p data-tx-id="b10">嗯，这并不是我们想要的结果。记住，提取运算符会在空白字符处中断。为了读取整行内容，我们需要使用 getline() 函数。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    // ifstream is used for reading files
+    // We'll read from a file called Sample.txt
+    std::ifstream inf{ "Sample.txt" };
+
+    // If we couldn't open the input file stream for reading
+    if (!inf)
+    {
+        // Print an error and exit
+        std::cerr &lt;&lt; "Uh oh, Sample.txt could not be opened for reading!\n";
+        return 1;
+    }
+
+    // While there's still stuff left to read
+    std::string strInput{};
+    while (std::getline(inf, strInput))
+	std::cout &lt;&lt; strInput &lt;&lt; '\n';
+    
+    return 0;
+	
+    // When inf goes out of scope, the ifstream
+    // destructor will close the file
+}</code></pre>
+<p data-tx-id="b11">输出结果：</p>
+<pre>This is line 1
+This is line 2
+</pre>
+<p data-tx-id="b12"><strong>缓冲输出</strong></p>
+<p data-tx-id="b13">C++ 中的输出可能被缓冲。这意味着输出到文件流的内容可能不会立即写入磁盘，而是将多个输出操作批量处理。这主要是出于性能考虑。将缓冲区写入磁盘称为<strong>刷新（flushing）</strong>缓冲区。触发刷新的方法之一是关闭文件：缓冲区的内容会先刷新到磁盘，然后文件被关闭。</p>
+<p data-tx-id="b14">缓冲通常不会造成问题，但在某些情况下，可能给没有留意的人带来麻烦。主要问题是缓冲区中仍有数据时，程序立即终止（由于崩溃或调用 exit()）。在这些情况下，文件流类的析构函数不会执行，文件不会关闭，缓冲区也不会刷新。于是缓冲区中的数据不会写入磁盘，而是永久丢失。这就是为什么在调用 exit() 之前显式关闭所有打开的文件总是个好习惯。</p>
+<p data-tx-id="b15">可以使用 ostream::flush() 函数，或向输出流发送 std::flush，手动刷新缓冲区。这两种方法都有助于确保缓冲区内容立即写入磁盘，以防程序崩溃。</p>
+<p data-tx-id="b16">有趣的是，std::endl; 也会刷新输出流。因此，过度使用 std::endl（导致不必要的缓冲区刷新）可能影响缓冲 I/O 的性能，尤其是在刷新开销很大的情况下（例如写入文件）。因此，注重性能的程序员经常使用 ‘\n’ 而不是 std::endl 向输出流插入换行符，以避免不必要的缓冲区刷新。</p>
+<p data-tx-id="b17"><strong>文件模式</strong></p>
+<p data-tx-id="b18">如果尝试写入已经存在的文件，会发生什么？再次运行输出示例可以看到，每次运行程序时原文件都会被完全覆盖。如果我们希望在文件末尾追加更多数据呢？文件流的构造函数接受可选的第二个参数，用于指定应如何打开文件。该参数称为 mode，它接受的有效标志位于 ios 类中。</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b19">ios 文件模式</th>
+<th data-tx-id="b20">含义</th>
+</tr>
+<tr>
+<td data-tx-id="b21">app</td>
+<td data-tx-id="b22">以追加模式打开文件。</td>
+</tr>
+<tr>
+<td data-tx-id="b23">ate</td>
+<td data-tx-id="b24">读取或写入前定位到文件末尾。</td>
+</tr>
+<tr>
+<td data-tx-id="b25">binary</td>
+<td data-tx-id="b26">以二进制模式而不是文本模式打开文件。</td>
+</tr>
+<tr>
+<td data-tx-id="b27">in</td>
+<td data-tx-id="b28">以读取模式打开文件（ifstream 的默认值）。</td>
+</tr>
+<tr>
+<td data-tx-id="b29">out</td>
+<td data-tx-id="b30">以写入模式打开文件（ofstream 的默认值）。</td>
+</tr>
+<tr>
+<td data-tx-id="b31">trunc</td>
+<td data-tx-id="b32">如果文件已经存在，则清空文件。</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b33">可以通过按位或（使用 | 运算符）组合指定多个标志。ifstream 的默认文件模式是 std::ios::in，ofstream 的默认文件模式是 std::ios::out，而 fstream 的默认文件模式是 std::ios::in | std::ios::out，也就是说默认既可读取也可写入。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">小贴士（Tip）</p>
+<p data-tx-id="b35">由于 fstream 的设计方式，如果使用 std::ios::in 而要打开的文件不存在，操作可能会失败。如果需要使用 fstream 创建新文件，请仅使用 std::ios::out 模式。</p></div>
+<p data-tx-id="b36">我们来编写一个程序，向之前创建的 Sample.txt 文件追加两行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;fstream&gt;
+
+int main()
+{
+    // We'll pass the ios:app flag to tell the ofstream to append
+    // rather than rewrite the file. We do not need to pass in std::ios::out
+    // because ofstream defaults to std::ios::out
+    std::ofstream outf{ "Sample.txt", std::ios::app };
+
+    // If we couldn't open the output file stream for writing
+    if (!outf)
+    {
+        // Print an error and exit
+        std::cerr &lt;&lt; "Uh oh, Sample.txt could not be opened for writing!\n";
+        return 1;
+    }
+
+    outf &lt;&lt; "This is line 3\n";
+    outf &lt;&lt; "This is line 4\n";
+    
+    return 0;
+	
+    // When outf goes out of scope, the ofstream
+    // destructor will close the file
+}</code></pre>
+<p data-tx-id="b37">现在查看 Sample.txt（使用上面某个打印内容的示例程序，或用文本编辑器打开），可以看到以下内容：</p>
+<pre>This is line 1
+This is line 2
+This is line 3
+This is line 4
+</pre>
+<p data-tx-id="b38"><strong>使用 open() 显式打开文件</strong></p>
+<p data-tx-id="b39">就像可以使用 close() 显式关闭文件流一样，也可以使用 open() 显式打开文件流。open() 的工作方式与文件流构造函数一样，接受文件名和可选的文件模式。</p>
+<p data-tx-id="b40">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::ofstream outf{ "Sample.txt" };
+outf &lt;&lt; "This is line 1\n";
+outf &lt;&lt; "This is line 2\n";
+outf.close(); // explicitly close the file
+
+// Oops, we forgot something
+outf.open("Sample.txt", std::ios::app);
+outf &lt;&lt; "This is line 3\n";
+outf.close();</code></pre>
+<p data-tx-id="b41">有关 open() 函数的更多信息，可以在<a href="https://en.cppreference.com/w/cpp/io/basic_filebuf/open">这里</a>找到。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__random-file-io.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b43"><span class="nav-button-lesson-number">28.7</span>随机文件 I/O</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__stream-states-and-input-validation.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b45">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b46"><span class="nav-button-lesson-number">28.5</span>流状态与输入验证</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>21.y — 第 21 章项目实战 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/chapter-21-project/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.y — 第 21 章项目实战</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">感谢读者 Avtem 构思并合作完成了本项目。</p>
+<p class="cpp-section" data-tx-id="b2" id="sec-0">项目实战时间</p>
+<p data-tx-id="b3">让我们来实现经典游戏 <a href="https://en.wikipedia.org/wiki/15_puzzle">15 Puzzle（数字华容道 / 15 拼图）</a>！</p>
+<p data-tx-id="b4">在 15 Puzzle 中，一开始你会得到一个随机打乱的 4×4 方块网格。其中 15 个方块分别标有数字 1 到 15，另外有 1 个空位（缺失的方块）。</p>
+<p data-tx-id="b5">例如：</p>
+<pre>     15   1   4
+  2   5   9  12
+  7   8  11  14
+ 10  13   6   3
+</pre>
+<p data-tx-id="b6">在这个拼图中，缺失的方块位于左上角。</p>
+<p data-tx-id="b7">游戏的每一轮，你都可以选择与缺失方块相邻的一个方块，并将其滑动到缺失方块所占据的位置。</p>
+<p data-tx-id="b8">游戏的目标是通过不断滑动方块，使它们按数字顺序排列，且缺失的方块位于右下角：</p>
+<pre>  1   2   3   4
+  5   6   7   8
+  9  10  11  12
+ 13  14  15   
+</pre>
+<p data-tx-id="b9">你可以在<a href="https://15puzzle.netlify.app/">这个网站上</a>试玩几局。这有助于你理解这个游戏是如何运作以及应该如何实现的。</p>
+<p data-tx-id="b10">在我们的游戏版本中，每一轮用户输入一个单字母命令。共有 5 个有效命令：</p>
+<ul>
+<li data-tx-id="b11">w - 向上滑动方块
+</li>
+<li data-tx-id="b12">a - 向左滑动方块
+</li>
+<li data-tx-id="b13">s - 向下滑动方块
+</li>
+<li data-tx-id="b14">d - 向右滑动方块
+</li>
+<li data-tx-id="b15">q - 退出游戏
+</li>
+</ul>
+<p data-tx-id="b16">由于这将是一个较长的程序，我们将分阶段进行开发。</p>
+<p data-tx-id="b17">还有一件事：在每一步中，我们都会展示两项内容：<em>目标（goal）</em>和<em>任务（tasks）</em>。目标定义了这一步试图达成的成果以及相关的补充信息；任务则提供了如何实现该目标的细节和提示。</p>
+<p data-tx-id="b18">任务最初会处于隐藏状态，以鼓励你尝试仅凭目标和示例输出（或示例程序）来完成每一步。如果你不确定如何下手，或者卡住了，可以展开任务提示，它们应该能帮你继续推进。</p>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b19" style="clear: both">&gt; 步骤 #1</p>
+<p data-tx-id="b20">由于这将是一个较大的程序，让我们先从一个设计练习开始。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b21">作者注</p>
+<p data-tx-id="b22">如果你没有太多预先设计程序的经验，可能会觉得这一步有点困难。这很正常。把所有细节一次性想对并不重要，更重要的是参与思考并从中学习。</p>
+<p data-tx-id="b23">在后续步骤中我们会对所有这些内容进行更详细的讲解，所以如果你感到完全摸不着头脑，也可以随时跳过这一步。
+</p></div>
+<p data-tx-id="b24">目标：梳理该程序的核心需求，并在高层面上规划程序的整体结构。我们将分三部分进行。</p>
+<p data-tx-id="b25">A) 你的程序需要完成哪些顶层事项？下面列出几项作为引子：</p>
+<p data-tx-id="b26">棋盘（Board）相关事项：</p>
+<ul>
+<li data-tx-id="b27">显示游戏棋盘
+</li>
+<li data-tx-id="b28">…
+</li>
+</ul>
+<p data-tx-id="b29">用户（User）相关事项：</p>
+<ul>
+<li data-tx-id="b30">获取用户输入的命令
+</li>
+<li data-tx-id="b31">…
+</li>
+</ul>
+<p data-tx-id="b32"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b33">棋盘（Board）相关事项：</p>
+<ul>
+<li data-tx-id="b34">显示游戏棋盘
+</li>
+<li data-tx-id="b35">显示单个方块
+</li>
+<li data-tx-id="b36">随机打乱初始状态
+</li>
+<li data-tx-id="b37">滑动方块
+</li>
+<li data-tx-id="b38">判断是否达到获胜条件
+</li>
+</ul>
+<p data-tx-id="b39">用户（User）相关事项：</p>
+<ul>
+<li data-tx-id="b40">获取用户输入的命令
+</li>
+<li data-tx-id="b41">处理无效输入
+</li>
+<li data-tx-id="b42">允许用户在获胜前主动退出
+</li>
+</ul>
+</div>
+<p data-tx-id="b43">B) 你将使用哪些主要类或命名空间来实现步骤 1 中列出的事项？此外，你的 main() 函数将负责做什么？</p>
+<p data-tx-id="b44">你可以画一张架构图，或者使用像下面这样的两张表格：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b45">主要类/命名空间/main </th>
+<th data-tx-id="b46">实现的顶层事项 </th>
+<th data-tx-id="b47">成员 </th>
+</tr>
+<tr>
+<td data-tx-id="b48">class Board </td>
+<td data-tx-id="b49">显示游戏棋盘<br/>… </td>
+<td data-tx-id="b50">… </td>
+</tr>
+<tr>
+<td data-tx-id="b51">函数 main </td>
+<td data-tx-id="b52">游戏主逻辑循环<br/>… </td>
+<td data-tx-id="b53">… </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b54"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b55">主要类/命名空间/main </th>
+<th data-tx-id="b56">实现的顶层事项 </th>
+<th data-tx-id="b57">成员（类型） </th>
+</tr>
+<tr>
+<td data-tx-id="b58">class Board </td>
+<td data-tx-id="b59">显示游戏棋盘<br/>随机打乱初始状态<br/>滑动方块<br/>判断是否达到获胜条件 </td>
+<td data-tx-id="b60">Tile 的二维数组 </td>
+</tr>
+<tr>
+<td data-tx-id="b61">class Tile </td>
+<td data-tx-id="b62">显示单个方块 </td>
+<td data-tx-id="b63">int 显示数字 </td>
+</tr>
+<tr>
+<td data-tx-id="b64">namespace UserInput </td>
+<td data-tx-id="b65">获取用户输入的命令<br/>处理无效输入 </td>
+<td data-tx-id="b66">无 </td>
+</tr>
+<tr>
+<td data-tx-id="b67">函数 main() </td>
+<td data-tx-id="b68">游戏主逻辑循环<br/>允许用户在获胜前主动退出 </td>
+<td data-tx-id="b69">无 </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b70">以下是上述设计选择背后的一些考量。</p>
+<ul>
+<li data-tx-id="b71"><code>class Board</code>：我们的游戏是一个 4×4 的方块网格。这个类的主要目的是存储并管理方块的二维数组。此外，该类还负责随机打乱、移动方块、显示棋盘以及检查棋盘是否已拼好。
+</li>
+<li data-tx-id="b72"><code>class Tile</code>：这个类代表游戏棋盘中的单个方块。在这里使用类可以让我们重载输出运算符，从而按期望的格式输出方块；同时还能拥有命名良好的成员函数，提高与单个方块相关代码的可读性。
+</li>
+<li data-tx-id="b73"><code>namespace UserInput</code>：这个命名空间包含获取用户输入、检查用户输入是否有效以及处理无效输入的函数。由于它不需要维护任何状态，因此不需要将其设计为类。
+</li>
+<li data-tx-id="b74"><code>function main()</code>：这里是编写游戏主循环的地方。它将负责初始化游戏棋盘、协调获取用户输入与命令处理，以及处理退出条件（当用户获胜或输入退出命令时）。
+</li>
+</ul>
+<p data-tx-id="b75">我们还将用到两个辅助类。乍一看可能不容易看出为什么需要这些类，所以如果你一开始没想到类似的设计也不必担心。通常只有在深入到程序的具体实现阶段后，辅助类的必要性（或益处）才会显现出来。</p>
+</div>
+<p data-tx-id="b76">C)（附加题）你能想到任何能让上述实现变得更简单或更具内聚性的辅助类或功能吗？</p>
+<p data-tx-id="b77"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b78">辅助类/命名空间 </th>
+<th data-tx-id="b79">它有什么帮助？ </th>
+<th data-tx-id="b80">成员（类型） </th>
+</tr>
+<tr>
+<td data-tx-id="b81">class Point </td>
+<td data-tx-id="b82">索引游戏棋盘中的方块 </td>
+<td data-tx-id="b83">int 类型的 x 轴和 y 轴坐标 </td>
+</tr>
+<tr>
+<td data-tx-id="b84">class Direction </td>
+<td data-tx-id="b85">让处理方向命令变得更简单直观 </td>
+<td data-tx-id="b86">enum direction </td>
+</tr>
+</tbody></table>
+</div>
+<ul>
+<li data-tx-id="b87"><code>class Point</code>：访问方块二维数组中的特定方块需要 2 个索引。我们可以将其视为 { x 轴, y 轴 } 索引对。Point 类封装了这样的索引对，使得传递或返回一对索引变得非常方便。
+</li>
+<li data-tx-id="b88"><code>class Direction</code>：用户将在键盘上输入单字母（char）命令来沿基本方向滑动方块（例如 <code>'w'</code>=上，<code>'a'</code>=左）。将这些 char 命令转换为 Direction 对象（表示基本方向）会让我们的代码更加直观，并防止代码中充斥着字符字面量（<code>Direction::left</code> 比 <code>'a'</code> 更有语义）。
+</li>
+</ul>
+</div>
+<p data-tx-id="b89">如果你觉得这个设计练习有点难，没关系。这里的目标主要是让你在动手写代码之前，先思考一下自己打算做什么。</p>
+<p data-tx-id="b90">现在，是时候开始动手实现了！</p>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b91" style="clear: both">&gt; 步骤 #2</p>
+<p data-tx-id="b92">目标：能够在屏幕上显示单个方块。</p>
+<p data-tx-id="b93">我们的游戏棋盘是一个可以滑动的 4×4 方块网格。因此，拥有一个表示 4×4 网格中带编号方块或缺失方块的 <code>Tile</code> 类会非常有用。每个方块应当能够：</p>
+<ul>
+<li data-tx-id="b94">被赋予一个数字，或者被设置为缺失方块
+</li>
+<li data-tx-id="b95">判断自己是否为缺失方块。
+</li>
+<li data-tx-id="b96">以适当的间距绘制到控制台（以便在显示棋盘时各方块能够对齐）。请参考下面的示例输出，了解方块应当如何留白对齐。
+</li>
+</ul>
+<p data-tx-id="b97"><a class="tasks_link_show" href="javascript:void(0)" onclick="cppTasksToggle(document.getElementById('cpp_tasks_id_0'), this, '显示任务', '隐藏任务')">显示任务</a></p>
+<div class="wptasks" id="cpp_tasks_id_0" style="display:none">
+<p data-tx-id="b98">我们的 <code>Tile</code> 类应当具备以下功能：</p>
+<ul>
+<li data-tx-id="b99">一个默认构造函数。
+</li>
+<li data-tx-id="b100">一个允许我们用显示值创建 Tile 的构造函数。因为我们不使用 <code>0</code> 作为显示数字，所以可以用值 <code>0</code> 来标识缺失方块。
+</li>
+<li data-tx-id="b101">一个 <code>getNum()</code> 访问函数，返回方块保存的值。
+</li>
+<li data-tx-id="b102">一个 <code>isEmpty()</code> 成员函数，返回一个 bool 值指示当前方块是否为缺失方块。
+</li>
+<li data-tx-id="b103">一个重载的 <code>operator&lt;&lt;</code>，用于显示方块保存的值。
+</li>
+</ul>
+</div>
+<p data-tx-id="b104">以下代码应当能够编译，并产生你在代码下方看到的输出结果：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    Tile tile1{ 10 };
+    Tile tile2{ 8 };
+    Tile tile3{ 0 }; // the missing tile
+    Tile tile4{ 1 };
+
+    std::cout &lt;&lt; "0123456789ABCDEF\n"; // to make it easy to see how many spaces are in the next line
+    std::cout &lt;&lt; tile1 &lt;&lt; tile2 &lt;&lt; tile3 &lt;&lt; tile4 &lt;&lt; '\n';
+    
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; tile1.isEmpty() &lt;&lt; ' ' &lt;&lt; tile3.isEmpty() &lt;&lt; '\n';
+    std::cout &lt;&lt; "Tile 2 has number: " &lt;&lt; tile2.getNum() &lt;&lt; "\nTile 4 has number: " &lt;&lt; tile4.getNum() &lt;&lt; '\n';
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b105">预期输出（注意空格对齐）：</p>
+<pre>0123456789ABCDEF
+ 10   8       1 
+false true
+Tile 2 has number: 8
+Tile 4 has number: 1
+</pre>
+<p data-tx-id="b106"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Tile
+{
+public:
+    Tile() = default;
+    explicit Tile(int number)
+        :m_num(number)
+    {
+    }
+
+    bool isEmpty() const
+    {
+        return m_num == 0;
+    }
+
+    int getNum() const { return m_num; }
+
+private:
+    int m_num { 0 };
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Tile tile)
+{
+    if (tile.getNum() &gt; 9) // if two digit number
+        stream &lt;&lt; " " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() &gt; 0) // if one digit number
+        stream &lt;&lt; "  " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() == 0) // if empty spot
+        stream &lt;&lt; "    ";
+    return stream;
+}
+
+int main()
+{
+    Tile tile1{ 10 };
+    Tile tile2{ 8 };
+    Tile tile3{ 0 }; // the missing tile
+    Tile tile4{ 1 };
+
+    std::cout &lt;&lt; "0123456789ABCDEF\n"; // to make it easy to see how many spaces are in the next line
+    std::cout &lt;&lt; tile1 &lt;&lt; tile2 &lt;&lt; tile3 &lt;&lt; tile4 &lt;&lt; '\n';
+
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; tile1.isEmpty() &lt;&lt; ' ' &lt;&lt; tile3.isEmpty() &lt;&lt; '\n';
+    std::cout &lt;&lt; "Tile 2 has number: " &lt;&lt; tile2.getNum() &lt;&lt; "\nTile 4 has number: " &lt;&lt; tile4.getNum() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b107" style="clear: both">&gt; 步骤 #3</p>
+<p data-tx-id="b108">目标：创建一个处于已解决状态的棋盘（4×4 方块网格）并将其显示在屏幕上。</p>
+<p data-tx-id="b109">定义一个 <code>Board</code> 类，用于表示 4×4 的方块网格。新创建的 <code>Board</code> 对象应当处于已解决状态。要显示棋盘，首先打印 <code>g_consoleLines</code>（定义在下方代码片段中）个空行，然后再打印棋盘本身。这样做能确保将此前的输出挤出视野，使控制台上只显示当前棋盘。</p>
+<p data-tx-id="b110">为什么要将棋盘初始化为已解决状态？当你购买实体版的这类拼图玩具时，拼图通常一开始就是拼好的——你必须先手动（通过滑动方块）把它们打乱，然后再尝试还原。我们将在程序中模仿这一过程（我们会在后续步骤中实现打乱逻辑）。</p>
+<p data-tx-id="b111"><a class="tasks_link_show" href="javascript:void(0)" onclick="cppTasksToggle(document.getElementById('cpp_tasks_id_1'), this, '显示任务', '隐藏任务')">显示任务</a></p>
+<div class="wptasks" id="cpp_tasks_id_1" style="display:none">
+<p data-tx-id="b112"><code>Board</code> 类应当具备以下功能：</p>
+<ul>
+<li data-tx-id="b113">一个 <code>constexpr</code> 符号常量，设置为网格的边长（你可以假设网格是正方形）。
+</li>
+<li data-tx-id="b114">一个 <code>Tile</code> 对象的二维数组，用于存放我们的 16 个数字。它们应当以已解决状态开始。
+</li>
+<li data-tx-id="b115">一个默认构造函数。
+</li>
+<li data-tx-id="b116">一个重载的 <code>operator&lt;&lt;</code>，先打印 N 个空行（其中 N = <code>g_consoleLines</code> 的值），然后在控制台绘制棋盘。
+</li>
+</ul>
+</div>
+<p data-tx-id="b117">以下程序应当能够运行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Increase amount of new lines if your board isn't
+// at the very bottom of the console
+constexpr int g_consoleLines{ 25 };
+
+// Your code goes here
+
+int main()
+{
+    Board board{};
+    std::cout &lt;&lt; board;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b118">并输出如下内容：</p>
+<pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  1   2   3   4
+  5   6   7   8
+  9  10  11  12
+ 13  14  15
+</pre>
+<p data-tx-id="b119"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// Increase amount of new lines if your board isn't
+// at the very bottom of the console
+constexpr int g_consoleLines{ 25 };
+
+class Tile
+{
+public:
+    Tile() = default;
+    explicit Tile(int number)
+        :m_num(number)
+    {
+    }
+    
+    bool isEmpty() const
+    {
+        return m_num == 0;
+    }
+
+    int getNum() const { return m_num; }
+
+private:
+    int m_num { 0 };
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Tile tile)
+{
+    if (tile.getNum() &gt; 9) // if two digit number
+        stream &lt;&lt; " " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() &gt; 0) // if one digit number
+        stream &lt;&lt; "  " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() == 0) // if empty spot
+        stream &lt;&lt; "    ";
+    return stream;
+}
+
+class Board
+{
+public:
+
+    Board() = default;
+
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, const Board&amp; board)
+    {
+        // Before drawing always print some empty lines
+        // so that only one board appears at a time
+        // and it's always shown at the bottom of the window
+        // because console window scrolls automatically when there is no
+        // enough space. 
+        for (int i = 0; i &lt; g_consoleLines; ++i)
+            std::cout &lt;&lt; '\n';
+
+        for (int y = 0; y &lt; s_size; ++y)
+        {
+            for (int x = 0; x &lt; s_size; ++x)
+                stream &lt;&lt; board.m_tiles[y][x];
+            stream &lt;&lt; '\n';
+        }
+
+        return stream;
+    }
+
+private:
+    static constexpr int s_size { 4 };
+    Tile m_tiles[s_size][s_size]{
+        Tile{ 1 }, Tile { 2 }, Tile { 3 } , Tile { 4 },
+        Tile { 5 } , Tile { 6 }, Tile { 7 }, Tile { 8 },
+        Tile { 9 }, Tile { 10 }, Tile { 11 }, Tile { 12 },
+        Tile { 13 }, Tile { 14 }, Tile { 15 }, Tile { 0 } };
+};
+
+int main()
+{
+    Board board{};
+    std::cout &lt;&lt; board;
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b120" style="clear: both">&gt; 步骤 #4</p>
+<p data-tx-id="b121">目标：在这一步中，我们将允许用户反复输入游戏命令、处理无效输入，并实现退出游戏命令。</p>
+<p data-tx-id="b122">以下是我们的游戏将支持的 5 个命令（每个命令都作为单个字符输入）：</p>
+<ul>
+<li data-tx-id="b123">‘w’ - 向上滑动方块
+</li>
+<li data-tx-id="b124">‘a’ - 向左滑动方块
+</li>
+<li data-tx-id="b125">‘s’ - 向下滑动方块
+</li>
+<li data-tx-id="b126">‘d’ - 向右滑动方块
+</li>
+<li data-tx-id="b127">‘q’ - 退出游戏
+</li>
+</ul>
+<p data-tx-id="b128">当用户运行游戏时，应当发生以下过程：</p>
+<ul>
+<li data-tx-id="b129">在控制台打印（已解决状态的）棋盘。
+</li>
+<li data-tx-id="b130">程序应当反复从用户获取有效的游戏命令。如果用户输入无效命令或多余的输入，则忽略它们。
+</li>
+</ul>
+<p data-tx-id="b131">对于每一个有效的游戏命令：</p>
+<ul>
+<li data-tx-id="b132">打印 <code>"Valid command: "</code> 以及用户输入的字符。
+</li>
+<li data-tx-id="b133">如果该命令是退出命令，还需打印 <code>"\n\nBye!\n\n"</code>，然后退出程序。
+</li>
+</ul>
+<p data-tx-id="b134">因为我们的用户输入例程不需要维护任何状态，请将它们实现在名为 <code>UserInput</code> 的命名空间内。</p>
+<p data-tx-id="b135"><a class="tasks_link_show" href="javascript:void(0)" onclick="cppTasksToggle(document.getElementById('cpp_tasks_id_2'), this, '显示任务', '隐藏任务')">显示任务</a></p>
+<div class="wptasks" id="cpp_tasks_id_2" style="display:none">
+<p data-tx-id="b136">实现 <code>UserInput</code> 命名空间：</p>
+<ul>
+<li data-tx-id="b137">创建一个名为 <code>getCommandFromUser()</code> 的函数。从用户读取单个字符。如果该字符不是有效的游戏命令，清除任何额外多余的输入，并重新从用户读取另一个字符。重复此过程直到输入有效的游戏命令。将该有效命令返回给调用者。
+</li>
+<li data-tx-id="b138">根据需要创建任意多个辅助函数。
+</li>
+</ul>
+<p data-tx-id="b139">在 main() 中：</p>
+<ul>
+<li data-tx-id="b140">实现一个无限循环。在循环内部，获取一个有效的游戏命令，然后按上述要求处理该命令。
+</li>
+</ul>
+</div>
+<p data-tx-id="b141">程序的输出应当与以下内容一致：</p>
+<pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  1   2   3   4
+  5   6   7   8
+  9  10  11  12
+ 13  14  15
+w
+Valid command: w
+a
+Valid command: a
+s
+Valid command: s
+d
+Valid command: d
+f
+g
+h
+Valid command: q
+
+
+Bye!
+
+
+</pre>
+<p data-tx-id="b142"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;limits&gt;
+
+// Increase amount of new lines if your board isn't
+// at the very bottom of the console
+constexpr int g_consoleLines{ 25 };
+
+namespace UserInput
+{
+    bool isValidCommand(char ch)
+    {
+        return ch == 'w'
+            || ch == 'a'
+            || ch == 's'
+            || ch == 'd'
+            || ch == 'q';
+    }
+
+    void ignoreLine()
+    {
+        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+    }
+
+    char getCharacter()
+    {
+        char operation{};
+        std::cin &gt;&gt; operation;
+        ignoreLine(); // remove any extraneous input
+        return operation;
+    }
+
+    char getCommandFromUser()
+    {
+        char ch{};
+        while (!isValidCommand(ch))
+            ch = getCharacter();
+
+        return ch;
+    }
+};
+
+class Tile
+{
+public:
+    Tile() = default;
+    explicit Tile(int number)
+        :m_num(number)
+    {
+    }
+    
+    bool isEmpty() const
+    {
+        return m_num == 0;
+    }
+
+    int getNum() const { return m_num; }
+
+private:
+    int m_num { 0 };
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Tile tile)
+{
+    if (tile.getNum() &gt; 9) // if two digit number
+        stream &lt;&lt; " " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() &gt; 0) // if one digit number
+        stream &lt;&lt; "  " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() == 0) // if empty spot
+        stream &lt;&lt; "    ";
+    return stream;
+}
+
+class Board
+{
+public:
+
+    Board() = default;
+
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, const Board&amp; board)
+    {
+        // Before drawing always print some empty lines
+        // so that only one board appears at a time
+        // and it's always shown at the bottom of the window
+        // because console window scrolls automatically when there is no
+        // enough space. 
+        for (int i = 0; i &lt; g_consoleLines; ++i)
+            std::cout &lt;&lt; '\n';
+
+        for (int y = 0; y &lt; s_size; ++y)
+        {
+            for (int x = 0; x &lt; s_size; ++x)
+                stream &lt;&lt; board.m_tiles[y][x];
+            stream &lt;&lt; '\n';
+        }
+
+        return stream;
+    }
+
+private:
+    static constexpr int s_size { 4 };
+    Tile m_tiles[s_size][s_size]{
+        Tile{ 1 }, Tile { 2 }, Tile { 3 } , Tile { 4 },
+        Tile { 5 } , Tile { 6 }, Tile { 7 }, Tile { 8 },
+        Tile { 9 }, Tile { 10 }, Tile { 11 }, Tile { 12 },
+        Tile { 13 }, Tile { 14 }, Tile { 15 }, Tile { 0 } };
+};
+
+int main()
+{
+    Board board{};
+    std::cout &lt;&lt; board;
+
+    while (true)
+    {
+        char ch{ UserInput::getCommandFromUser() };
+
+        // If we reach the line below, "ch" will ALWAYS be a correct command!
+        std::cout &lt;&lt; "Valid command: " &lt;&lt; ch &lt;&lt; '\n';
+        
+        // Handle non-direction commands
+        if (ch == 'q')
+        {
+            std::cout &lt;&lt; "\n\nBye!\n\n";
+            return 0;
+        }
+    }
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b143" style="clear: both">&gt; 步骤 #5</p>
+<p data-tx-id="b144">目标：实现一个辅助类，使我们能够更轻松地处理方向命令。</p>
+<p data-tx-id="b145">完成上一步后，我们已经可以接收来自用户的命令（作为字符 ‘w’、‘a’、‘s’、‘d’ 和 ‘q’）。这些字符在我们的代码中本质上是魔法数字（magic numbers）。虽然在 <code>UserInput</code> 命名空间和 <code>main()</code> 函数中处理这些字符命令没问题，但我们不希望将它们传播到整个程序中。例如，<code>Board</code> 类不应当知道 ‘s’ 是什么意思。</p>
+<p data-tx-id="b146">实现一个名为 <code>Direction</code> 的辅助类，允许我们创建表示基本方向（上、左、下、右）的对象。<code>operator-</code> 应当返回相反方向，<code>operator&lt;&lt;</code> 应当将该方向打印到控制台。我们还需要一个静态/成员函数，返回一个包含随机方向的 Direction 对象。最后，在命名空间 <code>UserInput</code> 中添加一个函数，将方向游戏命令（‘w’、‘a’、‘s’ 或 ‘d’）转换为 Direction 对象。</p>
+<p data-tx-id="b147">我们越多地使用 <code>Direction</code> 来代替方向游戏命令字符，我们的代码就越容易阅读和理解。</p>
+<p data-tx-id="b148"><a class="tasks_link_show" href="javascript:void(0)" onclick="cppTasksToggle(document.getElementById('cpp_tasks_id_3'), this, '显示任务', '隐藏任务')">显示任务</a></p>
+<div class="wptasks" id="cpp_tasks_id_3" style="display:none">
+<p data-tx-id="b149">实现 <code>Direction</code> 类，它包含：</p>
+<ul>
+<li data-tx-id="b150">一个名为 <code>Type</code> 的公有嵌套枚举，包含枚举值 <code>up</code>、<code>down</code>、<code>left</code>、<code>right</code> 和 <code>maxDirections</code>。
+</li>
+<li data-tx-id="b151">一个存储实际方向的私有成员。
+</li>
+<li data-tx-id="b152">一个单参数构造函数，允许我们用 <code>Type</code> 初始化器来初始化 <code>Direction</code>。
+</li>
+<li data-tx-id="b153">一个重载的 <code>operator-</code>，接受一个 Direction 并返回相反的 Direction。
+</li>
+<li data-tx-id="b154">一个重载的 <code>operator&lt;&lt;</code>，将 Direction 的名称输出到控制台。
+</li>
+<li data-tx-id="b155">一个静态函数，返回一个带有随机 <code>Type</code> 的 Direction。你可以使用 <a href="cpp-tutorial__global-random-numbers-random-h.html">“Random.h”</a> 头文件中的 <code>Random::get()</code> 函数来生成随机数。
+</li>
+</ul>
+<p data-tx-id="b156">此外，在 <code>UserInput</code> 命名空间中添加以下内容：</p>
+<ul>
+<li data-tx-id="b157">一个将方向游戏命令（字符）转换为 Direction 对象的函数。
+</li>
+</ul>
+</div>
+<p data-tx-id="b158">最后，修改你在上一步中编写的程序，使其输出与以下内容一致：</p>
+<pre>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  1   2   3   4
+  5   6   7   8
+  9  10  11  12
+ 13  14  15
+Generating random direction... up
+Generating random direction... down
+Generating random direction... up
+Generating random direction... left
+
+Enter a command: w
+You entered direction: up
+a
+You entered direction: left
+s
+You entered direction: down
+d
+You entered direction: right
+q
+
+
+Bye!
+
+
+</pre>
+<p data-tx-id="b159"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_6" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include "Random.h"
+
+// Increase amount of new lines if your board isn't
+// at the very bottom of the console
+constexpr int g_consoleLines{ 25 };
+
+class Direction
+{
+public:
+    enum Type
+    {
+        up,
+        down,
+        left,
+        right,
+        maxDirections,
+    };
+
+    Direction(Type type)
+        :m_type(type)
+    {
+    }
+
+    Type getType() const
+    {
+        return m_type;
+    }
+
+    Direction operator-() const
+    {
+        switch (m_type)
+        {
+        case up:    return Direction{ down };
+        case down:  return Direction{ up };
+        case left:  return Direction{ right };
+        case right: return Direction{ left };
+        default:    break;
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return Direction{ up };
+    }
+ 
+    static Direction getRandomDirection()
+    {
+        Type random{ static_cast&lt;Type&gt;(Random::get(0, Type::maxDirections - 1)) };
+        return Direction{ random };
+    }
+
+private:
+    Type m_type{};
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Direction dir)
+{
+    switch (dir.getType())
+    {
+    case Direction::up:     return (stream &lt;&lt; "up");
+    case Direction::down:   return (stream &lt;&lt; "down");
+    case Direction::left:   return (stream &lt;&lt; "left");
+    case Direction::right:  return (stream &lt;&lt; "right");
+    default:                break;
+    }
+
+    assert(0 &amp;&amp; "Unsupported direction was passed!");
+    return (stream &lt;&lt; "unknown direction");
+}
+
+namespace UserInput
+{
+    bool isValidCommand(char ch)
+    {
+        return ch == 'w'
+            || ch == 'a'
+            || ch == 's'
+            || ch == 'd'
+            || ch == 'q';
+    }
+
+    void ignoreLine()
+    {
+        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+    }
+
+    char getCharacter()
+    {
+        char operation{};
+        std::cin &gt;&gt; operation;
+        ignoreLine(); // remove any extraneous input
+        return operation;
+    }
+
+    char getCommandFromUser()
+    {
+        char ch{};
+        while (!isValidCommand(ch))
+            ch = getCharacter();
+
+        return ch;
+    }
+
+    Direction charToDirection(char ch)
+    {
+        switch (ch)
+        {
+        case 'w': return Direction{ Direction::up };
+        case 's': return Direction{ Direction::down };
+        case 'a': return Direction{ Direction::left };
+        case 'd': return Direction{ Direction::right };
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return Direction{ Direction::up };
+    }
+};
+
+class Tile
+{
+public:
+    Tile() = default;
+    explicit Tile(int number)
+        :m_num(number)
+    {
+    }
+    
+    bool isEmpty() const
+    {
+        return m_num == 0;
+    }
+
+    int getNum() const { return m_num; }
+
+private:
+    int m_num { 0 };
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Tile tile)
+{
+    if (tile.getNum() &gt; 9) // if two digit number
+        stream &lt;&lt; " " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() &gt; 0) // if one digit number
+        stream &lt;&lt; "  " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() == 0) // if empty spot
+        stream &lt;&lt; "    ";
+    return stream;
+}
+
+class Board
+{
+public:
+
+    Board() = default;
+
+    static void printEmptyLines(int count)
+    {
+        for (int i = 0; i &lt; count; ++i)
+            std::cout &lt;&lt; '\n';
+    }
+
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, const Board&amp; board)
+    {
+        // Before drawing always print some empty lines
+        // so that only one board appears at a time
+        // and it's always shown at the bottom of the window
+        // because console window scrolls automatically when there is no
+        // enough space. 
+        for (int i = 0; i &lt; g_consoleLines; ++i)
+            std::cout &lt;&lt; '\n';
+
+        for (int y = 0; y &lt; s_size; ++y)
+        {
+            for (int x = 0; x &lt; s_size; ++x)
+                stream &lt;&lt; board.m_tiles[y][x];
+            stream &lt;&lt; '\n';
+        }
+
+        return stream;
+    }
+
+private:
+    static constexpr int s_size { 4 };
+    Tile m_tiles[s_size][s_size]{
+        Tile{ 1 }, Tile { 2 }, Tile { 3 } , Tile { 4 },
+        Tile { 5 } , Tile { 6 }, Tile { 7 }, Tile { 8 },
+        Tile { 9 }, Tile { 10 }, Tile { 11 }, Tile { 12 },
+        Tile { 13 }, Tile { 14 }, Tile { 15 }, Tile { 0 } };
+};
+
+int main()
+{
+    Board board{};
+    std::cout &lt;&lt; board;
+
+    std::cout &lt;&lt; "Generating random direction... " &lt;&lt; Direction::getRandomDirection() &lt;&lt; '\n';
+    std::cout &lt;&lt; "Generating random direction... " &lt;&lt; Direction::getRandomDirection() &lt;&lt; '\n';
+    std::cout &lt;&lt; "Generating random direction... " &lt;&lt; Direction::getRandomDirection() &lt;&lt; '\n';
+    std::cout &lt;&lt; "Generating random direction... " &lt;&lt; Direction::getRandomDirection() &lt;&lt; "\n\n";
+
+    std::cout &lt;&lt; "Enter a command: ";
+    while (true)
+    {
+        char ch{ UserInput::getCommandFromUser() };
+
+        // Handle non-direction commands
+        if (ch == 'q')
+        {
+            std::cout &lt;&lt; "\n\nBye!\n\n";
+            return 0;
+        }
+
+        // Handle direction commands
+        Direction dir{ UserInput::charToDirection(ch) };
+
+        std::cout &lt;&lt; "You entered direction: " &lt;&lt; dir &lt;&lt; '\n';
+    }
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b160" style="clear: both">&gt; 步骤 #6</p>
+<p data-tx-id="b161">目标：实现一个辅助类，使我们能够更轻松地索引游戏棋盘中的方块。</p>
+<p data-tx-id="b162">我们的游戏棋盘是一个 4×4 的 <code>Tile</code> 网格，存储在 <code>Board</code> 类的二维数组成员 <code>m_tiles</code> 中。我们将使用 {x, y} 坐标来访问指定方块。例如，左上角的方块坐标为 {0, 0}，它右侧的方块坐标为 {1, 0}（x 变为 1，y 保持 0），再往下一格的方块坐标为 {1, 1}。</p>
+<p data-tx-id="b163">既然我们会频繁地与坐标打交道，请创建一个名为 <code>Point</code> 的辅助类，用于存储一对 {x, y} 坐标。我们应当能够比较两个 Point 对象是否相等或不等。同时实现一个名为 <code>getAdjacentPoint</code> 的成员函数，它接受一个 Direction 对象作为形参，并返回该方向上的相邻 Point。例如，<code>Point{1, 1}.getAdjacentPoint(Direction::right)</code> == <code>Point{2, 1}</code>。</p>
+<p data-tx-id="b164"><a class="tasks_link_show" href="javascript:void(0)" onclick="cppTasksToggle(document.getElementById('cpp_tasks_id_4'), this, '显示任务', '隐藏任务')">显示任务</a></p>
+<div class="wptasks" id="cpp_tasks_id_4" style="display:none">
+<p data-tx-id="b165">实现一个名为 <code>Point</code> 的结构体。它应当包含：</p>
+<ul>
+<li data-tx-id="b166">两个公有数据成员，用于存储 x 轴和 y 轴坐标。
+</li>
+<li data-tx-id="b167">重载的 <code>operator==</code> 和 <code>operator!=</code>，用于比较两组坐标。
+</li>
+<li data-tx-id="b168">一个 const 成员函数 <code>Point getAdjacentPoint(Direction)</code>，返回位于 Direction 形参所指方向上的 Point。这里不需要做任何有效性检查。
+</li>
+</ul>
+<p data-tx-id="b169">我们在这里使用结构体而不是类，因为 Point 只是一组简单的数据聚合，封装它几乎没有什么收益。
+</p></div>
+<p data-tx-id="b170">保存你在上一步编写的 <code>main()</code> 函数，因为你在下一步中还会用到它。</p>
+<p data-tx-id="b171">以下代码应当能够运行，并为每个测试用例打印 <code>true</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Your code goes here
+
+// Note: save your main() from the prior step, as you'll need it again in the next step
+int main()
+{
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; (Point{ 1, 1 }.getAdjacentPoint(Direction::up)    == Point{ 1, 0 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 }.getAdjacentPoint(Direction::down)  == Point{ 1, 2 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 }.getAdjacentPoint(Direction::left)  == Point{ 0, 1 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 }.getAdjacentPoint(Direction::right) == Point{ 2, 1 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 } != Point{ 2, 1 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 } != Point{ 1, 2 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; !(Point{ 1, 1 } != Point{ 1, 1 }) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b172"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_7'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_7" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include "Random.h"
+
+// Increase amount of new lines if your board isn't
+// at the very bottom of the console
+constexpr int g_consoleLines{ 25 };
+
+class Direction
+{
+public:
+    enum Type
+    {
+        up,
+        down,
+        left,
+        right,
+        maxDirections,
+    };
+
+    Direction(Type type)
+        :m_type(type)
+    {
+    }
+
+    Type getType() const
+    {
+        return m_type;
+    }
+
+    Direction operator-() const
+    {
+        switch (m_type)
+        {
+        case up:    return Direction{ down };
+        case down:  return Direction{ up };
+        case left:  return Direction{ right };
+        case right: return Direction{ left };
+        default:    break;
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return Direction{ up };
+    }
+
+    static Direction getRandomDirection()
+    {
+        Type random{ static_cast&lt;Type&gt;(Random::get(0, Type::maxDirections - 1)) };
+        return Direction{ random };
+    }
+
+private:
+    Type m_type{};
+};
+
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Direction dir)
+{
+    switch (dir.getType())
+    {
+    case Direction::up:     return (stream &lt;&lt; "up");
+    case Direction::down:   return (stream &lt;&lt; "down");
+    case Direction::left:   return (stream &lt;&lt; "left");
+    case Direction::right:  return (stream &lt;&lt; "right");
+    default:                break;
+    }
+
+    assert(0 &amp;&amp; "Unsupported direction was passed!");
+    return (stream &lt;&lt; "unknown direction");
+}
+
+struct Point
+{
+    int x{};
+    int y{};
+
+    friend bool operator==(Point p1, Point p2)
+    {
+        return p1.x == p2.x &amp;&amp; p1.y == p2.y;
+    }
+
+    friend bool operator!=(Point p1, Point p2)
+    {
+        return !(p1 == p2);
+    }
+
+    Point getAdjacentPoint(Direction dir) const
+    {
+        switch (dir.getType())
+        {
+        case Direction::up:     return Point{ x,     y - 1 };
+        case Direction::down:   return Point{ x,     y + 1 };
+        case Direction::left:   return Point{ x - 1, y };
+        case Direction::right:  return Point{ x + 1, y };
+        default:                break;
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return *this;
+    }
+};
+
+namespace UserInput
+{
+    bool isValidCommand(char ch)
+    {
+        return ch == 'w'
+            || ch == 'a'
+            || ch == 's'
+            || ch == 'd'
+            || ch == 'q';
+    }
+
+    void ignoreLine()
+    {
+        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+    }
+
+    char getCharacter()
+    {
+        char operation{};
+        std::cin &gt;&gt; operation;
+        ignoreLine(); // remove any extraneous input
+        return operation;
+    }
+
+    char getCommandFromUser()
+    {
+        char ch{};
+        while (!isValidCommand(ch))
+            ch = getCharacter();
+
+        return ch;
+    }
+
+    Direction charToDirection(char ch)
+    {
+        switch (ch)
+        {
+        case 'w': return Direction{ Direction::up };
+        case 's': return Direction{ Direction::down };
+        case 'a': return Direction{ Direction::left };
+        case 'd': return Direction{ Direction::right };
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return Direction{ Direction::up };
+    }
+};
+
+class Tile
+{
+public:
+    Tile() = default;
+    explicit Tile(int number)
+        :m_num(number)
+    {
+    }
+    
+    bool isEmpty() const
+    {
+        return m_num == 0;
+    }
+
+    int getNum() const { return m_num; }
+
+private:
+    int m_num { 0 };
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Tile tile)
+{
+    if (tile.getNum() &gt; 9) // if two digit number
+        stream &lt;&lt; " " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() &gt; 0) // if one digit number
+        stream &lt;&lt; "  " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() == 0) // if empty spot
+        stream &lt;&lt; "    ";
+    return stream;
+}
+
+class Board
+{
+public:
+
+    Board() = default;
+
+    static void printEmptyLines(int count)
+    {
+        for (int i = 0; i &lt; count; ++i)
+            std::cout &lt;&lt; '\n';
+    }
+
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, const Board&amp; board)
+    {
+        // Before drawing always print some empty lines
+        // so that only one board appears at a time
+        // and it's always shown at the bottom of the window
+        // because console window scrolls automatically when there is no
+        // enough space. 
+        for (int i = 0; i &lt; g_consoleLines; ++i)
+            std::cout &lt;&lt; '\n';
+
+        for (int y = 0; y &lt; s_size; ++y)
+        {
+            for (int x = 0; x &lt; s_size; ++x)
+                stream &lt;&lt; board.m_tiles[y][x];
+            stream &lt;&lt; '\n';
+        }
+
+        return stream;
+    }
+
+private:
+    static constexpr int s_size { 4 };
+    Tile m_tiles[s_size][s_size]{
+        Tile{ 1 }, Tile { 2 }, Tile { 3 } , Tile { 4 },
+        Tile { 5 } , Tile { 6 }, Tile { 7 }, Tile { 8 },
+        Tile { 9 }, Tile { 10 }, Tile { 11 }, Tile { 12 },
+        Tile { 13 }, Tile { 14 }, Tile { 15 }, Tile { 0 } };
+};
+
+int main()
+{
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; (Point{ 1, 1 }.getAdjacentPoint(Direction::up)    == Point{ 1, 0 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 }.getAdjacentPoint(Direction::down)  == Point{ 1, 2 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 }.getAdjacentPoint(Direction::left)  == Point{ 0, 1 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 }.getAdjacentPoint(Direction::right) == Point{ 2, 1 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 } != Point{ 2, 1 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; (Point{ 1, 1 } != Point{ 1, 2 }) &lt;&lt; '\n';
+    std::cout &lt;&lt; !(Point{ 1, 1 } != Point{ 1, 1 }) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b173" style="clear: both">&gt; 步骤 #7</p>
+<p data-tx-id="b174">目标：为玩家添加在棋盘上滑动方块的功能。</p>
+<p data-tx-id="b175">首先，我们应该仔细看看滑动方块实际上是如何工作的：</p>
+<p data-tx-id="b176">给定如下所示的拼图状态：</p>
+<pre>     15   1   4
+  2   5   9  12
+  7   8  11  14
+ 10  13   6   3
+</pre>
+<p data-tx-id="b177">当用户在键盘上输入 ‘w’ 时，唯一能向上移动的方块是方块 <code>2</code>。</p>
+<p data-tx-id="b178">移动方块后，棋盘如下所示：</p>
+<pre>  2  15   1   4
+      5   9  12
+  7   8  11  14
+ 10  13   6   3
+</pre>
+<p data-tx-id="b179">所以，本质上发生的事情是我们将空方块与方块 <code>2</code> 交换了位置。</p>
+<p data-tx-id="b180">让我们将这个过程一般化。当用户输入一个方向命令时，我们需要：</p>
+<ul>
+<li data-tx-id="b181">定位空方块的位置。
+</li>
+<li data-tx-id="b182">从空方块出发，找到位于用户输入方向<em>相反</em>方向上的相邻方块。
+</li>
+<li data-tx-id="b183">如果该相邻方块有效（没有超出网格边界），就交换空方块与该相邻方块。
+</li>
+<li data-tx-id="b184">如果该相邻方块无效，则什么也不做。
+</li>
+</ul>
+<p data-tx-id="b185">通过向 <code>Board</code> 类添加成员函数 <code>moveTile(Direction)</code> 来实现这一点。将其添加到你在步骤 5 编写的游戏循环中。如果用户成功滑动了一个方块，游戏应当重新绘制更新后的棋盘。</p>
+<p data-tx-id="b186"><a class="tasks_link_show" href="javascript:void(0)" onclick="cppTasksToggle(document.getElementById('cpp_tasks_id_5'), this, '显示任务', '隐藏任务')">显示任务</a></p>
+<div class="wptasks" id="cpp_tasks_id_5" style="display:none">
+<p data-tx-id="b187">在我们的 <code>Board</code> 类中实现以下成员函数：</p>
+<ul>
+<li data-tx-id="b188">一个函数，返回一个 bool 值指示给定的 Point 是否有效（是否在我们的 Board 范围内）。
+</li>
+<li data-tx-id="b189">一个函数，查找并以 <code>Point</code> 形式返回空方块的位置。我们本来也可以一直记录空方块的位置，但这会引入一个类不变式（class invariant），而且在需要时遍历查找空方块并不算昂贵。
+</li>
+<li data-tx-id="b190">一个函数，根据给定的两个 Point 索引交换两个方块。
+</li>
+<li data-tx-id="b191">一个 <code>moveTile(Direction dir)</code> 函数，尝试朝给定方向移动方块，如果成功则返回 <code>true</code>。该函数应当实现上面概述的流程。
+</li>
+</ul>
+<p data-tx-id="b192">修改步骤 5 中的 <code>main()</code>，以便在输入方向命令时调用 <code>moveTile()</code>。如果移动成功，则重绘棋盘。</p>
+</div>
+<p data-tx-id="b193"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_8'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_8" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include "Random.h"
+
+// Increase amount of new lines if your board isn't
+// at the very bottom of the console
+constexpr int g_consoleLines{ 25 };
+
+class Direction
+{
+public:
+    enum Type
+    {
+        up,
+        down,
+        left,
+        right,
+        maxDirections,
+    };
+
+    Direction(Type type)
+        :m_type(type)
+    {
+    }
+
+    Type getType() const
+    {
+        return m_type;
+    }
+
+    Direction operator-() const
+    {
+        switch (m_type)
+        {
+        case up:    return Direction{ down };
+        case down:  return Direction{ up };
+        case left:  return Direction{ right };
+        case right: return Direction{ left };
+        default:    break;
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return Direction{ up };
+    }
+
+    static Direction getRandomDirection()
+    {
+        Type random{ static_cast&lt;Type&gt;(Random::get(0, Type::maxDirections - 1)) };
+        return Direction{ random };
+    }
+
+private:
+    Type m_type{};
+};
+
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Direction dir)
+{
+    switch (dir.getType())
+    {
+    case Direction::up:     return (stream &lt;&lt; "up");
+    case Direction::down:   return (stream &lt;&lt; "down");
+    case Direction::left:   return (stream &lt;&lt; "left");
+    case Direction::right:  return (stream &lt;&lt; "right");
+    default:                break;
+    }
+
+    assert(0 &amp;&amp; "Unsupported direction was passed!");
+    return (stream &lt;&lt; "unknown direction");
+}
+
+struct Point
+{
+    int x{};
+    int y{};
+
+    friend bool operator==(Point p1, Point p2)
+    {
+        return p1.x == p2.x &amp;&amp; p1.y == p2.y;
+    }
+
+    friend bool operator!=(Point p1, Point p2)
+    {
+        return !(p1 == p2);
+    }
+
+    Point getAdjacentPoint(Direction dir) const
+    {
+        switch (dir.getType())
+        {
+        case Direction::up:     return Point{ x,     y - 1 };
+        case Direction::down:   return Point{ x,     y + 1 };
+        case Direction::left:   return Point{ x - 1, y };
+        case Direction::right:  return Point{ x + 1, y };
+        default:                break;
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return *this;
+    }
+};
+
+namespace UserInput
+{
+    bool isValidCommand(char ch)
+    {
+        return ch == 'w'
+            || ch == 'a'
+            || ch == 's'
+            || ch == 'd'
+            || ch == 'q';
+    }
+
+    void ignoreLine()
+    {
+        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+    }
+
+    char getCharacter()
+    {
+        char operation{};
+        std::cin &gt;&gt; operation;
+        ignoreLine(); // remove any extraneous input
+        return operation;
+    }
+
+    char getCommandFromUser()
+    {
+        char ch{};
+        while (!isValidCommand(ch))
+            ch = getCharacter();
+
+        return ch;
+    }
+
+    Direction charToDirection(char ch)
+    {
+        switch (ch)
+        {
+        case 'w': return Direction{ Direction::up };
+        case 's': return Direction{ Direction::down };
+        case 'a': return Direction{ Direction::left };
+        case 'd': return Direction{ Direction::right };
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return Direction{ Direction::up };
+    }
+};
+
+class Tile
+{
+public:
+    Tile() = default;
+    explicit Tile(int number)
+        :m_num(number)
+    {
+    }
+
+    bool isEmpty() const
+    {
+        return m_num == 0;
+    }
+
+    int getNum() const { return m_num; }
+
+private:
+    int m_num { 0 };
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Tile tile)
+{
+    if (tile.getNum() &gt; 9) // if two digit number
+        stream &lt;&lt; " " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() &gt; 0) // if one digit number
+        stream &lt;&lt; "  " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() == 0) // if empty spot
+        stream &lt;&lt; "    ";
+    return stream;
+}
+
+class Board
+{
+public:
+
+    Board() = default;
+
+    static void printEmptyLines(int count)
+    {
+        for (int i = 0; i &lt; count; ++i)
+            std::cout &lt;&lt; '\n';
+    }
+
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, const Board&amp; board)
+    {
+        // Before drawing always print some empty lines
+        // so that only one board appears at a time
+        // and it's always shown at the bottom of the window
+        // because console window scrolls automatically when there is no
+        // enough space. 
+        for (int i = 0; i &lt; g_consoleLines; ++i)
+            std::cout &lt;&lt; '\n';
+
+        for (int y = 0; y &lt; s_size; ++y)
+        {
+            for (int x = 0; x &lt; s_size; ++x)
+                stream &lt;&lt; board.m_tiles[y][x];
+            stream &lt;&lt; '\n';
+        }
+
+        return stream;
+    }
+
+    Point getEmptyTilePos() const
+    {
+        for (int y = 0; y &lt; s_size; ++y)
+            for (int x = 0; x &lt; s_size; ++x)
+                if (m_tiles[y][x].isEmpty())
+                    return { x,y };
+
+        assert(0 &amp;&amp; "There is no empty tile in the board!!!");
+        return { -1,-1 };
+    }
+
+    static bool isValidTilePos(Point pt)
+    {
+        return (pt.x &gt;= 0 &amp;&amp; pt.x &lt; s_size)
+            &amp;&amp; (pt.y &gt;= 0 &amp;&amp; pt.y &lt; s_size);
+    }
+
+    void swapTiles(Point pt1, Point pt2)
+    {
+        std::swap(m_tiles[pt1.y][pt1.x], m_tiles[pt2.y][pt2.x]);
+    }
+
+    // returns true if user moved successfully
+    bool moveTile(Direction dir)
+    {
+        Point emptyTile{ getEmptyTilePos() };
+        Point adj{ emptyTile.getAdjacentPoint(-dir) };
+
+        if (!isValidTilePos(adj))
+            return false;
+
+        swapTiles(adj, emptyTile);
+        return true;
+    }
+
+private:
+    static const int s_size { 4 };
+    Tile m_tiles[s_size][s_size]{
+        Tile{ 1 }, Tile { 2 }, Tile { 3 } , Tile { 4 },
+        Tile { 5 } , Tile { 6 }, Tile { 7 }, Tile { 8 },
+        Tile { 9 }, Tile { 10 }, Tile { 11 }, Tile { 12 },
+        Tile { 13 }, Tile { 14 }, Tile { 15 }, Tile { 0 } };
+};
+
+int main()
+{
+    Board board{};
+    std::cout &lt;&lt; board;
+
+    std::cout &lt;&lt; "Enter a command: ";
+    while (true)
+    {
+        char ch{ UserInput::getCommandFromUser() };
+
+        // Handle non-direction commands
+        if (ch == 'q')
+        {
+            std::cout &lt;&lt; "\n\nBye!\n\n";
+            return 0;
+        }
+
+        // Handle direction commands
+        Direction dir{ UserInput::charToDirection(ch) };
+
+        bool userMoved { board.moveTile(dir) };
+        if (userMoved)
+            std::cout &lt;&lt; board;
+    }
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b194" style="clear: both">&gt; 步骤 #8</p>
+<p data-tx-id="b195">目标：在这一步中，我们将完成整个游戏。随机打乱游戏棋盘的初始状态；同时检测用户何时获胜，以便打印获胜信息并退出游戏。</p>
+<p data-tx-id="b196">我们需要小心<em>如何</em>随机打乱我们的拼图，因为并非所有拼图都是可解的。例如，下面这个拼图就绝对无解：</p>
+<pre>  1   2   3   4 
+  5   6   7   8
+  9  10  11  12
+ 13  15  14
+</pre>
+<p data-tx-id="b197">如果我们只是盲目地随机打乱拼图中的数字，就有可能生成这样一个无解的拼图。对于实体版的拼图玩具，我们会通过朝随机方向不断滑动方块来打乱它，直到方块充分混合为止。而还原这种随机拼图的解法，就是把每个方块按当初打乱时滑动的相反方向滑回去。因此，用这种方式打乱拼图始终能生成一个可解的拼图。</p>
+<p data-tx-id="b198">我们可以让程序以同样的方式来随机打乱棋盘。</p>
+<p data-tx-id="b199">一旦用户还原了拼图，程序应当打印 <code>"\n\nYou won!\n\n"</code>，然后正常退出。</p>
+<p data-tx-id="b200"><a class="tasks_link_show" href="javascript:void(0)" onclick="cppTasksToggle(document.getElementById('cpp_tasks_id_6'), this, '显示任务', '隐藏任务')">显示任务</a></p>
+<div class="wptasks" id="cpp_tasks_id_6" style="display:none">
+<ul>
+<li data-tx-id="b201">为 <code>Board</code> 类添加一个 <code>randomize()</code> 成员函数，用于随机打乱游戏棋盘中的方块。选择一个随机方向，如果相邻点有效，就朝该方向滑动方块。重复执行 1000 次就足以充分打乱棋盘了。
+</li>
+<li data-tx-id="b202">在 <code>Board</code> 类中实现 operator==，用于比较两个给定棋盘上的方块是否完全相同。
+</li>
+<li data-tx-id="b203">为 <code>Board</code> 类添加 <code>playerWon()</code> 成员函数，如果当前游戏棋盘处于已解决状态则返回 true。你可以使用你实现的 <code>operator==</code> 将当前游戏棋盘与一个已解决的游戏棋盘进行比较。请记住 <code>Board</code> 对象在创建时默认就是已解决状态，所以如果你需要一个已解决的棋盘，只需值初始化（value-initialize）一个 <code>Board</code> 对象即可！
+</li>
+<li data-tx-id="b204">更新你的 main() 函数，集成 randomize() 和 playerWon()。
+</li>
+</ul>
+</div>
+<p data-tx-id="b205">以下是我们 15 拼图游戏的完整参考解答：</p>
+<p data-tx-id="b206"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_9'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_9" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include "Random.h"
+
+// Increase amount of new lines if your board isn't
+// at the very bottom of the console
+constexpr int g_consoleLines{ 25 };
+
+class Direction
+{
+public:
+    enum Type
+    {
+        up,
+        down,
+        left,
+        right,
+        maxDirections,
+    };
+
+    Direction(Type type)
+        :m_type(type)
+    {
+    }
+    Type getType() const
+    {
+        return m_type;
+    }
+
+    Direction operator-() const
+    {
+        switch (m_type)
+        {
+        case up:    return Direction{ down };
+        case down:  return Direction{ up };
+        case left:  return Direction{ right };
+        case right: return Direction{ left };
+        default:    break;
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return Direction{ up };
+    }
+
+    static Direction getRandomDirection()
+    {
+        Type random{ static_cast&lt;Type&gt;(Random::get(0, Type::maxDirections - 1)) };
+        return Direction{ random };
+    }
+
+private:
+    Type m_type{};
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Direction dir)
+{
+    switch (dir.getType())
+    {
+    case Direction::up:     return (stream &lt;&lt; "up");
+    case Direction::down:   return (stream &lt;&lt; "down");
+    case Direction::left:   return (stream &lt;&lt; "left");
+    case Direction::right:  return (stream &lt;&lt; "right");
+    default:                break;
+    }
+
+    assert(0 &amp;&amp; "Unsupported direction was passed!");
+    return (stream &lt;&lt; "unknown direction");
+}
+
+struct Point
+{
+    int x{};
+    int y{};
+
+    friend bool operator==(Point p1, Point p2)
+    {
+        return p1.x == p2.x &amp;&amp; p1.y == p2.y;
+    }
+
+    friend bool operator!=(Point p1, Point p2)
+    {
+        return !(p1 == p2);
+    }
+
+    Point getAdjacentPoint(Direction dir) const
+    {
+        switch (dir.getType())
+        {
+        case Direction::up:     return Point{ x,     y - 1 };
+        case Direction::down:   return Point{ x,     y + 1 };
+        case Direction::left:   return Point{ x - 1, y };
+        case Direction::right:  return Point{ x + 1, y };
+        default:                break;
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return *this;
+    }
+};
+
+namespace UserInput
+{
+    bool isValidCommand(char ch)
+    {
+        return ch == 'w'
+            || ch == 'a'
+            || ch == 's'
+            || ch == 'd'
+            || ch == 'q';
+    }
+
+    void ignoreLine()
+    {
+        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+    }
+
+    char getCharacter()
+    {
+        char operation{};
+        std::cin &gt;&gt; operation;
+        ignoreLine(); // remove any extraneous input
+        return operation;
+    }
+
+    char getCommandFromUser()
+    {
+        char ch{};
+        while (!isValidCommand(ch))
+            ch = getCharacter();
+
+        return ch;
+    }
+
+    Direction charToDirection(char ch)
+    {
+        switch (ch)
+        {
+        case 'w': return Direction{ Direction::up };
+        case 's': return Direction{ Direction::down };
+        case 'a': return Direction{ Direction::left };
+        case 'd': return Direction{ Direction::right };
+        }
+
+        assert(0 &amp;&amp; "Unsupported direction was passed!");
+        return Direction{ Direction::up };
+    }
+};
+
+class Tile
+{
+public:
+    Tile() = default;
+    explicit Tile(int number)
+        :m_num(number)
+    {
+    }
+
+    bool isEmpty() const
+    {
+        return m_num == 0;
+    }
+
+    int getNum() const { return m_num; }
+
+private:
+    int m_num { 0 };
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, Tile tile)
+{
+    if (tile.getNum() &gt; 9) // if two digit number
+        stream &lt;&lt; " " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() &gt; 0) // if one digit number
+        stream &lt;&lt; "  " &lt;&lt; tile.getNum() &lt;&lt; " ";
+    else if (tile.getNum() == 0) // if empty spot
+        stream &lt;&lt; "    ";
+    return stream;
+}
+
+class Board
+{
+public:
+
+    Board() = default;
+
+    static void printEmptyLines(int count)
+    {
+        for (int i = 0; i &lt; count; ++i)
+            std::cout &lt;&lt; '\n';
+    }
+
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; stream, const Board&amp; board)
+    {
+        // Before drawing always print some empty lines
+        // so that only one board appears at a time
+        // and it's always shown at the bottom of the window
+        // because console window scrolls automatically when there is no
+        // enough space. 
+        for (int i = 0; i &lt; g_consoleLines; ++i)
+            std::cout &lt;&lt; '\n';
+
+        for (int y = 0; y &lt; s_size; ++y)
+        {
+            for (int x = 0; x &lt; s_size; ++x)
+                stream &lt;&lt; board.m_tiles[y][x];
+            stream &lt;&lt; '\n';
+        }
+
+        return stream;
+    }
+
+    Point getEmptyTilePos() const
+    {
+        for (int y = 0; y &lt; s_size; ++y)
+            for (int x = 0; x &lt; s_size; ++x)
+                if (m_tiles[y][x].isEmpty())
+                    return { x,y };
+
+        assert(0 &amp;&amp; "There is no empty tile in the board!!!");
+        return { -1,-1 };
+    }
+
+    static bool isValidTilePos(Point pt)
+    {
+        return (pt.x &gt;= 0 &amp;&amp; pt.x &lt; s_size)
+            &amp;&amp; (pt.y &gt;= 0 &amp;&amp; pt.y &lt; s_size);
+    }
+
+    void swapTiles(Point pt1, Point pt2)
+    {
+        std::swap(m_tiles[pt1.y][pt1.x], m_tiles[pt2.y][pt2.x]);
+    }
+
+    // Compare two boards to see if they are equal
+    friend bool operator==(const Board&amp; f1, const Board&amp; f2)
+    {
+        for (int y = 0; y &lt; s_size; ++y)
+            for (int x = 0; x &lt; s_size; ++x)
+                if (f1.m_tiles[y][x].getNum() != f2.m_tiles[y][x].getNum())
+                    return false;
+
+        return true;
+    }
+
+    // returns true if user moved successfully
+    bool moveTile(Direction dir)
+    {
+        Point emptyTile{ getEmptyTilePos() };
+        Point adj{ emptyTile.getAdjacentPoint(-dir) };
+
+        if (!isValidTilePos(adj))
+            return false;
+
+        swapTiles(adj, emptyTile);
+        return true;
+    }
+
+    bool playerWon() const
+    {
+        static Board s_solved{};  // generate a solved board
+        return s_solved == *this; // player wins if current board == solved board
+    }
+
+    void randomize()
+    {
+        // Move empty tile randomly 1000 times
+        // (just like you would do in real life)
+        for (int i = 0; i &lt; 1000; )
+        {
+            // If we are able to successfully move a tile, count this
+            if (moveTile(Direction::getRandomDirection()))
+                ++i;
+        }
+    }
+
+private:
+    static const int s_size { 4 };
+    Tile m_tiles[s_size][s_size]{
+        Tile{ 1 }, Tile { 2 }, Tile { 3 } , Tile { 4 },
+        Tile { 5 } , Tile { 6 }, Tile { 7 }, Tile { 8 },
+        Tile { 9 }, Tile { 10 }, Tile { 11 }, Tile { 12 },
+        Tile { 13 }, Tile { 14 }, Tile { 15 }, Tile { 0 } };
+};
+
+int main()
+{
+    Board board{};
+    board.randomize();
+    std::cout &lt;&lt; board;
+
+    while (!board.playerWon())
+    {
+        char ch{ UserInput::getCommandFromUser() };
+
+        // Handle non-direction commands
+        if (ch == 'q')
+        {
+            std::cout &lt;&lt; "\n\nBye!\n\n";
+            return 0;
+        }
+
+        // Handle direction commands
+        Direction dir{ UserInput::charToDirection(ch) };
+
+        bool userMoved{ board.moveTile(dir) };
+        if (userMoved)
+            std::cout &lt;&lt; board;
+    }
+
+    std::cout &lt;&lt; "\n\nYou won!\n\n";
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-smart-pointers-move-semantics.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b207">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b208"><span class="nav-button-lesson-number">22.1</span>智能指针与移动语义简介
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__chapter-21-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b210">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b211"><span class="nav-button-lesson-number">21.x</span>第 21 章总结与测验
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

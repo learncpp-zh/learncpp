@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17.3 — 传递与返回 std::array - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/passing-and-returning-stdarray/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.3 — 传递与返回 std::array</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1"><code>std::array</code> 类型的对象可以像其他对象一样传给函数。如果按值传递 <code>std::array</code>，就会产生一份开销较大的副本。因此，我们通常通过（const）引用传递 <code>std::array</code>，避免这样的复制。</p>
+<p data-tx-id="b2">对于 <code>std::array</code>，元素类型和 array length 都是对象类型信息的一部分。因此，将 <code>std::array</code> 用作函数参数时，必须显式指定元素类型和 array length：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+void passByRef(const std::array&lt;int, 5&gt;&amp; arr) // we must explicitly specify &lt;int, 5&gt; here
+{
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 }; // CTAD deduces type std::array&lt;int, 5&gt;
+    passByRef(arr);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">CTAD 目前不适用于函数参数，因此这里不能仅指定 <code>std::array</code> 并让编译器推导模板实参。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">使用函数模板传递不同元素类型或 length 的 <code>std::array</code></p>
+<p data-tx-id="b5">要编写能接受任意元素类型或 length 的 <code>std::array</code> 的函数，可以创建一个将 <code>std::array</code> 的元素类型和 length 都参数化的函数模板，然后让 C++ 使用该 template 实例化具有实际类型和 length 的函数。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b6">相关内容</p>
+<p data-tx-id="b7">我们在 <a href="cpp-tutorial__function-templates.html">11.6 — 函数 template</a> 中介绍函数模板。</p></div>
+<p data-tx-id="b8">由于 <code>std::array</code> 如下定义：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt;typename T, std::size_t N&gt; // N is a non-type template parameter
+struct array;</code></pre>
+<p data-tx-id="b9">我们可以创建一个使用相同模板参数声明的函数模板：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt; // note that this template parameter declaration matches the one for std::array
+void passByRef(const std::array&lt;T, N&gt;&amp; arr)
+{
+    static_assert(N != 0); // fail if this is a zero-length std::array
+
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 }; // use CTAD to infer std::array&lt;int, 5&gt;
+    passByRef(arr);  // ok: compiler will instantiate passByRef(const std::array&lt;int, 5&gt;&amp; arr)
+
+    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // use CTAD to infer std::array&lt;int, 6&gt;
+    passByRef(arr2); // ok: compiler will instantiate passByRef(const std::array&lt;int, 6&gt;&amp; arr)
+
+    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // use CTAD to infer std::array&lt;double, 5&gt;
+    passByRef(arr3); // ok: compiler will instantiate passByRef(const std::array&lt;double, 5&gt;&amp; arr)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b10">在上例中，我们创建了一个名为 <code>passByRef()</code> 的函数模板，它具有一个类型为 <code>std::array&lt;T, N&gt;</code> 的参数。<code>T</code> 和 <code>N</code> 定义在上一行的模板参数声明中：<code>template &lt;typename T, std::size_t N&gt;</code>。<code>T</code> 是标准的 type 模板参数，允许调用方指定元素类型。<code>N</code> 是类型为 <code>std::size_t</code> 的 non-type 模板参数，允许调用方指定 array length。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">注意（Warning）</p>
+<p data-tx-id="b12">注意，<code>std::array</code> 的 non-type 模板参数类型应为 <code>std::size_t</code>，而不是 <code>int</code>！这是因为 <code>std::array</code> 定义为 <code>template&lt;class T, std::size_t N&gt; struct array;</code>。如果将 non-type 模板参数的类型设为 <code>int</code>，编译器将无法把类型为 <code>std::array&lt;T, std::size_t&gt;</code> 的实参与类型为 <code>std::array&lt;T, int&gt;</code> 的参数匹配，因为 template 不会进行转换。</p></div>
+<p data-tx-id="b13">因此，当我们从 <code>main()</code> 调用 <code>passByRef(arr)</code> 时（其中 <code>arr</code> 定义为 <code>std::array&lt;int, 5&gt;</code>），编译器会实例化并调用 <code>void passByRef(const std::array&lt;int, 5&gt;&amp; arr)</code>。<code>arr2</code> 和 <code>arr3</code> 也经过类似过程。</p>
+<p data-tx-id="b14">这样，我们创建了一个函数模板，可以实例化出处理任意元素类型和 length 的 <code>std::array</code> 实参的函数！</p>
+<p data-tx-id="b15">如果需要，也可以只将两个模板参数中的一个模板化。在下面的例子中，我们只将 <code>std::array</code> 的 length 参数化，元素类型则显式定义为 <code>int</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;std::size_t N&gt; // note: only the length has been templated here
+void passByRef(const std::array&lt;int, N&gt;&amp; arr) // we've defined the element type as int
+{
+    static_assert(N != 0); // fail if this is a zero-length std::array
+
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 }; // use CTAD to infer std::array&lt;int, 5&gt;
+    passByRef(arr);  // ok: compiler will instantiate passByRef(const std::array&lt;int, 5&gt;&amp; arr)
+
+    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // use CTAD to infer std::array&lt;int, 6&gt;
+    passByRef(arr2); // ok: compiler will instantiate passByRef(const std::array&lt;int, 6&gt;&amp; arr)
+
+    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // use CTAD to infer std::array&lt;double, 5&gt;
+    passByRef(arr3); // error: compiler can't find matching function
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">Auto non-type 模板参数 <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b17">为了在自己编写的函数模板的模板参数声明中使用 non-type 模板参数，必须记住或查找其类型，这很麻烦。</p>
+<p data-tx-id="b18">在 C++20 中，可以在模板参数声明中使用 <code>auto</code>，让 non-type 模板参数从实参推导类型：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, auto N&gt; // now using auto to deduce type of N
+void passByRef(const std::array&lt;T, N&gt;&amp; arr)
+{
+    static_assert(N != 0); // fail if this is a zero-length std::array
+
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 }; // use CTAD to infer std::array&lt;int, 5&gt;
+    passByRef(arr);  // ok: compiler will instantiate passByRef(const std::array&lt;int, 5&gt;&amp; arr)
+
+    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // use CTAD to infer std::array&lt;int, 6&gt;
+    passByRef(arr2); // ok: compiler will instantiate passByRef(const std::array&lt;int, 6&gt;&amp; arr)
+
+    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // use CTAD to infer std::array&lt;double, 5&gt;
+    passByRef(arr3); // ok: compiler will instantiate passByRef(const std::array&lt;double, 5&gt;&amp; arr)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">如果编译器支持 C++20，可以使用这种方式。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">对 array length 使用 static assertion</p>
+<p data-tx-id="b21">考虑下面这个与上面类似的 template 函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printElement3(const std::array&lt;T, N&gt;&amp; arr)
+{
+    std::cout &lt;&lt; arr[3] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 };
+    printElement3(arr);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">虽然 <code>printElement3()</code> 在这里运行正常，但程序中有一个潜在 bug，可能会让不留意的程序员中招。你看出来了吗？</p>
+<p data-tx-id="b23">上面的程序打印 index 为 3 的 array 元素的值。只要 array 中有 index 为 3 的有效元素，这就没有问题。但即使传入的 array 中 index 3 越界，编译器也会允许。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printElement3(const std::array&lt;T, N&gt;&amp; arr)
+{
+    std::cout &lt;&lt; arr[3] &lt;&lt; '\n'; // invalid index
+}
+
+int main()
+{
+    std::array arr{ 9, 7 }; // a 2-element array (valid indexes 0 and 1)
+    printElement3(arr);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b24">这会导致未定义行为。理想情况下，我们希望尝试这样做时编译器能给出警告！</p>
+<p data-tx-id="b25">模板参数相比函数参数的一个优势是它们是编译期常量。这意味着可以利用要求常量表达式的功能。</p>
+<p data-tx-id="b26">因此，一种解决方案是使用进行编译期 bounds checking 的 <code>std::get()</code>，代替不进行 bounds checking 的 <code>operator[]</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printElement3(const std::array&lt;T, N&gt;&amp; arr)
+{
+    std::cout &lt;&lt; std::get&lt;3&gt;(arr) &lt;&lt; '\n'; // checks that index 3 is valid at compile-time
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 };
+    printElement3(arr); // okay
+
+    std::array arr2{ 9, 7 };
+    printElement3(arr2); // compile error
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b27">当编译器处理对 <code>printElement3(arr2)</code> 的调用时，会实例化函数 <code>printElement3(const std::array&lt;int, 2&gt;&amp;)</code>。该函数体中有一行 <code>std::get&lt;3&gt;(arr)</code>。由于 array 参数的 length 为 2，这是无效访问，编译器会报错。</p>
+<p data-tx-id="b28">另一种方案是使用 <code>static_assert</code>，自行验证 array length 的前置条件：</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b29">相关内容</p>
+<p data-tx-id="b30">我们在 <a href="cpp-tutorial__assert-and-static_assert.html">9.6 — Assert 与 static_assert</a> 中介绍前置条件。</p></div>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printElement3(const std::array&lt;T, N&gt;&amp; arr)
+{
+    // precondition: array length must be greater than 3 so element 3 exists
+    static_assert (N &gt; 3);
+
+    // we can assume the array length is greater than 3 beyond this point
+
+    std::cout &lt;&lt; arr[3] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::array arr{ 9, 7, 5, 3, 1 };
+    printElement3(arr); // okay
+
+    std::array arr2{ 9, 7 };
+    printElement3(arr2); // compile error
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">当编译器处理对 <code>printElement3(arr2)</code> 的调用时，会实例化函数 <code>printElement3(const std::array&lt;int, 2&gt;&amp;)</code>。该函数体中有一行 <code>static_assert (N &gt; 3)</code>。由于 template non-type 参数 <code>N</code> 的值为 <code>2</code>，而 <code>2 &gt; 3</code> 为 false，编译器会报错。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b32">核心洞见（Key insight）</p>
+<p data-tx-id="b33">在上例中，你可能想知道为什么使用 <code>static_assert (N &gt; 3);</code> 而不是 <code>static_assert (std::size(arr) &gt; 3)</code>。由于上一节提到的语言缺陷（<a href="cpp-tutorial__stdarray-length-and-indexing.html">17.2 — std::array 的 length 与索引</a>），后者在 C++23 之前无法编译。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b34" id="sec-3" style="clear: both">返回 <code>std::array</code></p>
+<p data-tx-id="b35">撇开语法不谈，将 <code>std::array</code> 传给函数在概念上很简单：通过（const）引用传递即可。但如果函数需要返回 <code>std::array</code> 呢？事情会稍微复杂一些。与 <code>std::vector</code> 不同，<code>std::array</code> 不支持整体 move，因此按值返回 <code>std::array</code> 会复制 array。其中的元素若支持 move 则会被移动，否则会被复制。</p>
+<p data-tx-id="b36">这里有两种常规选择，应根据具体情况决定。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-4" style="clear: both">按值返回 <code>std::array</code></p>
+<p data-tx-id="b38">以下条件全部成立时，按值返回 <code>std:array</code> 是可以的：</p>
+<ul>
+<li data-tx-id="b39">Array 不大。</li>
+<li data-tx-id="b40">元素类型的复制或移动开销低。</li>
+<li data-tx-id="b41">代码不处于性能敏感的场景。</li>
+</ul>
+<p data-tx-id="b42">在这种情况下，会制作一份 <code>std::array</code> 副本；但如果以上条件全部成立，性能影响很小，继续使用最常规的方式向调用方返回数据可能是最佳选择。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;limits&gt;
+
+// return by value
+template &lt;typename T, std::size_t N&gt;
+std::array&lt;T, N&gt; inputArray() // return by value
+{
+	std::array&lt;T, N&gt; arr{};
+	std::size_t index { 0 };
+	while (index &lt; N)
+	{
+		std::cout &lt;&lt; "Enter value #" &lt;&lt; index &lt;&lt; ": ";
+		std::cin &gt;&gt; arr[index];
+
+		if (!std::cin) // handle bad input
+		{
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+			continue;
+		}
+		++index;
+	}
+
+	return arr;
+}
+
+int main()
+{
+	std::array&lt;int, 5&gt; arr { inputArray&lt;int, 5&gt;() };
+
+	std::cout &lt;&lt; "The value of element 2 is " &lt;&lt; arr[2] &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b43">这种方法有几个优点：</p>
+<ul>
+<li data-tx-id="b44">使用最常规的方式向调用方返回数据。</li>
+<li data-tx-id="b45">函数正在返回值这一点很明显。</li>
+<li data-tx-id="b46">可以在单个语句中定义 array 并使用该函数初始化它。</li>
+</ul>
+<p data-tx-id="b47">也有一些缺点：</p>
+<ul>
+<li data-tx-id="b48">函数返回 array 及其所有元素的副本，开销不小。</li>
+<li data-tx-id="b49">调用函数时必须显式提供模板实参，因为没有可供推导的参数。</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b50" id="sec-5" style="clear: both">通过输出参数返回 <code>std::array</code></p>
+<p data-tx-id="b51">按值返回开销过大时，可以改用输出参数。此时，调用方负责通过 non-const 引用或地址传入 <code>std::array</code>，函数随后可以修改该 array。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;limits&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void inputArray(std::array&lt;T, N&gt;&amp; arr) // pass by non-const reference
+{
+	std::size_t index { 0 };
+	while (index &lt; N)
+	{
+		std::cout &lt;&lt; "Enter value #" &lt;&lt; index &lt;&lt; ": ";
+		std::cin &gt;&gt; arr[index];
+
+		if (!std::cin) // handle bad input
+		{
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+			continue;
+		}
+		++index;
+	}
+
+}
+
+int main()
+{
+	std::array&lt;int, 5&gt; arr {};
+	inputArray(arr);
+
+	std::cout &lt;&lt; "The value of element 2 is " &lt;&lt; arr[2] &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b52">这种方法的主要优点是完全不产生 array 副本，因此效率很高。</p>
+<p data-tx-id="b53">也有一些缺点：</p>
+<ul>
+<li data-tx-id="b54">这种返回数据的方式不常规，而且不容易看出函数正在修改实参。</li>
+<li data-tx-id="b55">这种方法只能用于给 array 赋值，不能用于初始化。</li>
+<li data-tx-id="b56">这样的函数无法用于产生 temporary 对象。</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b57" id="sec-6" style="clear: both">改为返回 <code>std::vector</code></p>
+<p data-tx-id="b58"><code>std::vector</code> 支持 move，可以按值返回而不产生开销较大的复制。如果要按值返回 <code>std::array</code>，你的 <code>std::array</code> 可能不是 constexpr，可以考虑改用并返回 <code>std::vector</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b59" id="sec-7" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b60" style="clear: both">问题 1</p>
+<p data-tx-id="b61">完成下面的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    constexpr std::array arr1 { 1, 4, 9, 16 };
+    printArray(arr1);
+
+    constexpr std::array arr2 { 'h', 'e', 'l', 'l', 'o' };
+    printArray(arr2);
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b62">运行时应打印：</p>
+<pre>The array (1, 4, 9, 16) has length 4
+The array (h, e, l, l, o) has length 5
+</pre>
+<p data-tx-id="b63"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+template &lt;typename T, std::size_t N&gt;
+void printArray(const std::array&lt;T, N&gt;&amp; arr)
+{
+    std::cout &lt;&lt; "The array (";
+
+    auto separator {""};
+    for (const auto&amp; e: arr)
+    {
+        std::cout &lt;&lt; separator &lt;&lt; e;
+        separator = ", ";
+    }
+    
+    std::cout &lt;&lt; ") has length " &lt;&lt; N &lt;&lt; '\n';
+}
+
+int main()
+{
+    constexpr std::array arr1 { 1, 4, 9, 16 };
+    printArray(arr1);
+
+    constexpr std::array arr2 { 'h', 'e', 'l', 'l', 'o' };
+    printArray(arr2);
+    
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdarray-of-class-types-and-brace-elision.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b64">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b65"><span class="nav-button-lesson-number">17.4</span>Class type 的 std::array 与 brace elision</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__stdarray-length-and-indexing.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b67">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b68"><span class="nav-button-lesson-number">17.2</span>std::array 的 length 与索引</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7.9 — 内联函数与内联变量 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/inline-functions-and-variables/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.9 — 内联函数与内联变量</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">考虑这样一个场景：你需要编写一些代码来执行某个独立任务，比如读取用户输入、向文件输出内容或计算某个特定值。在实现这段代码时，你本质上有两种选择：</p>
+<ol start="1">
+<li data-tx-id="b2">将代码作为现有函数的一部分来编写（称为“原地编写”或“内联”编写）。
+</li>
+<li data-tx-id="b3">创建一个新函数（以及可能的子函数）来处理该任务。
+</li>
+</ol>
+<p data-tx-id="b4">将代码放进新函数中有许多潜在好处，因为小函数：</p>
+<ul>
+<li data-tx-id="b5">在整体程序的上下文中更易于阅读和理解。
+</li>
+<li data-tx-id="b6">更易于复用，因为函数天然具有模块化特性。
+</li>
+<li data-tx-id="b7">更易于更新，因为代码只需在一处修改。
+</li>
+</ul>
+<p data-tx-id="b8">然而，使用新函数的一个缺点是，每次调用函数时都会产生一定程度的性能开销。来看下面这个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int min(int x, int y)
+{
+    return (x &lt; y) ? x : y;
+}
+
+int main()
+{
+    std::cout &lt;&lt; min(5, 6) &lt;&lt; '\n';
+    std::cout &lt;&lt; min(3, 2) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b9">当遇到对 <code>min()</code> 的调用时，CPU 必须保存当前正在执行的指令地址（以便稍后知道返回到哪里）以及各个 CPU 寄存器的值（以便返回时可以恢复）。接着，形参 <code>x</code> 和 <code>y</code> 必须被实例化并初始化。然后，执行路径必须跳转到 <code>min()</code> 函数中的代码。当函数结束时，程序必须跳回到函数调用的位置，并且必须复制返回值以便输出。每次调用函数都必须执行这一系列步骤。<br/>
+为了准备、辅助和/或清理某项任务（在本例中即进行函数调用）而必须执行的所有额外工作，称为<strong>开销（overhead）</strong>。</p>
+<p data-tx-id="b10">对于较大和/或执行复杂任务的函数，函数调用的开销通常与函数本身运行所需的时间相比微不足道。然而，对于小函数（例如上面的 <code>min()</code>），开销成本可能比实际执行函数代码所需的时间还要大！在频繁调用小函数的情况下，使用函数可能会比原地编写相同的代码带来显著的性能惩罚。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-0" style="clear: both">内联展开（Inline expansion）</p>
+<p data-tx-id="b12">幸运的是，C++ 编译器有一个技巧可以用来避免这种开销成本：<strong>内联展开（inline expansion）</strong>是指将函数调用替换为被调用函数定义中的代码的过程。</p>
+<p data-tx-id="b13">例如，如果编译器将上面例子中的 <code>min()</code> 调用进行了内联展开，生成的代码将如下所示：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; ((5 &lt; 6) ? 5 : 6) &lt;&lt; '\n';
+    std::cout &lt;&lt; ((3 &lt; 2) ? 3 : 2) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b14">注意，对函数 <code>min()</code> 的两次调用已经被替换为 <code>min()</code> 函数体中的代码（并用实参的值替换了形参）。这使我们既能避免那些调用的开销，又能保留代码原本的结果。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both">内联代码的性能</p>
+<p data-tx-id="b16">除了消除函数调用的成本之外，内联展开还能让编译器更高效地优化生成的代码——例如，因为表达式 <code>((5 &lt; 6) ? 5 : 6)</code> 现在成了一个常量表达式，编译器可以进一步将 <code>main()</code> 中的第一条语句优化为 <code>std::cout &lt;&lt; 5 &lt;&lt; '\n';</code>。</p>
+<p data-tx-id="b17">然而，内联展开也有其自身的潜在代价：如果被展开的函数体所需的指令数比被替换的函数调用还要多，那么每次内联展开都会导致可执行文件体积变大。体积更大的可执行文件往往运行得更慢（因为无法很好地装入内存缓存中）。</p>
+<p data-tx-id="b18">决定一个函数是否会因为设为内联而受益（即消除函数调用开销的收益是否大于可执行文件变大的代价）并不简单。根据函数调用的相对成本、函数的大小以及可以执行的其他优化，内联展开可能会导致性能提升、性能下降或性能毫无变化。</p>
+<p data-tx-id="b19">内联展开最适合简单、简短的函数（例如不超过几条语句），尤其是单次函数调用可能被执行多次的情况（例如循环内部的函数调用）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">何时会发生内联展开</p>
+<p data-tx-id="b21">每个函数都属于以下两类之一，其中对该函数的调用：</p>
+<ul>
+<li data-tx-id="b22">可以被展开（大多数函数属于这一类）。
+</li>
+<li data-tx-id="b23">无法被展开。
+</li>
+</ul>
+<p data-tx-id="b24">大多数函数属于“可以被展开”这一类：只要时机合适且有利可图，它们的函数调用就可以被展开。对于这一类函数，现代编译器会评估每个函数和每一次函数调用，以判断该特定的函数调用是否会从内联展开中受益。编译器可能会决定展开对某个给定函数的零次、部分或全部调用。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b25">小贴士（Tip）</p>
+<p data-tx-id="b26">现代优化编译器会自行决定何时应该将函数内联展开。
+</p></div>
+<p data-tx-id="b27">最常见的一类无法内联展开的函数，是其定义位于另一个翻译单元中的函数。由于编译器看不到这种函数的定义，它不知道该用什么来替换函数调用！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-3" style="clear: both">inline 关键字的历史用法</p>
+<p data-tx-id="b29">历史上，编译器要么没有能力判断内联展开是否有益，要么判断得不太好。出于这个原因，C++ 提供了 <code>inline</code> 关键字，最初旨在作为给编译器的一个提示（hint），表明该函数（可能）会从内联展开中受益。</p>
+<p data-tx-id="b30">使用 <code>inline</code> 关键字声明的函数称为<strong>内联函数（inline function）</strong>。</p>
+<p data-tx-id="b31">下面是使用 <code>inline</code> 关键字的示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+inline int min(int x, int y) // inline keyword means this function is an inline function
+{
+    return (x &lt; y) ? x : y;
+}
+
+int main()
+{
+    std::cout &lt;&lt; min(5, 6) &lt;&lt; '\n';
+    std::cout &lt;&lt; min(3, 2) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b32">然而，在现代 C++ 中，<code>inline</code> 关键字不再用于请求将函数内联展开。这有很多原因：</p>
+<ul>
+<li data-tx-id="b33">使用 <code>inline</code> 来请求内联展开属于过早优化（premature optimization），而且误用实际上可能会损害性能。
+</li>
+<li data-tx-id="b34"><code>inline</code> 关键字只是一个提示，用于帮助编译器决定在哪里执行内联展开。编译器完全有权忽略这个请求，而且它很可能会这样做。作为正常优化集的一部分，编译器也完全有权对未使用 <code>inline</code> 关键字的函数执行内联展开。
+</li>
+<li data-tx-id="b35"><code>inline</code> 关键字定义在了错误的粒度级别上。我们在函数定义上使用 <code>inline</code> 关键字，但内联展开实际上是针对每次函数调用来决定的。展开某些函数调用可能是有益的，而展开另一些则可能有害，并且没有任何语法可以控制这一点。
+</li>
+</ul>
+<p data-tx-id="b36">现代优化编译器通常非常擅长决定哪些函数调用应该被内联——在大多数情况下比人类更擅长。因此，编译器很可能会忽略或轻视任何使用 <code>inline</code> 来请求内联展开函数的做法。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">最佳实践（Best practice）</p>
+<p data-tx-id="b38">不要使用 <code>inline</code> 关键字来请求内联展开你的函数。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-4" style="clear: both">inline 关键字的现代用法</p>
+<p data-tx-id="b40">在前面的章节中，我们提到过你不应该在头文件中实现函数（具有外部链接性的函数），因为当这些头文件被 #include 到多个 .cpp 文件中时，函数定义会被复制到多个 .cpp 文件中。随后编译这些文件时，链接器就会报错，因为它会发现你多次定义了同一个函数，这违反了单一定义规则（ODR）。</p>
+<p data-tx-id="b41">在现代 C++ 中，术语 <code>inline</code> 已经演变为“允许多个定义（multiple definitions are allowed）”的意思。因此，内联函数就是允许在多个翻译单元中定义（而不会违反 ODR）的函数。</p>
+<p data-tx-id="b42">内联函数有两个主要要求：</p>
+<ul>
+<li data-tx-id="b43">编译器需要在使用内联函数的每一个翻译单元中都能看到其完整定义（仅有前向声明是不够的）。每个翻译单元中只能出现一处这样的定义，否则会导致编译错误。
+</li>
+<li data-tx-id="b44">如果同时提供了前向声明，完整定义可以出现在使用点之后。不过，编译器在看到定义之前很可能无法执行内联展开（因此声明与定义之间的任何调用很可能不会成为内联展开的候选）。
+</li>
+<li data-tx-id="b45">内联函数（具有外部链接性的函数，函数默认如此）的每一处定义都必须完全一致，否则将导致未定义行为（undefined behavior）。
+</li>
+</ul>
+<div class="cpp-note cpp-lightpurplebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b46">规则</p>
+<p data-tx-id="b47">编译器必须在任何使用内联函数的地方都能看到其完整定义，并且内联函数（具有外部链接性）的所有定义必须完全一致（否则会导致未定义行为）。
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">相关内容</p>
+<p data-tx-id="b49">我们在课程 <a href="cpp-tutorial__internal-linkage.html">7.6 -- 内部链接性</a> 中介绍内部链接性，在课程 <a href="cpp-tutorial__external-linkage-and-variable-forward-declarations.html">7.7 -- 外部链接性与变量前向声明</a> 中介绍外部链接性。
+</p></div>
+<p data-tx-id="b50">链接器会将某个标识符的所有内联函数定义合并为单一定义（从而仍然满足单一定义规则的要求）。</p>
+<p data-tx-id="b51">下面是一个示例：</p>
+<p data-tx-id="b52">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+double circumference(double radius); // forward declaration
+
+inline double pi() { return 3.14159; }
+
+int main()
+{
+    std::cout &lt;&lt; pi() &lt;&lt; '\n';
+    std::cout &lt;&lt; circumference(2.0) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b53">math.cpp</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">inline double pi() { return 3.14159; }
+
+double circumference(double radius)
+{
+    return 2.0 * pi() * radius;
+}</code></pre>
+<p data-tx-id="b54">注意，两个文件中都有函数 <code>pi()</code> 的定义——然而，由于这个函数被标记为 <code>inline</code>，这是可以接受的，链接器会对它们进行去重。如果你从两处 <code>pi()</code> 定义中都移除 <code>inline</code> 关键字，就会得到一个 ODR 违规错误（因为非内联函数不允许有重复定义）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b55">选读内容</p>
+<p data-tx-id="b56">虽然 inline 的历史用法（执行内联展开）和现代用法（允许多个定义）看起来似乎有点无关，但它们其实是紧密相连的。</p>
+<p data-tx-id="b57">从历史上看，假设我们有一个非常简单的函数，它是内联展开的绝佳候选，于是我们将其标记为 <code>inline</code>。为了真正对函数调用执行内联展开，编译器必须在使用该函数的每个翻译单元中都能看到该函数的完整定义——否则它就不知道该用什么来替换每次函数调用。定义在另一个翻译单元中的函数无法在当前正在编译的翻译单元中内联展开。</p>
+<p data-tx-id="b58">简单的内联函数往往在多个翻译单元中都会被用到。但一旦我们按照前面的要求将函数定义复制到每个翻译单元中，最终就会违反 ODR 关于“每个函数在整个程序中只能有单一定义”的规定。解决这个问题的最佳方案，就是直接让内联函数豁免 ODR 中关于程序中只能有单一定义的要求。</p>
+<p data-tx-id="b59">所以从历史上看，我们用 <code>inline</code> 来请求内联展开，而 ODR 豁免则是为了使这类函数能够跨多个翻译单元进行内联展开所必需的一个细节。而在现代，我们正是为了 ODR 豁免而使用 <code>inline</code>，并把内联展开的事情交给编译器去处理。内联函数的工作机制并没有改变，改变的是我们的关注点。</p>
+<p data-tx-id="b60">你可能会疑惑：为什么允许 inline 函数豁免这部分 ODR，而非 inline 函数仍必须遵守？对于非 inline 函数，我们期望它恰好定义一次（位于一个 translation unit 中）。如果链接器遇到非 inline 函数的多个定义，就会认为这是两个独立定义的函数之间发生了命名冲突。而且，对具有多个定义的非 inline 函数的任何调用，都可能产生歧义：到底应该调用哪个定义？但对于 inline 函数，所有定义都被认为属于同一个 inline 函数，因此该 translation unit 内的函数调用可以被内联展开。即使某个调用没有被内联展开，也不存在该调用应匹配多个定义中哪一个的歧义——匹配任何一个都可以！</p></div>
+<p data-tx-id="b61">内联函数通常定义在头文件中，这样就可以被 #include 到任何需要看到该标识符完整定义的代码文件顶部。这确保了一个标识符的所有内联定义都是完全一致的。</p>
+<p data-tx-id="b62">pi.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef PI_H
+#define PI_H
+
+inline double pi() { return 3.14159; }
+
+#endif</code></pre>
+<p data-tx-id="b63">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "pi.h" // will include a copy of pi() here
+#include &lt;iostream&gt;
+
+double circumference(double radius); // forward declaration
+
+int main()
+{
+    std::cout &lt;&lt; pi() &lt;&lt; '\n';
+    std::cout &lt;&lt; circumference(2.0) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b64">math.cpp</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "pi.h" // will include a copy of pi() here
+
+double circumference(double radius)
+{
+    return 2.0 * pi() * radius;
+}</code></pre>
+<p data-tx-id="b65">这对于<strong>仅头文件库（header-only libraries）</strong>尤其有用，这类库由一个或多个实现特定功能的头文件组成（不包含 .cpp 文件）。仅头文件库非常受欢迎，因为使用它们时不需要向项目添加源文件，也不需要链接任何东西。你只需 #include 这个仅头文件库即可直接使用。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b66">相关内容</p>
+<p data-tx-id="b67">我们在课程 <a href="cpp-tutorial__global-random-numbers-random-h.html">8.15 -- 全局随机数（Random.h）</a> 中展示了一个在随机数生成仅头文件库中使用 inline 的实际例子。
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b68">进阶阅读</p>
+<p data-tx-id="b69">以下函数是隐式内联（implicitly inline）的：</p>
+<ul>
+<li data-tx-id="b70">定义在 class、struct 或 union 类型定义内部的函数（<a href="cpp-tutorial__member-functions.html">14.3 -- 成员函数</a>）。
+</li>
+<li data-tx-id="b71">constexpr / consteval 函数（<a href="cpp-tutorial__constexpr-functions.html">F.1 -- Constexpr 函数</a>）。
+</li>
+<li data-tx-id="b72">从函数模板隐式实例化的函数（<a href="cpp-tutorial__function-template-instantiation.html">11.7 -- 函数模板实例化</a>）。
+</li>
+</ul>
+</div>
+<p data-tx-id="b73">在大多数情况下，除非你正在头文件中定义函数或变量（且它们尚未成为隐式内联），否则不应将函数或变量标记为 inline。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b74">最佳实践（Best practice）</p>
+<p data-tx-id="b75">避免使用 <code>inline</code> 关键字，除非你有具体而充分的理由这样做（例如，你正在头文件中定义这些函数或变量）。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b76" id="sec-5" style="clear: both">为什么不把所有函数都设为 inline 并定义在头文件中呢？</p>
+<p data-tx-id="b77">主要是因为这样做会显著增加你的编译时间。</p>
+<p data-tx-id="b78">当包含内联函数的头文件被 #include 到源文件中时，该函数定义将作为该翻译单元的一部分进行编译。被 #include 到 6 个翻译单元中的内联函数，其定义会被编译 6 次（之后再由链接器对定义进行去重）。相反，定义在源文件中的函数，无论其前向声明被包含到多少个翻译单元中，其定义都只会被编译一次。</p>
+<p data-tx-id="b79">其次，如果定义在源文件中的函数发生了更改，只有那单个源文件需要重新编译。而当头文件中的内联函数发生更改时，每一个包含该头文件（无论是直接包含还是通过另一个头文件间接包含）的代码文件都需要重新编译。在大型项目中，这可能会引发级联重编译，产生极其严重的影响。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b80" id="sec-6" style="clear: both">内联变量 <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
+<p data-tx-id="b81">在上面的例子中，<code>pi()</code> 被写成了一个返回常量值的函数。如果把 <code>pi</code> 实现为一个（const）变量，会更加直接明了。然而，在 C++17 之前，这样做存在一些障碍和低效之处。</p>
+<p data-tx-id="b82">C++17 引入了<strong>内联变量（inline variables）</strong>，即允许在多个文件中定义的变量。内联变量的工作方式与内联函数类似，并且具有相同的要求（编译器必须在任何使用该变量的地方都能看到一致的完整定义）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b83">进阶阅读</p>
+<p data-tx-id="b84">以下变量是隐式内联的：</p>
+<ul>
+<li data-tx-id="b85">static constexpr 数据成员（<a href="cpp-tutorial__static-member-variables.html">15.6 -- 静态成员变量</a>）。
+</li>
+</ul>
+<p data-tx-id="b86">与 constexpr 函数不同，constexpr 变量默认并不是 inline 的（上述情况除外）！
+</p></div>
+<p data-tx-id="b87">我们将在课程 <a href="cpp-tutorial__sharing-global-constants-across-multiple-files-using-inline-variables.html">7.10 -- 使用内联变量在多个文件间共享全局常量</a> 中演示内联变量的一个常见用途。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__sharing-global-constants-across-multiple-files-using-inline-variables.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b88">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b89"><span class="nav-button-lesson-number">7.10</span>使用内联变量在多个文件间共享全局常量
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__why-non-const-global-variables-are-evil.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b91">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b92"><span class="nav-button-lesson-number">7.8</span>为什么（非 const）全局变量是万恶之源
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

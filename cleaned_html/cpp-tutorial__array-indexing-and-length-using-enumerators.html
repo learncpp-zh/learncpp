@@ -1,0 +1,345 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">16.9 — Array indexing and length using enumerators</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">One of the bigger documentation problems with arrays is that integer indices do not provide any information to the programmer about the meaning of the index.</p>
+<p data-tx-id="b2">Consider an array holding 5 test scores:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
+
+int main()
+{
+    std::vector testScores { 78, 94, 66, 77, 14 };
+
+    testScores[2] = 76; // who does this represent?
+}</code></pre>
+<p data-tx-id="b3">Who is the student represented by <code>testScores[2]</code>?  It’s not clear.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" style="clear: both">Using unscoped enumerators for indexing</p>
+<p data-tx-id="b5">In lesson <a href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html">16.3 -- std::vector and the unsigned length and subscript problem</a>, we spent a lot of time discussing how the index of <code>std::vector&lt;T&gt;::operator[]</code> (and the other C++ container classes that can be subscripted) has type <code>size_type</code>, which is generally an alias for <code>std::size_t</code>.  Therefore, our indices either need to be of type <code>std::size_t</code>, or a type that converts to <code>std::size_t</code>.</p>
+<p data-tx-id="b6">Since unscoped enumerations will implicitly convert to a <code>std::size_t</code>, this means we can use unscoped enumerations as array indices to help document the meaning of the index:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
+
+namespace Students
+{
+    enum Names
+    {
+        kenny, // 0
+        kyle, // 1
+        stan, // 2
+        butters, // 3
+        cartman, // 4
+        max_students // 5
+    };
+}
+
+int main()
+{
+    std::vector testScores { 78, 94, 66, 77, 14 };
+
+    testScores[Students::stan] = 76; // we are now updating the test score belonging to stan
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b7">In this way, it’s much clearer what each of the array elements represents.</p>
+<p data-tx-id="b8">Because enumerators are implicitly constexpr, conversion of an enumerator to an unsigned integral type is not considered a narrowing conversion, thus avoiding signed/unsigned indexing problems.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" style="clear: both">Using a non-constexpr unscoped enumeration for indexing</p>
+<p data-tx-id="b10">The underlying type of an unscoped enumeration is implementation defined (and thus, could be either a signed or unsigned integral type).  Because enumerators are implicitly constexpr, as long as we stick to indexing with unscoped enumerators, we won’t run into sign conversion issues.</p>
+<p data-tx-id="b11">However, if we define a non-constexpr variable of the enumeration type, and then try to index our <code>std::vector</code> with that, we may get sign conversion warnings on any platform that defaults unscoped enumerations to a signed type:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
+
+namespace Students
+{
+    enum Names
+    {
+        kenny, // 0
+        kyle, // 1
+        stan, // 2
+        butters, // 3
+        cartman, // 4
+        max_students // 5
+    };
+}
+
+int main()
+{
+    std::vector testScores { 78, 94, 66, 77, 14 };
+    Students::Names name { Students::stan }; // non-constexpr
+
+    testScores[name] = 76; // may trigger a sign conversion warning if Student::Names defaults to a signed underlying type
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">In this particular case, we could make <code>name</code> constexpr (so that the conversion from a constexpr signed integral type to <code>std::size_t</code> is non-narrowing).  However, that won’t work when our initializer isn’t a constant expression.</p>
+<p data-tx-id="b13">An alternate option is to explicitly specify the underlying type of the enumeration to be an unsigned int:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
+
+namespace Students
+{
+    enum Names : unsigned int // explicitly specifies the underlying type is unsigned int
+    {
+        kenny, // 0
+        kyle, // 1
+        stan, // 2
+        butters, // 3
+        cartman, // 4
+        max_students // 5
+    };
+}
+
+int main()
+{
+    std::vector testScores { 78, 94, 66, 77, 14 };
+    Students::Names name { Students::stan }; // non-constexpr
+
+    testScores[name] = 76; // not a sign conversion since name is unsigned
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b14">In the example above, since <code>name</code> is now guaranteed to be an <code>unsigned int</code>, it can be converted to a <code>std::size_t</code> without sign conversion issues.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" style="clear: both">Using a count enumerator</p>
+<p data-tx-id="b16">Note that we have defined an extra enumerator at the end of the enumerator list named <code>max_students</code>.  If all the prior enumerators are using default values (which is recommended) this enumerator will have a default value matching the count of the preceding enumerators.  In the example above, <code>max_students</code> has value <code>5</code>, as there are 5 enumerators defined prior.  Informally, we’ll call this a <strong>count enumerator</strong>, as its value represents the count of previously defined enumerators.</p>
+<p data-tx-id="b17">This count enumerator can then be used anywhere we need a count of the prior enumerators.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+namespace Students
+{
+    enum Names
+    {
+        kenny, // 0
+        kyle, // 1
+        stan, // 2
+        butters, // 3
+        cartman, // 4
+        // add future enumerators here
+        max_students // 5
+    };
+}
+
+int main()
+{
+    std::vector&lt;int&gt; testScores(Students::max_students); // Create a vector with 5 elements
+
+    testScores[Students::stan] = 76; // we are now updating the test score belonging to stan
+
+    std::cout &lt;&lt; "The class has " &lt;&lt; Students::max_students &lt;&lt; " students\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">We use <code>max_students</code> in two places: first, we create a <code>std::vector</code> with a length of <code>max_students</code>, so the vector will have one element per student.  We also use <code>max_students</code> to print the number of students.</p>
+<p data-tx-id="b19">This technique is also nice because if another enumerator is added later (just before <code>max_students</code>), then <code>max_students</code> will automatically become one larger, and all our arrays using <code>max_students</code> will update to use the new length without further modification.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+namespace Students
+{
+    enum Names
+    {
+        kenny, // 0
+        kyle, // 1
+        stan, // 2
+        butters, // 3
+        cartman, // 4
+        wendy, // 5 (added)
+        // add future enumerators here
+        max_students // now 6
+    };
+}
+
+int main()
+{
+    std::vector&lt;int&gt; testScores(Students::max_students); // will now allocate 6 elements
+
+    testScores[Students::stan] = 76; // still works
+
+    std::cout &lt;&lt; "The class has " &lt;&lt; Students::max_students &lt;&lt; " students\n";
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b20" style="clear: both">Asserting on array length with a count enumerator</p>
+<p data-tx-id="b21">More often, we’re creating an array using an initializer list of values, with the intent of indexing that array with enumerators.  In such cases, it can be useful to assert that the size of the container equals our count enumerator.  If this assert triggers, then either our enumerator list is incorrect somehow, or we have provided the wrong number of initializers.  This can easily happen when a new enumerator is added to the enumeration, but a new initialization value is not added to the array.</p>
+<p data-tx-id="b22">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+enum StudentNames
+{
+    kenny, // 0
+    kyle, // 1
+    stan, // 2
+    butters, // 3
+    cartman, // 4
+    max_students // 5
+};
+
+int main()
+{
+    std::vector testScores { 78, 94, 66, 77, 14 };
+
+    // Ensure the number of test scores is the same as the number of students
+    assert(std::size(testScores) == max_students);
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">Tip</p>
+<p data-tx-id="b24">If your array is constexpr, then you should <code>static_assert</code> instead.  <code>std::vector</code> doesn’t support constexpr, but <code>std::array</code> (and C-style arrays) do.</p>
+<p data-tx-id="b25">We discuss this further in lesson <a href="cpp-tutorial__passing-and-returning-stdarray.html">17.3 -- Passing and returning std::array</a>.
+</p></div>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b26">Best practice</p>
+<p data-tx-id="b27">Use a <code>static_assert</code> to ensure the length of your constexpr array matches your count enumerator.<br/>
+Use an <code>assert</code> to ensure the length of your non-constexpr array matches your count enumerator.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b28" style="clear: both">Arrays and enum classes</p>
+<p data-tx-id="b29">Because unscoped enumerations pollute the namespace they are defined in with their enumerators, it is preferable to use enum classes in cases where the enum is not already contained in another scope region (e.g. a namespace or class).</p>
+<p data-tx-id="b30">However, because enum classes don’t have an implicit conversion to integral types, we run into a problem when we try to use their enumerators as array indices:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+enum class StudentNames // now an enum class
+{
+    kenny, // 0
+    kyle, // 1
+    stan, // 2
+    butters, // 3
+    cartman, // 4
+    max_students // 5
+};
+
+int main()
+{
+    // compile error: no conversion from StudentNames to std::size_t
+    std::vector&lt;int&gt; testScores(StudentNames::max_students);
+
+    // compile error: no conversion from StudentNames to std::size_t
+    testScores[StudentNames::stan] = 76;
+
+    // compile error: no conversion from StudentNames to any type that operator&lt;&lt; can output
+    std::cout &lt;&lt; "The class has " &lt;&lt; StudentNames::max_students &lt;&lt; " students\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">There are a couple of ways to address this.  Most obviously, we can <code>static_cast</code> the enumerator to an integer:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+enum class StudentNames
+{
+    kenny, // 0
+    kyle, // 1
+    stan, // 2
+    butters, // 3
+    cartman, // 4
+    max_students // 5
+};
+
+int main()
+{
+    std::vector&lt;int&gt; testScores(static_cast&lt;int&gt;(StudentNames::max_students));
+
+    testScores[static_cast&lt;int&gt;(StudentNames::stan)] = 76;
+
+    std::cout &lt;&lt; "The class has " &lt;&lt; static_cast&lt;int&gt;(StudentNames::max_students) &lt;&lt; " students\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b32">However, this is not only a pain to type, it also clutters up our code significantly.</p>
+<p data-tx-id="b33">A better option is to use the helper function that we introduced in lesson <a href="cpp-tutorial__scoped-enumerations-enum-classes.html#operatorplus">13.6 -- Scoped enumerations (enum classes)</a>, which allows us to convert the enumerators of enum classes to integral values using unary <code>operator+</code>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;type_traits&gt; // for std::underlying_type_t
+#include &lt;vector&gt;
+
+enum class StudentNames
+{
+    kenny, // 0
+    kyle, // 1
+    stan, // 2
+    butters, // 3
+    cartman, // 4
+    max_students // 5
+};
+
+// Overload the unary + operator to convert StudentNames to the underlying type
+constexpr auto operator+(StudentNames a) noexcept
+{
+    return static_cast&lt;std::underlying_type_t&lt;StudentNames&gt;&gt;(a);
+}
+
+int main()
+{
+    std::vector&lt;int&gt; testScores(+StudentNames::max_students);
+
+    testScores[+StudentNames::stan] = 76;
+
+    std::cout &lt;&lt; "The class has " &lt;&lt; +StudentNames::max_students &lt;&lt; " students\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b34">However, if you’re going to be doing a lot of enumerator to integral conversions, it’s probably better to just use a standard enum inside a namespace (or class).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b35" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b36" style="clear: both">Question #1</p>
+<p data-tx-id="b37">Create a program-defined enum (inside a namespace) containing the names of the following animals: chicken, dog, cat, elephant, duck, and snake.  Define an array with an element for each of these animals, and use an initializer list to initialize each element to hold the number of legs that animal has.  Assert that the array has the correct number of initializers.</p>
+<p data-tx-id="b38">Write a main() function that prints the number of legs an elephant has, using the enumerator.</p>
+<p data-tx-id="b39"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+namespace Animals
+{
+    enum Animals
+    {
+        chicken,
+        dog,
+        cat,
+        elephant,
+        duck,
+        snake,
+        max_animals
+    };
+
+    const std::vector legs{ 2, 4, 4, 4, 2, 0 };
+}
+
+int main()
+{
+    // Ensure the number of legs is the same as the number of animals
+    assert(std::size(Animals::legs) == Animals::max_animals);
+
+    std::cout &lt;&lt; "An elephant has " &lt;&lt; Animals::legs[Animals::elephant] &lt;&lt; " legs.\n";
+
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdvector-resizing-and-capacity.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b40">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b41">
+<span class="nav-button-lesson-number">16.10</span>std::vector resizing and capacity
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__range-based-for-loops-for-each.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b43">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b44">
+<span class="nav-button-lesson-number">16.8</span>Range-based for loops (for-each)
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

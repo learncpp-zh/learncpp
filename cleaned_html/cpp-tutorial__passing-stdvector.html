@@ -1,0 +1,256 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">16.4 — Passing std::vector</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">An object of type <code>std::vector</code> can be passed to a function just like any other object.  That means if we pass a <code>std::vector</code> by value, an expensive copy will be made.  Therefore, we typically pass <code>std::vector</code> by (const) reference to avoid such copies.</p>
+<p data-tx-id="b2">With a <code>std::vector</code>, the element type is part of the type information of the object.  Therefore, when we use a <code>std::vector</code> as a function parameter, we have to explicitly specify the element type:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void passByRef(const std::vector&lt;int&gt;&amp; arr) // we must explicitly specify &lt;int&gt; here
+{
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector primes{ 2, 3, 5, 7, 11 };
+    passByRef(primes);
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b3" style="clear: both">Passing <code>std::vector</code> of different element types</p>
+<p data-tx-id="b4">Because our <code>passByRef()</code> function expects a <code>std::vector&lt;int&gt;</code>, we are unable to pass vectors with different element types:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void passByRef(const std::vector&lt;int&gt;&amp; arr)
+{
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector primes{ 2, 3, 5, 7, 11 };
+    passByRef(primes);  // ok: this is a std::vector&lt;int&gt;
+
+    std::vector dbl{ 1.1, 2.2, 3.3 };
+    passByRef(dbl); // compile error: std::vector&lt;double&gt; is not convertible to std::vector&lt;int&gt;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b5">In C++17 or newer, you might try to use CTAD to solve this problem:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void passByRef(const std::vector&amp; arr) // compile error: CTAD can't be used to infer function parameters
+{
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector primes{ 2, 3, 5, 7, 11 }; // okay: use CTAD to infer std::vector&lt;int&gt;
+    passByRef(primes);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">Although CTAD will work to deduce an vector’s element type from initializers when it is defined, CTAD doesn’t (currently) work with function parameters.</p>
+<p data-tx-id="b7">We’ve seen this kind of problem before, where we have overloaded functions that only differ by the parameter type.  This is a great place to make use of function templates!  We can create a function template that parameterizes the element type, and then C++ will use that function template to instantiate functions with actual types.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b8">Related content</p>
+<p data-tx-id="b9">We cover function templates in lesson <a href="cpp-tutorial__function-templates.html">11.6 -- Function templates</a>.
+</p></div>
+<p data-tx-id="b10">We can create a function template that uses the same template parameter declaration:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename T&gt;
+void passByRef(const std::vector&lt;T&gt;&amp; arr)
+{
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector primes{ 2, 3, 5, 7, 11 };
+    passByRef(primes); // ok: compiler will instantiate passByRef(const std::vector&lt;int&gt;&amp;)
+
+    std::vector dbl{ 1.1, 2.2, 3.3 };
+    passByRef(dbl);    // ok: compiler will instantiate passByRef(const std::vector&lt;double&gt;&amp;)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">In the above example, we’ve created a single function template named <code>passByRef()</code> that has a parameter of type <code>const std::vector&lt;T&gt;&amp;</code>.   <code>T</code> is defined in the template parameter declaration on the previous line: <code>template &lt;typename T</code>.  <code>T</code> is a standard type template parameter that allows the caller to specify the element type.</p>
+<p data-tx-id="b12">Therefore, when we call <code>passByRef(primes)</code> from <code>main()</code> (where <code>primes</code> is defined as a <code>std::vector&lt;int&gt;</code>), the compiler will instantiate and call <code>void passByRef(const std::vector&lt;int&gt;&amp; arr)</code>.</p>
+<p data-tx-id="b13">When we call <code>passByRef(dbl)</code> from <code>main()</code> (where <code>dbl</code> is defined as a <code>std::vector&lt;double&gt;</code>), the compiler will instantiate and call <code>void passByRef(const std::vector&lt;double&gt;&amp; arr)</code>.</p>
+<p data-tx-id="b14">Thus, we’ve created a single function template that can instantiate functions to handle <code>std::vector</code> arguments of any element type and length!</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" style="clear: both">Passing a <code>std::vector</code> using a generic template or abbreviated function template</p>
+<p data-tx-id="b16">We can also create a function template that will accept any type of object:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename T&gt;
+void passByRef(const T&amp; arr) // will accept any type of object that has an overloaded operator[]
+{
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector primes{ 2, 3, 5, 7, 11 };
+    passByRef(primes); // ok: compiler will instantiate passByRef(const std::vector&lt;int&gt;&amp;)
+
+    std::vector dbl{ 1.1, 2.2, 3.3 };
+    passByRef(dbl);    // ok: compiler will instantiate passByRef(const std::vector&lt;double&gt;&amp;)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">In C++20, we can use an abbreviated function template (via an <code>auto</code> parameter) to do the same thing:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void passByRef(const auto&amp; arr) // abbreviated function template
+{
+    std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector primes{ 2, 3, 5, 7, 11 };
+    passByRef(primes); // ok: compiler will instantiate passByRef(const std::vector&lt;int&gt;&amp;)
+
+    std::vector dbl{ 1.1, 2.2, 3.3 };
+    passByRef(dbl);    // ok: compiler will instantiate passByRef(const std::vector&lt;double&gt;&amp;)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">Both of these will accept an argument of <em>any</em> type that will compile.  This can be desirable when writing functions that we might want to operate on more than just a <code>std::vector</code>.  For example, the above functions will also work on a <code>std::array</code>, a <code>std::string</code>, or some other type we may not have even considered.</p>
+<p data-tx-id="b19">The potential downside of this method is that it may lead to bugs if the function is passed an object of a type that compiles but doesn’t make sense semantically.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" style="clear: both">Asserting on array length</p>
+<p data-tx-id="b21">Consider the following template function, which is similar to the one presented above:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename T&gt;
+void printElement3(const std::vector&lt;T&gt;&amp; arr)
+{
+    std::cout &lt;&lt; arr[3] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector arr{ 9, 7, 5, 3, 1 };
+    printElement3(arr);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">While <code>printElement3(arr)</code> works fine in this case, there’s a potential bug waiting for a unwary programmer in this program.  See it?</p>
+<p data-tx-id="b23">The above program prints the value of the array element with index 3.  This is fine as long as the array has a valid element with index 3.  However, the compiler will happily let you pass in arrays where index 3 is out of bounds.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+template &lt;typename T&gt;
+void printElement3(const std::vector&lt;T&gt;&amp; arr)
+{
+    std::cout &lt;&lt; arr[3] &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector arr{ 9, 7 }; // a 2-element array (valid indexes 0 and 1)
+    printElement3(arr);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b24">This leads to undefined behavior.</p>
+<p data-tx-id="b25">One option here is to assert on <code>arr.size()</code>, which will catch such errors when run in a debug build configuration.  Because <code>std::vector::size()</code> is a non-constexpr function, we can only do a runtime assert here.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b26">Tip</p>
+<p data-tx-id="b27">A better option is to avoid using <code>std::vector</code>in cases where you need to assert on array length.  Using a type that supports <code>constexpr</code> arrays (e.g. <code>std::array</code>) is probably a better choice, as you can <code>static_assert</code> on the length of a constexpr array.  We cover this in future lesson <a href="cpp-tutorial__passing-and-returning-stdarray.html">17.3 -- Passing and returning std::array</a>.
+</p></div>
+<p data-tx-id="b28">The best option is to avoid writing functions that rely on the user passing in a vector with a minimum length in the first place.</p>
+<p></p><p class="cpp-section cpp-topline" data-tx-id="b29" style="clear: both">Quiz time</p><p class="cpp-quiz-question" data-tx-id="b30" style="clear: both">Question #1</p><p></p>
+<p data-tx-id="b31">Write a function that takes two parameters: a <code>std::vector</code> and an index.  If the index is out of bounds, print an error.  If the index is in bounds, print the value of the element.</p>
+<p data-tx-id="b32">The following sample program should compile:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+// Write your printElement function here
+
+int main()
+{
+    std::vector v1 { 0, 1, 2, 3, 4 };
+    printElement(v1, 2);
+    printElement(v1, 5);
+
+    std::vector v2 { 1.1, 2.2, 3.3 };
+    printElement(v2, 0);
+    printElement(v2, -1);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b33">and produce the following result:</p>
+<pre>The element has value 2
+Invalid index
+The element has value 1.1
+Invalid index
+</pre>
+<p data-tx-id="b34"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+// index needs to be an int, not a std::size_t, otherwise we won't be able to detect if the user passes in a negative index
+template &lt;typename T&gt;
+void printElement(const std::vector&lt;T&gt;&amp; arr, int index)
+{
+    if (index &lt; 0 || index &gt;= static_cast&lt;int&gt;(arr.size())) // In C++20, could use std::ssize(arr) to avoid the cast
+        std::cout &lt;&lt; "Invalid index\n";
+    else
+        std::cout &lt;&lt; "The element has value " &lt;&lt; arr[static_cast&lt;std::size_t&gt;(index)] &lt;&lt; '\n';  
+}
+
+int main()
+{
+    std::vector v1 { 0, 1, 2, 3, 4 };
+    printElement(v1, 2);
+    printElement(v1, 5);
+
+    std::vector v2 { 1.1, 2.2, 3.3 };
+    printElement(v2, 0);
+    printElement(v2, -1);
+
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__returning-stdvector-and-an-introduction-to-move-semantics.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b35">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b36">
+<span class="nav-button-lesson-number">16.5</span>Returning std::vector, and an introduction to move semantics
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b37">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__stdvector-and-the-unsigned-length-and-subscript-problem.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b38">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b39">
+<span class="nav-button-lesson-number">16.3</span>std::vector and the unsigned length and subscript problem
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>13.5 — I/O 运算符重载简介 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-overloading-the-i-o-operators/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">13.5 — I/O 运算符重载简介</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__converting-an-enumeration-to-and-from-a-string.html">13.4 -- 枚举与字符串的相互转换</a>）中，我们展示过下面这个例子，其中使用了一个函数将枚举转换为等价的字符串：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+enum Color
+{
+    black,
+    red,
+    blue,
+};
+
+constexpr std::string_view getColorName(Color color)
+{
+    switch (color)
+    {
+    case black: return "black";
+    case red:   return "red";
+    case blue:  return "blue";
+    default:    return "???";
+    }
+}
+
+int main()
+{
+    constexpr Color shirt{ blue };
+
+    std::cout &lt;&lt; "Your shirt is " &lt;&lt; getColorName(shirt) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">虽然上面的例子运行良好，但它有两个缺点：</p>
+<ol start="1">
+<li data-tx-id="b3">我们必须记住自己创建的那个用于获取枚举项名称的函数名。</li>
+<li data-tx-id="b4">每次输出都不得不调用这个函数，让输出语句显得杂乱。</li>
+</ol>
+<p data-tx-id="b5">理想情况下，如果能以某种方式教会 <code>operator&lt;&lt;</code> 输出枚举，让我们能直接写 <code>std::cout &lt;&lt; shirt</code> 并得到预期结果，那就太棒了。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">运算符重载简介</p>
+<p data-tx-id="b7">在 <a href="cpp-tutorial__introduction-to-function-overloading.html">11.1 -- 函数重载简介</a> 一课中，我们介绍了函数重载（function overloading），它允许我们创建多个同名函数，只要每个函数都有唯一的形参签名（function prototype）即可。借助函数重载，我们可以为一个函数创建适用于不同数据类型的多个版本，而无需为每个版本绞尽脑汁想不同的名字。</p>
+<p data-tx-id="b8">类似地，C++ 也支持 <strong>运算符重载（operator overloading）</strong>，让我们可以为已有运算符定义重载版本，从而使这些运算符能够用于我们的程序自定义数据类型。</p>
+<p data-tx-id="b9">基础的运算符重载非常直观：</p>
+<ul>
+<li data-tx-id="b10">以该运算符的名称作为函数名来定义一个函数。</li>
+<li data-tx-id="b11">（按从左到右的顺序）为每个操作数添加一个对应类型的形参。其中至少有一个形参必须是用户自定义类型（类类型或枚举类型），否则编译器会报错。</li>
+<li data-tx-id="b12">将返回类型设置为任何合理的数据类型。</li>
+<li data-tx-id="b13">使用 return 语句返回该运算的结果。</li>
+</ul>
+<p data-tx-id="b14">当编译器在表达式中遇到运算符，且其中一个或多个操作数是用户自定义类型时，编译器会检查是否存在可用于解析该调用的重载运算符函数。例如，给定表达式 <code>x + y</code>，编译器会使用函数重载决议来查找是否存在可用于求值该操作的 <code>operator+(x, y)</code> 函数调用。如果能找到无歧义的 <code>operator+</code> 函数，就会调用它，并将运算结果作为返回值返回。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">相关内容</p>
+<p data-tx-id="b16">我们将在 <a href="../index.html">第 21 章</a> 中更详细地讲解运算符重载。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b17">进阶阅读</p>
+<p data-tx-id="b18">运算符也可以重载为最左侧操作数的成员函数。我们在 <a href="cpp-tutorial__overloading-operators-using-member-functions.html">21.5 -- 使用成员函数重载运算符</a> 一课中讨论这一点。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-1" style="clear: both"><a name="insertion"></a>重载 <code>operator&lt;&lt;</code> 以打印枚举项 <a href="#insertion"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b20">在继续之前，我们先快速回顾一下 <code>operator&lt;&lt;</code> 用于输出时的工作原理。</p>
+<p data-tx-id="b21">考虑一个简单的表达式，如 <code>std::cout &lt;&lt; 5</code>。<code>std::cout</code> 的类型是 <code>std::ostream</code>（它是标准库中的一个用户自定义类型），而 <code>5</code> 是类型为 <code>int</code> 的字面量。</p>
+<p data-tx-id="b22">当求值这个表达式时，编译器会查找能够处理 <code>std::ostream</code> 和 <code>int</code> 类型实参的重载 <code>operator&lt;&lt;</code> 函数。它会找到这样一个函数（同样定义在标准 I/O 库中）并调用它。在该函数内部，<code>std::cout</code> 被用来将 <code>x</code> 输出到控制台（具体实现方式由实现定义）。最后，<code>operator&lt;&lt;</code> 函数返回它的左操作数（本例中即 <code>std::cout</code>），以便后续对 <code>operator&lt;&lt;</code> 的调用可以链式进行。</p>
+<p data-tx-id="b23">理解了上述原理，让我们实现一个用于打印 <code>Color</code> 的 <code>operator&lt;&lt;</code> 重载：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+enum Color
+{
+	black,
+	red,
+	blue,
+};
+
+constexpr std::string_view getColorName(Color color)
+{
+    switch (color)
+    {
+    case black: return "black";
+    case red:   return "red";
+    case blue:  return "blue";
+    default:    return "???";
+    }
+}
+
+// Teach operator&lt;&lt; how to print a Color
+// std::ostream is the type of std::cout, std::cerr, etc...
+// The return type and parameter type are references (to prevent copies from being made)
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, Color color)
+{
+    out &lt;&lt; getColorName(color); // print our color's name to whatever output stream out 
+    return out;                 // operator&lt;&lt; conventionally returns its left operand
+
+    // The above can be condensed to the following single line:
+    // return out &lt;&lt; getColorName(color)
+}
+
+int main()
+{
+	Color shirt{ blue };
+	std::cout &lt;&lt; "Your shirt is " &lt;&lt; shirt &lt;&lt; '\n'; // it works!
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b24">程序输出：</p>
+<pre>Your shirt is blue
+</pre>
+<p data-tx-id="b25">让我们稍微拆解一下这个重载运算符函数。首先，函数名是 <code>operator&lt;&lt;</code>，因为这就是我们要重载的运算符名称。<code>operator&lt;&lt;</code> 有两个形参：左形参（将与左操作数匹配）是我们的输出流，类型为 <code>std::ostream</code>。这里我们按 non-const 引用传递，因为我们不想在调用函数时拷贝 <code>std::ostream</code> 对象，而且为了执行输出，<code>std::ostream</code> 对象本身需要被修改。右形参（将与右操作数匹配）是我们的 <code>Color</code> 对象。由于 <code>operator&lt;&lt;</code> 按惯例返回其左操作数，因此返回类型与左操作数类型一致，即 <code>std::ostream&amp;</code>。</p>
+<p data-tx-id="b26">现在来看函数实现。<code>std::ostream</code> 对象已经知道如何使用 <code>operator&lt;&lt;</code> 打印 <code>std::string_view</code>（这是标准库自带的功能）。因此，<code>out &lt;&lt; getColorName(color)</code> 只需以 <code>std::string_view</code> 的形式获取颜色名称，然后将其打印到输出流即可。</p>
+<p data-tx-id="b27">注意，我们的实现使用的是形参 <code>out</code> 而不是直接写死 <code>std::cout</code>，因为我们希望允许调用方自行决定要输出到哪个输出流（例如，<code>std::cerr &lt;&lt; color</code> 应当输出到 <code>std::cerr</code>，而不是 <code>std::cout</code>）。</p>
+<p data-tx-id="b28">返回左操作数也很简单。左操作数就是形参 <code>out</code>，所以我们直接返回 <code>out</code> 即可。</p>
+<p data-tx-id="b29">把所有环节串联起来：当我们调用 <code>std::cout &lt;&lt; shirt</code> 时，编译器会发现我们重载了适用于 <code>Color</code> 类型对象的 <code>operator&lt;&lt;</code>。随后我们重载的 <code>operator&lt;&lt;</code> 函数会被调用，<code>std::cout</code> 作为 <code>out</code> 形参传入，变量 <code>shirt</code>（值为 <code>blue</code>）作为 <code>color</code> 形参传入。由于 <code>out</code> 是 <code>std::cout</code> 的引用，而 <code>color</code> 是枚举项 <code>blue</code> 的拷贝，表达式 <code>out &lt;&lt; getColorName(color)</code> 便会将 <code>"blue"</code> 打印到控制台。最后，<code>out</code> 被返回给调用方，以备我们想要继续链式输出更多内容。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-2" style="clear: both"><a name="extraction"></a>重载 <code>operator&gt;&gt;</code> 以输入枚举项 <a href="#extraction"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b31">与上面我们教会 <code>operator&lt;&lt;</code> 输出枚举的方式类似，我们同样可以教会 <code>operator&gt;&gt;</code> 如何输入枚举：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include &lt;optional&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+enum Pet
+{
+    cat,   // 0
+    dog,   // 1
+    pig,   // 2
+    whale, // 3
+};
+
+constexpr std::string_view getPetName(Pet pet)
+{
+    switch (pet)
+    {
+    case cat:   return "cat";
+    case dog:   return "dog";
+    case pig:   return "pig";
+    case whale: return "whale";
+    default:    return "???";
+    }
+}
+
+constexpr std::optional&lt;Pet&gt; getPetFromString(std::string_view sv)
+{
+    if (sv == "cat")   return cat;
+    if (sv == "dog")   return dog;
+    if (sv == "pig")   return pig;
+    if (sv == "whale") return whale;
+
+    return {};
+}
+
+// pet is an in/out parameter
+std::istream&amp; operator&gt;&gt;(std::istream&amp; in, Pet&amp; pet)
+{
+    std::string s{};
+    in &gt;&gt; s; // get input string from user
+
+    std::optional&lt;Pet&gt; match { getPetFromString(s) };
+    if (match) // if we found a match
+    {
+        pet = *match; // dereference std::optional to get matching enumerator
+        return in;
+    }
+
+    // We didn't find a match, so input must have been invalid
+    // so we will set input stream to fail state
+    in.setstate(std::ios_base::failbit);
+    
+    // On an extraction failure, operator&gt;&gt; zero-initializes fundamental types
+    // Uncomment the following line to make this operator do the same thing
+    // pet = {};
+
+    return in;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a pet: cat, dog, pig, or whale: ";
+    Pet pet{};
+    std::cin &gt;&gt; pet;
+        
+    if (std::cin) // if we found a match
+        std::cout &lt;&lt; "You chose: " &lt;&lt; getPetName(pet) &lt;&lt; '\n';
+    else
+    {
+        std::cin.clear(); // reset the input stream to good
+        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+        std::cout &lt;&lt; "Your pet was not valid\n";
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b32">这里有几处与输出情况不同的地方值得注意。首先，<code>std::cin</code> 的类型是 <code>std::istream</code>，因此我们用 <code>std::istream&amp;</code> 代替 <code>std::ostream&amp;</code> 作为左形参和返回值的类型。其次，<code>pet</code> 形参是一个 non-const 引用。这允许我们的 <code>operator&gt;&gt;</code> 在提取匹配成功时修改传入的右操作数的值。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心洞见（Key insight）</p>
+<p data-tx-id="b34">我们的右操作数（<code>pet</code>）是一个输出形参（out parameter）。我们在 <a href="cpp-tutorial__in-and-out-parameters.html">12.13 -- 输入与输出形参</a> 一课中讲解了输出形参。</p>
+<p data-tx-id="b35">如果 <code>pet</code> 是值形参而不是引用形参，那么我们的 <code>operator&gt;&gt;</code> 函数最终就会把新值赋给右操作数的副本，而不是真正的右操作数本身。而在这里我们希望右操作数被修改。</p></div>
+<p data-tx-id="b36">在函数内部，我们使用 <code>operator&gt;&gt;</code> 输入一个 <code>std::string</code>（这是它原本就支持的操作）。如果用户输入的值与我们的某个宠物匹配，我们就可以给 <code>pet</code> 赋上相应的枚举项，并返回左操作数（<code>in</code>）。</p>
+<p data-tx-id="b37">如果用户输入的不是有效的宠物名称，我们就通过将 <code>std::cin</code> 置于“失败模式（failure mode）”来处理这种情况。这是 <code>std::cin</code> 在提取失败时通常进入的状态。调用方随后就可以检查 <code>std::cin</code> 来判断提取是成功还是失败。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b38">相关内容</p>
+<p data-tx-id="b39">在 <a href="cpp-tutorial__stdarray-and-enumerations.html">17.6 -- std::array 与枚举</a> 一课中，我们将展示如何使用 <code>std::array</code> 来减少输入和输出运算符的冗余代码，并避免每次新增枚举项时都要修改它们。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__scoped-enumerations-enum-classes.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b40">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b41"><span class="nav-button-lesson-number">13.6</span>有作用域枚举（enum class）
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__converting-an-enumeration-to-and-from-a-string.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b43">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b44"><span class="nav-button-lesson-number">13.4</span>枚举与字符串的相互转换
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

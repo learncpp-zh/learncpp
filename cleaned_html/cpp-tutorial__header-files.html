@@ -1,0 +1,411 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">2.11 — Header files</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__programs-with-multiple-code-files.html">2.8 -- Programs with multiple code files</a>, we discussed how programs can be split across multiple files.  We also discussed how forward declarations are used to allow the code in one file to access something defined in another file.</p>
+<p data-tx-id="b2">When programs contain only a few small files, manually adding a few forward declarations to the top of each file isn’t too bad.  However, as programs grow larger (and make use of more files and functions), having to manually add a large number of (possibly different) forward declarations to the top of each file becomes extremely tedious.  For example, if you have a 5 file program, each of which requires 10 forward declarations, you’re going to have to copy/paste in 50 forward declarations.  Now consider the case where you have 100 files and they each require 100 forward declarations.  This simply doesn’t scale!</p>
+<p data-tx-id="b3">To address this issue, C++ programs typically take a different approach.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" style="clear: both">Header files</p>
+<p data-tx-id="b5">C++ code files (with a .cpp extension) are not the only files commonly seen in C++ programs.  The other type of file is called a <strong>header file</strong>.  Header files usually have a .h extension, but you will occasionally see them with a .hpp extension or no extension at all.</p>
+<p data-tx-id="b6">Conventionally, header files are used to propagate a bunch of related forward declarations into a code file.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">Key insight</p>
+<p data-tx-id="b8">Header files allow us to put declarations in one place and then import them wherever we need them.  This can save a lot of typing in multi-file programs.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b9" style="clear: both">Using standard library header files</p>
+<p data-tx-id="b10">Consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Hello, world!";
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">This program prints “Hello, world!” to the console using <em>std::cout</em>.  However, this program never provided a definition or declaration for <em>std::cout</em>, so how does the compiler know what <em>std::cout</em> is?</p>
+<p data-tx-id="b12">The answer is that <em>std::cout</em> has been forward declared in the “iostream” header file.  When we <code>#include &lt;iostream&gt;</code>, we’re requesting that the preprocessor copy all of the content (including forward declarations for std::cout) from the file named “iostream” into the file doing the #include.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">Key insight</p>
+<p data-tx-id="b14">When you <code>#include</code> a file, the content of the included file is inserted at the point of inclusion.  This provides a useful way to pull in declarations from another file.
+</p></div>
+<p data-tx-id="b15">Consider what would happen if the <em>iostream</em> header did not exist.  Wherever you used <em>std::cout</em>, you would have to manually type or copy in all of the declarations related to <em>std::cout</em> into the top of each file that used <em>std::cout</em>!  This would require a lot of knowledge about how <em>std::cout</em> was declared, and would be a ton of work.  Even worse, if a function prototype was added or changed, we’d have to go manually update all of the forward declarations.</p>
+<p data-tx-id="b16">It’s much easier to just <code>#include &lt;iostream&gt;</code>!</p>
+<p class="cpp-section cpp-topline" data-tx-id="b17" style="clear: both">Using header files to propagate forward declarations</p>
+<p data-tx-id="b18">Now let’s go back to the example we were discussing in a previous lesson.  When we left off, we had two files, <em>add.cpp</em> and <em>main.cpp</em>, that looked like this:</p>
+<p data-tx-id="b19">add.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b20">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y); // forward declaration using function prototype
+
+int main()
+{
+    std::cout &lt;&lt; "The sum of 3 and 4 is " &lt;&lt; add(3, 4) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b21">(If you’re recreating this example from scratch, don’t forget to add <em>add.cpp</em> to your project so it gets compiled in).</p>
+<p data-tx-id="b22">In this example, we used a forward declaration so that the compiler will know what identifier <em>add</em> is when compiling <em>main.cpp</em>.  As previously mentioned, manually adding forward declarations for every function you want to use that lives in another file can get tedious quickly.</p>
+<p data-tx-id="b23">Let’s write a header file to relieve us of this burden.  Writing a header file is surprisingly easy, as header files only consist of two parts:</p>
+<ol>
+<li data-tx-id="b24">A <em>header guard</em>, which we’ll discuss in more detail in the next lesson (<a href="cpp-tutorial__header-guards.html">2.12 -- Header guards</a>).</li>
+<li data-tx-id="b25">The actual content of the header file, which should be the forward declarations for all of the identifiers we want other files to be able to see.</li>
+</ol>
+<p data-tx-id="b26">Adding a header file to a project works analogously to adding a source file (covered in lesson <a href="cpp-tutorial__programs-with-multiple-code-files.html">2.8 -- Programs with multiple code files</a>).</p>
+<p data-tx-id="b27">If using an IDE, go through the same steps and choose “Header” instead of “Source” when asked.  The header file should appear as part of your project.</p>
+<p data-tx-id="b28">If using the command line, just create a new file in your favorite editor in the same directory as your source (.cpp) files.  Unlike source files, header files should <em>not</em> be added to your compile command (they are implicitly included by #include statements and compiled as part of your source files).</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b29">Best practice</p>
+<p data-tx-id="b30">Prefer a .h suffix when naming your header files (unless your project already follows some other convention).</p>
+<p data-tx-id="b31">This is a longstanding convention for C++ header files, and most IDEs still default to .h over other options.
+</p></div>
+<p data-tx-id="b32">Header files are often paired with code files, with the header file providing forward declarations for the corresponding code file.  Since our header file will contain a forward declaration for functions defined in <em>add.cpp</em>, we’ll call our new header file <em>add.h</em>.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">Best practice</p>
+<p data-tx-id="b34">If a header file is paired with a code file (e.g. add.h with add.cpp), they should both have the same base name (add).
+</p></div>
+<p data-tx-id="b35">Here’s our completed header file:</p>
+<p data-tx-id="b36">add.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// We really should have a header guard here, but will omit it for simplicity (we'll cover header guards in the next lesson)
+
+// This is the content of the .h file, which is where the declarations go
+int add(int x, int y); // function prototype for add.h -- don't forget the semicolon!</code></pre>
+<p data-tx-id="b37">In order to use this header file in main.cpp, we have to #include it (using quotes, not angle brackets).</p>
+<p data-tx-id="b38">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "add.h" // Insert contents of add.h at this point.  Note use of double quotes here.
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "The sum of 3 and 4 is " &lt;&lt; add(3, 4) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b39">add.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "add.h" // Insert contents of add.h at this point.  Note use of double quotes here.
+
+int add(int x, int y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b40">When the preprocessor processes the <code>#include "add.h"</code> line, it copies the contents of add.h into the current file at that point.  Because our <em>add.h</em> contains a forward declaration for function <em>add()</em>, that forward declaration will be copied into <em>main.cpp</em>.  The end result is a program that is functionally the same as the one where we manually added the forward declaration at the top of <em>main.cpp</em>.</p>
+<p data-tx-id="b41">Consequently, our program will compile and link correctly.</p>
+<p></p>
+<p data-tx-id="b42">Note: In the graphic above, “Standard Runtime Library” should be labelled as the “C++ Standard Library”.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b43" style="clear: both">How including definitions in a header file results in a violation of the one-definition rule</p>
+<p data-tx-id="b44">For now, you should avoid putting function or variable definitions in header files.  Doing so will generally result in a violation of the one-definition rule (ODR) in cases where the header file is included into more than one source file.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b45">Related content</p>
+<p data-tx-id="b46">We covered the one-definition rule (ODR) in lesson <a href="cpp-tutorial__forward-declarations.html">2.7 -- Forward declarations and definitions</a>.
+</p></div>
+<p data-tx-id="b47">Let’s illustrate how this happens:</p>
+<p data-tx-id="b48">add.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// We really should have a header guard here, but will omit it for simplicity (we'll cover header guards in the next lesson)
+
+// definition for add() in header file -- don't do this!
+int add(int x, int y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b49">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "add.h" // Contents of add.h copied here
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "The sum of 3 and 4 is " &lt;&lt; add(3, 4) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b50">add.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "add.h" // Contents of add.h copied here</code></pre>
+<p data-tx-id="b51">When <code>main.cpp</code> is compiled, the <code>#include "add.h"</code> will be replaced with the contents of <code>add.h</code> and then compiled.  Therefore, the compiler will compile something that looks like this:</p>
+<p data-tx-id="b52">main.cpp (after preprocessing):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// from add.h:
+int add(int x, int y)
+{
+    return x + y;
+}
+
+// contents of iostream header here
+
+int main()
+{
+    std::cout &lt;&lt; "The sum of 3 and 4 is " &lt;&lt; add(3, 4) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b53">This will compile just fine.</p>
+<p data-tx-id="b54">When the compiler compiles <code>add.cpp</code>, the <code>#include "add.h"</code> will be replaced with the contents of <code>add.h</code> and then compiled.  Therefore, the compiler will compile something like this:</p>
+<p data-tx-id="b55">add.cpp (after preprocessing):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b56">This will also compile just fine.</p>
+<p data-tx-id="b57">Finally, the linker will run.  And the linker will see that there are now two definitions for function <code>add()</code>: one in main.cpp, and one in add.cpp.  This is a violation of ODR part 2, which states, “Within a given program, a variable or normal function can only have one definition.”</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">Best practice</p>
+<p data-tx-id="b59">Do not put function and variable definitions in your header files (for now).</p>
+<p data-tx-id="b60">Defining either of these in a header file will likely result in a violation of the one-definition rule (ODR) if that header is then #included into more than one source (.cpp) file.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b61">Author’s note</p>
+<p data-tx-id="b62">In future lessons, we will encounter additional kinds of definitions that can be safely defined in header files (because they are exempt from the ODR).  This includes definitions for inline functions, inline variables, types, and templates.  We’ll discuss this further when we introduce each of these.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b63" style="clear: both"><a name="corresponding_include"></a>Source files should include their paired header <a href="#corresponding_include"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b64">In C++, it is a best practice for code files to #include their paired header file (if one exists).  This allows the compiler to catch certain kinds of errors at compile time instead of link time.  For example:</p>
+<p data-tx-id="b65">add.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// We really should have a header guard here, but will omit it for simplicity (we'll cover header guards in the next lesson)
+
+int add(int x, int y);</code></pre>
+<p data-tx-id="b66">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "add.h"
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "The sum of 3 and 4 is " &lt;&lt; add(3, 4) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b67">add.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "add.h"         // copies forward declaration from add.h here
+
+double add(int x, int y) // oops, return type is double instead of int
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b68">When <em>add.cpp</em> is compiled, the forward declaration <code>int add(int x, int y)</code> will be copied into <em>add.cpp</em> at the point of the #include.  When the compiler reaches the definition <code>double add(int x, int y)</code>, it will note that the return types of the forward declaration and the definition don’t match.  Because functions can’t differ by only a return type, the compiler will error and abort compilation immediately.  In a larger project, this can save a lot of time and help pinpoint where the issue is.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b69">As an aside…</p>
+<p data-tx-id="b70">Unfortunately, this doesn’t work if it is a parameter with a different type instead of a return type.  This is because C++ supports overloaded functions (functions with the same name but different parameter types), so the compiler will assume a function with a mismatched parameter type is a different overload.  Can’t win em all.
+</p></div>
+<p data-tx-id="b71">If the <code>#include "add.h"</code> is not present, the compiler won’t catch the issue because it doesn’t see the mismatch.  We have to wait until link time for the issue to surface.</p>
+<p data-tx-id="b72">We will also see many examples in future lessons where content required by the source file is defined in the paired header.  In such cases, including the header is a necessity.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b73">Best practice</p>
+<p data-tx-id="b74">Source files should #include their paired header file (if one exists).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b75" style="clear: both"><a name="includecpp"></a>Do not #include .cpp files <a href="#includecpp"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b76">Although the preprocessor will happily do so, you should generally not <code>#include</code> .cpp files.  These should be added to your project and compiled.</p>
+<p data-tx-id="b77">There are number of reasons for this:</p>
+<ul>
+<li data-tx-id="b78">Doing so can cause naming collisions between source files.
+</li>
+<li data-tx-id="b79">In a large project it can be hard to avoid one definition rules (ODR) issues.
+</li>
+<li data-tx-id="b80">Any change to such a .cpp file will cause both the .cpp file and any other .cpp file that includes it to recompile, which can take a long time.  Headers tend to change less often than source files.
+</li>
+<li data-tx-id="b81">It is non-conventional to do so.
+</li>
+</ul>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b82">Best practice</p>
+<p data-tx-id="b83">Avoid #including .cpp files.
+</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b84">Tip</p>
+<p data-tx-id="b85">If your project doesn’t compile unless you #include .cpp files, that means those .cpp files are not being compiled as part of your project.  Add them to your project or command line so they get compiled.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b86" style="clear: both">Troubleshooting</p>
+<p data-tx-id="b87">If you get a compiler error indicating that <em>add.h</em> isn’t found, make sure the file is really named <em>add.h</em>.  Depending on how you created and named it, it’s possible the file could have been named something like <em>add</em> (no extension) or <em>add.h.txt</em> or <em>add.hpp</em>.  Also make sure it’s sitting in the same directory as the rest of your code files.</p>
+<p data-tx-id="b88">If you get a linker error about function <em>add</em> not being defined, make sure you’ve included <em>add.cpp</em> in your project so the definition for function <em>add</em> can be linked into the program.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b89" style="clear: both"><a name="includemethod"></a>Angled brackets vs double quotes <a href="#includemethod"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b90">You’re probably curious why we use angled brackets for <code>iostream</code>, and double quotes for <code>add.h</code>.  It’s possible that a header file with the same filename might exist in multiple directories.  Our use of angled brackets vs double quotes helps give the preprocessor a clue as to where it should look for header files.</p>
+<p data-tx-id="b91">When we use angled brackets, we’re telling the preprocessor that this is a header file we didn’t write ourselves.  The preprocessor will search for the header only in the directories specified by the <code>include directories</code>.  The <code>include directories</code> are configured as part of your project/IDE settings/compiler settings, and typically default to the directories containing the header files that come with your compiler and/or OS.  The preprocessor will not search for the header file in your project’s source code directory.</p>
+<p data-tx-id="b92">When we use double-quotes, we’re telling the preprocessor that this is a header file that we wrote.  The preprocessor will first search for the header file in the current directory.  If it can’t find a matching header there, it will then search the <code>include directories</code>.</p>
+<div class="cpp-note cpp-lightpurplebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b93">Rule</p>
+<p data-tx-id="b94">Use double quotes to include header files that you’ve written or are expected to be found in the current directory.  Use angled brackets to include headers that come with your compiler, OS, or third-party libraries you’ve installed elsewhere on your system.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b95" style="clear: both">Why doesn’t iostream have a .h extension?</p>
+<p data-tx-id="b96">Another commonly asked question is “why doesn’t iostream (or any of the other standard library header files) have a .h extension?”.  The answer is that <em>iostream.h</em> is a different header file than <em>iostream</em>!  To explain requires a short history lesson.</p>
+<p data-tx-id="b97">When C++ was first created, all of the headers in the standard library ended in a <em>.h</em> suffix.  These headers included:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b98"> Header type </th>
+<th data-tx-id="b99"> Naming convention </th>
+<th data-tx-id="b100"> Example </th>
+<th data-tx-id="b101"> Identifiers placed in namespace </th>
+</tr>
+<tr>
+<td data-tx-id="b102"> C++ specific    </td>
+<td data-tx-id="b103"> &lt;xxx.h&gt; </td>
+<td data-tx-id="b104"> iostream.h </td>
+<td data-tx-id="b105"> Global namespace </td>
+</tr>
+<tr>
+<td data-tx-id="b106"> C compatibility </td>
+<td data-tx-id="b107"> &lt;xxx.h&gt; </td>
+<td data-tx-id="b108"> stddef.h   </td>
+<td data-tx-id="b109"> Global namespace </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b110">The original versions of <em>cout</em> and <em>cin</em> were declared in <em>iostream.h</em> in the global namespace.  Life was consistent, and it was good.  </p>
+<p data-tx-id="b111">When the language was standardized by the ANSI committee, they decided to move all of the names used in the standard library into the <em>std</em> namespace to help avoid naming conflicts with user-declared identifiers.  However, this presented a problem: if they moved all the names into the <em>std</em> namespace, none of the old programs (that included iostream.h) would work anymore!</p>
+<p data-tx-id="b112">To work around this issue, C++ introduced new header files that lack the <em>.h</em> extension.  These new header files declare all names inside the <em>std</em> namespace.  This way, older programs that include <code>#include &lt;iostream.h&gt;</code> do not need to be rewritten, and newer programs can <code>#include &lt;iostream&gt;</code>.</p>
+<p data-tx-id="b113">Modern C++ now contains 4 sets of header files:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b114"> Header type </th>
+<th data-tx-id="b115"> Naming convention </th>
+<th data-tx-id="b116"> Example </th>
+<th data-tx-id="b117"> Identifiers placed in namespace </th>
+</tr>
+<tr>
+<td data-tx-id="b118"> C++ specific (new)    </td>
+<td data-tx-id="b119"> &lt;xxx&gt;   </td>
+<td data-tx-id="b120"> iostream   </td>
+<td data-tx-id="b121"> <code>std</code> namespace </td>
+</tr>
+<tr>
+<td data-tx-id="b122"> C compatibility (new) </td>
+<td data-tx-id="b123"> &lt;cxxx&gt;  </td>
+<td data-tx-id="b124"> cstddef    </td>
+<td data-tx-id="b125"> <code>std</code> namespace (required)<br/>global namespace (optional) </td>
+</tr>
+<tr>
+<td data-tx-id="b126"> C++ specific (old)    </td>
+<td data-tx-id="b127"> &lt;xxx.h&gt; </td>
+<td data-tx-id="b128"> iostream.h </td>
+<td data-tx-id="b129"> Global namespace </td>
+</tr>
+<tr>
+<td data-tx-id="b130"> C compatibility (old) </td>
+<td data-tx-id="b131"> &lt;xxx.h&gt; </td>
+<td data-tx-id="b132"> stddef.h   </td>
+<td data-tx-id="b133"> Global namespace (required)<br/><code>std</code> namespace (optional) </td>
+</tr>
+</tbody></table>
+</div>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b134">Warning</p>
+<p data-tx-id="b135">The new C compatibility headers &lt;cxxx&gt; may optionally declare names in the global namespace, and the old C compatibility headers &lt;xxx.h&gt; may optionally declare names in the <code>std</code> namespace.  Names in these locations should be avoided, as those names may not be declared in those locations on other implementations.
+</p></div>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b136">Best practice</p>
+<p data-tx-id="b137">Use the standard library header files without the .h extension.  User-defined headers should still use a .h extension.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b138" style="clear: both">Including header files from other directories</p>
+<p data-tx-id="b139">Another common question involves how to include header files from other directories.</p>
+<p data-tx-id="b140">One (bad) way to do this is to include a relative path to the header file you want to include as part of the #include line.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "headers/myHeader.h"
+#include "../moreHeaders/myOtherHeader.h"</code></pre>
+<p data-tx-id="b141">While this will compile (assuming the files exist in those relative directories), the downside of this approach is that it requires you to reflect your directory structure in your code.  If you ever update your directory structure, your code won’t work anymore.</p>
+<p data-tx-id="b142">A better method is to tell your compiler or IDE that you have a bunch of header files in some other location, so that it will look there when it can’t find them in the current directory.  This can generally be done by setting an <em>include path</em> or <em>search directory</em> in your IDE project settings.</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b143">For Visual Studio users</p>
+<p data-tx-id="b144">Right click on your project in the <em>Solution Explorer</em>, and choose <em>Properties</em>, then the <em>VC++ Directories</em> tab.  From here, you will see a line called <em>Include Directories</em>.  Add the directories you’d like the compiler to search for additional headers there.
+</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b145">For Code::Blocks users</p>
+<p data-tx-id="b146">In Code::Blocks, go to the <em>Project</em> menu and select <em>Build Options</em>, then the <em>Search directories</em> tab.  Add the directories you’d like the compiler to search for additional headers there.
+</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b147">For gcc users</p>
+<p data-tx-id="b148">Using g++, you can use the -I option to specify an alternate include directory:<br/>
+<code>g++ -o main -I./source/includes main.cpp</code></p>
+<p data-tx-id="b149">There is no space after the <code>-I</code>.  For a full path (rather than a relative path), remove the <code>.</code> after <code>-I</code>.
+</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b150">For VS Code users</p>
+<p data-tx-id="b151">In your <em>tasks.json</em> configuration file, add a new line in the <em>“Args”</em> section:<br/>
+<code>"-I./source/includes",</code></p>
+<p data-tx-id="b152">There is no space after the <code>-I</code>.  For a full path (rather than a relative path), remove the <code>.</code> after <code>-I</code>.
+</p></div>
+<p data-tx-id="b153">The nice thing about this approach is that if you ever change your directory structure, you only have to change a single compiler or IDE setting instead of every code file.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b154" style="clear: both">Headers may include other headers</p>
+<p data-tx-id="b155">It’s common that the content of a header file will make use of something that is declared (or defined) in another header file.  When this happens, the header file should #include the other header file containing the declaration (or definition) that it needs.</p>
+<p data-tx-id="b156">Foo.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt; // required to use std::string_view
+
+std::string_view getApplicationName(); // std::string_view used here</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b157" style="clear: both"><a name="transitive"></a>Transitive includes <a href="#transitive"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b158">When your source (.cpp) file #includes a header file, you’ll also get any other header files that are #included by that header (and any header files those include, and so on).  These additional header files are sometimes called <strong>transitive includes</strong>, as they’re included implicitly rather than explicitly.  </p>
+<p data-tx-id="b159">The content of these transitive includes are available for use in your code file.  However, you generally should not rely on the content of headers that are included transitively (unless reference documentation indicates that those transitive includes are required).  The implementation of header files may change over time, or be different across different systems.  If that happens, your code may only compile on certain systems, or may compile now but not in the future.  This is easily avoided by explicitly including all of the header files the content of your code file requires.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b160">Best practice</p>
+<p data-tx-id="b161">Each file should explicitly #include all of the header files it needs to compile.  Do not rely on headers included transitively from other headers.
+</p></div>
+<p data-tx-id="b162">Unfortunately, there is no easy way to detect when your code file is accidentally relying on content of a header file that has been included by another header file.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b163">Q: I didn’t include &lt;someheader&gt; and my program worked anyway! Why?</p>
+
+<p data-tx-id="b164">This is one of the most commonly asked questions on this site.  The answer is: it’s likely working, because you included some other header (e.g. &lt;iostream&gt;), which itself included &lt;someheader&gt;.  Although your program will compile, per the best practice above, you should not rely on this.  What compiles for you might not compile on a friend’s machine.</p>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b165" style="clear: both">The order of inclusion for header files</p>
+<p data-tx-id="b166">If your header files are written properly and #include everything they need, the order of inclusion shouldn’t matter.</p>
+<p data-tx-id="b167">Now consider the following scenario: let’s say header A needs declarations from header B, but forgets to include it.  In our code file, if we include header B before header A, our code will still compile!  This is because the compiler will compile all the declarations from B before it compiles the code from A that depends on those declarations.</p>
+<p data-tx-id="b168">However, if we include header A first, then the compiler will complain because the code from A will be compiled before the compiler has seen the declarations from B.  This is actually preferable, because the error has been surfaced, and we can then fix it.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b169">Best practice</p>
+<p data-tx-id="b170">To maximize the chance that missing includes will be flagged by compiler, order your #includes as follows (skipping any that are not relevant):</p>
+<ul>
+<li data-tx-id="b171">The paired header file for this code file (e.g. <code>add.cpp</code> should <code>#include "add.h"</code>)
+</li>
+<li data-tx-id="b172">Other headers from the same project (e.g. <code>#include "mymath.h"</code>)
+</li>
+<li data-tx-id="b173">3rd party library headers (e.g. <code>#include &lt;boost/tuple/tuple.hpp&gt;</code>)
+</li>
+<li data-tx-id="b174">Standard library headers (e.g. <code>#include &lt;iostream&gt;</code>)
+</li>
+</ul>
+<p data-tx-id="b175">The headers for each grouping should be sorted alphabetically (unless the documentation for a 3rd party library instructs you to do otherwise).
+</p></div>
+<p data-tx-id="b176">That way, if one of your user-defined headers is missing an #include for a 3rd party library or standard library header, it’s more likely to cause a compile error so you can fix it.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b177" style="clear: both">Header file best practices</p>
+<p data-tx-id="b178">Here are a few more recommendations for creating and using header files.</p>
+<ul>
+<li data-tx-id="b179">Always include header guards (we’ll cover these next lesson).
+</li>
+<li data-tx-id="b180">Do not define variables and functions in header files (for now).
+</li>
+<li data-tx-id="b181">Give a header file the same name as the source file it’s associated with (e.g. <code>grades.h</code> is paired with <code>grades.cpp</code>).
+</li>
+<li data-tx-id="b182">Each header file should have a specific job, and be as independent as possible.  For example, you might put all your declarations related to functionality A in A.h and all your declarations related to functionality B in B.h.  That way if you only care about A later, you can just include A.h and not get any of the stuff related to B.
+</li>
+<li data-tx-id="b183">Be mindful of which headers you need to explicitly include for the functionality that you are using in your code files, to avoid inadvertent transitive includes.
+</li>
+<li data-tx-id="b184">A header file should #include any other headers containing functionality it needs.  Such a header should compile successfully when #included into a .cpp file by itself.
+</li>
+<li data-tx-id="b185">Only #include what you need (don’t include everything just because you can).
+</li>
+<li data-tx-id="b186">Do not #include .cpp files.
+</li>
+<li data-tx-id="b187">Prefer putting documentation on what something does or how to use it in the header.  It’s more likely to be seen there.  Documentation describing how something works should remain in the source files.
+</li>
+</ul>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__header-guards.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b188">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b189">
+<span class="nav-button-lesson-number">2.12</span>Header guards
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b190">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__introduction-to-the-preprocessor.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b191">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b192">
+<span class="nav-button-lesson-number">2.10</span>Introduction to the preprocessor
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

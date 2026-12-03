@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18.1 — 使用选择排序对数组进行排序 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/sorting-an-array-using-selection-sort/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">18.1 — 使用选择排序对数组进行排序</h1><div class="entry-content" itemprop="articleBody">
+<p class="cpp-section" data-tx-id="b1" id="sec-0">排序的用途</p>
+<p data-tx-id="b2">对数组进行排序（sorting），是指将数组中的所有元素按特定顺序排列的过程。排序在许多场景下都非常有用。例如，电子邮件客户端通常会按接收时间排序显示邮件，因为越新的邮件通常越相关；在通讯录中，姓名通常按字母顺序排列，这样更容易找到你想找的人。这两种展示方式都涉及在呈现数据之前先对其进行排序。</p>
+<p data-tx-id="b3">对数组进行排序不仅能让人眼更高效地查找，也能让计算机更高效地查找。例如，假设我们想知道某个名字是否出现在一个名字列表中。为了确认该名字是否在列表中，我们必须检查数组中的每一个元素。对于包含大量元素的数组，遍历所有元素的开销会非常大。</p>
+<p data-tx-id="b4">不过，现在假设我们的名字数组已经按字母顺序排好了。在这种情况下，我们只需要查找到字母顺序大于目标名字的位置即可。如果在那之前还没有找到该名字，就能确定它不存在于数组的剩余部分中，因为后续未检查的所有名字必然在字母顺序上都排在它之后！</p>
+<p data-tx-id="b5">事实证明，针对已排序的数组还有更高效的查找算法。使用一个简单的算法，我们只需 20 次比较就能在一个包含 1,000,000 个元素的有序数组中完成查找！当然，代价是排序本身开销相对较大，因此除非需要多次查找，否则通常不值得仅仅为了加快一次查找而对数组进行排序。</p>
+<p data-tx-id="b6">在某些情况下，对数组排序甚至可以省去查找操作。再比如我们想找出最高分：如果数组是无序的，必须遍历每个元素才能找到最大值；而如果列表已经排好序，最高分要么在第一个位置，要么在最后一个位置（取决于升序还是降序排列），根本不需要查找！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-1" style="clear: both">排序的基本原理</p>
+<p data-tx-id="b8">排序通常通过反复比较数组中的元素对，并在满足预设条件时交换它们的位置来实现。元素比较的顺序取决于所使用的排序算法，而交换条件则取决于排序方式（例如升序或降序）。</p>
+<p data-tx-id="b9">要交换两个元素，可以使用 C++ 标准库中的 std::swap() 函数，该函数定义在 &lt;utility&gt; 头文件中。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+int main()
+{
+    int x{ 2 };
+    int y{ 4 };
+    std::cout &lt;&lt; "Before swap: x = " &lt;&lt; x &lt;&lt; ", y = " &lt;&lt; y &lt;&lt; '\n';
+    std::swap(x, y); // swap the values of x and y
+    std::cout &lt;&lt; "After swap:  x = " &lt;&lt; x &lt;&lt; ", y = " &lt;&lt; y &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b10">该程序的输出为：</p>
+<pre>Before swap: x = 2, y = 4
+After swap:  x = 4, y = 2
+</pre>
+<p data-tx-id="b11">注意，交换之后，x 和 y 的值已经互换了！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-2" style="clear: both">选择排序（Selection sort）</p>
+<p data-tx-id="b13">对数组排序的方法有很多。选择排序（selection sort）可能是最容易理解的排序算法，因此尽管它是速度较慢的排序算法之一，依然非常适合作为教学示例。</p>
+<p data-tx-id="b14">选择排序按以下步骤将数组从小到大排序：</p>
+<ol start="1">
+<li data-tx-id="b15">从数组索引 0 开始，遍历整个数组以找到最小值
+</li>
+<li data-tx-id="b16">将找到的最小值与索引 0 处的元素交换
+</li>
+<li data-tx-id="b17">从下一个索引开始，重复步骤 1 和步骤 2
+</li>
+</ol>
+<p data-tx-id="b18">换句话说，我们先找出数组中的最小元素，把它交换到第一个位置；接着找出第二小的元素，把它交换到第二个位置。不断重复这个过程，直到处理完所有元素。</p>
+<p data-tx-id="b19">下面是一个包含 5 个元素的示例，演示该算法的工作过程。我们先从一个示例数组开始：</p>
+<p data-tx-id="b20">{ 30, 50, 20, 10, 40 }</p>
+<p data-tx-id="b21">首先，从索引 0 开始查找最小元素：</p>
+<p data-tx-id="b22">{ 30, 50, 20, <strong>10</strong>, 40 }</p>
+<p data-tx-id="b23">然后将其与索引 0 处的元素交换：</p>
+<p data-tx-id="b24">{ <strong>10</strong>, 50, 20, <strong>30</strong>, 40 }</p>
+<p data-tx-id="b25">现在第一个元素已经排好序了，可以忽略它。接下来，从索引 1 开始查找最小元素：</p>
+<p data-tx-id="b26">{ <em>10</em>, 50, <strong>20</strong>, 30, 40 }</p>
+<p data-tx-id="b27">将其与索引 1 处的元素交换：</p>
+<p data-tx-id="b28">{ <em>10</em>, <strong>20</strong>, <strong>50</strong>, 30, 40 }</p>
+<p data-tx-id="b29">现在可以忽略前两个元素。从索引 2 开始查找最小元素：</p>
+<p data-tx-id="b30">{ <em>10</em>, <em>20</em>, 50, <strong>30</strong>, 40 }</p>
+<p data-tx-id="b31">将其与索引 2 处的元素交换：</p>
+<p data-tx-id="b32">{ <em>10</em>, <em>20</em>, <strong>30</strong>, <strong>50</strong>, 40 }</p>
+<p data-tx-id="b33">从索引 3 开始查找最小元素：</p>
+<p data-tx-id="b34">{ <em>10</em>, <em>20</em>, <em>30</em>, 50, <strong>40</strong> }</p>
+<p data-tx-id="b35">将其与索引 3 处的元素交换：</p>
+<p data-tx-id="b36">{ <em>10</em>, <em>20</em>, <em>30</em>, <strong>40</strong>, <strong>50</strong> }</p>
+<p data-tx-id="b37">最后，从索引 4 开始查找最小元素：</p>
+<p data-tx-id="b38">{ <em>10</em>, <em>20</em>, <em>30</em>, <em>40</em>, <strong>50</strong> }</p>
+<p data-tx-id="b39">将其与索引 4 处的元素交换（实际上什么也没改变）：</p>
+<p data-tx-id="b40">{ <em>10</em>, <em>20</em>, <em>30</em>, <em>40</em>, <strong>50</strong> }</p>
+<p data-tx-id="b41">完成！</p>
+<p data-tx-id="b42">{ 10, 20, 30, 40, 50 }</p>
+<p data-tx-id="b43">注意，最后一次比较总是元素与自身比较（这是多余的），因此我们实际上可以在到达数组末尾前 1 个元素时就停止。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b44" id="sec-3" style="clear: both">C++ 中的选择排序实现</p>
+<p data-tx-id="b45">下面是在 C++ 中实现该算法的代码：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;utility&gt;
+
+int main()
+{
+	int array[]{ 30, 50, 20, 10, 40 };
+	constexpr int length{ static_cast&lt;int&gt;(std::size(array)) };
+
+	// Step through each element of the array
+	// (except the last one, which will already be sorted by the time we get there)
+	for (int startIndex{ 0 }; startIndex &lt; length - 1; ++startIndex)
+	{
+		// smallestIndex is the index of the smallest element we’ve encountered this iteration
+		// Start by assuming the smallest element is the first element of this iteration
+		int smallestIndex{ startIndex };
+
+		// Then look for a smaller element in the rest of the array
+		for (int currentIndex{ startIndex + 1 }; currentIndex &lt; length; ++currentIndex)
+		{
+			// If we've found an element that is smaller than our previously found smallest
+			if (array[currentIndex] &lt; array[smallestIndex])
+				// then keep track of it
+				smallestIndex = currentIndex;
+		}
+
+		// smallestIndex is now the index of the smallest element in the remaining array
+                // swap our start element with our smallest element (this sorts it into the correct place)
+		std::swap(array[startIndex], array[smallestIndex]);
+	}
+
+	// Now that the whole array is sorted, print our sorted array as proof it works
+	for (int index{ 0 }; index &lt; length; ++index)
+		std::cout &lt;&lt; array[index] &lt;&lt; ' ';
+
+	std::cout &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b46">这个算法中最容易让人困惑的部分是循环内部嵌套了另一个循环（称为<strong>嵌套循环（nested loop）</strong>）。外层循环（startIndex）逐个遍历每个元素。对于外层循环的每一次迭代，内层循环（currentIndex）用于在剩余数组（从 startIndex+1 开始）中寻找最小的元素。smallestIndex 用于记录内层循环找到的最小元素的索引。随后将 smallestIndex 与 startIndex 处的元素交换。最后，外层循环（startIndex）前进一个元素，重复上述过程。</p>
+<p data-tx-id="b47">提示：如果你在理解上述程序的运行过程时遇到困难，可以在纸上手动推演一个示例。在纸张顶部横向写出初始（未排序）的数组元素，画箭头标出 startIndex、currentIndex 和 smallestIndex 各自指向的元素。手动单步跟踪程序，随着索引变化重绘箭头。外层循环每迭代一次，就另起一行写出数组的当前状态。</p>
+<p data-tx-id="b48">对姓名排序可以使用完全相同的算法。只需将数组类型从 int 改为 std::string，并用合适的值进行初始化即可。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b49" id="sec-4" style="clear: both"><a name="stdsort"></a>std::sort <a href="#stdsort"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b50">由于对数组排序非常常见，C++ 标准库提供了一个名为 <code>std::sort</code> 的排序函数。<code>std::sort</code> 位于 &lt;algorithm&gt; 头文件中，可以像下面这样对数组调用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::sort
+#include &lt;iostream&gt;
+#include &lt;iterator&gt; // for std::size
+
+int main()
+{
+	int array[]{ 30, 50, 20, 10, 40 };
+
+	std::sort(std::begin(array), std::end(array));
+
+	for (int i{ 0 }; i &lt; static_cast&lt;int&gt;(std::size(array)); ++i)
+		std::cout &lt;&lt; array[i] &lt;&lt; ' ';
+
+	std::cout &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b51">默认情况下，std::sort 使用 operator&lt; 比较元素对并在必要时交换它们，从而按升序进行排序（就像我们上面的选择排序示例所做的那样）。</p>
+<p data-tx-id="b52">我们将在后续章节中更详细地讨论 <code>std::sort</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-5" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b54">问题 #1</p>
+<p data-tx-id="b55">手动演示选择排序在数组 { 30, 60, 20, 50, 40, 10 } 上的工作过程。写出每次交换后的数组状态。</p>
+<p data-tx-id="b56"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b57">30 60 20 50 40 10<br/>
+<strong>10</strong> 60 20 50 40 <strong>30</strong><br/>
+10 <strong>20</strong> <strong>60</strong> 50 40 30<br/>
+10 20 <strong>30</strong> 50 40 <strong>60</strong><br/>
+10 20 30 <strong>40</strong> <strong>50</strong> 60<br/>
+10 20 30 40 <strong>50</strong> 60（自身交换）<br/>
+10 20 30 40 50 <strong>60</strong>（自身交换）
+</p></div>
+<p></p>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b58">问题 #2</p>
+<p data-tx-id="b59">改写上面的选择排序代码，使其按降序排序（最大的数排在前面）。虽然这听起来可能有点复杂，但实际上非常简单。</p>
+<p data-tx-id="b60"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b61">只需将：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">        if (array[currentIndex] &lt; array[smallestIndex])</code></pre>
+<p data-tx-id="b62">改为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">        if (array[currentIndex] &gt; array[smallestIndex])</code></pre>
+<p data-tx-id="b63">同时最好也将 smallestIndex 重命名为 largestIndex。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;iterator&gt; // for std::size
+#include &lt;utility&gt;
+
+int main()
+{
+    int array[]{ 30, 50, 20, 10, 40 };
+    constexpr int length{ static_cast&lt;int&gt;(std::size(array)) }; // C++17
+//  constexpr int length{ sizeof(array) / sizeof(array[0]) }; // use instead if not C++17 capable
+
+    // Step through each element of the array except the last
+    for (int startIndex{ 0 }; startIndex &lt; length - 1; ++startIndex)
+    {
+        // largestIndex is the index of the largest element we've encountered so far.
+        int largestIndex{ startIndex };
+
+        // Search through every element starting at startIndex + 1
+        for (int currentIndex{ startIndex + 1 }; currentIndex &lt; length; ++currentIndex)
+        {
+            // If the current element is larger than our previously found largest
+            if (array[currentIndex] &gt; array[largestIndex])
+                // This is the new largest number for this iteration
+                largestIndex = currentIndex;
+        }
+
+        // Swap our start element with our largest element
+        std::swap(array[startIndex], array[largestIndex]);
+    }
+
+    // Now print our sorted array as proof it works
+    for (int index{ 0 }; index &lt; length; ++index)
+        std::cout &lt;&lt; array[index] &lt;&lt; ' ';
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b64">问题 #3</p>
+<p data-tx-id="b65">这道题会比较有难度，请打起精神。</p>
+<p data-tx-id="b66">另一种简单的排序算法叫做“冒泡排序（bubble sort）”。冒泡排序通过比较相邻的元素对，并在满足条件时交换它们，从而让元素“冒泡”到数组末尾。虽然冒泡排序有不少优化方法，但在这道测验题中，我们只使用最简单的未优化版本。</p>
+<p data-tx-id="b67">未优化的冒泡排序按以下步骤将数组从小到大排序：<br/>
+A) 比较数组元素 0 和元素 1。如果元素 0 更大，就将它与元素 1 交换。<br/>
+B) 接着对元素 1 和 2，以及后续每一对相邻元素执行相同操作，直到到达数组末尾。此时，数组中的最后一个元素就已经排好序了。<br/>
+C) 重复前两步，直到整个数组排序完成。</p>
+<p data-tx-id="b68">编写代码，按照上述规则对以下数组进行冒泡排序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int array[]{ 6, 3, 2, 9, 7, 1, 5, 4, 8 };</code></pre>
+<p data-tx-id="b69">在程序末尾打印排序后的数组元素。</p>
+<p data-tx-id="b70">提示：如果每次迭代能排好一个元素，这意味着我们需要大约与数组元素数量相同的迭代次数，才能保证整个数组排序完成。<br/>
+提示：在比较元素对时，注意不要超出数组边界。</p>
+<p data-tx-id="b71"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;iterator&gt; // for std::size
+#include &lt;utility&gt;
+
+int main()
+{
+    int array[]{ 6, 3, 2, 9, 7, 1, 5, 4, 8 };
+    constexpr int length{ static_cast&lt;int&gt;(std::size(array)) }; // C++17
+//  constexpr int length{ sizeof(array) / sizeof(array[0]) }; // use instead if not C++17 capable
+
+    // Step through each element of the array (except the last, which will already be sorted by the time we get to it)
+    for (int iteration{ 0 }; iteration &lt; length-1; ++iteration)
+    {
+        // Search through all elements up to the end of the array - 1
+        // The last element has no pair to compare against
+        for (int currentIndex{ 0 }; currentIndex &lt; length - 1; ++currentIndex)
+        {
+            // If the current element is larger than the element after it, swap them
+            if (array[currentIndex] &gt; array[currentIndex+1])
+                std::swap(array[currentIndex], array[currentIndex + 1]);
+        }
+    }
+
+    // Now print our sorted array as proof it works
+    for (int index{ 0 }; index &lt; length; ++index)
+        std::cout &lt;&lt; array[index] &lt;&lt; ' ';
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b72">问题 #4</p>
+<p data-tx-id="b73">为你上一道测验题中编写的冒泡排序算法添加两项优化：</p>
+<ul>
+<li data-tx-id="b74">注意，冒泡排序每迭代一次，剩余未排序元素中最大的那个就会被“冒泡”到数组末尾。第一次迭代后，最后一个数组元素已排好序；第二次迭代后，倒数第二个数组元素也已排好序，依此类推……每次迭代时，我们都不需要重新检查已经排好序的元素。修改你的循环，使其不再重复检查已排序的元素。</li>
+<li data-tx-id="b75">如果我们在完整的一次迭代中没有执行任何交换，就说明数组已经是有序的了。实现一个检查逻辑，判断本轮迭代是否发生了交换；如果没有，则提前终止循环。如果循环提前终止，请打印排序是在第几轮迭代时提前结束的。</li>
+</ul>
+<p data-tx-id="b76">你的程序输出应如下所示：</p>
+<pre>Early termination on iteration 6
+1 2 3 4 5 6 7 8 9
+</pre>
+<p data-tx-id="b77"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;iterator&gt; // for std::size
+#include &lt;utility&gt;
+
+int main()
+{
+    int array[]{ 6, 3, 2, 9, 7, 1, 5, 4, 8 };
+    constexpr int length{ static_cast&lt;int&gt;(std::size(array)) }; // C++17
+//  constexpr int length{ sizeof(array) / sizeof(array[0]) }; // use instead if not C++17 capable
+
+    // Step through each element of the array except the last
+    for (int iteration{ 0 }; iteration &lt; length-1; ++iteration)
+    {
+        // Account for the fact that the last element is already sorted with each subsequent iteration
+        // so our array "ends" one element sooner
+        int endOfArrayIndex{ length - iteration };
+
+        bool swapped{ false }; // Keep track of whether any elements were swapped this iteration
+
+        // Search through all elements up to the end of the array - 1
+        // The last element has no pair to compare against
+        for (int currentIndex{ 0 }; currentIndex &lt; endOfArrayIndex - 1; ++currentIndex)
+        {
+            // If the current element is larger than the element after it
+            if (array[currentIndex] &gt; array[currentIndex + 1])
+            {
+                // Swap them
+                std::swap(array[currentIndex], array[currentIndex + 1]);
+                swapped = true;
+            }
+        }
+
+        // If we haven't swapped any elements this iteration, we're done early
+        if (!swapped)
+        {
+            // iteration is 0 based, but counting iterations is 1-based.  So add 1 here to adjust.
+            std::cout &lt;&lt; "Early termination on iteration: " &lt;&lt; iteration+1 &lt;&lt; '\n';
+            break;
+        }
+    }
+
+    // Now print our sorted array as proof it works
+    for (int index{ 0 }; index &lt; length; ++index)
+        std::cout &lt;&lt; array[index] &lt;&lt; ' ';
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-iterators.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b78">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b79"><span class="nav-button-lesson-number">18.2</span>迭代器简介
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__chapter-17-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b81">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b82"><span class="nav-button-lesson-number">17.x</span>第 17 章总结与测验
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

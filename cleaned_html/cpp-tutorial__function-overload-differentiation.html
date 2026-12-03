@@ -1,0 +1,145 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">11.2 — Function overload differentiation</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In the prior lesson (<a href="cpp-tutorial__introduction-to-function-overloading.html">11.1 -- Introduction to function overloading</a>), we introduced the concept of function overloading, which allows us to create multiple functions with the same name, so long as each identically named function has different parameter types (or the functions can be otherwise differentiated).</p>
+<p data-tx-id="b2">In this lesson, we’ll take a closer look at how overloaded functions are differentiated.  Overloaded functions that are not properly differentiated will cause the compiler to issue a compile error.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" style="clear: both">How overloaded functions are differentiated</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b4">Function property</th>
+<th data-tx-id="b5">Used for differentiation</th>
+<th data-tx-id="b6">Notes</th>
+</tr>
+<tr>
+<td data-tx-id="b7">Number of parameters</td>
+<td data-tx-id="b8">Yes</td>
+<td></td>
+</tr>
+<tr>
+<td data-tx-id="b9">Type of parameters</td>
+<td data-tx-id="b10">Yes</td>
+<td data-tx-id="b11">Excludes typedefs, type aliases, and const qualifier on value parameters.  Includes ellipses.</td>
+</tr>
+<tr>
+<td data-tx-id="b12">Return type</td>
+<td data-tx-id="b13">No</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b14">Note that a function’s return type is not used to differentiate overloaded functions.  We’ll discuss this more in a bit.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">For advanced readers</p>
+<p data-tx-id="b16">For member functions, additional function-level qualifiers are also considered:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b17">Function-level qualifier</th>
+<th data-tx-id="b18">Used for overloading</th>
+</tr>
+<tr>
+<td data-tx-id="b19">const or volatile</td>
+<td data-tx-id="b20">Yes</td>
+</tr>
+<tr>
+<td data-tx-id="b21">Ref-qualifiers</td>
+<td data-tx-id="b22">Yes</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b23">As an example, a const member function can be differentiated from an otherwise identical non-const member function (even if they share the same set of parameters).
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b24">Related content</p>
+<p data-tx-id="b25">We cover ellipses in lesson <a href="cpp-tutorial__ellipsis-and-why-to-avoid-them.html">20.5 -- Ellipsis (and why to avoid them)</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b26" style="clear: both">Overloading based on number of parameters</p>
+<p data-tx-id="b27">An overloaded function is differentiated so long as each overloaded function has a different number of parameters.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y)
+{
+    return x + y;
+}
+
+int add(int x, int y, int z)
+{
+    return x + y + z;
+}</code></pre>
+<p data-tx-id="b28">The compiler can easily tell that a function call with two integer parameters should go to <code>add(int, int)</code> and a function call with three integer parameters should go to <code>add(int, int, int)</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b29" style="clear: both">Overloading based on type of parameters</p>
+<p data-tx-id="b30">A function can also be differentiated so long as each overloaded function’s list of parameter types is distinct.  For example, all of the following overloads are differentiated:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y); // integer version
+double add(double x, double y); // floating point version
+double add(int x, double y); // mixed version
+double add(double x, int y); // mixed version</code></pre>
+<p data-tx-id="b31">Because type aliases (or typedefs) are not distinct types, overloaded functions using type aliases are not distinct from overloads using the aliased type.  For example, all of the following overloads are not differentiated (and will result in a compile error):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">typedef int Height; // typedef
+using Age = int; // type alias
+
+void print(int value);
+void print(Age value); // not differentiated from print(int)
+void print(Height value); // not differentiated from print(int)</code></pre>
+<p data-tx-id="b32">For parameters passed by value, the const qualifier is also not considered.  Therefore, the following functions are not considered to be differentiated:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int);
+void print(const int); // not differentiated from print(int)</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">For advanced readers</p>
+<p data-tx-id="b34">We haven’t covered ellipsis yet, but ellipsis parameters are considered to be a unique type of parameter:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int x, int y);
+void foo(int x, ...); // differentiated from foo(int, int)</code></pre>
+<p data-tx-id="b35">Thus a call to <code>foo(4, 5)</code> will match to <code>foo(int, int)</code>, not <code>foo(int, ...)</code>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b36" style="clear: both">The return type of a function is not considered for differentiation</p>
+<p data-tx-id="b37">A function’s return type is not considered when differentiating overloaded functions.</p>
+<p data-tx-id="b38">Consider the case where you want to write a function that returns a random number, but you need a version that will return an int, and another version that will return a double.  You might be tempted to do this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getRandomValue();
+double getRandomValue();</code></pre>
+<p data-tx-id="b39">On Visual Studio 2019, this results in the following compiler error:</p>
+<pre>error C2556: 'double getRandomValue(void)': overloaded function differs only by return type from 'int getRandomValue(void)'
+</pre>
+<p data-tx-id="b40">This makes sense.  If you were the compiler, and you saw this statement:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">getRandomValue();</code></pre>
+<p data-tx-id="b41">Which of the two overloaded functions would you call?  It’s not clear.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b42">As an aside…</p>
+<p data-tx-id="b43">This was an intentional choice, as it ensures the behavior of a function call can be determined independently from the rest of the expression, making understanding complex expressions much simpler.  Put another way, we can always determine which version of a function will be called based solely on the arguments in the function call.  If return values were used for differentiation, then we wouldn’t have an easy syntactic way to tell which overload of a function was being called -- we’d also have to understand how the return value was being used, which requires a lot more analysis.
+</p></div>
+<p data-tx-id="b44">The best way to address this is to give the functions different names:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getRandomInt();
+double getRandomDouble();</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b45" style="clear: both">Type signature</p>
+<p data-tx-id="b46">A function’s <strong>type signature</strong> (generally called a <strong>signature</strong>) is defined as the parts of the function header that are used for differentiation of the function.  In C++, this includes the function name, number of parameters, parameter type, and function-level qualifiers.  It notably does <em>not</em> include the return type.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b47" style="clear: both">Name mangling</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">As an aside…</p>
+<p data-tx-id="b49">When the compiler compiles a function, it performs <strong>name mangling</strong>, which means the compiled name of the function is altered (“mangled”) based on various criteria, such as the number and type of parameters, so that the linker has unique names to work with.</p>
+<p data-tx-id="b50">For example, a function with prototype <code>int fcn()</code> might compile to mangled name <code>__fcn_v</code>, whereas <code>int fcn(int)</code> might compile to mangled name <code>__fcn_i</code>.  So while in the source code, the two overloaded functions share the name <code>fcn()</code>, in compiled code, the mangled names are unique (<code>__fcn_v</code> vs <code>__fcn_i</code>).</p>
+<p data-tx-id="b51">There is no standardization on how names should be mangled, so different compilers will produce different mangled names.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b52">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b53">
+<span class="nav-button-lesson-number">11.3</span>Function overload resolution and ambiguous matches
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b54">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__introduction-to-function-overloading.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b55">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b56">
+<span class="nav-button-lesson-number">11.1</span>Introduction to function overloading
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

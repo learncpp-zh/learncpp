@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7.3 — 局部变量 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/local-variables/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.3 — 局部变量</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在课程 <a href="cpp-tutorial__introduction-to-local-scope.html">2.5 -- 局部作用域简介</a> 中，我们介绍了 <code>local variables</code>（局部变量），即定义在函数内部的变量（包括函数形参）。</p>
+<p data-tx-id="b2">事实证明，C++ 实际上并没有用单一的属性来把一个变量定义为“局部变量”。相反，局部变量拥有若干不同的属性，正是这些属性区分了它们与其他种类（非局部）变量的行为方式。我们将在本课及后续课程中探索这些属性。</p>
+<p data-tx-id="b3">在课程 <a href="cpp-tutorial__introduction-to-local-scope.html">2.5 -- 局部作用域简介</a> 中，我们还介绍了作用域（scope）的概念。标识符的 <code>scope</code>（作用域）决定了在源代码中何处可以访问该标识符。当一个标识符可以被访问时，我们称其处于 <code>in scope</code>（作用域内）；当无法访问时，我们称其处于 <code>out of scope</code>（作用域外）。作用域是编译期属性，尝试在作用域外使用标识符会导致编译错误。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">局部变量具有块作用域</p>
+<p data-tx-id="b5">局部变量具有<strong>块作用域（block scope）</strong>，这意味着它们从定义点开始，直到其所在语句块的末尾都处于<em>作用域内</em>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b6">相关内容</p>
+<p data-tx-id="b7">如果你需要复习语句块的概念，请回顾课程 <a href="cpp-tutorial__compound-statements-blocks.html">7.1 -- 复合语句（语句块）</a>。
+</p></div>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int i { 5 }; // i enters scope here
+    double d { 4.0 }; // d enters scope here
+
+    return 0;
+} // d and i go out of scope here</code></pre>
+<p data-tx-id="b8">虽然函数形参不是定义在函数体内部，但对于普通函数而言，它们可以被视为函数体语句块作用域的一部分。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int max(int x, int y) // x and y enter scope here
+{
+    // assign the greater of x or y to max
+    int max{ (x &gt; y) ? x : y }; // max enters scope here
+
+    return max;
+} // max, y, and x leave scope here</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-1" style="clear: both">同一作用域内的所有变量名必须唯一</p>
+<p data-tx-id="b10">在给定的作用域内，变量名必须唯一，否则对该名称的任何引用都会产生歧义。来看下面这个程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void someFunction(int x)
+{
+    int x{}; // compilation failure due to name collision with function parameter
+}
+
+int main()
+{
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">上述程序无法编译，因为定义在函数体内的变量 <code>x</code> 和函数形参 <code>x</code> 具有相同的名称，且两者处于同一个块作用域中。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-2" style="clear: both">局部变量具有自动存储期</p>
+<p data-tx-id="b13">变量的<strong>存储期（storage duration）</strong>（通常简称为<strong>duration</strong>）决定了控制变量何时以及如何被创建（实例化）和销毁的规则。在大多数情况下，变量的存储期直接决定了它的 <code>lifetime</code>（生命周期）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">相关内容</p>
+<p data-tx-id="b15">我们在课程 <a href="cpp-tutorial__introduction-to-local-scope.html">2.5 -- 局部作用域简介</a> 中讨论过什么是生命周期。
+</p></div>
+<p data-tx-id="b16">例如，局部变量具有<strong>自动存储期（automatic storage duration）</strong>，这意味着它们在定义点被创建，并在其所在语句块的末尾被销毁。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int i { 5 }; // i created and initialized here
+    double d { 4.0 }; // d created and initialized here
+
+    return 0;
+} // d and i are destroyed here</code></pre>
+<p data-tx-id="b17">因此，局部变量有时也被称为<strong>自动变量（automatic variables）</strong>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-3" style="clear: both">嵌套语句块中的局部变量</p>
+<p data-tx-id="b19">局部变量可以定义在嵌套语句块内部。这与函数体语句块中的局部变量工作方式完全相同：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main() // outer block
+{
+    int x { 5 }; // x enters scope and is created here
+
+    { // nested block
+        int y { 7 }; // y enters scope and is created here
+    } // y goes out of scope and is destroyed here
+
+    // y can not be used here because it is out of scope in this block
+
+    return 0;
+} // x goes out of scope and is destroyed here</code></pre>
+<p data-tx-id="b20">在上面的例子中，变量 <code>y</code> 定义在一个嵌套语句块内部。它的作用域被限制在从其定义点到该嵌套语句块末尾的范围内，其生命周期也相同。由于变量 <code>y</code> 的作用域仅限于定义它的内层块，因此在外层块的任何地方都无法访问它。</p>
+<p data-tx-id="b21">注意，嵌套语句块被视为定义它的外层块作用域的一部分。因此，在外层块中定义的变量<em>可以</em>在嵌套语句块内部被看到：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{ // outer block
+
+    int x { 5 }; // x enters scope and is created here
+
+    { // nested block
+        int y { 7 }; // y enters scope and is created here
+
+        // x and y are both in scope here
+        std::cout &lt;&lt; x &lt;&lt; " + " &lt;&lt; y &lt;&lt; " = " &lt;&lt; x + y &lt;&lt; '\n';
+    } // y goes out of scope and is destroyed here
+
+    // y can not be used here because it is out of scope in this block
+
+    return 0;
+} // x goes out of scope and is destroyed here</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-4" style="clear: both">局部变量没有链接性</p>
+<p data-tx-id="b23">标识符还有另一个称为<em>链接性（linkage）</em>的属性。标识符的<strong>链接性（linkage）</strong>决定了在不同作用域中对该同一标识符的声明是否指向同一个对象（或函数）。</p>
+<p data-tx-id="b24">局部变量没有链接性（no linkage）。没有链接性的标识符的每一次声明都指向一个独立且唯一的对象或函数。</p>
+<p data-tx-id="b25">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x { 2 }; // local variable, no linkage
+
+    {
+        int x { 3 }; // this declaration of x refers to a different object than the previous x
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b26">作用域和链接性看起来可能有些相似。不过，作用域决定的是单个标识符的声明在代码中的哪些位置可见并可使用；而链接性决定的是同一个标识符的多个声明是否指向同一个对象。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">相关内容</p>
+<p data-tx-id="b28">我们在课程 <a href="cpp-tutorial__variable-shadowing-name-hiding.html">7.5 -- 变量遮蔽（名称隐藏）</a> 中讨论当同名变量出现在嵌套语句块中时会发生什么。
+</p></div>
+<p data-tx-id="b29">在局部变量的语境下，链接性并不是特别有趣，但我们会在接下来的几节课中更多地讨论它。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-5" style="clear: both">变量应当定义在最小的作用域内</p>
+<p data-tx-id="b31">如果一个变量只在某个嵌套语句块内使用，就应该将它定义在该嵌套语句块内部：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    // do not define y here
+
+    {
+        // y is only used inside this block, so define it here
+        int y { 5 };
+        std::cout &lt;&lt; y &lt;&lt; '\n';
+    }
+
+    // otherwise y could still be used here, where it's not needed
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b32">通过限制变量的作用域，你可以降低程序的复杂度，因为处于活跃状态的变量数量减少了。此外，这也更容易看清变量在何处被使用（或未被使用）。定义在语句块内部的变量只能在该语句块（或嵌套语句块）内使用，这能让程序更易于理解。</p>
+<p data-tx-id="b33">如果一个变量在外层语句块中也需要用到，那么它就必须声明在外层语句块中：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int y { 5 }; // we're declaring y here because we need it in this outer block later
+
+    {
+        int x{};
+        std::cin &gt;&gt; x;
+
+        // if we declared y here, immediately before its actual first use...
+        if (x == 4)
+            y = 4;
+    } // ... it would be destroyed here
+
+    std::cout &lt;&lt; y; // and we need y to exist here
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b34">上面的例子展示了极少数你可能需要远在首次使用之前就声明变量的情况之一。</p>
+<p data-tx-id="b35">新手开发者有时会疑惑，是否值得为了刻意限制变量的作用域（并迫使其尽早离开作用域/被销毁）而专门创建一个嵌套语句块。这样做确实让那个变量变得更简单，但整个函数也因此变得更长、更复杂。这种权衡通常是不划算的。如果创建一个嵌套语句块看起来适合用来刻意限制某段代码的作用域，那么把这段代码放进一个独立的函数中往往会更好。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">最佳实践（Best practice）</p>
+<p data-tx-id="b37">将变量定义在现有的最小作用域内。避免仅仅为了限制变量作用域而创建新的语句块。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b38" id="sec-6" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b39">问题 #1</p>
+<p data-tx-id="b40">编写一个程序，要求用户输入两个整数，一个命名为 <code>smaller</code>，另一个命名为 <code>larger</code>。如果用户为第二个整数输入了更小的值，请使用一个语句块和一个临时变量来交换较小值和较大值。然后打印 <code>smaller</code> 和 <code>larger</code> 变量的值。在你的代码中添加注释，标明每个变量在何处销毁。注意：无论用户以何种顺序输入，打印时 <code>smaller</code> 都应保存较小的输入值，<code>larger</code> 都应保存较大的输入值。</p>
+<p data-tx-id="b41">程序输出应与以下内容匹配：</p>
+<pre>Enter an integer: 4
+Enter a larger integer: 2
+Swapping the values
+The smaller value is 2
+The larger value is 4
+</pre>
+<p data-tx-id="b42"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+    int smaller{};
+    std::cin &gt;&gt; smaller;
+
+    std::cout &lt;&lt; "Enter a larger integer: ";
+    int larger{};
+    std::cin &gt;&gt; larger;
+
+    // if user did it wrong
+    if (smaller &gt; larger)
+    {
+        // swap values of smaller and larger
+        std::cout &lt;&lt; "Swapping the values\n";
+
+        int temp{ larger };
+        larger = smaller;
+        smaller = temp;
+    } // temp dies here
+
+    std::cout &lt;&lt; "The smaller value is: " &lt;&lt; smaller &lt;&lt; '\n';
+    std::cout &lt;&lt; "The larger value is: " &lt;&lt; larger &lt;&lt; '\n';
+
+    return 0;
+} // smaller and larger die here</code></pre>
+<p data-tx-id="b43">今后，你可以使用 <code>&lt;utility&gt;</code> 头文件中的 <code>std::swap()</code> 来交换两个变量的值。例如</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int temp{ larger };
+larger = smaller;
+smaller = temp;
+
+// is the same as
+std::swap(larger, smaller);</code></pre>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b44">问题 #2</p>
+<p data-tx-id="b45">变量的作用域（scope）、存储期（duration）和生命周期（lifetime）之间有什么区别？默认情况下，局部变量具有什么样的作用域和存储期（它们各自意味着什么）？</p>
+<p data-tx-id="b46"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b47">变量的作用域决定了变量在源代码中的哪些位置可被访问。存储期定义了控制变量何时创建和销毁的规则。变量的生命周期则是其从创建到销毁之间的实际时间。</p>
+<p data-tx-id="b48">局部变量具有块作用域，这意味着它们可以从定义点开始，直到其所在语句块的末尾被访问。</p>
+<p data-tx-id="b49">局部变量具有自动存储期，这意味着它们在定义点被创建，并在其所在语句块的末尾被销毁。
+</p></div>
+<p></p>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-global-variables.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b50">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b51"><span class="nav-button-lesson-number">7.4</span>全局变量简介
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__user-defined-namespaces-and-the-scope-resolution-operator.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b53">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b54"><span class="nav-button-lesson-number">7.2</span>用户自定义命名空间与作用域解析运算符
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

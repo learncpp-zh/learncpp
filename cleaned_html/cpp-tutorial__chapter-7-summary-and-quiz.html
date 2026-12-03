@@ -1,0 +1,207 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.x — Chapter 7 summary and quiz</h1><div class="entry-content" itemprop="articleBody">
+
+<p class="cpp-section" data-tx-id="b1">Chapter Review</p>
+<p data-tx-id="b2">We covered a lot of material in this chapter.  Good job, you’re doing great!</p>
+<p data-tx-id="b3">A <strong>compound statement</strong> or <strong>block</strong> is a group of zero or more statements that is treated by the compiler as if it were a single statement.  Blocks begin with a <code>{</code> symbol, end with a <code>}</code> symbol, with the statements to be executed placed in between. Blocks can be used anywhere a single statement is allowed. No semicolon is needed at the end of a block.  Blocks are often used in conjunction with <code>if statements</code> to execute multiple statements.</p>
+<p data-tx-id="b4"><strong>User-defined namespaces</strong> are namespaces that are defined by you for your own declarations.  Namespaces provided by C++ (such as the <code>global namespace</code>) or by libraries (such as <code>namespace std</code>) are not considered user-defined namespaces.</p>
+<p data-tx-id="b5">You can access a declaration in a namespace via the <strong>scope resolution operator (::)</strong>.  The scope resolution operator tells the compiler that the identifier specified by the right-hand operand should be looked for in the scope of the left-hand operand.  If no left-hand operand is provided, the global namespace is assumed.</p>
+<p data-tx-id="b6">Local variables are variables defined within a function (including function parameters).  Local variables have <strong>block scope</strong>, meaning they are in-scope from their point of definition to the end of the block they are defined within.  Local variables have <strong>automatic storage duration</strong>, meaning they are created at the point of definition and destroyed at the end of the block they are defined in.</p>
+<p data-tx-id="b7">A name declared in a nested block can <strong>shadow</strong> or <strong>name hide</strong> an identically named variable in an outer block.  This should be avoided.</p>
+<p data-tx-id="b8">Global variables are variables defined outside of a function.  Global variables have <strong>file scope</strong>, which means they are visible from the point of declaration until the end of the file in which they are declared.  Global variables have <strong>static duration</strong>, which means they are created when the program starts, and destroyed when it ends.  Avoid dynamic initialization of static variables whenever possible.</p>
+<p data-tx-id="b9">An identifier’s <strong>linkage</strong> determines whether other declarations of that name refer to the same object or not.  Local variables have no linkage.  Identifiers with <strong>internal linkage</strong> can be seen and used within a single file, but are not accessible from other files.  Identifiers with <strong>external linkage</strong> can be seen and used both from the file in which they are defined, and from other code files (via a forward declaration).</p>
+<p data-tx-id="b10">Avoid non-const global variables whenever possible.  Const globals are generally seen as acceptable.  Use <strong>inline variables</strong> for global constants if your compiler is C++17 capable.</p>
+<p data-tx-id="b11">Local variables can be given static duration via the <strong>static</strong> keyword.</p>
+<p data-tx-id="b12">A <strong>qualified name</strong> is a name that includes an associated scope (e.g. <code>std::string</code>).  An <strong>unqualified name</strong> is a name that does not include a scoping qualifier (e.g. <code>string</code>).</p>
+<p data-tx-id="b13"><strong>Using statements</strong> (including <strong>using declarations</strong> and <strong>using directives</strong>) can be used to avoid having to qualify identifiers with an explicit namespace.  A <strong>using declaration</strong> allows us to use an unqualified name (with no scope) as an alias for a qualified name.  A <strong>using directive</strong> imports all of the identifiers from a namespace into the scope of the using directive.  Both of these should generally be avoided.</p>
+<p data-tx-id="b14"><strong>Inline expansion</strong> is a process where a function call is replaced by the code from the called function’s definition.  A function that is declared using the <code>inline</code> keyword is called an <strong>inline function</strong>.</p>
+<p data-tx-id="b15">Inline functions and variables have two primary requirements:</p>
+<ul>
+<li data-tx-id="b16">The compiler needs to be able to see the full definition of an inline function or variable in each translation unit where the function is used (a forward declaration will not suffice on its own). The definition can occur after the point of use if a forward declaration is also provided.
+</li>
+<li data-tx-id="b17">Every definition for an inline function or variable must be identical, otherwise undefined behavior will result.
+</li>
+</ul>
+<p data-tx-id="b18">In modern C++, the term inline has evolved to mean “multiple definitions are allowed”. Thus, an inline function is one that is allowed to be defined in multiple files. C++17 introduced <strong>inline variables</strong>, which are variables that are allowed to be defined in multiple files.</p>
+<p data-tx-id="b19">Inline functions and variables are particularly useful for <strong>header-only libraries</strong>, which are one or more header files that implement some capability (no .cpp files are included).</p>
+<p data-tx-id="b20">Finally, C++ supports <strong>unnamed namespaces</strong>, which implicitly treat all contents of the namespace as if it had internal linkage.  C++ also supports <strong>inline namespaces</strong>, which provide some primitive versioning capabilities for namespaces.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b21" style="clear: both">Quiz time</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b22">Question #1</p>
+<p data-tx-id="b23">Fix the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	std::cout &lt;&lt; "Enter a positive number: ";
+	int num{};
+	std::cin &gt;&gt; num;
+
+
+	if (num &lt; 0)
+		std::cout &lt;&lt; "Negative number entered.  Making positive.\n";
+		num = -num;
+
+	std::cout &lt;&lt; "You entered: " &lt;&lt; num;
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b24"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	std::cout &lt;&lt; "Enter a positive number: ";
+	int num{};
+	std::cin &gt;&gt; num;
+
+
+	if (num &lt; 0)
+	{ // block needed here so both statements execute if num is &lt; 0
+		std::cout &lt;&lt; "Negative number entered.  Making positive.\n";
+		num = -num;
+	}
+
+	std::cout &lt;&lt; "You entered: " &lt;&lt; num;
+
+	return 0;
+}</code></pre>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b25">Question #2</p>
+<p data-tx-id="b26">Write a file named constants.h that makes the following program run.  If your compiler is C++17 capable, use an inline constexpr variable.  Otherwise, use a normal constexpr variable.  <code>maxClassSize</code> should have value <code>35</code>.</p>
+<p data-tx-id="b27">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h"
+#include &lt;iostream&gt;
+
+int main()
+{
+	std::cout &lt;&lt; "How many students are in your class? ";
+	int students{};
+	std::cin &gt;&gt; students;
+
+
+	if (students &gt; Constants::maxClassSize)
+		std::cout &lt;&lt; "There are too many students in this class";
+	else
+		std::cout &lt;&lt; "This class isn't too large";
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b28"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b29">constants.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef CONSTANTS_H
+#define CONSTANTS_H
+
+namespace Constants
+{
+	inline constexpr int maxClassSize{ 35 }; // remove inline keyword if not C++17 capable
+}
+#endif</code></pre>
+<p data-tx-id="b30">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h"
+#include &lt;iostream&gt;
+
+int main()
+{
+	std::cout &lt;&lt; "How many students are in your class? ";
+	int students{};
+	std::cin &gt;&gt; students;
+
+
+	if (students &gt; Constants::maxClassSize)
+		std::cout &lt;&lt; "There are too many students in this class";
+	else
+		std::cout &lt;&lt; "This class isn't too large";
+
+	return 0;
+}</code></pre>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b31">Question #3</p>
+<p data-tx-id="b32">Write a function <code>int accumulate(int x)</code>.  This function should return the sum of all of the values of <code>x</code> that have been passed to this function. </p>
+<p data-tx-id="b33"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, 'Show Hint', '')">Show Hint</a></p>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b34">Hint: Use a static local variable to store the sum.</p></div>
+<p data-tx-id="b35">The following program should run and produce the output noted in comments:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; accumulate(4) &lt;&lt; '\n'; // prints 4
+    std::cout &lt;&lt; accumulate(3) &lt;&lt; '\n'; // prints 7
+    std::cout &lt;&lt; accumulate(2) &lt;&lt; '\n'; // prints 9
+    std::cout &lt;&lt; accumulate(1) &lt;&lt; '\n'; // prints 10
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b36"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int accumulate(int x)
+{
+    static int sum{ 0 }; // initialize sum to 0 at start of program
+    sum += x;
+    return sum;
+}
+
+int main()
+{
+    std::cout &lt;&lt; accumulate(4) &lt;&lt; '\n'; // prints 4
+    std::cout &lt;&lt; accumulate(3) &lt;&lt; '\n'; // prints 7
+    std::cout &lt;&lt; accumulate(2) &lt;&lt; '\n'; // prints 9
+    std::cout &lt;&lt; accumulate(1) &lt;&lt; '\n'; // prints 10
+
+    return 0;
+}</code></pre>
+</div>
+</div>
+<p data-tx-id="b37">3b) Extra credit: What are two shortcomings of the <code>accumulate()</code> function above?</p>
+<p data-tx-id="b38"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<ol start="1">
+<li data-tx-id="b39">There is no conventional way to reset the accumulation without restarting the program.
+</li>
+<li data-tx-id="b40">There is no conventional way to have multiple accumulators running.
+</li>
+</ol>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">For advanced readers</p>
+<p data-tx-id="b42">Both of these shortcomings can be addressed using functors (<a href="cpp-tutorial__overloading-the-parenthesis-operator.html">21.10 -- Overloading the parenthesis operator</a>) instead of a static local variable.
+</p></div>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__control-flow-introduction.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b43">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b44">
+<span class="nav-button-lesson-number">8.1</span>Control flow introduction
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b45">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__unnamed-and-inline-namespaces.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b46">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b47">
+<span class="nav-button-lesson-number">7.14</span>Unnamed and inline namespaces
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

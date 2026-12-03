@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7.7 — 外部链接性与变量前向声明 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/external-linkage-and-variable-forward-declarations/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.7 — 外部链接性与变量前向声明</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__internal-linkage.html">7.6 -- 内部链接性</a>）中，我们讨论了 <code>internal linkage</code>（内部链接性）如何将标识符的使用限制在单个文件内。在本课中，我们将探索 <code>external linkage</code>（外部链接性）的概念。</p>
+<p data-tx-id="b2">具有<strong>外部链接性（external linkage）</strong>的标识符既可以在定义它的文件中被看到和使用，也可以从其他代码文件（通过前向声明）中被看到和使用。从这个意义上说，具有外部链接性的标识符才是真正“全局”的，因为它们可以在程序中的任何地方使用！</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b3">核心洞见（Key insight）</p>
+<p data-tx-id="b4">具有外部链接性的标识符对链接器是可见的。这使得链接器能够做两件事：</p>
+<ul>
+<li data-tx-id="b5">将在一个翻译单元中使用的标识符连接到另一个翻译单元中对应的定义。
+</li>
+<li data-tx-id="b6">对内联标识符进行去重，从而只保留一个规范定义。我们在课程 <a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- 内联函数与内联变量</a> 中讨论内联变量和内联函数。
+</li>
+</ul>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">函数默认具有外部链接性</p>
+<p data-tx-id="b8">在课程 <a href="cpp-tutorial__programs-with-multiple-code-files.html">2.8 -- 多代码文件程序</a> 中，你学到可以从一个文件调用定义在另一个文件中的函数。这是因为函数默认具有外部链接性。</p>
+<p data-tx-id="b9">为了调用定义在另一个文件中的函数，你必须在任何希望使用该函数的其他文件中放置该函数的 <code>forward declaration</code>（前向声明）。前向声明告诉编译器该函数的存在，而链接器则将函数调用连接到实际的函数定义。</p>
+<p data-tx-id="b10">下面是一个示例：</p>
+<p data-tx-id="b11">a.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void sayHi() // this function has external linkage, and can be seen by other files
+{
+    std::cout &lt;&lt; "Hi!\n";
+}</code></pre>
+<p data-tx-id="b12">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void sayHi(); // forward declaration for function sayHi, makes sayHi accessible in this file
+
+int main()
+{
+    sayHi(); // call to function defined in another file, linker will connect this call to the function definition
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">上述程序会打印：</p>
+<pre>Hi!
+</pre>
+<p data-tx-id="b14">在上面的例子中，<code>main.cpp</code> 中函数 <code>sayHi()</code> 的前向声明允许 <code>main.cpp</code> 访问定义在 <code>a.cpp</code> 中的 <code>sayHi()</code> 函数。前向声明满足了编译器的要求，而链接器则能够将函数调用链接到函数定义。</p>
+<p data-tx-id="b15">如果函数 <code>sayHi()</code> 具有内部链接性，链接器就无法将函数调用连接到函数定义，从而导致链接错误。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">具有外部链接性的全局变量</p>
+<p data-tx-id="b17">具有外部链接性的全局变量有时称为<strong>外部变量（external variables）</strong>。要使一个全局变量成为外部变量（从而可以被其他文件访问），我们可以使用 <code>extern</code> 关键字：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int g_x { 2 }; // non-constant globals are external by default (no need to use extern)
+
+extern const int g_y { 3 }; // const globals can be defined as extern, making them external
+extern constexpr int g_z { 3 }; // constexpr globals can be defined as extern, making them external (but this is pretty useless, see the warning in the next section)
+
+int main()
+{
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">非常量全局变量默认就是外部的，因此我们不需要将它们标记为 <code>extern</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-2" style="clear: both">通过 extern 关键字进行变量前向声明</p>
+<p data-tx-id="b20">要实际使用一个定义在另一个文件中的外部全局变量，你还必须在任何希望使用该变量的其他文件中为该全局变量放置一个 <code>forward declaration</code>（前向声明）。对于变量，创建前向声明同样是通过 <code>extern</code> 关键字（不带初始化值）来完成的。</p>
+<p data-tx-id="b21">下面是使用变量前向声明的示例：</p>
+<p data-tx-id="b22">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+extern int g_x;       // this extern is a forward declaration of a variable named g_x that is defined somewhere else
+extern const int g_y; // this extern is a forward declaration of a const variable named g_y that is defined somewhere else
+
+int main()
+{
+    std::cout &lt;&lt; g_x &lt;&lt; ' ' &lt;&lt; g_y &lt;&lt; '\n'; // prints 2 3
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b23">以下是这些变量的定义：</p>
+<p data-tx-id="b24">a.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// global variable definitions
+int g_x { 2 };              // non-constant globals have external linkage by default
+extern const int g_y { 3 }; // this extern gives g_y external linkage</code></pre>
+<p data-tx-id="b25">在上面的例子中，<code>a.cpp</code> 和 <code>main.cpp</code> 都引用了同一个名为 <code>g_x</code> 的全局变量。因此，即使 <code>g_x</code> 是在 <code>a.cpp</code> 中定义并初始化的，我们也能通过 <code>g_x</code> 的前向声明在 <code>main.cpp</code> 中使用它的值。</p>
+<p data-tx-id="b26">注意，<code>extern</code> 关键字在不同的上下文中有不同的含义。在某些上下文中，<code>extern</code> 的意思是“赋予这个变量外部链接性”。在另一些上下文中，<code>extern</code> 的意思是“这是一个定义在别处的外部变量的前向声明”。是的，这确实容易让人困惑，因此我们在课程 <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- 作用域、存储期与链接性总结</a> 中汇总了所有这些用法。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">注意（Warning）</p>
+<p data-tx-id="b28">如果你想定义一个未初始化的非常量全局变量，不要使用 extern 关键字，否则 C++ 会认为你正在试图为该变量做一个前向声明。
+</p></div>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b29">注意（Warning）</p>
+<p data-tx-id="b30">虽然可以通过 <code>extern</code> 关键字赋予 constexpr 变量外部链接性，但它们不能被前向声明为 constexpr。这是因为编译器需要（在编译期）知道 constexpr 变量的值。如果该值定义在其他某个文件中，编译器就无法看到那个文件中定义了什么值。</p>
+<p data-tx-id="b31">不过，你可以将一个 constexpr 变量前向声明为 const，编译器会将其视为运行时 const。这通常没有太大用处。
+</p></div>
+<p data-tx-id="b32">注意，函数前向声明不需要 <code>extern</code> 关键字——编译器能够根据你是否提供函数体来判断你是在定义一个新函数还是在做前向声明。而变量前向声明<em>确实</em>需要 <code>extern</code> 关键字，以帮助区分未初始化的变量定义和变量前向声明（否则它们看起来一模一样）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// non-constant 
+int g_x;        // variable definition (no initializer)
+int g_x { 1 };  // variable definition (w/ initializer)
+extern int g_x; // forward declaration (no initializer)
+
+// constant
+extern const int g_y { 1 }; // variable definition (const requires initializers)
+extern const int g_y;       // forward declaration (no initializer)</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-3" style="clear: both">避免对带有初始化器的非常量全局变量使用 <code>extern</code></p>
+<p data-tx-id="b34">下面两行代码在语义上是等价的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int g_x { 1 };        // extern by default
+extern int g_x { 1 }; // explicitly extern (may cause compiler warning)</code></pre>
+<p data-tx-id="b35">然而，你的编译器可能会对后一条语句发出警告，尽管从技术上讲它是合法的。</p>
+<p data-tx-id="b36">还记得我们说过编译器有权对它认为可疑的代码发出诊断信息吗？这就是其中一种情况。按照惯例，当我们想要一个前向声明时，才会对非常量变量使用 <code>extern</code>。然而，加上初始化器会使该语句变成一个定义而非声明。编译器是在提醒你似乎有些不对劲。要修正它，要么去掉初始化器（如果你本意是前向声明），要么去掉 <code>extern</code>（如果你本意是定义）。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">最佳实践（Best practice）</p>
+<p data-tx-id="b38">仅在全局变量前向声明或 const 全局变量定义时使用 <code>extern</code>。<br/>
+不要对非常量全局变量定义使用 <code>extern</code>（它们隐式就是 <code>extern</code> 的）。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-4" style="clear: both">快速总结</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Global variable forward declarations (extern w/ no initializer):
+extern int g_y;                 // forward declaration for non-constant global variable
+extern const int g_y;           // forward declaration for const global variable
+extern constexpr int g_y;       // not allowed: constexpr variables can't be forward declared
+
+// External global variable definitions (no extern)
+int g_x;                        // defines non-initialized external global variable (zero initialized by default)
+int g_x { 1 };                  // defines initialized external global variable
+
+// External const global variable definitions (extern w/ initializer)
+extern const int g_x { 2 };     // defines initialized const external global variable
+extern constexpr int g_x { 3 }; // defines initialized constexpr external global variable</code></pre>
+<p data-tx-id="b40">我们在课程 <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- 作用域、存储期与链接性总结</a> 中提供了全面的总结。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b41" id="sec-5" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b42">问题 #1</p>
+<p data-tx-id="b43">变量的作用域（scope）、存储期（duration）和链接性（linkage）之间有什么区别？全局变量具有什么样的作用域、存储期和链接性？</p>
+<p data-tx-id="b44"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b45">作用域决定了变量在何处可被访问。存储期决定了变量何时被创建和销毁。链接性决定了变量是否可以导出到另一个文件。</p>
+<p data-tx-id="b46">全局变量具有全局作用域（也称文件作用域），这意味着它们可以从声明点开始直到其所在文件的末尾被访问。</p>
+<p data-tx-id="b47">全局变量具有静态存储期，这意味着它们在程序启动时被创建，并在程序结束时被销毁。</p>
+<p data-tx-id="b48">全局变量可以分别通过 static 和 extern 关键字具有内部链接性或外部链接性。
+</p></div>
+<p></p>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__why-non-const-global-variables-are-evil.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b49">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b50"><span class="nav-button-lesson-number">7.8</span>为什么（非 const）全局变量是万恶之源
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__internal-linkage.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b52">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b53"><span class="nav-button-lesson-number">7.6</span>内部链接性
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

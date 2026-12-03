@@ -1,0 +1,239 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.2 — std::string construction and destruction</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In this lesson, we’ll take a look at how to construct objects of std::string, as well as how to create strings from numbers and vice-versa.</p>
+<p data-tx-id="b2"><strong>String construction</strong></p>
+<p data-tx-id="b3">The string classes have a number of constructors that can be used to create strings.  We’ll take a look at each of them here.</p>
+<p data-tx-id="b4">Note: string::size_type resolves to size_t, which is the same unsigned integral type that is returned by the sizeof operator.  The actual size of size_t depending on the environment.  For the purposes of this tutorial, envision it as an unsigned int.</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string::string()</b><p></p>
+<ul>
+<li data-tx-id="b5">This is the default constructor.  It creates an empty string.
+</li></ul>
+<p data-tx-id="b6">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string sSource;
+std::cout &lt;&lt; sSource;</code></pre>
+<p data-tx-id="b7">Output:</p>
+<pre></pre>
+</td>
+</tr>
+</tbody></table></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string::string(const string&amp; strString)</b><p></p>
+<ul>
+<li data-tx-id="b8">This is the copy constructor.  This constructor creates a new string as a copy of strString.
+</li></ul>
+<p data-tx-id="b9">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string sSource{ "my string" };
+std::string sOutput{ sSource };
+std::cout &lt;&lt; sOutput;</code></pre>
+<p data-tx-id="b10">Output:</p>
+<pre>my string
+</pre>
+</td>
+</tr>
+</tbody></table></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string::string(const string&amp; strString, size_type unIndex)</b><br/>
+<b>string::string(const string&amp; strString, size_type unIndex, size_type unLength)</b><p></p>
+<ul>
+<li data-tx-id="b11">This constructor creates a new string that contains at most unLength characters from strString, starting with index unIndex.  If a NULL is encountered, the string copy will end, even if unLength has not been reached.
+</li><li data-tx-id="b12"> If no unLength is supplied, all characters starting from unIndex will be used.
+</li><li data-tx-id="b13">If unIndex is larger than the size of the string, the out_of_range exception will be thrown.
+</li></ul>
+<p data-tx-id="b14">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string sSource{ "my string" };
+std::string sOutput{ sSource, 3 };
+std::cout &lt;&lt; sOutput&lt;&lt; '\n';
+std::string sOutput2(sSource, 3, 4);
+std::cout &lt;&lt; sOutput2 &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b15">Output:</p>
+<pre>string
+stri
+</pre>
+</td>
+</tr>
+</tbody></table></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string::string(const char* szCString)</b><p></p>
+<ul>
+<li data-tx-id="b16">This constructor creates a new string from the C-style string szCString, up to but not including the NULL terminator.
+</li><li data-tx-id="b17">If the resulting size exceeds the maximum string length, the length_error exception will be thrown.
+</li><li data-tx-id="b18"><b>Warning:</b> szCString must not be NULL.
+</li></ul>
+<p data-tx-id="b19">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const char* szSource{ "my string" };
+std::string sOutput{ szSource };
+std::cout &lt;&lt; sOutput &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b20">Output:</p>
+<pre>my string
+</pre>
+</td>
+</tr>
+</tbody></table></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string::string(const char* szCString, size_type unLength)</b><p></p>
+<ul>
+<li data-tx-id="b21">This constructor creates a new string from the first unLength chars from the C-style string szCString.
+</li><li data-tx-id="b22">If the resulting size exceeds the maximum string length, the length_error exception will be thrown.
+</li><li data-tx-id="b23"><b>Warning:</b> For this function only, NULLs are not treated as end-of-string characters in szCString!  This means it is possible to read off the end of your string if unLength is too big.  Be careful not to overflow your string buffer!
+</li></ul>
+<p data-tx-id="b24">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const char* szSource{ "my string" };
+std::string sOutput(szSource, 4);
+std::cout &lt;&lt; sOutput &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b25">Output:</p>
+<pre>my s
+</pre>
+</td>
+</tr>
+</tbody></table></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string::string(size_type nNum, char chChar)</b><p></p>
+<ul>
+<li data-tx-id="b26">This constructor creates a new string initialized by nNum occurances of the character chChar.
+</li><li data-tx-id="b27">If the resulting size exceeds the maximum string length, the length_error exception will be thrown.
+</li></ul>
+<p data-tx-id="b28">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string sOutput(4, 'Q');
+std::cout &lt;&lt; sOutput &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b29">Output:</p>
+<pre>QQQQ
+</pre>
+</td>
+</tr>
+</tbody></table></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>template<class inputiterator=""> string::string(InputIterator itBeg, InputIterator itEnd)</class></b><p></p>
+<ul>
+<li data-tx-id="b30">This constructor creates a new string initialized by the characters of range [itBeg, itEnd).
+</li><li data-tx-id="b31">If the resulting size exceeds the maximum string length, the length_error exception will be thrown.
+</li></ul>
+<p data-tx-id="b32">No sample code for this one.  It’s obscure enough you’ll probably never use it.
+</p></td>
+</tr>
+</tbody></table></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string::~string()</b><p></p>
+<p data-tx-id="b33"><strong>String destruction</strong></p>
+<ul>
+<li data-tx-id="b34">This is the destructor.  It destroys the string and frees the memory.
+</li></ul>
+<p data-tx-id="b35">No sample code here either since the destructor isn’t called explicitly.
+</p></td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b36"><strong>Constructing strings from numbers</strong></p>
+<p data-tx-id="b37">One notable omission in the std::string class is the lack of ability to create strings from numbers.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::string sFour{ 4 };</code></pre>
+<p data-tx-id="b38">Produces the following error:</p>
+<pre>c:vcprojectstest2test2test.cpp(10) : error C2664: 'std::basic_string&lt;_Elem,_Traits,_Ax&gt;::basic_string(std::basic_string&lt;_Elem,_Traits,_Ax&gt;::_Has_debug_it)' : cannot convert parameter 1 from 'int' to 'std::basic_string&lt;_Elem,_Traits,_Ax&gt;::_Has_debug_it'
+</pre>
+<p data-tx-id="b39">Remember what I said about the string classes producing horrible looking errors?  The relevant bit of information here is:</p>
+<pre>cannot convert parameter 1 from 'int' to 'std::basic_string</pre>
+<p data-tx-id="b40">In other words, it tried to convert your int into a string but failed.</p>
+<p data-tx-id="b41">The easiest way to convert numbers into strings is to involve the std::ostringstream class.  std::ostringstream is already set up to accept input from a variety of sources, including characters, numbers, strings, etc…  It is also capable of outputting strings (either via the extraction operator&gt;&gt;, or via the str() function).  For more information on std::ostringstream, see <a href="cpp-tutorial__stream-classes-for-strings.html">28.4 -- Stream classes for strings</a>.  </p>
+<p data-tx-id="b42">Here’s a simple solution for creating std::string from various types of inputs:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+ 
+template &lt;typename T&gt;
+inline std::string ToString(T tX)
+{
+    std::ostringstream oStream;
+    oStream &lt;&lt; tX;
+    return oStream.str();
+}</code></pre>
+<p data-tx-id="b43">Here’s some sample code to test it:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    std::string sFour{ ToString(4) };
+    std::string sSixPointSeven{ ToString(6.7) };
+    std::string sA{ ToString('A') };
+    std::cout &lt;&lt; sFour &lt;&lt; '\n';
+    std::cout &lt;&lt; sSixPointSeven &lt;&lt; '\n';
+    std::cout &lt;&lt; sA &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b44">And the output:</p>
+<pre>4
+6.7
+A
+</pre>
+<p data-tx-id="b45">Note that this solution omits any error checking.  It is possible that inserting tX into oStream could fail.  An appropriate response would be to throw an exception if the conversion fails.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b46">Related content</p>
+<p data-tx-id="b47">The standard library also contains a function named <code>std::to_string()</code> that can be used to convert numbers into a std::string.  While this is a simpler solution for basic cases, the output of std::to_string may differ from the output of std::cout or our ToString() function above.  Some of these differences are currently documented <a href="https://en.cppreference.com/w/cpp/string/basic_string/to_string">here</a>.
+</p></div>
+<p data-tx-id="b48"><strong>Converting strings to numbers</strong></p>
+<p data-tx-id="b49">Similar to the solution above:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+#include &lt;string&gt;
+ 
+template &lt;typename T&gt;
+inline bool FromString(const std::string&amp; sString, T&amp; tX)
+{
+    std::istringstream iStream(sString);
+    return !(iStream &gt;&gt; tX).fail(); // extract value into tX, return success or not
+}</code></pre>
+<p data-tx-id="b50">Here’s some sample code to test it:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    double dX;
+    if (FromString("3.4", dX))
+        std::cout &lt;&lt; dX &lt;&lt; '\n'; 
+    if (FromString("ABC", dX))
+        std::cout &lt;&lt; dX &lt;&lt; '\n'; 
+}</code></pre>
+<p data-tx-id="b51">And the output:</p>
+<pre>3.4
+</pre>
+<p data-tx-id="b52">Note that the second conversion failed and returned false.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdstring-length-and-capacity.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b53">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b54">
+<span class="nav-button-lesson-number">22.3</span>std::string length and capacity
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b55">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__stdstring-and-stdwstring.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b56">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b57">
+<span class="nav-button-lesson-number">22.1</span>std::string and std::wstring
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- AI CONTENT END 1 -->
+</div></article>

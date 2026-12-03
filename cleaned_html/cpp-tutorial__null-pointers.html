@@ -1,0 +1,289 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.8 — Null pointers</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In the previous lesson (<a href="cpp-tutorial__introduction-to-pointers.html">12.7 -- Introduction to pointers</a>), we covered the basics of pointers, which are objects that hold the address of another object.  This address can be dereferenced using the dereference operator (*) to get the object at that address:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x{ 5 };
+    std::cout &lt;&lt; x &lt;&lt; '\n'; // print the value of variable x
+
+    int* ptr{ &amp;x }; // ptr holds the address of x
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // use dereference operator to print the value of the object at the address that ptr is holding (which is x's address)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">The above example prints:</p>
+<pre>5
+5
+</pre>
+<p data-tx-id="b3">In the prior lesson, we also noted that pointers do not need to point to anything.  In this lesson, we’ll explore such pointers (and the various implications of pointing to nothing) further.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" style="clear: both">Null pointers</p>
+<p data-tx-id="b5">Besides a memory address, there is one additional value that a pointer can hold: a null value.  A <strong>null value</strong> (often shortened to <strong>null</strong>) is a special value that means something has no value.  When a pointer is holding a null value, it means the pointer is not pointing at anything.  Such a pointer is called a <strong>null pointer</strong>.</p>
+<p data-tx-id="b6">The easiest way to create a null pointer is to use value initialization:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int* ptr {}; // ptr is now a null pointer, and is not holding an address
+ 
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">Best practice</p>
+<p data-tx-id="b8">Value initialize your pointers (to be null pointers) if you are not initializing them with the address of a valid object.
+</p></div>
+<p data-tx-id="b9">Because we can use assignment to change what a pointer is pointing at, a pointer that is initially set to null can later be changed to point at a valid object:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int* ptr {}; // ptr is a null pointer, and is not holding an address
+
+    int x { 5 };
+    ptr = &amp;x; // ptr now pointing at object x (no longer a null pointer)
+
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // print value of x through dereferenced ptr
+ 
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b10" style="clear: both">The nullptr keyword</p>
+<p data-tx-id="b11">Much like the keywords <code>true</code> and <code>false</code> represent Boolean literal values, the <strong>nullptr</strong> keyword represents a null pointer literal.  We can use <code>nullptr</code> to explicitly initialize or assign a pointer a null value.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int* ptr { nullptr }; // can use nullptr to initialize a pointer to be a null pointer
+
+    int value { 5 };
+    int* ptr2 { &amp;value }; // ptr2 is a valid pointer
+    ptr2 = nullptr; // Can assign nullptr to make the pointer a null pointer
+
+    someFunction(nullptr); // we can also pass nullptr to a function that has a pointer parameter
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">In the above example, we use assignment to set the value of <code>ptr2</code> to <code>nullptr</code>, making <code>ptr2</code> a null pointer.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">Best practice</p>
+<p data-tx-id="b14">Use <code>nullptr</code> when you need a null pointer literal for initialization, assignment, or passing a null pointer to a function.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b15" style="clear: both">Dereferencing a null pointer results in undefined behavior</p>
+<p data-tx-id="b16">Much like dereferencing a dangling (or wild) pointer leads to undefined behavior, dereferencing a null pointer also leads to undefined behavior.  In most cases, it will crash your application.</p>
+<p data-tx-id="b17">The following program illustrates this, and will probably crash or terminate your application abnormally when you run it (go ahead, try it, you won’t harm your machine):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int* ptr {}; // Create a null pointer
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // Dereference the null pointer
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">Conceptually, this makes sense. Dereferencing a pointer means “go to the address the pointer is pointing at and access the value there”.  A null pointer holds a null value, which semantically means the pointer is not pointing at anything.  So what value would it access?</p>
+<p data-tx-id="b19">Accidentally dereferencing null and dangling pointers is one of the most common mistakes C++ programmers make, and is probably the most common reason that C++ programs crash in practice.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">Warning</p>
+<p data-tx-id="b21">Whenever you are using pointers, you’ll need to be extra careful that your code isn’t dereferencing null or dangling pointers, as this will cause undefined behavior (probably an application crash).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b22" style="clear: both">Checking for null pointers</p>
+<p data-tx-id="b23">Much like we can use a conditional to test Boolean values for <code>true</code> or <code>false</code>, we can use a conditional to test whether a pointer has value <code>nullptr</code> or not:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 };
+    int* ptr { &amp;x };
+
+    if (ptr == nullptr) // explicit test for equivalence
+        std::cout &lt;&lt; "ptr is null\n";
+    else
+        std::cout &lt;&lt; "ptr is non-null\n";
+
+    int* nullPtr {};
+    std::cout &lt;&lt; "nullPtr is " &lt;&lt; (nullPtr==nullptr ? "null\n" : "non-null\n"); // explicit test for equivalence
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b24">The above program prints:</p>
+<pre>ptr is non-null
+nullPtr is null
+</pre>
+<p data-tx-id="b25">In lesson <a href="cpp-tutorial__boolean-values.html">4.9 -- Boolean values</a>, we noted that integral values will implicitly convert into Boolean values: an integral value of <code>0</code> converts to Boolean value <code>false</code>, and any other integral value converts to Boolean value <code>true</code>.</p>
+<p data-tx-id="b26">Similarly, pointers will also implicitly convert to Boolean values: a null pointer converts to Boolean value <code>false</code>, and a non-null pointer converts to Boolean value <code>true</code>.  This allows us to skip explicitly testing for <code>nullptr</code> and just use the implicit conversion to Boolean to test whether a pointer is a null pointer.  The following program is equivalent to the prior one:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 };
+    int* ptr { &amp;x };
+
+    // pointers convert to Boolean false if they are null, and Boolean true if they are non-null
+    if (ptr) // implicit conversion to Boolean
+        std::cout &lt;&lt; "ptr is non-null\n";
+    else
+        std::cout &lt;&lt; "ptr is null\n";
+
+    int* nullPtr {};
+    std::cout &lt;&lt; "nullPtr is " &lt;&lt; (nullPtr ? "non-null\n" : "null\n"); // implicit conversion to Boolean
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">Warning</p>
+<p data-tx-id="b28">Conditionals can only be used to differentiate null pointers from non-null pointers.  There is no convenient way to determine whether a non-null pointer is pointing to a valid object or dangling (pointing to an invalid object).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b29" style="clear: both">Use nullptr to avoid dangling pointers</p>
+<p data-tx-id="b30">Above, we mentioned that dereferencing a pointer that is either null or dangling will result in undefined behavior.  Therefore, we need to ensure our code does not do either of these things.</p>
+<p data-tx-id="b31">We can easily avoid dereferencing a null pointer by using a conditional to ensure a pointer is non-null before trying to dereference it:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Assume ptr is some pointer that may or may not be a null pointer
+if (ptr) // if ptr is not a null pointer
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // okay to dereference
+else
+    // do something else that doesn't involve dereferencing ptr (print an error message, do nothing at all, etc...)</code></pre>
+<p data-tx-id="b32">But what about dangling pointers?  Because there is no way to detect whether a pointer is dangling, we need to avoid having any dangling pointers in our program in the first place.  We do that by ensuring that any pointer that is not pointing at a valid object is set to <code>nullptr</code>.</p>
+<p data-tx-id="b33">That way, before dereferencing a pointer, we only need to test whether it is null -- if it is non-null, we assume the pointer is not dangling.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">Best practice</p>
+<p data-tx-id="b35">A pointer should either hold the address of a valid object, or be set to nullptr.  That way we only need to test pointers for null, and can assume any non-null pointer is valid.
+</p></div>
+<p data-tx-id="b36">Unfortunately, avoiding dangling pointers isn’t always easy: when an object is destroyed, any pointers to that object will be left dangling.  Such pointers are <em>not</em> nulled automatically!  It is the programmer’s responsibility to ensure that all pointers to an object that has just been destroyed are properly set to <code>nullptr</code>.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">Warning</p>
+<p data-tx-id="b38">When an object is destroyed, any pointers to the destroyed object will be left dangling (they will not be automatically set to <code>nullptr</code>).  It is your responsibility to detect these cases and ensure those pointers are subsequently set to <code>nullptr</code>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" style="clear: both">Legacy null pointer literals: 0 and NULL</p>
+<p data-tx-id="b40">In older code, you may see two other literal values used instead of <code>nullptr</code>.</p>
+<p data-tx-id="b41">The first is the literal <code>0</code>.  In the context of a pointer, the literal <code>0</code> is specially defined to mean a null value, and is the only time you can assign an integral literal to a pointer.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    float* ptr { 0 };  // ptr is now a null pointer (for example only, don't do this)
+
+    float* ptr2; // ptr2 is uninitialized
+    ptr2 = 0; // ptr2 is now a null pointer (for example only, don't do this)
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b42">As an aside…</p>
+<p data-tx-id="b43">On modern architectures, the address <code>0</code> is typically used to represent a null pointer.  However, this value is not guaranteed by the C++ standard, and some architectures use other values.  The literal <code>0</code>, when used in the context of a null pointer, will be translated into whatever address the architecture uses to represent a null pointer.
+</p></div>
+<p data-tx-id="b44">Additionally, there is a preprocessor macro named <code>NULL</code> (defined in the &lt;cstddef&gt; header).  This macro is inherited from C, where it is commonly used to indicate a null pointer.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt; // for NULL
+
+int main()
+{
+    double* ptr { NULL }; // ptr is a null pointer
+
+    double* ptr2; // ptr2 is uninitialized
+    ptr2 = NULL; // ptr2 is now a null pointer
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b45">Both <code>0</code> and <code>NULL</code> should be avoided in modern C++ (use <code>nullptr</code> instead).  We discuss why in lesson <a href="cpp-tutorial__pass-by-address-part-2.html">12.11 -- Pass by address (part 2)</a>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" style="clear: both">Favor references over pointers whenever possible</p>
+<p data-tx-id="b47">Pointers and references both give us the ability to access some other object indirectly.</p>
+<p data-tx-id="b48">Pointers have the additional abilities of being able to change what they are pointing at, and to be pointed at null.  However, these pointer abilities are also inherently dangerous:  A null pointer runs the risk of being dereferenced, and the ability to change what a pointer is pointing at can make creating dangling pointers easier:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int* ptr { };
+    
+    {
+        int x{ 5 };
+        ptr = &amp;x; // assign the pointer to an object that will be destroyed (not possible with a reference)
+    } // ptr is now dangling and pointing to invalid object
+
+    if (ptr) // condition evaluates to true because ptr is not nullptr
+        std::cout &lt;&lt; *ptr; // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b49">Since references can’t be bound to null, we don’t have to worry about null references.  And because references must be bound to a valid object upon creation and then can not be reseated, dangling references are harder to create.</p>
+<p data-tx-id="b50">Because they are safer, references should be favored over pointers, unless the additional capabilities provided by pointers are required.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b51">Best practice</p>
+<p data-tx-id="b52">Favor references over pointers unless the additional capabilities provided by pointers are needed.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b53" style="clear: both">A joke</p>
+<p data-tx-id="b54">Did you hear the joke about the null pointer?</p>
+<p data-tx-id="b55">That’s okay, you wouldn’t get dereference.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b56" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b57" style="clear: both">Question #1</p>
+<p data-tx-id="b58">1a) Can we determine whether a pointer is a null pointer or not?  If so, how?</p>
+<p data-tx-id="b59"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b60">Yes, we can use a conditional (if statement or conditional operator) on the pointer.  A pointer will convert to Boolean <code>false</code> if it is a null pointer, and <code>true</code> otherwise.
+</p></div>
+<p data-tx-id="b61">1b) Can we determine whether a non-null pointer is valid or dangling?  If so, how?</p>
+<p data-tx-id="b62"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b63">There is no easy way to determine this.
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b64" style="clear: both">Question #2</p>
+<p data-tx-id="b65">For each subitem, answer whether the action described will result in behavior that is: predictable, undefined, or possibly undefined.  If the answer is “possibly undefined”, clarify when.</p>
+<p data-tx-id="b66">Assume that any objects mentioned are of a type that the pointer can point to.</p>
+<p data-tx-id="b67">2a) Assigning the address of an object to a non-const pointer</p>
+<p data-tx-id="b68"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b69">Predictable.  This just copies the address into the pointer object.
+</p></div>
+<p data-tx-id="b70">2b) Assigning nullptr to a pointer</p>
+<p data-tx-id="b71"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<p data-tx-id="b72">Predictable.
+</p></div>
+<p data-tx-id="b73">2c) Dereferencing a pointer to a valid object</p>
+<p data-tx-id="b74"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<p data-tx-id="b75">Predictable.
+</p></div>
+<p data-tx-id="b76">2d) Dereferencing a dangling pointer</p>
+<p data-tx-id="b77"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none">
+<p data-tx-id="b78">Undefined.
+</p></div>
+<p data-tx-id="b79">2e) Dereferencing a null pointer</p>
+<p data-tx-id="b80"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_6" style="display:none">
+<p data-tx-id="b81">Undefined.
+</p></div>
+<p data-tx-id="b82">2f) Dereferencing a non-null pointer</p>
+<p data-tx-id="b83"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_7'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_7" style="display:none">
+<p data-tx-id="b84">Possibly undefined, if the pointer is dangling.
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b85" style="clear: both">Question #3</p>
+<p data-tx-id="b86">Why should we set pointers that aren’t pointing to a valid object to ‘nullptr’?</p>
+<p data-tx-id="b87"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_8'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_8" style="display:none">
+<p data-tx-id="b88">We can not determine whether a non-null pointer is valid or dangling, and accessing a dangling pointer will result in undefined behavior.  Therefore, we need to ensure that we do not have any dangling pointers in our program.</p>
+<p data-tx-id="b89">If we ensure all pointers are either pointing to valid objects or set to <code>nullptr</code>, then we can use a conditional to test for null to ensure we don’t dereference a null pointer, and assume all non-null pointers are pointing to valid objects.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__pointers-and-const.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b90">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b91">
+<span class="nav-button-lesson-number">12.9</span>Pointers and const
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b92">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__introduction-to-pointers.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b93">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b94">
+<span class="nav-button-lesson-number">12.7</span>Introduction to pointers
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

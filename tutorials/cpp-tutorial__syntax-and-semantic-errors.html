@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3.1 — 语法错误与语义错误 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/syntax-and-semantic-errors/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">3.1 — 语法错误与语义错误</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">软件错误无处不在：犯错很容易，找出错误却很难。本章将探讨如何在 C++ 程序中查找并消除 bug，包括学习使用 IDE 自带的集成调试器。</p>
+<p data-tx-id="b2">虽然调试工具和技术并不属于 C++ 标准，但学会查找并消除自己编写的程序中的 bug，是成为一名优秀程序员的重要一环。因此，我们会花一些时间介绍这些主题，让你诊断和解决问题的能力随着所编写程序复杂度的提高而同步进步。</p>
+<p data-tx-id="b3">如果你有使用其他编程语言调试程序的经验，这里的许多内容你都会感到熟悉。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">语法错误</p>
+<p data-tx-id="b5">编程颇具挑战，而 C++ 本身也有一些独特之处。两者结合在一起，就会出现许多犯错的机会。错误通常分为两类：语法错误和语义错误（逻辑错误）。</p>
+<p data-tx-id="b6">当你编写的语句不符合 C++ 语言语法时，就会发生<strong>语法错误（syntax error）</strong>。这类错误包括缺少分号、圆括号或花括号不匹配等。例如，下面的程序包含相当多的语法错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main( // missing closing brace
+{
+    int 1x; // variable name can't start with number
+    std::cout &lt;&lt; "Hi there"; &lt;&lt; x +++ &lt;&lt; '\n'; // extraneous semicolon, operator+++ does not exist
+    return 0 // missing semicolon at end of statement
+}</code></pre>
+<p data-tx-id="b7">幸运的是，编译器会检测到语法错误并给出编译警告或错误，让你能够轻松定位并修复问题。接下来只需反复编译，直到消除所有错误。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-1" style="clear: both">语义错误</p>
+<p data-tx-id="b9"><strong>语义错误（semantic error）</strong>是含义上的错误。当语句在语法上有效，却违反语言的其他规则，或者其行为不符合程序员的预期时，就会发生语义错误。</p>
+<p data-tx-id="b10">编译器能够捕获某些语义错误。常见的例子包括使用未声明的变量，以及类型不匹配（在某处使用了类型错误的 object）等。</p>
+<p data-tx-id="b11">例如，下面的程序包含几个编译期语义错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    5 = x; // x not declared, cannot assign a value to 5
+    return "hello"; // "hello" cannot be converted to an int
+}</code></pre>
+<p data-tx-id="b12">其他语义错误只有在运行时才会显现。有时它们会导致程序崩溃，例如除以零：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int a { 10 };
+    int b { 0 };
+    std::cout &lt;&lt; a &lt;&lt; " / " &lt;&lt; b &lt;&lt; " = " &lt;&lt; a / b &lt;&lt; '\n'; // division by 0 is undefined in mathematics
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">更常见的是，它们只是产生错误的值或行为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x; // no initializer provided
+    std::cout &lt;&lt; x &lt;&lt; '\n'; // Use of uninitialized variable leads to undefined result
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b14">或者</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y) // this function is supposed to perform addition
+{
+    return x - y; // but it doesn't due to the wrong operator being used
+}
+
+int main()
+{
+    std::cout &lt;&lt; "5 + 3 = " &lt;&lt; add(5, 3) &lt;&lt; '\n'; // should produce 8, but produces 2
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b15">或者</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    return 0; // function returns here
+
+    std::cout &lt;&lt; "Hello, world!\n"; // so this never executes
+}</code></pre>
+<p data-tx-id="b16">在上面的例子中，错误相当容易发现。但在大多数并不简单的程序中，仅凭肉眼查看代码很难找出运行时语义错误。这时调试技术就能派上用场。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__the-debugging-process.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b17">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b18"><span class="nav-button-lesson-number">3.2</span>调试过程</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__chapter-2-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b20">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b21"><span class="nav-button-lesson-number">2.x</span>第 2 章总结与测验</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

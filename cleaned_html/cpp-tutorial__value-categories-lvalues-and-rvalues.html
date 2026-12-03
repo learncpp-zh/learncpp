@@ -1,0 +1,274 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.2 — Value categories (lvalues and rvalues)</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Before we talk about our first compound type (lvalue references), we’re going to take a little detour and talk about what an <code>lvalue</code> is.</p>
+<p data-tx-id="b2">In lesson <a href="cpp-tutorial__introduction-to-expressions.html">1.10 -- Introduction to expressions</a>, we defined an expression as “a combination of literals, variables, operators, and function calls that can be executed to produce a singular value”.</p>
+<p data-tx-id="b3">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; 2 + 3 &lt;&lt; '\n'; // The expression 2 + 3 produces the value 5
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">In the above program, the expression <code>2 + 3</code> is evaluated to produce the value 5, which is then printed to the console.</p>
+<p data-tx-id="b5">In lesson <a href="cpp-tutorial__increment-decrement-operators-and-side-effects.html">6.4 -- Increment/decrement operators, and side effects</a>, we also noted that expressions can produce side effects that outlive the expression:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 };
+    ++x; // This expression statement has the side-effect of incrementing x
+    std::cout &lt;&lt; x &lt;&lt; '\n'; // prints 6
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">In the above program, the expression <code>++x</code> increments the value of <code>x</code>, and that value remains changed even after the expression has finished evaluating.</p>
+<p data-tx-id="b7">Besides producing values and side effects, expressions can do one more thing: they can evaluate to objects or functions.  We’ll explore this point further in just a moment.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" style="clear: both">The properties of an expression</p>
+<p data-tx-id="b9">To help determine how expressions should evaluate and where they can be used, all expressions in C++ have two properties: a type and a value category.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" style="clear: both">The type of an expression</p>
+<p data-tx-id="b11">The type of an expression is equivalent to the type of the value, object, or function that results from the evaluated expression.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    auto v1 { 12 / 4 }; // int / int =&gt; int
+    auto v2 { 12.0 / 4 }; // double / int =&gt; double
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">For <code>v1</code>, the compiler will determine (at compile time) that a division with two <code>int</code> operands will produce an <code>int</code> result, so <code>int</code> is the type of this expression.  Via type inference, <code>int</code> will then be used as the type of <code>v1</code>.</p>
+<p data-tx-id="b13">For <code>v2</code>, the compiler will determine (at compile time) that a division with a <code>double</code> operand and an <code>int</code> operand will produce a <code>double</code> result.  Remember that arithmetic operators must have operands of matching types, so in this case, the <code>int</code> operand gets converted to a <code>double</code>, and a floating point division is performed.  So <code>double</code> is the type of this expression.</p>
+<p data-tx-id="b14">The compiler can use the type of an expression to determine whether an expression is valid in a given context.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void print(int x)
+{
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+}
+
+int main()
+{
+    print("foo"); // error: print() was expecting an int argument, we tried to pass in a string literal
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b15">In the above program, the <code>print(int)</code> function is expecting an <code>int</code> parameter.  However, the type of the expression we’re passing in (the string literal <code>"foo"</code>) does not match, and no conversion can be found.  So a compile error results.</p>
+<p data-tx-id="b16">Note that the type of an expression must be determinable at compile time (otherwise type checking and type deduction wouldn’t work) -- however, the value of an expression may be determined at either compile time (if the expression is constexpr) or runtime (if the expression is not constexpr).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b17" style="clear: both">The value category of an expression</p>
+<p data-tx-id="b18">Now consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x{};
+
+    x = 5; // valid: we can assign 5 to x
+    5 = x; // error: can not assign value of x to literal value 5
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">One of these assignment statements is valid (assigning value <code>5</code> to variable <code>x</code>) and one is not (what would it mean to assign the value of <code>x</code> to the literal value <code>5</code>?).  So how does the compiler know which expressions can legally appear on either side of an assignment statement?</p>
+<p data-tx-id="b20">The answer lies in the second property of expressions: the <code>value category</code>.  The <strong>value category</strong> of an expression (or subexpression) indicates whether an expression resolves to a value, a function, or an object of some kind.</p>
+<p data-tx-id="b21">Prior to C++11, there were only two possible value categories: <code>lvalue</code> and <code>rvalue</code>.</p>
+<p data-tx-id="b22">In C++11, three additional value categories (<code>glvalue</code>, <code>prvalue</code>, and <code>xvalue</code>) were added to support a new feature called <code>move semantics</code>.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">Author’s note</p>
+<p data-tx-id="b24">In this lesson, we’ll stick to the pre-C++11 view of value categories, as this makes for a gentler introduction to value categories (and is all that we need for the moment).  We’ll cover move semantics (and the additional three value categories) in a future chapter.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b25" style="clear: both">Lvalue and rvalue expressions</p>
+<p data-tx-id="b26">An <strong>lvalue</strong> (pronounced “ell-value”, short for “left value” or “locator value”, and sometimes written as “l-value”) is an expression that evaluates to an identifiable object or function (or bit-field).</p>
+<p data-tx-id="b27">The term “identity” is used by the C++ standard, but is not well-defined.  An entity (such as an object or function) that has an identity can be differentiated from other similar entities (typically by comparing the addresses of the entity).</p>
+<p data-tx-id="b28">Entities with identities can be accessed via an identifier, reference, or pointer, and typically have a lifetime longer than a single expression or statement.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x { 5 };
+    int y { x }; // x is an lvalue expression
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b29">In the above program, the expression <code>x</code> is an lvalue expression as it evaluates to variable <code>x</code> (which has an identifier).</p>
+<p data-tx-id="b30">Since the introduction of constants into the language, lvalues come in two subtypes: a <strong>modifiable lvalue</strong> is an lvalue whose value can be modified.  A <strong>non-modifiable lvalue</strong> is an lvalue whose value can’t be modified (because the lvalue is const or constexpr).</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x{};
+    const double d{};
+
+    int y { x }; // x is a modifiable lvalue expression
+    const double e { d }; // d is a non-modifiable lvalue expression
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">An <strong>rvalue</strong> (pronounced “arr-value”, short for “right value”, and sometimes written as <code>r-value</code>) is an expression that is not an lvalue.  Rvalue expressions evaluate to a value.  Commonly seen rvalues include literals (except C-style string literals, which are lvalues) and the return value of functions and operators that return by value.  Rvalues aren’t identifiable (meaning they have to be used immediately), and only exist within the scope of the expression in which they are used.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int return5()
+{
+    return 5;
+}
+
+int main()
+{
+    int x{ 5 }; // 5 is an rvalue expression
+    const double d{ 1.2 }; // 1.2 is an rvalue expression
+
+    int y { x }; // x is a modifiable lvalue expression
+    const double e { d }; // d is a non-modifiable lvalue expression
+    int z { return5() }; // return5() is an rvalue expression (since the result is returned by value)
+
+    int w { x + 1 }; // x + 1 is an rvalue expression
+    int q { static_cast&lt;int&gt;(d) }; // the result of static casting d to an int is an rvalue expression
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b32">You may be wondering why <code>return5()</code>, <code>x + 1</code>, and <code>static_cast&lt;int&gt;(d)</code> are rvalues: the answer is because these expressions produce temporary values that are not identifiable objects.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">Key insight</p>
+<p data-tx-id="b34">Lvalue expressions evaluate to an identifiable object.<br/>
+Rvalue expressions evaluate to a value.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b35" style="clear: both">Value categories and operators</p>
+<p data-tx-id="b36">Unless otherwise specified, operators expect their operands to be rvalues.  For example, binary <code>operator+</code> expects its operands to be rvalues:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; 1 + 2; // 1 and 2 are rvalues, operator+ returns an rvalue
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b37">The literals <code>1</code> and <code>2</code> are both rvalue expressions.  <code>operator+</code> will happily use these to return the rvalue expression <code>3</code>.</p>
+<p data-tx-id="b38">Now we can answer the question about why <code>x = 5</code> is valid but <code>5 = x</code> is not: an assignment operation requires its left operand to be a modifiable lvalue expression.  The latter assignment (<code>5 = x</code>) fails because the left operand expression <code>5</code> is an rvalue, not a modifiable lvalue.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x{};
+
+    // Assignment requires the left operand to be a modifiable lvalue expression and the right operand to be an rvalue expression
+    x = 5; // valid: x is a modifiable lvalue expression and 5 is an rvalue expression
+    5 = x; // error: 5 is an rvalue expression and x is a modifiable lvalue expression
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b39" style="clear: both">Lvalue-to-rvalue conversion</p>
+<p data-tx-id="b40">Since assignment operations expect the right operand to be an rvalue expression, you might be wondering why the following works:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x{ 1 };
+    int y{ 2 };
+
+    x = y; // y is not an rvalue, but this is legal
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b41">In cases where an rvalue is expected but an lvalue is provided, the lvalue will undergo an lvalue-to-rvalue conversion so that it can be used in such contexts.  This basically means the lvalue is evaluated to produce its value, which is an rvalue.</p>
+<p data-tx-id="b42">In the above example, the lvalue expression <code>y</code> undergoes an lvalue-to-rvalue conversion, which evaluates <code>y</code> to produce an rvalue (<code>2</code>), which is then assigned to <code>x</code>.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b43">Key insight</p>
+<p data-tx-id="b44">An lvalue will implicitly convert to an rvalue.  This means an lvalue can be used anywhere an rvalue is expected.<br/>
+An rvalue, on the other hand, will not implicitly convert to an lvalue.
+</p></div>
+<p data-tx-id="b45">Now consider this example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x { 2 };
+
+    x = x + 1;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b46">In this statement, the variable <code>x</code> is being used in two different contexts.  On the left side of the assignment operator (where an lvalue expression is required), <code>x</code> is an lvalue expression that evaluates to variable <code>x</code>.  On the right side of the assignment operator, <code>x</code> undergoes an lvalue-to-rvalue conversion and is then evaluated so that its (<code>2</code>) can be used as the left operand of <code>operator+</code>.  <code>operator+</code> returns the rvalue expression <code>3</code>, which is then used as the right operand for the assignment.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b47" style="clear: both">How to differentiate lvalues and rvalues</p>
+<p data-tx-id="b48">You may still be confused about what kind of expressions qualify as an lvalue vs an rvalue.  For example, is the result of <code>operator++</code> an lvalue or an rvalue?  We’ll cover various methods you can use to determine which is which here.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">Tip</p>
+<p data-tx-id="b50">A rule of thumb to identify lvalue and rvalue expressions:</p>
+<ul>
+<li data-tx-id="b51">Lvalue expressions are those that evaluate to functions or identifiable objects (including variables) that persist beyond the end of the expression.
+</li>
+<li data-tx-id="b52">Rvalue expressions are those that evaluate to values, including literals and temporary objects that do not persist beyond the end of the expression.
+</li>
+</ul>
+</div>
+<p data-tx-id="b53">For a more complete list of lvalue and rvalue expressions, you can consult technical documentation.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b54">Tip</p>
+<p data-tx-id="b55">A full list of lvalue and rvalue expressions can be found <a href="https://en.cppreference.com/w/cpp/language/value_category">here</a>.  In C++11, rvalues are broken into two subtypes: prvalues and xvalues, so the rvalues we’re talking about here are the sum of both of those categories.
+</p></div>
+<p data-tx-id="b56">Finally, we can write a program and have the compiler tell us what kind of expression something is.  The following code demonstrates a method that determines whether an expression is an lvalue or an rvalue:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+// T&amp; is an lvalue reference, so this overload will be preferred for lvalues
+template &lt;typename T&gt;
+constexpr bool is_lvalue(T&amp;)
+{
+    return true;
+}
+
+// T&amp;&amp; is an rvalue reference, so this overload will be preferred for rvalues
+template &lt;typename T&gt;
+constexpr bool is_lvalue(T&amp;&amp;)
+{
+    return false;
+}
+
+// A helper macro (#expr prints whatever is passed in for expr as text)
+#define PRINTVCAT(expr) { std::cout &lt;&lt; #expr &lt;&lt; " is an " &lt;&lt; (is_lvalue(expr) ? "lvalue\n" : "rvalue\n"); }
+
+int getint() { return 5; }
+
+int main()
+{
+    PRINTVCAT(5);        // rvalue
+    PRINTVCAT(getint()); // rvalue
+    int x { 5 };
+    PRINTVCAT(x);        // lvalue
+    PRINTVCAT(std::string {"Hello"}); // rvalue
+    PRINTVCAT("Hello");  // lvalue
+    PRINTVCAT(++x);      // lvalue
+    PRINTVCAT(x++);      // rvalue
+} </code></pre>
+<p data-tx-id="b57">This prints:</p>
+<pre>5 is an rvalue
+getint() is an rvalue
+x is an lvalue
+std::string {"Hello"} is an rvalue
+"Hello" is an lvalue
+++x is an lvalue
+x++ is an rvalue
+</pre>
+<p data-tx-id="b58">This method relies on two overloaded functions: one with an lvalue refrence parameter and one with an rvalue reference parameter.  The lvalue reference version will be preferred for lvalue arguments, and the rvalue reference version will be preferred for rvalue arguments.  Thus we can determine whether the argument is an lvalue or rvalue based on which function gets selected.</p>
+<p data-tx-id="b59">So as you can see, whether <code>operator++</code> results in an lvalue or an rvalue depends on whether it is used as a prefix operator (which returns an lvalue) or a postfix operator (which returns an rvalue)!</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b60">For advanced readers</p>
+<p data-tx-id="b61">Unlike the other literals (which are rvalues), a C-style string literal is an lvalue because C-style strings (which are C-style arrays) decay to a pointer.  The decay process only works if the array is an lvalue (and thus has an address that can be stored in the pointer).  C++ inherited this for backwards compatibility.</p>
+<p data-tx-id="b62">We cover array decay in lesson <a href="cpp-tutorial__c-style-array-decay.html">17.8 -- C-style array decay</a>.
+</p></div>
+<p data-tx-id="b63">Now that we’ve covered lvalues, we can get to our first compound type: the <code>lvalue reference</code>.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__lvalue-references.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b64">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b65">
+<span class="nav-button-lesson-number">12.3</span> Lvalue references
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b66">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__introduction-to-compound-data-types.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b67">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b68">
+<span class="nav-button-lesson-number">12.1</span>Introduction to compound data types
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

@@ -1,0 +1,610 @@
+{
+  "filename": "cpp-tutorial__header-guards.html",
+  "title": "2.12 — Header guards",
+  "word_count": 1730,
+  "block_count": 75,
+  "translated_blocks": 75,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "2.12 — Header guards",
+      "en_html": "2.12 — Header guards",
+      "zh_html": "2.12 — 头文件保护"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The duplicate definition problem",
+      "en_html": "The duplicate definition problem",
+      "zh_html": "重复定义问题"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 41,
+      "en_text": "In lesson 2.7 -- Forward declarations and definitions , we noted that a variable or function identifier can only have one definition (the one definition rule).  Thus, a program that defines a variable identifier more than once will cause a compile error:",
+      "en_html": "In lesson <a href=\"cpp-tutorial__forward-declarations.html\">2.7 -- Forward declarations and definitions</a>, we noted that a variable or function identifier can only have one definition (the one definition rule).  Thus, a program that defines a variable identifier more than once will cause a compile error:",
+      "zh_html": "在第 <a href=\"cpp-tutorial__forward-declarations.html\">2.7 -- 前向声明 and 定义</a> 课中，我们指出一个变量或函数标识符只能有一个定义（单一定义规则）。因此，多次定义一个变量标识符的程序会导致编译错误："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Similarly, programs that define a function more than once will also cause a compile error:",
+      "en_html": "Similarly, programs that define a function more than once will also cause a compile error:",
+      "zh_html": "类似地，多次定义一个函数的程序也会导致编译错误："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 50,
+      "en_text": "While these programs are easy to fix (remove the duplicate definition), with header files, it’s quite easy to end up in a situation where a definition in a header file gets included more than once.  This can happen when a header file #includes another header file (which is common).",
+      "en_html": "While these programs are easy to fix (remove the duplicate definition), with header files, it’s quite easy to end up in a situation where a definition in a header file gets included more than once.  This can happen when a header file #includes another header file (which is common).",
+      "zh_html": "虽然上面这些程序很容易修复（删掉重复的定义即可），但一旦用上了头文件，就很容易陷入头文件中的某个定义被包含不止一次的境地。当一个头文件 #include 另一个头文件时（这非常常见），这种情况就会发生。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 17,
+      "en_text": "In upcoming examples, we’ll define some functions inside header files.  You generally shouldn’t do this.",
+      "en_html": "In upcoming examples, we’ll define some functions inside header files.  You generally shouldn’t do this.",
+      "zh_html": "在接下来的例子中，我们会在头文件内部定义一些函数。通常情况下你不应该这样做。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 22,
+      "en_text": "We are doing so here because it is the most effective way to demonstrate some concepts using functionality we’ve already covered.",
+      "en_html": "We are doing so here because it is the most effective way to demonstrate some concepts using functionality we’ve already covered.\n",
+      "zh_html": "我们在这里这样做，是因为这是利用我们已经学过的功能来演示某些概念最有效的方式。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Consider the following academic example:",
+      "en_html": "Consider the following academic example:",
+      "zh_html": "考虑下面这个教学示例："
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 2,
+      "en_text": "square.h:",
+      "en_html": "square.h:",
+      "zh_html": "square.h："
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 2,
+      "en_text": "wave.h:",
+      "en_html": "wave.h:",
+      "zh_html": "wave.h："
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 62,
+      "en_text": "This seemingly innocent looking program won’t compile!  Here’s what’s happening.  First, main.cpp #includes square.h , which copies the definition for function getSquareSides into main.cpp .  Then main.cpp #includes wave.h , which #includes square.h itself.  This copies contents of square.h (including the definition for function getSquareSides ) into wave.h , which then gets copied into main.cpp .",
+      "en_html": "This seemingly innocent looking program won’t compile!  Here’s what’s happening.  First, <em>main.cpp</em> #includes <em>square.h</em>, which copies the definition for function <em>getSquareSides</em> into <em>main.cpp</em>.  Then <em>main.cpp</em> #includes <em>wave.h</em>, which #includes <em>square.h</em> itself.  This copies contents of <em>square.h</em> (including the definition for function <em>getSquareSides</em>) into <em>wave.h</em>, which then gets copied into <em>main.cpp</em>.",
+      "zh_html": "这个看似无害的程序无法编译！来看看发生了什么。首先，<em>main.cpp</em> #include 了 <em>square.h</em>，这把函数 <em>getSquareSides</em> 的定义复制到了 <em>main.cpp</em> 中。接着 <em>main.cpp</em> #include 了 <em>wave.h</em>，而 <em>wave.h</em> 自身又 #include 了 <em>square.h</em>。这把 <em>square.h</em> 的内容（包括函数 <em>getSquareSides</em> 的定义）复制到了 <em>wave.h</em> 中，随后又一并被复制进了 <em>main.cpp</em> 中。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Thus, after resolving all of the #includes, main.cpp ends up looking like this:",
+      "en_html": "Thus, after resolving all of the #includes, <em>main.cpp</em> ends up looking like this:",
+      "zh_html": "因此，在解析完所有的 #include 后，<em>main.cpp</em> 最终变成了这样："
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 50,
+      "en_text": "Duplicate definitions and a compile error.  Each file, individually, is fine.  However, because main.cpp ends up #including the content of square.h twice, we’ve run into problems.  If wave.h needs getSquareSides() , and main.cpp needs both wave.h and square.h , how would you resolve this issue?",
+      "en_html": "Duplicate definitions and a compile error.  Each file, individually, is fine.  However, because <em>main.cpp</em> ends up #including the content of <em>square.h</em> twice, we’ve run into problems.  If <em>wave.h</em> needs <em>getSquareSides()</em>, and <em>main.cpp</em> needs both <em>wave.h</em> and <em>square.h</em>, how would you resolve this issue?",
+      "zh_html": "出现了重复定义和编译错误。每个文件单独来看都没有问题。然而，因为 <em>main.cpp</em> 最终把 <em>square.h</em> 的内容 #include 了两次，我们就遇到了麻烦。如果 <em>wave.h</em> 需要 <em>getSquareSides()</em>，而 <em>main.cpp</em> 同时需要 <em>wave.h</em> 和 <em>square.h</em>，你该如何解决这个问题呢？"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Header guards",
+      "en_html": "Header guards",
+      "zh_html": "头文件保护（Header guards）"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 34,
+      "en_text": "The good news is that we can avoid the above problem via a mechanism called a header guard (also called an include guard ).  Header guards are conditional compilation directives that take the following form:",
+      "en_html": "The good news is that we can avoid the above problem via a mechanism called a <strong>header guard</strong> (also called an <strong>include guard</strong>).  Header guards are conditional compilation directives that take the following form:",
+      "zh_html": "好消息是，我们可以通过一种名为<strong>头文件保护（header guard）</strong>（也称为<strong>包含保护，include guard</strong>）的机制来避免上述问题。头文件保护是一组条件编译指令，形式如下："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 87,
+      "en_text": "When this header is #included, the preprocessor will check whether SOME_UNIQUE_NAME_HERE has been previously defined in this translation unit.  If this is the first time we’re including the header, SOME_UNIQUE_NAME_HERE will not have been defined.  Consequently, it #defines SOME_UNIQUE_NAME_HERE and includes the contents of the file.  If the header is included again into the same file, SOME_UNIQUE_NAME_HERE will already have been defined from the first time the contents of the header were included, and the contents of the header will be ignored (thanks to the #ifndef).",
+      "en_html": "When this header is #included, the preprocessor will check whether <em>SOME_UNIQUE_NAME_HERE</em> has been previously defined in this translation unit.  If this is the first time we’re including the header, <em>SOME_UNIQUE_NAME_HERE</em> will not have been defined.  Consequently, it #defines <em>SOME_UNIQUE_NAME_HERE</em> and includes the contents of the file.  If the header is included again into the same file, <em>SOME_UNIQUE_NAME_HERE</em> will already have been defined from the first time the contents of the header were included, and the contents of the header will be ignored (thanks to the #ifndef).",
+      "zh_html": "当这个头文件被 #include 时，预处理器会检查 <em>SOME_UNIQUE_NAME_HERE</em> 在当前翻译单元中此前是否已被定义。如果这是我们第一次包含该头文件，<em>SOME_UNIQUE_NAME_HERE</em> 尚未被定义。于是，它会 #define <em>SOME_UNIQUE_NAME_HERE</em> 并包含该文件的内容。如果该头文件被再次包含到同一个文件中，由于第一次包含头文件内容时已经定义了 <em>SOME_UNIQUE_NAME_HERE</em>，这次头文件的内容就会被忽略（多亏了 #ifndef）。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 50,
+      "en_text": "All of your header files should have header guards on them. SOME_UNIQUE_NAME_HERE can be any name you want, but by convention is set to the full filename of the header file, typed in all caps, using underscores for spaces or punctuation.  For example, square.h would have the header guard:",
+      "en_html": "All of your header files should have header guards on them.  <em>SOME_UNIQUE_NAME_HERE</em> can be any name you want, but by convention is set to the full filename of the header file, typed in all caps, using underscores for spaces or punctuation.  For example, <em>square.h</em> would have the header guard:",
+      "zh_html": "你的所有头文件都应当加上头文件保护。<em>SOME_UNIQUE_NAME_HERE</em> 可以是你想要的任何名称，但按照惯例，通常设为头文件的完整文件名，全部大写，并用下划线替换空格或标点符号。例如，<em>square.h</em> 的头文件保护会写成："
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 2,
+      "en_text": "square.h:",
+      "en_html": "square.h:",
+      "zh_html": "square.h："
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Even the standard library headers use header guards.  If you were to take a look at the iostream header file from Visual Studio, you would see:",
+      "en_html": "Even the standard library headers use header guards.  If you were to take a look at the iostream header file from Visual Studio, you would see:",
+      "zh_html": "就连标准库头文件也使用头文件保护。如果你去看一下 Visual Studio 中的 iostream 头文件，你会看到："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 90,
+      "en_text": "In large programs, it’s possible to have two separate header files (included from different directories) that end up having the same filename (e.g. directoryA\\config.h and directoryB\\config.h).  If only the filename is used for the include guard (e.g. CONFIG_H), these two files may end up using the same guard name.  If that happens, any file that includes (directly or indirectly) both config.h files will not receive the contents of the include file to be included second.  This will probably cause a compilation error.",
+      "en_html": "In large programs, it’s possible to have two separate header files (included from different directories) that end up having the same filename (e.g. directoryA\\config.h and directoryB\\config.h).  If only the filename is used for the include guard (e.g. CONFIG_H), these two files may end up using the same guard name.  If that happens, any file that includes (directly or indirectly) both config.h files will not receive the contents of the include file to be included second.  This will probably cause a compilation error.",
+      "zh_html": "在大型程序中，有可能存在两个位于不同目录但恰好文件名相同的独立头文件（例如 directoryA\\config.h 和 directoryB\\config.h）。如果只用文件名作为包含保护宏（例如 CONFIG_H），这两个文件最终可能会使用相同的保护宏名称。如果发生这种情况，任何（直接或间接）同时包含这两个 config.h 文件的文件，都将无法获取到第二个被包含的文件内容。这很可能会导致编译错误。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Because of this possibility for guard name conflicts, many developers recommend using a more complex/unique name in your header guards.  Some good suggestions are a naming convention of PROJECT_PATH_FILE_H, FILE_LARGE-RANDOM-NUMBER_H, or FILE_CREATION-DATE_H.",
+      "en_html": "Because of this possibility for guard name conflicts, many developers recommend using a more complex/unique name in your header guards.  Some good suggestions are a naming convention of PROJECT_PATH_FILE_H, FILE_LARGE-RANDOM-NUMBER_H, or FILE_CREATION-DATE_H.\n",
+      "zh_html": "由于存在这种保护宏名称冲突的可能性，许多开发者建议在头文件保护中使用更复杂/唯一的名称。一些不错的建议是采用 PROJECT_PATH_FILE_H、FILE_LARGE-RANDOM-NUMBER_H 或 FILE_CREATION-DATE_H 这样的命名约定。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Updating our previous example with header guards",
+      "en_html": "Updating our previous example with header guards",
+      "zh_html": "用头文件保护更新我们之前的示例"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Let’s return to the square.h example, using the square.h with header guards.  For good form, we’ll also add header guards to wave.h .",
+      "en_html": "Let’s return to the <em>square.h</em> example, using the <em>square.h</em> with header guards.  For good form, we’ll also add header guards to <em>wave.h</em>.",
+      "zh_html": "让我们回到 <em>square.h</em> 的例子，使用带有头文件保护的 <em>square.h</em>。为了保持良好规范，我们也为 <em>wave.h</em> 加上头文件保护。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 2,
+      "en_text": "square.h",
+      "en_html": "square.h",
+      "zh_html": "square.h"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 2,
+      "en_text": "wave.h:",
+      "en_html": "wave.h:",
+      "zh_html": "wave.h："
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 14,
+      "en_text": "After the preprocessor resolves all of the #include directives, this program looks like this:",
+      "en_html": "After the preprocessor resolves all of the #include directives, this program looks like this:",
+      "zh_html": "在预处理器解析完所有 #include 指令后，这个程序看起来像这样："
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Let’s look at how this evaluates.",
+      "en_html": "Let’s look at how this evaluates.",
+      "zh_html": "让我们看看它是如何求值的。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 38,
+      "en_text": "First, the preprocessor evaluates #ifndef SQUARE_H . SQUARE_H has not been defined yet, so the code from the #ifndef to the subsequent #endif is included for compilation. This code defines SQUARE_H , and has the definition for the getSquareSides function.",
+      "en_html": "First, the preprocessor evaluates <code>#ifndef SQUARE_H</code>. <code>SQUARE_H</code> has not been defined yet, so the code from the <code>#ifndef</code> to the subsequent <code>#endif</code> is included for compilation. This code defines <code>SQUARE_H</code>, and has the definition for the <code>getSquareSides</code> function.",
+      "zh_html": "首先，预处理器求值 <code>#ifndef SQUARE_H</code>。<code>SQUARE_H</code> 尚未被定义，因此从该 <code>#ifndef</code> 到对应的 <code>#endif</code> 之间的代码会被包含进来参与编译。这段代码定义了 <code>SQUARE_H</code>，并包含了 <code>getSquareSides</code> 函数的定义。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Later, the next #ifndef SQUARE_H is evaluated. This time, SQUARE_H is defined (because it got defined above), so the code from the #ifndef to the subsequent #endif is excluded from compilation.",
+      "en_html": "Later, the next <code>#ifndef SQUARE_H</code> is evaluated. This time, <code>SQUARE_H</code> is defined (because it got defined above), so the code from the <code>#ifndef</code> to the subsequent <code>#endif</code> is excluded from compilation.",
+      "zh_html": "随后，下一个 <code>#ifndef SQUARE_H</code> 被求值。这一次，<code>SQUARE_H</code> 已经被定义了（因为上面刚刚定义过），因此从这个 <code>#ifndef</code> 到对应的 <code>#endif</code> 之间的代码会被排除在编译之外。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 43,
+      "en_text": "Header guards prevent duplicate inclusions because the first time a guard is encountered, the guard macro isn’t defined, so the guarded content is included. Past that point, the guard macro is defined, so any subsequent copies of the guarded content are excluded.",
+      "en_html": "Header guards prevent duplicate inclusions because the first time a guard is encountered, the guard macro isn’t defined, so the guarded content is included. Past that point, the guard macro is defined, so any subsequent copies of the guarded content are excluded.",
+      "zh_html": "头文件保护之所以能防止重复包含，是因为第一次遇到保护宏时，保护宏尚未定义，因此受保护的内容会被包含进来；越过这一点后，保护宏就已经被定义了，因此后续任何受保护内容的副本都会被排除。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Header guards do not prevent a header from being included once into different code files",
+      "en_html": "Header guards do not prevent a header from being included once into different code files",
+      "zh_html": "头文件保护不会阻止头文件被分别包含进不同的代码文件"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 49,
+      "en_text": "Note that the goal of header guards is to prevent a code file from receiving more than one copy of a guarded header.  By design, header guards do not prevent a given header file from being included (once) into separate code files.  This can also cause unexpected problems.  Consider:",
+      "en_html": "Note that the goal of header guards is to prevent a code file from receiving more than one copy of a guarded header.  By design, header guards do <em>not</em> prevent a given header file from being included (once) into separate code files.  This can also cause unexpected problems.  Consider:",
+      "zh_html": "请注意，头文件保护的目标是防止单个代码文件收到超过一份受保护头文件的副本。按设计，头文件保护并<em>不会</em>阻止给定头文件被（各一次地）包含进多个不同的代码文件中。这也可能会引发意料之外的问题。考虑以下代码："
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 2,
+      "en_text": "square.h:",
+      "en_html": "square.h:",
+      "zh_html": "square.h："
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 2,
+      "en_text": "square.cpp:",
+      "en_html": "square.cpp:",
+      "zh_html": "square.cpp："
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Note that square.h is included from both main.cpp and square.cpp .  This means the contents of square.h will be included once into square.cpp and once into main.cpp .",
+      "en_html": "Note that <em>square.h</em> is included from both <em>main.cpp</em> and <em>square.cpp</em>.  This means the contents of <em>square.h</em> will be included once into <em>square.cpp</em> and once into <em>main.cpp</em>.",
+      "zh_html": "注意，<em>main.cpp</em> 和 <em>square.cpp</em> 都包含了 <em>square.h</em>。这意味着 <em>square.h</em> 的内容会被包含进 <em>square.cpp</em> 一次，也被包含进 <em>main.cpp</em> 一次。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 77,
+      "en_text": "Let’s examine why this happens in more detail.  When square.h is included from square.cpp , SQUARE_H is defined until the end of square.cpp .  This define prevents square.h from being included into square.cpp a second time (which is the point of header guards).  However, once square.cpp is finished, SQUARE_H is no longer considered defined.  This means that when the preprocessor runs on main.cpp , SQUARE_H is not initially defined in main.cpp .",
+      "en_html": "Let’s examine why this happens in more detail.  When <em>square.h</em> is included from <em>square.cpp</em>, <em>SQUARE_H</em> is defined until the end of <em>square.cpp</em>.  This define prevents <em>square.h</em> from being included into <em>square.cpp</em> a second time (which is the point of header guards).  However, once <em>square.cpp</em> is finished, <em>SQUARE_H</em> is no longer considered defined.  This means that when the preprocessor runs on <em>main.cpp</em>, <em>SQUARE_H</em> is not initially defined in <em>main.cpp</em>.",
+      "zh_html": "让我们更详细地分析为什么会这样。当从 <em>square.cpp</em> 包含 <em>square.h</em> 时，<em>SQUARE_H</em> 会一直保持已定义状态直到 <em>square.cpp</em> 结束。这个定义阻止了 <em>square.h</em> 被第二次包含进 <em>square.cpp</em>（这正是头文件保护的作用）。然而，一旦 <em>square.cpp</em> 预处理完成，<em>SQUARE_H</em> 就不再被视为已定义。这意味着当预处理器开始处理 <em>main.cpp</em> 时，<em>SQUARE_H</em> 在 <em>main.cpp</em> 中最初是未定义的。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 37,
+      "en_text": "The end result is that both square.cpp and main.cpp get a copy of the definition of getSquareSides .  This program will compile, but the linker will complain about your program having multiple definitions for identifier getSquareSides !",
+      "en_html": "The end result is that both <em>square.cpp</em> and <em>main.cpp</em> get a copy of the definition of <em>getSquareSides</em>.  This program will compile, but the linker will complain about your program having multiple definitions for identifier <em>getSquareSides</em>!",
+      "zh_html": "最终结果是，<em>square.cpp</em> 和 <em>main.cpp</em> 都得到了一份 <em>getSquareSides</em> 定义的副本。这个程序可以编译通过，但链接器会抱怨你的程序对标识符 <em>getSquareSides</em> 有多个定义！"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 30,
+      "en_text": "The best way to work around this issue is simply to put the function definition in one of the .cpp files so that the header just contains a forward declaration:",
+      "en_html": "The best way to work around this issue is simply to put the function definition in one of the .cpp files so that the header just contains a forward declaration:",
+      "zh_html": "解决这个问题的最佳方式就是把函数定义放在其中一个 .cpp 文件中，让头文件只包含前向声明："
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 2,
+      "en_text": "square.h:",
+      "en_html": "square.h:",
+      "zh_html": "square.h："
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 2,
+      "en_text": "square.cpp:",
+      "en_html": "square.cpp:",
+      "zh_html": "square.cpp："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 69,
+      "en_text": "Now when the program is compiled, function getSquareSides will have just one definition (via square.cpp ), so the linker is happy.  File main.cpp is able to call this function (even though it lives in square.cpp ) because it includes square.h , which has a forward declaration for the function (the linker will connect the call to getSquareSides from main.cpp to the definition of getSquareSides in square.cpp ).",
+      "en_html": "Now when the program is compiled, function <em>getSquareSides</em> will have just one definition (via <em>square.cpp</em>), so the linker is happy.  File <em>main.cpp</em> is able to call this function (even though it lives in <em>square.cpp</em>) because it includes <em>square.h</em>, which has a forward declaration for the function (the linker will connect the call to <em>getSquareSides</em> from <em>main.cpp</em> to the definition of <em>getSquareSides</em> in <em>square.cpp</em>).",
+      "zh_html": "现在当程序编译时，函数 <em>getSquareSides</em> 将只有一个定义（通过 <em>square.cpp</em>），因此链接器很满意。文件 <em>main.cpp</em> 能够调用这个函数（尽管它位于 <em>square.cpp</em> 中），因为它包含了 <em>square.h</em>，其中有该函数的前向声明（链接器会将 <em>main.cpp</em> 中对 <em>getSquareSides</em> 的调用连接到 <em>square.cpp</em> 中 <em>getSquareSides</em> 的定义）。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Can’t we just avoid definitions in header files?",
+      "en_html": "Can’t we just avoid definitions in header files?",
+      "zh_html": "难道我们不能干脆避免在头文件中放定义吗？"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 34,
+      "en_text": "We’ve generally told you not to include function definitions in your headers.  So you may be wondering why you should include header guards if they protect you from something you shouldn’t do.",
+      "en_html": "We’ve generally told you not to include function definitions in your headers.  So you may be wondering why you should include header guards if they protect you from something you shouldn’t do.",
+      "zh_html": "我们一直告诉你在头文件中不要包含函数定义。所以你可能会奇怪，既然头文件保护防止的是你不该做的事情，为什么还要加上头文件保护呢？"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 88,
+      "en_text": "There are quite a few cases we’ll show you in the future where it’s necessary to put non-function definitions in a header file.  For example, C++ will let you create your own types.  These custom types are typically defined in header files, so the type definitions can be propagated out to the code files that need to use them.  Without a header guard, a code file could end up with multiple (identical) copies of a given type definition, which the compiler will flag as an error.",
+      "en_html": "There are quite a few cases we’ll show you in the future where it’s necessary to put non-function definitions in a header file.  For example, C++ will let you create your own types.  These custom types are typically defined in header files, so the type definitions can be propagated out to the code files that need to use them.  Without a header guard, a code file could end up with multiple (identical) copies of a given type definition, which the compiler will flag as an error.",
+      "zh_html": "在以后我们会向你展示相当多必须在头文件中放置非函数定义的情况。例如，C++ 允许你创建自己的自定义类型。这些自定义类型通常定义在头文件中，以便类型定义能够传播到需要使用它们的代码文件中。如果没有头文件保护，一个代码文件最终可能会包含同一份类型定义的多个（完全相同的）副本，编译器会将其标记为错误。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 35,
+      "en_text": "So even though it’s not strictly necessary to have header guards at this point in the tutorial series, we’re establishing good habits now, so you don’t have to unlearn bad habits later.",
+      "en_html": "So even though it’s not strictly necessary to have header guards at this point in the tutorial series, we’re establishing good habits now, so you don’t have to unlearn bad habits later.",
+      "zh_html": "因此，尽管在本系列教程的当前阶段严格来说还不是非有头文件保护不可，但我们现在就要养成良好的习惯，免得以后还要费劲改掉坏习惯。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 2,
+      "en_text": "#pragma once",
+      "en_html": "#pragma once",
+      "zh_html": "#pragma once"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Modern compilers support a simpler, alternate form of header guards using the #pragma preprocessor directive:",
+      "en_html": "Modern compilers support a simpler, alternate form of header guards using the <code>#pragma</code> preprocessor directive:",
+      "zh_html": "现代编译器支持一种更简单、使用 <code>#pragma</code> 预处理指令的替代形式头文件保护："
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 60,
+      "en_text": "#pragma once serves the same purpose as header guards: to avoid a header file from being included multiple times.  With traditional header guards, the developer is responsible for guarding the header (by using preprocessor directives #ifndef , #define , and #endif ).  With #pragma once , we’re requesting that the compiler guard the header.  How exactly it does this is an implementation-specific detail.",
+      "en_html": "<code>#pragma once</code> serves the same purpose as header guards: to avoid a header file from being included multiple times.  With traditional header guards, the developer is responsible for guarding the header (by using preprocessor directives <code>#ifndef</code>, <code>#define</code>, and <code>#endif</code>).  With <code>#pragma once</code>, we’re requesting that the compiler guard the header.  How exactly it does this is an implementation-specific detail.",
+      "zh_html": "<code>#pragma once</code> 的作用与传统头文件保护相同：避免头文件被多次包含。使用传统头文件保护时，开发者需要自己负责保护头文件（通过使用预处理指令 <code>#ifndef</code>、<code>#define</code> 和 <code>#endif</code>）。而使用 <code>#pragma once</code> 时，我们是在请求编译器来保护该头文件。至于它具体如何实现这一点，则是特定于编译器的实现细节。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 61,
+      "en_text": "There is one known case where #pragma once will typically fail.  If a header file is copied so that it exists in multiple places on the file system, if somehow both copies of the header get included, header guards will successfully de-dupe the identical headers, but #pragma once won’t (because the compiler won’t realize they are actually identical content).",
+      "en_html": "There is one known case where <code>#pragma once</code> will typically fail.  If a header file is copied so that it exists in multiple places on the file system, if somehow both copies of the header get included, header guards will successfully de-dupe the identical headers, but <code>#pragma once</code> won’t (because the compiler won’t realize they are actually identical content).\n",
+      "zh_html": "有一个已知的情况是 <code>#pragma once</code> 通常会失效的。如果一个头文件被复制并存在于文件系统上的多个位置，且不知何故这两份头文件副本都被包含了进来，传统头文件保护能够成功对内容相同的头文件去重，但 <code>#pragma once</code> 不会（因为编译器不会意识到它们实际上内容完全相同）。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 39,
+      "en_text": "For most projects, #pragma once works fine, and many developers now prefer it because it is easier and less error-prone.  Many IDEs will also auto-include #pragma once at the top of a new header file generated through the IDE.",
+      "en_html": "For most projects, <code>#pragma once</code> works fine, and many developers now prefer it because it is easier and less error-prone.  Many IDEs will also auto-include <code>#pragma once</code> at the top of a new header file generated through the IDE.",
+      "zh_html": "对于绝大多数项目来说，<code>#pragma once</code> 工作得很好，而且现在许多开发者更喜欢它，因为它更简单且不易出错。许多 IDE 在通过 IDE 生成新头文件时也会自动在顶部包含 <code>#pragma once</code>。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 51,
+      "en_text": "The #pragma directive was designed for compiler implementers to use for whatever purposes they desire.  As such, which pragmas are supported and what meaning those pragmas have is completely implementation-specific.  With the exception of #pragma once , do not expect a pragma that works on one compiler to be supported by another.",
+      "en_html": "The <code>#pragma</code> directive was designed for compiler implementers to use for whatever purposes they desire.  As such, which pragmas are supported and what meaning those pragmas have is completely implementation-specific.  With the exception of <code>#pragma once</code>, do not expect a pragma that works on one compiler to be supported by another.\n",
+      "zh_html": "<code>#pragma</code> 指令最初就是为编译器实现者设计的，供他们按任何需求使用。因此，哪些 pragma 被支持以及这些 pragma 具有什么含义完全取决于具体实现。除了 <code>#pragma once</code> 之外，不要指望在某个编译器上有效的 pragma 也能被另一个编译器支持。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 80,
+      "en_text": "Because #pragma once is not defined by the C++ standard, it is possible that some compilers may not implement it.  For this reason, some development houses (such as Google) recommend using traditional header guards.  In this tutorial series, we will favor header guards, as they are the most conventional way to guard headers.  However, support for #pragma once is fairly ubiquitous at this point, and if you wish to use #pragma once instead, that is generally accepted in modern C++.",
+      "en_html": "Because <code>#pragma once</code> is not defined by the C++ standard, it is possible that some compilers may not implement it.  For this reason, some development houses (such as Google) recommend using traditional header guards.  In this tutorial series, we will favor header guards, as they are the most conventional way to guard headers.  However, support for <code>#pragma once</code> is fairly ubiquitous at this point, and if you wish to use <code>#pragma once</code> instead, that is generally accepted in modern C++.",
+      "zh_html": "由于 <code>#pragma once</code> 并非由 C++ 标准定义，某些编译器有可能没有实现它。出于这个原因，一些开发机构（如 Google）建议使用传统的头文件保护。在本系列教程中，我们将优先使用传统的头文件保护，因为它们是保护头文件最符合惯例的方式。不过，目前对 <code>#pragma once</code> 的支持已经相当普遍，如果你想改用 <code>#pragma once</code>，在现代 C++ 中也是普遍被接受的。"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Summary",
+      "en_html": "Summary",
+      "zh_html": "总结"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Header guards are designed to ensure that the contents of a given header file are not copied more than once into any single file, in order to prevent duplicate definitions.",
+      "en_html": "Header guards are designed to ensure that the contents of a given header file are not copied more than once into any single file, in order to prevent duplicate definitions.",
+      "zh_html": "头文件保护旨在确保给定头文件的内容不会被多次复制到任何单个文件中，从而防止重复定义。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Duplicate declarations are fine -- but even if your header file is composed of all declarations (no definitions) it’s still a best practice to include header guards.",
+      "en_html": "Duplicate <em>declarations</em> are fine -- but even if your header file is composed of all declarations (no definitions) it’s still a best practice to include header guards.",
+      "zh_html": "重复的<em>声明</em>是没问题的——但即使你的头文件完全由声明组成（没有任何定义），包含头文件保护仍然是一个最佳实践。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Note that header guards do not prevent the contents of a header file from being copied (once) into separate project files.  This is a good thing, because we often need to reference the contents of a given header from different project files.",
+      "en_html": "Note that header guards do <em>not</em> prevent the contents of a header file from being copied (once) into separate project files.  This is a good thing, because we often need to reference the contents of a given header from different project files.",
+      "zh_html": "注意，头文件保护<em>不会</em>阻止头文件的内容被（各一次地）复制到不同的项目文件中。这是一件好事，因为我们经常需要从不同的项目文件中引用某个头文件的内容。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 #1"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Add header guards to this header file:",
+      "en_html": "Add header guards to this header file:",
+      "zh_html": "为下面这个头文件添加头文件保护："
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 2,
+      "en_text": "add.h:",
+      "en_html": "add.h:",
+      "zh_html": "add.h："
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b70",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b71",
+      "tag": "div",
+      "words": 8,
+      "en_text": "2.13 How to design your first programs",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">2.13</span>How to design your first programs\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">2.13</span>如何设计你的第一个程序"
+    },
+    {
+      "id": "b72",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b73",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b74",
+      "tag": "div",
+      "words": 4,
+      "en_text": "2.11 Header files",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">2.11</span>Header files\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">2.11</span>头文件"
+    }
+  ]
+}

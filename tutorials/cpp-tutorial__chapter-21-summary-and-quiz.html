@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>21.x — 第 21 章总结与测验 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/chapter-21-summary-and-quiz/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.x — 第 21 章总结与测验</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在本章中，我们探讨了与运算符重载、重载类型转换以及拷贝构造函数相关的主题。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b2" id="sec-0" style="clear: both">总结</p>
+<p data-tx-id="b3">运算符重载是函数重载的一种变体，允许你为自己的类重载运算符。重载运算符时，应尽可能保持运算符的意图与原运算符的意图一致。如果将某个运算符应用于自定义类时其含义不够清晰直观，请改用具名函数。</p>
+<p data-tx-id="b4">运算符可以重载为普通函数、友元函数或成员函数。以下经验法则可以帮助你判断在特定情况下哪种形式最佳：</p>
+<ul>
+<li data-tx-id="b5">如果你正在重载赋值运算符（=）、下标运算符（[]）、函数调用运算符（()）或成员选择运算符（-&gt;），请将其重载为成员函数。
+</li>
+<li data-tx-id="b6">如果你正在重载一元运算符，请将其重载为成员函数。
+</li>
+<li data-tx-id="b7">如果你正在重载修改左操作数的二元运算符（例如 operator+=），在可能的情况下请将其重载为成员函数。
+</li>
+<li data-tx-id="b8">如果你正在重载不修改左操作数的二元运算符（例如 operator+），请将其重载为普通函数或友元函数。
+</li>
+</ul>
+<p data-tx-id="b9">类型转换可以被重载以提供转换函数，用于显式或隐式地将你的类转换为另一种类型。</p>
+<p data-tx-id="b10">拷贝构造函数是一种特殊的构造函数，用于从同一类型的另一个对象初始化一个对象。拷贝构造函数用于同类型对象的直接/统一初始化、拷贝初始化（Fraction f = Fraction(5,3)），以及按值传递或按值返回形参时。</p>
+<p data-tx-id="b11">如果你没有提供拷贝构造函数，编译器会为你创建一个。编译器提供的拷贝构造函数将使用逐成员初始化（memberwise initialization），即副本的每个成员都由原成员初始化。出于优化目的，拷贝构造函数可能会被省略（elided），即使它带有副作用也是如此，因此不要依赖拷贝构造函数一定会实际执行。</p>
+<p data-tx-id="b12">构造函数默认被视为转换构造函数，这意味着编译器会使用它们将其他类型的对象隐式转换为你的类的对象。你可以通过在构造函数前使用 explicit 关键字来避免这种情况。如果需要，你还可以在类中删除函数（包括拷贝构造函数和重载赋值运算符），如果调用了已删除的函数，将导致编译错误。</p>
+<p data-tx-id="b13">赋值运算符可以被重载，以允许对你的类进行赋值。如果你没有提供重载的赋值运算符，编译器会为你创建一个。重载的赋值运算符应当始终包含自赋值检查（除非它天然就能处理自赋值，或者你使用了拷贝并交换惯用法）。</p>
+<p data-tx-id="b14">新手程序员经常混淆何时使用赋值运算符、何时使用拷贝构造函数，但其实相当直接：</p>
+<ul>
+<li data-tx-id="b15">如果在拷贝发生之前必须先创建一个新对象，则使用拷贝构造函数（注意：这包括按值传递或按值返回对象）。
+</li>
+<li data-tx-id="b16">如果在拷贝发生之前不需要创建新对象，则使用赋值运算符。
+</li>
+</ul>
+<p data-tx-id="b17">默认情况下，编译器提供的拷贝构造函数和赋值运算符执行逐成员初始化或赋值，即浅拷贝（shallow copy）。如果你的类动态分配了内存，这很可能会导致问题，因为多个对象最终会指向同一块已分配的内存。在这种情况下，你需要显式定义这些函数以执行深拷贝（deep copy）。更好的做法是，如果可以的话避免自己手动管理内存，改用标准库中的类。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-1" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b19" style="clear: both">问题 #1</p>
+<ol start="1">
+<li data-tx-id="b20">假设 <code>Point</code> 是一个类，<code>point</code> 是该类的一个实例，对于以下运算符，你应该使用普通/友元函数重载还是成员函数重载？
+</li>
+</ol>
+<p data-tx-id="b21">a) <code>point + point</code></p>
+<p data-tx-id="b22"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none"><p data-tx-id="b23">二元 <code>operator+</code> 最好实现为普通/友元函数。</p></div>
+<p data-tx-id="b24">b) <code>-point</code></p>
+<p data-tx-id="b25"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none"><p data-tx-id="b26">一元 <code>operator-</code> 最好实现为成员函数。</p></div>
+<p data-tx-id="b27">c) <code>std::cout &lt;&lt; point</code></p>
+<p data-tx-id="b28"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none"><p data-tx-id="b29"><code>operator&lt;&lt;</code> 必须实现为普通/友元函数。</p></div>
+<p data-tx-id="b30">d) <code>point = 5;</code></p>
+<p data-tx-id="b31"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none"><p data-tx-id="b32"><code>operator=</code> 必须实现为成员函数。</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b33" style="clear: both">问题 #2</p>
+<p data-tx-id="b34">编写一个名为 Average 的类，用于追踪传递给它的所有整数的平均值。使用两个成员：第一个成员应为 <code>std::int32_t</code> 类型，用于记录迄今为止见过的所有数字之和；第二个成员用于记录迄今为止见过的数字个数。你可以将它们相除来求得平均值。</p>
+<p data-tx-id="b35">a) 编写以下程序运行所需的所有函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+	Average avg{};
+	std::cout &lt;&lt; avg &lt;&lt; '\n';
+	
+	avg += 4;
+	std::cout &lt;&lt; avg &lt;&lt; '\n'; // 4 / 1 = 4
+	
+	avg += 8;
+	std::cout &lt;&lt; avg &lt;&lt; '\n'; // (4 + 8) / 2 = 6
+
+	avg += 24;
+	std::cout &lt;&lt; avg &lt;&lt; '\n'; // (4 + 8 + 24) / 3 = 12
+
+	avg += -10;
+	std::cout &lt;&lt; avg &lt;&lt; '\n'; // (4 + 8 + 24 - 10) / 4 = 6.5
+
+	(avg += 6) += 10; // 2 calls chained together
+	std::cout &lt;&lt; avg &lt;&lt; '\n'; // (4 + 8 + 24 - 10 + 6 + 10) / 6 = 7
+
+	Average copy{ avg };
+	std::cout &lt;&lt; copy &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b36">并产生如下结果：</p>
+<pre>0
+4
+6
+12
+6.5
+7
+7
+</pre>
+<p data-tx-id="b37"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;cstdint&gt; // for fixed width integers
+
+class Average
+{
+private:
+	std::int32_t m_total{ 0 }; // the sum of all numbers we've seen so far
+	int m_numbers{ 0 }; // the count of numbers we've seen so far
+
+public:
+	Average()
+	{
+	}
+
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Average&amp; average)
+	{
+        // Handle case where we haven't seen any numbers yet
+		if (average.m_numbers == 0)
+		{
+			out &lt;&lt; 0;
+			return out;
+		}
+
+		// Our average is the sum of the numbers we've seen divided by the count of the numbers we've seen
+		// We need to remember to do a floating point division here, not an integer division
+		out &lt;&lt; static_cast&lt;double&gt;(average.m_total) / average.m_numbers;
+
+		return out;
+	}
+
+	// Because operator+= modifies its left operand, we'll write it as a member
+	Average&amp; operator+=(std::int32_t num)
+	{
+		// Increment our total by the new number
+		m_total += num;
+		// And increase the count by 1
+		++m_numbers;
+
+		// return *this in case someone wants to chain +='s together
+		return *this;
+	}
+};
+
+int main()
+{
+	Average avg{};
+	std::cout &lt;&lt; avg &lt;&lt; '\n';
+
+	avg += 4;
+	std::cout &lt;&lt; avg &lt;&lt; '\n';
+	
+	avg += 8;
+	std::cout &lt;&lt; avg &lt;&lt; '\n';
+
+	avg += 24;
+	std::cout &lt;&lt; avg &lt;&lt; '\n';
+
+	avg += -10;
+	std::cout &lt;&lt; avg &lt;&lt; '\n';
+
+	(avg += 6) += 10; // 2 calls chained together
+	std::cout &lt;&lt; avg &lt;&lt; '\n';
+
+	Average copy{ avg };
+	std::cout &lt;&lt; copy &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+</div>
+<p data-tx-id="b38">b) 你是否应该为这个类提供用户自定义的拷贝构造函数或赋值运算符？</p>
+<p data-tx-id="b39"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none">
+<p data-tx-id="b40">不需要。因为在这里使用逐成员初始化/拷贝就完全没问题，所以使用编译器提供的默认版本是可以接受的。
+</p></div>
+<p data-tx-id="b41">c) 为什么使用 <code>std::int32_t</code> 而不是 <code>int</code>？</p>
+<p data-tx-id="b42"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_6" style="display:none">
+<p data-tx-id="b43"><code>int</code> 在某些平台上可能是 16 位的，这意味着我们的 <code>Average</code> 对象的分子最大值只能达到 32,767。使用 <code>std::int32_t</code> 可以保证拥有 32 位整型值，为我们提供大得多的数值范围。
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b44" style="clear: both">问题 #3</p>
+<p data-tx-id="b45">从零开始编写你自己的整数数组类，命名为 <code>IntArray</code>（不要使用 std::array 或 std::vector）。用户在创建数组时应传入数组大小，且数组应为动态分配。使用 assert 语句防范无效数据。创建使以下程序正常运行所需的任何构造函数或重载运算符：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+IntArray fillArray()
+{
+	IntArray a(5);
+
+	a[0] = 5;
+	a[1] = 8;
+	a[2] = 2;
+	a[3] = 3;
+	a[4] = 6;
+
+	return a;
+}
+
+int main()
+{
+	IntArray a{ fillArray() };
+
+	std::cout &lt;&lt; a &lt;&lt; '\n';
+
+	auto&amp; ref{ a }; // we're using this reference to avoid compiler self-assignment errors
+	a = ref;
+
+	IntArray b(1);
+	b = a;
+
+	a[4] = 7;
+
+	std::cout &lt;&lt; b &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b46">该程序应当输出：</p>
+<pre>5 8 2 3 6
+5 8 2 3 6
+</pre>
+<p data-tx-id="b47"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_7'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_7" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;cassert&gt; // for assert
+
+class IntArray
+{
+private:
+	int m_length{ 0 };
+	int* m_array{ nullptr };
+
+public:
+	explicit IntArray(int length)
+		: m_length{ length }
+	{
+		assert(length &gt; 0 &amp;&amp; "IntArray length should be a positive integer");
+
+		m_array = new int[static_cast&lt;std::size_t&gt;(m_length)] {};
+	}
+
+	// Copy constructor that does a deep copy
+	IntArray(const IntArray&amp; array)
+		: m_length{ array.m_length }
+	{
+		// Allocate a new array
+		m_array = new int[static_cast&lt;std::size_t&gt;(m_length)] {};
+
+		// Copy elements from original array to new array
+		for (int count{ 0 }; count &lt; array.m_length; ++count)
+			m_array[count] = array.m_array[count];
+	}
+
+	~IntArray()
+	{
+		delete[] m_array;
+	}
+
+	// If you're getting crazy values here you probably forgot to do a deep copy in your copy constructor
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const IntArray&amp; array)
+	{
+		for (int count{ 0 }; count &lt; array.m_length; ++count)
+		{
+			out &lt;&lt; array.m_array[count] &lt;&lt; ' ';
+		}
+		return out;
+	}
+
+	int&amp; operator[] (const int index)
+	{
+		assert(index &gt;= 0);
+		assert(index &lt; m_length);
+		return m_array[index];
+	}
+
+	// Assignment operator that does a deep copy
+	IntArray&amp; operator= (const IntArray&amp; array)
+	{
+		// self-assignment guard
+		if (this == &amp;array)
+			return *this;
+
+		// If this array already exists, delete it so we don't leak memory
+		delete[] m_array;
+
+		m_length = array.m_length;
+
+		// Allocate a new array
+		m_array = new int[static_cast&lt;std::size_t&gt;(m_length)] {};
+
+		// Copy elements from original array to new array
+		for (int count{ 0 }; count &lt; array.m_length; ++count)
+			m_array[count] = array.m_array[count];
+
+		return *this;
+	}
+
+};
+
+IntArray fillArray()
+{
+	IntArray a(5);
+	a[0] = 5;
+	a[1] = 8;
+	a[2] = 2;
+	a[3] = 3;
+	a[4] = 6;
+
+	return a;
+}
+
+int main()
+{
+	IntArray a{ fillArray() };
+
+	// If you're getting crazy values here you probably forgot to do a deep copy in your copy constructor
+	std::cout &lt;&lt; a &lt;&lt; '\n';
+
+	auto&amp; ref{ a }; // we're using this reference to avoid compiler self-assignment errors
+	a = ref;
+
+	IntArray b(1);
+	b = a;
+
+	a[4] = 7; // change value in a, b should not change
+
+	// If you're getting crazy values here you probably forgot to do self-assignment check
+	// If b ends in 7, you probably forgot to do a deep copy in your copy assignment
+	std::cout &lt;&lt; b &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b48" style="clear: both">问题 #4</p>
+<p data-tx-id="b49">附加题：这道题稍微有点棘手。</p>
+<p data-tx-id="b50">浮点数是带有小数点的数字，其小数点后的位数可以变化。定点数（fixed point number）是带有小数部分的数字，其小数部分的位数是固定的。</p>
+<p data-tx-id="b51">在本次测验中，我们将编写一个类来实现带有两位小数的定点数（例如 12.34、3.00 或 1278.99）。假设该类的取值范围应为 -32768.99 到 32767.99，小数部分应能保存任意两位数字，我们不希望出现精度误差，并且希望节省空间。</p>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b52" style="clear: both">&gt; 步骤 #1</p>
+<p data-tx-id="b53">你认为我们应该使用什么类型的成员变量来实现小数点后有 2 位数字的定点数？（请确保先阅读答案再继续下面的问题）</p>
+<p data-tx-id="b54"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_8'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_8" style="display:none">
+<p data-tx-id="b55">实现定点数的方法有很多。因为定点数本质上是浮点数的一个特例（小数点后的位数固定而非可变），使用浮点数似乎是一个显而易见的选择。但是浮点数存在精度问题。当小数位数固定时，我们可以合理地枚举所有可能的小数值（在我们的例子中是 .00 到 .99），因此使用存在精度问题的数据类型并不是最佳选择。</p>
+<p data-tx-id="b56">更好的解决方案是使用一个 16 位有符号整数来保存数字的整数部分，并使用一个 8 位有符号整数来保存小数部分。
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b57" style="clear: both">&gt; 步骤 #2</p>
+<p data-tx-id="b58">编写一个名为 <code>FixedPoint2</code> 的类，实现上一题中推荐的方案。如果数字的整数部分和小数部分中的任意一个（或两者）为负，则整个数字应被视为负数。提供以下程序运行所需的重载运算符和构造函数。暂时不用担心小数部分越界（&gt;99 或 &lt;-99）的情况。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+	FixedPoint2 a{ 34, 56 };
+	std::cout &lt;&lt; a &lt;&lt; '\n';
+	std::cout &lt;&lt; static_cast&lt;double&gt;(a) &lt;&lt; '\n';
+	assert(static_cast&lt;double&gt;(a) == 34.56);
+
+	FixedPoint2 b{ -2, 8 };
+	assert(static_cast&lt;double&gt;(b) == -2.08);
+
+	FixedPoint2 c{ 2, -8 };
+	assert(static_cast&lt;double&gt;(c) == -2.08);
+
+	FixedPoint2 d{ -2, -8 };
+	assert(static_cast&lt;double&gt;(d) == -2.08);
+
+	FixedPoint2 e{ 0, -5 };
+	assert(static_cast&lt;double&gt;(e) == -0.05);
+
+	FixedPoint2 f{ 0, 10 };
+	assert(static_cast&lt;double&gt;(f) == 0.1);
+    
+	return 0;
+}</code></pre>
+<p data-tx-id="b59">该程序应当产生如下结果：</p>
+<pre>34.56
+34.56
+</pre>
+<p data-tx-id="b60">提示：要输出你的数字，请将其 static_cast 为 double。</p>
+<p data-tx-id="b61"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_9'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_9" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;cstdint&gt; // for fixed width integers
+#include &lt;iostream&gt;
+
+class FixedPoint2
+{
+private:
+	std::int16_t m_base{}; // here's our non-fractional part
+	std::int8_t m_decimal{}; // here's our factional part
+
+public:
+	FixedPoint2(std::int16_t base = 0, std::int8_t decimal = 0)
+		: m_base{ base }, m_decimal{ decimal }
+	{
+		// If either (or both) of the non-fractional and fractional part of the number are negative, the number should be treated as negative
+		if (m_base &lt; 0 || m_decimal &lt; 0)
+		{
+			// Make sure base is negative
+			if (m_base &gt; 0)
+				m_base = -m_base;
+			// Make sure decimal is negative
+			if (m_decimal &gt; 0)
+				m_decimal = -m_decimal;
+		}
+	}
+
+	explicit operator double() const
+	{
+		return m_base + (static_cast&lt;double&gt;(m_decimal) / 100);
+	}
+};
+
+// This doesn't require access to the internals of the class, so it can be defined outside the class
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const FixedPoint2&amp; fp)
+{
+	out &lt;&lt; static_cast&lt;double&gt;(fp);
+	return out;
+}
+
+int main()
+{
+	FixedPoint2 a{ 34, 56 };
+	std::cout &lt;&lt; a &lt;&lt; '\n';
+	std::cout &lt;&lt; static_cast&lt;double&gt;(a) &lt;&lt; '\n';
+	assert(static_cast&lt;double&gt;(a) == 34.56);
+
+	FixedPoint2 b{ -2, 8 };
+	assert(static_cast&lt;double&gt;(b) == -2.08);
+
+	FixedPoint2 c{ 2, -8 };
+	assert(static_cast&lt;double&gt;(c) == -2.08);
+
+	FixedPoint2 d{ -2, -8 };
+	assert(static_cast&lt;double&gt;(d) == -2.08);
+
+	FixedPoint2 e{ 0, -5 };
+	assert(static_cast&lt;double&gt;(e) == -0.05);
+
+	FixedPoint2 f{ 0, 10 };
+	assert(static_cast&lt;double&gt;(f) == 0.1);
+    
+	return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b62" style="clear: both">&gt; 步骤 #3</p>
+<p data-tx-id="b63">现在让我们处理小数部分越界的情况。这里有两种合理的策略：</p>
+<ul>
+<li data-tx-id="b64">截断（Clamp）小数部分（如果 &gt;99，则设为 99）。
+</li>
+<li data-tx-id="b65">将溢出视为有效进位（如果 &gt;99，则减去 100 并向整数部分加 1）。
+</li>
+</ul>
+<p data-tx-id="b66">在本练习中，我们将把小数溢出视为有效进位，因为这在下一步中会很有用。</p>
+<p data-tx-id="b67">以下代码应当能够运行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+// You will need to make testDecimal a friend of FixedPoint2
+// so the function can access the private members of FixedPoint2
+bool testDecimal(const FixedPoint2 &amp;fp)
+{
+    if (fp.m_base &gt;= 0)
+        return fp.m_decimal &gt;= 0 &amp;&amp; fp.m_decimal &lt; 100;
+    else
+        return fp.m_decimal &lt;= 0 &amp;&amp; fp.m_decimal &gt; -100;
+}
+
+int main()
+{
+	FixedPoint2 a{ 1, 104 };
+	std::cout &lt;&lt; a &lt;&lt; '\n';
+	std::cout &lt;&lt; static_cast&lt;double&gt;(a) &lt;&lt; '\n';
+	assert(static_cast&lt;double&gt;(a) == 2.04);
+	assert(testDecimal(a));
+
+	FixedPoint2 b{ 1, -104 };
+	assert(static_cast&lt;double&gt;(b) == -2.04);
+	assert(testDecimal(b));
+
+	FixedPoint2 c{ -1, 104 };
+	assert(static_cast&lt;double&gt;(c) == -2.04);
+	assert(testDecimal(c));
+
+	FixedPoint2 d{ -1, -104 };
+	assert(static_cast&lt;double&gt;(d) == -2.04);
+	assert(testDecimal(d));
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b68">并产生输出：</p>
+<pre>2.04
+2.04
+</pre>
+<p data-tx-id="b69"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_10'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_10" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;cstdint&gt; // for fixed width integers
+#include &lt;iostream&gt;
+
+class FixedPoint2
+{
+private:
+	std::int16_t m_base{}; // here's our non-fractional part
+	std::int8_t m_decimal{}; // here's our factional part
+
+public:
+	FixedPoint2(std::int16_t base = 0, std::int8_t decimal = 0)
+		: m_base{ base }, m_decimal{ decimal }
+	{
+		// If either (or both) of the non-fractional and fractional part of the number are negative, the number should be treated as negative
+		if (m_base &lt; 0 || m_decimal &lt; 0)
+		{
+			// Make sure base is negative
+			if (m_base &gt; 0)
+				m_base = -m_base;
+			// Make sure decimal is negative
+			if (m_decimal &gt; 0)
+				m_decimal = -m_decimal;
+		}
+
+		// If decimal is out of bounds (in either direction),
+		// adjust the decimal so it's in bounds,
+		// and adjust base to account for the number of units removed from the decimal
+		// h/t to reader David Pinheiro for simplifying this
+		m_base += m_decimal / 100;    // integer division
+		m_decimal = m_decimal % 100;  // integer remainder
+	}
+
+	explicit operator double() const
+	{
+		return m_base + (static_cast&lt;double&gt;(m_decimal) / 100);
+	}
+
+	friend bool testDecimal(const FixedPoint2 &amp;fp);
+};
+
+// This doesn't require access to the internals of the class, so it can be defined outside the class
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const FixedPoint2&amp; fp)
+{
+	out &lt;&lt; static_cast&lt;double&gt;(fp);
+	return out;
+}
+
+// You will need to make testDecimal a friend of FixedPoint2
+// so the function can access the private members of FixedPoint2
+bool testDecimal(const FixedPoint2 &amp;fp)
+{
+	if (fp.m_base &gt;= 0)
+		return fp.m_decimal &gt;= 0 &amp;&amp; fp.m_decimal &lt; 100;
+	else
+		return fp.m_decimal &lt;= 0 &amp;&amp; fp.m_decimal &gt; -100;
+}
+
+int main()
+{
+	FixedPoint2 a{ 1, 104 };
+	std::cout &lt;&lt; a &lt;&lt; '\n';
+	std::cout &lt;&lt; static_cast&lt;double&gt;(a) &lt;&lt; '\n';
+	assert(static_cast&lt;double&gt;(a) == 2.04);
+	assert(testDecimal(a));
+
+	FixedPoint2 b{ 1, -104 };
+	assert(static_cast&lt;double&gt;(b) == -2.04);
+	assert(testDecimal(b));
+
+	FixedPoint2 c{ -1, 104 };
+	assert(static_cast&lt;double&gt;(c) == -2.04);
+	assert(testDecimal(c));
+
+	FixedPoint2 d{ -1, -104 };
+	assert(static_cast&lt;double&gt;(d) == -2.04);
+	assert(testDecimal(d));
+
+	return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b70" style="clear: both">&gt; 步骤 #4</p>
+<p data-tx-id="b71">现在添加一个接受 double 的构造函数。以下程序应当能够运行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+	FixedPoint2 a{ 0.01 };
+	assert(static_cast&lt;double&gt;(a) == 0.01);
+
+	FixedPoint2 b{ -0.01 };
+	assert(static_cast&lt;double&gt;(b) == -0.01);
+
+	FixedPoint2 c{ 1.9 }; // make sure we handle single digit decimal
+	assert(static_cast&lt;double&gt;(c) == 1.9);
+    
+	FixedPoint2 d{ 5.01 }; // stored as 5.0099999... so we'll need to round this
+	assert(static_cast&lt;double&gt;(d) == 5.01);
+
+	FixedPoint2 e{ -5.01 }; // stored as -5.0099999... so we'll need to round this
+	assert(static_cast&lt;double&gt;(e) == -5.01);
+
+	// Handle case where the argument's decimal rounds to 100 (need to increase base by 1)
+	FixedPoint2 f { 106.9978 }; // should be stored with base 107 and decimal 0
+	assert(static_cast&lt;double&gt;(f) == 107.0);
+
+	// Handle case where the argument's decimal rounds to -100 (need to decrease base by 1)
+	FixedPoint2 g { -106.9978 }; // should be stored with base -107 and decimal 0
+	assert(static_cast&lt;double&gt;(g) == -107.0);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b72">建议：这一步会有点棘手。请分三步完成：首先，解决 double 形参可以直接精确表示的情况（上面的变量 <code>a</code> 到 <code>c</code>）；接着，更新你的代码以处理 double 形参存在舍入误差的情况（变量 <code>d</code> 和 <code>e</code>）；变量 <code>f</code> 和 <code>g</code> 则应该由我们在上一步中添加的溢出处理逻辑自动处理。</p>
+<p data-tx-id="b73">针对所有情况：<a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, '显示提示', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b74">提示：你可以通过乘以 10 将小数点右侧的一位数字移动到小数点左侧。乘以 100 则可以移动两位。</p></div>
+<p data-tx-id="b75">针对变量 <code>a</code> 到 <code>c</code>：<a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_1'), this, '显示提示', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_1" style="display:none; margin-bottom: 1em"><p data-tx-id="b76">提示：你可以通过将 double 静态转换为整数来获取其整数部分。要获取小数部分，可以减去整数部分。</p></div>
+<p data-tx-id="b77">针对变量 <code>d</code> 和 <code>e</code>：<a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_2'), this, '显示提示', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_2" style="display:none; margin-bottom: 1em"><p data-tx-id="b78">提示：你可以使用 <code>std::round()</code> 函数（包含在头文件 <code>&lt;cmath&gt;</code> 中）对小数点左侧的数字进行四舍五入，并使用 <code>std::trunc()</code> 对数字（向零方向）取整。</p></div>
+<p data-tx-id="b79"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_11'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_11" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdint&gt; // for fixed width integers
+#include &lt;iostream&gt;
+
+class FixedPoint2
+{
+private:
+	std::int16_t m_base{}; // here's our non-fractional part
+	std::int8_t m_decimal{}; // here's our factional part
+
+public:
+	FixedPoint2(std::int16_t base = 0, std::int8_t decimal = 0)
+		: m_base{ base }, m_decimal{ decimal }
+	{
+		// If either (or both) of the non-fractional and fractional part of the number are negative, the number should be treated as negative
+		if (m_base &lt; 0 || m_decimal &lt; 0)
+		{
+			// Make sure base is negative
+			if (m_base &gt; 0)
+				m_base = -m_base;
+			// Make sure decimal is negative
+			if (m_decimal &gt; 0)
+				m_decimal = -m_decimal;
+		}
+
+		// If decimal is out of bounds (in either direction),
+		// adjust the decimal so it's in bounds,
+		// and adjust base to account for the number of units removed from the decimal
+		// h/t to reader David Pinheiro for simplifying this
+		m_base += m_decimal / 100;    // integer division
+		m_decimal = m_decimal % 100;  // integer remainder
+	}
+
+	// We'll delegate to the prior constructor so we don't have to duplicate the negative number and overflow handling logic
+	FixedPoint2(double d) :
+		FixedPoint2(
+			static_cast&lt;std::int16_t&gt;(std::trunc(d)),
+			static_cast&lt;std::int8_t&gt;(std::round(d * 100) - std::trunc(d) * 100)
+		)
+	{
+	}
+
+	explicit operator double() const
+	{
+		return m_base + (static_cast&lt;double&gt;(m_decimal) / 100);
+	}
+};
+
+// This doesn't require access to the internals of the class, so it can be defined outside the class
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const FixedPoint2&amp; fp)
+{
+	out &lt;&lt; static_cast&lt;double&gt;(fp);
+	return out;
+}
+
+int main()
+{
+	FixedPoint2 a{ 0.01 };
+	std::cout &lt;&lt; a &lt;&lt; '\n';
+	assert(static_cast&lt;double&gt;(a) == 0.01);
+
+	FixedPoint2 b{ -0.01 };
+	assert(static_cast&lt;double&gt;(b) == -0.01);
+
+	FixedPoint2 c{ 1.9 }; // make sure we handle single digit decimal
+	assert(static_cast&lt;double&gt;(c) == 1.9);
+    
+	FixedPoint2 d{ 5.01 }; // stored as 5.0099999... so we'll need to round this
+	assert(static_cast&lt;double&gt;(d) == 5.01);
+
+	FixedPoint2 e{ -5.01 }; // stored as -5.0099999... so we'll need to round this
+	assert(static_cast&lt;double&gt;(e) == -5.01);
+
+	// Handle case where the argument's decimal rounds to 100 (need to increase base by 1)
+	FixedPoint2 f { 106.9978 }; // should be stored with base 107 and decimal 0
+	assert(static_cast&lt;double&gt;(f) == 107.0);
+
+	// Handle case where the argument's decimal rounds to -100 (need to decrease base by 1)
+	FixedPoint2 g { -106.9978 }; // should be stored with base -107 and decimal 0
+	assert(static_cast&lt;double&gt;(g) == -107.0);
+
+	return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b80" style="clear: both">&gt; 步骤 #5</p>
+<p data-tx-id="b81">重载 <code>operator==</code>、<code>operator&gt;&gt;</code>、<code>operator-</code>（一元）和 <code>operator+</code>（二元）。</p>
+<p data-tx-id="b82">以下程序应当能够运行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+	assert(FixedPoint2{ 0.75 } == FixedPoint2{ 0.75 });    // Test equality true
+	assert(!(FixedPoint2{ 0.75 } == FixedPoint2{ 0.76 })); // Test equality false
+    
+	// Test additional cases -- h/t to reader Sharjeel Safdar for these test cases
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 1.98 });    // both positive, no decimal overflow
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 2.25 });    // both positive, with decimal overflow
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -1.98 }); // both negative, no decimal overflow
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -2.25 }); // both negative, with decimal overflow
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -0.48 });  // second negative, no decimal overflow
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -0.75 });  // second negative, possible decimal overflow
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 0.48 });   // first negative, no decimal overflow
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 0.75 });   // first negative, possible decimal overflow
+    
+	FixedPoint2 a{ -0.48 };
+	assert(static_cast&lt;double&gt;(a) == -0.48);
+	assert(static_cast&lt;double&gt;(-a) == 0.48);
+
+	std::cout &lt;&lt; "Enter a number: "; // enter 5.678
+	std::cin &gt;&gt; a;
+	std::cout &lt;&lt; "You entered: " &lt;&lt; a &lt;&lt; '\n';
+	assert(static_cast&lt;double&gt;(a) == 5.68);
+	
+	return 0;
+}</code></pre>
+<p data-tx-id="b83"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_3'), this, '显示提示', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_3" style="display:none; margin-bottom: 1em"><p data-tx-id="b84">提示：利用 double 转换将两个 <code>FixedPoint2</code> 相加，对结果求和，然后再转换回 <code>FixedPoint2</code>。这能优雅地处理溢出的小数。</p></div>
+<p data-tx-id="b85"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_4'), this, '显示提示', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_4" style="display:none; margin-bottom: 1em"><p data-tx-id="b86">提示：对于 <code>operator&gt;&gt;</code>，使用你的 double 构造函数创建一个 <code>FixedPoint2</code> 类型的匿名对象，并将其赋值给你的 <code>FixedPoint2</code> 函数形参。</p></div>
+<p data-tx-id="b87"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_12'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_12" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;cmath&gt;
+#include &lt;cstdint&gt; // for fixed width integers
+#include &lt;iostream&gt;
+
+class FixedPoint2
+{
+private:
+	std::int16_t m_base{}; // here's our non-fractional part
+	std::int8_t m_decimal{}; // here's our factional part
+
+public:
+	FixedPoint2(std::int16_t base = 0, std::int8_t decimal = 0)
+		: m_base{ base }, m_decimal{ decimal }
+	{
+		// If either (or both) of the non-fractional and fractional part of the number are negative, the number should be treated as negative
+		if (m_base &lt; 0 || m_decimal &lt; 0)
+		{
+			// Make sure base is negative
+			if (m_base &gt; 0)
+				m_base = -m_base;
+			// Make sure decimal is negative
+			if (m_decimal &gt; 0)
+				m_decimal = -m_decimal;
+		}
+
+		// If decimal is out of bounds (in either direction),
+		// adjust the decimal so it's in bounds,
+		// and adjust base to account for the number of units removed from the decimal
+		// h/t to reader David Pinheiro for simplifying this
+		m_base += m_decimal / 100;    // integer division
+		m_decimal = m_decimal % 100;  // integer remainder
+	}
+
+	FixedPoint2(double d) :
+		FixedPoint2(
+			static_cast&lt;std::int16_t&gt;(std::trunc(d)),
+			static_cast&lt;std::int8_t&gt;(std::round(d * 100) - std::trunc(d) * 100)
+		)
+	{
+	}
+
+	explicit operator double() const
+	{
+		return m_base + (static_cast&lt;double&gt;(m_decimal) / 100);
+	}
+
+	friend bool operator==(const FixedPoint2&amp; fp1, const FixedPoint2&amp; fp2)
+	{
+		return fp1.m_base == fp2.m_base &amp;&amp; fp1.m_decimal == fp2.m_decimal;
+	}
+
+	FixedPoint2 operator-() const
+	{
+		// Cast to double, make the double negative, then convert back to FixedPoint2
+		// h/t to reader EmtyC for this version
+		return FixedPoint2{ -static_cast&lt;double&gt;(*this) };
+	}
+};
+
+// This doesn't require access to the internals of the class, so it can be defined outside the class
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const FixedPoint2&amp; fp)
+{
+	out &lt;&lt; static_cast&lt;double&gt;(fp);
+	return out;
+}
+
+std::istream&amp; operator&gt;&gt;(std::istream&amp; in, FixedPoint2&amp; fp)
+{
+	double d{};
+	in &gt;&gt; d;
+	fp = FixedPoint2{ d };
+
+	return in;
+}
+
+FixedPoint2 operator+(const FixedPoint2&amp; fp1, const FixedPoint2&amp; fp2)
+{
+	return FixedPoint2{ static_cast&lt;double&gt;(fp1) + static_cast&lt;double&gt;(fp2) };
+}
+
+int main()
+{
+	assert(FixedPoint2{ 0.75 } == FixedPoint2{ 0.75 });    // Test equality true
+	assert(!(FixedPoint2{ 0.75 } == FixedPoint2{ 0.76 })); // Test equality false
+    
+	// Test additional cases -- h/t to reader Sharjeel Safdar for these test cases
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 1.98 });    // both positive, no decimal overflow
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 2.25 });    // both positive, with decimal overflow
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -1.98 }); // both negative, no decimal overflow
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -2.25 }); // both negative, with decimal overflow
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -0.48 });  // second negative, no decimal overflow
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -0.75 });  // second negative, possible decimal overflow
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 0.48 });   // first negative, no decimal overflow
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 0.75 });   // first negative, possible decimal overflow
+    
+	FixedPoint2 a{ -0.48 };
+	assert(static_cast&lt;double&gt;(a) == -0.48);
+	assert(static_cast&lt;double&gt;(-a) == 0.48);
+
+	std::cout &lt;&lt; "Enter a number: "; // enter 5.678
+	std::cin &gt;&gt; a;
+	std::cout &lt;&lt; "You entered: " &lt;&lt; a &lt;&lt; '\n';
+	assert(static_cast&lt;double&gt;(a) == 5.68);
+	
+	return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-21-project.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b88">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b89"><span class="nav-button-lesson-number">21.y</span>第 21 章项目实战
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__overloading-operators-and-function-templates.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b91">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b92"><span class="nav-button-lesson-number">21.14</span>重载运算符与函数模板
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

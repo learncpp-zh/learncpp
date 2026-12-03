@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""Build local interactive HTML pages and index.html from cleaned templates & extracted translations."""
+
+import html as html_lib
+import json
+import re
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+from bs4 import BeautifulSoup
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+CLEAN_DIR = BASE_DIR / "cleaned_html"
+EXTRACTED_DIR = BASE_DIR / "extracted"
+OUT_DIR = BASE_DIR / "tutorials"
+MANIFEST_PATH = BASE_DIR / "manifest.json"
+INDEX_PATH = BASE_DIR / "index.html"
+
+
+def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map: dict | None = None) -> dict:
+    clean_path = CLEAN_DIR / fname
+    ext_path = EXTRACTED_DIR / (Path(fname).stem + ".json")
+    if not clean_path.exists() or not ext_path.exists():
+        return {"filename": fname, "translated": False, "progress": "0/0"}
+
+    ext = json.loads(ext_path.read_text(encoding="utf-8"))
+    soup = BeautifulSoup(clean_path.read_text(encoding="utf-8"), "lxml")
+
+    zh_map = {b["id"]: b["zh_html"] for b in ext["blocks"] if b.get("zh_html")}
+    for el in soup.find_all(attrs={"data-tx-id": True}):
+        tx_id = el["data-tx-id"]
+        if tx_id in zh_map:
+            frag = BeautifulSoup(zh_map[tx_id], "lxml")
+            el.clear()
+            # Unwrap body/html added by lxml parser
+            body = frag.body or frag
+            for child in list(body.contents):
+                el.append(child)
+
+    # 仅替换与目标课程原始标题一致的完整链接，避免改变自定义链接文字。
+    for link in soup.select('.entry-content a[href]'):
+        target = unquote(urlsplit(link['href']).path).rsplit('/', 1)[-1]
+        lesson = lesson_titles.get(target)
+        if not lesson or len(link.contents) != 1 or not isinstance(link.contents[0], str):
+            continue
+        match = re.fullmatch(r'\s*([A-Za-z0-9]+\.[\dx]+)\s*[-–—]+\s*(.*?)\s*', link.string)
+        if not match:
+            continue
+        def normalize(text):
+            text = re.sub(r'\s+', ' ', text).strip().casefold().replace('（', '(').replace('）', ')')
+            return re.sub(r'\b([a-z]{4,}?)(?:es|s)\b', r'\1', text)
+
+        if normalize(match[1]) == normalize(lesson['number']) and normalize(match[2]) == normalize(lesson['original']):
+            link.string.replace_with(lesson['translated'])
+
+    # Remove "Back to table of contents" (.nav-button-index) from footer nav
+    for idx_btn in soup.select(".nav-button-index"):
+        parent_a = idx_btn.find_parent("a")
+        if parent_a:
+            parent_a.decompose()
+        else:
+            idx_btn.decompose()
+
+    # Ensure deterministic section IDs for anchor jumping from search & right outline
+    entry_content = soup.select_one(".entry-content")
+    sections = []
+    if entry_content:
+        headings = [
+            h for h in entry_content.select("h2, h3, h4, .cpp-section")
+            if h.get_text(" ", strip=True)
+        ]
+        for idx, h in enumerate(headings):
+            if not h.get("id"):
+                h["id"] = f"sec-{idx}"
+            sections.append({"id": h["id"], "t": h.get_text(" ", strip=True)})
+
+    plain_content = ""
+    if entry_content:
+        # Exclude prev/next nav from search content
+        ec_clone = BeautifulSoup(str(entry_content), "lxml")
+        for pn in ec_clone.select(".prevnext"):
+            pn.decompose()
+        plain_content = " ".join(ec_clone.get_text(" ", strip=True).split())
+
+    article_html = str(soup.select_one(".local-article") or soup)
+    title_el = soup.select_one("h1.entry-title")
+    page_title = title_el.get_text(" ", strip=True) if title_el else ext.get("title", fname)
+
+    total_b = ext["block_count"]
+    done_b = len(zh_map)
+    fully_zh = total_b > 0 and done_b == total_b
+    badge = (
+        '<span class="local-badge local-badge-zh">已译中文</span>'
+        if fully_zh
+        else f'<span class="local-badge local-badge-en">待译 ({done_b}/{total_b})</span>'
+    )
+
+    css_links = "\n  ".join(
+        f'<link rel="stylesheet" href="../assets/{css}">' for css in stylesheets
+    )
+
+    orig_url = (url_map or {}).get(fname, "https://www.learncpp.com/")
+    full_html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{html_lib.escape(page_title)} - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  {css_links}
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="{html_lib.escape(orig_url)}" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      {article_html}
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>
+"""
+    (OUT_DIR / fname).write_text(full_html, encoding="utf-8")
+    return {
+        "filename": fname,
+        "title": page_title,
+        "translated": fully_zh,
+        "done": done_b,
+        "total": total_b,
+        "sections": sections,
+        "content": plain_content,
+    }
+
+
+def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
+    chapters_html = []
+    for ch in manifest["toc_chapters"]:
+        rows = []
+        for l in ch["lessons"]:
+            fn = l["filename"]
+            st = page_status.get(fn, {})
+            is_zh = st.get("translated", False)
+            display_title = st.get("title") or l["title"]
+            badge = (
+                ''
+                if is_zh
+                else '<span class="local-badge local-badge-en">原文</span>'
+            )
+            rows.append(
+                f'<li class="toc-item" data-title="{html_lib.escape(display_title.lower())} {html_lib.escape(l["title"].lower())}">'
+                f'<a href="tutorials/{html_lib.escape(fn)}">{html_lib.escape(display_title)}</a>'
+                f'{badge}'
+                f"</li>"
+            )
+        ch_title = html_lib.escape(ch["chapter"])
+        chapters_html.append(
+            f'<section class="toc-chapter">'
+            f"<h2>{ch_title}</h2>"
+            f'<ul class="toc-list">{"".join(rows)}</ul>'
+            f"</section>"
+        )
+
+    total_lessons = sum(len(ch["lessons"]) for ch in manifest["toc_chapters"])
+    index_html = f"""<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <strong>Learncpp</strong>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root="." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <main class="local-index-wrap">
+    <div class="local-index-hero">
+      <div>
+        <h1>Learncpp 教程目录</h1>
+        <p class="local-index-subtitle">本站为 <a href="https://www.learncpp.com/" target="_blank" rel="noopener noreferrer">www.learncpp.com</a>（原作者 Alex）的中文版本，免费非盈利，仅作个人学习之用，不得用于商业用途</p>
+      </div>
+      <span class="local-index-meta">共 {len(manifest["toc_chapters"])} 章 · {total_lessons} 篇教程</span>
+    </div>
+    {"".join(chapters_html)}
+  </main>
+  <script src="assets/local_ui.js"></script>
+</body>
+</html>
+"""
+    INDEX_PATH.write_text(index_html, encoding="utf-8")
+
+
+def main() -> None:
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    stylesheets = manifest.get("assets", {}).get("stylesheets", [])
+
+    lesson_titles = {}
+    for chapter in manifest['toc_chapters']:
+        for lesson in chapter['lessons']:
+            translation = EXTRACTED_DIR / (Path(lesson['filename']).stem + '.json')
+            if not translation.exists():
+                continue
+            blocks = json.loads(translation.read_text(encoding='utf-8'))['blocks']
+            title = next((b.get('zh_html') for b in blocks if b['tag'] == 'h1' and b.get('zh_html')), None)
+            if title:
+                lesson_titles[lesson['filename']] = {
+                    'number': lesson['number'],
+                    'original': lesson['title'],
+                    'translated': BeautifulSoup(title, 'lxml').get_text(' ', strip=True),
+                }
+
+    url_map = {item["filename"]: item["url"] for item in manifest.get("all_urls", [])}
+
+    page_status = {}
+    for clean_file in sorted(CLEAN_DIR.glob("*.html")):
+        st = build_page(clean_file.name, stylesheets, lesson_titles, url_map)
+        page_status[clean_file.name] = st
+
+    build_index(manifest, page_status)
+
+    # Emit shared TOC data for left sidebar across all tutorial pages
+    toc_data = []
+    for ch in manifest["toc_chapters"]:
+        lessons_data = []
+        for l in ch["lessons"]:
+            fn = l["filename"]
+            st = page_status.get(fn, {})
+            lessons_data.append(
+                {
+                    "num": l["number"],
+                    "title": st.get("title") or l["title"],
+                    "file": fn,
+                    "zh": bool(st.get("translated", False)),
+                }
+            )
+        toc_data.append({"chapter": ch["chapter"], "lessons": lessons_data})
+    toc_js_path = BASE_DIR / "assets" / "toc_data.js"
+    toc_js_path.write_text(
+        "window.LEARNCPP_TOC = " + json.dumps(toc_data, ensure_ascii=False) + ";\n",
+        encoding="utf-8",
+    )
+
+    # Emit pure-static full-text search index for all TOC lessons
+    search_index = []
+    for ch in manifest["toc_chapters"]:
+        for l in ch["lessons"]:
+            fn = l["filename"]
+            st = page_status.get(fn, {})
+            search_index.append(
+                {
+                    "f": fn,
+                    "t": st.get("title") or l["title"],
+                    "h": st.get("sections", []),
+                    "c": st.get("content", ""),
+                }
+            )
+    search_js_path = BASE_DIR / "assets" / "search_index.js"
+    search_js_path.write_text(
+        "window.LEARNCPP_SEARCH_INDEX = " + json.dumps(search_index, ensure_ascii=False) + ";\n",
+        encoding="utf-8",
+    )
+
+    print(f"Built {len(page_status)} HTML pages in {OUT_DIR} and updated {INDEX_PATH}")
+
+
+if __name__ == "__main__":
+    main()

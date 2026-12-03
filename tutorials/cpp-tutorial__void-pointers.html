@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>19.5 — void 指针 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/void-pointers/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">19.5 — void 指针</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1"><strong>void 指针（void pointer）</strong>，也称为泛型指针（generic pointer），是一种特殊的指针类型，它可以指向任意数据类型的对象！void 指针的声明方式与普通指针相同，只需使用 void 关键字作为指针的类型即可：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void* ptr {}; // ptr is a void pointer</code></pre>
+<p data-tx-id="b2">void 指针可以指向任意数据类型的对象：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int nValue {};
+float fValue {};
+
+struct Something
+{
+    int n;
+    float f;
+};
+
+Something sValue {};
+
+void* ptr {};
+ptr = &amp;nValue; // valid
+ptr = &amp;fValue; // valid
+ptr = &amp;sValue; // valid</code></pre>
+<p data-tx-id="b3">然而，由于 void 指针并不知道它所指向的对象是什么类型，直接对 void 指针解引用是非法的。必须先将 void 指针强制转换（cast）为另一种指针类型，然后才能进行解引用。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int value{ 5 };
+void* voidPtr{ &amp;value };
+
+// std::cout &lt;&lt; *voidPtr &lt;&lt; '\n'; // illegal: dereference of void pointer
+
+int* intPtr{ static_cast&lt;int*&gt;(voidPtr) }; // however, if we cast our void pointer to an int pointer...
+
+std::cout &lt;&lt; *intPtr &lt;&lt; '\n'; // then we can dereference the result</code></pre>
+<p data-tx-id="b4">该程序的输出为：</p>
+<pre>5
+</pre>
+<p data-tx-id="b5">紧接着的一个显而易见的问题是：既然 void 指针不知道自己指向什么类型，那我们怎么知道该把它转换成什么类型呢？归根结底，这需要由你自己来追踪记录。</p>
+<p data-tx-id="b6">下面是一个使用 void 指针的示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+enum class Type
+{
+    tInt, // note: we can't use "int" here because it's a keyword, so we'll use "tInt" instead
+    tFloat,
+    tCString
+};
+
+void printValue(void* ptr, Type type)
+{
+    switch (type)
+    {
+    case Type::tInt:
+        std::cout &lt;&lt; *static_cast&lt;int*&gt;(ptr) &lt;&lt; '\n'; // cast to int pointer and perform indirection
+        break;
+    case Type::tFloat:
+        std::cout &lt;&lt; *static_cast&lt;float*&gt;(ptr) &lt;&lt; '\n'; // cast to float pointer and perform indirection
+        break;
+    case Type::tCString:
+        std::cout &lt;&lt; static_cast&lt;char*&gt;(ptr) &lt;&lt; '\n'; // cast to char pointer (no indirection)
+        // std::cout will treat char* as a C-style string
+        // if we were to perform indirection through the result, then we'd just print the single char that ptr is pointing to
+        break;
+    default:
+        std::cerr &lt;&lt; "printValue(): invalid type provided\n"; 
+        assert(false &amp;&amp; "type not found");
+        break;
+    }
+}
+
+int main()
+{
+    int nValue{ 5 };
+    float fValue{ 7.5f };
+    char szValue[]{ "Mollie" };
+
+    printValue(&amp;nValue, Type::tInt);
+    printValue(&amp;fValue, Type::tFloat);
+    printValue(szValue, Type::tCString);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b7">该程序的输出为：</p>
+<pre>5
+7.5
+Mollie
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">void 指针的其他注意事项</p>
+<p data-tx-id="b9">void 指针可以被设置为 null 值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void* ptr{ nullptr }; // ptr is a void pointer that is currently a null pointer</code></pre>
+<p data-tx-id="b10">由于 void 指针不知道它指向的对象是什么类型，直接 delete 一个 void 指针会导致未定义行为（undefined behavior）。如果你确实需要 delete 一个 void 指针，请先用 <code>static_cast</code> 将其转换回适当的类型。</p>
+<p data-tx-id="b11">无法对 void 指针执行指针算术（pointer arithmetic）。这是因为指针算术要求指针知道它所指向对象的大小，才能正确地递增或递减指针。</p>
+<p data-tx-id="b12">请注意，C++ 中不存在 void 引用（void reference）。因为 void 引用的类型将是 void &amp;，而它无法知道自己所引用的值是什么类型。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both">总结</p>
+<p data-tx-id="b14">一般来说，除非绝对必要，否则最好避免使用 void 指针，因为它们实际上绕过了类型检查（type checking）。这会让你在不经意间做出毫无意义的操作，而编译器却不会报错。例如，下面的代码在语法上是合法的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int nValue{ 5 };
+    printValue(&amp;nValue, Type::tCString);</code></pre>
+<p data-tx-id="b15">但天知道实际结果会是什么！</p>
+<p data-tx-id="b16">尽管上面的函数看起来像是让单个函数处理多种数据类型的巧妙方式，但 C++ 实际上提供了更好的方式来实现相同目的（通过函数重载，function overloading），同时还能保留类型检查以防止误用。以前许多用 void 指针来处理多种数据类型的地方，现在更适合使用模板（template），模板同样提供强类型检查。</p>
+<p data-tx-id="b17">不过，在极少数情况下，你仍可能找到 void 指针的合理用途。在使用之前，只需先确认没有其他更优秀（更安全）的语言机制能实现同样的功能即可！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-2" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b19" style="clear: both">问题 #1</p>
+<p data-tx-id="b20">void 指针和空指针（null pointer）之间有什么区别？</p>
+<p data-tx-id="b21"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none"><p data-tx-id="b22">void 指针是可以指向任意类型对象的指针，但它不知道自己所指向对象的类型。必须将 void 指针显式转换为另一种类型的指针后，才能执行间接寻址（解引用）。空指针是不指向任何地址的指针。void 指针也可以是一个空指针。</p><p></p><p data-tx-id="b23">因此，void 指针指的是指针的“类型”，而空指针指的是指针的“值（地址）”。
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__function-pointers.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b24">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b25"><span class="nav-button-lesson-number">20.1</span>函数指针
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__pointers-to-pointers.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b27">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b28"><span class="nav-button-lesson-number">19.4</span>指向指针的指针与动态多维数组
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

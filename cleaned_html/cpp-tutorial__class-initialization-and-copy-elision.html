@@ -1,0 +1,220 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.15 — Class initialization and copy elision</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Way back in lesson <a href="cpp-tutorial__variable-assignment-and-initialization.html">1.4 -- Variable assignment and initialization</a>, we discuss 6 basic types of initialization for objects with fundamental types:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int a;         // no initializer (default initialization)
+int b = 5;     // initializer after equals sign (copy initialization)
+int c( 6 );    // initializer in parentheses (direct initialization)
+
+// List initialization methods (C++11)
+int d { 7 };   // initializer in braces (direct list initialization)
+int e = { 8 }; // initializer in braces after equals sign (copy list initialization)
+int f {};      // initializer is empty braces (value initialization)</code></pre>
+<p data-tx-id="b2">All of these initialization types are valid for object with class types:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Foo
+{
+public:
+    
+    // Default constructor
+    Foo()
+    {
+        std::cout &lt;&lt; "Foo()\n";
+    }
+
+    // Normal constructor
+    Foo(int x)
+    {
+        std::cout &lt;&lt; "Foo(int) " &lt;&lt; x &lt;&lt; '\n';
+    }
+
+    // Copy constructor
+    Foo(const Foo&amp;)
+    {
+        std::cout &lt;&lt; "Foo(const Foo&amp;)\n";
+    }
+};
+
+int main()
+{
+    // Calls Foo() default constructor
+    Foo f1;           // default initialization
+    Foo f2{};         // value initialization (preferred)
+    
+    // Calls foo(int) normal constructor
+    Foo f3 = 3;       // copy initialization (non-explicit constructors only)
+    Foo f4(4);        // direct initialization
+    Foo f5{ 5 };      // direct list initialization (preferred)
+    Foo f6 = { 6 };   // copy list initialization (non-explicit constructors only)
+
+    // Calls foo(const Foo&amp;) copy constructor
+    Foo f7 = f3;      // copy initialization
+    Foo f8(f3);       // direct initialization
+    Foo f9{ f3 };     // direct list initialization (preferred)
+    Foo f10 = { f3 }; // copy list initialization
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">In modern C++, copy initialization, direct initialization, and list initialization essentially do the same thing -- they initialize an object.</p>
+<p data-tx-id="b4">For all types of initialization:</p>
+<ul>
+<li data-tx-id="b5">When initializing a class type, the set of constructors for that class are examined, and overload resolution is used to determine the best matching constructor.  This may involve implicit conversion of arguments.
+</li>
+<li data-tx-id="b6">When initializing a non-class type, the implicit conversion rules are used to determine whether an implicit conversion exists.
+</li>
+</ul>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">Key insight</p>
+<p data-tx-id="b8">There are three key differences between the initialization forms:</p>
+<ul>
+<li data-tx-id="b9">List initialization disallows narrowing conversions.
+</li>
+<li data-tx-id="b10">Copy initialization only considers non-explicit constructors/conversion functions.  We’ll cover this in lesson <a href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">14.16 -- Converting constructors and the explicit keyword</a>.
+</li>
+<li data-tx-id="b11">List initialization prioritizes matching list constructors over other matching constructors.  We’ll cover this in lesson <a href="cpp-tutorial__introduction-to-stdvector-and-list-constructors.html">16.2 -- Introduction to std::vector and list constructors</a>.
+</li>
+</ul>
+</div>
+<p data-tx-id="b12">It is also worth noting that in some circumstances, certain forms of initialization are disallowed (e.g. in a constructor member initializer list, we can only use direct forms of initialization, not copy initialization).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b13" style="clear: both">Unnecessary copies</p>
+<p data-tx-id="b14">Consider this simple program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Something
+{
+    int m_x{};
+
+public:
+    Something(int x)
+        : m_x{ x }
+    {
+        std::cout &lt;&lt; "Normal constructor\n";
+    }
+
+    Something(const Something&amp; s)
+        : m_x { s.m_x }
+    {
+        std::cout &lt;&lt; "Copy constructor\n";
+    }
+
+    void print() const { std::cout &lt;&lt; "Something(" &lt;&lt; m_x &lt;&lt; ")\n"; }
+};
+
+int main()
+{
+    Something s { Something { 5 } }; // focus on this line
+    s.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b15">In the initialization of variable <code>s</code> above, we first construct a temporary <code>Something</code>, initialized with value <code>5</code> (which uses the <code>Something(int)</code> constructor).  This temporary is then used to initialize <code>s</code>.  Because the temporary and <code>s</code> have the same type (they are both <code>Something</code> objects), the <code>Something(const Something&amp;)</code> copy constructor would normally be called here to copy the values in the temporary into <code>s</code>.  The end result is that <code>s</code> is initialized with value <code>5</code>.</p>
+<p data-tx-id="b16">Without any optimizations, the above program would print:</p>
+<pre>Normal constructor
+Copy constructor
+Something(5)
+</pre>
+<p data-tx-id="b17">However, this program is needlessly inefficient, as we’ve had to make two constructor calls: one to <code>Something(int)</code>, and one to <code>Something(const Something&amp;)</code>.  Note that the end result of the above is the same as if we had written the following instead:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Something s { 5 }; // only invokes Something(int), no copy constructor</code></pre>
+<p data-tx-id="b18">This version produces the same result, but is more efficient, as it only makes a call to <code>Something(int)</code> (no copy constructor is needed).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" style="clear: both">Copy elision</p>
+<p data-tx-id="b20">Since the compiler is free to rewrite statements to optimize them, one might wonder if the compiler can optimize away the unnecessary copy and treat <code>Something s { Something{5} };</code> as if we had written <code>Something s { 5 }</code> in the first place.</p>
+<p data-tx-id="b21">The answer is yes, and the process of doing so is called <em>copy elision</em>.  <strong>Copy elision</strong> is a compiler optimization technique that allows the compiler to remove unnecessary copying of objects.  In other words, in cases where the compiler would normally call a copy constructor, the compiler is free to rewrite the code to avoid the call to the copy constructor altogether.  When the compiler optimizes away a call to the copy constructor, we say the constructor has been <strong>elided</strong>.</p>
+<p data-tx-id="b22">Unlike other types of optimization, copy elision is exempt from the “as-if” rule.  That is, copy elision is allowed to elide the copy constructor even if the copy constructor has side effects (such as printing text to the console)!  This is why copy constructors should not have side effects other than copying -- if the compiler elides the call to the copy constructor, the side effects won’t execute, and the observable behavior of the program will change!</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">Related content</p>
+<p data-tx-id="b24">We discussed the as-if rule in lesson <a href="cpp-tutorial__the-as-if-rule-and-compile-time-optimization.html">5.4 -- The as-if rule and compile-time optimization</a>.
+</p></div>
+<p data-tx-id="b25">We can see this in the above example.  If you run the program on a C++17 compiler, it will produce the following result:</p>
+<pre>Normal constructor
+Something(5)
+</pre>
+<p data-tx-id="b26">The compiler has elided the copy constructor to avoid an unnecessary copy, and as a result, the statement that prints “Copy constructor” does not execute!  Our program’s observable behavior has changed due to copy elision!</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" style="clear: both">Copy elision in pass by value and return by value</p>
+<p data-tx-id="b28">The copy constructor is normally called when an argument of the same type as the parameter is passed by value or return by value is used.  However, in certain cases, these copies may be elided.  The following program demonstrates some of these cases:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Something
+{
+public:
+	Something() = default;
+	Something(const Something&amp;)
+	{
+		std::cout &lt;&lt; "Copy constructor called\n";
+	}
+};
+
+Something rvo()
+{
+	return Something{}; // calls Something() and copy constructor
+}
+
+Something nrvo()
+{
+	Something s{}; // calls Something()
+	return s;      // calls copy constructor
+}
+
+int main()
+{
+	std::cout &lt;&lt; "Initializing s1\n";
+	Something s1 { rvo() }; // calls copy constructor
+
+	std::cout &lt;&lt; "Initializing s2\n";
+	Something s2 { nrvo() }; // calls copy constructor
+
+        return 0;
+}</code></pre>
+<p data-tx-id="b29">In C++14 or older, with copy elision disabled, the above program would call the copy constructor 4 times:</p>
+<ul>
+<li data-tx-id="b30">Once when <code>rvo</code> returns <code>Something</code> to <code>main</code>.
+</li>
+<li data-tx-id="b31">Once when the return value of <code>rvo()</code> is used to initialize <code>s1</code>.
+</li>
+<li data-tx-id="b32">Once when <code>nrvo</code> returns <code>s</code> to <code>main</code>.
+</li>
+<li data-tx-id="b33">Once when the return value of <code>nrvo()</code> is used to initialize <code>s2</code>.
+</li>
+</ul>
+<p data-tx-id="b34">However, due to copy elision, it’s likely that your compiler will elide most or all of these copy constructor calls.  Visual Studio 2022 elides 3 cases (it doesn’t elide the case where <code>nrvo()</code> returns by value), and GCC elides all 4.</p>
+<p data-tx-id="b35">It’s not important to memorize when the compiler does / doesn’t do copy elision.  Just know that it is an optimization that your compiler will perform if it can.  If you expect to see your copy constructor called and it isn’t, copy elision is probably why.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b36" style="clear: both">Mandatory copy elision in C++17 <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
+<p data-tx-id="b37">Prior to C++17, copy elision was strictly an optional optimization that compilers could make.  In C++17, copy elision became mandatory in some cases.  In these cases, copy elision will be performed automatically (even if you tell your compiler not to perform copy elision).</p>
+<p data-tx-id="b38">Running the same example as above in C++17 or newer, the copy constructor calls that would otherwise occur when <code>rvo()</code> returns and when <code>s1</code> is initialized with that value are required to be elided.  The initialization of <code>s2</code> with <code>nvro()</code> is not a mandatory elision case, and thus the 2 copy constructor calls that occur here may or may not be elided depending on your compiler and optimization settings.</p>
+<p data-tx-id="b39">In optional elision cases, an accessible copy constructor must be available (e.g. not deleted), even if the actual call to the copy constructor is elided.</p>
+<p data-tx-id="b40">In mandatory elision cases, an accessible copy constructor need not be available (in other words, mandatory elision can happen even if the copy constructor is deleted).</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">For advanced readers</p>
+<p data-tx-id="b42">In cases where optional copy elision isn’t performed, move semantics may still allow an object to be moved instead of copied.  We introduce move semantics in lesson <a href="cpp-tutorial__returning-stdvector-and-an-introduction-to-move-semantics.html">16.5 -- Returning std::vector, and an introduction to move semantics</a>.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b43">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b44">
+<span class="nav-button-lesson-number">14.16</span>Converting constructors and the explicit keyword
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b45">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__introduction-to-the-copy-constructor.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b46">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b47">
+<span class="nav-button-lesson-number">14.14</span>Introduction to the copy constructor
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

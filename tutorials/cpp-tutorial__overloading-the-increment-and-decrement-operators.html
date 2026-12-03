@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>21.8 — 重载自增和自减运算符 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/overloading-the-increment-and-decrement-operators/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.8 — 重载自增和自减运算符</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">重载自增（<code>++</code>）和自减（<code>--</code>）运算符非常直接，只有一个小例外。自增和自减运算符实际上有两个版本：前置自增和前置自减（例如 <code>++x; --y;</code>），以及后置自增和后置自减（例如 <code>x++; y--;</code>）。</p>
+<p data-tx-id="b2">因为自增和自减运算符都是一元运算符且会修改它们的操作数，所以最适合将它们重载为成员函数。我们将先处理前置版本，因为它们最为直观。</p>
+<p data-tx-id="b3"><strong>重载前置自增和前置自减</strong></p>
+<p data-tx-id="b4">前置自增和前置自减的重载方式与任何普通一元运算符完全相同。我们通过一个示例来演示：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Digit
+{
+private:
+    int m_digit{};
+public:
+    Digit(int digit=0)
+        : m_digit{digit}
+    {
+    }
+
+    Digit&amp; operator++();
+    Digit&amp; operator--();
+
+    friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Digit&amp; d);
+};
+
+Digit&amp; Digit::operator++()
+{
+    // If our number is already at 9, wrap around to 0
+    if (m_digit == 9)
+        m_digit = 0;
+    // otherwise just increment to next number
+    else
+        ++m_digit;
+
+    return *this;
+}
+
+Digit&amp; Digit::operator--()
+{
+    // If our number is already at 0, wrap around to 9
+    if (m_digit == 0)
+        m_digit = 9;
+    // otherwise just decrement to next number
+    else
+        --m_digit;
+
+    return *this;
+}
+
+std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Digit&amp; d)
+{
+	out &lt;&lt; d.m_digit;
+	return out;
+}
+
+int main()
+{
+    Digit digit { 8 };
+
+    std::cout &lt;&lt; digit;
+    std::cout &lt;&lt; ++digit;
+    std::cout &lt;&lt; ++digit;
+    std::cout &lt;&lt; --digit;
+    std::cout &lt;&lt; --digit;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b5">我们的 Digit 类保存一个 0 到 9 之间的数字。我们重载了自增和自减运算符，使它们能够对数字进行加 1 或减 1，并在超出范围时回绕（wrap around）。</p>
+<p data-tx-id="b6">该示例的输出为：</p>
+<pre>89098
+</pre>
+<p data-tx-id="b7">请注意我们返回了 *this。重载的自增和自减运算符返回当前隐式对象，以便多个运算符可以“链式”连接在一起。</p>
+<p data-tx-id="b8"><strong>重载后置自增和后置自减</strong></p>
+<p data-tx-id="b9">通常情况下，当函数同名但形参数量和/或类型不同时，就可以进行函数重载。然而，考虑前置和后置自增、自减运算符的情况：它们不仅同名（例如 operator++），而且都是一元运算符，都只接受一个相同类型的参数。那么在重载时该如何区分这两者呢？</p>
+<p data-tx-id="b10">C++ 语言规范为此提供了一个特例来给出答案：编译器会检查重载运算符是否带有一个 int 形参。如果重载运算符带有一个 int 形参，则该运算符为后置重载；如果重载运算符没有形参，则该运算符为前置重载。</p>
+<p data-tx-id="b11">下面是同时包含前置和后置重载的上述 Digit 类：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Digit
+{
+private:
+    int m_digit{};
+public:
+    Digit(int digit=0)
+        : m_digit{digit}
+    {
+    }
+
+    Digit&amp; operator++(); // prefix has no parameter
+    Digit&amp; operator--(); // prefix has no parameter
+
+    Digit operator++(int); // postfix has an int parameter
+    Digit operator--(int); // postfix has an int parameter
+
+    friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Digit&amp; d);
+};
+
+// No parameter means this is prefix operator++
+Digit&amp; Digit::operator++()
+{
+    // If our number is already at 9, wrap around to 0
+    if (m_digit == 9)
+        m_digit = 0;
+    // otherwise just increment to next number
+    else
+        ++m_digit;
+
+    return *this;
+}
+
+// No parameter means this is prefix operator--
+Digit&amp; Digit::operator--()
+{
+    // If our number is already at 0, wrap around to 9
+    if (m_digit == 0)
+        m_digit = 9;
+    // otherwise just decrement to next number
+    else
+        --m_digit;
+
+    return *this;
+}
+
+// int parameter means this is postfix operator++
+Digit Digit::operator++(int)
+{
+    // Create a temporary variable with our current digit
+    Digit temp{*this};
+
+    // Use prefix operator to increment this digit
+    ++(*this); // apply operator
+
+    // return temporary result
+    return temp; // return saved state
+}
+
+// int parameter means this is postfix operator--
+Digit Digit::operator--(int)
+{
+    // Create a temporary variable with our current digit
+    Digit temp{*this};
+
+    // Use prefix operator to decrement this digit
+    --(*this); // apply operator
+
+    // return temporary result
+    return temp; // return saved state
+}
+
+std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Digit&amp; d)
+{
+	out &lt;&lt; d.m_digit;
+	return out;
+}
+
+int main()
+{
+    Digit digit { 5 };
+
+    std::cout &lt;&lt; digit;
+    std::cout &lt;&lt; ++digit; // calls Digit::operator++();
+    std::cout &lt;&lt; digit++; // calls Digit::operator++(int);
+    std::cout &lt;&lt; digit;
+    std::cout &lt;&lt; --digit; // calls Digit::operator--();
+    std::cout &lt;&lt; digit--; // calls Digit::operator--(int);
+    std::cout &lt;&lt; digit;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">这会输出</p>
+<pre>5667665
+</pre>
+<p data-tx-id="b13">这里有几个有趣的地方。首先，注意我们通过在后置版本上提供一个整型的哑元形参（dummy parameter），将前置运算符与后置运算符区分开来。其次，由于这个哑元形参在函数实现中并不会被使用，我们甚至没有给它命名。这告诉编译器将该变量视为占位符，意味着编译器不会发出“声明了变量但从未使用”的警告。</p>
+<p data-tx-id="b14">第三，请注意前置和后置运算符做的是同一件事——它们都会对对象执行自增或自减。两者的区别在于它们的返回值。重载的前置运算符返回自增或自减<em>之后</em>的对象。因此，重载它们相当简单：我们只需对成员变量执行自增或自减，然后返回 *this 即可。</p>
+<p data-tx-id="b15">另一方面，后置运算符需要返回对象在自增或自减<em>之前</em>的状态。这就带来了一点小困境——如果我们先对对象执行自增或自减，就无法再返回它自增或自减之前的状态；而如果我们先返回对象自增或自减之前的状态，自增或自减操作就永远不会被执行了。</p>
+<p data-tx-id="b16">解决这个问题的典型方法是使用一个临时变量来保存对象在自增或自减之前的值，然后对对象本身执行自增或自减，最后将临时变量返回给调用者。这样一来，调用者收到了对象在自增或自减之前的副本，而对象本身也确实完成了自增或自减。请注意，这意味着后置重载运算符的返回值必须是非引用类型，因为我们不能返回指向函数退出时就会被销毁的局部变量的引用。另外还要注意，这也意味着后置运算符通常比前置运算符效率低，因为它增加了实例化临时变量以及按值返回（而非按引用返回）的额外开销。</p>
+<p data-tx-id="b17">最后，请注意我们在编写后置自增和后置自减时，调用了前置自增和前置自减来完成大部分工作。这减少了重复代码，也让我们的类在未来更容易维护。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__overloading-the-subscript-operator.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b18">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b19"><span class="nav-button-lesson-number">21.9</span>重载下标运算符
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__overloading-the-comparison-operators.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b21">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b22"><span class="nav-button-lesson-number">21.7</span>重载比较运算符
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

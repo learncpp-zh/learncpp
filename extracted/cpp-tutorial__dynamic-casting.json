@@ -1,0 +1,402 @@
+{
+  "filename": "cpp-tutorial__dynamic-casting.html",
+  "title": "25.10 — Dynamic casting",
+  "word_count": 1195,
+  "block_count": 49,
+  "translated_blocks": 49,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "25.10 — Dynamic casting",
+      "en_html": "25.10 — Dynamic casting",
+      "zh_html": "25.10 — 动态类型转换"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Way back in lesson 10.6 -- Explicit type conversion (casting) and static_cast , we examined the concept of casting, and the use of static_cast to convert variables from one type to another.",
+      "en_html": "Way back in lesson <a href=\"cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html\">10.6 -- Explicit type conversion (casting) and static_cast</a>, we examined the concept of casting, and the use of static_cast to convert variables from one type to another.",
+      "zh_html": "早在 <a href=\"cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html\">10.6 — Explicit type 转换（casting）与 static_cast</a> 中，我们就研究过 casting 的概念，以及使用 static_cast 将变量从一种类型转换为另一种类型。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 13,
+      "en_text": "In this lesson, we’ll continue by examining another type of cast: dynamic_cast.",
+      "en_html": "In this lesson, we’ll continue by examining another type of cast: dynamic_cast.",
+      "zh_html": "本节将继续研究另一种 cast：dynamic_cast。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The need for dynamic_cast",
+      "en_html": "<strong>The need for dynamic_cast</strong>",
+      "zh_html": "<strong>为什么需要 dynamic_cast</strong>"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 32,
+      "en_text": "When dealing with polymorphism, you’ll often encounter cases where you have a pointer to a base class, but you want to access some information that exists only in a derived class.",
+      "en_html": "When dealing with polymorphism, you’ll often encounter cases where you have a pointer to a base class, but you want to access some information that exists only in a derived class.",
+      "zh_html": "处理 polymorphism 时，经常会遇到这样的情况：你有一个指向基类的指针，却想访问只存在于派生类中的信息。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Consider the following (slightly contrived) program:",
+      "en_html": "Consider the following (slightly contrived) program:",
+      "zh_html": "考虑下面这个稍显刻意的程序："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 44,
+      "en_text": "In this program, function getObject() always returns a Base pointer, but that pointer may be pointing to either a Base or a Derived object.  In the case where the Base pointer is actually pointing to a Derived object, how would we call Derived::getName()?",
+      "en_html": "In this program, function getObject() always returns a Base pointer, but that pointer may be pointing to either a Base or a Derived object.  In the case where the Base pointer is actually pointing to a Derived object, how would we call Derived::getName()?",
+      "zh_html": "在这个程序中，getObject() 函数总是返回 Base 指针，但该指针可能指向 Base 对象，也可能指向 Derived 对象。如果 Base 指针实际指向 Derived 对象，如何调用 Derived::getName()？"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 84,
+      "en_text": "One way would be to add a virtual function to Base called getName() (so we could call it with a Base pointer/reference, and have it dynamically resolve to Derived::getName()).  But what would this function return if you called it with a Base pointer/reference that was actually pointing to a Base object?  There isn’t really any value that makes sense.  Furthermore, we would be polluting our Base class with things that really should only be the concern of the Derived class.",
+      "en_html": "One way would be to add a virtual function to Base called getName() (so we could call it with a Base pointer/reference, and have it dynamically resolve to Derived::getName()).  But what would this function return if you called it with a Base pointer/reference that was actually pointing to a Base object?  There isn’t really any value that makes sense.  Furthermore, we would be polluting our Base class with things that really should only be the concern of the Derived class.",
+      "zh_html": "一种方法是向 Base 添加名为 getName() 的虚函数，以便通过 Base 指针／引用调用它，并动态解析到 Derived::getName()。但是，如果使用实际指向 Base 对象的 Base 指针／引用调用该函数，它应返回什么？实际上没有什么值是合理的。而且，这会用本应只属于派生类关注范围的内容污染基类。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 66,
+      "en_text": "We know that C++ will implicitly let you convert a Derived pointer into a Base pointer (in fact, getObject() does just that).  This process is sometimes called upcasting .  However, what if there was a way to convert a Base pointer back into a Derived pointer?  Then we could call Derived::getName() directly using that pointer, and not have to worry about virtual function resolution at all.",
+      "en_html": "We know that C++ will implicitly let you convert a Derived pointer into a Base pointer (in fact, getObject() does just that).  This process is sometimes called <strong>upcasting</strong>.  However, what if there was a way to convert a Base pointer back into a Derived pointer?  Then we could call Derived::getName() directly using that pointer, and not have to worry about virtual function resolution at all.",
+      "zh_html": "我们知道 C++ 允许将 Derived 指针隐式转换为 Base 指针；事实上 getObject() 正是这样做的。这个过程有时称为 <strong>upcasting</strong>。但如果有办法将 Base 指针转换回 Derived 指针呢？这样就可以使用该指针直接调用 Derived::getName()，完全不必担心虚函数 resolution。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 1,
+      "en_text": "dynamic_cast",
+      "en_html": "<strong>dynamic_cast</strong>",
+      "zh_html": "<strong>dynamic_cast</strong>"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 45,
+      "en_text": "C++ provides a casting operator named dynamic_cast that can be used for just this purpose.  Although dynamic casts have a few different capabilities, by far the most common use for dynamic casting is for converting base-class pointers into derived-class pointers.  This process is called downcasting .",
+      "en_html": "C++ provides a casting operator named <strong>dynamic_cast</strong> that can be used for just this purpose.  Although dynamic casts have a few different capabilities, by far the most common use for dynamic casting is for converting base-class pointers into derived-class pointers.  This process is called <strong>downcasting</strong>.",
+      "zh_html": "C++ 提供名为 <strong>dynamic_cast</strong> 的 casting operator，正可用于此。虽然 dynamic cast 有几种不同能力，但最常见的用途是将 base-class 指针转换为 derived-class 指针。这个过程称为 <strong>downcasting</strong>。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Using dynamic_cast works just like static_cast.  Here’s our example main() from above, using a dynamic_cast to convert our Base pointer back into a Derived pointer:",
+      "en_html": "Using dynamic_cast works just like static_cast.  Here’s our example main() from above, using a dynamic_cast to convert our Base pointer back into a Derived pointer:",
+      "zh_html": "使用 dynamic_cast 的方式与 static_cast 相同。下面是上面的 main() 示例，这次使用 dynamic_cast 将 Base 指针转回 Derived 指针："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "输出如下："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 2,
+      "en_text": "dynamic_cast failure",
+      "en_html": "<strong>dynamic_cast failure</strong>",
+      "zh_html": "<strong>dynamic_cast 失败</strong>"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 22,
+      "en_text": "The above example works because b is actually pointing to a Derived object, so converting b into a Derived pointer is successful.",
+      "en_html": "The above example works because b is actually pointing to a Derived object, so converting b into a Derived pointer is successful.",
+      "zh_html": "上例能够工作，是因为 b 实际指向 Derived 对象，因此将 b 转换为 Derived 指针成功。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 72,
+      "en_text": "However, we’ve made quite a dangerous assumption: that b is pointing to a Derived object.  What if b wasn’t pointing to a Derived object?  This is easily tested by changing the argument to getObject() from true to false.  In that case, getObject() will return a Base pointer to a Base object.  When we try to dynamic_cast that to a Derived, it will fail, because the conversion can’t be made.",
+      "en_html": "However, we’ve made quite a dangerous assumption: that b is pointing to a Derived object.  What if b wasn’t pointing to a Derived object?  This is easily tested by changing the argument to getObject() from true to false.  In that case, getObject() will return a Base pointer to a Base object.  When we try to dynamic_cast that to a Derived, it will fail, because the conversion can’t be made.",
+      "zh_html": "但我们作了一个相当危险的假设：b 指向 Derived 对象。如果 b 不是指向 Derived 对象呢？只需将 getObject() 的实参从 true 改为 false，就能轻松测试。此时 getObject() 会返回指向 Base 对象的 Base 指针。当我们尝试将它 dynamic_cast 为 Derived 时，由于无法完成转换，转换会失败。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 14,
+      "en_text": "If a dynamic_cast fails, the result of the conversion will be a null pointer.",
+      "en_html": "If a dynamic_cast fails, the result of the conversion will be a null pointer.",
+      "zh_html": "如果 dynamic_cast 失败，转换结果将是空指针。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Because we haven’t checked for a null pointer result, we access d->getName(), which will try to dereference a null pointer, leading to undefined behavior (probably a crash).",
+      "en_html": "Because we haven’t checked for a null pointer result, we access d->getName(), which will try to dereference a null pointer, leading to undefined behavior (probably a crash).",
+      "zh_html": "由于没有检查结果是否为空指针，我们访问 d->getName() 时会尝试解引用空指针，导致未定义行为，很可能崩溃。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 18,
+      "en_text": "In order to make this program safe, we need to ensure the result of the dynamic_cast actually succeeded:",
+      "en_html": "In order to make this program safe, we need to ensure the result of the dynamic_cast actually succeeded:",
+      "zh_html": "为了使程序安全，需要确保 dynamic_cast 确实成功："
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Rule",
+      "en_html": "Rule",
+      "zh_html": "规则"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Always ensure your dynamic casts actually succeeded by checking for a null pointer result.",
+      "en_html": "Always ensure your dynamic casts actually succeeded by checking for a null pointer result.\n",
+      "zh_html": "始终通过检查结果是否为空指针，确保 dynamic cast 确实成功。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Note that because dynamic_cast does some consistency checking at runtime (to ensure the conversion can be made), use of dynamic_cast does incur a performance penalty.",
+      "en_html": "Note that because dynamic_cast does some consistency checking at runtime (to ensure the conversion can be made), use of dynamic_cast does incur a performance penalty.",
+      "zh_html": "注意，由于 dynamic_cast 在运行时进行一致性检查，以确保转换可行，使用它确实有性能代价。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Also note that there are several cases where downcasting using dynamic_cast will not work:",
+      "en_html": "Also note that there are several cases where downcasting using dynamic_cast will not work:",
+      "zh_html": "还要注意，在以下几种情况下，使用 dynamic_cast 进行 downcasting 不起作用："
+    },
+    {
+      "id": "b23",
+      "tag": "li",
+      "words": 5,
+      "en_text": "With protected or private inheritance.",
+      "en_html": "With protected or private inheritance.\n",
+      "zh_html": "使用 protected 或 private 继承。"
+    },
+    {
+      "id": "b24",
+      "tag": "li",
+      "words": 19,
+      "en_text": "For classes that do not declare or inherit any virtual functions (and thus don’t have a virtual table).",
+      "en_html": "For classes that do not declare or inherit any virtual functions (and thus don’t have a virtual table).\n",
+      "zh_html": "Class 没有声明或继承任何虚函数，因此没有 virtual table。"
+    },
+    {
+      "id": "b25",
+      "tag": "li",
+      "words": 23,
+      "en_text": "In certain cases involving virtual base classes (see this page for an example of some of these cases, and how to resolve them).",
+      "en_html": "In certain cases involving virtual base classes (see <a href=\"https://msdn.microsoft.com/en-us/library/cby9kycs.aspx\">this page</a> for an example of some of these cases, and how to resolve them).\n",
+      "zh_html": "涉及 virtual 基类的某些情况，相关示例和解决方法见<a href=\"https://msdn.microsoft.com/en-us/library/cby9kycs.aspx\">此页面</a>。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Downcasting with static_cast",
+      "en_html": "<strong>Downcasting with static_cast</strong>",
+      "zh_html": "<strong>使用 static_cast 进行 downcasting</strong>"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 85,
+      "en_text": "It turns out that downcasting can also be done with static_cast. The main difference is that static_cast does no runtime type checking to ensure that what you’re doing makes sense.  This makes using static_cast faster, but more dangerous.  If you cast a Base* to a Derived*, it will “succeed” even if the Base pointer isn’t pointing to a Derived object.  This will result in undefined behavior when you try to access the resulting Derived pointer (that is actually pointing to a Base object).",
+      "en_html": "It turns out that downcasting can also be done with static_cast. The main difference is that static_cast does no runtime type checking to ensure that what you’re doing makes sense.  This makes using static_cast faster, but more dangerous.  If you cast a Base* to a Derived*, it will “succeed” even if the Base pointer isn’t pointing to a Derived object.  This will result in undefined behavior when you try to access the resulting Derived pointer (that is actually pointing to a Base object).",
+      "zh_html": "实际上，downcasting 也可以使用 static_cast。主要区别是 static_cast 不进行运行时类型检查，以确保操作合理。这使 static_cast 更快，但也更危险。如果将 Base* cast 为 Derived*，即使 Base 指针没有指向 Derived 对象，它也会“成功”。当尝试访问所得 Derived 指针时，它实际上指向 Base 对象，会导致未定义行为。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 48,
+      "en_text": "If you’re absolutely sure that the pointer you’re downcasting will succeed, then using static_cast is acceptable.  One way to ensure that you know what type of object you’re pointing to is to use a virtual function.  Here’s one (not great) way to do that:",
+      "en_html": "If you’re absolutely sure that the pointer you’re downcasting will succeed, then using static_cast is acceptable.  One way to ensure that you know what type of object you’re pointing to is to use a virtual function.  Here’s one (not great) way to do that:",
+      "zh_html": "如果完全确定 downcast 的指针会成功，那么使用 static_cast 是可以接受的。确保知道所指对象类型的一种方法是使用虚函数。下面是一种不太好的实现："
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 35,
+      "en_text": "But if you’re going to go through all of the trouble to implement this (and pay the cost of calling a virtual function and processing the result), you might as well just use dynamic_cast.",
+      "en_html": "But if you’re going to go through all of the trouble to implement this (and pay the cost of calling a virtual function and processing the result), you might as well just use dynamic_cast.",
+      "zh_html": "但如果要费这么大劲实现它，并承担调用虚函数和处理结果的成本，还不如直接使用 dynamic_cast。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Also consider what would happen if our object were actually some class that is derived from Derived (let’s call it D2 ).  The above check b->getClassID() == ClassID::derived will fail because getClassId() would return ClassID::D2 , which is not equal to ClassID::derived .  Dynamic casting D2 to Derived would succeed though, since a D2 is a Derived !",
+      "en_html": "Also consider what would happen if our object were actually some class that is derived from Derived (let’s call it <code>D2</code>).  The above check <code>b-&gt;getClassID() == ClassID::derived</code> will fail because <code>getClassId()</code> would return <code>ClassID::D2</code>, which is not equal to <code>ClassID::derived</code>.  Dynamic casting <code>D2</code> to <code>Derived</code> would succeed though, since a <code>D2</code> is a <code>Derived</code>!",
+      "zh_html": "还要考虑对象实际上是派生自 Derived 的某个 class（称为 <code>D2</code>）时会发生什么。上面的检查 <code>b-&gt;getClassID() == ClassID::derived</code> 会失败，因为 <code>getClassId()</code> 返回 <code>ClassID::D2</code>，它不等于 <code>ClassID::derived</code>。但将 <code>D2</code> dynamic cast 为 <code>Derived</code> 会成功，因为 <code>D2</code> 是 <code>Derived</code>！"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 3,
+      "en_text": "dynamic_cast and references",
+      "en_html": "<strong>dynamic_cast and references</strong>",
+      "zh_html": "<strong>dynamic_cast 与引用</strong>"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Although all of the above examples show dynamic casting of pointers (which is more common), dynamic_cast can also be used with references.  This works analogously to how dynamic_cast works with pointers.",
+      "en_html": "Although all of the above examples show dynamic casting of pointers (which is more common), dynamic_cast can also be used with references.  This works analogously to how dynamic_cast works with pointers.",
+      "zh_html": "虽然上面的例子都是对指针进行 dynamic casting，这也是更常见的情况，但 dynamic_cast 也可以用于引用，工作方式类似。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Because C++ does not have a “null reference”, dynamic_cast can’t return a null reference upon failure.  Instead, if the dynamic_cast of a reference fails, an exception of type std::bad_cast is thrown.  We talk about exceptions later in this tutorial.",
+      "en_html": "Because C++ does not have a “null reference”, dynamic_cast can’t return a null reference upon failure.  Instead, if the dynamic_cast of a reference fails, an exception of type std::bad_cast is thrown.  We talk about exceptions later in this tutorial.",
+      "zh_html": "由于 C++ 没有“null reference”，dynamic_cast 失败时无法返回 null 引用。相反，如果引用的 dynamic_cast 失败，会抛出类型为 std::bad_cast 的异常。本教程后面会讨论异常。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 3,
+      "en_text": "dynamic_cast vs static_cast",
+      "en_html": "<strong>dynamic_cast vs static_cast</strong>",
+      "zh_html": "<strong>dynamic_cast 与 static_cast</strong>"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 45,
+      "en_text": "New programmers are sometimes confused about when to use static_cast vs dynamic_cast.  The answer is quite simple: use static_cast unless you’re downcasting, in which case dynamic_cast is usually a better choice.  However, you should also consider avoiding casting altogether and just use virtual functions.",
+      "en_html": "New programmers are sometimes confused about when to use static_cast vs dynamic_cast.  The answer is quite simple: use static_cast unless you’re downcasting, in which case dynamic_cast is usually a better choice.  However, you should also consider avoiding casting altogether and just use virtual functions.",
+      "zh_html": "初学者有时会困惑何时使用 static_cast、何时使用 dynamic_cast。答案很简单：除 downcasting 外使用 static_cast；downcasting 时 dynamic_cast 通常更合适。但也应考虑完全避免 casting，直接使用虚函数。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Downcasting vs virtual functions",
+      "en_html": "<strong>Downcasting vs virtual functions</strong>",
+      "zh_html": "<strong>Downcasting 与虚函数</strong>"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 25,
+      "en_text": "There are some developers who believe dynamic_cast is evil and indicative of a bad class design.  Instead, these programmers say you should use virtual functions.",
+      "en_html": "There are some developers who believe dynamic_cast is evil and indicative of a bad class design.  Instead, these programmers say you should use virtual functions.",
+      "zh_html": "一些开发者认为 dynamic_cast 是邪恶的，表明 class 设计不佳。他们认为应该改用虚函数。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 21,
+      "en_text": "In general, using a virtual function should be preferred over downcasting.  However, there are times when downcasting is the better choice:",
+      "en_html": "In general, using a virtual function <em>should</em> be preferred over downcasting.  However, there are times when downcasting is the better choice:",
+      "zh_html": "一般而言，<em>应</em>优先使用虚函数，而不是 downcasting。但有时 downcasting 是更好的选择："
+    },
+    {
+      "id": "b39",
+      "tag": "li",
+      "words": 25,
+      "en_text": "When you can not modify the base class to add a virtual function (e.g. because the base class is part of the standard library)",
+      "en_html": "When you can not modify the base class to add a virtual function (e.g. because the base class is part of the standard library)",
+      "zh_html": "无法修改基类以添加虚函数，例如基类属于标准库。"
+    },
+    {
+      "id": "b40",
+      "tag": "li",
+      "words": 22,
+      "en_text": "When you need access to something that is derived-class specific (e.g. an access function that only exists in the derived class)",
+      "en_html": "When you need access to something that is derived-class specific (e.g. an access function that only exists in the derived class)",
+      "zh_html": "需要访问派生类特有的内容，例如只存在于派生类的访问函数。"
+    },
+    {
+      "id": "b41",
+      "tag": "li",
+      "words": 46,
+      "en_text": "When adding a virtual function to your base class doesn’t make sense (e.g. there is no appropriate value for the base class to return).  Using a pure virtual function may be an option here if you don’t need to instantiate the base class.",
+      "en_html": "When adding a virtual function to your base class doesn’t make sense (e.g. there is no appropriate value for the base class to return).  Using a pure virtual function may be an option here if you don’t need to instantiate the base class.",
+      "zh_html": "向基类添加虚函数没有意义，例如没有适合基类返回的值。如果不需要实例化基类，可以考虑使用 pure 虚函数。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 6,
+      "en_text": "A warning about dynamic_cast and RTTI",
+      "en_html": "<strong>A warning about dynamic_cast and RTTI</strong>",
+      "zh_html": "<strong>关于 dynamic_cast 和 RTTI 的警告</strong>"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Run-time type information (RTTI) is a feature of C++ that exposes information about an object’s data type at runtime.  This capability is leveraged by dynamic_cast.  Because RTTI has a pretty significant space performance cost, some compilers allow you to turn RTTI off as an optimization.  Needless to say, if you do this, dynamic_cast won’t function correctly.",
+      "en_html": "Run-time type information (RTTI) is a feature of C++ that exposes information about an object’s data type at runtime.  This capability is leveraged by dynamic_cast.  Because RTTI has a pretty significant space performance cost, some compilers allow you to turn RTTI off as an optimization.  Needless to say, if you do this, dynamic_cast won’t function correctly.",
+      "zh_html": "Run-time type information（RTTI）是 C++ 的一项特性，在运行时提供对象数据类型的信息。Dynamic_cast 利用这一能力。由于 RTTI 的空间开销相当显著，一些编译器允许关闭 RTTI 作为优化。不用说，如果这样做，dynamic_cast 将无法正确工作。"
+    },
+    {
+      "id": "b44",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b45",
+      "tag": "div",
+      "words": 7,
+      "en_text": "25.11 Printing inherited classes using operator<<",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">25.11</span>Printing inherited classes using operator<<\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">25.11</span>使用 operator&lt;&lt; 打印继承的 class"
+    },
+    {
+      "id": "b46",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b47",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b48",
+      "tag": "div",
+      "words": 4,
+      "en_text": "25.9 Object slicing",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">25.9</span>Object slicing\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">25.9</span>对象 slicing"
+    }
+  ]
+}

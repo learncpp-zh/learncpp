@@ -1,0 +1,187 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">O.1 — Bit flags and bit manipulation via std::bitset</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">On modern computer architectures, the smallest addressable unit of memory is a byte.   Since all objects need to have unique memory addresses, this means objects must be at least one byte in size.  For most variable types, this is fine.  However, for Boolean values, this is a bit wasteful (pun intended).  Boolean types only have two states: true (1), or false (0).  This set of states only requires one bit to store.  However, if a variable must be at least a byte, and a byte is 8 bits, that means a Boolean is using 1 bit and leaving the other 7 unused.</p>
+<p data-tx-id="b2">In the majority of cases, this is fine -- we’re usually not so hard-up for memory that we need to care about 7 wasted bits (we’re better off optimizing for understandability and maintainability).  However, in some storage-intensive cases, it can be useful to “pack” 8 individual Boolean values into a single byte for storage efficiency purposes.</p>
+<p data-tx-id="b3">Doing these things requires that we can manipulate objects at the bit level.  Fortunately, C++ gives us tools to do precisely this.  Modifying individual bits within an object is called <strong>bit manipulation</strong>.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b4">Author’s note</p>
+<p data-tx-id="b5">Bit manipulation is used a lot in certain programming contexts (e.g. graphics, encryption, compression, optimization), but not as much in general programming.</p>
+<p data-tx-id="b6">Because of that, this entire chapter is optional reading.  Feel free to skip or skim it and come back later.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b7" style="clear: both">Bit flags</p>
+<p data-tx-id="b8">Up to this point, we’ve used variables to hold single values:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int foo { 5 }; // assign foo the value 5 (probably uses 32 bits of storage)
+std::cout &lt;&lt; foo; // print the value 5</code></pre>
+<p data-tx-id="b9">However, instead of viewing objects as holding a single value, we can instead treat each bit in the object as an independent Boolean value.  When individual bits of an object are used as Boolean values, the bits are called <strong>bit flags</strong>.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b10">Nomenclature</p>
+<p data-tx-id="b11">A bit holding a <code>0</code> value is said to be “false”, “off”, or “not set”.<br/>
+A bit holding a <code>1</code> value is said to be “true”, “on”, or “set”.<br/>
+When a bit is changed from a <code>0</code> to a <code>1</code> or a <code>1</code> to a <code>0</code>, we say it has been “flipped” or “inverted”.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b12">As an aside…</p>
+<p data-tx-id="b13">In computing, a <strong>flag</strong> is a value that signals when some condition exists in a program.  With a bit flag, a value of <code>true</code> means the condition exists.</p>
+<p data-tx-id="b14">Analogously, in the United States, many mailboxes have small (usually red) physical flags attached to the side.  When outgoing mail is waiting to be picked up by the carrier, the flag is raised to signal that there is outgoing mail.
+</p></div>
+<p data-tx-id="b15">To define a set of bit flags, we’ll typically use an unsigned integer of the appropriate size (8 bits, 16 bits, 32 bits, etc… depending on how many flags we have), or <code>std::bitset</code>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt; // for std::bitset
+
+std::bitset&lt;8&gt; mybitset {}; // 8 bits in size means room for 8 flags</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b16">Best practice</p>
+<p data-tx-id="b17">Bit manipulation is one of the few times when you should unambiguously use unsigned integers (or <code>std::bitset</code>).
+</p></div>
+<p data-tx-id="b18">In this lesson, we’ll show how to do bit manipulation the easy way, via <code>std::bitset</code>.  In the next set of lessons, we’ll explore how to do it the more difficult but versatile way.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" style="clear: both">Bit numbering and bit positions</p>
+<p data-tx-id="b20">Given a sequence of bits, we typically number the bits from right to left, starting with 0 (not 1).  Each number denotes a <strong>bit position</strong>.</p>
+<pre>76543210  Bit position
+00000101  Bit sequence
+</pre>
+<p data-tx-id="b21">Given the bit sequence 0000 0101, the bits that are in position 0 and 2 have value 1, and the other bits have value 0.  </p>
+<p class="cpp-section cpp-topline" data-tx-id="b22" style="clear: both">Manipulating bits via <code>std::bitset</code></p>
+<p data-tx-id="b23">In lesson <a href="cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html">5.3 -- Numeral systems (decimal, binary, hexadecimal, and octal)</a> we already showed how to use a <code>std::bitset</code> to print values in binary.  However, this isn’t the only useful thing <code>std::bitset</code> can do.</p>
+<p data-tx-id="b24"><code>std::bitset</code> provides 4 key member functions that are useful for doing bit manipulation:</p>
+<ul>
+<li data-tx-id="b25">test() allows us to query whether a bit is a 0 or 1.
+</li>
+<li data-tx-id="b26">set() allows us to turn a bit on (this will do nothing if the bit is already on).
+</li>
+<li data-tx-id="b27">reset() allows us to turn a bit off (this will do nothing if the bit is already off).
+</li>
+<li data-tx-id="b28">flip() allows us to flip a bit value from a 0 to a 1 or vice versa.
+</li>
+</ul>
+<p data-tx-id="b29">Each of these functions takes the position of the bit we want to operate on as their only argument.  </p>
+<p data-tx-id="b30">Here’s an example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::bitset&lt;8&gt; bits{ 0b0000'0101 }; // we need 8 bits, start with bit pattern 0000 0101
+    bits.set(3);   // set bit position 3 to 1 (now we have 0000 1101)
+    bits.flip(4);  // flip bit 4 (now we have 0001 1101)
+    bits.reset(4); // set bit 4 back to 0 (now we have 0000 1101)
+
+    std::cout &lt;&lt; "All the bits: " &lt;&lt; bits&lt;&lt; '\n';
+    std::cout &lt;&lt; "Bit 3 has value: " &lt;&lt; bits.test(3) &lt;&lt; '\n';
+    std::cout &lt;&lt; "Bit 4 has value: " &lt;&lt; bits.test(4) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">This prints:</p>
+<pre>All the bits: 00001101
+Bit 3 has value: 1
+Bit 4 has value: 0
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b32">A reminder</p>
+<p data-tx-id="b33">We introduced member functions in lesson <a href="cpp-tutorial__introduction-to-stdstring.html">5.7 -- Introduction to std::string</a>.  With normal functions, we call <code>function(object)</code>. With member functions, we call <code>object.function()</code>.</p>
+<p data-tx-id="b34">We covered the <code>0b</code> binary literal prefix and the <code>'</code> digit separator in lesson <a href="cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html">5.3 -- Numeral systems (decimal, binary, hexadecimal, and octal)</a>.
+</p></div>
+<p data-tx-id="b35">Giving our bits names can help make our code more readable:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    [[maybe_unused]] constexpr int  isHungry   { 0 };
+    [[maybe_unused]] constexpr int  isSad      { 1 };
+    [[maybe_unused]] constexpr int  isMad      { 2 };
+    [[maybe_unused]] constexpr int  isHappy    { 3 };
+    [[maybe_unused]] constexpr int  isLaughing { 4 };
+    [[maybe_unused]] constexpr int  isAsleep   { 5 };
+    [[maybe_unused]] constexpr int  isDead     { 6 };
+    [[maybe_unused]] constexpr int  isCrying   { 7 };
+
+    std::bitset&lt;8&gt; me{ 0b0000'0101 }; // we need 8 bits, start with bit pattern 0000 0101
+    me.set(isHappy);      // set bit position 3 to 1 (now we have 0000 1101)
+    me.flip(isLaughing);  // flip bit 4 (now we have 0001 1101)
+    me.reset(isLaughing); // set bit 4 back to 0 (now we have 0000 1101)
+
+    std::cout &lt;&lt; "All the bits: " &lt;&lt; me &lt;&lt; '\n';
+    std::cout &lt;&lt; "I am happy: " &lt;&lt; me.test(isHappy) &lt;&lt; '\n';
+    std::cout &lt;&lt; "I am laughing: " &lt;&lt; me.test(isLaughing) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">Related content</p>
+<p data-tx-id="b37">We cover <code>[maybe_unused]</code> in lesson <a href="cpp-tutorial__variable-assignment-and-initialization.html">1.4 -- Variable assignment and initialization</a>.</p>
+<p data-tx-id="b38">In lesson <a href="cpp-tutorial__unscoped-enumerations.html">13.2 -- Unscoped enumerations</a>, we show how enumerators make an even better collection of named bits.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" style="clear: both">What if we want to get or set multiple bits at once</p>
+<p data-tx-id="b40"><code>std::bitset</code> doesn’t make this easy.  In order to do this, or if we want to use unsigned integer bit flags instead of <code>std::bitset</code>, we need to turn to more traditional methods.  We’ll cover these in the next couple of lessons.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b41" style="clear: both">The size of <code>std::bitset</code></p>
+<p data-tx-id="b42">One potential surprise is that <code>std::bitset</code> is optimized for speed, not memory savings.  The size of a <code>std::bitset</code> is typically the number of bytes needed to hold the bits, rounded <em>up</em> to the nearest <code>sizeof(size_t)</code>, which is 4 bytes on 32-bit machines, and 8-bytes on 64-bit machines.</p>
+<p data-tx-id="b43">Thus, a <code>std::bitset&lt;8&gt;</code> will typically use either 4 or 8 bytes of memory, even though it technically only needs 1 byte to store 8 bits.  Thus, <code>std::bitset</code> is most useful when we desire convenience, not memory savings.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b44" style="clear: both">Querying <code>std::bitset</code></p>
+<p data-tx-id="b45">There are a few other member functions that are often useful:</p>
+<ul>
+<li data-tx-id="b46">size() returns the number of bits in the bitset.
+</li>
+<li data-tx-id="b47">count() returns the number of bits in the bitset that are set to <code>true</code>.
+</li>
+<li data-tx-id="b48">all() returns a Boolean indicating whether all bits are set to <code>true</code>.
+</li>
+<li data-tx-id="b49">any() returns a Boolean indicating whether any bits are set to <code>true</code>.
+</li>
+<li data-tx-id="b50">none() returns a Boolean indicating whether no bits are set to <code>true</code>.
+</li>
+</ul>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::bitset&lt;8&gt; bits{ 0b0000'1101 };
+    std::cout &lt;&lt; bits.size() &lt;&lt; " bits are in the bitset\n";
+    std::cout &lt;&lt; bits.count() &lt;&lt; " bits are set to true\n";
+
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; "All bits are true: " &lt;&lt; bits.all() &lt;&lt; '\n';
+    std::cout &lt;&lt; "Some bits are true: " &lt;&lt; bits.any() &lt;&lt; '\n';
+    std::cout &lt;&lt; "No bits are true: " &lt;&lt; bits.none() &lt;&lt; '\n';
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b51">This prints:</p>
+<pre>8 bits are in the bitset
+3 bits are set to true
+All bits are true: false
+Some bits are true: true
+No bits are true: false
+</pre>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__bitwise-operators.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b52">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b53">
+<span class="nav-button-lesson-number">O.2</span>Bitwise operators
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b54">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__chapter-6-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b55">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b56">
+<span class="nav-button-lesson-number">6.x</span>Chapter 6 summary and quiz
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

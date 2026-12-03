@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>编译器无法发现的八种 C++ 编程错误 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-programming/eight-c-programming-mistakes-the-compiler-wont-catch/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">编译器无法发现的八种 C++ 编程错误</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">C++ 是一门复杂的语言，充满了不留意就会踩中的隐蔽陷阱。出错的方式几乎无穷无尽。好在现代编译器非常擅长检测大量此类情况，并通过编译错误或警告通知程序员。归根结底，只要正确处理，任何编译器可检测的错误都不会成为问题，因为它们会在程序离开开发阶段之前被发现并修复。最坏情况下，编译器可检测的错误会导致程序员在寻找解决方法或变通方案时浪费时间。</p>
+<p data-tx-id="b2">危险的是编译器<em>无法</em>检测的错误。这些错误更不容易被注意到，可能造成错误输出、数据损坏和/或程序崩溃等严重后果。随着编程项目规模增加，复杂的逻辑和大量执行路径可能掩盖这些 bug，使它们只间歇性出现，特别难以追踪和调试。虽然对有经验的程序员来说，这份列表可能主要是复习内容，但由于他们往往从事规模较大、具有商业性质的项目，犯下这些错误的后果也会被放大。</p>
+<p data-tx-id="b3">这些例子都使用默认警告级别的 Visual Studio 2005 Express 测试。其他编译器上的结果可能不同。<strong>我强烈建议所有程序员使用尽可能高的警告级别！</strong>在默认警告级别下未被标记为潜在问题的某些项目，可能在最高警告级别下被发现！</p>
+<p data-tx-id="b4">（注意：本文是计划中的系列文章的第一部分。）</p>
+<p><br clear="all"/></p>
+<hr/>
+<h3 data-tx-id="b5" id="sec-0">1）未初始化的变量</h3>
+<p data-tx-id="b6">未初始化变量是 C++ 中常见的最隐蔽错误之一。分配给 C++ 变量的内存在分配时不会被清除或清零。因此，未初始化的变量会有某个值，但无法预测它实际是什么。此外，变量的值可能在每次执行程序时变化。这可能造成间歇性问题，特别难以追踪。考虑以下代码片段：</p>
+<pre>if (bValue)
+    // do A
+else
+    // do B
+</pre>
+<p data-tx-id="b7">如果 bValue 未初始化，它可能求值为 true 或 false，任一分支都可能被执行。</p>
+<p data-tx-id="b8">在一些基本情况下，编译器能够提示变量未初始化。下面的代码在大多数编译器上会产生警告：</p>
+<pre>int foo()
+{
+int nX;
+return nX;
+}
+</pre>
+<p data-tx-id="b9">但其他简单情况通常不会产生警告：</p>
+<pre>void increment(int &amp;amp;nValue)
+{
+    ++nValue;
+}
+
+int foo()
+{
+int nX;
+increment(nX);
+return nX;
+}
+</pre>
+<p data-tx-id="b10">上面的代码可能不会产生警告，因为编译器通常不会跟踪 increment() 是否为 nValue 赋值。</p>
+<p data-tx-id="b11">未初始化变量在类中更容易出现，因为成员声明通常与构造函数的实现分开：</p>
+<pre>class Foo
+{
+private:
+    int m_nValue;
+
+public:
+    Foo();
+    int GetValue() { return m_nValue; }
+};
+
+Foo::Foo()
+{
+    // Oops, we forget to initialize m_nValue
+}
+
+int main()
+{
+    Foo cFoo;
+    if (cFoo.GetValue() &amp;gt; 0)
+        // do something
+    else
+        // do something else
+}
+</pre>
+<p data-tx-id="b12">注意，m_nValue 从未被初始化。因此 GetValue() 返回垃圾值，任一分支都可能执行。</p>
+<p data-tx-id="b13">新程序员声明多个变量时常犯以下错误：</p>
+<pre>int nValue1, nValue2 = 5;
+</pre>
+<p data-tx-id="b14">这里的假设是 5 被赋给 nValue1 和 nValue2，但实际上只有 nValue2 被赋值为 5，nValue1 没有初始化。</p>
+<p data-tx-id="b15">由于未初始化变量可能求值为任意值，使程序每次运行时表现不同，它们造成的问题尤其难找。有一次运行程序可能正常，下一次可能崩溃，再下一次可能产生错误输出。</p>
+<p data-tx-id="b16">更增加查找难度的是，在调试器中运行程序时声明的变量通常会被清零。这意味着程序在调试器中每次运行可能都正常，但在 release 模式下间歇性崩溃！如果出现这种情况，未初始化变量往往是问题的根源。</p>
+<hr/>
+<h3 data-tx-id="b17" id="sec-1">2）整数除法</h3>
+<p data-tx-id="b18">C++ 中大多数二元运算符要求两个 operand 类型相同。如果 operand 的类型不同，其中一个会被提升以匹配另一个的类型。</p>
+<p data-tx-id="b19">在 C++ 中，除法运算符可以看作两个不同的运算符：一个处理整数 operand，另一个处理浮点 operand。如果 operand 是浮点类型，除法运算符返回浮点值：</p>
+<pre>float fX = 7;
+float fY = 2;
+float fValue = fX / fY; // fValue = 3.5
+</pre>
+<p data-tx-id="b20">如果 operand 是整数类型，除法运算符会丢弃小数部分并返回整数值：</p>
+<pre>int nX = 7;
+int nY = 2;
+int nValue = nX / nY; // nValue = 3
+</pre>
+<p data-tx-id="b21">如果一个 operand 是整数，另一个是浮点值，整数值会被提升为浮点类型：</p>
+<pre>float fX = 7.0;
+int nY = 2;
+float fValue = fX / nY;
+
+// nY is promoted to float, floating point division used
+// fValue = 3.5
+</pre>
+<p data-tx-id="b22">许多新程序员尝试这样做：</p>
+<pre>int nX = 7;
+int nY = 2;
+float fValue = nX / nY;  // fValue = 3 (not 3.5!)
+</pre>
+<p data-tx-id="b23">这里的隐含假设是，由于结果被赋给浮点值，nX / nY 会执行浮点除法。但事实并非如此。nX / nY 首先求值，得到一个整数值，然后该值被提升为 float 并赋给 fValue。但到那时，小数部分已经丢失。</p>
+<p data-tx-id="b24">要强制两个整数使用浮点除法，应将其中一个值转换为浮点值：</p>
+<pre>int nX = 7;
+int nY = 2;
+float fValue = static_cast&amp;lt;float&amp;gt;(nX) / nY; // fValue = 3.5
+</pre>
+<p data-tx-id="b25">由于 nX 被显式转换为 float，nY 将隐式提升为 float，使除法运算符执行浮点除法，得到 3.5。</p>
+<p data-tx-id="b26">通常很难一眼看出某个除法操作执行的是整数除法还是浮点除法：</p>
+<pre>z = x / y; // is this integer or floating point division?
+</pre>
+<p data-tx-id="b27">但使用匈牙利命名法有助于区分并防止错误：</p>
+<pre>int nZ = nX / nY; // integer division
+double dZ = dX / dY; // floating point division
+</pre>
+<p data-tx-id="b28">整数除法的另一个有趣问题是，C++ 没有定义一个 operand 为负数时如何截断结果。因此，编译器可以向上或向下截断！例如，-5 / 2 可以求值为 -3 或 -2，取决于编译器是向下舍入还是向 0 舍入。大多数现代编译器向 0 舍入。</p>
+<hr/>
+<h3 data-tx-id="b29" id="sec-2">3）= 与 ==</h3>
+<p data-tx-id="b30">这是一个老生常谈但很典型的问题。许多 C++ 初学者混淆赋值运算符（=）和相等运算符（==）的含义。但即使知道区别的程序员也可能输错，产生意料之外的结果：</p>
+<pre>// if nValue is 0, return 1, otherwise return nValue
+int foo(int nValue)
+{
+    if (nValue = 0) // TYPO!
+        return 1;
+    else
+        return nValue;
+}
+
+int main()
+{
+    std::cout &amp;lt;&amp;lt; foo(0) &amp;lt;&amp;lt; std::endl;
+    std::cout &amp;lt;&amp;lt; foo(1) &amp;lt;&amp;lt; std::endl;
+    std::cout &amp;lt;&amp;lt; foo(2) &amp;lt;&amp;lt; std::endl;
+
+    return 0;
+}
+</pre>
+<p data-tx-id="b31">函数 foo() 的意图是在 nValue 为 0 时返回 1，否则返回 nValue。但由于无意中使用了赋值运算符而不是相等运算符，程序产生了意外结果：</p>
+<pre>0
+0
+0
+</pre>
+<p data-tx-id="b32">对 foo() 中的 <em>if 语句</em>求值时，nValue 被赋值为 0。<code>if (nValue = 0)</code> 的求值方式与 <code>nValue = 0; if (nValue)</code> 相同。因此 if 条件为 false，使 else 语句返回刚刚被赋值为 0 的 nValue！</p>
+<p data-tx-id="b33">因此，这个函数总是返回 0。</p>
+<p data-tx-id="b34">以最高警告级别运行现代编译器时，如果在条件语句中使用赋值，它会发出警告；或者当在条件语句之外误用相等测试代替赋值时，提示该语句没有作用。使用较高警告级别，这个问题基本上是可以解决的。</p>
+<hr/>
+<h3 data-tx-id="b35" id="sec-3">4）混用 signed 和 unsigned 值</h3>
+<p data-tx-id="b36">正如整数除法一节中所述，C++ 中大多数二元运算符要求两个 operand 类型相同。如果类型不同，其中一个会被提升以匹配另一个的类型。</p>
+<p data-tx-id="b37">混用 signed 和 unsigned 值时，这可能导致非常出乎意料的结果！考虑下面的情况：</p>
+<pre>cout &amp;lt;&amp;lt; 10 - 15u; // 15u is unsigned
+</pre>
+<p data-tx-id="b38">人们会期望答案是 -5。但由于 10 是 signed 整数，而 15 是 unsigned 整数，类型提升规则会在此生效。C++ 类型提升所用的层级如下：</p>
+<p data-tx-id="b39">long double（最高）<br/>double<br/>float<br/>unsigned long int<br/>long int<br/>unsigned int<br/>int（最低）</p>
+<p data-tx-id="b40">由于 int operand 被认为低于 unsigned int operand，int 会被提升为 unsigned int。好在 10 已经是正数，因此提升不会导致该数字被以不同方式解释。</p>
+<p data-tx-id="b41">因此，实际相当于：</p>
+<pre>cout &amp;lt;&amp;lt; 10u - 15u
+</pre>
+<p data-tx-id="b42">棘手的地方来了。因为两个变量都是 unsigned 整数，运算结果也是 unsigned 整数！10u - 15u = -5u。但 unsigned 变量不能保存负数，因此 -5 被解释为 4,294,967,291（假设整数为 32 位）。</p>
+<p data-tx-id="b43">因此，下面的程序：</p>
+<pre>cout &amp;lt;&amp;lt; 10 - 15u; // 15u is unsigned
+</pre>
+<p data-tx-id="b44">打印 4,294,967,291，而不是 -5。</p>
+<p data-tx-id="b45">这种情况可能以更隐蔽的形式出现：</p>
+<pre>int nX;
+unsigned int nY;
+
+if (nX - nY &amp;lt; 0)
+    // do something
+</pre>
+<p data-tx-id="b46">由于类型转换，这个 if 语句总是求值为 false，这显然不是程序员的意图！</p>
+<hr/>
+<h3 data-tx-id="b47" id="sec-4">5）delete 与 delete[]</h3>
+<p data-tx-id="b48">许多 C++ 程序员忘记了 new 和 delete 运算符实际上都有两种形式：标量版本和数组版本。</p>
+<p data-tx-id="b49">operator new 用于在 heap 上分配标量（非数组）数据。如果分配的对象是 class 类型，则调用对象的构造函数。</p>
+<pre>Foo *pScalar = new Foo;
+</pre>
+<p data-tx-id="b50">delete 运算符用于销毁通过 new 运算符分配的标量对象。如果销毁的对象是 class 类型，则调用对象的析构函数。</p>
+<pre>delete pScalar;
+</pre>
+<p data-tx-id="b51">现在考虑下面的代码片段：</p>
+<pre>Foo *pArray = new Foo[10];
+</pre>
+<p data-tx-id="b52">这段代码分配了一个包含 10 个 Foo 的数组。由于下标 [10] 放在 int 类型说明符之后，许多 C++ 程序员没有意识到执行数组分配时调用的是 operator new[] 而不是 operator new。operator new[] 确保为每个正在构建的对象调用构造函数。</p>
+<p data-tx-id="b53">相应地，要删除数组，应使用 delete[] 运算符：</p>
+<pre>delete[] pArray;
+</pre>
+<p data-tx-id="b54">这确保为数组中的每个对象调用析构函数。</p>
+<p data-tx-id="b55">如果对数组使用 delete 运算符，只有第一个对象会被析构，还可能导致 heap 损坏！</p>
+<hr/>
+<h3 data-tx-id="b56" id="sec-5">6）复合表达式或函数调用中的副作用</h3>
+<p data-tx-id="b57">副作用是运算符、表达式、语句或函数产生的结果，在该运算符、表达式、语句或函数完成求值之后仍然存在。</p>
+<p data-tx-id="b58">副作用通常很有用：</p>
+<pre>x = 5;
+</pre>
+<p data-tx-id="b59">赋值运算符的副作用是永久改变 x 的值。其他具有有用副作用的 C++ 运算符包括 *=、/=、%=、+=、-=、&lt;&lt;=、&gt;&gt;=、&amp;=、|=、^=，以及臭名昭著的 ++ 和 -- 运算符。</p>
+<p data-tx-id="b60">不过，C++ 中有几个地方的操作顺序没有定义，这可能导致不一致的行为。例如：</p>
+<pre>int multiply(int x, int y)
+{
+    return x * y;
+}
+
+int main()
+{
+    int x = 5;
+    std::cout &amp;lt;&amp;lt; multiply(x, ++x);
+}
+</pre>
+<p data-tx-id="b61">由于 multiply() 函数参数的求值顺序没有定义，代码可能打印 30 或 36，取决于先对 x 还是 ++x 求值。</p>
+<p data-tx-id="b62">一个涉及运算符的稍微奇怪的例子：</p>
+<pre>int foo(int x)
+{
+return x;
+}
+
+int main()
+{
+    int x = 5;
+    std::cout &amp;lt;&amp;lt; foo(x) * foo(++x);
+}
+</pre>
+<p data-tx-id="b63">由于 C++ 运算符的 operand 求值顺序没有定义（对大多数运算符而言，少数情况例外），这也可能打印 30 或 36，取决于先对左 operand 还是右 operand 求值。</p>
+<p data-tx-id="b64">再看下面的复合表达式：</p>
+<pre>if (x == 1 &amp;amp;&amp;amp; ++y == 2)
+    // do something
+</pre>
+<p data-tx-id="b65">程序员的意图可能是“如果 x 为 1，并且预递增后的 y 值为 2，则执行某些操作”。但如果 x 不等于 1，C++ 会使用短路求值，这意味着 ++y 永远不会被求值！因此，只有当 x 求值为 1 时 y 才会递增，这可能不是程序员的意图！</p>
+<p data-tx-id="b66">一条好的经验法则是将任何产生副作用的运算符放在自己的独立语句中。</p>
+<hr/>
+<h3 data-tx-id="b67" id="sec-6">7）没有 break 的 switch 语句</h3>
+<p data-tx-id="b68">新程序员犯的另一个经典错误是忘记使用 break 结束 switch 代码块：</p>
+<pre>switch (nValue)
+{
+    case 1: eColor = Color::BLUE;
+    case 2: eColor = Color::PURPLE;
+    case 3: eColor = Color::GREEN;
+    default: eColor = Color::RED;
+}
+</pre>
+<p data-tx-id="b69">当 switch 表达式求值结果与 case 标签表达式的值相同时，执行从匹配的 case 语句开始。然后执行会继续，直到到达 switch 代码块末尾，或执行 return、goto 或 break 语句。其他任何标签都被忽略！</p>
+<p data-tx-id="b70">考虑上面程序中 nValue 为 1 时会发生什么。case 1 匹配，因此 eColor 被设为 Color::BLUE。执行继续到下一条语句，将 eColor 设为 Color::PURPLE。再下一条将它设为 Color::GREEN。最后，它被设为 Color::RED。</p>
+<p data-tx-id="b71">事实上，无论 nValue 的值是什么，这段代码最终都会将 eColor 设为 COLOR::RED！</p>
+<p data-tx-id="b72">上面程序的正确写法是：</p>
+<pre>switch (nValue)
+{
+    case 1: eColor = Color::BLUE;  break;
+    case 2: eColor = Color::PURPLE;  break;
+    case 3: eColor = Color::GREEN;  break;
+    default: eColor = Color::RED;  break;
+}
+</pre>
+<p data-tx-id="b73">break 结束 case 语句，从而使 eColor 保留程序员期望的值。</p>
+<p data-tx-id="b74">虽然这是非常基础的 switch/case 逻辑，但很容易漏掉 break 语句，导致无意的 fall-through。</p>
+<hr/>
+<h3 data-tx-id="b75" id="sec-7">8）在构造函数中调用虚函数</h3>
+<p data-tx-id="b76">考虑下面的程序：</p>
+<pre>class Base
+{
+private:
+    int m_nID;
+public:
+    Base()
+    {
+        m_nID = ClassID();
+    }
+
+    // ClassID returns a class-specific ID number
+    virtual int ClassID() { return 1; }
+
+    int GetID() { return m_nID; }
+};
+
+class Derived: public Base
+{
+public:
+    Derived()
+    {
+    }
+
+    virtual int ClassID() { return 2; }
+};
+
+int main()
+{
+    Derived cDerived;
+    cout &amp;lt;&amp;lt; cDerived.GetID(); // prints 1, not 2!
+    return 0;
+}
+</pre>
+<p data-tx-id="b77">在这个程序中，程序员在基类的构造函数内调用虚函数，期望它解析到 Derived::ClassID()。但事实并非如此，因此程序打印 1 而不是 2。</p>
+<p data-tx-id="b78">实例化从基类派生的 class 时，先构造基类对象，再构造派生类对象。这是因为派生类成员可能依赖于已经初始化的基类成员。因此，执行 base 对象的构造函数时，derived 对象还不存在！它尚未创建。所以任何虚函数调用只能解析到基类这一层，而不能解析到派生类。</p>
+<p data-tx-id="b79">对于本例，在构造 cDerived 的 Base 部分时，Derived 部分尚不存在。因此对 ClassID() 的调用解析到 Base::ClassID()（而不是 Derived::ClassID()），将 m_nID 设为 1。</p>
+<p data-tx-id="b80">cDerived 的 Derived 部分构造完成后，在该对象上对 ClassID() 的任何调用都会如预期解析到 Derived::ClassID()。</p>
+<p data-tx-id="b81">注意，其他一些编程语言（如 C# 和 Java）即使在派生类尚未初始化时，也会将虚函数调用解析到最派生的 class！C++ 在这方面有所不同，是为了程序员的安全。这并不是说其中一种方式一定优于另一种，只是说明不同语言可能有不同的行为。</p>
+<hr/>
+<h3 data-tx-id="b82" id="sec-8">总结</h3>
+<p data-tx-id="b83">由于这是本系列的第一篇文章，我认为从新程序员会遇到的一些较基础问题开始比较合适。本系列未来的文章将讨论越来越复杂的编程错误。</p>
+<p data-tx-id="b84">无论程序员经验如何，错误都会发生，可能是因为知识不足、输入错误或一般性的粗心。了解哪些问题<em>最有可能</em>造成麻烦，有助于降低它们<em>真正</em>造成麻烦的概率。虽然经验和知识无可替代，好的单元测试可以帮助在许多错误被埋在其他代码层层之下之前将其发现！</p>
+<p data-tx-id="b85">相关文章：</p>
+<ul>
+<li data-tx-id="b86"><a href="general-programming__six-language-independent-ways-to-write-better-code.html">六种与语言无关的代码改进方法</a></li>
+</ul>
+<!-- AI CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

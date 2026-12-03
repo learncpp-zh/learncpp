@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>21.4 — STL 算法概览 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/stl-algorithms-overview/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.4 — STL 算法概览</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">除了容器 class 和迭代器，STL 还提供许多通用算法来处理容器 class 的元素。它们让你可以搜索、排序、插入、重新排列、移除和复制容器 class 的元素。</p>
+<p data-tx-id="b2">注意，算法实现为使用迭代器进行操作的函数。这意味着每个算法只需实现一次，通常就能自动适用于所有提供一组迭代器的容器，包括自定义容器 class。这虽然功能强大，能够让人很快编写复杂代码，但也有不利之处：某些算法和容器类型的组合可能无法工作、可能导致无限循环，或者虽然能工作但性能极差。因此使用时需自行承担风险。</p>
+<p data-tx-id="b3">STL 提供相当多的算法；这里只简单介绍一些更常见且易用的算法。其余算法及完整细节留待 STL 算法章节讨论。</p>
+<p data-tx-id="b4">要使用任何 STL 算法，只需包含 algorithm 头文件。</p>
+<p data-tx-id="b5"><strong>min_element 和 max_element</strong></p>
+<p data-tx-id="b6"><code>std::min_element</code> 和 <code>std::max_element</code> 算法查找容器 class 中的最小和最大元素。<code>std::iota</code> 生成连续的值序列。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // std::min_element and std::max_element
+#include &lt;iostream&gt;
+#include &lt;list&gt;
+#include &lt;numeric&gt; // std::iota
+
+int main()
+{
+    std::list&lt;int&gt; li(6);
+    // Fill li with numbers starting at 0.
+    std::iota(li.begin(), li.end(), 0);
+
+    std::cout &lt;&lt; *std::min_element(li.begin(), li.end()) &lt;&lt; ' '
+              &lt;&lt; *std::max_element(li.begin(), li.end()) &lt;&lt; '\n';
+	
+    return 0;
+}</code></pre>
+<p data-tx-id="b7">打印：</p>
+<p data-tx-id="b8">0 5</p>
+<p data-tx-id="b9"><strong>find（以及 list::insert）</strong></p>
+<p data-tx-id="b10">在这个例子中，我们使用 <code>std::find()</code> 算法在 list class 中查找值，然后使用 list::insert() 函数在该位置向 list 添加新值。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;list&gt;
+#include &lt;numeric&gt;
+
+int main()
+{
+    std::list&lt;int&gt; li(6);
+    std::iota(li.begin(), li.end(), 0);
+
+    // Find the value 3 in the list
+    auto it{ std::find(li.begin(), li.end(), 3) };
+    
+    // Insert 8 right before 3.
+    li.insert(it, 8);
+
+    for (int i : li) // for loop with iterators
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    	
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">打印这些值：</p>
+<pre>0 1 2 8 3 4 5
+</pre>
+<p data-tx-id="b12">搜索算法没有找到目标时，会返回 end 迭代器。<br/>如果不能确定 3 是 <code>li</code> 的元素，就必须先检查 <code>std::find</code> 是否找到了它，再将返回的迭代器用于其他用途。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (it == li.end())
+{
+  std::cout &lt;&lt; "3 was not found\n";
+}
+else
+{
+  // ...
+}</code></pre>
+<p data-tx-id="b13"><strong>sort 和 reverse</strong></p>
+<p data-tx-id="b14">在这个例子中，我们对 vector 排序，然后反转它。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+
+int main()
+{
+    std::vector&lt;int&gt; vect{ 7, -3, 6, 2, -5, 0, 4 };
+
+    // sort the vector
+    std::sort(vect.begin(), vect.end());
+
+    for (int i : vect)
+    {
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    }
+
+    std::cout &lt;&lt; '\n';
+
+    // reverse the vector
+    std::reverse(vect.begin(), vect.end());
+
+    for (int i : vect)
+    {
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    }
+ 	
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b15">产生以下结果：</p>
+<pre>-5 -3 0 2 4 6 7
+7 6 4 2 0 -3 -5
+</pre>
+<p data-tx-id="b16">另一种方法是将自定义比较函数作为第三个实参传给 <code>std::sort</code>。<functional> header 中有几个可以使用的比较函数，因此不必自己编写。我们可以将 <code>std::greater</code> 传给 <code>std::sort</code> 并移除对 <code>std::reverse</code> 的调用，vector 会直接从大到小排序。</functional></p>
+<p data-tx-id="b17">注意，<code>std::sort()</code> 不适用于 list 容器 class；list class 提供自己的 <code>sort()</code> 成员函数，比通用版本高效得多。</p>
+<p data-tx-id="b18"><strong>总结</strong></p>
+<p data-tx-id="b19">虽然这里仅浅尝了 STL 提供的算法，但足以展示它们与迭代器和基本容器 class 结合使用有多容易。其他算法的数量足够填满一整章！</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdstring-and-stdwstring.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b20">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b21"><span class="nav-button-lesson-number">22.1</span>std::string 和 std::wstring</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__stl-iterators-overview.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b23">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b24"><span class="nav-button-lesson-number">21.3</span>STL 迭代器概览</div>
+</div>
+</div></a>
+</div></div>
+<!-- AI CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

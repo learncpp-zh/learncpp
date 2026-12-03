@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>13.8 — 结构体聚合初始化 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/struct-aggregate-initialization/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">13.8 — 结构体聚合初始化</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__introduction-to-structs-members-and-member-selection.html">13.7 -- 结构体、成员与成员选择简介</a>）中，我们讨论了如何定义结构体、实例化结构体对象以及访问其成员。在本课中，我们将讨论如何初始化结构体。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b2" id="sec-0" style="clear: both">数据成员默认不会被初始化</p>
+<p data-tx-id="b3">与普通变量一样，数据成员默认不会被初始化。考虑以下结构体：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Employee
+{
+    int id; // note: no initializer here
+    int age;
+    double wage;
+};
+
+int main()
+{
+    Employee joe; // note: no initializer here either
+    std::cout &lt;&lt; joe.id &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">由于我们没有提供任何初始化器，当实例化 <code>joe</code> 时，<code>joe.id</code>、<code>joe.age</code> 和 <code>joe.wage</code> 都将处于未初始化状态。当我们尝试打印 <code>joe.id</code> 的值时，就会引发未定义行为。</p>
+<p data-tx-id="b5">不过，在演示如何初始化结构体之前，我们先稍微绕个弯。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-1" style="clear: both"><a name="aggregate"></a>什么是聚合类型（aggregate）？ <a href="#aggregate"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b7">在通用编程概念中，<strong>aggregate data type（聚合数据类型，简称 aggregate）</strong>是指任何可以包含多个数据成员的类型。某些聚合类型允许成员拥有不同的类型（例如 struct），而另一些则要求所有成员必须是同一类型（例如数组）。</p>
+<p data-tx-id="b8">在 C++ 中，aggregate 的定义更狭义，也稍微复杂一些。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b9">作者注</p>
+<p data-tx-id="b10">在本教程系列中，当我们使用“聚合类型（aggregate）”或“非聚合类型（non-aggregate）”时，指的都是 C++ 对 aggregate 的定义。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">进阶阅读</p>
+<p data-tx-id="b12">简单来说，C++ 中的 aggregate 要么是一个 C 风格数组（<a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 -- C 风格数组简介</a>），要么是一个满足以下条件的类类型（struct、class 或 union）：</p>
+<ul>
+<li data-tx-id="b13">没有用户声明的构造函数（<a href="cpp-tutorial__introduction-to-constructors.html">14.9 -- 构造函数简介</a>）</li>
+<li data-tx-id="b14">没有 private 或 protected 的非静态数据成员（<a href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">14.5 -- 公有、私有成员与访问说明符</a>）</li>
+<li data-tx-id="b15">没有虚函数（<a href="cpp-tutorial__virtual-functions.html">25.2 -- 虚函数与多态</a>）</li>
+</ul>
+<p data-tx-id="b16">常用的 <code>std::array</code> 类型（<a href="cpp-tutorial__introduction-to-stdarray.html">17.1 -- std::array 简介</a>）也是一个 aggregate。</p>
+<p data-tx-id="b17">你可以在 <a href="https://en.cppreference.com/w/cpp/language/aggregate_initialization">这里</a> 查看 C++ aggregate 的精确定义。</p></div>
+<p data-tx-id="b18">此时需要理解的关键点是：仅包含数据成员的 struct 就是 aggregate。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-2" style="clear: both">结构体的聚合初始化</p>
+<p data-tx-id="b20">由于普通变量只能保存单个值，我们只需提供单个初始化器：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 5 };</code></pre>
+<p data-tx-id="b21">然而，结构体可以拥有多个成员：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Employee
+{
+    int id {};
+    int age {};
+    double wage {};
+};</code></pre>
+<p data-tx-id="b22">当我们定义一个结构体类型的对象时，需要一种方式在初始化时同时初始化多个成员：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Employee joe; // how do we initialize joe.id, joe.age, and joe.wage?</code></pre>
+<p data-tx-id="b23">聚合类型使用一种称为 <strong>聚合初始化（aggregate initialization）</strong>的初始化形式，允许我们直接初始化聚合类型的成员。为此，我们提供一个 <strong>初始化器列表（initializer list）</strong>作为初始化器，它就是用花括号括起来、以逗号分隔的值列表。</p>
+<p data-tx-id="b24">聚合初始化有两种主要形式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Employee
+{
+    int id {};
+    int age {};
+    double wage {};
+};
+
+int main()
+{
+    Employee frank = { 1, 32, 60000.0 }; // copy-list initialization using braced list
+    Employee joe { 2, 28, 45000.0 };     // list initialization using braced list (preferred)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b25">这两种初始化形式都会执行 <strong>逐成员初始化（memberwise initialization）</strong>，即按照成员声明的顺序依次初始化结构体中的每个成员。因此，<code>Employee joe { 2, 28, 45000.0 };</code> 首先用 <code>2</code> 初始化 <code>joe.id</code>，接着用 <code>28</code> 初始化 <code>joe.age</code>，最后用 <code>45000.0</code> 初始化 <code>joe.wage</code>。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b26">最佳实践（Best practice）</p>
+<p data-tx-id="b27">初始化聚合类型时，优先使用（非拷贝的）花括号列表形式。</p></div>
+<p data-tx-id="b28">在 C++20 中，我们还可以使用圆括号括起来的值列表来初始化（部分）聚合类型：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    Employee robert ( 3, 45, 62500.0 );  // direct initialization using parenthesized list (C++20)</code></pre>
+<p data-tx-id="b29">我们建议尽可能避免使用最后这种圆括号形式，因为它目前不支持利用花括号省略（brace elision）的聚合类型（特别是 <code>std::array</code>）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-3" style="clear: both">初始化器列表中缺少初始化器</p>
+<p data-tx-id="b31">如果对一个聚合类型进行初始化，但提供的初始化值数量少于成员数量，那么每个没有显式初始化器的成员将按如下方式初始化：</p>
+<ul>
+<li data-tx-id="b32">如果该成员有默认成员初始化器（default member initializer），则使用它。</li>
+<li data-tx-id="b33">否则，该成员会从空初始化器列表进行拷贝初始化。在大多数情况下，这会对这些成员执行值初始化（对于类类型，即使存在列表构造函数，也会调用其默认构造函数）。</li>
+</ul>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Employee
+{
+    int id {};
+    int age {};
+    double wage { 76000.0 };
+    double whatever;
+};
+
+int main()
+{
+    Employee joe { 2, 28 }; // joe.whatever will be value-initialized to 0.0
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b34">在上面的例子中，<code>joe.id</code> 将被初始化为 <code>2</code>，<code>joe.age</code> 将被初始化为 <code>28</code>。由于 <code>joe.wage</code> 没有显式初始化器但拥有默认成员初始化器，<code>joe.wage</code> 将被初始化为 <code>76000.0</code>。最后，由于 <code>joe.whatever</code> 没有显式初始化器，<code>joe.whatever</code> 被值初始化为 <code>0.0</code>。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b35">小贴士（Tip）</p>
+<p data-tx-id="b36">这意味着我们通常可以使用空的初始化列表来对结构体的所有成员进行值初始化：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Employee joe {}; // value-initialize all members</code></pre>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-4" style="clear: both">重载 <code>operator&lt;&lt;</code> 以打印结构体</p>
+<p data-tx-id="b38">在 <a href="cpp-tutorial__introduction-to-overloading-the-i-o-operators.html">13.5 -- I/O 运算符重载简介</a> 一课中，我们展示了如何重载 <code>operator&lt;&lt;</code> 来打印枚举。为结构体重载 <code>operator&lt;&lt;</code> 同样非常有用。</p>
+<p data-tx-id="b39">下面是上一节中那个例子的改写版，这次带上了重载的 <code>operator&lt;&lt;</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Employee
+{
+    int id {};
+    int age {};
+    double wage {};
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Employee&amp; e)
+{
+    out &lt;&lt; e.id &lt;&lt; ' ' &lt;&lt; e.age &lt;&lt; ' ' &lt;&lt; e.wage;
+    return out;
+}
+
+int main()
+{
+    Employee joe { 2, 28 }; // joe.wage will be value-initialized to 0.0
+    std::cout &lt;&lt; joe &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b40">该程序输出：</p>
+<pre>2 28 0
+</pre>
+<p data-tx-id="b41">可以看到，<code>joe.wage</code> 确实被值初始化为了 <code>0.0</code>（打印为 <code>0</code>）。</p>
+<p data-tx-id="b42">与枚举不同，结构体可以保存多个值。如何格式化输出（例如如何分隔各个值）完全取决于你自己。</p>
+<p data-tx-id="b43">上面我们重载的 <code>operator&lt;&lt;</code> 输出的三个值并不直观，因为没有任何提示说明这些值代表什么。让我们使用同一个例子，把输出函数改得更具描述性：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Employee
+{
+    int id {};
+    int age {};
+    double wage {};
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Employee&amp; e)
+{
+    out &lt;&lt; "id: " &lt;&lt; e.id &lt;&lt; " age: " &lt;&lt; e.age &lt;&lt; " wage: " &lt;&lt; e.wage;
+    return out;
+}
+
+int main()
+{
+    Employee joe { 2, 28 }; // joe.wage will be value-initialized to 0.0
+    std::cout &lt;&lt; joe &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b44">现在输出变为：</p>
+<pre>id: 2 age: 28 wage: 0
+</pre>
+<p data-tx-id="b45">这样就容易理解多了。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-5" style="clear: both">const 结构体</p>
+<p data-tx-id="b47">结构体类型的变量可以是 const（或 constexpr）的，而且就像所有 const 变量一样，它们必须被初始化。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Rectangle
+{
+    double length {};
+    double width {};
+};
+
+int main()
+{
+    const Rectangle unit { 1.0, 1.0 };
+    const Rectangle zero { }; // value-initialize all members
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b48" id="sec-6" style="clear: both">指定初始化器（Designated initializers） <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b49">当从值列表初始化结构体时，初始化器会按照成员声明的顺序依次应用。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Foo
+{
+    int a {};
+    int c {};
+};
+
+int main()
+{
+    Foo f { 1, 3 }; // f.a = 1, f.c = 3
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b50">现在想象一下，如果你更新这个结构体定义，在不是末尾的位置添加了一个新成员，会发生什么：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Foo
+{
+    int a {};
+    int b {}; // just added
+    int c {};
+};
+
+int main()
+{
+    Foo f { 1, 3 }; // now, f.a = 1, f.b = 3, f.c = 0
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b51">此时你所有的初始化值都发生了错位；更糟糕的是，编译器甚至可能检测不到这个错误（毕竟语法上依然是合法的）。</p>
+<p data-tx-id="b52">为了帮助避免这个问题，C++20 新增了一种初始化结构体成员的方式，称为 <strong>指定初始化器（designated initializers）</strong>。指定初始化器允许你显式指定每个初始化值对应哪个成员。成员可以使用列表初始化或拷贝初始化，并且必须按照它们在结构体中声明的相同顺序进行初始化，否则会产生警告或错误。未指定初始化器的成员将被值初始化。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Foo
+{
+    int a{ };
+    int b{ };
+    int c{ };
+};
+
+int main()
+{
+    Foo f1{ .a{ 1 }, .c{ 3 } }; // ok: f1.a = 1, f1.b = 0 (value initialized), f1.c = 3
+    Foo f2{ .a = 1, .c = 3 };   // ok: f2.a = 1, f2.b = 0 (value initialized), f2.c = 3
+    Foo f3{ .b{ 2 }, .a{ 1 } }; // error: initialization order does not match order of declaration in struct
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b53">致 Clang 用户</p>
+<p data-tx-id="b54">当使用花括号对单个值进行指定初始化时，Clang 会错误地发出 “braces around scalar initializer” 警告。希望这个问题能尽快修复。</p></div>
+<p data-tx-id="b55">指定初始化器很不错，因为它们提供了一定程度的自文档性，并有助于确保你不会无意中把初始化值的顺序搞混。不过，指定初始化器也会让初始化器列表变得相当冗长杂乱，因此我们目前暂不将其作为最佳实践推荐。</p>
+<p data-tx-id="b56">此外，由于并没有机制强制要求在每次初始化聚合类型时都统一使用指定初始化器，因此最好避免在已有聚合类型定义的中间插入新成员，以防发生初始化器错位的风险。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b57">最佳实践（Best practice）</p>
+<p data-tx-id="b58">向聚合类型添加新成员时，最安全的做法是将其添加到定义列表的底部，这样其他成员的初始化器就不会发生错位。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b59" id="sec-7" style="clear: both">使用初始化器列表进行赋值</p>
+<p data-tx-id="b60">如上一课所示，我们可以单独给结构体的各个成员赋值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Employee
+{
+    int id {};
+    int age {};
+    double wage {};
+};
+
+int main()
+{
+    Employee joe { 1, 32, 60000.0 };
+
+    joe.age  = 33;      // Joe had a birthday
+    joe.wage = 66000.0; // and got a raise
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b61">对于单个成员这没问题，但当我们需要一次更新多个成员时就不太方便了。与用初始化器列表初始化结构体类似，你也可以使用初始化器列表给结构体赋值（执行逐成员赋值）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Employee
+{
+    int id {};
+    int age {};
+    double wage {};
+};
+
+int main()
+{
+    Employee joe { 1, 32, 60000.0 };
+    joe = { joe.id, 33, 66000.0 }; // Joe had a birthday and got a raise
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b62">注意，由于我们不想改变 <code>joe.id</code>，不得不在列表中把 <code>joe.id</code> 的当前值作为占位符写出来，以便逐成员赋值时把 <code>joe.id</code> 赋给 <code>joe.id</code>。这显得有点丑陋。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b63" id="sec-8" style="clear: both">使用指定初始化器进行赋值 <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b64">指定初始化器也可以用于列表赋值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Employee
+{
+    int id {};
+    int age {};
+    double wage {};
+};
+
+int main()
+{
+    Employee joe { 1, 32, 60000.0 };
+    joe = { .id = joe.id, .age = 33, .wage = 66000.0 }; // Joe had a birthday and got a raise
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b65">在此类赋值中，任何未被指定的成员都将被赋以值初始化所使用的值。如果我们没有为 <code>joe.id</code> 提供指定初始化器，<code>joe.id</code> 就会被赋值为 0。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b66" id="sec-9" style="clear: both">用同类型的另一个结构体初始化结构体</p>
+<p data-tx-id="b67">结构体也可以用同类型的另一个结构体来初始化：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Foo
+{
+    int a{};
+    int b{};
+    int c{};
+};
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Foo&amp; f)
+{
+    out &lt;&lt; f.a &lt;&lt; ' ' &lt;&lt; f.b &lt;&lt; ' ' &lt;&lt; f.c;
+    return out;
+}
+
+int main()
+{
+    Foo foo { 1, 2, 3 };
+
+    Foo x = foo; // copy-initialization
+    Foo y(foo);  // direct-initialization
+    Foo z {foo}; // direct-list-initialization
+
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+    std::cout &lt;&lt; y &lt;&lt; '\n';
+    std::cout &lt;&lt; z &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b68">上述代码输出：</p>
+<pre>1 2 3
+1 2 3
+1 2 3
+</pre>
+<p data-tx-id="b69">注意，这里使用的是我们熟悉的标准初始化形式（拷贝初始化、直接初始化或直接列表初始化），而不是聚合初始化。</p>
+<p data-tx-id="b70">这最常见于使用返回同类型结构体的函数的返回值来初始化结构体。我们将在 <a href="cpp-tutorial__passing-and-returning-structs.html">13.10 -- 传递与返回结构体</a> 一课中更详细地介绍这一点。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__default-member-initialization.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b71">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b72"><span class="nav-button-lesson-number">13.9</span>默认成员初始化
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-structs-members-and-member-selection.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b74">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b75"><span class="nav-button-lesson-number">13.7</span>结构体、成员与成员选择简介
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,586 @@
+{
+  "filename": "cpp-tutorial__returning-stdvector-and-an-introduction-to-move-semantics.html",
+  "title": "16.5 — Returning std::vector, and an introduction to move semantics",
+  "word_count": 1783,
+  "block_count": 72,
+  "translated_blocks": 72,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 11,
+      "en_text": "16.5 — Returning std::vector, and an introduction to move semantics",
+      "en_html": "16.5 — Returning std::vector, and an introduction to move semantics",
+      "zh_html": "16.5 — 返回 std::vector 与移动语义简介"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 30,
+      "en_text": "When we need to pass a std::vector to a function, we pass it by (const) reference so that we do not make an expensive copy of the array data.",
+      "en_html": "When we need to pass a <code>std::vector</code> to a function, we pass it by (const) reference so that we do not make an expensive copy of the array data.",
+      "zh_html": "需要将 <code>std::vector</code> 传给函数时，我们通过（const）引用传递，以避免对 array 数据进行开销较大的复制。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Therefore, you will probably be surprised to find that it is okay to return a std::vector by value.",
+      "en_html": "Therefore, you will probably be surprised to find that it is okay to return a <code>std::vector</code> by value.",
+      "zh_html": "因此，你可能会惊讶地发现，按值返回 <code>std::vector</code> 是可以的。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Say whaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaat?",
+      "en_html": "Say whaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaat?",
+      "zh_html": "什——么——？"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Copy semantics",
+      "en_html": "Copy semantics",
+      "zh_html": "Copy semantics"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Consider the following program:",
+      "en_html": "Consider the following program:",
+      "zh_html": "考虑下面的程序："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 19,
+      "en_text": "When arr2 is initialized with arr1 , the copy constructor of std::vector is called, which copies arr1 into arr2 .",
+      "en_html": "When <code>arr2</code> is initialized with <code>arr1</code>, the copy constructor of <code>std::vector</code> is called, which copies <code>arr1</code> into <code>arr2</code>.",
+      "zh_html": "使用 <code>arr1</code> 初始化 <code>arr2</code> 时，会调用 <code>std::vector</code> 的拷贝构造函数，将 <code>arr1</code> 复制到 <code>arr2</code>。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 35,
+      "en_text": "Making a copy is the only reasonable thing to do in this case, as we need both arr1 and arr2 to live on independently.  This example ends up making two copies, one for each initialization.",
+      "en_html": "Making a copy is the only reasonable thing to do in this case, as we need both <code>arr1</code> and <code>arr2</code> to live on independently.  This example ends up making two copies, one for each initialization.",
+      "zh_html": "在这种情况下，制作副本是唯一合理的做法，因为我们需要 <code>arr1</code> 和 <code>arr2</code> 独立存在。这个例子最终制作了两份副本，每次初始化各一份。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 65,
+      "en_text": "The term copy semantics refers to the rules that determine how copies of objects are made.  When we say a type supports copy semantics, we mean that objects of that type are copyable, because the rules for making such copies have been defined.  When we say copy semantics are being invoked, that means we’ve done something that will make a copy of an object.",
+      "en_html": "The term <strong>copy semantics</strong> refers to the rules that determine how copies of objects are made.  When we say a type supports copy semantics, we mean that objects of that type are copyable, because the rules for making such copies have been defined.  When we say copy semantics are being invoked, that means we’ve done something that will make a copy of an object.",
+      "zh_html": "<strong>Copy semantics</strong> 指决定如何复制对象的规则。当我们说一个类型支持 copy semantics 时，意味着该类型的对象可以复制，因为制作这些副本的规则已经定义。当我们说调用了 copy semantics 时，意味着我们执行了会复制对象的操作。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 88,
+      "en_text": "For class types, copy semantics are typically implemented via the copy constructor (and copy assignment operator), which defines how objects of that type are copied.  Typically this results in each data member of the class type being copied.  In the prior example, the statement std::vector arr2 { arr1 }; invokes copy semantics, resulting in a call to the copy constructor of std::vector , which then makes a copy of each data member of arr1 into arr2 .  The end result is that arr1 is equivalent to (but independent from) arr2 .",
+      "en_html": "For class types, copy semantics are typically implemented via the copy constructor (and copy assignment operator), which defines how objects of that type are copied.  Typically this results in each data member of the class type being copied.  In the prior example, the statement <code>std::vector arr2 { arr1 };</code> invokes copy semantics, resulting in a call to the copy constructor of <code>std::vector</code>, which then makes a copy of each data member of <code>arr1</code> into <code>arr2</code>.  The end result is that <code>arr1</code> is equivalent to (but independent from) <code>arr2</code>.",
+      "zh_html": "对于 class type，copy semantics 通常通过拷贝构造函数（和 copy assignment operator）实现，它定义了该类型对象的复制方式。这通常会复制 class type 的每个 data member。在上例中，语句 <code>std::vector arr2 { arr1 };</code> 调用 copy semantics，进而调用 <code>std::vector</code> 的拷贝构造函数，将 <code>arr1</code> 的每个 data member 复制到 <code>arr2</code>。最终，<code>arr1</code> 与 <code>arr2</code> 等价，但彼此独立。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 6,
+      "en_text": "When copy semantics is not optimal",
+      "en_html": "When copy semantics is not optimal",
+      "zh_html": "Copy semantics 并非最优的情况"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Now consider this related example:",
+      "en_html": "Now consider this related example:",
+      "zh_html": "再考虑一个相关的例子："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 94,
+      "en_text": "When arr2 is initialized this time, it is being initialized using a temporary object returned from function generate() .  Unlike the prior case, where the initializer was an lvalue that could be used in future statements, in this case, the temporary object is an rvalue will be destroyed at the end of the initialization expression.  The temporary object can’t be used beyond that point.  Because the temporary (and its data) will be destroyed at the end of the expression, we need some way to get the data out of the temporary and into arr2 .",
+      "en_html": "When <code>arr2</code> is initialized this time, it is being initialized using a temporary object returned from function <code>generate()</code>.  Unlike the prior case, where the initializer was an lvalue that could be used in future statements, in this case, the temporary object is an rvalue will be destroyed at the end of the initialization expression.  The temporary object can’t be used beyond that point.  Because the temporary (and its data) will be destroyed at the end of the expression, we need some way to get the data out of the temporary and into <code>arr2</code>.",
+      "zh_html": "这一次初始化 <code>arr2</code> 时，使用的是函数 <code>generate()</code> 返回的 temporary 对象。与前例中的 lvalue 初始化器不同，后者可以在后续语句中使用；这里的 temporary 对象是 rvalue，将在初始化表达式结束时销毁，此后无法再使用。由于 temporary 及其数据会在表达式结束时销毁，我们需要某种方法把数据从 temporary 转移到 <code>arr2</code>。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 46,
+      "en_text": "The usual thing to do here is the same as in the previous example: use copy semantics and make a potentially expensive copy.  That way arr2 gets its own copy of the data that can be used even after the temporary (and its data) is destroyed.",
+      "en_html": "The usual thing to do here is the same as in the previous example: use copy semantics and make a potentially expensive copy.  That way <code>arr2</code> gets its own copy of the data that can be used even after the temporary (and its data) is destroyed.",
+      "zh_html": "通常的做法与前例相同：使用 copy semantics，制作一份可能开销较大的副本。这样，即使 temporary 及其数据被销毁，<code>arr2</code> 仍有自己的数据副本可供使用。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 67,
+      "en_text": "However, what makes this case different than the previous example is that the temporary is going to be destroyed anyway.  After initialization is complete, the temporary doesn’t need its data any more (which is why we can destroy it).  We don’t need two sets of data to exist simultaneously.  In such cases, making a potentially expensive copy and then destroying the original data is suboptimal.",
+      "en_html": "However, what makes this case different than the previous example is that the temporary is going to be destroyed anyway.  After initialization is complete, the temporary doesn’t need its data any more (which is why we can destroy it).  We don’t need two sets of data to exist simultaneously.  In such cases, making a potentially expensive copy and then destroying the original data is suboptimal.",
+      "zh_html": "不过，与前例不同的是，这个 temporary 无论如何都会被销毁。初始化完成后，它不再需要自己的数据，这也是我们可以销毁它的原因。我们不需要同时存在两份数据。在这种情况下，先制作一份可能开销较大的副本，再销毁原始数据，并不是最优做法。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Introduction to move semantics",
+      "en_html": "Introduction to move semantics",
+      "zh_html": "移动语义简介"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 84,
+      "en_text": "Instead, what if there was a way for arr2 to “steal” the temporary’s data instead of copying it? arr2 would then be the new owner of the data, and no copy of the data would need to be made.  When ownership of data is transferred from one object to another, we say that data has been moved .  The cost of such a move is typically trivial (usually just two or three pointer assignments, which is way faster than copying an array of data!).",
+      "en_html": "Instead, what if there was a way for <code>arr2</code> to “steal” the temporary’s data instead of copying it?  <code>arr2</code> would then be the new owner of the data, and no copy of the data would need to be made.  When ownership of data is transferred from one object to another, we say that data has been <strong>moved</strong>.  The cost of such a move is typically trivial (usually just two or three pointer assignments, which is way faster than copying an array of data!).",
+      "zh_html": "换个思路：如果 <code>arr2</code> 能“窃取”temporary 的数据，而不是复制它，会怎样？<code>arr2</code> 将成为数据的新所有者，也无需制作数据副本。当数据所有权从一个对象转移到另一个对象时，我们称数据被 <strong>move</strong>（移动）了。这种 move 的开销通常很小，通常只需两三次指针赋值，比复制一整个数据数组快得多！"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 35,
+      "en_text": "As an added benefit, when the temporary was then destroyed at the end of the expression, it would no longer have any data to destroy, so we wouldn’t have to pay that cost either.",
+      "en_html": "As an added benefit, when the temporary was then destroyed at the end of the expression, it would no longer have any data to destroy, so we wouldn’t have to pay that cost either.",
+      "zh_html": "还有一个额外好处：表达式结束时销毁 temporary，它已经没有数据需要销毁，因此我们也不必承担那部分开销。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 80,
+      "en_text": "This is the essence of move semantics , which refers to the rules that determine how the data from one object is moved to another object.  When move semantics is invoked, any data member that can be moved is moved, and any data member that can’t be moved is copied.  The ability to move data instead of copying it can make move semantics more efficient than copy semantics, especially when we can replace an expensive copy with an inexpensive move.",
+      "en_html": "This is the essence of <strong>move semantics</strong>, which refers to the rules that determine how the data from one object is moved to another object.  When move semantics is invoked, any data member that can be moved is moved, and any data member that can’t be moved is copied.  The ability to move data instead of copying it can make move semantics more efficient than copy semantics, especially when we can replace an expensive copy with an inexpensive move.",
+      "zh_html": "这就是 <strong>移动语义</strong> 的本质：决定如何将数据从一个对象移到另一个对象的规则。调用移动语义时，能移动的 data member 会被移动，不能移动的则会被复制。用移动代替复制的能力使移动语义可能比 copy semantics 更高效，特别是在可以用低成本 move 替代高成本复制时。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Move semantics is an optimization that allows us, under certain circumstances, to inexpensively transfer ownership of some data members from one object to another object (rather than making a more expensive copy).",
+      "en_html": "Move semantics is an optimization that allows us, under certain circumstances, to inexpensively transfer ownership of some data members from one object to another object (rather than making a more expensive copy).",
+      "zh_html": "移动语义是一种优化：在特定情况下，它允许我们以较低成本将某些 data member 的所有权从一个对象转移到另一个对象，而不是进行成本更高的复制。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Data members that can’t be moved are copied instead.",
+      "en_html": "Data members that can’t be moved are copied instead.\n",
+      "zh_html": "不能移动的 data member 会被复制。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 5,
+      "en_text": "How move semantics is invoked",
+      "en_html": "How move semantics is invoked",
+      "zh_html": "如何调用移动语义"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Normally, when an object is being initialized with (or assigned) an object of the same type, copy semantics will be used (assuming the copy isn’t elided).",
+      "en_html": "Normally, when an object is being initialized with (or assigned) an object of the same type, copy semantics will be used (assuming the copy isn’t elided).",
+      "zh_html": "通常，当一个对象使用同类型的另一个对象初始化或赋值时，会使用 copy semantics，假设该复制没有被省略。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 13,
+      "en_text": "We covered copy elision in lesson 14.15 -- Class initialization and copy elision .",
+      "en_html": "We covered copy elision in lesson <a href=\"cpp-tutorial__class-initialization-and-copy-elision.html\">14.15 -- Class initialization and copy elision</a>.\n",
+      "zh_html": "我们在 <a href=\"cpp-tutorial__class-initialization-and-copy-elision.html\">14.15 — Class 初始化与 copy elision</a> 中介绍过 copy elision。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 14,
+      "en_text": "However, when all of the following are true, move semantics will be invoked instead:",
+      "en_html": "However, when all of the following are true, move semantics will be invoked instead:",
+      "zh_html": "但如果以下条件全部成立，则会改为调用移动语义："
+    },
+    {
+      "id": "b27",
+      "tag": "li",
+      "words": 8,
+      "en_text": "The type of the object supports move semantics.",
+      "en_html": "The type of the object supports move semantics.\n",
+      "zh_html": "对象的类型支持移动语义。"
+    },
+    {
+      "id": "b28",
+      "tag": "li",
+      "words": 16,
+      "en_text": "The object is being initialized with (or assigned) an rvalue (temporary) object of the same type.",
+      "en_html": "The object is being initialized with (or assigned) an rvalue (temporary) object of the same type.\n",
+      "zh_html": "对象使用同类型的 rvalue（temporary）对象进行初始化或赋值。"
+    },
+    {
+      "id": "b29",
+      "tag": "li",
+      "words": 5,
+      "en_text": "The move isn’t elided.",
+      "en_html": "The move isn’t elided.\n",
+      "zh_html": "该 move 没有被省略。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Here’s the sad news: not that many types support move semantics.  However, std::vector and std::string both do!",
+      "en_html": "Here’s the sad news: not that many types support move semantics.  However, <code>std::vector</code> and <code>std::string</code> both do!",
+      "zh_html": "不太好的消息是，支持移动语义的类型并不多。不过 <code>std::vector</code> 和 <code>std::string</code> 都支持！"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 30,
+      "en_text": "We’ll dig into how move semantics works in more detail in chapter 22 .  For now, it’s enough to know what move semantics is, and which types are move-capable.",
+      "en_html": "We’ll dig into how move semantics works in more detail in <a href=\"../index.html\">chapter 22</a>.  For now, it’s enough to know what move semantics is, and which types are move-capable.",
+      "zh_html": "我们会在<a href=\"../index.html\">第 22 章</a>更详细地探讨移动语义的工作方式。目前只需要知道移动语义是什么，以及哪些类型支持 move。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 10,
+      "en_text": "We can return move-capable types like std::vector by value",
+      "en_html": "We can return move-capable types like <code>std::vector</code> by value",
+      "zh_html": "可以按值返回支持 move 的类型，例如 <code>std::vector</code>"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Because return by value returns an rvalue, if the returned type supports move semantics, then the returned value can be moved instead of copied into the destination object.  This makes return by value extremely inexpensive for these types!",
+      "en_html": "Because return by value returns an rvalue, if the returned type supports move semantics, then the returned value can be moved instead of copied into the destination object.  This makes return by value extremely inexpensive for these types!",
+      "zh_html": "由于按值返回会返回一个 rvalue，如果返回类型支持移动语义，就可以将返回值移动到目标对象中，而不是复制。这使这些类型的按值返回开销非常小！"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 26,
+      "en_text": "We can return move-capable types (like std::vector and std::string ) by value.  Such types will inexpensively move their values instead of making an expensive copy.",
+      "en_html": "We can return move-capable types (like <code>std::vector</code> and <code>std::string</code>) by value.  Such types will inexpensively move their values instead of making an expensive copy.",
+      "zh_html": "我们可以按值返回支持 move 的类型，例如 <code>std::vector</code> 和 <code>std::string</code>。这些类型会以较低成本移动其值，而不是进行开销较大的复制。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Such types should still be passed by const reference.",
+      "en_html": "Such types should still be passed by const reference.\n",
+      "zh_html": "这类类型仍应通过 const 引用传递。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Wait, wait, wait.  Expensive-to-copy types shouldn’t be passed by value, but if they are move-capable they can be returned by value?",
+      "en_html": "Wait, wait, wait.  Expensive-to-copy types shouldn’t be passed by value, but if they are move-capable they can be returned by value?",
+      "zh_html": "等等。复制开销大的类型不应该按值传递，但如果它们支持 move，就可以按值返回？"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Correct.",
+      "en_html": "Correct.",
+      "zh_html": "没错。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 15,
+      "en_text": "This following discussion is optional, but may help you understand why this is the case.",
+      "en_html": "This following discussion is optional, but may help you understand why this is the case.",
+      "zh_html": "下面的讨论是选读内容，但可能有助于理解其中的原因。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 35,
+      "en_text": "One of the most common things we do in C++ is pass a value to some function, and get a different value back.  When the passed values are class types, that process involves 4 steps:",
+      "en_html": "One of the most common things we do in C++ is pass a value to some function, and get a different value back.  When the passed values are class types, that process involves 4 steps:",
+      "zh_html": "在 C++ 中，我们最常做的事情之一是向函数传递一个值，然后获得另一个返回值。当传递的值是 class type 时，这个过程包括四个步骤："
+    },
+    {
+      "id": "b41",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Construct the value to be passed.",
+      "en_html": "Construct the value to be passed.\n",
+      "zh_html": "构造要传递的值。"
+    },
+    {
+      "id": "b42",
+      "tag": "li",
+      "words": 7,
+      "en_text": "Actually pass the value to the function.",
+      "en_html": "Actually pass the value to the function.\n",
+      "zh_html": "实际将值传给函数。"
+    },
+    {
+      "id": "b43",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Construct the value to be returned.",
+      "en_html": "Construct the value to be returned.\n",
+      "zh_html": "构造要返回的值。"
+    },
+    {
+      "id": "b44",
+      "tag": "li",
+      "words": 9,
+      "en_text": "Actually pass the return value back to the caller.",
+      "en_html": "Actually pass the return value back to the caller.\n",
+      "zh_html": "实际将返回值传回调用方。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Here’s an example of the above process using std::vector :",
+      "en_html": "Here’s an example of the above process using <code>std::vector</code>:",
+      "zh_html": "下面用 <code>std::vector</code> 演示这一过程："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 18,
+      "en_text": "First, let’s assume std::vector is not move-capable.  In that case, the above program makes 4 copies:",
+      "en_html": "First, let’s assume <code>std::vector</code> is not move-capable.  In that case, the above program makes 4 copies:",
+      "zh_html": "首先假设 <code>std::vector</code> 不支持 move。在这种情况下，上面的程序会进行四次复制："
+    },
+    {
+      "id": "b47",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Constructing the value to be passed copies the initializer list into v1",
+      "en_html": "Constructing the value to be passed copies the initializer list into <code>v1</code>\n",
+      "zh_html": "构造要传递的值时，将初始化器 list 复制到 <code>v1</code>。"
+    },
+    {
+      "id": "b48",
+      "tag": "li",
+      "words": 14,
+      "en_text": "Actually passing the value to the function copies argument v1 into function parameter v2 .",
+      "en_html": "Actually passing the value to the function copies argument <code>v1</code> into function parameter <code>v2</code>.\n",
+      "zh_html": "实际向函数传值时，将实参 <code>v1</code> 复制到函数参数 <code>v2</code>。"
+    },
+    {
+      "id": "b49",
+      "tag": "li",
+      "words": 11,
+      "en_text": "Constructing the value to be returned copies the initializer into v3",
+      "en_html": "Constructing the value to be returned copies the initializer into <code>v3</code>\n",
+      "zh_html": "构造要返回的值时，将初始化器复制到 <code>v3</code>。"
+    },
+    {
+      "id": "b50",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Actually returning the value to the caller copies v3 back to the caller.",
+      "en_html": "Actually returning the value to the caller copies <code>v3</code> back to the caller.\n",
+      "zh_html": "实际向调用方返回值时，将 <code>v3</code> 复制回调用方。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Now let’s talk about how we might optimize the above.  We have many tools at our disposal here: pass by reference or address, elision, move semantics, and out parameters.",
+      "en_html": "Now let’s talk about how we might optimize the above.  We have many tools at our disposal here: pass by reference or address, elision, move semantics, and out parameters.",
+      "zh_html": "现在讨论如何优化上述过程。我们有许多可用工具：通过引用或地址传递、elision、移动语义和输出参数。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 51,
+      "en_text": "We can’t optimize copies 1 and 3 at all.  We need a std::vector to pass to the function, and we need a std::vector to return -- these objects have to be constructed. std::vector is an owner of its data, so it necessarily makes a copy of its initializer.",
+      "en_html": "We can’t optimize copies 1 and 3 at all.  We need a <code>std::vector</code> to pass to the function, and we need a <code>std::vector</code> to return -- these objects have to be constructed.  <code>std::vector</code> is an owner of its data, so it necessarily makes a copy of its initializer.",
+      "zh_html": "我们完全无法优化第 1 次和第 3 次复制。我们需要一个 <code>std::vector</code> 传给函数，也需要一个 <code>std::vector</code> 用于返回，这些对象必须构造。<code>std::vector</code> 拥有自己的数据，因此必然会复制初始化器。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 9,
+      "en_text": "What we can affect is copies 2 and 4.",
+      "en_html": "What we can affect is copies 2 and 4.",
+      "zh_html": "我们能够影响的是第 2 次和第 4 次复制。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Copy 2 is made because we’re passing by value from the caller to the called function.  What other options do we have?",
+      "en_html": "Copy 2 is made because we’re passing by value from the caller to the called function.  What other options do we have?",
+      "zh_html": "第 2 次复制发生在从调用方向被调用函数按值传递时。还有什么其他选择？"
+    },
+    {
+      "id": "b55",
+      "tag": "li",
+      "words": 37,
+      "en_text": "Can we pass by reference or address?  Yes.  We are guaranteed that the argument will exist for the entire function call -- the caller does not have to worry about the passed object unexpectedly going out of scope.",
+      "en_html": "Can we pass by reference or address?  Yes.  We are guaranteed that the argument will exist for the entire function call -- the caller does not have to worry about the passed object unexpectedly going out of scope.\n",
+      "zh_html": "能通过引用或地址传递吗？可以。我们可以保证实参在整个函数调用期间存在，调用方不必担心传入的对象意外离开作用域。"
+    },
+    {
+      "id": "b56",
+      "tag": "li",
+      "words": 26,
+      "en_text": "Can this copy be elided?  No.  Elision only works when we’re making a redundant copy or move.  There’s no redundant copy or move here.",
+      "en_html": "Can this copy be elided?  No.  Elision only works when we’re making a redundant copy or move.  There’s no redundant copy or move here.\n",
+      "zh_html": "这次复制能被省略吗？不能。Elision 只适用于消除冗余的复制或移动，而这里没有冗余的复制或移动。"
+    },
+    {
+      "id": "b57",
+      "tag": "li",
+      "words": 21,
+      "en_text": "Can we use an out parameter here?  No.   We’re passing a value to the function, not getting a value back.",
+      "en_html": "Can we use an out parameter here?  No.   We’re passing a value to the function, not getting a value back.\n",
+      "zh_html": "这里能使用输出参数吗？不能。我们是向函数传递值，而不是从函数获取返回值。"
+    },
+    {
+      "id": "b58",
+      "tag": "li",
+      "words": 36,
+      "en_text": "Can we use move semantics here?  No.  The argument is an lvalue.  If we moved data from v1 to v2 , v1 would become an empty vector, and subsequently printing v1[0] would lead to undefined behavior.",
+      "en_html": "Can we use move semantics here?  No.  The argument is an lvalue.  If we moved data from <code>v1</code> to <code>v2</code>, <code>v1</code> would become an empty vector, and subsequently printing <code>v1[0]</code> would lead to undefined behavior.\n",
+      "zh_html": "这里能使用移动语义吗？不能。实参是 lvalue。如果将数据从 <code>v1</code> 移到 <code>v2</code>，<code>v1</code> 就会成为空 vector，之后打印 <code>v1[0]</code> 会导致未定义行为。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Clearly pass by const reference is our best option here, as it avoids the copy, avoids null pointer issues, and works with both lvalue and rvalue arguments.",
+      "en_html": "Clearly pass by const reference is our best option here, as it avoids the copy, avoids null pointer issues, and works with both lvalue and rvalue arguments.",
+      "zh_html": "显然，通过 const 引用传递是这里的最佳选择：它避免了复制和空指针问题，并且同时适用于 lvalue 与 rvalue 实参。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Copy 4 is made because we’re passing by value from the called function back to the caller.  What other options do we have here?",
+      "en_html": "Copy 4 is made because we’re passing by value from the called function back to the caller.  What other options do we have here?",
+      "zh_html": "第 4 次复制发生在从被调用函数向调用方按值返回时。这里还有什么其他选择？"
+    },
+    {
+      "id": "b61",
+      "tag": "li",
+      "words": 46,
+      "en_text": "Can we return by reference or address?  No.  The object we’re returning is created as a local variable inside the function, and will be destroyed when the function returns.  Returning a reference or pointer will result in the caller receiving a dangling pointer or reference.",
+      "en_html": "Can we return by reference or address?  No.  The object we’re returning is created as a local variable inside the function, and will be destroyed when the function returns.  Returning a reference or pointer will result in the caller receiving a dangling pointer or reference.\n",
+      "zh_html": "能通过引用或地址返回吗？不能。返回的对象是在函数内部创建的局部变量，会在函数返回时销毁。返回引用或指针会使调用方得到 dangling 指针或引用。"
+    },
+    {
+      "id": "b62",
+      "tag": "li",
+      "words": 80,
+      "en_text": "Can this copy be elided?  Yes, possibly.  If the compiler is smart, it will realize that we’re constructing an object in the scope of the called function and returning it.  By rewriting the code (under the as-if rule) so that v3 is constructed in the scope of the caller instead, we can avoid the copy that would otherwise be made when returning.  However, we are reliant upon the compiler realizing it can do this, so it is not guaranteed.",
+      "en_html": "Can this copy be elided?  Yes, possibly.  If the compiler is smart, it will realize that we’re constructing an object in the scope of the called function and returning it.  By rewriting the code (under the as-if rule) so that <code>v3</code> is constructed in the scope of the caller instead, we can avoid the copy that would otherwise be made when returning.  However, we are reliant upon the compiler realizing it can do this, so it is not guaranteed.\n",
+      "zh_html": "这次复制能被省略吗？有可能。如果编译器足够聪明，它会意识到我们在被调用函数的作用域内构造对象并返回它。通过依据 as-if rule 改写代码，让 <code>v3</code> 在调用方的作用域中构造，可以避免返回时原本需要的复制。但这依赖编译器意识到可以这样做，因此不能保证一定发生。"
+    },
+    {
+      "id": "b63",
+      "tag": "li",
+      "words": 99,
+      "en_text": "Can we use an out parameter here?  Yes.  Instead of constructing v3 as a local variable, we can construct an empty std::vector object in the scope of the caller, and pass it to the function by non-const reference.  The function can then fill this parameter with data.  When the function returns, this object will still exist.  This avoids the copy, but also has some significant downsides and constraints: ugly calling semantics, doesn’t work with objects that don’t support assignment, and it is challenging to write such functions that can work with both lvalue and rvalue arguments.",
+      "en_html": "Can we use an out parameter here?  Yes.  Instead of constructing <code>v3</code> as a local variable, we can construct an empty <code>std::vector</code> object in the scope of the caller, and pass it to the function by non-const reference.  The function can then fill this parameter with data.  When the function returns, this object will still exist.  This avoids the copy, but also has some significant downsides and constraints: ugly calling semantics, doesn’t work with objects that don’t support assignment, and it is challenging to write such functions that can work with both lvalue and rvalue arguments.\n",
+      "zh_html": "这里能使用输出参数吗？可以。我们可以在调用方的作用域中构造一个空的 <code>std::vector</code> 对象，通过 non-const 引用将它传给函数，而不是把 <code>v3</code> 构造为局部变量。函数随后可以用数据填充这个参数。函数返回时该对象仍然存在。这样避免了复制，但也有显著的缺点和限制：调用语法不够美观、不适用于不支持赋值的对象，而且很难编写同时适用于 lvalue 和 rvalue 实参的此类函数。"
+    },
+    {
+      "id": "b64",
+      "tag": "li",
+      "words": 41,
+      "en_text": "Can we use move semantics here?  Yes. v3 is going to be destroyed when the function returns, so instead of copying v3 back to the caller, we can use move semantics to move its data to the caller, avoiding the copy.",
+      "en_html": "Can we use move semantics here?  Yes.  <code>v3</code> is going to be destroyed when the function returns, so instead of copying <code>v3</code> back to the caller, we can use move semantics to move its data to the caller, avoiding the copy.\n",
+      "zh_html": "这里能使用移动语义吗？可以。函数返回时 <code>v3</code> 将被销毁，因此可以使用移动语义将其数据移动给调用方，而不是把 <code>v3</code> 复制回去，从而避免复制。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 52,
+      "en_text": "Elision is the best option here, but whether it happens is out of our control.  The next best option for move-capable types is move semantics, which can be used in cases where the compiler doesn’t elide the copy.  And for move-capable types, move semantics is invoked automatically when returning by value.",
+      "en_html": "Elision is the best option here, but whether it happens is out of our control.  The next best option for move-capable types is move semantics, which can be used in cases where the compiler doesn’t elide the copy.  And for move-capable types, move semantics is invoked automatically when returning by value.",
+      "zh_html": "Elision 是这里的最佳选择，但它是否发生不由我们控制。对于支持 move 的类型，次优选择是移动语义，它可用于编译器没有省略复制的情况。对于支持 move 的类型，按值返回时会自动调用移动语义。"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 16,
+      "en_text": "To summarize, for move-capable types, we prefer to pass by const reference, and return by value.",
+      "en_html": "To summarize, for move-capable types, we prefer to pass by const reference, and return by value.",
+      "zh_html": "总结一下，对于支持 move 的类型，我们倾向于通过 const 引用传递，并按值返回。"
+    },
+    {
+      "id": "b67",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b68",
+      "tag": "div",
+      "words": 5,
+      "en_text": "16.6 Arrays and loops",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">16.6</span>Arrays and loops\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">16.6</span>Array 与循环"
+    },
+    {
+      "id": "b69",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b70",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b71",
+      "tag": "div",
+      "words": 5,
+      "en_text": "16.4 Passing std::vector",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">16.4</span>Passing std::vector\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">16.4</span>传递 std::vector"
+    }
+  ]
+}

@@ -1,0 +1,706 @@
+{
+  "filename": "cpp-tutorial__the-as-if-rule-and-compile-time-optimization.html",
+  "title": "5.4 — The as-if rule and compile-time optimization",
+  "word_count": 1853,
+  "block_count": 87,
+  "translated_blocks": 87,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 8,
+      "en_text": "5.4 — The as-if rule and compile-time optimization",
+      "en_html": "5.4 — The as-if rule and compile-time optimization",
+      "zh_html": "5.4 — as-if 规则与编译期优化"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Introduction to optimization",
+      "en_html": "Introduction to optimization",
+      "zh_html": "优化简介"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 38,
+      "en_text": "In programming, optimization is the process of modifying software to make it work more efficiently (e.g. to run faster, or use fewer resources).  Optimization can have a huge impact on the overall performance level of an application.",
+      "en_html": "In programming, <strong>optimization</strong> is the process of modifying software to make it work more efficiently (e.g. to run faster, or use fewer resources).  Optimization can have a huge impact on the overall performance level of an application.",
+      "zh_html": "在编程中，<strong>优化（optimization）</strong>是修改软件使其更高效工作的过程，例如运行更快或使用更少资源。优化可能对应用程序的整体性能产生巨大影响。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 82,
+      "en_text": "Some types of optimization are typically done by hand.  A program called a profiler can be used to see how long various parts of the program are taking to run, and which are impacting overall performance.  The programmer can then look for ways to alleviate those performance issues.  Because hand-optimization is slow, programmers typically focuses on making high-level improvements that will have a large impact (such as choosing more performant algorithms, optimizing data storage and access, reducing resource utilization, parallelizing tasks, etc…)",
+      "en_html": "Some types of optimization are typically done by hand.  A program called a <strong>profiler</strong> can be used to see how long various parts of the program are taking to run, and which are impacting overall performance.  The programmer can then look for ways to alleviate those performance issues.  Because hand-optimization is slow, programmers typically focuses on making high-level improvements that will have a large impact (such as choosing more performant algorithms, optimizing data storage and access, reducing resource utilization, parallelizing tasks, etc…)",
+      "zh_html": "某些优化通常手动完成。可以使用称为 <strong>性能分析器（profiler）</strong>的程序查看程序各部分的运行时间，以及哪些部分影响了整体性能。程序员随后可以寻找缓解这些性能问题的方法。由于手动优化速度慢，程序员通常关注能够产生较大影响的高层改进，例如选择性能更好的算法、优化数据存储和访问、降低资源使用、并行化任务等。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 130,
+      "en_text": "Other kinds of optimization can be performed automatically.  A program that optimizes another program is called an optimizer .  Optimizers typically work at a low-level, looking for ways to improve statements or expressions by rewriting, reordering, or eliminating them.  For example, when you write i = i * 2; , the optimizer might rewrite this as i *= 2; , i += i; , or i <<= 1; .  For integral values, all of these produce the same result, but one might be faster than the others on a given architecture.  A programmer would probably not know which is the most performant choice (and the answer might vary based on architecture), but an optimizer for a given system would.  Individual low-level optimizations may only yield small performance gains, but their cumulative effect can result in a significant performance improvement overall.",
+      "en_html": "Other kinds of optimization can be performed automatically.  A program that optimizes another program is called an <strong>optimizer</strong>.  Optimizers typically work at a low-level, looking for ways to improve statements or expressions by rewriting, reordering, or eliminating them.  For example, when you write <code>i = i * 2;</code>, the optimizer might rewrite this as <code> i *= 2;</code>, <code>i += i;</code>, or <code>i &lt;&lt;= 1;</code>.  For integral values, all of these produce the same result, but one might be faster than the others on a given architecture.  A programmer would probably not know which is the most performant choice (and the answer might vary based on architecture), but an optimizer for a given system would.  Individual low-level optimizations may only yield small performance gains, but their cumulative effect can result in a significant performance improvement overall.",
+      "zh_html": "其他类型的优化可以自动执行。优化另一个程序的程序称为 <strong>优化器（optimizer）</strong>。优化器通常在较低层工作，通过重写、重新排序或消除语句和表达式来寻找改进方式。例如，当你编写 <code>i = i * 2;</code> 时，优化器可能将其改写为 <code> i *= 2;</code>、<code>i += i;</code> 或 <code>i &lt;&lt;= 1;</code>。对于 integral 值，这些都会产生相同结果，但在给定架构上其中一种可能比其他方式更快。程序员可能不知道哪种选择性能最好，而且答案可能因架构而异，但针对特定系统的优化器知道。单个低层优化可能只带来很小的性能收益，但累积效果可以显著提高整体性能。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Modern C++ compilers are optimizing compilers, meaning they are capable of automatically optimizing your programs as part of the compilation process.  Just like the preprocessor, these optimizations do not modify your source code files -- rather, they are applied transparently as part of the compilation process.",
+      "en_html": "Modern C++ compilers are optimizing compilers, meaning they are capable of automatically optimizing your programs as part of the compilation process.  Just like the preprocessor, these optimizations do not modify your source code files -- rather, they are applied transparently as part of the compilation process.",
+      "zh_html": "现代 C++ 编译器是优化编译器，意味着它们能够在编译过程中自动优化程序。与预处理器一样，这些优化不会修改源代码文件，而是作为编译过程的一部分透明地应用。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Optimizing compilers allow programmers to focus on writing code that is readable and maintainable without sacrificing performance.",
+      "en_html": "Optimizing compilers allow programmers to focus on writing code that is readable and maintainable without sacrificing performance.\n",
+      "zh_html": "优化编译器让程序员能够专注于编写可读、可维护的代码，同时不牺牲性能。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Because optimization involves some tradeoffs (we’ll discuss this at the bottom of the lesson), compilers typically support multiple optimization levels that determine whether they optimize, how aggressively they optimize, and what kind of optimizations they prioritize (e.g. speed vs size).",
+      "en_html": "Because optimization involves some tradeoffs (we’ll discuss this at the bottom of the lesson), compilers typically support multiple optimization levels that determine whether they optimize, how aggressively they optimize, and what kind of optimizations they prioritize (e.g. speed vs size).",
+      "zh_html": "由于优化涉及一些权衡，本节末尾将讨论，编译器通常支持多个优化级别，决定是否优化、优化力度以及优先选择哪类优化，例如速度还是大小。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 44,
+      "en_text": "Most compilers default to no optimization, so if you’re using a command-line compiler, you’ll need to enable optimization yourself.  If you’re using an IDE, the IDE will likely automatically configure release builds to enable optimization and debug builds to disable optimization.",
+      "en_html": "Most compilers default to no optimization, so if you’re using a command-line compiler, you’ll need to enable optimization yourself.  If you’re using an IDE, the IDE will likely automatically configure release builds to enable optimization and debug builds to disable optimization.",
+      "zh_html": "大多数编译器默认不进行优化，因此使用命令行编译器时，你需要自己启用优化。如果使用 IDE，它很可能自动配置 release 构建以启用优化，并配置 debug 构建以禁用优化。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 5,
+      "en_text": "For gcc and Clang users",
+      "en_html": "For gcc and Clang users",
+      "zh_html": "gcc 和 Clang 用户"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 15,
+      "en_text": "See 0.9 -- Configuring your compiler: Build configurations for information on how to enable optimization.",
+      "en_html": "See <a href=\"cpp-tutorial__configuring-your-compiler-build-configurations.html\">0.9 -- Configuring your compiler: Build configurations</a> for information on how to enable optimization.\n",
+      "zh_html": "有关如何启用优化，请参阅 <a href=\"cpp-tutorial__configuring-your-compiler-build-configurations.html\">0.9 节——配置编译器：构建配置</a>。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The as-if rule",
+      "en_html": "The as-if rule",
+      "zh_html": "as-if 规则"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 46,
+      "en_text": "In C++, compilers are given a lot of leeway to optimize programs.  The as-if rule says that the compiler can modify a program however it likes in order to produce more optimized code, so long as those modifications do not affect a program’s “observable behavior”.",
+      "en_html": "In C++, compilers are given a lot of leeway to optimize programs.  The <strong>as-if rule</strong> says that the compiler can modify a program however it likes in order to produce more optimized code, so long as those modifications do not affect a program’s “observable behavior”.",
+      "zh_html": "C++ 给了编译器很大的程序优化自由度。<strong>as-if 规则</strong>规定，只要不影响程序的“可观察行为”，编译器可以按任何方式修改程序，以生成经过更多优化的代码。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 41,
+      "en_text": "There is one notable exception to the as-if rule: unnecessary calls to a copy (or move) constructor can be elided (omitted) even if those constructors have observable behavior.  We cover this topic in lesson 14.15 -- Class initialization and copy elision .",
+      "en_html": "There is one notable exception to the as-if rule: unnecessary calls to a copy (or move) constructor can be elided (omitted) even if those constructors have observable behavior.  We cover this topic in lesson <a href=\"cpp-tutorial__class-initialization-and-copy-elision.html\">14.15 -- Class initialization and copy elision</a>.\n",
+      "zh_html": "as-if 规则有一个值得注意的例外：即使 copy（或 move）构造函数具有可观察行为，也可以省略不必要的调用。我们在 <a href=\"cpp-tutorial__class-initialization-and-copy-elision.html\">14.15 节——Class 初始化与 copy elision</a>讨论这个主题。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Modern compilers employ a variety of different techniques in order to optimize a program effectively.  Which techniques can be applied depends on the program and the quality of the compiler and optimizer.",
+      "en_html": "Modern compilers employ a variety of different techniques in order to optimize a program effectively.  Which techniques can be applied depends on the program and the quality of the compiler and optimizer.",
+      "zh_html": "现代编译器使用各种不同的技术有效优化程序。能够应用哪些技术取决于程序本身以及编译器和优化器的质量。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Wikipedia has list of specific techniques that compilers use.",
+      "en_html": "<a href=\"https://en.wikipedia.org/wiki/Optimizing_compiler#Specific_techniques\">Wikipedia</a> has list of specific techniques that compilers use.\n",
+      "zh_html": "<a href=\"https://en.wikipedia.org/wiki/Optimizing_compiler#Specific_techniques\">Wikipedia</a> 列出了一些编译器使用的具体技术。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 3,
+      "en_text": "An optimization opportunity",
+      "en_html": "An optimization opportunity",
+      "zh_html": "一个优化机会"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Consider the following short program:",
+      "en_html": "Consider the following short program:",
+      "zh_html": "考虑下面的简短程序："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The output is straightforward:",
+      "en_html": "The output is straightforward:",
+      "zh_html": "输出很简单："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 9,
+      "en_text": "However, there’s an interesting optimization possibility hidden within.",
+      "en_html": "However, there’s an interesting optimization possibility hidden within.",
+      "zh_html": "但其中隐藏着一个有趣的优化机会。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 59,
+      "en_text": "If this program were compiled exactly as it was written (with no optimizations), the compiler would generate an executable that calculates the result of 3 + 4 at runtime (when the program is run).  If the program were executed a million times, 3 + 4 would be evaluated a million times, and the resulting value of 7 produced a million times.",
+      "en_html": "If this program were compiled exactly as it was written (with no optimizations), the compiler would generate an executable that calculates the result of <code>3 + 4</code> at runtime (when the program is run).  If the program were executed a million times, <code>3 + 4</code> would be evaluated a million times, and the resulting value of <code>7</code> produced a million times.",
+      "zh_html": "如果完全按照编写的方式编译这个程序，不进行任何优化，编译器会生成一个在运行时计算 <code>3 + 4</code> 结果的可执行文件。如果程序执行一百万次，<code>3 + 4</code> 就会求值一百万次，并产生一百万次结果值 <code>7</code>。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Because the result of 3 + 4 never changes (it is always 7 ), re-calculating this result every time the program is run is wasteful.",
+      "en_html": "Because the result of <code>3 + 4</code> never changes (it is always <code>7</code>), re-calculating this result every time the program is run is wasteful.",
+      "zh_html": "由于 <code>3 + 4</code> 的结果永远不会改变，始终是 <code>7</code>，每次运行程序都重新计算是浪费。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Compile-time evaluation",
+      "en_html": "Compile-time evaluation",
+      "zh_html": "编译期求值"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 34,
+      "en_text": "Modern C++ compilers are capable of fully or partially evaluating certain expressions at compile-time (rather than at runtime).  When the compiler fully or partially evaluates an expression at compile-time, this is called compile-time evaluation .",
+      "en_html": "Modern C++ compilers are capable of fully or partially evaluating certain expressions at compile-time (rather than at runtime).  When the compiler fully or partially evaluates an expression at compile-time, this is called <strong>compile-time evaluation</strong>.",
+      "zh_html": "现代 C++ 编译器能够在编译期而不是运行期完整或部分地对某些表达式求值。编译器在编译期完整或部分地对表达式求值时，这称为<strong>编译期求值（compile-time evaluation）</strong>。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 43,
+      "en_text": "Compile-time evaluation allows the compiler to do work at compile-time that would otherwise be done at runtime.  Because such expressions no longer need to be evaluated at runtime, the resulting executables are faster and smaller (at the cost of slightly slower compilation times).",
+      "en_html": "Compile-time evaluation allows the compiler to do work at compile-time that would otherwise be done at runtime.  Because such expressions no longer need to be evaluated at runtime, the resulting executables are faster and smaller (at the cost of slightly slower compilation times).\n",
+      "zh_html": "编译期求值允许编译器在编译时完成原本要在运行时完成的工作。由于这些表达式不再需要在运行时求值，生成的可执行文件更快、更小，代价是编译时间稍长。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 32,
+      "en_text": "For illustrative purposes, in this lesson we will look at some simple optimization techniques that make use of compile-time evaluation.  Then, we’ll continue our discussion of compile-time evaluation in subsequent lessons.",
+      "en_html": "For illustrative purposes, in this lesson we will look at some simple optimization techniques that make use of compile-time evaluation.  Then, we’ll continue our discussion of compile-time evaluation in subsequent lessons.",
+      "zh_html": "为了说明，本节将介绍一些利用编译期求值的简单优化技术。然后，我们将在后续课程中继续讨论编译期求值。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Constant folding",
+      "en_html": "Constant folding",
+      "zh_html": "常量折叠"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 57,
+      "en_text": "One of the original forms of compile-time evaluation is called “constant folding”. Constant folding is an optimization technique where the compiler replaces expressions that have literal operands with the result of the expression.  Using constant folding, the compiler would recognize that the expression 3 + 4 has constant operands, and then replace the expression with the result 7 .",
+      "en_html": "One of the original forms of compile-time evaluation is called “constant folding”.  <strong>Constant folding</strong> is an optimization technique where the compiler replaces expressions that have literal operands with the result of the expression.  Using constant folding, the compiler would recognize that the expression <code>3 + 4</code> has constant operands, and then replace the expression with the result <code>7</code>.",
+      "zh_html": "编译期求值最早的形式之一称为“常量折叠”。<strong>常量折叠（constant folding）</strong>是一种优化技术，编译器将具有字面量 operand 的表达式替换为该表达式的结果。通过常量折叠，编译器会识别出表达式 <code>3 + 4</code> 具有常量 operand，然后用结果 <code>7</code> 替换该表达式。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 8,
+      "en_text": "The result would be equivalent to the following:",
+      "en_html": "The result would be equivalent to the following:",
+      "zh_html": "结果相当于以下代码："
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 27,
+      "en_text": "This program produces the same output ( 7 ) as the prior version, but the resulting executable no longer needs to spend CPU cycles calculating 3 + 4 at runtime!",
+      "en_html": "This program produces the same output (<code>7</code>) as the prior version, but the resulting executable no longer needs to spend CPU cycles calculating <code>3 + 4</code> at runtime!  ",
+      "zh_html": "这个程序产生与前一版本相同的输出（<code>7</code>），但生成的可执行文件不再需要在运行时花费 CPU 周期计算 <code>3 + 4</code>！"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Constant folding can also be applied to subexpressions, even when the full expression must execute at runtime.",
+      "en_html": "Constant folding can also be applied to subexpressions, even when the full expression must execute at runtime.",
+      "zh_html": "即使完整表达式必须在运行时执行，常量折叠也可以应用于子表达式。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 28,
+      "en_text": "In the above example, 3 + 4 is a subexpression of the full expression std::cout << 3 + 4 << '\\n'; .  The compiler can optimize this to std::cout << 7 << '\\n'; .",
+      "en_html": "In the above example, <code>3 + 4</code> is a subexpression of the full expression <code>std::cout &lt;&lt; 3 + 4 &lt;&lt; '\\n';</code>.  The compiler can optimize this to <code>std::cout &lt;&lt; 7 &lt;&lt; '\\n';</code>.",
+      "zh_html": "在上面的例子中，<code>3 + 4</code> 是完整表达式 <code>std::cout &lt;&lt; 3 + 4 &lt;&lt; '\\n';</code> 的子表达式。编译器可以将其优化为 <code>std::cout &lt;&lt; 7 &lt;&lt; '\\n';</code>。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Constant propagation",
+      "en_html": "Constant propagation",
+      "zh_html": "常量传播"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 7,
+      "en_text": "The following program contains another optimization opportunity:",
+      "en_html": "The following program contains another optimization opportunity:",
+      "zh_html": "下面的程序包含另一个优化机会："
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 55,
+      "en_text": "When x is initialized, the value 7 will be stored in the memory allocated for x .  Then on the next line, the program will go out to memory again to fetch the value 7 so it can be printed.  This requires two memory access operations (one to store the value, and one to fetch it).",
+      "en_html": "When <code>x</code> is initialized, the value <code>7</code> will be stored in the memory allocated for <code>x</code>.  Then on the next line, the program will go out to memory again to fetch the value <code>7</code> so it can be printed.  This requires two memory access operations (one to store the value, and one to fetch it).",
+      "zh_html": "初始化 <code>x</code> 时，值 <code>7</code> 会存入分配给 <code>x</code> 的内存。然后在下一行，程序再次访问内存以取出值 <code>7</code> 并打印。这需要两次内存访问操作：一次存储值，一次读取值。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Constant propagation is an optimization technique where the compiler replaces variables known to have constant values with their values.  Using constant propagation, the compiler would realize that x always has the constant value 7 , and replace any use of variable x with the value 7 .",
+      "en_html": "<strong>Constant propagation</strong> is an optimization technique where the compiler replaces variables known to have constant values with their values.  Using constant propagation, the compiler would realize that <code>x</code> always has the constant value <code>7</code>, and replace any use of variable <code>x</code> with the value <code>7</code>.",
+      "zh_html": "<strong>常量传播（constant propagation）</strong>是一种优化技术，编译器将已知具有常量值的变量替换为其值。通过常量传播，编译器会意识到 <code>x</code> 始终具有常量值 <code>7</code>，并将变量 <code>x</code> 的所有使用替换为值 <code>7</code>。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 8,
+      "en_text": "The result would be equivalent to the following:",
+      "en_html": "The result would be equivalent to the following:",
+      "zh_html": "结果相当于以下代码："
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 18,
+      "en_text": "This removes the need for the program to go out to memory to fetch the value of x .",
+      "en_html": "This removes the need for the program to go out to memory to fetch the value of <code>x</code>.",
+      "zh_html": "这消除了程序访问内存获取 <code>x</code> 的值的需要。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Constant propagation may produce a result that can then be optimized by constant folding:",
+      "en_html": "Constant propagation may produce a result that can then be optimized by constant folding:",
+      "zh_html": "常量传播可能产生可以进一步通过常量折叠优化的结果："
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In this example, constant propagation would transform x + y into 7 + 3 , which can then be constant folded into the value 10 .",
+      "en_html": "In this example, constant propagation would transform <code>x + y</code> into <code>7 + 3</code>, which can then be constant folded into the value <code>10</code>.",
+      "zh_html": "在这个例子中，常量传播会将 <code>x + y</code> 转换为 <code>7 + 3</code>，然后可以通过常量折叠变成值 <code>10</code>。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Dead code elimination",
+      "en_html": "Dead code elimination",
+      "zh_html": "消除无效代码"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Dead code elimination is an optimization technique where the compiler removes code that may be executed but has no effect on the program’s behavior.",
+      "en_html": "<strong>Dead code elimination</strong> is an optimization technique where the compiler removes code that may be executed but has no effect on the program’s behavior.",
+      "zh_html": "<strong>无效代码消除（dead code elimination）</strong>是一种优化技术，编译器删除可能执行但对程序行为没有影响的代码。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Back to a prior example:",
+      "en_html": "Back to a prior example:",
+      "zh_html": "回到前面的一个例子："
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 34,
+      "en_text": "In this program, variable x is defined and initialized, but it is never used anywhere, so it has no effect on the program’s behavior.  Dead code elimination would remove the definition of x .",
+      "en_html": "In this program, variable <code>x</code> is defined and initialized, but it is never used anywhere, so it has no effect on the program’s behavior.  Dead code elimination would remove the definition of <code>x</code>.",
+      "zh_html": "在这个程序中，变量 <code>x</code> 被定义和初始化，但从未在任何地方使用，因此对程序行为没有影响。无效代码消除会移除 <code>x</code> 的定义。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 8,
+      "en_text": "The result would be equivalent to the following:",
+      "en_html": "The result would be equivalent to the following:",
+      "zh_html": "结果相当于以下代码："
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 25,
+      "en_text": "When a variable is removed from a program because it is no longer needed, we say the variable has been optimized out (or optimized away ).",
+      "en_html": "When a variable is removed from a program because it is no longer needed, we say the variable has been <strong>optimized out</strong> (or <strong>optimized away</strong>).",
+      "zh_html": "当变量因不再需要而从程序中移除时，我们称该变量已被<strong>优化掉（optimized out）</strong>，也称为 <strong>optimized away</strong>。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 47,
+      "en_text": "Compared to the original version, this optimized version no longer requires runtime calculation expression 3 + 4 , nor does it require two memory access operations (one to initialize variable x and one to read the value from x ).  This means the program will be both smaller and faster.",
+      "en_html": "Compared to the original version, this optimized version no longer requires runtime calculation expression <code>3 + 4</code>, nor does it require two memory access operations (one to initialize variable <code>x</code> and one to read the value from <code>x</code>).  This means the program will be both smaller and faster.",
+      "zh_html": "与原始版本相比，这个优化版本不再需要在运行时计算表达式 <code>3 + 4</code>，也不需要两次内存访问操作：一次初始化变量 <code>x</code>，另一次从 <code>x</code> 读取值。这意味着程序更小、更快。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Const variables are easier to optimize",
+      "en_html": "Const variables are easier to optimize",
+      "zh_html": "Const 变量更容易优化"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 17,
+      "en_text": "In some cases, there are simple things we can do to help the compiler optimize more effectively.",
+      "en_html": "In some cases, there are simple things we can do to help the compiler optimize more effectively.",
+      "zh_html": "某些情况下，我们可以做一些简单的事情，帮助编译器更有效地优化。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Constant propagation can be challenging for the compiler.  In the section on constant propagation, we offered this example:",
+      "en_html": "Constant propagation can be challenging for the compiler.  In the section on constant propagation, we offered this example:",
+      "zh_html": "常量传播对编译器来说可能具有挑战性。在常量传播部分，我们给出了这个例子："
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 56,
+      "en_text": "Since x is defined as a non-const variable, in order to apply this optimization, the compiler must realize that the value of x actually doesn’t change (even though it could).  Whether the compiler is capable of doing so comes down to how complex the program is and how sophisticated the compiler’s optimization routines are.",
+      "en_html": "Since <code>x</code> is defined as a non-const variable, in order to apply this optimization, the compiler must realize that the value of <code>x</code> actually doesn’t change (even though it could).  Whether the compiler is capable of doing so comes down to how complex the program is and how sophisticated the compiler’s optimization routines are.",
+      "zh_html": "由于 <code>x</code> 被定义为非 const 变量，要应用这种优化，编译器必须意识到 <code>x</code> 的值实际上没有改变，尽管它可以改变。编译器能否做到这一点取决于程序的复杂程度以及编译器优化例程的完善程度。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 16,
+      "en_text": "We can help the compiler optimize more effectively by using constant variables wherever possible.  For example:",
+      "en_html": "We can help the compiler optimize more effectively by using constant variables wherever possible.  For example:",
+      "zh_html": "我们可以尽可能使用常量变量，帮助编译器更有效地优化。例如："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 36,
+      "en_text": "Because x is now const, the compiler has a guarantee that x can’t be changed after initialization.  This makes it more likely the compiler will apply constant propagation, and then optimize the variable out entirely.",
+      "en_html": "Because <code>x</code> is now const, the compiler has a guarantee that <code>x</code> can’t be changed after initialization.  This makes it more likely the compiler will apply constant propagation, and then optimize the variable out entirely.",
+      "zh_html": "由于 <code>x</code> 现在是 const，编译器可以保证 <code>x</code> 在初始化后不能改变。这使编译器更可能应用常量传播，然后将该变量完全优化掉。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Using const variables can help the compiler optimize more effectively.",
+      "en_html": "Using const variables can help the compiler optimize more effectively.\n",
+      "zh_html": "使用 const 变量可以帮助编译器更有效地优化。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Optimization can make programs harder to debug",
+      "en_html": "Optimization can make programs harder to debug",
+      "zh_html": "优化可能使程序更难调试"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 14,
+      "en_text": "If optimization makes our programs faster, why isn’t it turned on by default?",
+      "en_html": "If optimization makes our programs faster, why isn’t it turned on by default?",
+      "zh_html": "如果优化使程序更快，为什么默认不启用？"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 35,
+      "en_text": "When the compiler optimizes a program, the result is that variables, expressions, statements, and function calls may be rearranged, modified, replaced, or removed entirely.  Such changes can make it hard to debug a program effectively.",
+      "en_html": "When the compiler optimizes a program, the result is that variables, expressions, statements, and function calls may be rearranged, modified, replaced, or removed entirely.  Such changes can make it hard to debug a program effectively.",
+      "zh_html": "编译器优化程序时，变量、表达式、语句和函数调用可能被重新排列、修改、替换或完全移除。这些变化可能使有效调试程序变得困难。"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 84,
+      "en_text": "At runtime, it can be hard to debug compiled code that no longer correlates very well with the original source code.  For example, if you try to watch a variable that has been optimized out, the debugger won’t be able to locate the variable.  If you try to step into a function that has been optimized away, the debugger will simply skip over it.  So if you are debugging your code and the debugger is behaving strangely, this is the most likely reason.",
+      "en_html": "At runtime, it can be hard to debug compiled code that no longer correlates very well with the original source code.  For example, if you try to watch a variable that has been optimized out, the debugger won’t be able to locate the variable.  If you try to step into a function that has been optimized away, the debugger will simply skip over it.  So if you are debugging your code and the debugger is behaving strangely, this is the most likely reason.",
+      "zh_html": "在运行时，如果编译后的代码与原始源代码不再很好地对应，就可能难以调试。例如，如果尝试监视一个已被优化掉的变量，调试器将无法定位它。如果尝试单步进入一个已被优化掉的函数，调试器会直接跳过它。因此，如果调试代码时调试器行为奇怪，这很可能是原因。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 48,
+      "en_text": "At compile-time, we have little visibility and few tools to help us understand what the compiler is even doing.  If a variable or expression is replaced with a value, and that value is wrong, how do we even go about debugging the issue?  This is an ongoing challenge.",
+      "en_html": "At compile-time, we have little visibility and few tools to help us understand what the compiler is even doing.  If a variable or expression is replaced with a value, and that value is wrong, how do we even go about debugging the issue?  This is an ongoing challenge.",
+      "zh_html": "在编译期，我们几乎无法观察，也缺少工具帮助理解编译器究竟在做什么。如果变量或表达式被替换为一个值，而该值是错误的，我们该如何调试这个问题？这是一个持续存在的挑战。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 25,
+      "en_text": "To help minimize such issues, debug builds will typically leave optimizations turned off, so that the compiled code will more closely match the source code.",
+      "en_html": "To help minimize such issues, debug builds will typically leave optimizations turned off, so that the compiled code will more closely match the source code.",
+      "zh_html": "为了尽量减少这类问题，debug 构建通常关闭优化，使编译后的代码与源代码更加接近。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Compile-time debugging is an underdeveloped area.  As of C++23, there are a number of papers under consideration for future language standards (such as this one ) that (if approved) will add capabilities to the language that will help.",
+      "en_html": "Compile-time debugging is an underdeveloped area.  As of C++23, there are a number of papers under consideration for future language standards (such as <a href=\"https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2758r1.html\">this one</a>) that (if approved) will add capabilities to the language that will help.\n",
+      "zh_html": "编译期调试是一个尚不成熟的领域。截至 C++23，有多篇针对未来语言标准的提案正在考虑中，例如<a href=\"https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2023/p2758r1.html\">这一篇</a>。如果获得批准，它们将为语言添加有帮助的能力。"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Nomenclature: Compile-time constants vs runtime constants",
+      "en_html": "Nomenclature: Compile-time constants vs runtime constants",
+      "zh_html": "术语说明：编译期常量与运行时常量"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Constants in C++ are sometimes divided into two informal categories.",
+      "en_html": "Constants in C++ are sometimes divided into two informal categories.",
+      "zh_html": "C++ 中的常量有时被非正式地分为两类。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 14,
+      "en_text": "A compile-time constant is a constant whose value is known at compile-time.  Examples include:",
+      "en_html": "A <strong>compile-time constant</strong> is a constant whose value is known at compile-time.  Examples include:",
+      "zh_html": "<strong>编译期常量（compile-time constant）</strong>是编译期已知其值的常量。例如："
+    },
+    {
+      "id": "b70",
+      "tag": "li",
+      "words": 1,
+      "en_text": "Literals.",
+      "en_html": "Literals.\n",
+      "zh_html": "字面量。"
+    },
+    {
+      "id": "b71",
+      "tag": "li",
+      "words": 7,
+      "en_text": "Constant objects whose initializers are compile-time constants.",
+      "en_html": "Constant objects whose initializers are compile-time constants.\n",
+      "zh_html": "初始化器为编译期常量的常量对象。"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 16,
+      "en_text": "A runtime constant is a constant whose value is determined in a runtime context.  Examples include:",
+      "en_html": "A <strong>runtime constant</strong> is a constant whose value is determined in a runtime context.  Examples include:",
+      "zh_html": "<strong>运行时常量（runtime constant）</strong>是其值在运行时上下文中确定的常量。例如："
+    },
+    {
+      "id": "b73",
+      "tag": "li",
+      "words": 3,
+      "en_text": "Constant function parameters.",
+      "en_html": "Constant function parameters.\n",
+      "zh_html": "常量函数参数。"
+    },
+    {
+      "id": "b74",
+      "tag": "li",
+      "words": 9,
+      "en_text": "Constant objects whose initializers are non-constants or runtime constants.",
+      "en_html": "Constant objects whose initializers are non-constants or runtime constants.\n",
+      "zh_html": "初始化器为非常量或运行时常量的常量对象。"
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Although you will encounter these terms out in the wild, in C++ these definitions are not all that useful:",
+      "en_html": "Although you will encounter these terms out in the wild, in C++ these definitions are not all that useful:",
+      "zh_html": "虽然你会在实际使用中遇到这些术语，但在 C++ 中，这些定义并不太有用："
+    },
+    {
+      "id": "b77",
+      "tag": "li",
+      "words": 18,
+      "en_text": "Some runtime constants (and even non-constants) can be evaluated at compile-time for optimization purposes (under the as-if rule).",
+      "en_html": "Some runtime constants (and even non-constants) can be evaluated at compile-time for optimization purposes (under the as-if rule).\n",
+      "zh_html": "出于优化目的，一些运行时常量甚至非常量可以在编译期求值，依据 as-if 规则。"
+    },
+    {
+      "id": "b78",
+      "tag": "li",
+      "words": 33,
+      "en_text": "Some compile-time constants (e.g. const double d { 1.2 }; ) cannot be used in compile-time features (as defined by the language standard).  We’ll discuss this more in lesson 5.5 -- Constant expressions .",
+      "en_html": "Some compile-time constants (e.g. <code>const double d { 1.2 };</code>) cannot be used in compile-time features (as defined by the language standard).  We’ll discuss this more in lesson <a href=\"cpp-tutorial__constant-expressions.html\">5.5 -- Constant expressions</a>.\n",
+      "zh_html": "一些编译期常量（例如 <code>const double d { 1.2 };</code>）不能用于语言标准定义的编译期功能。我们将在 <a href=\"cpp-tutorial__constant-expressions.html\">5.5 节——常量表达式</a>进一步讨论。"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 22,
+      "en_text": "For this reason, we recommend avoiding these terms.  We’ll discuss the nomenclature that you should use instead in the next lesson.",
+      "en_html": "For this reason, we recommend avoiding these terms.  We’ll discuss the nomenclature that you should use instead in the next lesson.",
+      "zh_html": "因此，我们建议避免使用这些术语。下一节将讨论应该使用的替代术语。"
+    },
+    {
+      "id": "b80",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b81",
+      "tag": "p",
+      "words": 13,
+      "en_text": "We are in the process of phasing these terms out of future articles.",
+      "en_html": "We are in the process of phasing these terms out of future articles.\n",
+      "zh_html": "我们正在逐步从后续文章中淘汰这些术语。"
+    },
+    {
+      "id": "b82",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b83",
+      "tag": "div",
+      "words": 4,
+      "en_text": "5.5 Constant expressions",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">5.5</span>Constant expressions\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">5.5</span>常量表达式"
+    },
+    {
+      "id": "b84",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b85",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b86",
+      "tag": "div",
+      "words": 9,
+      "en_text": "5.3 Numeral systems (decimal, binary, hexadecimal, and octal)",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">5.3</span>Numeral systems (decimal, binary, hexadecimal, and octal)\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">5.3</span>数制（十进制、二进制、十六进制和八进制）"
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.11 — Overloading typecasts</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html">10.6 -- Explicit type conversion (casting) and static_cast</a>, you learned that C++ allows you to convert one data type to another.  The following example shows an int being converted into a double:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int n{ 5 };
+auto d{ static_cast&lt;double&gt;(n) }; // int cast to a double</code></pre>
+<p data-tx-id="b2">C++ already knows how to convert between the built-in data types.  However, by default, C++ doesn’t know how to convert any of our program-defined classes.</p>
+<p data-tx-id="b3">In lesson <a href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">14.16 -- Converting constructors and the explicit keyword</a>, we showed how we can use a converting constructor to create a class type object from another type of object.  But this only works if the destination type is a class type that can be modified to add such a constructor.  What if this is not the case?</p>
+<p data-tx-id="b4">Take a look at the following class:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Cents
+{
+private:
+    int m_cents{};
+public:
+    Cents(int cents=0)
+        : m_cents{ cents }
+    {
+    }
+
+    int getCents() const { return m_cents; }
+    void setCents(int cents) { m_cents = cents; }
+};</code></pre>
+<p data-tx-id="b5">This class is pretty simple: it holds some number of cents as an integer, and provides access functions to get and set the number of cents.  It also provides a constructor for converting an <code>int</code> into a <code>Cents</code>.</p>
+<p data-tx-id="b6">If we can convert an <code>int</code> into a <code>Cents</code> (via a constructor), then we might also want to provide a way to convert a <code>Cents</code> back into an <code>int</code>.  In some cases, this might not be desirable, but it does make sense here.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">Author’s note</p>
+<p data-tx-id="b8">A poem:</p>
+<p data-tx-id="b9">Converting our ints into some Cents<br/>
+Will use a constructor that assents<br/>
+Of course Cents to ints also make sense<br/>
+But the compiler errors and prevents.</p>
+<p data-tx-id="b10">To allow such conversion events<br/>
+We give the compiler our consents<br/>
+And then define how, for all intents<br/>
+We can transform these type of contents.</p>
+<p data-tx-id="b11">So what’s the syntax that circumvents<br/>
+The compiler’s static type defense?<br/>
+We’ll detail just how quite soon, and hence<br/>
+You’ll no longer be kept in suspense.
+</p></div>
+<p data-tx-id="b12">One not-great way is to use a conversion function.  In this example, we use member function <code>getCents()</code> to “convert” our <code>Cents</code> variable back into an <code>int</code> so we can print it using <code>printInt()</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printInt(int value)
+{
+    std::cout &lt;&lt; value;
+}
+
+int main()
+{
+    Cents cents{ 7 };
+    printInt(cents.getCents()); // print 7
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">While this function produces the result we want, it’s not truly a conversion, as the compiler won’t understand that it should use this function for casts or implicit conversion.  This also means that if we do a lot of <code>Cents</code> to <code>int</code> conversions, our code will be littered with calls to getCents(), which is messy.</p>
+<p data-tx-id="b14">What else can we do?</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" style="clear: both">Overloading a typecast</p>
+<p data-tx-id="b16">This is where overloading the typecast operators comes into play.  Such a typecast can be used explicitly (via a cast) or implicitly by the compiler to perform conversions as needed.</p>
+<p data-tx-id="b17">Let’s show how we overload a typecast to define a conversion from <code>Cents</code> to <code>int</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Cents
+{
+private:
+    int m_cents{};
+public:
+    Cents(int cents=0)
+        : m_cents{ cents }
+    {
+    }
+
+    // Overloaded int cast
+    operator int() const { return m_cents; }
+
+    int getCents() const { return m_cents; }
+    void setCents(int cents) { m_cents = cents; }
+};</code></pre>
+<p data-tx-id="b18">To do so, we’ve written a new overloaded operator named <code>operator int()</code>.  Note that there is a space between the word operator and the type we are casting to.</p>
+<p data-tx-id="b19">There are a few things worth noting here:</p>
+<ul>
+<li data-tx-id="b20">Overloaded typecasts must be non-static members, and should be <code>const</code> so they can be used with const objects.
+</li>
+<li data-tx-id="b21">Overloaded typecasts do not have explicit parameters, as there is no way to pass explicit arguments to them.  They do still have a hidden <code>*this</code> parameter, pointing to the implicit object (which is the object to be converted).
+</li>
+<li data-tx-id="b22">Overloaded typecast do not declare a return type.  The name of the conversion (e.g. int) is used as the return type, as it is the only return type allowed.  This prevents redundancy in the declaration.
+</li>
+</ul>
+<p data-tx-id="b23">Now in our example, we can call <code>printInt()</code> like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    Cents cents{ 7 };
+    printInt(cents); // print 7
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b24">The compiler will first note that function <code>printInt()</code> has an <code>int</code> parameter.  Then it will note that variable <code>cents</code> is not an <code>int</code>.  Finally, it will look to see if we’ve provided a way to convert a <code>Cents</code> into an <code>int</code>.  Since we have, it will call our <code>operator int()</code> function, which returns an <code>int</code>, and the returned <code>int</code> will be passed to <code>printInt()</code>.</p>
+<p data-tx-id="b25">Such typecasts can also be invoked explicitly via <code>static_cast</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; static_cast&lt;int&gt;(cents);</code></pre>
+<p data-tx-id="b26">You can provide overloaded typecasts for any data type you wish, including your own program-defined data types!</p>
+<p data-tx-id="b27">Here’s a new class called <code>Dollars</code> that provides an overloaded <code>Cents</code> conversion:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Dollars
+{
+private:
+    int m_dollars{};
+public:
+    Dollars(int dollars=0)
+        : m_dollars{ dollars }
+    {
+    }
+
+     // Allow us to convert Dollars into Cents
+     operator Cents() const { return Cents{ m_dollars * 100 }; }
+};</code></pre>
+<p data-tx-id="b28">This allows us to convert a <code>Dollars</code> object directly into a <code>Cents</code> object!  This allows you to do something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Cents
+{
+private:
+    int m_cents{};
+public:
+    Cents(int cents=0)
+        : m_cents{ cents }
+    {
+    }
+
+    // Overloaded int cast
+    operator int() const { return m_cents; }
+
+    int getCents() const { return m_cents; }
+    void setCents(int cents) { m_cents = cents; }
+};
+
+class Dollars
+{
+private:
+    int m_dollars{};
+public:
+    Dollars(int dollars=0)
+        : m_dollars{ dollars }
+    {
+    }
+
+    // Allow us to convert Dollars into Cents
+    operator Cents() const { return Cents { m_dollars * 100 }; }
+};
+
+void printCents(Cents cents)
+{
+    std::cout &lt;&lt; cents; // cents will be implicitly cast to an int here
+}
+
+int main()
+{
+    Dollars dollars{ 9 };
+    printCents(dollars); // dollars will be implicitly cast to a Cents here
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b29">Consequently, this program will print the value:</p>
+<pre>900
+</pre>
+<p data-tx-id="b30">which makes sense, since 9 dollars is 900 cents!</p>
+<p data-tx-id="b31">Although this demonstrates that such a thing is possible, in this case, adding a converting constructor to <code>Dollars</code> (with a parameter of type <code>Cents</code>) is actually preferable.  We’ll discuss why below.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b32" style="clear: both">Explicit typecasts</p>
+<p data-tx-id="b33">Just like we can make constructors <code>explicit</code> so that they can’t be used for implicit conversions, we can also make our overloaded typecasts <code>explicit</code> for the same reason.  Explicit typecasts can only be invoked by casting (e.g. <code>static_cast</code>) or by a form of direct initialization (either parenthesis or brace).  They are not considered when doing copy-initialization.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Cents
+{
+private:
+    int m_cents{};
+public:
+    Cents(int cents=0)
+        : m_cents{ cents }
+    {
+    }
+
+    explicit operator int() const { return m_cents; } // now marked as explicit
+
+    int getCents() const { return m_cents; }
+    void setCents(int cents) { m_cents = cents; }
+};
+
+class Dollars
+{
+private:
+    int m_dollars{};
+public:
+    Dollars(int dollars=0)
+        : m_dollars{ dollars }
+    {
+    }
+
+    operator Cents() const { return Cents { m_dollars * 100 }; }
+};
+
+void printCents(Cents cents)
+{
+//  std::cout &lt;&lt; cents;                   // no longer works because cents won't implicit convert to an int
+    std::cout &lt;&lt; static_cast&lt;int&gt;(cents); // we can use an explicit cast instead
+}
+
+int main()
+{
+    Dollars dollars{ 9 };
+    printCents(dollars); // implicit conversion from Dollars to Cents okay because its not marked as explicit
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b34">Typecasts should be generally be marked as explicit.  Exceptions can be made in cases where the conversion inexpensively converts to a similar user-defined type.  Our <code>Dollars::operator Cents()</code> typecast was left non-explicit because there is no reason not to let a <code>Dollars</code> object be used anywhere a <code>Cents</code> is expected.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b35">Best practice</p>
+<p data-tx-id="b36">Just like single-parameter converting constructors should be marked as explicit, typecasts should be marked as explicit, except in cases where the type to be converted to is essentially synonymous with the destination type.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b37" style="clear: both">When to use converting constructors vs overloaded typecasts</p>
+<p data-tx-id="b38">Overloaded typecasts and converting constructors perform similar functions:</p>
+<ul>
+<li data-tx-id="b39">A converting constructor is a member function of class type B that defines how B is created from A.
+</li>
+<li data-tx-id="b40">An overloaded typecast is a member function of class type A that defines how A is converted to B.
+</li>
+</ul>
+<p data-tx-id="b41">In both cases, we start with an A, and we end up with a B.  The main difference between the two is whether A or B has ownership of how the conversion happens.</p>
+<p data-tx-id="b42">Since both ways require defining a member function, they can only be used for class types that can be modified.  If A is not a class type that can be modified, then you can’t use an overloaded typecast.  If B is not a class type that can be modified, then you can’t use a converting constructor.  If neither are class types that can be modified, then you will need to use a non-member conversion function instead.</p>
+<p data-tx-id="b43">In cases where A and B are both class types that can be modified, we could use either.  But since we need only one, which should we prefer?</p>
+<p data-tx-id="b44">In general, a converting constructor should be preferred to an overloaded typecast.  All other things equal, it is cleaner for a class type to own its own construction, rather than rely on another class to create and initialize it.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b45">Best practice</p>
+<p data-tx-id="b46">When possible, prefer converting constructors, and avoid overloaded typecasts.
+</p></div>
+<p data-tx-id="b47">There are a few cases where an overloaded typecast should be used instead:</p>
+<ul>
+<li data-tx-id="b48">When providing a conversion to a fundamental type (since you can’t define constructors for these types).  Most conventionally, these are used to provide a conversion to <code>bool</code> for cases where it makes sense to be able to use an object in a conditional statement.
+</li>
+<li data-tx-id="b49">When the conversion returns a reference or const reference.
+</li>
+<li data-tx-id="b50">When providing a conversion to a type you can’t add members to (e.g. a conversion to <code>std::vector</code>, since you can’t define constructors for these types either).
+</li>
+<li data-tx-id="b51">When you do not want the type being constructed to be aware of the type being converted from.  This can be helpful for avoiding circular dependencies.
+</li>
+</ul>
+<p data-tx-id="b52">For an example of that last bullet, <code>std::string</code> has a constructor to create a <code>std::string</code> from a <code>std::string_view</code>.  This means <code>&lt;string&gt;</code> must include <code>&lt;string_view&gt;</code>.  If <code>std::string_view</code> had a constructor to create a <code>std::string_view</code> from a <code>std::string</code>, then <code>&lt;string_view&gt;</code> would need to include <code>&lt;string&gt;</code>, and this would result in a circular dependency between headers.</p>
+<p data-tx-id="b53">Instead, <code>std::string</code> has an overloaded typecast that handles conversion from <code>std::string</code> to <code>std::string_view</code> (which is fine, since it’s already including <code>&lt;string_view&gt;</code>).  <code>std::string_view</code> does not know about <code>std::string</code> at all, and thus does not need to include <code>&lt;string&gt;</code>.  In this way, the circular dependency is avoided.</p>
+<p data-tx-id="b54">When a converting constructor and an overloaded typecast are both defined for the same conversion, both are considered during overload resolution.  Depending on whether the overloaded typecast is const, the object being converted is const, and what type of cast or initialization is used (copy vs direct), either function might be chosen (which can result a typecast being selected over a converting constructor), or the result can be ambiguous (resulting in a compile error).  For this reason, you should avoid defining both an overloaded typecast and a converting constructor that can serve the same conversion.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b55">Best practice</p>
+<p data-tx-id="b56">When you need to define how convert type A to type B:</p>
+<ul>
+<li data-tx-id="b57">If B is a class type you can modify, prefer using a converting constructor to create B from A.
+</li>
+<li data-tx-id="b58">Otherwise, if A is a class type you can modify, use an overloaded typecast to convert A to B.
+</li>
+<li data-tx-id="b59">Otherwise use a non-member function to convert A to B.
+</li>
+</ul>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__overloading-the-assignment-operator.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b60">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b61">
+<span class="nav-button-lesson-number">21.12</span>Overloading the assignment operator
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b62">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__overloading-the-parenthesis-operator.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b63">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b64">
+<span class="nav-button-lesson-number">21.10</span>Overloading the parenthesis operator
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

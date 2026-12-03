@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>24.7 — 调用继承的函数与覆盖行为 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/calling-inherited-functions-and-overriding-behavior/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">24.7 — 调用继承的函数与覆盖行为</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">默认情况下，派生类会继承基类定义的所有行为。本节将详细研究如何选择成员函数，以及如何利用这一点改变派生类的行为。</p>
+<p data-tx-id="b2">在派生类对象上调用成员函数时，编译器首先查找派生类中是否存在该名称的函数。如果存在，就考虑所有同名重载函数，并使用函数 overload resolution 确定是否有最佳匹配。如果不存在，编译器会沿继承链向上，以相同方式依次检查每个 parent class。</p>
+<p data-tx-id="b3">换句话说，编译器会从至少有一个该名称函数的最派生 class 中选择最佳匹配函数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">调用基类函数</p>
+<p data-tx-id="b5">首先看看派生类没有匹配函数而基类有时会发生什么：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+public:
+    Base() { }
+
+    void identify() const { std::cout &lt;&lt; "Base::identify()\n"; }
+};
+
+class Derived: public Base
+{
+public:
+    Derived() { }
+};
+
+int main()
+{
+    Base base {};
+    base.identify();
+
+    Derived derived {};
+    derived.identify();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">输出如下：</p>
+<pre>Base::identify()
+Base::identify()
+</pre>
+<p data-tx-id="b7">调用 <code>base.identify()</code> 时，编译器查找 class <code>Base</code> 中是否定义了名为 <code>identify()</code> 的函数。找到之后，编译器检查它是否匹配；它确实匹配，因此被调用。</p>
+<p data-tx-id="b8">调用 <code>derived.identify()</code> 时，编译器查找 <code>Derived</code> class 中是否定义了名为 <code>identify()</code> 的函数。没有找到，于是转向 parent class（这里是 <code>Base</code>）再次查找。<code>Base</code> 定义了 <code>identify()</code> 函数，因此使用它。换句话说，由于 <code>Derived::identify()</code> 不存在，所以使用了 <code>Base::identify()</code>。</p>
+<p data-tx-id="b9">这意味着如果基类提供的行为足够，我们可以直接使用该行为。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-1" style="clear: both">重新定义行为</p>
+<p data-tx-id="b11">但是，如果在 <code>Derived</code> class 中定义了 <code>Derived::identify()</code>，就会改用它。</p>
+<p data-tx-id="b12">这意味着可以通过在派生类中重新定义函数，让它在派生类中表现不同！</p>
+<p data-tx-id="b13">例如，假设我们希望 <code>derived.identify()</code> 打印 <code>Derived::identify()</code>。只需在 <code>Derived</code> class 中添加函数 <code>identify()</code>，使其在使用 <code>Derived</code> 对象调用函数 <code>identify()</code> 时返回正确响应。</p>
+<p data-tx-id="b14">要修改基类中定义的函数在派生类中的工作方式，只需在派生类中重新定义该函数。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+public:
+    Base() { }
+
+    void identify() const { std::cout &lt;&lt; "Base::identify()\n"; }
+};
+
+class Derived: public Base
+{
+public:
+    Derived() { }
+
+    void identify() const { std::cout &lt;&lt; "Derived::identify()\n"; }
+};
+
+int main()
+{
+    Base base {};
+    base.identify();
+
+    Derived derived {};
+    derived.identify();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b15">输出如下：</p>
+<pre>Base::identify()
+Derived::identify()
+</pre>
+<p data-tx-id="b16">注意，在派生类中重新定义函数时，derived 函数不会继承基类中同名函数的 access specifier，而是使用它在派生类中定义时所在的 access specifier。因此，在基类中定义为 private 的函数可以在派生类中重新定义为 public，反之亦然！</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+private:
+	void print() const 
+	{
+		std::cout &lt;&lt; "Base";
+	}
+};
+ 
+class Derived : public Base
+{
+public:
+	void print() const 
+	{
+		std::cout &lt;&lt; "Derived ";
+	}
+};
+ 
+ 
+int main()
+{
+	Derived derived {};
+	derived.print(); // calls derived::print(), which is public
+	return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-2" style="clear: both">扩展现有功能</p>
+<p data-tx-id="b18">有时我们不想完全替换基类函数，而是希望使用 derived 对象调用时为它添加额外功能。注意，上例中 <code>Derived::identify()</code> 完全隐藏了 <code>Base::identify()</code>！这可能不是我们想要的。我们可以让 derived 函数调用基类中同名函数的版本以复用代码，然后添加额外功能。</p>
+<p data-tx-id="b19">要让 derived 函数调用同名 base 函数，只需正常调用函数，但在函数名前加上基类的作用域 qualifier。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+public:
+    Base() { }
+
+    void identify() const { std::cout &lt;&lt; "Base::identify()\n"; }
+};
+
+class Derived: public Base
+{
+public:
+    Derived() { }
+
+    void identify() const
+    {
+        std::cout &lt;&lt; "Derived::identify()\n";
+        Base::identify(); // note call to Base::identify() here
+    }
+};
+
+int main()
+{
+    Base base {};
+    base.identify();
+
+    Derived derived {};
+    derived.identify();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b20">输出如下：</p>
+<pre>Base::identify()
+Derived::identify()
+Base::identify()
+</pre>
+<p data-tx-id="b21">执行 <code>derived.identify()</code> 时，它解析为 <code>Derived::identify()</code>。打印 <code>Derived::identify()</code> 后，它调用 <code>Base::identify()</code>，后者打印 <code>Base::identify()</code>。</p>
+<p data-tx-id="b22">这应该很直观。为什么需要使用作用域 resolution operator（::）？如果这样定义 <code>Derived::identify()</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+public:
+    Base() { }
+
+    void identify() const { std::cout &lt;&lt; "Base::identify()\n"; }
+};
+
+class Derived: public Base
+{
+public:
+    Derived() { }
+
+    void identify() const
+    {
+        std::cout &lt;&lt; "Derived::identify()\n";
+        identify(); // no scope resolution results in self-call and infinite recursion
+    }
+};
+
+int main()
+{
+    Base base {};
+    base.identify();
+
+    Derived derived {};
+    derived.identify();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b23">不带作用域 resolution qualifier 调用函数 <code>identify()</code>，默认会调用当前 class 中的 <code>identify()</code>，也就是 <code>Derived::identify()</code>。这会使 <code>Derived::identify()</code> 调用自身，导致无限递归！</p>
+<p data-tx-id="b24">尝试调用基类的友元函数（例如 <code>operator&lt;&lt;</code>）时有一点棘手。由于基类的友元函数实际上不是基类的一部分，使用作用域 resolution qualifier 不起作用。我们需要一种方式，让 <code>Derived</code> class 暂时看起来像 <code>Base</code> class，以便调用正确版本的函数。</p>
+<p data-tx-id="b25">好在使用 <code>static_cast</code> 很容易做到。下面是一个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+public:
+    Base() { }
+
+	friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Base&amp;)
+	{
+		out &lt;&lt; "In Base\n";
+		return out;
+	}
+};
+
+class Derived: public Base
+{
+public:
+    Derived() { }
+
+ 	friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Derived&amp; d)
+	{
+		out &lt;&lt; "In Derived\n";
+		// static_cast Derived to a Base object, so we call the right version of operator&lt;&lt;
+		out &lt;&lt; static_cast&lt;const Base&amp;&gt;(d); 
+		return out;
+    }
+};
+
+int main()
+{
+    Derived derived {};
+
+    std::cout &lt;&lt; derived &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b26">由于 <code>Derived</code> 与 Base 是 is-a 关系，我们可以使用 <code>static_cast</code> 将 <code>Derived</code> 对象转换为 <code>Base</code> 引用，从而调用使用 <code>Base</code> 的适当版本 <code>operator&lt;&lt;</code>。</p>
+<p data-tx-id="b27">输出如下：</p>
+<pre>In Derived
+In Base
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-3" style="clear: both">派生类中的 overload resolution</p>
+<p data-tx-id="b29">如本节开头所述，编译器会从至少有一个该名称函数的最派生 class 中选择最佳匹配函数。</p>
+<p data-tx-id="b30">首先看看含有重载成员函数的简单情况：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+public:
+    void print(int)    { std::cout &lt;&lt; "Base::print(int)\n"; }
+    void print(double) { std::cout &lt;&lt; "Base::print(double)\n"; }
+};
+
+class Derived: public Base
+{
+public:
+};
+
+
+int main()
+{
+    Derived d{};
+    d.print(5); // calls Base::print(int)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">对于调用 <code>d.print(5)</code>，编译器在 <code>Derived</code> 中找不到名为 <code>print()</code> 的函数，因此检查 <code>Base</code>，在那里找到两个同名函数。它通过函数 overload resolution 判断 <code>Base::print(int)</code> 比 <code>Base::print(double)</code> 更匹配。因此，正如预期，会调用 <code>Base::print(int)</code>。</p>
+<p data-tx-id="b32">现在看看一个行为可能与预期不同的情况：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+public:
+    void print(int)    { std::cout &lt;&lt; "Base::print(int)\n"; }
+    void print(double) { std::cout &lt;&lt; "Base::print(double)\n"; }
+};
+
+class Derived: public Base
+{
+public:
+    void print(double) { std::cout &lt;&lt; "Derived::print(double)"; } // this function added
+};
+
+
+int main()
+{
+    Derived d{};
+    d.print(5); // calls Derived::print(double), not Base::print(int)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b33">对于调用 <code>d.print(5)</code>，编译器在 <code>Derived</code> 中找到一个名为 <code>print()</code> 的函数，因此解析调用目标时只考虑 <code>Derived</code> 中的函数。这个函数也是 <code>Derived</code> 中对该调用的最佳匹配，因此会调用 <code>Derived::print(double)</code>。</p>
+<p data-tx-id="b34">由于 <code>Base::print(int)</code> 的参数比 <code>Derived::print(double)</code> 更匹配 int 实参 <code>5</code>，你可能期望调用解析为 <code>Base::print(int)</code>。但由于 <code>d</code> 是 <code>Derived</code>，<code>Derived</code> 中至少有一个 <code>print()</code> 函数，并且 <code>Derived</code> 比 <code>Base</code> 更派生，因此根本不会考虑 <code>Base</code> 中的函数。</p>
+<p data-tx-id="b35">如果我们确实希望 <code>d.print(5)</code> 解析为 <code>Base::print(int)</code> 呢？一种不太好的方法是定义 <code>Derived::print(int)</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+public:
+    void print(int)    { std::cout &lt;&lt; "Base::print(int)\n"; }
+    void print(double) { std::cout &lt;&lt; "Base::print(double)\n"; }
+};
+
+class Derived: public Base
+{
+public:
+    void print(int n) { Base::print(n); } // works but not great, as we have to define 
+    void print(double) { std::cout &lt;&lt; "Derived::print(double)"; }
+};
+
+int main()
+{
+    Derived d{};
+    d.print(5); // calls Derived::print(int), which calls Base::print(int)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b36">虽然这样可行，但并不理想，因为每一个希望转给 <code>Base</code> 的 overload 都必须向 <code>Derived</code> 添加一个函数。这可能产生许多额外函数，而它们本质上只是将调用转发给 <code>Base</code>。</p>
+<p data-tx-id="b37">更好的选择是在 <code>Derived</code> 中使用 using-声明，使具有特定名称的所有 <code>Base</code> 函数在 <code>Derived</code> 内可见：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+public:
+    void print(int)    { std::cout &lt;&lt; "Base::print(int)\n"; }
+    void print(double) { std::cout &lt;&lt; "Base::print(double)\n"; }
+};
+
+class Derived: public Base
+{
+public:
+    using Base::print; // make all Base::print() functions eligible for overload resolution
+    void print(double) { std::cout &lt;&lt; "Derived::print(double)"; }
+};
+
+
+int main()
+{
+    Derived d{};
+    d.print(5); // calls Base::print(int), which is the best matching function visible in Derived
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b38">在 <code>Derived</code> 中放入 using-声明 <code>using Base::print;</code>，就是告诉编译器：名为 <code>print</code> 的所有 <code>Base</code> 函数都应在 <code>Derived</code> 中可见，从而有资格参与 overload resolution。因此，会选中 <code>Base::print(int)</code> 而不是 <code>Derived::print(double)</code>。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__hiding-inherited-functionality.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b39">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b40"><span class="nav-button-lesson-number">24.8</span>隐藏继承的功能</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__adding-new-functionality-to-a-derived-class.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b43"><span class="nav-button-lesson-number">24.6</span>为派生类添加新功能</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

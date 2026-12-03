@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11.6 — 函数模板 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/function-templates/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">11.6 — 函数模板</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">假设你想编写一个函数来计算两个数中的较大值，可以这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int max(int x, int y)
+{
+    return (x &lt; y) ? y : x;
+    // Note: we use &lt; instead of &gt; because std::max uses &lt;
+}</code></pre>
+<p data-tx-id="b2">虽然调用方可以向函数传入不同的值，但参数类型是固定的，因此调用方只能传入 <code>int</code> 值。这意味着该函数实际上只适合整数（以及可以提升为 <code>int</code> 的类型）。</p>
+<p data-tx-id="b3">如果以后想找出两个 <code>double</code> 值中的较大值呢？由于 C++ 要求我们指定所有函数参数的类型，解决方法是创建一个参数类型为 <code>double</code> 的重载版本 <code>max</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double max(double x, double y)
+{
+    return (x &lt; y) ? y: x;
+}</code></pre>
+<p data-tx-id="b4">注意，<code>max</code> 的 double 版本实现代码与 int 版本的 <code>max</code> 完全相同！事实上，这个实现适用于许多不同类型，包括 <code>int</code>、<code>double</code>、<code>long</code>、<code>long double</code>，甚至你自己创建的新类型（后续课程会介绍如何创建）。</p>
+<p data-tx-id="b5">为每组想支持的参数类型创建实现相同的重载函数，会使维护变得头疼、容易出错，并明显违反不要重复自己（DRY）原则。这里还有一个不太明显的挑战：想使用 <code>max</code> 函数的程序员可能希望用 <code>max</code> 的作者未预料到的实参类型调用它，而作者也就没有为这种类型编写重载函数。</p>
+<p data-tx-id="b6">我们真正缺少的是一种方法：只写一个版本的 <code>max</code>，使它能够处理任何类型的实参，甚至包括编写 <code>max</code> 代码时没有预料到的类型。普通函数无法胜任此任务。幸运的是，C++ 支持另一项专门为解决这类问题而设计的功能。</p>
+<p data-tx-id="b7">欢迎来到 C++ template 的世界。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">C++ template 简介</p>
+<p data-tx-id="b9">在 C++ 中，template 系统旨在简化创建能够处理不同数据类型的函数（或 class）的过程。</p>
+<p data-tx-id="b10">我们不再手动创建一堆大体相同的函数或 class（针对每组不同类型各创建一份），而是创建一个<em>template</em>。与普通定义一样，<strong>template</strong> 定义描述函数或 class 的样子。与必须指定所有类型的普通定义不同，在 template 中可以使用一个或多个占位类型。占位类型代表定义 template 时尚未知晓、但稍后使用 template 时会提供的类型。</p>
+<p data-tx-id="b11">定义 template 之后，编译器就可以根据需要使用它生成任意数量的重载函数（或 class），每个都使用不同的实际类型！</p>
+<p data-tx-id="b12">最终结果是相同的：我们会得到一堆大体相同的函数或针对每组不同类型各一份（class）。但我们只需创建和维护一个 template，其他繁重的创建工作都由编译器完成。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">核心洞见（Key insight）</p>
+<p data-tx-id="b14">编译器可以使用一个 template 生成一组相关函数或 class，每个都使用不同的一组实际类型。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">顺带一提……</p>
+<p data-tx-id="b16">由于 template 背后的概念可能难以用语言描述，让我们来打个比方。</p>
+<p data-tx-id="b17">如果在词典中查找“template”一词，你会找到类似这样的定义：“template 是用作创建相似对象的模式的模型。”一种很容易理解的 template 是镂空模版。镂空模版是一片薄材料（如硬纸板或塑料），上面裁出一个形状（例如笑脸）。将模版放在另一个物体上，再通过镂空处喷漆，就可以非常快速地复制这个形状。模版本身只需制作一次，之后可以根据需要反复使用，以任意不同颜色制作该形状。更好的是，用模版制作的形状的颜色不必在实际使用模版之前确定。</p>
+<p data-tx-id="b18">template 本质上就是创建函数或 class 的镂空模版。我们只创建一次模版（template），然后可以根据需要反复使用它，为特定的一组实际类型制作函数或 class。这些实际类型不必在实际使用 template 之前确定。</p></div>
+<p data-tx-id="b19">由于实际类型直到程序使用 template 时才确定（而不是编写 template 时），template 作者不必尝试预见可能使用的所有实际类型。这意味着 template 代码可以用于编写 template 时甚至还不存在的类型！之后开始探索充满 template 代码的 C++ 标准库时，我们会看到这有多方便。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">核心洞见（Key insight）</p>
+<p data-tx-id="b21">template 可以用于编写 template 时甚至还不存在的类型。这有助于让 template 代码同时具备灵活性和面向未来的适应性！</p></div>
+<p data-tx-id="b22">本课剩余部分将介绍如何创建函数模板，并更详细地描述其工作方式。等介绍完 class 是什么之后，再讨论 class template。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b23" id="sec-1" style="clear: both">函数 template</p>
+<p data-tx-id="b24"><strong>函数模板</strong> 是类似函数的定义，用于生成一个或多个重载函数，每个函数使用不同的一组实际类型。这使我们能够创建适用于多种不同类型的函数。用于生成其他函数的初始函数模板称为 <strong>primary template</strong>，从 primary template 生成的函数称为<strong>实例化函数（instantiated functions）</strong>。</p>
+<p data-tx-id="b25">创建 primary 函数 template 时，对于希望稍后由 template 使用者指定的参数类型、返回类型或函数体中使用的类型，我们使用<strong>占位类型（placeholder types）</strong>，其正式名称为 <strong>type 模板参数</strong>，非正式名称为 <strong>template types</strong>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b26">进阶阅读</p>
+<p data-tx-id="b27">C++ 支持三种不同的模板参数：</p>
+<ul>
+<li data-tx-id="b28">type 模板参数（template parameter 表示一个类型）。</li>
+<li data-tx-id="b29">non-type 模板参数（template parameter 表示一个 constexpr 值）。</li>
+<li data-tx-id="b30">template 模板参数（template parameter 表示一个 template）。</li>
+</ul>
+<p data-tx-id="b31">type 模板参数最为常见，因此我们先重点介绍它。我们还会讨论在现代 C++ 中使用越来越多的 non-type 模板参数。</p></div>
+<p data-tx-id="b32">函数模板最适合通过示例学习，因此让我们将上面示例中的普通 <code>max(int, int)</code> 函数转换为函数模板。这出乎意料地简单，我们会一边操作一边解释发生了什么。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-2" style="clear: both">创建 <code>max()</code> 函数模板</p>
+<p data-tx-id="b34">再次展示 <code>max()</code> 的 <code>int</code> 版本：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int max(int x, int y)
+{
+    return (x &lt; y) ? y : x;
+}</code></pre>
+<p data-tx-id="b35">注意这个函数中使用了三次 <code>int</code> 类型：参数 <code>x</code> 一次，参数 <code>y</code> 一次，函数返回类型一次。</p>
+<p data-tx-id="b36">创建 <code>max()</code> 函数模板时，我们要做两件事。首先，用 type 模板参数替换希望稍后指定的所有实际类型。这里由于只有一个需要替换的类型（<code>int</code>），所以只需要一个 type 模板参数（命名为 <code>T</code>）：</p>
+<p data-tx-id="b37">下面是使用单一 template 类型的新函数，其中实际类型 <code>int</code> 的所有出现都被替换为 type 模板参数 <code>T</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">T max(T x, T y) // won't compile because we haven't defined T
+{
+    return (x &lt; y) ? y : x;
+}</code></pre>
+<p data-tx-id="b38">这是一个好的开始——但代码无法编译，因为编译器不知道 <code>T</code> 是什么！而且这仍然是一个普通函数，不是函数模板。</p>
+<p data-tx-id="b39">其次，要告诉编译器这是一个 template，而 <code>T</code> 是可代表任意类型的 type 模板参数。这两件事都通过<strong>模板参数声明（template parameter declaration）</strong>完成，它定义了随后将使用的模板参数。模板参数声明的作用域严格限制在紧随其后的函数模板（或 class template）内。因此，每个函数模板或 class template 都需要自己的模板参数声明。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt; // this is the template parameter declaration defining T as a type template parameter
+T max(T x, T y) // this is the function template definition for max&lt;T&gt;
+{
+    return (x &lt; y) ? y : x;
+}</code></pre>
+<p data-tx-id="b40">在模板参数声明中，我们以关键字 <code>template</code> 开头，告诉编译器正在创建一个 template。接着，在尖括号（<code>&lt;&gt;</code>）内指定 template 将使用的所有模板参数。对于每个 type 模板参数，使用关键字 <code>typename</code>（推荐）或 <code>class</code>，后跟 type 模板参数的名称（例如 <code>T</code>）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">相关内容</p>
+<p data-tx-id="b42">我们在第 <a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 课——具有多个 template 类型的函数 template</a> 中讨论如何创建具有多个 template 类型的函数模板。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b43">顺带一提……</p>
+<p data-tx-id="b44">在此上下文中，<code>typename</code> 和 <code>class</code> 关键字没有区别。你经常会看到人们使用 <code>class</code> 关键字，因为它更早被引入语言。但我们更喜欢较新的 <code>typename</code> 关键字，因为它更清楚地表明 type 模板参数可以被任何类型（例如 fundamental type）替换，而不仅限于 class 类型。</p></div>
+<p data-tx-id="b45">信不信由你，我们已经完成了！我们创建了 <code>max()</code> 函数的 template 版本，可以接受不同类型的实参。</p>
+<p data-tx-id="b46">下一课，我们将看看如何使用 <code>max</code> 函数模板生成一个或多个参数类型不同的 <code>max()</code> 函数，并实际调用这些函数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-3" style="clear: both">模板参数的命名</p>
+<p data-tx-id="b48">与我们经常在简单场景中为变量使用单字母名称（如 <code>x</code>）类似，当模板参数的用途简单或显而易见时，惯例是使用一个大写字母命名（从 <code>T</code> 开始）。例如，在我们的 <code>max</code> 函数模板中：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt;
+T max(T x, T y)
+{
+    return (x &lt; y) ? y : x;
+}</code></pre>
+<p data-tx-id="b49">我们不需要给 <code>T</code> 起复杂的名称，因为显然它只是被比较的值的占位类型，而 <code>T</code> 可以是任何可比较的类型（如 <code>int</code>、<code>double</code> 或 <code>char</code>，但不能是 <code>nullptr</code>）。</p>
+<p data-tx-id="b50">我们的函数模板一般会使用这种命名约定。</p>
+<p data-tx-id="b51">如果 type 模板参数的用途不明显，或必须满足特定要求，通常有两种命名约定：</p>
+<ul>
+<li data-tx-id="b52">以大写字母开头（如 <code>Allocator</code>）。标准库使用这种命名约定。</li>
+<li data-tx-id="b53">以 <code>T</code> 为前缀，再以大写字母开头（如 <code>TAllocator</code>）。这样更容易看出该类型是 type 模板参数。</li>
+</ul>
+<p data-tx-id="b54">选择哪一种取决于个人喜好。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b55">进阶阅读</p>
+<p data-tx-id="b56">例如，标准库中有一个 <code>std::max()</code> overload，声明如下：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt; class T, class Compare &gt;
+const T&amp; max( const T&amp; a, const T&amp; b, Compare comp ); // ignore the &amp; for now, we'll cover these in a future lesson</code></pre>
+<p data-tx-id="b57">由于 <code>a</code> 和 <code>b</code> 的类型是 <code>T</code>，我们知道不必关心 <code>a</code> 和 <code>b</code> 的具体类型——它们可以是任意类型。由于 <code>comp</code> 的类型是 <code>Compare</code>，我们知道 <code>comp</code> 必须是满足 <code>Compare</code> 要求的类型，无论这些要求是什么。</p>
+<p data-tx-id="b58">实例化函数模板时，编译器会用模板实参替换模板参数，然后编译生成的实例化函数。函数是否能够编译取决于各类型的对象在函数中如何使用。因此，给定模板参数的要求实际上是隐式定义的。</p>
+<p data-tx-id="b59">由于从对象的使用方式推断类型要求可能很困难，这时查阅应当明确列出要求的技术文档就很有帮助。例如，如果想知道 <code>Compare</code> 的要求，可以查阅 <code>std::max</code> 的文档（如 <a href="https://en.cppreference.com/w/cpp/algorithm/max">https://en.cppreference.com/w/cpp/algorithm/max</a>），其中应列出这些要求。</p></div>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b60">最佳实践（Best practice）</p>
+<p data-tx-id="b61">对于用途简单或显而易见、表示“任何合理类型”的 type 模板参数，使用从 <code>T</code> 开始的单个大写字母（如 <code>T</code>、<code>U</code>、<code>V</code> 等）命名。</p>
+<p data-tx-id="b62">如果 type 模板参数的用途不明显，或必须满足特定要求，则应使用更具描述性的名称（如 <code>Allocator</code> 或 <code>TAllocator</code>）。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b63" id="sec-4" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b64" style="clear: both">问题 1</p>
+<p data-tx-id="b65">说明为什么建筑蓝图是一种 template。</p>
+<p data-tx-id="b66"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b67">建筑蓝图本身只是一张描述如何建造建筑物的纸。使用蓝图，施工队可以快速建造许多结构相同的建筑。但每栋建筑使用的具体材料类型可能不同（例如建筑外墙使用的材料），而且不必在实际建造之前确定。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__function-template-instantiation.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b68">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b69"><span class="nav-button-lesson-number">11.7</span>函数模板的实例化</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__default-arguments.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b71">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b72"><span class="nav-button-lesson-number">11.5</span>默认实参</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">16.5 — Returning std::vector, and an introduction to move semantics</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">When we need to pass a <code>std::vector</code> to a function, we pass it by (const) reference so that we do not make an expensive copy of the array data.</p>
+<p data-tx-id="b2">Therefore, you will probably be surprised to find that it is okay to return a <code>std::vector</code> by value.</p>
+<p data-tx-id="b3">Say whaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaat?</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" style="clear: both">Copy semantics</p>
+<p data-tx-id="b5">Consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector arr1 { 1, 2, 3, 4, 5 }; // copies { 1, 2, 3, 4, 5 } into arr1
+    std::vector arr2 { arr1 };          // copies arr1 into arr2
+
+    arr1[0] = 6; // We can continue to use arr1
+    arr2[0] = 7; // and we can continue to use arr2
+
+    std::cout &lt;&lt; arr1[0] &lt;&lt; arr2[0] &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">When <code>arr2</code> is initialized with <code>arr1</code>, the copy constructor of <code>std::vector</code> is called, which copies <code>arr1</code> into <code>arr2</code>.</p>
+<p data-tx-id="b7">Making a copy is the only reasonable thing to do in this case, as we need both <code>arr1</code> and <code>arr2</code> to live on independently.  This example ends up making two copies, one for each initialization.</p>
+<p data-tx-id="b8">The term <strong>copy semantics</strong> refers to the rules that determine how copies of objects are made.  When we say a type supports copy semantics, we mean that objects of that type are copyable, because the rules for making such copies have been defined.  When we say copy semantics are being invoked, that means we’ve done something that will make a copy of an object.</p>
+<p data-tx-id="b9">For class types, copy semantics are typically implemented via the copy constructor (and copy assignment operator), which defines how objects of that type are copied.  Typically this results in each data member of the class type being copied.  In the prior example, the statement <code>std::vector arr2 { arr1 };</code> invokes copy semantics, resulting in a call to the copy constructor of <code>std::vector</code>, which then makes a copy of each data member of <code>arr1</code> into <code>arr2</code>.  The end result is that <code>arr1</code> is equivalent to (but independent from) <code>arr2</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" style="clear: both">When copy semantics is not optimal</p>
+<p data-tx-id="b11">Now consider this related example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+std::vector&lt;int&gt; generate() // return by value
+{
+    // We're intentionally using a named object here so mandatory copy elision doesn't apply
+    std::vector arr1 { 1, 2, 3, 4, 5 }; // copies { 1, 2, 3, 4, 5 } into arr1
+    return arr1;
+}
+
+int main()
+{
+    std::vector arr2 { generate() }; // the return value of generate() dies at the end of the expression
+
+    // There is no way to use the return value of generate() here
+    arr2[0] = 7; // we only have access to arr2
+
+    std::cout &lt;&lt; arr2[0] &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">When <code>arr2</code> is initialized this time, it is being initialized using a temporary object returned from function <code>generate()</code>.  Unlike the prior case, where the initializer was an lvalue that could be used in future statements, in this case, the temporary object is an rvalue will be destroyed at the end of the initialization expression.  The temporary object can’t be used beyond that point.  Because the temporary (and its data) will be destroyed at the end of the expression, we need some way to get the data out of the temporary and into <code>arr2</code>.</p>
+<p data-tx-id="b13">The usual thing to do here is the same as in the previous example: use copy semantics and make a potentially expensive copy.  That way <code>arr2</code> gets its own copy of the data that can be used even after the temporary (and its data) is destroyed.</p>
+<p data-tx-id="b14">However, what makes this case different than the previous example is that the temporary is going to be destroyed anyway.  After initialization is complete, the temporary doesn’t need its data any more (which is why we can destroy it).  We don’t need two sets of data to exist simultaneously.  In such cases, making a potentially expensive copy and then destroying the original data is suboptimal.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" style="clear: both">Introduction to move semantics</p>
+<p data-tx-id="b16">Instead, what if there was a way for <code>arr2</code> to “steal” the temporary’s data instead of copying it?  <code>arr2</code> would then be the new owner of the data, and no copy of the data would need to be made.  When ownership of data is transferred from one object to another, we say that data has been <strong>moved</strong>.  The cost of such a move is typically trivial (usually just two or three pointer assignments, which is way faster than copying an array of data!).</p>
+<p data-tx-id="b17">As an added benefit, when the temporary was then destroyed at the end of the expression, it would no longer have any data to destroy, so we wouldn’t have to pay that cost either.</p>
+<p data-tx-id="b18">This is the essence of <strong>move semantics</strong>, which refers to the rules that determine how the data from one object is moved to another object.  When move semantics is invoked, any data member that can be moved is moved, and any data member that can’t be moved is copied.  The ability to move data instead of copying it can make move semantics more efficient than copy semantics, especially when we can replace an expensive copy with an inexpensive move.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">Key insight</p>
+<p data-tx-id="b20">Move semantics is an optimization that allows us, under certain circumstances, to inexpensively transfer ownership of some data members from one object to another object (rather than making a more expensive copy).</p>
+<p data-tx-id="b21">Data members that can’t be moved are copied instead.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b22" style="clear: both">How move semantics is invoked</p>
+<p data-tx-id="b23">Normally, when an object is being initialized with (or assigned) an object of the same type, copy semantics will be used (assuming the copy isn’t elided).</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b24">Related content</p>
+<p data-tx-id="b25">We covered copy elision in lesson <a href="cpp-tutorial__class-initialization-and-copy-elision.html">14.15 -- Class initialization and copy elision</a>.
+</p></div>
+<p data-tx-id="b26">However, when all of the following are true, move semantics will be invoked instead:</p>
+<ul>
+<li data-tx-id="b27">The type of the object supports move semantics.
+</li>
+<li data-tx-id="b28">The object is being initialized with (or assigned) an rvalue (temporary) object of the same type.
+</li>
+<li data-tx-id="b29">The move isn’t elided.
+</li>
+</ul>
+<p data-tx-id="b30">Here’s the sad news: not that many types support move semantics.  However, <code>std::vector</code> and <code>std::string</code> both do!</p>
+<p data-tx-id="b31">We’ll dig into how move semantics works in more detail in <a href="../index.html">chapter 22</a>.  For now, it’s enough to know what move semantics is, and which types are move-capable.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b32" style="clear: both">We can return move-capable types like <code>std::vector</code> by value</p>
+<p data-tx-id="b33">Because return by value returns an rvalue, if the returned type supports move semantics, then the returned value can be moved instead of copied into the destination object.  This makes return by value extremely inexpensive for these types!</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">Key insight</p>
+<p data-tx-id="b35">We can return move-capable types (like <code>std::vector</code> and <code>std::string</code>) by value.  Such types will inexpensively move their values instead of making an expensive copy.</p>
+<p data-tx-id="b36">Such types should still be passed by const reference.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b37" style="clear: both">Wait, wait, wait.  Expensive-to-copy types shouldn’t be passed by value, but if they are move-capable they can be returned by value?</p>
+<p data-tx-id="b38">Correct.</p>
+<p data-tx-id="b39">This following discussion is optional, but may help you understand why this is the case.</p>
+<p data-tx-id="b40">One of the most common things we do in C++ is pass a value to some function, and get a different value back.  When the passed values are class types, that process involves 4 steps:</p>
+<ol start="1">
+<li data-tx-id="b41">Construct the value to be passed.
+</li>
+<li data-tx-id="b42">Actually pass the value to the function.
+</li>
+<li data-tx-id="b43">Construct the value to be returned.
+</li>
+<li data-tx-id="b44">Actually pass the return value back to the caller.
+</li>
+</ol>
+<p data-tx-id="b45">Here’s an example of the above process using <code>std::vector</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+std::vector&lt;int&gt; doSomething(std::vector&lt;int&gt; v2)
+{
+    std::vector v3 { v2[0] + v2[0] }; // 3 -- construct value to be returned to caller
+    return v3; // 4 -- actually return value
+}
+
+int main()
+{
+    std::vector v1 { 5 }; // 1 -- construct value to be passed to function
+    std::cout &lt;&lt; doSomething(v1)[0] &lt;&lt; '\n'; // 2 -- actually pass value
+
+    std::cout &lt;&lt; v1[0] &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b46">First, let’s assume <code>std::vector</code> is not move-capable.  In that case, the above program makes 4 copies:</p>
+<ol start="1">
+<li data-tx-id="b47">Constructing the value to be passed copies the initializer list into <code>v1</code>
+</li>
+<li data-tx-id="b48">Actually passing the value to the function copies argument <code>v1</code> into function parameter <code>v2</code>.
+</li>
+<li data-tx-id="b49">Constructing the value to be returned copies the initializer into <code>v3</code>
+</li>
+<li data-tx-id="b50">Actually returning the value to the caller copies <code>v3</code> back to the caller.
+</li>
+</ol>
+<p data-tx-id="b51">Now let’s talk about how we might optimize the above.  We have many tools at our disposal here: pass by reference or address, elision, move semantics, and out parameters.</p>
+<p data-tx-id="b52">We can’t optimize copies 1 and 3 at all.  We need a <code>std::vector</code> to pass to the function, and we need a <code>std::vector</code> to return -- these objects have to be constructed.  <code>std::vector</code> is an owner of its data, so it necessarily makes a copy of its initializer.</p>
+<p data-tx-id="b53">What we can affect is copies 2 and 4.</p>
+<p data-tx-id="b54">Copy 2 is made because we’re passing by value from the caller to the called function.  What other options do we have?</p>
+<ul>
+<li data-tx-id="b55">Can we pass by reference or address?  Yes.  We are guaranteed that the argument will exist for the entire function call -- the caller does not have to worry about the passed object unexpectedly going out of scope.
+</li>
+<li data-tx-id="b56">Can this copy be elided?  No.  Elision only works when we’re making a redundant copy or move.  There’s no redundant copy or move here.
+</li>
+<li data-tx-id="b57">Can we use an out parameter here?  No.   We’re passing a value to the function, not getting a value back.
+</li>
+<li data-tx-id="b58">Can we use move semantics here?  No.  The argument is an lvalue.  If we moved data from <code>v1</code> to <code>v2</code>, <code>v1</code> would become an empty vector, and subsequently printing <code>v1[0]</code> would lead to undefined behavior.
+</li>
+</ul>
+<p data-tx-id="b59">Clearly pass by const reference is our best option here, as it avoids the copy, avoids null pointer issues, and works with both lvalue and rvalue arguments.</p>
+<p data-tx-id="b60">Copy 4 is made because we’re passing by value from the called function back to the caller.  What other options do we have here?</p>
+<ul>
+<li data-tx-id="b61">Can we return by reference or address?  No.  The object we’re returning is created as a local variable inside the function, and will be destroyed when the function returns.  Returning a reference or pointer will result in the caller receiving a dangling pointer or reference.
+</li>
+<li data-tx-id="b62">Can this copy be elided?  Yes, possibly.  If the compiler is smart, it will realize that we’re constructing an object in the scope of the called function and returning it.  By rewriting the code (under the as-if rule) so that <code>v3</code> is constructed in the scope of the caller instead, we can avoid the copy that would otherwise be made when returning.  However, we are reliant upon the compiler realizing it can do this, so it is not guaranteed.
+</li>
+<li data-tx-id="b63">Can we use an out parameter here?  Yes.  Instead of constructing <code>v3</code> as a local variable, we can construct an empty <code>std::vector</code> object in the scope of the caller, and pass it to the function by non-const reference.  The function can then fill this parameter with data.  When the function returns, this object will still exist.  This avoids the copy, but also has some significant downsides and constraints: ugly calling semantics, doesn’t work with objects that don’t support assignment, and it is challenging to write such functions that can work with both lvalue and rvalue arguments.
+</li>
+<li data-tx-id="b64">Can we use move semantics here?  Yes.  <code>v3</code> is going to be destroyed when the function returns, so instead of copying <code>v3</code> back to the caller, we can use move semantics to move its data to the caller, avoiding the copy.
+</li>
+</ul>
+<p data-tx-id="b65">Elision is the best option here, but whether it happens is out of our control.  The next best option for move-capable types is move semantics, which can be used in cases where the compiler doesn’t elide the copy.  And for move-capable types, move semantics is invoked automatically when returning by value.</p>
+<p data-tx-id="b66">To summarize, for move-capable types, we prefer to pass by const reference, and return by value.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__arrays-and-loops.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b67">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b68">
+<span class="nav-button-lesson-number">16.6</span>Arrays and loops
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b69">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__passing-stdvector.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b70">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b71">
+<span class="nav-button-lesson-number">16.4</span>Passing std::vector
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

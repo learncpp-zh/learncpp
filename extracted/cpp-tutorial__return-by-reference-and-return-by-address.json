@@ -1,0 +1,650 @@
+{
+  "filename": "cpp-tutorial__return-by-reference-and-return-by-address.html",
+  "title": "12.12 — Return by reference and return by address",
+  "word_count": 2028,
+  "block_count": 80,
+  "translated_blocks": 80,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 9,
+      "en_text": "12.12 — Return by reference and return by address",
+      "en_html": "12.12 — Return by reference and return by address",
+      "zh_html": "12.12 — 按引用返回与按地址返回"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 64,
+      "en_text": "In previous lessons, we discussed that when passing an argument by value, a copy of the argument is made into the function parameter.  For fundamental types (which are cheap to copy), this is fine.  But copying is typically expensive for class types (such as std::string ).  We can avoid making an expensive copy by utilizing passing by (const) reference (or pass by address) instead.",
+      "en_html": "In previous lessons, we discussed that when passing an argument by value, a copy of the argument is made into the function parameter.  For fundamental types (which are cheap to copy), this is fine.  But copying is typically expensive for class types (such as <code>std::string</code>).  We can avoid making an expensive copy by utilizing passing by (const) reference (or pass by address) instead.",
+      "zh_html": "在前面的课程中，我们讨论过当按值传递实参时，实参会被拷贝到函数形参中。对于基本类型（拷贝开销小），这完全没问题；但对于类类型（如 <code>std::string</code>），拷贝通常开销很大。我们可以通过按（const）引用传递（或按地址传递）来避免这种昂贵的拷贝。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 36,
+      "en_text": "We encounter a similar situation when returning by value: a copy of the return value is passed back to the caller.  If the return type of the function is a class type, this can be expensive.",
+      "en_html": "We encounter a similar situation when returning by value: a copy of the return value is passed back to the caller.  If the return type of the function is a class type, this can be expensive.",
+      "zh_html": "在按值返回时我们也会遇到类似的情况：返回值的一份拷贝会被传回给调用方。如果函数的返回类型是类类型，这同样可能开销很大。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Return by reference",
+      "en_html": "Return by reference",
+      "zh_html": "按引用返回（Return by reference）"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 65,
+      "en_text": "In cases where we’re passing a class type back to the caller, we may (or may not) want to return by reference instead. Return by reference returns a reference that is bound to the object being returned, which avoids making a copy of the return value.  To return by reference, we simply define the return value of the function to be a reference type:",
+      "en_html": "In cases where we’re passing a class type back to the caller, we may (or may not) want to return by reference instead.  <strong>Return by reference</strong> returns a reference that is bound to the object being returned, which avoids making a copy of the return value.  To return by reference, we simply define the return value of the function to be a reference type:",
+      "zh_html": "当需要把类类型返回给调用方时，我们可以（视情况而定）改用按引用返回。<strong>Return by 引用（按引用返回）</strong>返回一个绑定到被返回对象的引用，从而避免对返回值进行拷贝。要使用按引用返回，只需将函数的返回值类型定义为引用类型即可："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Here is an academic program to demonstrate the mechanics of return by reference:",
+      "en_html": "Here is an academic program to demonstrate the mechanics of return by reference:",
+      "zh_html": "下面是一个用于演示按引用返回机制的教学示例程序："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This program prints:",
+      "en_html": "This program prints:",
+      "zh_html": "该程序输出："
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Because getProgramName() returns a const reference, when the line return s_programName is executed, getProgramName() will return a const reference to s_programName (thus avoiding making a copy).  That const reference can then be used by the caller to access the value of s_programName , which is printed.",
+      "en_html": "Because <code>getProgramName()</code> returns a const reference, when the line <code>return s_programName</code> is executed, <code>getProgramName()</code> will return a const reference to <code>s_programName</code> (thus avoiding making a copy).  That const reference can then be used by the caller to access the value of <code>s_programName</code>, which is printed.",
+      "zh_html": "由于 <code>getProgramName()</code> 返回的是 const 引用，当执行 <code>return s_programName</code> 时，<code>getProgramName()</code> 会返回一个指向 <code>s_programName</code> 的 const 引用（从而避免发生拷贝）。随后调用方就可以使用这个 const 引用来访问 <code>s_programName</code> 的值并将其打印出来。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 12,
+      "en_text": "The object being returned by reference must exist after the function returns",
+      "en_html": "The object being returned by reference must exist after the function returns",
+      "zh_html": "按引用返回的对象必须在函数返回后依然存在"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 50,
+      "en_text": "Using return by reference has one major caveat: the programmer must be sure that the object being referenced outlives the function returning the reference.  Otherwise, the reference being returned will be left dangling (referencing an object that has been destroyed), and use of that reference will result in undefined behavior.",
+      "en_html": "Using return by reference has one major caveat: the programmer <em>must</em> be sure that the object being referenced outlives the function returning the reference.  Otherwise, the reference being returned will be left dangling (referencing an object that has been destroyed), and use of that reference will result in undefined behavior.",
+      "zh_html": "使用按引用返回有一个重要的注意事项：程序员<em>必须</em>确保被引用的对象的生命周期长于返回该引用的函数。否则，返回的引用就会变成悬垂引用（引用一个已被销毁的对象），使用该引用将导致未定义行为。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 40,
+      "en_text": "In the program above, because s_programName has static duration, s_programName will exist until the end of the program.  When main() accesses the returned reference, it is actually accessing s_programName , which is fine, because s_programName won’t be destroyed until later.",
+      "en_html": "In the program above, because <code>s_programName</code> has static duration, <code>s_programName</code> will exist until the end of the program.  When <code>main()</code> accesses the returned reference, it is actually accessing <code>s_programName</code>, which is fine, because <code>s_programName</code> won’t be destroyed until later.",
+      "zh_html": "在上面的程序中，由于 <code>s_programName</code> 具有静态存储期（static duration），<code>s_programName</code> 会一直存在到程序结束。当 <code>main()</code> 访问返回的引用时，它实际上是在访问 <code>s_programName</code>，这完全安全，因为 <code>s_programName</code> 要到程序结束时才会被销毁。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Now let’s modify the above program to show what happens in the case where our function returns a dangling reference:",
+      "en_html": "Now let’s modify the above program to show what happens in the case where our function returns a dangling reference:",
+      "zh_html": "现在让我们修改上面的程序，看看当函数返回一个悬垂引用时会发生什么："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 58,
+      "en_text": "The result of this program is undefined.  When getProgramName() returns, a reference bound to local variable programName is returned.  Then, because programName is a local variable with automatic duration, programName is destroyed at the end of the function.  That means the returned reference is now dangling, and use of programName in the main() function results in undefined behavior.",
+      "en_html": "The result of this program is undefined.  When <code>getProgramName()</code> returns, a reference bound to local variable <code>programName</code> is returned.  Then, because <code>programName</code> is a local variable with automatic duration, <code>programName</code> is destroyed at the end of the function.  That means the returned reference is now dangling, and use of <code>programName</code> in the <code>main()</code> function results in undefined behavior.",
+      "zh_html": "该程序的结果是未定义的。当 <code>getProgramName()</code> 返回时，它返回了一个绑定到局部变量 <code>programName</code> 的引用。随后，由于 <code>programName</code> 是具有自动存储期（automatic duration）的局部变量，<code>programName</code> 在函数结束时即被销毁。这意味着返回的引用现在已经悬垂，在 <code>main()</code> 函数中使用 <code>programName</code> 将导致未定义行为。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 35,
+      "en_text": "Modern compilers will produce a warning or error if you try to return a local variable by reference (so the above program may not even compile), but compilers sometimes have trouble detecting more complicated cases.",
+      "en_html": "Modern compilers will produce a warning or error if you try to return a local variable by reference (so the above program may not even compile), but compilers sometimes have trouble detecting more complicated cases.",
+      "zh_html": "如果你尝试按引用返回局部变量，现代编译器会给出警告或报错（因此上面的程序甚至可能无法通过编译），但对于更复杂的情况，编译器有时也很难检测出来。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Objects returned by reference must live beyond the scope of the function returning the reference, or a dangling reference will result.  Never return a (non-static) local variable or temporary by reference.",
+      "en_html": "Objects returned by reference must live beyond the scope of the function returning the reference, or a dangling reference will result.  Never return a (non-static) local variable or temporary by reference.\n",
+      "zh_html": "按引用返回的对象其生命周期必须超出返回该引用的函数作用域，否则会产生悬垂引用。切勿按引用返回（非静态）局部变量或临时对象。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Lifetime extension doesn’t work across function boundaries",
+      "en_html": "Lifetime extension doesn’t work across function boundaries",
+      "zh_html": "生命周期延长不能跨函数边界生效"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Let’s take a look at an example where we return a temporary by reference:",
+      "en_html": "Let’s take a look at an example where we return a temporary by reference:",
+      "zh_html": "让我们来看一个按引用返回临时对象的例子："
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 73,
+      "en_text": "In the above program, returnByConstReference() is returning an integer literal, but the return type of the function is const int& .  This results in the creation and return of a temporary reference bound to a temporary object holding value 5.  This returned reference is copied into a temporary reference in the scope of the caller.  The temporary object then goes out of scope, leaving the temporary reference in the scope of the caller dangling.",
+      "en_html": "In the above program, <code>returnByConstReference()</code> is returning an integer literal, but the return type of the function is <code>const int&amp;</code>.  This results in the creation and return of a temporary reference bound to a temporary object holding value 5.  This returned reference is copied into a temporary reference in the scope of the caller.  The temporary object then goes out of scope, leaving the temporary reference in the scope of the caller dangling.",
+      "zh_html": "在上面的程序中，<code>returnByConstReference()</code> 返回的是一个整数字面量，但函数的返回类型却是 <code>const int&amp;</code>。这会导致创建一个临时引用，绑定到保存着值 5 的临时对象上并将其返回。这个返回的引用被拷贝到调用方作用域中的一个临时引用里；随后该临时对象离开作用域被销毁，导致调用方作用域中的那个临时引用变成悬垂引用。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 57,
+      "en_text": "By the time the temporary reference in the scope of the caller is bound to const reference variable ref (in main() ), it is too late to extend the lifetime of the temporary object -- as it has already been destroyed.  Thus ref is a dangling reference, and use of the value of ref will result in undefined behavior.",
+      "en_html": "By the time the temporary reference in the scope of the caller is bound to const reference variable <code>ref</code> (in <code>main()</code>), it is too late to extend the lifetime of the temporary object -- as it has already been destroyed.  Thus <code>ref</code> is a dangling reference, and use of the value of <code>ref</code> will result in undefined behavior.",
+      "zh_html": "等到调用方作用域中的临时引用被用来绑定到 const 引用变量 <code>ref</code>（在 <code>main()</code> 中）时，再想延长临时对象的生命周期已经太晚了——因为它早已被销毁。因此 <code>ref</code> 是一个悬垂引用，使用 <code>ref</code> 的值会导致未定义行为。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Here’s a less obvious example that similarly doesn’t work:",
+      "en_html": "Here’s a less obvious example that similarly doesn’t work:",
+      "zh_html": "下面这个不那么明显的例子同样无法正常工作："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 71,
+      "en_text": "In case 2, a temporary object is created to hold value 5 , which function parameter ref binds to.  The function just returns this reference back to the caller, which then uses the reference to initialize ref2 .  Because this is not a direct binding to the temporary object (as the refrence was bounced through a function), lifetime extension doesn’t apply.  This leaves ref2 dangling, and its subsequent use is undefined behavior.",
+      "en_html": "In case 2, a temporary object is created to hold value <code>5</code>, which function parameter <code>ref</code> binds to.  The function just returns this reference back to the caller, which then uses the reference to initialize <code>ref2</code>.  Because this is not a direct binding to the temporary object (as the refrence was bounced through a function), lifetime extension doesn’t apply.  This leaves <code>ref2</code> dangling, and its subsequent use is undefined behavior.",
+      "zh_html": "在情况 2 中，系统创建了一个临时对象来保存值 <code>5</code>，并由函数形参 <code>ref</code> 绑定到它。该函数直接将这个引用返回给调用方，调用方随后用它来初始化 <code>ref2</code>。由于这并不是对临时对象的直接绑定（引用经由函数“中转”了一次），生命周期延长规则并不适用。这使得 <code>ref2</code> 成为悬垂引用，后续使用它将导致未定义行为。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Reference lifetime extension does not work across function boundaries.",
+      "en_html": "Reference lifetime extension does not work across function boundaries.\n",
+      "zh_html": "引用的生命周期延长无法跨越函数边界。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Don’t return non-const static local variables by reference",
+      "en_html": "Don’t return non-const static local variables by reference",
+      "zh_html": "不要按引用返回非 const 的静态局部变量"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 55,
+      "en_text": "In the original example above, we returned a const static local variable by reference to illustrate the mechanics of return by reference in a simple way.  However, returning non-const static local variables by reference is fairly non-idiomatic, and should generally be avoided.  Here’s a simplified example that illustrates one such problem that can occur:",
+      "en_html": "In the original example above, we returned a const static local variable by reference to illustrate the mechanics of return by reference in a simple way.  However, returning non-const static local variables by reference is fairly non-idiomatic, and should generally be avoided.  Here’s a simplified example that illustrates one such problem that can occur:",
+      "zh_html": "在上面最初的例子中，我们按引用返回了一个 const 静态局部变量，以简单直观地演示按引用返回的机制。然而，按引用返回非 const 的静态局部变量是很不地道的做法，通常应当避免。下面是一个简化示例，展示了由此可能引发的一种问题："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This program prints:",
+      "en_html": "This program prints:",
+      "zh_html": "该程序输出："
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 32,
+      "en_text": "This happens because id1 and id2 are referencing the same object (the static variable s_x ), so when anything (e.g. getNextId() ) modifies that value, all references are now accessing the modified value.",
+      "en_html": "This happens because <code>id1</code> and <code>id2</code> are referencing the same object (the static variable <code>s_x</code>), so when anything (e.g. <code>getNextId()</code>) modifies that value, all references are now accessing the modified value.",
+      "zh_html": "之所以会这样，是因为 <code>id1</code> 和 <code>id2</code> 引用的是同一个对象（静态变量 <code>s_x</code>），所以每当有任何操作（例如 <code>getNextId()</code>）修改了该值时，所有引用都会访问到修改后的新值。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 31,
+      "en_text": "This above example can be fixed by making id1 and id2 normal variables (rather than references) so they save a copy of the return value rather than a reference to s_x .",
+      "en_html": "This above example can be fixed by making <code>id1</code> and <code>id2</code> normal variables (rather than references) so they save a copy of the return value rather than a reference to <code>s_x</code>.",
+      "zh_html": "上面的例子可以通过把 <code>id1</code> 和 <code>id2</code> 改为普通变量（而不是引用）来修复，这样它们就会各自保存返回值的一份拷贝，而不是保存指向 <code>s_x</code> 的引用。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Here’s another example with a less obvious version of the same problem:",
+      "en_html": "Here’s another example with a less obvious version of the same problem:",
+      "zh_html": "下面是同一个问题在更隐蔽场景下的另一个例子："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Here’s the result from one run of this program:",
+      "en_html": "Here’s the result from one run of this program:",
+      "zh_html": "该程序某次运行的结果如下："
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 35,
+      "en_text": "In this example, getName() returns a reference to static local s_name .  Initializing a const std::string& with a reference to s_name causes that std::string& to bind to s_name (not make a copy of it).",
+      "en_html": "In this example, <code>getName()</code> returns a reference to static local <code>s_name</code>.  Initializing a <code>const std::string&amp;</code> with a reference to <code>s_name</code> causes that <code>std::string&amp;</code> to bind to <code>s_name</code> (not make a copy of it).  ",
+      "zh_html": "在这个例子中，<code>getName()</code> 返回一个指向静态局部变量 <code>s_name</code> 的引用。用指向 <code>s_name</code> 的引用去初始化 <code>const std::string&amp;</code>，会导致该 <code>std::string&amp;</code> 直接绑定到 <code>s_name</code>（而不会拷贝它）。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Thus, both s1 and s2 end up viewing s_name (which was assigned the last name we entered).",
+      "en_html": "Thus, both <code>s1</code> and <code>s2</code> end up viewing <code>s_name</code> (which was assigned the last name we entered).",
+      "zh_html": "因此，<code>s1</code> 和 <code>s2</code> 最终看到的都是 <code>s_name</code>（即我们最后输入的那个名字）。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Note that if we use std::string_view parameters instead, the first std::string_view parameter will be invalidated when the underlying std::string is changed.",
+      "en_html": "Note that if we use <code>std::string_view</code> parameters instead, the first <code>std::string_view</code> parameter will be invalidated when the underlying <code>std::string</code> is changed.\n",
+      "zh_html": "注意，如果我们改用 <code>std::string_view</code> 形参，当底层的 <code>std::string</code> 被修改时，第一个 <code>std::string_view</code> 形参将会失效。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 55,
+      "en_text": "Another issue that commonly occurs with programs that return a non-const static local by reference is that there is no standardized way to reset s_x back to the default state.  Such programs must either use a non-conventional solution (e.g. a reset function parameter), or can only be reset by quitting and restarting the program.",
+      "en_html": "Another issue that commonly occurs with programs that return a non-const static local by reference is that there is no standardized way to reset <code>s_x</code> back to the default state.  Such programs must either use a non-conventional solution (e.g. a reset function parameter), or can only be reset by quitting and restarting the program.",
+      "zh_html": "按引用返回非 const 静态局部变量的程序还常遇到另一个问题：没有标准化的方式将 <code>s_x</code> 重置回默认状态。这类程序要么必须采用非惯用的方案（如增加一个重置函数形参），要么只能通过退出并重启程序来重置。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Avoid returning references to non-const local static variables.",
+      "en_html": "Avoid returning references to non-const local static variables.\n",
+      "zh_html": "避免返回指向非 const 局部静态变量的引用。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 44,
+      "en_text": "Returning a const reference to a const local static variable is sometimes done if the local variable being returned by reference is expensive to create and/or initialize (so we don’t have to recreate the variable every function call).  But this is rare.",
+      "en_html": "Returning a const reference to a <em>const</em> local static variable is sometimes done if the local variable being returned by reference is expensive to create and/or initialize (so we don’t have to recreate the variable every function call).  But this is rare.",
+      "zh_html": "如果要按引用返回的局部变量创建和/或初始化开销很大，有时会返回一个指向 <em>const</em> 局部静态变量的 const 引用（这样就不必每次调用函数都重新创建该变量）。不过这种情况很少见。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Returning a const reference to a const global variable is also sometimes done as a way to encapsulate access to a global variable.  We discuss this in lesson 7.8 -- Why (non-const) global variables are evil .  When used intentionally and carefully, this is also okay.",
+      "en_html": "Returning a const reference to a <em>const</em> global variable is also sometimes done as a way to encapsulate access to a global variable.  We discuss this in lesson <a href=\"cpp-tutorial__why-non-const-global-variables-are-evil.html\">7.8 -- Why (non-const) global variables are evil</a>.  When used intentionally and carefully, this is also okay.",
+      "zh_html": "有时也会返回一个指向 <em>const</em> 全局变量的 const 引用，以此作为封装全局变量访问的一种方式。我们在 <a href=\"cpp-tutorial__why-non-const-global-variables-are-evil.html\">7.8 -- 为什么（非 const）全局变量是有害的</a> 一课中讨论过这一点。在有意识且谨慎使用的前提下，这也是可以接受的。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Assigning/initializing a normal variable with a returned reference makes a copy",
+      "en_html": "Assigning/initializing a normal variable with a returned reference makes a copy",
+      "zh_html": "用返回的引用初始化或赋值给普通变量会触发拷贝"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 33,
+      "en_text": "If a function returns a reference, and that reference is used to initialize or assign to a non-reference variable, the return value will be copied (as if it had been returned by value).",
+      "en_html": "If a function returns a reference, and that reference is used to initialize or assign to a non-reference variable, the return value will be copied (as if it had been returned by value).",
+      "zh_html": "如果函数返回一个引用，而该引用被用来初始化或赋值给一个非引用变量，那么返回值将会被拷贝（就像按值返回一样）。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 36,
+      "en_text": "In the above example, getNextId() is returning a reference, but id1 and id2 are non-reference variables.  In such a case, the value of the returned reference is copied into the normal variable.  Thus, this program prints:",
+      "en_html": "In the above example, <code>getNextId()</code> is returning a reference, but <code>id1</code> and <code>id2</code> are non-reference variables.  In such a case, the value of the returned reference is copied into the normal variable.  Thus, this program prints:",
+      "zh_html": "在上面的例子中，<code>getNextId()</code> 返回一个引用，但 <code>id1</code> 和 <code>id2</code> 是非引用变量。在这种情况下，所返回引用的值会被拷贝到普通变量中。因此，该程序输出："
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Also note that if a program returns a dangling reference, the reference is left dangling before the copy is made, which will lead to undefined behavior:",
+      "en_html": "Also note that if a program returns a dangling reference, the reference is left dangling before the copy is made, which will lead to undefined behavior:",
+      "zh_html": "同时注意，如果程序返回了一个悬垂引用，那么在拷贝发生之前该引用就已经悬垂了，这同样会导致未定义行为："
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 9,
+      "en_text": "It’s okay to return reference parameters by reference",
+      "en_html": "It’s okay to return reference parameters by reference",
+      "zh_html": "可以按引用返回引用形参"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 34,
+      "en_text": "There are quite a few cases where returning objects by reference makes sense, and we’ll encounter many of those in future lessons.  However, there is one useful example that we can show now.",
+      "en_html": "There are quite a few cases where returning objects by reference makes sense, and we’ll encounter many of those in future lessons.  However, there is one useful example that we can show now.",
+      "zh_html": "有不少场景适合按引用返回对象，我们在后续课程中会遇到很多这样的例子。不过，现在就可以先看一个非常实用的示例。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 57,
+      "en_text": "If a parameter is passed into a function by reference, it’s safe to return that parameter by reference.  This makes sense: in order to pass an argument to a function, the argument must exist in the scope of the caller.  When the called function returns, that object must still exist in the scope of the caller.",
+      "en_html": "If a parameter is passed into a function by reference, it’s safe to return that parameter by reference.  This makes sense: in order to pass an argument to a function, the argument must exist in the scope of the caller.  When the called function returns, that object must still exist in the scope of the caller.",
+      "zh_html": "如果一个形参是按引用传入函数的，那么将该形参按引用返回是安全的。这很合理：为了把实参传给函数，该实参必须存在于调用方的作用域中；当被调函数返回时，该对象依然存在于调用方的作用域中。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Here is a simple example of such a function:",
+      "en_html": "Here is a simple example of such a function:",
+      "zh_html": "下面是一个展示此类函数的简单示例："
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "输出："
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 73,
+      "en_text": "In the above function, the caller passes in two std::string objects by const reference, and whichever of these strings comes first alphabetically is passed back by const reference.  If we had used pass by value and return by value, we would have made up to 3 copies of std::string (one for each parameter, one for the return value).  By using pass by reference/return by reference, we can avoid those copies.",
+      "en_html": "In the above function, the caller passes in two std::string objects by const reference, and whichever of these strings comes first alphabetically is passed back by const reference.  If we had used pass by value and return by value, we would have made up to 3 copies of std::string (one for each parameter, one for the return value).  By using pass by reference/return by reference, we can avoid those copies.",
+      "zh_html": "在上面的函数中，调用方按 const 引用传入两个 std::string 对象，函数随后按 const 引用返回按字母顺序排在前面的那个字符串。如果我们采用按值传递和按值返回，最多可能会产生 3 次 std::string 拷贝（每个形参各一次，返回值一次）。通过使用按引用传递/按引用返回，我们可以完全避免这些拷贝。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 16,
+      "en_text": "It’s okay for an rvalue passed by const reference to be returned by const reference",
+      "en_html": "It’s okay for an rvalue passed by const reference to be returned by const reference",
+      "zh_html": "按 const 引用传入的 rvalue 也可以按 const 引用返回"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 22,
+      "en_text": "When an argument for a const reference parameter is an rvalue, it’s still okay to return that parameter by const reference.",
+      "en_html": "When an argument for a const reference parameter is an rvalue, it’s still okay to return that parameter by const reference.",
+      "zh_html": "当 const 引用形参接收到的实参是一个 rvalue 时，仍然可以安全地将该形参按 const 引用返回。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 19,
+      "en_text": "This is because rvalues are not destroyed until the end of the full expression in which they are created.",
+      "en_html": "This is because rvalues are not destroyed until the end of the full expression in which they are created.",
+      "zh_html": "这是因为 rvalue 直到创建它的完整表达式（full expression）结束时才会被销毁。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 7,
+      "en_text": "First, let’s look at this example:",
+      "en_html": "First, let’s look at this example:",
+      "zh_html": "首先，来看下面这个例子："
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 43,
+      "en_text": "In this case, getHello() returns a std::string by value, which is an rvalue.  This rvalue is then used to initialize s .  After the initialization of s , the expression in which the rvalue was created has finished evaluating, and the rvalue is destroyed.",
+      "en_html": "In this case, <code>getHello()</code> returns a <code>std::string</code> by value, which is an rvalue.  This rvalue is then used to initialize <code>s</code>.  After the initialization of <code>s</code>, the expression in which the rvalue was created has finished evaluating, and the rvalue is destroyed.",
+      "zh_html": "在这个例子中，<code>getHello()</code> 按值返回一个 <code>std::string</code>，它是一个 rvalue。随后这个 rvalue 被用来初始化 <code>s</code>。在 <code>s</code> 初始化完成后，创建该 rvalue 的表达式求值结束，该 rvalue 随之被销毁。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Now let’s take a look at this similar example:",
+      "en_html": "Now let’s take a look at this similar example:",
+      "zh_html": "现在来看下面这个类似的例子："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 38,
+      "en_text": "The only difference in this case is that the rvalue is passed by const reference to foo() and then returned by const reference back to the caller before it is used to initialize s .  Everything else works identically.",
+      "en_html": "The only difference in this case is that the rvalue is passed by const reference to <code>foo()</code> and then returned by const reference back to the caller before it is used to initialize <code>s</code>.  Everything else works identically.",
+      "zh_html": "这里唯一的区别是，该 rvalue 先按 const 引用传给了 <code>foo()</code>，然后又按 const 引用返回给调用方，最后再用来初始化 <code>s</code>。其余一切行为完全相同。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 11,
+      "en_text": "We discuss a similar case in lesson 14.6 -- Access functions .",
+      "en_html": "We discuss a similar case in lesson <a href=\"cpp-tutorial__access-functions.html\">14.6 -- Access functions</a>.",
+      "zh_html": "我们在 <a href=\"cpp-tutorial__access-functions.html\">14.6 -- 访问函数</a> 一课中讨论了类似的情况。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 8,
+      "en_text": "The caller can modify values through the reference",
+      "en_html": "The caller can modify values through the reference",
+      "zh_html": "调用方可以通过返回的引用修改值"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 24,
+      "en_text": "When an argument is passed to a function by non-const reference, the function can use the reference to modify the value of the argument.",
+      "en_html": "When an argument is passed to a function by non-const reference, the function can use the reference to modify the value of the argument.",
+      "zh_html": "当实参按 non-const 引用传入函数时，函数可以通过该引用修改实参的值。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Similarly, when a non-const reference is returned from a function, the caller can use the reference to modify the value being returned.",
+      "en_html": "Similarly, when a non-const reference is returned from a function, the caller can use the reference to modify the value being returned.",
+      "zh_html": "类似地，当函数返回一个 non-const 引用时，调用方也可以通过该引用修改被返回的值。"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Here’s an illustrative example:",
+      "en_html": "Here’s an illustrative example:",
+      "zh_html": "下面是一个演示示例："
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 77,
+      "en_text": "In the above program, max(a, b) calls the max() function with a and b as arguments.  Reference parameter x binds to argument a , and reference parameter y binds to argument b .  The function then determines which of x ( 5 ) and y ( 6 ) is greater.  In this case, that’s y , so the function returns y (which is still bound to b ) back to the caller.  The caller then assigns the value 7 to this returned reference.",
+      "en_html": "In the above program, <code>max(a, b)</code> calls the <code>max()</code> function with <code>a</code> and <code>b</code> as arguments.  Reference parameter <code>x</code> binds to argument <code>a</code>, and reference parameter <code>y</code> binds to argument <code>b</code>.  The function then determines which of <code>x</code> (<code>5</code>) and <code>y</code> (<code>6</code>) is greater.  In this case, that’s <code>y</code>, so the function returns <code>y</code> (which is still bound to <code>b</code>) back to the caller.  The caller then assigns the value <code>7</code> to this returned reference.",
+      "zh_html": "在上面的程序中，<code>max(a, b)</code> 以 <code>a</code> 和 <code>b</code> 为实参调用 <code>max()</code> 函数。引用形参 <code>x</code> 绑定到实参 <code>a</code>，引用形参 <code>y</code> 绑定到实参 <code>b</code>。接着函数判断 <code>x</code>（<code>5</code>）和 <code>y</code>（<code>6</code>）哪一个更大。本例中是 <code>y</code> 更大，于是函数将 <code>y</code>（仍然绑定在 <code>b</code> 上）返回给调用方。调用方随后将值 <code>7</code> 赋给这个返回的引用。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Therefore, the expression max(a, b) = 7 effectively resolves to b = 7 .",
+      "en_html": "Therefore, the expression <code>max(a, b) = 7</code> effectively resolves to <code>b = 7</code>.  ",
+      "zh_html": "因此，表达式 <code>max(a, b) = 7</code> 实际上等价于 <code>b = 7</code>。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "程序输出："
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Return by address",
+      "en_html": "Return by address",
+      "zh_html": "按地址返回（Return by address）"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 61,
+      "en_text": "Return by address works almost identically to return by reference, except a pointer to an object is returned instead of a reference to an object.  Return by address has the same primary caveat as return by reference -- the object being returned by address must outlive the scope of the function returning the address, otherwise the caller will receive a dangling pointer.",
+      "en_html": "<strong>Return by address</strong> works almost identically to return by reference, except a pointer to an object is returned instead of a reference to an object.  Return by address has the same primary caveat as return by reference -- the object being returned by address must outlive the scope of the function returning the address, otherwise the caller will receive a dangling pointer.",
+      "zh_html": "<strong>按地址返回（Return by address）</strong>的工作方式几乎与按引用返回完全相同，区别在于它返回的是指向对象的指针，而不是对象的引用。按地址返回与按引用返回有着相同的核心注意事项——按地址返回的对象其生命周期必须长于返回该地址的函数作用域，否则调用方将收到一个悬垂指针。"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 89,
+      "en_text": "The major advantage of return by address over return by reference is that we can have the function return nullptr if there is no valid object to return.  For example, let’s say we have a list of students that we want to search.  If we find the student we are looking for in the list, we can return a pointer to the object representing the matching student.  If we don’t find any students matching, we can return nullptr to indicate a matching student object was not found.",
+      "en_html": "The major advantage of return by address over return by reference is that we can have the function return <code>nullptr</code> if there is no valid object to return.  For example, let’s say we have a list of students that we want to search.  If we find the student we are looking for in the list, we can return a pointer to the object representing the matching student.  If we don’t find any students matching, we can return <code>nullptr</code> to indicate a matching student object was not found.",
+      "zh_html": "相比按引用返回，按地址返回最大的优势在于：如果没有有效的对象可返回，我们可以让函数返回 <code>nullptr</code>。例如，假设我们有一个学生列表供搜索：如果在列表中找到了目标学生，我们可以返回指向该匹配学生对象的指针；如果没有找到任何匹配的学生，则可以返回 <code>nullptr</code> 以表示未找到匹配的学生对象。"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 59,
+      "en_text": "The major disadvantage of return by address is that the caller has to remember to do a nullptr check before dereferencing the return value, otherwise a null pointer dereference may occur and undefined behavior will result.  Because of this danger, return by reference should be preferred over return by address unless the ability to return “no object” is needed.",
+      "en_html": "The major disadvantage of return by address is that the caller has to remember to do a <code>nullptr</code> check before dereferencing the return value, otherwise a null pointer dereference may occur and undefined behavior will result.  Because of this danger, return by reference should be preferred over return by address unless the ability to return “no object” is needed.",
+      "zh_html": "按地址返回最大的劣势在于：调用方必须记得在解引用返回值之前检查 <code>nullptr</code>，否则可能会发生空指针解引用并导致未定义行为。正因为存在这种风险，除非确实需要具备返回“无对象”的能力，否则应当优先使用按引用返回而非按地址返回。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Prefer return by reference over return by address unless the ability to return “no object” (using nullptr ) is important.",
+      "en_html": "Prefer return by reference over return by address unless the ability to return “no object” (using <code>nullptr</code>) is important.\n",
+      "zh_html": "除非需要具备返回“无对象”（使用 <code>nullptr</code>）的能力，否则请优先使用按引用返回而非按地址返回。"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 24,
+      "en_text": "If you need the ability to return “no object” or a value (rather than an object) 12.15 -- std::optional describes a good alternative.",
+      "en_html": "If you need the ability to return “no object” or a value (rather than an object) <a href=\"cpp-tutorial__stdoptional.html\">12.15 -- std::optional</a> describes a good alternative.\n",
+      "zh_html": "如果你需要返回“无对象”或返回一个值（而非对象），<a href=\"cpp-tutorial__stdoptional.html\">12.15 -- std::optional</a> 介绍了一个很好的替代方案。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 21,
+      "en_text": "See 5.9 -- std::string_view (part 2) for a quick guide on when to return std::string_view vs const std::string& .",
+      "en_html": "See <a href=\"cpp-tutorial__stdstring_view-part-2.html#stringvsstringview\">5.9 -- std::string_view (part 2)</a> for a quick guide on when to return <code>std::string_view</code> vs <code>const std::string&amp;</code> .\n",
+      "zh_html": "关于何时返回 <code>std::string_view</code> 与何时返回 <code>const std::string&amp;</code> 的快速指南，请参阅 <a href=\"cpp-tutorial__stdstring_view-part-2.html#stringvsstringview\">5.9 -- std::string_view（第 2 部分）</a>。"
+    },
+    {
+      "id": "b75",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b76",
+      "tag": "div",
+      "words": 6,
+      "en_text": "12.13 In and out parameters",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">12.13</span>In and out parameters\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">12.13</span>输入与输出形参\n      "
+    },
+    {
+      "id": "b77",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b78",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b79",
+      "tag": "div",
+      "words": 7,
+      "en_text": "12.11 Pass by address (part 2)",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">12.11</span>Pass by address (part 2)\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">12.11</span>按地址传递（第 2 部分）\n      "
+    }
+  ]
+}

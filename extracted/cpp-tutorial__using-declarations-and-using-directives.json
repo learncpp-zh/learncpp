@@ -1,0 +1,834 @@
+{
+  "filename": "cpp-tutorial__using-declarations-and-using-directives.html",
+  "title": "7.13 — Using declarations and using directives",
+  "word_count": 2399,
+  "block_count": 103,
+  "translated_blocks": 103,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "7.13 — Using declarations and using directives",
+      "en_html": "7.13 — Using declarations and using directives",
+      "zh_html": "7.13 — using 声明与 using 指令"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 13,
+      "en_text": "You’ve probably seen this program in a lot of textbooks and tutorials:",
+      "en_html": "You’ve probably seen this program in a lot of textbooks and tutorials:",
+      "zh_html": "你可能在很多教科书和教程中见过下面这个程序："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 21,
+      "en_text": "If you see this, run.  Your textbook or tutorial are probably out of date.  In this lesson, we’ll explore why.",
+      "en_html": "If you see this, run.  Your textbook or tutorial are probably out of date.  In this lesson, we’ll explore why.",
+      "zh_html": "如果你看到这样的代码，赶紧跑吧。你的教科书或教程很可能已经过时了。在本课中，我们将探讨其中的原因。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Some IDEs will also auto-populate new C++ projects with a similar program (so you can compile something immediately, rather than starting from a blank file).",
+      "en_html": "Some IDEs will also auto-populate new C++ projects with a similar program (so you can compile something immediately, rather than starting from a blank file).\n",
+      "zh_html": "一些 IDE 也会在新建 C++ 项目时自动填充类似的程序模板（以便你能立即编译运行点什么，而不是从空白文件开始）。\n"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 4,
+      "en_text": "A short history lesson",
+      "en_html": "A short history lesson",
+      "zh_html": "简短的历史课"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 53,
+      "en_text": "Back before C++ had support for namespaces, all of the names that are now in the std namespace were in the global namespace.  This caused naming collisions between program identifiers and standard library identifiers.  Programs that worked under one version of C++ might have a naming conflict with a newer version of C++.",
+      "en_html": "Back before C++ had support for namespaces, all of the names that are now in the <code>std</code> namespace were in the global namespace.  This caused naming collisions between program identifiers and standard library identifiers.  Programs that worked under one version of C++ might have a naming conflict with a newer version of C++.",
+      "zh_html": "早在 C++ 还不支持命名空间的时候，如今位于 <code>std</code> 命名空间中的所有名称当时都在全局命名空间中。这导致了程序标识符与标准库标识符之间的命名冲突。在某个 C++ 版本下能正常工作的程序，到了更新的 C++ 版本中就可能会发生命名冲突。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 37,
+      "en_text": "In 1995, namespaces were standardized, and all of the functionality from the standard library was moved out of the global namespace and into namespace std .  This change broke older code that was still using names without std:: .",
+      "en_html": "In 1995, namespaces were standardized, and all of the functionality from the standard library was moved out of the global namespace and into namespace <code>std</code>.  This change broke older code that was still using names without <code>std::</code>.",
+      "zh_html": "1995 年，命名空间被纳入标准，标准库中的所有功能都被移出全局命名空间，放进了 <code>std</code> 命名空间。这一改动破坏了那些仍然不带 <code>std::</code> 使用标准库名称的旧代码。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 47,
+      "en_text": "As anyone who has worked on a large codebase knows, any change to a codebase (no matter how trivial) risks breaking the program.  Updating every name that was now moved into the std namespace to use the std:: prefix was a massive risk.  A solution was requested.",
+      "en_html": "As anyone who has worked on a large codebase knows, any change to a codebase (no matter how trivial) risks breaking the program.  Updating every name that was now moved into the <code>std</code> namespace to use the <code>std::</code> prefix was a massive risk.  A solution was requested.",
+      "zh_html": "任何在大型代码库上工作过的人都知道，对代码库的任何修改（无论多么微不足道）都有破坏程序的风险。将如今被移入 <code>std</code> 命名空间的每一个名称都手动更新为使用 <code>std::</code> 前缀是一项巨大的风险。人们需要一个解决方案。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 37,
+      "en_text": "Fast forward to today -- if you’re using the standard library a lot, typing std:: before everything you use from the standard library can become repetitive, and in some cases, can make your code harder to read.",
+      "en_html": "Fast forward to today -- if you’re using the standard library a lot, typing <code>std::</code> before everything you use from the standard library can become repetitive, and in some cases, can make your code harder to read.",
+      "zh_html": "快进到今天——如果你大量使用标准库，在每一个用到的标准库内容前都输入 <code>std::</code> 可能会显得重复啰嗦，而且在某些情况下会降低代码的可读性。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 14,
+      "en_text": "C++ provides some solutions to both of these problems, in the form of using-statements.",
+      "en_html": "C++ provides some solutions to both of these problems, in the form of using-statements.",
+      "zh_html": "C++ 以 using 语句（using-statements）的形式，为这两个问题都提供了解决方案。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 7,
+      "en_text": "But first, let’s define two terms.",
+      "en_html": "But first, let’s define two terms.",
+      "zh_html": "但首先，让我们定义两个术语。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Qualified and unqualified names",
+      "en_html": "Qualified and unqualified names",
+      "zh_html": "限定名与非限定名"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 8,
+      "en_text": "A name can be either qualified or unqualified.",
+      "en_html": "A name can be either qualified or unqualified.",
+      "zh_html": "一个名称可以是限定的（qualified）或非限定的（unqualified）。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 26,
+      "en_text": "A qualified name is a name that includes an associated scope.  Most often, names are qualified with a namespace using the scope resolution operator (::).  For example:",
+      "en_html": "A <strong>qualified name</strong> is a name that includes an associated scope.  Most often, names are qualified with a namespace using the scope resolution operator (::).  For example:",
+      "zh_html": "<strong>限定名（qualified name）</strong>是包含关联作用域的名称。最常见的情况是，名称使用作用域解析运算符（::）与命名空间关联起来。例如："
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 28,
+      "en_text": "A name can also be qualified by a class name using the scope resolution operator (::), or by a class object using the member selection operators (. or ->).  For example:",
+      "en_html": "A name can also be qualified by a class name using the scope resolution operator (::), or by a class object using the member selection operators (. or ->).  For example:",
+      "zh_html": "名称也可以通过作用域解析运算符（::）由类名限定，或者通过成员选择运算符（. 或 ->）由类对象限定。例如："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 29,
+      "en_text": "An unqualified name is a name that does not include a scoping qualifier.  For example, cout and x are unqualified names, as they do not include an associated scope.",
+      "en_html": "An <strong>unqualified name</strong> is a name that does not include a scoping qualifier.  For example, <code>cout</code> and <code>x</code> are unqualified names, as they do not include an associated scope.",
+      "zh_html": "<strong>非限定名（unqualified name）</strong>是不包含作用域限定符的名称。例如，<code>cout</code> 和 <code>x</code> 就是非限定名，因为它们不包含关联的作用域。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Using-declarations",
+      "en_html": "Using-declarations",
+      "zh_html": "using 声明（Using-declarations）"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 38,
+      "en_text": "One way to reduce the repetition of typing std:: over and over is to utilize a using-declaration statement.  A using declaration allows us to use an unqualified name (with no scope) as an alias for a qualified name.",
+      "en_html": "One way to reduce the repetition of typing <code>std::</code> over and over is to utilize a using-declaration statement.  A <strong>using declaration</strong> allows us to use an unqualified name (with no scope) as an alias for a qualified name.",
+      "zh_html": "减少一遍又一遍输入 <code>std::</code> 的一种方法是使用 using 声明语句。<strong>using 声明（using declaration）</strong>允许我们使用非限定名（不带作用域）作为限定名的别名。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Here’s our basic Hello world program, using a using-declaration on line 5:",
+      "en_html": "Here’s our basic Hello world program, using a using-declaration on line 5:",
+      "zh_html": "下面是我们基础的 Hello world 程序，它在第 5 行使用了 using 声明："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 73,
+      "en_text": "The using-declaration using std::cout; tells the compiler that we’re going to be using the object cout from the std namespace.  So whenever it sees cout , it will assume that we mean std::cout .  If there’s a naming conflict between std::cout and some other use of cout that is visible from within main() , std::cout will be preferred.  Therefore on line 6, we can type cout instead of std::cout .",
+      "en_html": "The using-declaration <code>using std::cout;</code> tells the compiler that we’re going to be using the object <code>cout</code> from the <code>std</code> namespace.  So whenever it sees <code>cout</code>, it will assume that we mean <code>std::cout</code>.  If there’s a naming conflict between <code>std::cout</code> and some other use of <code>cout</code> that is visible from within <code>main()</code>, <code>std::cout</code> will be preferred.  Therefore on line 6, we can type <code>cout</code> instead of <code>std::cout</code>.",
+      "zh_html": "using 声明 <code>using std::cout;</code> 告诉编译器，我们将要使用来自 <code>std</code> 命名空间的 <code>cout</code> 对象。因此每当编译器看到 <code>cout</code> 时，就会假定我们指的是 <code>std::cout</code>。如果在 <code>std::cout</code> 与 <code>main()</code> 内可见的另一个 <code>cout</code> 之间发生命名冲突，<code>std::cout</code> 将被优先选用。因此第 6 行我们可以直接写 <code>cout</code> 而不是 <code>std::cout</code>。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 52,
+      "en_text": "This doesn’t save much effort in this trivial example, but if you are using cout many times inside of a function, a using-declaration can make your code more readable.  Note that you will need a separate using-declaration for each name (e.g. one for std::cout , one for std::cin , etc…).",
+      "en_html": "This doesn’t save much effort in this trivial example, but if you are using <code>cout</code> many times inside of a function, a using-declaration can make your code more readable.  Note that you will need a separate using-declaration for each name (e.g. one for <code>std::cout</code>, one for <code>std::cin</code>, etc…).",
+      "zh_html": "在这个简单的例子中，这并没有省多少力气；但如果你在一个函数内部多次使用 <code>cout</code>，using 声明可以让代码更易读。注意，你需要为每个名称单独写一条 using 声明（例如一条用于 <code>std::cout</code>，一条用于 <code>std::cin</code> 等）。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 20,
+      "en_text": "The using-declaration is active from the point of declaration to the end of the scope in which it is declared.",
+      "en_html": "The using-declaration is active from the point of declaration to the end of the scope in which it is declared.",
+      "zh_html": "using 声明从声明点开始生效，直到其所在作用域的末尾。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Although using-declarations are less explicit than using the std:: prefix, they are generally considered safe and acceptable to use in source (.cpp) files, with one exception that we’ll discuss below.",
+      "en_html": "Although using-declarations are less explicit than using the <code>std::</code> prefix, they are generally considered safe and acceptable to use in source (.cpp) files, with one exception that we’ll discuss below.",
+      "zh_html": "虽然 using 声明不如使用 <code>std::</code> 前缀那么明确，但通常认为在源文件（.cpp）中使用它是安全且可接受的——只有一个例外，我们将在下面讨论。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Using-directives",
+      "en_html": "Using-directives",
+      "zh_html": "using 指令（Using-directives）"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Another way to simplify things is to use a using-directive.  A using directive allows all identifiers in a given namespace to be referenced without qualification from the scope of the using-directive.",
+      "en_html": "Another way to simplify things is to use a using-directive.  A <strong>using directive</strong> allows <em>all</em> identifiers in a given namespace to be referenced without qualification from the scope of the using-directive. ",
+      "zh_html": "另一种简化方式是使用 using 指令。<strong>using 指令（using directive）</strong>允许在 using 指令所在的作用域内，无需限定即可引用给定命名空间中的<em>所有</em>标识符。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 39,
+      "en_text": "For technical reasons, using-directives do not actually introduce new meanings for names into the current scope -- instead they introduce new meanings for names into an outer scope (more details about which outer scope is picked can be found here ).",
+      "en_html": "For technical reasons, using-directives do not actually introduce new meanings for names into the current scope -- instead they introduce new meanings for names into an outer scope (more details about which outer scope is picked can be found <a href=\"https://quuxplusone.github.io/blog/2020/12/21/using-directive/\">here</a>).\n",
+      "zh_html": "由于技术原因，using 指令实际上并不会把名称的新含义引入当前作用域——相反，它们是将名称的新含义引入某个外层作用域（关于具体会选择哪个外层作用域的更多细节，可以在<a href=\"https://quuxplusone.github.io/blog/2020/12/21/using-directive/\">这里</a>找到）。\n"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Here’s our Hello world program again, with a using-directive on line 5:",
+      "en_html": "Here’s our Hello world program again, with a using-directive on line 5:",
+      "zh_html": "下面再次给出我们的 Hello world 程序，这次第 5 行使用的是 using 指令："
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 45,
+      "en_text": "The using-directive using namespace std; tells the compiler that all of the names in the std namespace should be accessible without qualification in the current scope (in this case, of function main() ).  When we then use unqualified identifier cout , it will resolve to std::cout .",
+      "en_html": "The using-directive <code>using namespace std;</code> tells the compiler that all of the names in the <code>std</code> namespace should be accessible without qualification in the current scope (in this case, of function <code>main()</code>).  When we then use unqualified identifier <code>cout</code>, it will resolve to <code>std::cout</code>.",
+      "zh_html": "using 指令 <code>using namespace std;</code> 告诉编译器，<code>std</code> 命名空间中的所有名称在当前作用域（本例中为 <code>main()</code> 函数的作用域）内都应无需限定即可访问。这样，当我们随后使用非限定标识符 <code>cout</code> 时，它就会解析为 <code>std::cout</code>。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 68,
+      "en_text": "Using-directives are the solution that was provided for old pre-namespace codebases that used unqualified names for standard library functionality.  Rather than having to manually update every unqualified name to a qualified name (which was risky), a single using-directive ( using namespace std; ) could be placed at the top of each file, and all of the names that had been moved to the std namespace could still be used unqualified.",
+      "en_html": "Using-directives are the solution that was provided for old pre-namespace codebases that used unqualified names for standard library functionality.  Rather than having to manually update every unqualified name to a qualified name (which was risky), a single using-directive (<code>using namespace std;</code>) could be placed at the top of each file, and all of the names that had been moved to the <code>std</code> namespace could still be used unqualified.",
+      "zh_html": "using 指令原本是为那些使用非限定名调用标准库功能的旧式（命名空间之前的）代码库提供的解决方案。不必手动将每个非限定名更新为限定名（那样风险很大），只需在每个文件顶部放一条 using 指令（<code>using namespace std;</code>），所有被移入 <code>std</code> 命名空间的名称就仍然可以不加限定地使用。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Problems with using-directives (a.k.a. why you should avoid “using namespace std;”)",
+      "en_html": "<a name=\"avoidUsingNamespace\"></a>Problems with using-directives (a.k.a. why you should avoid “using namespace std;”) <a href=\"#avoidUsingNamespace\"><i class=\"fa fa-link\" style=\"font-size: 0.8em;\"></i></a>",
+      "zh_html": "<a name=\"avoidUsingNamespace\"></a>using 指令的问题（即为什么你应该避免写“using namespace std;”） <a href=\"#avoidUsingNamespace\"><i class=\"fa fa-link\" style=\"font-size: 0.8em;\"></i></a>"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 21,
+      "en_text": "In modern C++, using-directives generally offer little benefit (saving some typing) compared to the risk.  This is due to two factors:",
+      "en_html": "In modern C++, using-directives generally offer little benefit (saving some typing) compared to the risk.  This is due to two factors:",
+      "zh_html": "在现代 C++ 中，与它带来的风险相比，using 指令通常几乎没有什么好处（仅仅省了点打字）。这由两个因素导致："
+    },
+    {
+      "id": "b34",
+      "tag": "li",
+      "words": 21,
+      "en_text": "Using-directives allow unqualified access to all of the names from a namespace (potentially including lots of names you’ll never use).",
+      "en_html": "Using-directives allow unqualified access to <em>all</em> of the names from a namespace (potentially including lots of names you’ll never use).\n",
+      "zh_html": "using 指令允许对命名空间中的<em>所有</em>名称进行非限定访问（其中可能包含大量你永远不会用到的名称）。\n"
+    },
+    {
+      "id": "b35",
+      "tag": "li",
+      "words": 15,
+      "en_text": "Using-directives do not prefer names from the namespace identified by the using-directive over other names.",
+      "en_html": "Using-directives do not prefer names from the namespace identified by the using-directive over other names.\n",
+      "zh_html": "using 指令不会让来自该命名空间的名称优先于其他名称。\n"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 21,
+      "en_text": "The end result is that the possibility for naming collisions to occur increases significantly (especially if you import the std namespace).",
+      "en_html": "The end result is that the possibility for naming collisions to occur increases significantly (especially if you import the <code>std</code> namespace).",
+      "zh_html": "最终结果是发生命名冲突的可能性显著增加（尤其是当你导入 <code>std</code> 命名空间时）。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 16,
+      "en_text": "First, let’s take a look at an illustrative example where using-directives cause a naming collision:",
+      "en_html": "First, let’s take a look at an illustrative example where using-directives cause a naming collision:",
+      "zh_html": "首先，让我们看一个说明性的例子，展示 using 指令如何导致命名冲突："
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 58,
+      "en_text": "In the above example, the compiler is unable to determine whether the x in main refers to A::x or B::x .  In this case, it will fail to compile with an “ambiguous symbol” error.  We could resolve this by removing one of the using-directives, employing a using-declaration instead, or qualifying x (as A::x or B::x ).",
+      "en_html": "In the above example, the compiler is unable to determine whether the <code>x</code> in <code>main</code> refers to <code>A::x</code> or <code>B::x</code>.  In this case, it will fail to compile with an “ambiguous symbol” error.  We could resolve this by removing one of the using-directives, employing a using-declaration instead, or qualifying <code>x</code> (as <code>A::x</code> or <code>B::x</code>).",
+      "zh_html": "在上面的例子中，编译器无法判断 <code>main</code> 中的 <code>x</code> 指的是 <code>A::x</code> 还是 <code>B::x</code>。在这种情况下，编译会失败并报出“有歧义的符号（ambiguous symbol）”错误。我们可以通过移除其中一条 using 指令、改用 using 声明，或者显式限定 <code>x</code>（写成 <code>A::x</code> 或 <code>B::x</code>）来解决这个问题。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Here’s another more subtle example:",
+      "en_html": "Here’s another more subtle example:",
+      "zh_html": "下面是另一个更微妙的例子："
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 50,
+      "en_text": "In this example, the compiler is unable to determine whether our unqualified use of cout means std::cout or the cout function we’ve defined, and again will fail to compile with an “ambiguous symbol” error.  Although this example is trivial, if we had explicitly prefixed std::cout like this:",
+      "en_html": "In this example, the compiler is unable to determine whether our unqualified use of <code>cout</code> means <code>std::cout</code> or the <code>cout</code> function we’ve defined, and again will fail to compile with an “ambiguous symbol” error.  Although this example is trivial, if we had explicitly prefixed <code>std::cout</code> like this:",
+      "zh_html": "在这个例子中，编译器无法判断我们非限定使用的 <code>cout</code> 指的是 <code>std::cout</code> 还是我们自己定义的 <code>cout</code> 函数，同样会编译失败并报出“ambiguous symbol”错误。虽然这个例子很简单，但如果我们像这样显式加上前缀 <code>std::cout</code>："
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 8,
+      "en_text": "or used a using-declaration instead of a using-directive:",
+      "en_html": "or used a using-declaration instead of a using-directive:",
+      "zh_html": "或者使用 using 声明来代替 using 指令："
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 42,
+      "en_text": "then our program wouldn’t have any issues in the first place.  And while you’re probably not likely to write a function named “cout”, there are hundreds of other names in the std namespace just waiting to collide with your names.",
+      "en_html": "then our program wouldn’t have any issues in the first place.  And while you’re probably not likely to write a function named “cout”, there are hundreds of other names in the <code>std</code> namespace just waiting to collide with your names.",
+      "zh_html": "那么我们的程序从一开始就不会有任何问题。而且，虽然你不太可能自己写一个名叫“cout”的函数，但在 <code>std</code> 命名空间中还有成百上千个其他名称，随时可能与你的名称发生冲突。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Even if a using-directive does not cause naming collisions today, it makes your code more vulnerable to future collisions.  For example, if your code includes a using-directive for some library that is then updated, all of the new names introduced in the updated library are now candidates for naming collisions with your existing code.",
+      "en_html": "Even if a using-directive does not cause naming collisions today, it makes your code more vulnerable to future collisions.  For example, if your code includes a using-directive for some library that is then updated, all of the new names introduced in the updated library are now candidates for naming collisions with your existing code.",
+      "zh_html": "即使 using 指令今天没有引起命名冲突，它也会让你的代码更容易受到未来冲突的冲击。例如，如果你的代码对某个库使用了 using 指令，而该库随后进行了更新，那么更新后的库中引入的所有新名称，现在都成了与你现有代码发生命名冲突的候选者。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 9,
+      "en_text": "For example, the following program compiles and runs fine:",
+      "en_html": "For example, the following program compiles and runs fine:",
+      "zh_html": "例如，下面这个程序目前能正常编译和运行："
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 7,
+      "en_text": "FooLib.h (part of some third-party library):",
+      "en_html": "FooLib.h (part of some third-party library):",
+      "zh_html": "FooLib.h（某个第三方库的一部分）："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Now let’s say you update FooLib to a new version, and FooLib.h changes to this:",
+      "en_html": "Now let’s say you update FooLib to a new version, and FooLib.h changes to this:",
+      "zh_html": "现在假设你将 FooLib 更新到了新版本，FooLib.h 变成了这样："
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 3,
+      "en_text": "FooLib.h (updated):",
+      "en_html": "FooLib.h (updated):",
+      "zh_html": "FooLib.h（已更新）："
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Your main.cpp hasn’t changed, but it will no longer compile!  This is because our using-directive causes Foo::print() to be accessible as just print() , and it is now ambiguous whether the call to print() means ::print() or Foo::print() .",
+      "en_html": "Your main.cpp hasn’t changed, but it will no longer compile!  This is because our using-directive causes <code>Foo::print()</code> to be accessible as just <code>print()</code>, and it is now ambiguous whether the call to <code>print()</code> means <code>::print()</code> or <code>Foo::print()</code>.",
+      "zh_html": "你的 main.cpp 一行没改，但它却再也无法编译了！这是因为我们的 using 指令使得 <code>Foo::print()</code> 可以直接以 <code>print()</code> 的形式访问，现在调用 <code>print()</code> 究竟是指 <code>::print()</code> 还是 <code>Foo::print()</code> 就产生了歧义。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 63,
+      "en_text": "There is a more insidious version of this problem that can occur as well.  The updated library may introduce a function that not only has the same name, but is actually a better match for some function call.  In such a case, the compiler may decide to prefer the new function instead, and the behavior of your program will change unexpectedly and silently.",
+      "en_html": "There is a more insidious version of this problem that can occur as well.  The updated library may introduce a function that not only has the same name, but is actually a better match for some function call.  In such a case, the compiler may decide to prefer the new function instead, and the behavior of your program will change unexpectedly and silently.",
+      "zh_html": "这个问题还有一种更阴险的变体。更新后的库可能会引入一个不仅同名、而且实际上对某次函数调用来说是“更好匹配”的函数。在这种情况下，编译器可能会决定优先选用新函数，从而导致你的程序行为在悄无声息中发生意外改变。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Consider the following program:",
+      "en_html": "Consider the following program:",
+      "zh_html": "来看下面这个程序："
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Foolib.h (part of some third-party library):",
+      "en_html": "Foolib.h (part of some third-party library):",
+      "zh_html": "Foolib.h（某个第三方库的一部分）："
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 6,
+      "en_text": "This program runs and prints 1 .",
+      "en_html": "This program runs and prints <code>1</code>.",
+      "zh_html": "该程序运行并打印 <code>1</code>。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Now, let’s say we update the Foolib library, which includes an updated Foolib.h that looks like this:",
+      "en_html": "Now, let’s say we update the Foolib library, which includes an updated Foolib.h that looks like this:",
+      "zh_html": "现在，假设我们更新了 Foolib 库，其中包含一个更新后的 Foolib.h，如下所示："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Foolib.h (updated):",
+      "en_html": "Foolib.h (updated):",
+      "zh_html": "Foolib.h（已更新）："
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Once again, our main.cpp file hasn’t changed at all, but this program now compiles, runs, and prints 2 !",
+      "en_html": "Once again, our <code>main.cpp</code> file hasn’t changed at all, but this program now compiles, runs, and prints <code>2</code>!",
+      "zh_html": "再一次，我们的 <code>main.cpp</code> 文件完全没有改动，但这个程序现在编译、运行后却打印出了 <code>2</code>！"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 91,
+      "en_text": "When the compiler encounters a function call, it has to determine what function definition it should match the function call with.  In selecting a function from a set of potentially matching functions, it will prefer a function that requires no argument conversions over a function that requires argument conversions.  Because the literal 0 is an integer, C++ will prefer to match print(0) with the newly introduced print(int) (no conversions) over print(long) (which requires a conversion from int to long ).  That causes an unexpected change to our program behavior.",
+      "en_html": "When the compiler encounters a function call, it has to determine what function definition it should match the function call with.  In selecting a function from a set of potentially matching functions, it will prefer a function that requires no argument conversions over a function that requires argument conversions.  Because the literal <code>0</code> is an integer, C++ will prefer to match <code>print(0)</code> with the newly introduced <code>print(int)</code> (no conversions) over <code>print(long)</code> (which requires a conversion from <code>int</code> to <code>long</code>).  That causes an unexpected change to our program behavior.",
+      "zh_html": "当编译器遇到函数调用时，必须确定应该将该函数调用与哪个函数定义匹配。在从一组潜在匹配的函数中进行选择时，它会优先选择不需要实参类型转换的函数，而不是需要实参类型转换的函数。由于字面量 <code>0</code> 是整数，C++ 会优先将 <code>print(0)</code> 与新引入的 <code>print(int)</code>（无需转换）匹配，而不是与 <code>print(long)</code>（需要从 <code>int</code> 到 <code>long</code> 的转换）匹配。这导致我们程序的行为发生了意料之外的改变。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 32,
+      "en_text": "In this case, the change in behavior is fairly obvious.  But in a more complex program, where the returned value isn’t just printed, this issue could be very difficult to discover.",
+      "en_html": "In this case, the change in behavior is fairly obvious.  But in a more complex program, where the returned value isn’t just printed, this issue could be very difficult to discover.",
+      "zh_html": "在这个例子中，行为的变化相当明显。但在一个更复杂的程序中，如果返回值不只是被打印出来，这个问题可能会非常难以察觉。\n"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 15,
+      "en_text": "This would not have happened if we’d used a using-declaration or explicit scope qualifier.",
+      "en_html": "This would not have happened if we’d used a using-declaration or explicit scope qualifier.",
+      "zh_html": "如果我们当初使用的是 using 声明或显式作用域限定符，这就根本不会发生。"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 36,
+      "en_text": "Finally, the lack of explicit scope prefixes make it harder for a reader to tell what functions are part of a library and what’s part of your program. For example, if we use a using-directive:",
+      "en_html": "Finally, the lack of explicit scope prefixes make it harder for a reader to tell what functions are part of a library and what’s part of your program. For example, if we use a using-directive:",
+      "zh_html": "最后，缺少显式的作用域前缀会让读者更难分辨哪些函数属于某个库，哪些函数属于你自己的程序。例如，如果我们使用 using 指令："
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 56,
+      "en_text": "It’s unclear whether the call to foo() is actually a call to NS::foo() or to a foo() that is a user-defined function.  Modern IDEs should be able to disambiguate this for you when you hover over a name, but having to hover over each name just to see where it comes from is tedious.",
+      "en_html": "It’s unclear whether the call to <code>foo()</code> is actually a call to <code>NS::foo()</code> or to a <code>foo()</code> that is a user-defined function.  Modern IDEs should be able to disambiguate this for you when you hover over a name, but having to hover over each name just to see where it comes from is tedious.",
+      "zh_html": "我们很难看清对 <code>foo()</code> 的调用究竟是在调用 <code>NS::foo()</code>，还是在调用用户自定义的函数 <code>foo()</code>。现代 IDE 应该能在你把鼠标悬停在名称上时为你消除歧义，但每次都要悬停在每个名称上才能看出它来自哪里，实在是太繁琐了。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Without the using-directive, it’s much clearer:",
+      "en_html": "Without the using-directive, it’s much clearer:",
+      "zh_html": "如果不使用 using 指令，一切就清晰得多："
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 46,
+      "en_text": "In this version, the call to NS::foo() is clearly a library call. The call to plain foo() is probably a call to a user-defined function (some libraries, including certain standard library headers, do put names into the global namespace, so it’s not a guarantee).",
+      "en_html": "In this version, the call to <code>NS::foo()</code> is clearly a library call. The call to plain <code>foo()</code> is probably a call to a user-defined function (some libraries, including certain standard library headers, do put names into the global namespace, so it’s not a guarantee).",
+      "zh_html": "在这个版本中，对 <code>NS::foo()</code> 的调用显然是库函数调用，而对普通 <code>foo()</code> 的调用则很可能是对用户自定义函数的调用（某些库，包括特定的标准库头文件，确实会把名称放进全局命名空间，因此这并非绝对保证）。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The scope of using-statements",
+      "en_html": "The scope of using-statements",
+      "zh_html": "using 语句的作用域"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 44,
+      "en_text": "If a using-declaration or using-directive is used within a block, the names are applicable to just that block (it follows normal block scoping rules).  This is a good thing, as it reduces the chances for naming collisions to occur to just within that block.",
+      "en_html": "If a using-declaration or using-directive is used within a block, the names are applicable to just that block (it follows normal block scoping rules).  This is a good thing, as it reduces the chances for naming collisions to occur to just within that block.",
+      "zh_html": "如果在语句块内部使用 using 声明或 using 指令，这些名称仅适用于该语句块（遵循正常的块作用域规则）。这是一件好事，因为它将发生命名冲突的风险限制在了该语句块内部。"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 29,
+      "en_text": "If a using-declaration or using-directive is used in a namespace (including the global namespace), the names are applicable to the entire rest of the file (they have file scope).",
+      "en_html": "If a using-declaration or using-directive is used in a namespace (including the global namespace), the names are applicable to the entire rest of the file (they have file scope).",
+      "zh_html": "如果在命名空间（包括全局命名空间）中使用 using 声明或 using 指令，这些名称将适用于该文件剩下的所有部分（具有文件作用域）。"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Do not use using-statements in header files, or before an #include directive",
+      "en_html": "Do not use using-statements in header files, or before an #include directive",
+      "zh_html": "不要在头文件中或 #include 指令之前使用 using 语句"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 42,
+      "en_text": "A good rule of thumb is that using-statements should not be placed anywhere where they might have an impact on code in a different file.  Nor should they be placed anywhere where another file’s code might be able to impact them.",
+      "en_html": "A good rule of thumb is that using-statements should not be placed anywhere where they might have an impact on code in a different file.  Nor should they be placed anywhere where another file’s code might be able to impact them.",
+      "zh_html": "一个很好的经验法则是：不要将 using 语句放在任何可能会影响其他文件代码的地方，也不要放在其他文件的代码可能会影响它的地方。"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 17,
+      "en_text": "More specifically, this means using-statements should not be used in header files, nor before an #include directive.",
+      "en_html": "More specifically, this means using-statements should not be used in header files, nor before an #include directive.",
+      "zh_html": "更具体地说，这意味着不应在头文件中使用 using 语句，也不应在 #include 指令之前使用 using 语句。"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 44,
+      "en_text": "For example, if you placed a using-statement in the global namespace of a header file, then every other file that #included that header would also get that using-statement.  That’s clearly bad.  This also applies to namespaces inside header files, for the same reason.",
+      "en_html": "For example, if you placed a using-statement in the global namespace of a header file, then every other file that #included that header would also get that using-statement.  That’s clearly bad.  This also applies to namespaces inside header files, for the same reason.",
+      "zh_html": "例如，如果你在头文件的全局命名空间中放了一条 using 语句，那么每一个 #include 了该头文件的其他文件都会连带获得那条 using 语句。这显然很糟糕。出于同样的原因，这也适用于头文件内部的命名空间。"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 52,
+      "en_text": "But what about using-statements within functions defined inside header files?  Surely that can’t be bad since the scope of the using-statement is contained to the function, right?  Even that’s a no.  And it’s a no for the same reason that we shouldn’t use using-statements before an #include directive.",
+      "en_html": "But what about using-statements within functions defined inside header files?  Surely that can’t be bad since the scope of the using-statement is contained to the function, right?  Even that’s a no.  And it’s a no for the same reason that we shouldn’t use using-statements before an #include directive.",
+      "zh_html": "但定义在头文件中的函数内部的 using 语句呢？既然 using 语句的作用域被限制在函数内部，总不至于有什么坏处吧？即便如此也不行。而且不能这么做的原因，与我们不应在 #include 指令之前使用 using 语句的原因相同。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 36,
+      "en_text": "It turns out that the behavior of using-statements is dependent on what identifiers have already been introduced.  This makes them order-dependent, as their function may change if the identifiers that have been introduced before them change.",
+      "en_html": "It turns out that the behavior of using-statements is dependent on what identifiers have already been introduced.  This makes them order-dependent, as their function may change if the identifiers that have been introduced before them change.",
+      "zh_html": "事实证明，using 语句的行为取决于此前已经引入了哪些标识符。这使得它们具有顺序依赖性——如果在它们之前引入的标识符发生了变化，它们的作用也可能会随之改变。"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 7,
+      "en_text": "We will illustrate this with an example:",
+      "en_html": "We will illustrate this with an example:",
+      "zh_html": "我们将通过一个示例来说明这一点："
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 2,
+      "en_text": "FooInt.h:",
+      "en_html": "FooInt.h:",
+      "zh_html": "FooInt.h："
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 2,
+      "en_text": "FooDouble.h:",
+      "en_html": "FooDouble.h:",
+      "zh_html": "FooDouble.h："
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 3,
+      "en_text": "main.cpp (okay):",
+      "en_html": "main.cpp (okay):",
+      "zh_html": "main.cpp（正常）："
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 12,
+      "en_text": "When run, this program calls Foo::print(int) , which prints print(int) .",
+      "en_html": "When run, this program calls <code>Foo::print(int)</code>, which prints <code>print(int)</code>.",
+      "zh_html": "运行时，该程序会调用 <code>Foo::print(int)</code>，打印出 <code>print(int)</code>。"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Now let’s change main.cpp slightly.",
+      "en_html": "Now let’s change main.cpp slightly.",
+      "zh_html": "现在让我们稍微修改一下 main.cpp。"
+    },
+    {
+      "id": "b80",
+      "tag": "p",
+      "words": 3,
+      "en_text": "main.cpp (bad):",
+      "en_html": "main.cpp (bad):",
+      "zh_html": "main.cpp（糟糕）："
+    },
+    {
+      "id": "b81",
+      "tag": "p",
+      "words": 40,
+      "en_text": "All we’ve done is move using Foo::print; before #include \"FooInt.h\" .  And our program now prints print(double) !  Regardless of why this happens, you’ll likely agree that this is the kind of behavior we want to avoid!",
+      "en_html": "All we’ve done is move <code>using Foo::print;</code> before <code>#include \"FooInt.h\"</code>.  And our program now prints <code>print(double)</code>!  Regardless of why this happens, you’ll likely agree that this is the kind of behavior we want to avoid!",
+      "zh_html": "我们所做的仅仅是将 <code>using Foo::print;</code> 移到了 <code>#include \"FooInt.h\"</code> 之前。而我们的程序现在打印出了 <code>print(double)</code>！先不管为什么会这样，你很可能会同意，这正是我们想要避免的那种行为！"
+    },
+    {
+      "id": "b82",
+      "tag": "p",
+      "words": 54,
+      "en_text": "So then to loop back around, the reason we shouldn’t use using-statements in functions that are defined in header files is the same reason -- we can’t control which other headers might be #included before our header, and it’s possible those headers might do something that alters the way our using-statement behaves!",
+      "en_html": "So then to loop back around, the reason we shouldn’t use using-statements in functions that are defined in header files is the same reason -- we can’t control which other headers might be #included before our header, and it’s possible those headers might do something that alters the way our using-statement behaves!",
+      "zh_html": "因此绕回来再看，我们之所以不应在头文件中定义的函数里使用 using 语句，原因是一样的——我们无法控制我们的头文件之前可能还会 #include 哪些其他头文件，而那些头文件有可能会做一些改变我们 using 语句行为的事情！"
+    },
+    {
+      "id": "b83",
+      "tag": "p",
+      "words": 20,
+      "en_text": "The only place it is truly safe to use using-statements is in our source (.cpp) files, after all the #includes.",
+      "en_html": "The only place it is truly safe to use using-statements is in our source (.cpp) files, after all the #includes.",
+      "zh_html": "唯一真正安全使用 using 语句的地方是在我们的源文件（.cpp）中，且位于所有 #include 指令之后。"
+    },
+    {
+      "id": "b84",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b85",
+      "tag": "p",
+      "words": 76,
+      "en_text": "This example uses a concept we haven’t covered yet called “function overloading” (we cover this in lesson 11.1 -- Introduction to function overloading ).  All you need to know for this example is that two functions in the same scope can have the same name so long as the parameters of each are distinct.  Since int and double are distinct types, there is no issue having both Foo::print(int) and Foo::print(double) living side-by-side.",
+      "en_html": "This example uses a concept we haven’t covered yet called “function overloading” (we cover this in lesson  <a href=\"cpp-tutorial__introduction-to-function-overloading.html\">11.1 -- Introduction to function overloading</a>).  All you need to know for this example is that two functions in the same scope can have the same name so long as the parameters of each are distinct.  Since <code>int</code> and <code>double</code> are distinct types, there is no issue having both <code>Foo::print(int)</code> and <code>Foo::print(double)</code> living side-by-side.",
+      "zh_html": "这个例子用到了一个我们尚未介绍的概念，称为“函数重载（function overloading）”（我们在课程 <a href=\"cpp-tutorial__introduction-to-function-overloading.html\">11.1 -- 函数重载简介</a> 中介绍它）。对于这个例子，你只需要知道同一作用域中的两个函数只要各自的形参不同，就可以拥有相同的名称。由于 <code>int</code> 和 <code>double</code> 是不同的类型，让 <code>Foo::print(int)</code> 和 <code>Foo::print(double)</code> 并存没有任何问题。"
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 51,
+      "en_text": "In the working version, when the compiler encounters using Foo::print , it has already seen both Foo::print(int) and Foo::print(double) , so it makes both available to be called as just print() .  Since Foo::print(int) is a better match than Foo::print(double) , it calls Foo::print(int) .",
+      "en_html": "In the working version, when the compiler encounters <code>using Foo::print</code>, it has already seen both <code>Foo::print(int)</code> and <code>Foo::print(double)</code>, so it makes both available to be called as just <code>print()</code>.  Since <code>Foo::print(int)</code> is a better match than <code>Foo::print(double)</code>, it calls <code>Foo::print(int)</code>.",
+      "zh_html": "在正常版本中，当编译器遇到 <code>using Foo::print</code> 时，它已经看到了 <code>Foo::print(int)</code> 和 <code>Foo::print(double)</code>，因此它使这两个函数都可以直接以 <code>print()</code> 的形式被调用。由于 <code>Foo::print(int)</code> 比 <code>Foo::print(double)</code> 更匹配，所以它调用了 <code>Foo::print(int)</code>。"
+    },
+    {
+      "id": "b87",
+      "tag": "p",
+      "words": 59,
+      "en_text": "In the bad version, when the compiler encounters using Foo::print , it has only seen a declaration for Foo::print(double) , so it only makes Foo::print(double) available to be called unqualified.  So when we call print(5) only Foo::print(double) is even eligible to be matched.  Thus Foo::print(double) is the one that gets called!",
+      "en_html": "In the bad version, when the compiler encounters <code>using Foo::print</code>, it has only seen a declaration for <code>Foo::print(double)</code>, so it only makes <code>Foo::print(double)</code> available to be called unqualified.  So when we call <code>print(5)</code> only <code>Foo::print(double)</code> is even eligible to be matched.  Thus <code>Foo::print(double)</code> is the one that gets called!\n",
+      "zh_html": "在糟糕版本中，当编译器遇到 <code>using Foo::print</code> 时，它只看到了 <code>Foo::print(double)</code> 的声明，因此它只让 <code>Foo::print(double)</code> 可以以非限定形式被调用。于是当我们调用 <code>print(5)</code> 时，甚至只有 <code>Foo::print(double)</code> 有资格参与匹配。因此最终被调用的就是 <code>Foo::print(double)</code>！\n"
+    },
+    {
+      "id": "b88",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Cancelling or replacing a using-statement",
+      "en_html": "Cancelling or replacing a using-statement",
+      "zh_html": "取消或替换 using 语句"
+    },
+    {
+      "id": "b89",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Once a using-statement has been declared, there’s no way to cancel or replace it with a different using-statement within the scope in which it was declared.",
+      "en_html": "Once a using-statement has been declared, there’s no way to cancel or replace it with a different using-statement within the scope in which it was declared.",
+      "zh_html": "一旦声明了 using 语句，在声明它的作用域内就没有办法取消它或用另一条不同的 using 语句替换它。"
+    },
+    {
+      "id": "b90",
+      "tag": "p",
+      "words": 21,
+      "en_text": "The best you can do is intentionally limit the scope of the using-statement from the outset using the block scoping rules.",
+      "en_html": "The best you can do is intentionally limit the scope of the using-statement from the outset using the block scoping rules.",
+      "zh_html": "你能做的最好的事情，就是从一开始就利用块作用域规则有意地限制 using 语句的作用域。"
+    },
+    {
+      "id": "b91",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Of course, all of this headache can be avoided by explicitly using the scope resolution operator (::) in the first place.",
+      "en_html": "Of course, all of this headache can be avoided by explicitly using the scope resolution operator (::) in the first place.",
+      "zh_html": "当然，所有这些麻烦从一开始就可以通过显式使用作用域解析运算符（::）来完全避免。"
+    },
+    {
+      "id": "b92",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Best practices for using-statements",
+      "en_html": "Best practices for using-statements",
+      "zh_html": "using 语句的最佳实践"
+    },
+    {
+      "id": "b93",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b94",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Prefer explicit namespace qualifiers over using-statements.",
+      "en_html": "Prefer explicit namespace qualifiers over using-statements.",
+      "zh_html": "优先使用显式命名空间限定符，而不是 using 语句。"
+    },
+    {
+      "id": "b95",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Avoid using-directives altogether (except using namespace std::literals to access the s and sv literal suffixes).  Using-declarations are okay in .cpp files, after the #include directives.  Do not use using-statements in header files (especially in the global namespace of header files).",
+      "en_html": "Avoid using-directives altogether (except <code>using namespace std::literals</code> to access the <code>s</code> and <code>sv</code> literal suffixes).  Using-declarations are okay in .cpp files, after the #include directives.  Do not use using-statements in header files (especially in the global namespace of header files).\n",
+      "zh_html": "完全避免使用 using 指令（除了使用 <code>using namespace std::literals</code> 来访问 <code>s</code> 和 <code>sv</code> 字面量后缀）。在 .cpp 文件中、所有 #include 指令之后使用 using 声明是可以接受的。不要在头文件中使用 using 语句（尤其是在头文件的全局命名空间中）。\n"
+    },
+    {
+      "id": "b96",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b97",
+      "tag": "p",
+      "words": 27,
+      "en_text": "The using keyword is also used to define type aliases, which are unrelated to using-statements.  We cover type aliases in lesson 10.7 -- Typedefs and type aliases .",
+      "en_html": "The <code>using</code> keyword is also used to define type aliases, which are unrelated to using-statements.  We cover type aliases in lesson <a href=\"cpp-tutorial__typedefs-and-type-aliases.html\">10.7 -- Typedefs and type aliases</a>.\n",
+      "zh_html": "<code>using</code> 关键字还用于定义类型别名（type aliases），这与 using 语句无关。我们在课程 <a href=\"cpp-tutorial__typedefs-and-type-aliases.html\">10.7 -- Typedef 与类型别名</a> 中介绍类型别名。\n"
+    },
+    {
+      "id": "b98",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b99",
+      "tag": "div",
+      "words": 6,
+      "en_text": "7.14 Unnamed and inline namespaces",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">7.14</span>Unnamed and inline namespaces\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">7.14</span>未命名命名空间与内联命名空间\n      "
+    },
+    {
+      "id": "b100",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b101",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b102",
+      "tag": "div",
+      "words": 7,
+      "en_text": "7.12 Scope, duration, and linkage summary",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">7.12</span>Scope, duration, and linkage summary\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">7.12</span>作用域、存储期与链接性总结\n      "
+    }
+  ]
+}

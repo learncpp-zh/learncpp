@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5.7 — std::string 简介 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-stdstring/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">5.7 — std::string 简介</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在 <a href="cpp-tutorial__literals.html">5.2 节——字面量</a>中，我们介绍了 C 风格 string 字面量：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+ 
+int main()
+{
+    std::cout &lt;&lt; "Hello, world!"; // "Hello world!" is a C-style string literal.
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">虽然可以使用 C 风格 string 字面量，但 C 风格 string 变量行为古怪、难以使用，例如无法通过赋值为 C 风格 string 变量赋予新值，而且危险，例如将较大的 C 风格 string 复制到为较短 C 风格 string 分配的空间中会导致未定义行为。在现代 C++ 中，最好避免使用 C 风格 string 变量。</p>
+<p data-tx-id="b3">幸运的是，C++ 引入了另外两种更易用、更安全的 string 类型：<code>std::string</code> 和 <code>std::string_view</code>（C++17）。与前面介绍的类型不同，<code>std::string</code> 和 <code>std::string_view</code> 不是基础类型，而是 class type，我们稍后会介绍。不过，它们的基本用法简单且实用，因此我们在这里介绍。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">介绍 <code>std::string</code></p>
+<p data-tx-id="b5">在 C++ 中处理 string 和 string 对象最简单的方式是使用 <code>std::string</code> 类型，它位于 <string> header 中。</string></p>
+<p data-tx-id="b6">我们可以像创建其他对象一样创建 <code>std::string</code> 类型的对象：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt; // allows use of std::string
+
+int main()
+{
+    std::string name {}; // empty string
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b7">与普通变量一样，可以按预期初始化 std::string 对象或给它们赋值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+
+int main()
+{
+    std::string name { "Alex" }; // initialize name with string literal "Alex"
+    name = "John";               // change name to "John"
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">注意，string 也可以由数字字符组成：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string myID{ "45" }; // "45" is not the same as integer 45!</code></pre>
+<p data-tx-id="b9">以 string 形式表示时，数字被当作文本而不是数字，因此不能像数字一样操作，例如不能将它们相乘。C++ 不会自动将 string 转换为整数或浮点值，也不会自动反向转换，尽管有方法可以做到，我们将在后续课程介绍。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-1" style="clear: both">使用 <code>std::cout</code> 输出 string</p>
+<p data-tx-id="b11">可以按预期使用 <code>std::cout</code> 输出 <code>std::string</code> 对象：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string name { "Alex" };
+    std::cout &lt;&lt; "My name is: " &lt;&lt; name &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">打印结果：</p>
+<pre>My name is: Alex
+</pre>
+<p data-tx-id="b13">空 string 不会打印任何内容：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string empty{ };
+    std::cout &lt;&lt; '[' &lt;&lt; empty &lt;&lt; ']';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b14">输出：</p>
+<pre>[]
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-2" style="clear: both"><code>std::string</code> 可以处理不同长度的 string</p>
+<p data-tx-id="b16"><code>std::string</code> 最出色的能力之一是可以存储不同长度的 string：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string name { "Alex" }; // initialize name with string literal "Alex"
+    std::cout &lt;&lt; name &lt;&lt; '\n';
+
+    name = "Jason";              // change name to a longer string
+    std::cout &lt;&lt; name &lt;&lt; '\n';
+
+    name = "Jay";                // change name to a shorter string
+    std::cout &lt;&lt; name &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">打印结果：</p>
+<pre>Alex
+Jason
+Jay
+</pre>
+<p data-tx-id="b18">在上面的例子中，<code>name</code> 使用包含五个字符的 string <code>"Alex"</code> 初始化，即四个显式字符和一个 null terminator。然后我们将 <code>name</code> 设为更长的 string，再设为更短的 string。<code>std::string</code> 可以毫无问题地处理这些情况！你甚至可以在 <code>std::string</code> 中存储非常长的 string。</p>
+<p data-tx-id="b19">这也是 <code>std::string</code> 如此强大的原因之一。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">核心洞见（Key insight）</p>
+<p data-tx-id="b21">如果 <code>std::string</code> 没有足够的内存存储 string，它会在运行时通过一种称为动态内存分配的方式请求额外内存。这种获取额外内存的能力使 <code>std::string</code> 非常灵活，但也使它相对较慢。</p>
+<p data-tx-id="b22">我们将在后续章节讨论动态内存分配。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b23" id="sec-3" style="clear: both">使用 <code>std::cin</code> 输入 string</p>
+<p data-tx-id="b24">将 <code>std::string</code> 与 <code>std::cin</code> 一起使用可能带来一些意外！考虑下面的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter your full name: ";
+    std::string name{};
+    std::cin &gt;&gt; name; // this won't work as expected since std::cin breaks on whitespace
+
+    std::cout &lt;&lt; "Enter your favorite color: ";
+    std::string color{};
+    std::cin &gt;&gt; color;
+
+    std::cout &lt;&lt; "Your name is " &lt;&lt; name &lt;&lt; " and your favorite color is " &lt;&lt; color &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b25">下面是该程序一次运行的结果：</p>
+<pre>Enter your full name: John Doe
+Enter your favorite color: Your name is John and your favorite color is Doe
+</pre>
+<p data-tx-id="b26">嗯，这不对！发生了什么？原来，使用 <code>operator&gt;&gt;</code> 从 <code>std::cin</code> 提取 string 时，<code>operator&gt;&gt;</code> 只返回第一个空白字符之前的字符。其他字符留在 <code>std::cin</code> 中，等待下一次提取。</p>
+<p data-tx-id="b27">因此，当我们使用 <code>operator&gt;&gt;</code> 将输入提取到变量 <code>name</code> 时，只有 <code>"John"</code> 被提取，<code>" Doe"</code> 留在 <code>std::cin</code> 中。接着使用 <code>operator&gt;&gt;</code> 将输入提取到变量 <code>color</code> 时，它提取了 <code>"Doe"</code>，而没有等待我们输入颜色。然后程序结束。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-4" style="clear: both">使用 <code>std::getline()</code> 输入文本</p>
+<p data-tx-id="b29">要将完整的一行输入读取到 string 中，最好改用 <code>std::getline()</code> 函数。<code>std::getline()</code> 需要两个实参：第一个是 <code>std::cin</code>，第二个是你的 string 变量。</p>
+<p data-tx-id="b30">下面是使用 <code>std::getline()</code> 的同一个程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt; // For std::string and std::getline
+
+int main()
+{
+    std::cout &lt;&lt; "Enter your full name: ";
+    std::string name{};
+    std::getline(std::cin &gt;&gt; std::ws, name); // read a full line of text into name
+
+    std::cout &lt;&lt; "Enter your favorite color: ";
+    std::string color{};
+    std::getline(std::cin &gt;&gt; std::ws, color); // read a full line of text into color
+
+    std::cout &lt;&lt; "Your name is " &lt;&lt; name &lt;&lt; " and your favorite color is " &lt;&lt; color &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">现在程序按预期工作：</p>
+<pre>Enter your full name: John Doe
+Enter your favorite color: blue
+Your name is John Doe and your favorite color is blue
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b32" id="sec-5" style="clear: both"><code>std::ws</code> 到底是什么？</p>
+<p data-tx-id="b33">在 <a href="cpp-tutorial__floating-point-numbers.html">4.8 节——浮点数</a>中，我们讨论了 output manipulator，它允许我们改变输出的显示方式。在那一节，我们使用 output manipulator 函数 <code>std::setprecision()</code> 改变 <code>std::cout</code> 显示的精度位数。</p>
+<p data-tx-id="b34">C++ 还支持 <strong></strong>input manipulator<strong></strong>，它会改变接受输入的方式。<code>std::ws</code> input manipulator 告诉 <code>std::cin</code> 在提取前忽略所有前导空白字符。前导空白字符是出现在 string 开头的任何空白字符，包括空格、制表符和换行符。</p>
+<p data-tx-id="b35">让我们看看为什么这很有用。考虑下面的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Pick 1 or 2: ";
+    int choice{};
+    std::cin &gt;&gt; choice;
+
+    std::cout &lt;&lt; "Now enter your name: ";
+    std::string name{};
+    std::getline(std::cin, name); // note: no std::ws here
+
+    std::cout &lt;&lt; "Hello, " &lt;&lt; name &lt;&lt; ", you picked " &lt;&lt; choice &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b36">下面是该程序的一些输出：</p>
+<pre>Pick 1 or 2: 2
+Now enter your name: Hello, , you picked 2
+</pre>
+<p data-tx-id="b37">程序首先要求你输入 1 或 2，并等待你输入。到这里一切正常。接着它会要求你输入姓名，但实际上不会等待你输入姓名！它会直接打印“Hello” string，然后退出。</p>
+<p data-tx-id="b38">使用 <code>operator&gt;&gt;</code> 输入值时，<code>std::cin</code> 不仅捕获该值，还捕获你按下回车键时产生的换行字符（<code>'\n'</code>）。因此，当我们输入 <code>2</code> 并按回车时，<code>std::cin</code> 捕获 string <code>"2\n"</code> 作为输入。然后它将值 <code>2</code> 提取到变量 <code>choice</code>，留下换行字符供以后处理。接着，当 <code>std::getline()</code> 要将文本提取到 <code>name</code> 时，它看到 <code>"\n"</code> 已在 <code>std::cin</code> 中等待，于是认为我们之前输入了一个空 string！这显然不是预期行为。</p>
+<p data-tx-id="b39">我们可以修改上面的程序，使用 <code>std::ws</code> input manipulator，告诉 <code>std::getline()</code> 忽略所有前导空白字符：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Pick 1 or 2: ";
+    int choice{};
+    std::cin &gt;&gt; choice;
+
+    std::cout &lt;&lt; "Now enter your name: ";
+    std::string name{};
+    std::getline(std::cin &gt;&gt; std::ws, name); // note: added std::ws here
+
+    std::cout &lt;&lt; "Hello, " &lt;&lt; name &lt;&lt; ", you picked " &lt;&lt; choice &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b40">现在这个程序将按预期工作。</p>
+<pre>Pick 1 or 2: 2
+Now enter your name: Alex
+Hello, Alex, you picked 2
+</pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">最佳实践（Best practice）</p>
+<p data-tx-id="b42">如果使用 <code>std::getline()</code> 读取 string，请使用 <code>std::cin &gt;&gt; std::ws</code> input manipulator 忽略前导空白字符。每次调用 <code>std::getline()</code> 时都需要这样做，因为 <code>std::ws</code> 不会跨调用保留。</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b43">核心洞见（Key insight）</p>
+<p data-tx-id="b44">提取到变量时，提取 operator（<code>&gt;&gt;</code>）会忽略前导空白字符。遇到非前导空白字符时停止提取。</p>
+<p data-tx-id="b45"><code>std::getline()</code> 不会忽略前导空白字符。如果希望它忽略前导空白字符，请将 <code>std::cin &gt;&gt; std::ws</code> 作为第一个实参。它遇到换行符时停止提取。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-6" style="clear: both"><code>std::string</code> 的长度</p>
+<p data-tx-id="b47">如果想知道 <code>std::string</code> 中有多少字符，可以向 <code>std::string</code> 对象查询其长度。这样做的语法与你之前看到的不同，但相当简单：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string name{ "Alex" };
+    std::cout &lt;&lt; name &lt;&lt; " has " &lt;&lt; name.length() &lt;&lt; " characters\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b48">打印结果：</p>
+<pre>Alex has 4 characters
+</pre>
+<p data-tx-id="b49">虽然从 C++11 开始要求 <code>std::string</code> 以 null 终止，但 <code>std::string</code> 返回的长度不包括隐含的 null terminator 字符。</p>
+<p data-tx-id="b50">注意，我们不是用 <code>length(name)</code> 查询 string 长度，而是使用 <code>name.length()</code>。<code>length()</code> 函数不是普通的独立函数，而是嵌套在 <code>std::string</code> 中的一种特殊函数，称为 <em>成员函数（成员函数）</em>。由于 <code>length()</code> 成员函数声明在 <code>std::string</code> 内部，文档中有时将它写作 <code>std::string::length()</code>。</p>
+<p data-tx-id="b51">稍后我们会进一步介绍成员函数，包括如何编写自己的成员函数。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b52">核心洞见（Key insight）</p>
+<p data-tx-id="b53">调用普通函数时，使用 <code>function(object)</code>。调用成员函数时，使用 <code>object.function()</code>。</p></div>
+<p data-tx-id="b54">另请注意，<code>std::string::length()</code> 返回 unsigned integral 值，很可能是 <code>size_t</code> 类型。如果想将长度赋给 <code>int</code> 变量，应使用 <code>static_cast</code>，以避免编译器发出 signed/unsigned 转换警告：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int length { static_cast&lt;int&gt;(name.length()) };</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b55">进阶阅读</p>
+<p data-tx-id="b56">在 C++20 中，还可以使用 <code>std::ssize()</code> 函数以较大的 signed integral type 获取 <code>std::string</code> 的长度，通常是 <code>std::ptrdiff_t</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string name{ "Alex" };
+    std::cout &lt;&lt; name &lt;&lt; " has " &lt;&lt; std::ssize(name) &lt;&lt; " characters\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b57">由于 <code>ptrdiff_t</code> 可能比 <code>int</code> 更大，如果想将 <code>std::ssize()</code> 的结果存入 <code>int</code> 变量，应使用 <code>static_cast</code> 将结果转换为 <code>int</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int len { static_cast&lt;int&gt;(std::ssize(name)) };</code></pre>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b58" id="sec-7" style="clear: both">初始化 <code>std::string</code> 的代价较高</p>
+<p data-tx-id="b59">每次初始化 std::string 时，都会复制用于初始化它的 string。复制 string 的代价较高，因此应注意尽量减少复制次数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-8" style="clear: both">不要按值传递 <code>std::string</code></p>
+<p data-tx-id="b61">按值将 <code>std::string</code> 传给函数时，必须实例化 <code>std::string</code> 函数参数并用实参初始化，这会产生代价较高的复制。我们将在 <a href="cpp-tutorial__introduction-to-stdstring_view.html">5.8 节——std::string_view 简介</a>讨论替代方法，即使用 <code>std::string_view</code>。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b62">最佳实践（Best practice）</p>
+<p data-tx-id="b63">不要按值传递 <code>std::string</code>，因为这会产生代价较高的复制。</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b64">小贴士（Tip）</p>
+<p data-tx-id="b65">大多数情况下，改用 <code>std::string_view</code> 参数，参见 <a href="cpp-tutorial__introduction-to-stdstring_view.html">5.8 节——std::string_view 简介</a>。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b66" id="sec-9" style="clear: both">返回 <code>std::string</code></p>
+<p data-tx-id="b67">函数按值返回给调用者时，返回值通常从函数复制回调用者。因此，你可能认为不应按值返回 <code>std::string</code>，因为这样会返回代价较高的 <code>std::string</code> 副本。</p>
+<p data-tx-id="b68">不过，作为经验法则，当 return 语句的表达式解析为以下任一情况时，按值返回 <code>std::string</code> 是可以的：</p>
+<ul>
+<li data-tx-id="b69"><code>std::string</code> 类型的局部变量。</li>
+<li data-tx-id="b70">另一个函数调用或 operator 按值返回的 <code>std::string</code>。</li>
+<li data-tx-id="b71">作为 return 语句一部分创建的 <code>std::string</code> 临时对象。</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b72">进阶阅读</p>
+<p data-tx-id="b73"><code>std::string</code> 支持称为移动语义的能力，它允许本会在函数结束时销毁的对象按值返回，而无需复制。移动语义的工作方式超出了这篇入门文章的范围，但我们在 <a href="cpp-tutorial__returning-stdvector-and-an-introduction-to-move-semantics.html">16.5 节——返回 std::vector 与移动语义简介</a>中介绍。</p></div>
+<p data-tx-id="b74">大多数其他情况下，应避免按值返回 <code>std::string</code>，因为这会产生代价较高的复制。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b75">小贴士（Tip）</p>
+<p data-tx-id="b76">如果返回 C 风格 string 字面量，改用 <code>std::string_view</code> 返回类型，参见 <a href="cpp-tutorial__stdstring_view-part-2.html">5.9 节——std::string_view（第 2 部分）</a>。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b77">进阶阅读</p>
+<p data-tx-id="b78">某些情况下，<code>std::string</code> 也可以通过（const）引用返回，这是另一种避免复制的方法。我们在 <a href="cpp-tutorial__return-by-reference-and-return-by-address.html">12.12 节——按引用返回和按 address 返回</a>以及 <a href="cpp-tutorial__access-functions.html">14.6 节——Access 函数</a>进一步讨论。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b79" id="sec-10" style="clear: both"><code>std::string</code> 的字面量</p>
+<p data-tx-id="b80">默认情况下，双引号 string 字面量（例如“Hello, world!”）是 C 风格 string，因此具有奇特的类型。</p>
+<p data-tx-id="b81">可以在双引号 string 字面量后使用 <code>s</code> 后缀，创建 <code>std::string</code> 类型的 string 字面量。<code>s</code> 必须小写。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt; // for std::string
+
+int main()
+{
+    using namespace std::string_literals; // easy access to the s suffix
+
+    std::cout &lt;&lt; "foo\n";   // no suffix is a C-style string literal
+    std::cout &lt;&lt; "goo\n"s;  // s suffix is a std::string literal
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b82">小贴士（Tip）</p>
+<p data-tx-id="b83">“s”后缀位于 namespace <code>std::literals::string_literals</code> 中。</p>
+<p data-tx-id="b84">访问字面量后缀最简洁的方式是使用 using-directive <code>using namespace std::literals</code>。但这会将标准库的<em>所有</em> 字面量导入 using-directive 的作用域，从而带来许多你可能不会使用的内容。</p>
+<p data-tx-id="b85">我们推荐 <code>using namespace std::string_literals</code>，它只导入 <code>std::string</code> 的字面量。</p>
+<p data-tx-id="b86">我们在 <a href="cpp-tutorial__using-declarations-and-using-directives.html">7.13 节——Using 声明和 using directive</a>讨论 using-directive。这是一般可以对整个 namespace 使用 <code>using</code> 的例外情况之一，因为其中定义的后缀不太可能与代码冲突。避免在头文件的函数之外使用这种 using-directive。</p></div>
+<p data-tx-id="b87">你可能不会经常需要使用 <code>std::string</code> 字面量，因为使用 C 风格 string 字面量初始化 <code>std::string</code> 对象没有问题。但在后续课程中，我们会看到一些涉及类型推导的情况，在这些情况下使用 <code>std::string</code> 字面量而不是 C 风格 string 字面量更方便，例子参见 <a href="cpp-tutorial__type-deduction-for-objects-using-the-auto-keyword.html">10.8 节——使用 auto 关键字进行对象类型推导</a>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b88">进阶阅读</p>
+<p data-tx-id="b89"><code>"Hello"s</code> 解析为 <code>std::string { "Hello", 5 }</code>，它创建一个使用 C 风格 string 字面量“Hello”初始化的临时 <code>std::string</code>，其长度为 5，不包括隐含的 null terminator。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b90" id="sec-11" style="clear: both"><a name="constexprStrings"></a>Constexpr string <a href="#constexprStrings"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b91">如果尝试定义 <code>constexpr std::string</code>，编译器可能生成错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    using namespace std::string_literals;
+
+    constexpr std::string name{ "Alex"s }; // compile error
+
+    std::cout &lt;&lt; "My name is: " &lt;&lt; name;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b92">这是因为 C++17 及更早版本完全不支持 <code>constexpr std::string</code>，而 C++20/23 也只有在非常有限的情况下才支持。如果需要 constexpr string，改用 <code>std::string_view</code>，参见 <a href="cpp-tutorial__introduction-to-stdstring_view.html">5.8 节——std::string_view 简介</a>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b93" id="sec-12" style="clear: both">总结</p>
+<p data-tx-id="b94"><code>std::string</code> 很复杂，利用了许多我们尚未介绍的语言特性。幸运的是，使用 <code>std::string</code> 完成基本 string 输入输出之类的简单任务，不需要理解这些复杂细节。我们鼓励你现在就开始尝试 string，稍后将介绍其他 string 功能。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b95" id="sec-13" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b96" style="clear: both">问题 1</p>
+<p data-tx-id="b97">编写一个程序，要求用户输入全名和年龄。输出用户年龄与姓名字符数之和，使用 <code>std::string::length()</code> 成员函数获取 string 长度。为简单起见，姓名中的任何空格都算作一个字符。</p>
+<p data-tx-id="b98">示例输出：</p>
+<pre>Enter your full name: John Doe
+Enter your age: 32
+Your age + length of name is: 40
+</pre>
+<p data-tx-id="b99">提醒：需要注意不要混用 signed 和 unsigned 值。<code>std::string::length()</code> 返回 unsigned 值。如果可以使用 C++20，请使用 <code>std::ssize()</code> 获取 signed 长度；否则，将 <code>std::string::length()</code> 的返回值通过 static_cast 转换为 int。</p>
+<p data-tx-id="b100"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter your full name: ";
+    std::string name{};
+    std::getline(std::cin &gt;&gt; std::ws, name); // read a full line of text into name
+
+    std::cout &lt;&lt; "Enter your age: ";
+    int age{}; // age needs to be an integer, not a string, so we can do math with it
+    std::cin &gt;&gt; age;
+
+    // age is signed, and name.length() is unsigned -- we shouldn't mix these
+    // We'll convert name.length() to a signed value
+    int nameLen { static_cast&lt;int&gt;(name.length()) }; // get number of chars in name (including spaces)
+    std::cout &lt;&lt; "Your age + length of name is: " &lt;&lt; age + nameLen &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-stdstring_view.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b101">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b102"><span class="nav-button-lesson-number">5.8</span>std::string_view 简介</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__constexpr-variables.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b104">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b105"><span class="nav-button-lesson-number">5.6</span>Constexpr 变量</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

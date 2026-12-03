@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>26.5 — 模板偏特化 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/partial-template-specialization/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">26.5 — 模板偏特化</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">本课和下一课是希望深入了解 C++ template 的读者的选读内容。template 偏特化不太常用，但在特定情况下可能有用。</p>
+<p data-tx-id="b2">在第 <a href="cpp-tutorial__template-non-type-parameters.html">26.2 课——template non-type 参数</a> 中，你学习了如何使用表达式参数为 template class 参数化。</p>
+<p data-tx-id="b3">再次看看我们在之前某个例子中使用的 Static Array class：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, int size&gt; // size is the expression parameter
+class StaticArray
+{
+private:
+    // The expression parameter controls the size of the array
+    T m_array[size]{};
+ 
+public:
+    T* getArray() { return m_array; }
+	
+    const T&amp; operator[](int index) const { return m_array[index]; }
+    T&amp; operator[](int index) { return m_array[index]; }
+};</code></pre>
+<p data-tx-id="b4">这个 class 接受两个模板参数：一个类型参数和一个表达式参数。</p>
+<p data-tx-id="b5">现在假设我们想写一个函数来打印整个数组。虽然可以将其实现为成员函数，但这里将其实现为非成员函数，以便后续示例更容易理解。</p>
+<p data-tx-id="b6">使用 template，可以写成这样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, int size&gt;
+void print(const StaticArray&lt;T, size&gt;&amp; array)
+{
+    for (int count{ 0 }; count &lt; size; ++count)
+        std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+}</code></pre>
+<p data-tx-id="b7">这样我们就可以：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T, int size&gt; // size is a template non-type parameter
+class StaticArray
+{
+private:
+	T m_array[size]{};
+
+public:
+	T* getArray() { return m_array; }
+
+	const T&amp; operator[](int index) const { return m_array[index]; }
+	T&amp; operator[](int index) { return m_array[index]; }
+};
+
+template &lt;typename T, int size&gt;
+void print(const StaticArray&lt;T, size&gt;&amp; array)
+{
+	for (int count{ 0 }; count &lt; size; ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+}
+
+int main()
+{
+	// declare an int array
+	StaticArray&lt;int, 4&gt; int4{};
+	int4[0] = 0;
+	int4[1] = 1;
+	int4[2] = 2;
+	int4[3] = 3;
+
+	// Print the array
+	print(int4);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b8">并得到以下结果：</p>
+<pre>0 1 2 3
+</pre>
+<p data-tx-id="b9">虽然代码有效，但存在一个设计缺陷。考虑以下情况：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    // Declare a char array
+    StaticArray&lt;char, 14&gt; char14{};
+
+    // Copy some data into it
+    constexpr std::string_view hello{ "Hello, world!" };
+    std::copy_n(hello.begin(), hello.size(), char14.getArray());
+
+    // Print the array
+    print(char14);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b10">如果需要复习，我们在第 <a href="cpp-tutorial__c-style-strings.html">17.10 课——C 风格字符串</a> 中介绍了 std::strcpy。</p>
+<p data-tx-id="b11">此程序可以编译、执行，并产生以下值或类似的值：</p>
+<pre>H e l l o ,   w o r l d !
+</pre>
+<p data-tx-id="b12">对于非 char 类型，在数组元素之间放空格是合理的，可以避免它们连在一起。但对于 char 类型，将所有内容连在一起作为 C 风格字符串打印更合理，而我们的 print() 函数没有这样做。</p>
+<p data-tx-id="b13">那么如何修复？</p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-0" style="clear: both">template 特化能解决吗？</p>
+<p data-tx-id="b15">人们可能首先想到使用 template 特化。全特化的问题在于，所有模板参数都必须显式定义。</p>
+<p data-tx-id="b16">考虑：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+template &lt;typename T, int size&gt; // size is the expression parameter
+class StaticArray
+{
+private:
+	// The expression parameter controls the size of the array
+	T m_array[size]{};
+
+public:
+	T* getArray() { return m_array; }
+
+	const T&amp; operator[](int index) const { return m_array[index]; }
+	T&amp; operator[](int index) { return m_array[index]; }
+};
+
+template &lt;typename T, int size&gt;
+void print(const StaticArray&lt;T, size&gt;&amp; array)
+{
+	for (int count{ 0 }; count &lt; size; ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+}
+
+// Override print() for fully specialized StaticArray&lt;char, 14&gt;
+template &lt;&gt;
+void print(const StaticArray&lt;char, 14&gt;&amp; array)
+{
+	for (int count{ 0 }; count &lt; 14; ++count)
+		std::cout &lt;&lt; array[count];
+}
+
+int main()
+{
+    // Declare a char array
+    StaticArray&lt;char, 14&gt; char14{};
+
+    // Copy some data into it
+    constexpr std::string_view hello{ "Hello, world!" };
+    std::copy_n(hello.begin(), hello.size(), char14.getArray());
+
+    // Print the array
+    print(char14);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">如你所见，我们现在为完全特化的 <code>StaticArray&lt;char, 14&gt;</code> 提供了重载的 print 函数。它确实会打印：</p>
+<pre>Hello, world!
+</pre>
+<p data-tx-id="b18">虽然这确保了可以用 <code>StaticArray&lt;char, 14&gt;</code> 调用 print()，但又带来另一个问题：使用 template 全特化意味着必须显式定义此函数接受的数组长度！考虑以下示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    // Declare a char array
+    StaticArray&lt;char, 12&gt; char12{};
+
+    // Copy some data into it
+    constexpr std::string_view hello{ "Hello, mom!" };
+    std::copy_n(hello.begin(), hello.size(), char12.getArray());
+
+    // Print the array
+    print(char12);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">使用 <code>char12</code> 调用 <code>print()</code> 时，会调用接受 <code>StaticArray&lt;T, size&gt;</code> 的 <code>print()</code> 版本，因为 <code>char12</code> 的类型是 <code>StaticArray&lt;char, 12&gt;</code>，而重载的 print() 只有在传入 <code>StaticArray&lt;char, 14&gt;</code> 时才会被调用。</p>
+<p data-tx-id="b20">虽然可以复制一个处理 <code>StaticArray&lt;char, 12&gt;</code> 的 print()，但如果想用长度为 5 或 22 的数组调用 print() 呢？我们必须为每个不同数组大小复制函数，十分重复。</p>
+<p data-tx-id="b21">显然，template 全特化在这里限制太多。我们要找的解决方案是 template 偏特化。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-1" style="clear: both">template 偏特化</p>
+<p data-tx-id="b23">template 偏特化允许我们在显式定义部分而非全部模板参数的情况下特化 class，但不能特化单个函数！对于上面的问题，理想的解决方法是让重载的 print 函数适用于 char 类型的 StaticArray，但让长度表达式参数保持模板化，使其能够按需变化。template 偏特化恰好可以做到这一点！</p>
+<p data-tx-id="b24">下面的示例包含一个接受偏特化 StaticArray 的重载 print 函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// overload of print() function for partially specialized StaticArray&lt;char, size&gt;
+template &lt;int size&gt; // size is still a template non-type parameter
+void print(const StaticArray&lt;char, size&gt;&amp; array) // we're explicitly defining type char here
+{
+	for (int count{ 0 }; count &lt; size; ++count)
+		std::cout &lt;&lt; array[count];
+}</code></pre>
+<p data-tx-id="b25">如你所见，我们已显式声明此函数只适用于 char 类型的 StaticArray，但 size 仍然是模板化的表达式参数，因此它适用于任意大小的 char 数组。就这么简单！</p>
+<p data-tx-id="b26">下面是使用此方法的完整程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+template &lt;typename T, int size&gt; // size is the expression parameter
+class StaticArray
+{
+private:
+	// The expression parameter controls the size of the array
+	T m_array[size]{};
+
+public:
+	T* getArray() { return m_array; }
+
+	const T&amp; operator[](int index) const { return m_array[index]; }
+	T&amp; operator[](int index) { return m_array[index]; }
+};
+
+template &lt;typename T, int size&gt;
+void print(const StaticArray&lt;T, size&gt;&amp; array)
+{
+	for (int count{ 0 }; count &lt; size; ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+}
+
+// overload of print() function for partially specialized StaticArray&lt;char, size&gt;
+template &lt;int size&gt;
+void print(const StaticArray&lt;char, size&gt;&amp; array)
+{
+	for (int count{ 0 }; count &lt; size; ++count)
+		std::cout &lt;&lt; array[count];
+}
+
+int main()
+{
+	// Declare an char array of size 14
+	StaticArray&lt;char, 14&gt; char14{};
+
+	// Copy some data into it
+	constexpr std::string_view hello14{ "Hello, world!" };
+	std::copy_n(hello14.begin(), hello14.size(), char14.getArray());
+
+	// Print the array
+	print(char14);
+
+	std::cout &lt;&lt; ' ';
+
+	// Now declare an char array of size 12
+	StaticArray&lt;char, 12&gt; char12{};
+
+	// Copy some data into it
+	constexpr std::string_view hello12{ "Hello, mom!" };
+	std::copy_n(hello12.begin(), hello12.size(), char12.getArray());
+
+	// Print the array
+	print(char12);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b27">打印结果：</p>
+<pre>Hello, world! Hello, mom!
+</pre>
+<p data-tx-id="b28">正如我们所预期的那样。</p>
+<p data-tx-id="b29">template 偏特化只能用于 class，不能用于 template 函数（函数必须完全特化）。我们的 <code>void print(StaticArray&lt;char, size&gt; &amp;array)</code> 示例之所以有效，是因为 print 函数没有被偏特化：它只是一个重载的 template 函数，恰好有一个偏特化的 class 参数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-2" style="clear: both">成员函数的 template 偏特化</p>
+<p data-tx-id="b31">对函数偏特化的限制，在处理成员函数时可能带来一些挑战。例如，如果我们这样定义 StaticArray 呢？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, int size&gt;
+class StaticArray
+{
+private:
+    T m_array[size]{};
+ 
+public:
+    T* getArray() { return m_array; }
+	
+    const T&amp; operator[](int index) const { return m_array[index]; }
+    T&amp; operator[](int index) { return m_array[index]; }
+
+    void print() const;
+};
+
+template &lt;typename T, int size&gt; 
+void StaticArray&lt;T, size&gt;::print() const
+{
+    for (int i{ 0 }; i &lt; size; ++i)
+        std::cout &lt;&lt; m_array[i] &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b32">print() 现在是 class <code>StaticArray&lt;T, int&gt;</code> 的成员函数。如果我们想对 print() 进行偏特化，让它表现不同，会发生什么？你可能会尝试这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Doesn't work, can't partially specialize functions
+template &lt;int size&gt;
+void StaticArray&lt;double, size&gt;::print() const
+{
+	for (int i{ 0 }; i &lt; size; ++i)
+		std::cout &lt;&lt; std::scientific &lt;&lt; m_array[i] &lt;&lt; ' ';
+	std::cout &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b33">遗憾的是，这行不通，因为我们试图对函数进行偏特化，而这是不允许的。</p>
+<p data-tx-id="b34">那么如何解决？一种显而易见的方法是对整个 class 进行偏特化：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T, int size&gt;
+class StaticArray
+{
+private:
+	T m_array[size]{};
+
+public:
+	T* getArray() { return m_array; }
+
+	const T&amp; operator[](int index) const { return m_array[index]; }
+	T&amp; operator[](int index) { return m_array[index]; }
+
+	void print() const;
+};
+
+template &lt;typename T, int size&gt; 
+void StaticArray&lt;T, size&gt;::print() const
+{
+	for (int i{ 0 }; i &lt; size; ++i)
+		std::cout &lt;&lt; m_array[i] &lt;&lt; ' ';
+	std::cout &lt;&lt; '\n';
+}
+
+// Partially specialized class
+template &lt;int size&gt;
+class StaticArray&lt;double, size&gt;
+{
+private:
+	double m_array[size]{};
+
+public:
+	double* getArray() { return m_array; }
+
+	const double&amp; operator[](int index) const { return m_array[index]; }
+	double&amp; operator[](int index) { return m_array[index]; }
+
+	void print() const;
+};
+
+// Member function of partially specialized class
+template &lt;int size&gt;
+void StaticArray&lt;double, size&gt;::print() const
+{
+	for (int i{ 0 }; i &lt; size; ++i)
+		std::cout &lt;&lt; std::scientific &lt;&lt; m_array[i] &lt;&lt; ' ';
+	std::cout &lt;&lt; '\n';
+}
+
+int main()
+{
+	// declare an integer array with room for 6 integers
+	StaticArray&lt;int, 6&gt; intArray{};
+
+	// Fill it up in order, then print it
+	for (int count{ 0 }; count &lt; 6; ++count)
+		intArray[count] = count;
+
+	intArray.print();
+
+	// declare a double buffer with room for 4 doubles
+	StaticArray&lt;double, 4&gt; doubleArray{};
+
+	for (int count{ 0 }; count &lt; 4; ++count)
+		doubleArray[count] = (4.0 + 0.1 * count);
+
+	doubleArray.print();
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b35">打印结果：</p>
+<pre>0 1 2 3 4 5
+4.000000e+00 4.100000e+00 4.200000e+00 4.300000e+00
+</pre>
+<p data-tx-id="b36">这样有效，是因为 <code>StaticArray&lt;double, size&gt;::print()</code> 不再是偏特化函数，而是偏特化 class <code>StaticArray&lt;double, size&gt;</code> 的非特化成员。</p>
+<p data-tx-id="b37">但这不是很好的解决方案，因为我们必须将 <code>StaticArray&lt;T, size&gt;</code> 中的大量代码复制到 <code>StaticArray&lt;double, size&gt;</code>。</p>
+<p data-tx-id="b38">如果能在 <code>StaticArray&lt;double, size&gt;</code> 中复用 <code>StaticArray&lt;T, size&gt;</code> 的代码就好了。听起来该让继承出场了！</p>
+<p data-tx-id="b39">你可能一开始尝试这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;int size&gt; // size is the expression parameter
+class StaticArray&lt;double, size&gt;: public StaticArray&lt;T, size&gt;</code></pre>
+<p data-tx-id="b40">但这行不通，因为我们使用了未定义的 <code>T</code>。没有语法允许我们以这种方式继承。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">顺带一提……</p>
+<p data-tx-id="b42">即使能够将 <code>T</code> 定义为 type 模板参数，当 <code>StaticArray&lt;double, size&gt;</code> 实例化时，编译器也需要将 <code>StaticArray&lt;T, size&gt;</code> 中的 <code>T</code> 替换为实际类型。它会使用什么实际类型？唯一合理的类型是 <code>T=double</code>，但这会使 <code>StaticArray&lt;double, size&gt;</code> 继承自它自身！</p></div>
+<p data-tx-id="b43">幸运的是，有一种变通方法：使用共同的基类。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T, int size&gt;
+class StaticArray_Base
+{
+protected:
+	T m_array[size]{};
+
+public:
+	T* getArray() { return m_array; }
+
+	const T&amp; operator[](int index) const { return m_array[index]; }
+	T&amp; operator[](int index) { return m_array[index]; }
+
+	void print() const
+	{
+		for (int i{ 0 }; i &lt; size; ++i)
+			std::cout &lt;&lt; m_array[i] &lt;&lt; ' ';
+		std::cout &lt;&lt; '\n';
+	}
+
+	// Don't forget a virtual destructor if you're going to use virtual function resolution
+};
+
+template &lt;typename T, int size&gt;
+class StaticArray: public StaticArray_Base&lt;T, size&gt;
+{
+};
+
+template &lt;int size&gt;
+class StaticArray&lt;double, size&gt;: public StaticArray_Base&lt;double, size&gt;
+{
+public:
+
+	void print() const
+	{
+		for (int i{ 0 }; i &lt; size; ++i)
+			std::cout &lt;&lt; std::scientific &lt;&lt; this-&gt;m_array[i] &lt;&lt; ' ';
+// note: The this-&gt; prefix in the above line is needed.
+// See https://stackoverflow.com/a/6592617 or https://isocpp.org/wiki/faq/templates#nondependent-name-lookup-members for more info on why.
+		std::cout &lt;&lt; '\n';
+	}
+};
+
+int main()
+{
+	// declare an integer array with room for 6 integers
+	StaticArray&lt;int, 6&gt; intArray{};
+
+	// Fill it up in order, then print it
+	for (int count{ 0 }; count &lt; 6; ++count)
+		intArray[count] = count;
+
+	intArray.print();
+
+	// declare a double buffer with room for 4 doubles
+	StaticArray&lt;double, 4&gt; doubleArray{};
+
+	for (int count{ 0 }; count &lt; 4; ++count)
+		doubleArray[count] = (4.0 + 0.1 * count);
+
+	doubleArray.print();
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b44">输出与上面相同，但重复代码明显减少。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__partial-template-specialization-for-pointers.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b45">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b46"><span class="nav-button-lesson-number">26.6</span>指针的 template 偏特化</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__class-template-specialization.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b48">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b49"><span class="nav-button-lesson-number">26.4</span>class template 特化</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

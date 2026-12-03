@@ -1,0 +1,1202 @@
+{
+  "filename": "cpp-tutorial__lambda-captures.html",
+  "title": "20.7 — Lambda captures",
+  "word_count": 2368,
+  "block_count": 149,
+  "translated_blocks": 149,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "20.7 — Lambda captures",
+      "en_html": "20.7 — Lambda captures",
+      "zh_html": "20.7 — Lambda 捕获"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Capture clauses and capture by value",
+      "en_html": "Capture clauses and capture by value",
+      "zh_html": "捕获子句与按值捕获"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 15,
+      "en_text": "In the previous lesson ( 20.6 -- Introduction to lambdas (anonymous functions) ), we introduced this example:",
+      "en_html": "In the previous lesson (<a href=\"cpp-tutorial__introduction-to-lambdas-anonymous-functions.html\">20.6 -- Introduction to lambdas (anonymous functions)</a>), we introduced this example:",
+      "zh_html": "在上一课（<a href=\"cpp-tutorial__introduction-to-lambdas-anonymous-functions.html\">20.6 -- 匿名函数（Lambda）简介</a>）中，我们介绍了这个示例："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Now, let’s modify the nut example and let the user pick a substring to search for.  This isn’t as intuitive as you might expect.",
+      "en_html": "Now, let’s modify the nut example and let the user pick a substring to search for.  This isn’t as intuitive as you might expect.",
+      "zh_html": "现在，让我们修改这个关于坚果的示例，让用户自行输入要查找的子串。这并不像你想象的那样直观。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 39,
+      "en_text": "This code won’t compile.  Unlike nested blocks, where any identifier accessible in the outer block is accessible in the nested block, lambdas can only access certain kinds of objects that have been defined outside the lambda.  This includes:",
+      "en_html": "This code won’t compile.  Unlike nested blocks, where any identifier accessible in the outer block is accessible in the nested block, lambdas can only access certain kinds of objects that have been defined outside the lambda.  This includes:",
+      "zh_html": "这段代码无法编译。与嵌套代码块（外层块中可访问的任何标识符在嵌套块中都可访问）不同，lambda 只能访问在 lambda 外部定义的特定种类的对象。这包括："
+    },
+    {
+      "id": "b5",
+      "tag": "li",
+      "words": 15,
+      "en_text": "Objects with static (or thread local) storage duration (this includes global variables and static locals)",
+      "en_html": "Objects with static (or thread local) storage duration (this includes global variables and static locals)\n",
+      "zh_html": "具有静态（或线程局部）存储期的对象（包括全局变量和静态局部变量）\n"
+    },
+    {
+      "id": "b6",
+      "tag": "li",
+      "words": 7,
+      "en_text": "Objects that are constexpr (explicitly or implicitly)",
+      "en_html": "Objects that are constexpr (explicitly or implicitly)\n",
+      "zh_html": "属于 constexpr 的对象（显式或隐式）\n"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Since search fulfills none of these requirements, the lambda can’t see it.",
+      "en_html": "Since <code>search</code> fulfills none of these requirements, the lambda can’t see it.",
+      "zh_html": "由于 <code>search</code> 不满足上述任何条件，因此 lambda 看不到它。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Lambdas can only access certain kinds of objects that have been defined outside the lambda, including those with static storage duration (e.g. global variables and static locals) and constexpr objects.",
+      "en_html": "Lambdas can only access certain kinds of objects that have been defined outside the lambda, including those with static storage duration (e.g. global variables and static locals) and constexpr objects.\n",
+      "zh_html": "lambda 只能访问在 lambda 外部定义的特定种类的对象，包括具有静态存储期的对象（例如全局变量和静态局部变量）以及 constexpr 对象。\n"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 15,
+      "en_text": "To access search from within the lambda, we’ll need to use a capture clause.",
+      "en_html": "To access <code>search</code> from within the lambda, we’ll need to use a capture clause.",
+      "zh_html": "要在 lambda 内部访问 <code>search</code>，我们需要使用捕获子句（capture clause）。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The capture clause",
+      "en_html": "The capture clause",
+      "zh_html": "捕获子句（The capture clause）"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 73,
+      "en_text": "The capture clause is used to (indirectly) give a lambda access to variables available in the surrounding scope that it normally would not have access to.  All we need to do is list the entities we want to access from within the lambda as part of the capture clause.  In this case, we want to give our lambda access to the value of variable search , so we add it to the capture clause:",
+      "en_html": "The <strong>capture clause</strong> is used to (indirectly) give a lambda access to variables available in the surrounding scope that it normally would not have access to.  All we need to do is list the entities we want to access from within the lambda as part of the capture clause.  In this case, we want to give our lambda access to the value of variable <code>search</code>, so we add it to the capture clause:",
+      "zh_html": "<strong>捕获子句（capture clause）</strong>用于（间接地）赋予 lambda 访问外围作用域中那些它原本无法访问的变量的权限。我们只需将想要在 lambda 内部访问的实体列在捕获子句中即可。在这个例子中，我们希望让 lambda 访问变量 <code>search</code> 的值，于是将它添加到捕获子句中："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 11,
+      "en_text": "The user can now search for an element of our array.",
+      "en_html": "The user can now search for an element of our array.",
+      "zh_html": "现在用户就可以搜索数组中的元素了。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output",
+      "en_html": "Output",
+      "zh_html": "输出"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 6,
+      "en_text": "So how do captures actually work?",
+      "en_html": "So how do captures actually work?",
+      "zh_html": "那么捕获实际上是如何工作的呢？"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 42,
+      "en_text": "While it might look like our lambda in the example above is directly accessing the value of main ‘s search variable, this is not the case.  Lambdas might look like nested blocks, but they work slightly differently (and the distinction is important).",
+      "en_html": "While it might look like our lambda in the example above is directly accessing the value of <code>main</code>‘s <code>search</code> variable, this is not the case.  Lambdas might look like nested blocks, but they work slightly differently (and the distinction is important).",
+      "zh_html": "虽然在上面的例子中，看起来像是我们的 lambda 直接访问了 <code>main</code> 中 <code>search</code> 变量的值，但事实并非如此。lambda 看起来可能像嵌套块，但它们的工作方式略有不同（而且这个区别非常重要）。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 44,
+      "en_text": "When a lambda definition is executed, for each variable that the lambda captures, a clone of that variable is made (with an identical name) inside the lambda.  These cloned variables are initialized from the outer scope variables of the same name at this point.",
+      "en_html": "When a lambda definition is executed, for each variable that the lambda captures, a clone of that variable is made (with an identical name) inside the lambda.  These cloned variables are initialized from the outer scope variables of the same name at this point.",
+      "zh_html": "当执行到 lambda 定义时，对于 lambda 捕获的每一个变量，都会在 lambda 内部制作一份该变量的克隆（具有相同的名称）。此时，这些克隆变量会用外层作用域中同名变量的值进行初始化。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Thus, in the above example, when the lambda object is created, the lambda gets its own cloned variable named search .  This cloned search has the same value as main ‘s search , so it behaves like we’re accessing main ‘s search , but we’re not.",
+      "en_html": "Thus, in the above example, when the lambda object is created, the lambda gets its own cloned variable named <code>search</code>.  This cloned <code>search</code> has the same value as <code>main</code>‘s <code>search</code>, so it behaves like we’re accessing <code>main</code>‘s <code>search</code>, but we’re not.",
+      "zh_html": "因此，在上面的例子中，当创建 lambda 对象时，lambda 会获得一个属于它自己的名为 <code>search</code> 的克隆变量。这个克隆的 <code>search</code> 与 <code>main</code> 中的 <code>search</code> 具有相同的值，所以它表现得像是我们在访问 <code>main</code> 的 <code>search</code>，但实际上并不是。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 31,
+      "en_text": "While these cloned variables have the same name, they don’t necessarily have the same type as the original variable.  We’ll explore this in the upcoming sections of this lesson.",
+      "en_html": "While these cloned variables have the same name, they don’t necessarily have the same type as the original variable.  We’ll explore this in the upcoming sections of this lesson.",
+      "zh_html": "虽然这些克隆变量具有相同的名称，但它们不一定与原变量具有完全相同的类型。我们将在本课接下来的部分探讨这一点。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 17,
+      "en_text": "The captured variables of a lambda are copies of the outer scope variables, not the actual variables.",
+      "en_html": "The captured variables of a lambda are <em>copies</em> of the outer scope variables, not the actual variables.\n",
+      "zh_html": "lambda 捕获的变量是外层作用域变量的<em>副本</em>，而不是实际的变量本身。\n"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 34,
+      "en_text": "Although lambdas look like functions, they’re actually objects that can be called like functions (these are called functors -- we’ll discuss how to create your own functors from scratch in a future lesson).",
+      "en_html": "Although lambdas look like functions, they’re actually objects that can be called like functions (these are called <strong>functors</strong> -- we’ll discuss how to create your own functors from scratch in a future lesson).",
+      "zh_html": "虽然 lambda 看起来像函数，但它们实际上是可以像函数一样被调用的对象（这些对象被称为<strong>仿函数，functors</strong>——我们将在后续课程中讨论如何从零开始创建自己的仿函数）。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 26,
+      "en_text": "When the compiler encounters a lambda definition, it creates a custom object definition for the lambda.  Each captured variable becomes a data member of the object.",
+      "en_html": "When the compiler encounters a lambda definition, it creates a custom object definition for the lambda.  Each captured variable becomes a data member of the object.",
+      "zh_html": "当编译器遇到 lambda 定义时，它会为该 lambda 创建一个自定义的对象定义。每个被捕获的变量都会成为该对象的一个数据成员。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 24,
+      "en_text": "At runtime, when the lambda definition is encountered, the lambda object is instantiated, and the members of the lambda are initialized at that point.",
+      "en_html": "At runtime, when the lambda definition is encountered, the lambda object is instantiated, and the members of the lambda are initialized at that point.\n",
+      "zh_html": "在运行时，当执行到 lambda 定义处时，该 lambda 对象会被实例化，此时 lambda 的成员也会被初始化。\n"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Captures are treated as const by default",
+      "en_html": "Captures are treated as const by default",
+      "zh_html": "默认情况下捕获被视为 const"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 26,
+      "en_text": "When a lambda is called, operator() is invoked.  By default, this operator() treats captures as const, meaning the lambda is not allowed to modify those captures.",
+      "en_html": "When a lambda is called, <code>operator()</code> is invoked.  By default, this <code>operator()</code> treats captures as const, meaning the lambda is not allowed to modify those captures.",
+      "zh_html": "当调用 lambda 时，实际上调用的是它的 <code>operator()</code>。默认情况下，这个 <code>operator()</code> 会将捕获的变量视为 const，这意味着不允许 lambda 修改这些捕获。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 14,
+      "en_text": "In the following example, we capture the variable ammo and try to decrement it.",
+      "en_html": "In the following example, we capture the variable <code>ammo</code> and try to decrement it.",
+      "zh_html": "在下面的示例中，我们捕获变量 <code>ammo</code> 并尝试对其递减。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 14,
+      "en_text": "The above won’t compile, because ammo is treated as const within the lambda.",
+      "en_html": "The above won’t compile, because <code>ammo</code> is treated as const within the lambda.",
+      "zh_html": "上述代码无法编译，因为 <code>ammo</code> 在 lambda 内部被视为 const。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Mutable captures",
+      "en_html": "Mutable captures",
+      "zh_html": "可变捕获（Mutable captures）"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 15,
+      "en_text": "To allow modifications of variables that were captured, we can mark the lambda as mutable :",
+      "en_html": "To allow modifications of variables that were captured, we can mark the lambda as <code>mutable</code>:",
+      "zh_html": "为了允许修改被捕获的变量，我们可以将 lambda 标记为 <code>mutable</code>："
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output:",
+      "en_html": "Output:",
+      "zh_html": "输出："
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 47,
+      "en_text": "While this now compiles, there’s still a logic error.  What happened?  When the lambda was called, the lambda captured a copy of ammo .  When the lambda decremented ammo from 10 to 9 to 8 , it decremented its own copy, not the original ammo value in main() .",
+      "en_html": "While this now compiles, there’s still a logic error.  What happened?  When the lambda was called, the lambda captured a <em>copy</em> of <code>ammo</code>.  When the lambda decremented <code>ammo</code> from <code>10</code> to <code>9</code> to <code>8</code>, it decremented its own copy, not the original <code>ammo</code> value in <code>main()</code>.",
+      "zh_html": "虽然这段代码现在可以编译了，但仍然存在逻辑错误。发生了什么？当 lambda 被调用时，lambda 捕获的是 <code>ammo</code> 的一份<em>副本</em>。当 lambda 将 <code>ammo</code> 从 <code>10</code> 递减到 <code>9</code> 再到 <code>8</code> 时，它递减的是它自己的副本，而不是 <code>main()</code> 中原来的 <code>ammo</code> 值。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Note that the value of ammo is preserved across calls to the lambda!",
+      "en_html": "Note that the value of <code>ammo</code> is preserved across calls to the lambda!",
+      "zh_html": "请注意，<code>ammo</code> 的值在多次调用该 lambda 之间是保留下来的！"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Because captured variables are members of the lambda object, their values are persisted across multiple calls to the lambda!",
+      "en_html": "Because captured variables are members of the lambda object, their values are persisted across multiple calls to the lambda!\n",
+      "zh_html": "因为被捕获的变量是 lambda 对象的成员，所以它们的值会在多次调用该 lambda 之间持续保留！\n"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Capture by reference",
+      "en_html": "Capture by reference",
+      "zh_html": "按引用捕获（Capture by reference）"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Much like functions can change the value of arguments passed by reference, we can also capture variables by reference to allow our lambda to affect the value of the argument.",
+      "en_html": "Much like functions can change the value of arguments passed by reference, we can also capture variables by reference to allow our lambda to affect the value of the argument.",
+      "zh_html": "就像函数可以修改按引用传递的实参的值一样，我们也可以按引用捕获变量，从而让 lambda 能够影响实参的值。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 68,
+      "en_text": "To capture a variable by reference, we prepend an ampersand ( & ) to the variable name in the capture. Unlike variables that are captured by value, variables that are captured by reference are non-const, unless the variable they’re capturing is const . Capture by reference should be preferred over capture by value whenever you would normally prefer passing an argument to a function by reference (e.g. for non-fundamental types).",
+      "en_html": "To capture a variable by reference, we prepend an ampersand (<code>&amp;</code>) to the variable name in the capture. Unlike variables that are captured by value, variables that are captured by reference are non-const, unless the variable they’re capturing is <code>const</code>. Capture by reference should be preferred over capture by value whenever you would normally prefer passing an argument to a function by reference (e.g. for non-fundamental types).",
+      "zh_html": "要按引用捕获变量，我们在捕获列表中的变量名前加上与号（<code>&amp;</code>）。与按值捕获的变量不同，按引用捕获的变量是非 const 的，除非它们所捕获的原变量本身就是 <code>const</code>。在任何你通常会优先选择按引用向函数传递实参的场景下（例如非基本类型），也应该优先选择按引用捕获而不是按值捕获。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Here’s the above code with ammo captured by reference:",
+      "en_html": "Here’s the above code with <code>ammo</code> captured by reference:",
+      "zh_html": "下面是将 <code>ammo</code> 改为按引用捕获后的上述代码："
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 5,
+      "en_text": "This produces the expected answer:",
+      "en_html": "This produces the expected answer:",
+      "zh_html": "这会产生预期的答案："
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Now, let’s use a reference capture to count how many comparisons std::sort makes when it sorts an array.",
+      "en_html": "Now, let’s use a reference capture to count how many comparisons <code>std::sort</code> makes when it sorts an array.",
+      "zh_html": "现在，让我们使用按引用捕获来统计 <code>std::sort</code> 在对数组排序时进行了多少次比较。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Possible output",
+      "en_html": "Possible output",
+      "zh_html": "可能的输出"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Capturing multiple variables",
+      "en_html": "Capturing multiple variables",
+      "zh_html": "捕获多个变量"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Multiple variables can be captured by separating them with a comma. This can include a mix of variables captured by value or by reference:",
+      "en_html": "Multiple variables can be captured by separating them with a comma. This can include a mix of variables captured by value or by reference:",
+      "zh_html": "可以通过用逗号分隔来捕获多个变量。其中可以混合包含按值捕获和按引用捕获的变量："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Default captures",
+      "en_html": "Default captures",
+      "zh_html": "默认捕获（Default captures）"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Having to explicitly list the variables you want to capture can be burdensome.  If you modify your lambda, you may forget to add or remove captured variables.  Fortunately, we can enlist the compiler’s help to auto-generate a list of variables we need to capture.",
+      "en_html": "Having to explicitly list the variables you want to capture can be burdensome.  If you modify your lambda, you may forget to add or remove captured variables.  Fortunately, we can enlist the compiler’s help to auto-generate a list of variables we need to capture.",
+      "zh_html": "每次都要显式列出你想捕获的所有变量可能会很繁琐。如果你修改了 lambda，还可能会忘记添加或移除捕获的变量。幸运的是，我们可以借助编译器的帮助来自动生成需要捕获的变量列表。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 31,
+      "en_text": "A default capture (also called a capture-default ) captures all variables that are mentioned in the lambda.  Variables not mentioned in the lambda are not captured if a default capture is used.",
+      "en_html": "A <strong>default capture</strong> (also called a <strong>capture-default</strong>) captures all variables that are mentioned in the lambda.  Variables not mentioned in the lambda are not captured if a default capture is used.",
+      "zh_html": "<strong>默认捕获（default capture）</strong>（也称为 <strong>capture-default</strong>）会捕获 lambda 中提及的所有变量。如果使用了默认捕获，lambda 中未提及的变量则不会被捕获。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 24,
+      "en_text": "To capture all used variables by value, use a capture value of = . To capture all used variables by reference, use a capture value of & .",
+      "en_html": "To capture all used variables by value, use a capture value of <code>=</code>.<br/>\nTo capture all used variables by reference, use a capture value of <code>&amp;</code>.",
+      "zh_html": "要按值捕获所有用到的变量，请使用捕获值 <code>=</code>。<br/>\n要按引用捕获所有用到的变量，请使用捕获值 <code>&amp;</code>。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Here’s an example of using a default capture by value:",
+      "en_html": "Here’s an example of using a default capture by value:",
+      "zh_html": "下面是一个使用按值默认捕获的示例："
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Default captures can be mixed with normal captures.  We can capture some variables by value and others by reference, but each variable can only be captured once.",
+      "en_html": "Default captures can be mixed with normal captures.  We can capture some variables by value and others by reference, but each variable can only be captured once.",
+      "zh_html": "默认捕获可以与普通捕获混用。我们可以按值捕获某些变量，同时按引用捕获另一些变量，但每个变量只能被捕获一次。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Defining new variables in the lambda-capture",
+      "en_html": "Defining new variables in the lambda-capture",
+      "zh_html": "在 lambda 捕获中定义新变量"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Sometimes we want to capture a variable with a slight modification or declare a new variable that is only visible in the scope of the lambda. We can do so by defining a variable in the lambda-capture without specifying its type.",
+      "en_html": "Sometimes we want to capture a variable with a slight modification or declare a new variable that is only visible in the scope of the lambda. We can do so by defining a variable in the lambda-capture without specifying its type.",
+      "zh_html": "有时我们想对某个变量稍作修改后再捕获，或者声明一个仅在 lambda 作用域内可见的新变量。我们可以通过在 lambda 捕获中直接定义一个变量（无需指定其类型）来实现这一点。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 48,
+      "en_text": "userArea will only be calculated once when the lambda is defined. The calculated area is stored in the lambda object and is the same for every call. If a lambda is mutable and modifies a variable that was defined in the capture, the original value will be overridden.",
+      "en_html": "<code>userArea</code> will only be calculated once when the lambda is defined. The calculated area is stored in the lambda object and is the same for every call. If a lambda is mutable and modifies a variable that was defined in the capture, the original value will be overridden.",
+      "zh_html": "<code>userArea</code> 只会在定义 lambda 时计算一次。计算出的面积存储在 lambda 对象中，每次调用都使用同一个值。如果 lambda 是 mutable 的并修改了在捕获中定义的变量，原值将被覆盖。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Only initialize variables in the capture if their value is short and their type is obvious. Otherwise it’s best to define the variable outside of the lambda and capture it.",
+      "en_html": "Only initialize variables in the capture if their value is short and their type is obvious. Otherwise it’s best to define the variable outside of the lambda and capture it.\n",
+      "zh_html": "只有当变量的初始化值简短且类型显而易见时，才在捕获中初始化变量。否则，最好在 lambda 外部定义变量然后再捕获它。\n"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Dangling captured variables",
+      "en_html": "Dangling captured variables",
+      "zh_html": "悬垂的捕获变量"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Variables are captured at the point where the lambda is defined.  If a variable captured by reference dies before the lambda, the lambda will be left holding a dangling reference.",
+      "en_html": "Variables are captured at the point where the lambda is defined.  If a variable captured by reference dies before the lambda, the lambda will be left holding a dangling reference.",
+      "zh_html": "变量是在定义 lambda 的位置被捕获的。如果按引用捕获的变量在 lambda 之前销毁，lambda 就会持有一个悬垂引用（dangling reference）。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 63,
+      "en_text": "The call to makeWalrus() creates a temporary std::string from the string literal \"Roofus\" .  The lambda in makeWalrus() captures the temporary string by reference. The temporary string dies at the end of the full expression containing the call to makeWalrus() , but the lambda sayName still references it past that point.  Thus, when we call sayName , the dangling reference is accessed, causing undefined behavior.",
+      "en_html": "The call to <code>makeWalrus()</code> creates a temporary <code>std::string</code> from the string literal <code>\"Roofus\"</code>.  The lambda in <code>makeWalrus()</code> captures the temporary string by reference. The temporary string dies at the end of the full expression containing the call to <code>makeWalrus()</code>, but the lambda <code>sayName</code> still references it past that point.  Thus, when we call <code>sayName</code>, the dangling reference is accessed, causing undefined behavior.",
+      "zh_html": "调用 <code>makeWalrus()</code> 时，会从字符串字面量 <code>\"Roofus\"</code> 创建一个临时 <code>std::string</code>。<code>makeWalrus()</code> 中的 lambda 按引用捕获了这个临时字符串。该临时字符串会在包含 <code>makeWalrus()</code> 调用的完整表达式结束时销毁，但 lambda <code>sayName</code> 在那之后仍然引用着它。因此，当我们调用 <code>sayName</code> 时，就会访问到悬垂引用，导致未定义行为（undefined behavior）。"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Note that this also happens if \"Roofus\" is passed to makeWalrus() by value.  Parameter name dies at the end of makeWalrus() , and the lambda is left holding a dangling reference.",
+      "en_html": "Note that this also happens if <code>\"Roofus\"</code> is passed to <code>makeWalrus()</code> by value.  Parameter <code>name</code> dies at the end of <code>makeWalrus()</code>, and the lambda is left holding a dangling reference.",
+      "zh_html": "请注意，如果将 <code>\"Roofus\"</code> 按值传递给 <code>makeWalrus()</code>，同样会发生这种情况。形参 <code>name</code> 在 <code>makeWalrus()</code> 结束时销毁，lambda 依然会持有一个悬垂引用。"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Be extra careful when you capture variables by reference, especially with a default reference capture. The captured variables must outlive the lambda.",
+      "en_html": "Be extra careful when you capture variables by reference, especially with a default reference capture. The captured variables must outlive the lambda.\n",
+      "zh_html": "当你按引用捕获变量时要格外小心，尤其是使用默认引用捕获时。被捕获变量的生命周期必须长于 lambda。\n"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 30,
+      "en_text": "If we want the captured name to be valid when the lambda is used, we need to capture it by value instead (either explicitly or using a default-capture by value).",
+      "en_html": "If we want the captured <code>name</code> to be valid when the lambda is used, we need to capture it by value instead (either explicitly or using a default-capture by value).",
+      "zh_html": "如果我们希望在使用 lambda 时捕获的 <code>name</code> 仍然有效，就需要改为按值捕获它（显式按值捕获，或使用按值默认捕获）。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Unintended copies of mutable lambdas",
+      "en_html": "<a name=\"mutable_copy\"></a>Unintended copies of mutable lambdas <a href=\"#mutable_copy\"><i class=\"fa fa-link\" style=\"font-size: 0.8em;\"></i></a>",
+      "zh_html": "<a name=\"mutable_copy\"></a>mutable lambda 的意外拷贝 <a href=\"#mutable_copy\"><i class=\"fa fa-link\" style=\"font-size: 0.8em;\"></i></a>"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Because lambdas are objects, they can be copied.  In some cases, this can cause problems.  Consider the following code:",
+      "en_html": "Because lambdas are objects, they can be copied.  In some cases, this can cause problems.  Consider the following code:",
+      "zh_html": "因为 lambda 是对象，所以它们可以被拷贝。在某些情况下，这会引发问题。请看下面的代码："
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output",
+      "en_html": "Output",
+      "zh_html": "输出"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 56,
+      "en_text": "Rather than printing 1, 2, 3, the code prints 2 twice. When we created otherCount as a copy of count , we created a copy of count in its current state. count ‘s i was 1, so otherCount ‘s i is 1 as well. Since otherCount is a copy of count , they each have their own i .",
+      "en_html": "Rather than printing 1, 2, 3, the code prints 2 twice. When we created <code>otherCount</code> as a copy of <code>count</code>, we created a copy of <code>count</code> in its current state. <code>count</code>‘s <code>i</code> was 1, so <code>otherCount</code>‘s <code>i</code> is 1 as well. Since <code>otherCount</code> is a copy of <code>count</code>, they each have their own <code>i</code>.",
+      "zh_html": "这段代码没有打印 1、2、3，而是打印了两次 2。当我们把 <code>otherCount</code> 创建为 <code>count</code> 的副本时，我们是按 <code>count</code> 当前的状态拷贝了一份。此时 <code>count</code> 的 <code>i</code> 是 1，所以 <code>otherCount</code> 的 <code>i</code> 也是 1。因为 <code>otherCount</code> 是 <code>count</code> 的副本，它们各自拥有自己的 <code>i</code>。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Now let’s take a look at a slightly less obvious example:",
+      "en_html": "Now let’s take a look at a slightly less obvious example:",
+      "zh_html": "现在让我们看一个稍微不那么明显的例子："
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output:",
+      "en_html": "Output:",
+      "zh_html": "输出："
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 14,
+      "en_text": "This exhibits the same problem as the prior example in a more obscure form.",
+      "en_html": "This exhibits the same problem as the prior example in a more obscure form.",
+      "zh_html": "这以一种更隐蔽的形式展现了与前一个示例相同的问题。"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 85,
+      "en_text": "When we call myInvoke(count) , the compiler will see that count (which has a lambda type) doesn’t match the type of the reference parameter type ( std::function<void()> ).  It will convert the lambda into a temporary std::function so that the reference parameter can bind to it, and this will make a copy of the lambda.  Thus, our call to fn() is actually being executed on the copy of our lambda that exists as part of the temporary std::function , not the actual lambda.",
+      "en_html": "When we call <code>myInvoke(count)</code>, the compiler will see that <code>count</code> (which has a lambda type) doesn’t match the type of the reference parameter type (<code>std::function&lt;void()&gt;</code>).  It will convert the lambda into a temporary <code>std::function</code> so that the reference parameter can bind to it, and this will make a copy of the lambda.  Thus, our call to <code>fn()</code> is actually being executed on the copy of our lambda that exists as part of the temporary <code>std::function</code>, not the actual lambda.",
+      "zh_html": "当我们调用 <code>myInvoke(count)</code> 时，编译器会发现 <code>count</code>（具有 lambda 类型）与引用形参的类型（<code>std::function&lt;void()&gt;</code>）不匹配。于是它会将该 lambda 转换为一个临时的 <code>std::function</code>，以便引用形参能够绑定到它，而这一过程会制作一份 lambda 的副本。因此，我们对 <code>fn()</code> 的调用实际上是在临时 <code>std::function</code> 内部保存的那个 lambda 副本上执行的，而不是在原来的 lambda 上。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 108,
+      "en_text": "If we need to pass a mutable lambda, and want to avoid the possibility of inadvertent copies being made, there are two options.  One option is to use a non-capturing lambda instead -- in the above case, we could remove the capture and track our state using a static local variable instead.  But static local variables can be difficult to keep track of and make our code less readable.  A better option is to prevent copies of our lambda from being made in the first place.  But since we can’t affect how std::function (or other standard library functions or objects) are implemented, how can we do this?",
+      "en_html": "If we need to pass a mutable lambda, and want to avoid the possibility of inadvertent copies being made, there are two options.  One option is to use a non-capturing lambda instead -- in the above case, we could remove the capture and track our state using a static local variable instead.  But static local variables can be difficult to keep track of and make our code less readable.  A better option is to prevent copies of our lambda from being made in the first place.  But since we can’t affect how <code>std::function</code> (or other standard library functions or objects) are implemented, how can we do this?",
+      "zh_html": "如果我们需要传递一个 mutable lambda，并且想避免发生意外拷贝的可能，有两种选择。一种选择是改用无捕获的 lambda——在上面的例子中，我们可以移除捕获，转而使用静态局部变量来追踪状态。但静态局部变量很难追踪，而且会降低代码的可读性。更好的选择是从一开始就阻止 lambda 被拷贝。但既然我们无法影响 <code>std::function</code>（或其他标准库函数或对象）的实现方式，我们该如何做到这一点呢？"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 39,
+      "en_text": "One option (h/t to reader Dck) is to put our lambda into a std::function immediately.  That way, when we call myInvoke() , the reference parameter fn can bind to our std::function , and no temporary copy is made:",
+      "en_html": "One option (h/t to reader Dck) is to put our lambda into a <code>std::function</code> immediately.  That way, when we call <code>myInvoke()</code>, the reference parameter <code>fn</code> can bind to our <code>std::function</code>, and no temporary copy is made:",
+      "zh_html": "一种选择（感谢读者 Dck 的建议）是立即把我们的 lambda 放进一个 <code>std::function</code> 中。这样一来，当我们调用 <code>myInvoke()</code> 时，引用形参 <code>fn</code> 就可以直接绑定到我们的 <code>std::function</code> 上，不会产生临时副本："
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Our output is now as expected:",
+      "en_html": "Our output is now as expected:",
+      "zh_html": "现在的输出就符合预期了："
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 87,
+      "en_text": "An alternate solution is to use a reference wrapper.  C++ provides a convenient type (as part of the <functional> header) called std::reference_wrapper that allows us to pass a normal type as if it was a reference.  For even more convenience, a std::reference_wrapper can be created by using the std::ref() function. By wrapping our lambda in a std::reference_wrapper , whenever anybody tries to make a copy of our lambda, they’ll make a copy of the reference_wrapper instead (avoiding making a copy of the lambda).",
+      "en_html": "An alternate solution is to use a reference wrapper.  C++ provides a convenient type (as part of the <functional> header) called <code>std::reference_wrapper</code> that allows us to pass a normal type as if it was a reference.  For even more convenience, a <code>std::reference_wrapper</code> can be created by using the <code>std::ref()</code> function. By wrapping our lambda in a <code>std::reference_wrapper</code>, whenever anybody tries to make a copy of our lambda, they’ll make a copy of the reference_wrapper instead (avoiding making a copy of the lambda).",
+      "zh_html": "另一种解决方案是使用引用包装器（reference wrapper）。C++ 提供了一个非常方便的类型（位于 &lt;functional&gt; 头文件中），名为 <code>std::reference_wrapper</code>，它允许我们像传递引用一样传递普通类型。为了更方便使用，可以通过 <code>std::ref()</code> 函数来创建 <code>std::reference_wrapper</code>。通过将我们的 lambda 包装在 <code>std::reference_wrapper</code> 中，每当有人尝试拷贝我们的 lambda 时，他们实际上拷贝的是 reference_wrapper（从而避免了对 lambda 本身的拷贝）。"
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Here’s our updated code using std::ref :",
+      "en_html": "Here’s our updated code using <code>std::ref</code>:",
+      "zh_html": "以下是使用 <code>std::ref</code> 更新后的代码："
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Our output is now as expected:",
+      "en_html": "Our output is now as expected:",
+      "zh_html": "现在的输出就符合预期了："
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 21,
+      "en_text": "What’s interesting about this method is that it works even if myInvoke takes fn by value (instead of by reference)!",
+      "en_html": "What’s interesting about this method is that it works even if <code>myInvoke</code> takes <code>fn</code> by value (instead of by reference)!",
+      "zh_html": "这种方法有趣的地方在于，即使 <code>myInvoke</code> 是按值（而不是按引用）接收 <code>fn</code>，它也同样有效！"
+    },
+    {
+      "id": "b80",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Rule",
+      "en_html": "Rule",
+      "zh_html": "规则"
+    },
+    {
+      "id": "b81",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Standard library functions may copy function objects (reminder: lambdas are function objects). If you want to provide lambdas with mutable captured variables, pass them by reference using std::ref .",
+      "en_html": "Standard library functions may copy function objects (reminder: lambdas are function objects). If you want to provide lambdas with mutable captured variables, pass them by reference using <code>std::ref</code>.\n",
+      "zh_html": "标准库函数可能会拷贝函数对象（提醒：lambda 就是函数对象）。如果你想传递带有 mutable 捕获变量的 lambda，请使用 <code>std::ref</code> 按引用传递它们。\n"
+    },
+    {
+      "id": "b82",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b83",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Try to avoid mutable lambdas. Non-mutable lambdas are easier to understand and don’t suffer from the above issues, as well as more dangerous issues that arise when you add parallel execution.",
+      "en_html": "Try to avoid mutable lambdas. Non-mutable lambdas are easier to understand and don’t suffer from the above issues, as well as more dangerous issues that arise when you add parallel execution.\n",
+      "zh_html": "尽量避免使用 mutable lambda。非 mutable 的 lambda 更容易理解，不会遭遇上述问题，也不会在引入并行执行时引发更危险的问题。\n"
+    },
+    {
+      "id": "b84",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b85",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 #1"
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Which of the following variables can be used by the lambda in main without explicitly capturing them?",
+      "en_html": "\nWhich of the following variables can be used by the lambda in <code>main</code> without explicitly capturing them?",
+      "zh_html": "\n以下哪些变量可以被 <code>main</code> 中的 lambda 直接使用而无需显式捕获？"
+    },
+    {
+      "id": "b87",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b88",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Variable",
+      "en_html": "Variable",
+      "zh_html": "变量"
+    },
+    {
+      "id": "b89",
+      "tag": "th",
+      "words": 4,
+      "en_text": "Usable without explicit capture",
+      "en_html": "Usable without explicit capture",
+      "zh_html": "无需显式捕获即可使用"
+    },
+    {
+      "id": "b90",
+      "tag": "td",
+      "words": 1,
+      "en_text": "a",
+      "en_html": "<code>a</code>",
+      "zh_html": "<code>a</code>"
+    },
+    {
+      "id": "b91",
+      "tag": "td",
+      "words": 6,
+      "en_text": "No. a has automatic storage duration.",
+      "en_html": "No. <code>a</code> has automatic storage duration.",
+      "zh_html": "否。<code>a</code> 具有自动存储期（automatic storage duration）。"
+    },
+    {
+      "id": "b92",
+      "tag": "td",
+      "words": 1,
+      "en_text": "b",
+      "en_html": "<code>b</code>",
+      "zh_html": "<code>b</code>"
+    },
+    {
+      "id": "b93",
+      "tag": "td",
+      "words": 8,
+      "en_text": "Yes. b is usable in a constant expression.",
+      "en_html": "Yes. <code>b</code> is usable in a constant expression.",
+      "zh_html": "是。<code>b</code> 可用于常量表达式中。"
+    },
+    {
+      "id": "b94",
+      "tag": "td",
+      "words": 1,
+      "en_text": "c",
+      "en_html": "<code>c</code>",
+      "zh_html": "<code>c</code>"
+    },
+    {
+      "id": "b95",
+      "tag": "td",
+      "words": 6,
+      "en_text": "Yes. c has static storage duration.",
+      "en_html": "Yes. <code>c</code> has static storage duration.",
+      "zh_html": "是。<code>c</code> 具有静态存储期（static storage duration）。"
+    },
+    {
+      "id": "b96",
+      "tag": "td",
+      "words": 1,
+      "en_text": "d",
+      "en_html": "<code>d</code>",
+      "zh_html": "<code>d</code>"
+    },
+    {
+      "id": "b97",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Yes.",
+      "en_html": "Yes.",
+      "zh_html": "是。"
+    },
+    {
+      "id": "b98",
+      "tag": "td",
+      "words": 1,
+      "en_text": "e",
+      "en_html": "<code>e</code>",
+      "zh_html": "<code>e</code>"
+    },
+    {
+      "id": "b99",
+      "tag": "td",
+      "words": 8,
+      "en_text": "Yes. e is usable in a constant expression.",
+      "en_html": "Yes. <code>e</code> is usable in a constant expression.",
+      "zh_html": "是。<code>e</code> 可用于常量表达式中。"
+    },
+    {
+      "id": "b100",
+      "tag": "td",
+      "words": 1,
+      "en_text": "f",
+      "en_html": "<code>f</code>",
+      "zh_html": "<code>f</code>"
+    },
+    {
+      "id": "b101",
+      "tag": "td",
+      "words": 14,
+      "en_text": "No. f ‘s value depends on getValue , which might require the program to run.",
+      "en_html": "No. <code>f</code>‘s value depends on <code>getValue</code>, which might require the program to run.",
+      "zh_html": "否。<code>f</code> 的值取决于 <code>getValue</code>，这可能需要程序在运行时计算。"
+    },
+    {
+      "id": "b102",
+      "tag": "td",
+      "words": 1,
+      "en_text": "g",
+      "en_html": "<code>g</code>",
+      "zh_html": "<code>g</code>"
+    },
+    {
+      "id": "b103",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Yes.",
+      "en_html": "Yes.",
+      "zh_html": "是。"
+    },
+    {
+      "id": "b104",
+      "tag": "td",
+      "words": 1,
+      "en_text": "h",
+      "en_html": "<code>h</code>",
+      "zh_html": "<code>h</code>"
+    },
+    {
+      "id": "b105",
+      "tag": "td",
+      "words": 6,
+      "en_text": "Yes. h has static storage duration.",
+      "en_html": "Yes. <code>h</code> has static storage duration.",
+      "zh_html": "是。<code>h</code> 具有静态存储期。"
+    },
+    {
+      "id": "b106",
+      "tag": "td",
+      "words": 1,
+      "en_text": "i",
+      "en_html": "<code>i</code>",
+      "zh_html": "<code>i</code>"
+    },
+    {
+      "id": "b107",
+      "tag": "td",
+      "words": 6,
+      "en_text": "Yes. i is a global variable.",
+      "en_html": "Yes. <code>i</code> is a global variable.",
+      "zh_html": "是。<code>i</code> 是全局变量。"
+    },
+    {
+      "id": "b108",
+      "tag": "td",
+      "words": 1,
+      "en_text": "j",
+      "en_html": "<code>j</code>",
+      "zh_html": "<code>j</code>"
+    },
+    {
+      "id": "b109",
+      "tag": "td",
+      "words": 8,
+      "en_text": "Yes. j is accessible in the entire file.",
+      "en_html": "Yes. <code>j</code> is accessible in the entire file.",
+      "zh_html": "是。<code>j</code> 在整个文件中都可访问。"
+    },
+    {
+      "id": "b110",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #2",
+      "en_html": "Question #2",
+      "zh_html": "问题 #2"
+    },
+    {
+      "id": "b111",
+      "tag": "p",
+      "words": 17,
+      "en_text": "What does the following code print? Don’t run the code, work it out in your head.",
+      "en_html": "What does the following code print? Don’t run the code, work it out in your head.",
+      "zh_html": "下面这段代码会打印什么？不要运行代码，在脑海中推演一下。"
+    },
+    {
+      "id": "b112",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b113",
+      "tag": "p",
+      "words": 16,
+      "en_text": "printFavoriteFruit captured favoriteFruit by value. Modifying main ‘s favoriteFruit doesn’t affect the lambda’s favoriteFruit .",
+      "en_html": "<code>printFavoriteFruit</code> captured <code>favoriteFruit</code> by value. Modifying <code>main</code>‘s <code>favoriteFruit</code> doesn’t affect the lambda’s <code>favoriteFruit</code>.\n",
+      "zh_html": "<code>printFavoriteFruit</code> 按值捕获了 <code>favoriteFruit</code>。修改 <code>main</code> 中的 <code>favoriteFruit</code> 不会影响 lambda 内部的 <code>favoriteFruit</code>。\n"
+    },
+    {
+      "id": "b114",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #3",
+      "en_html": "Question #3",
+      "zh_html": "问题 #3"
+    },
+    {
+      "id": "b115",
+      "tag": "p",
+      "words": 27,
+      "en_text": "We’re going to write a little game with square numbers (numbers which can be created by multiplying an integer with itself (1, 4, 9, 16, 25, …)).",
+      "en_html": "\nWe’re going to write a little game with square numbers (numbers which can be created by multiplying an integer with itself (1, 4, 9, 16, 25, …)).",
+      "zh_html": "\n我们要编写一个关于平方数（即整数与其自身相乘得到的数：1, 4, 9, 16, 25, …）的小游戏。"
+    },
+    {
+      "id": "b116",
+      "tag": "p",
+      "words": 4,
+      "en_text": "To setup the game:",
+      "en_html": "To setup the game:",
+      "zh_html": "游戏初始化："
+    },
+    {
+      "id": "b117",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Ask the user to enter a number to start at (e.g. 3).",
+      "en_html": "Ask the user to enter a number to start at (e.g. 3).\n",
+      "zh_html": "要求用户输入一个起始数字（例如 3）。\n"
+    },
+    {
+      "id": "b118",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Ask the user how many values to generate.",
+      "en_html": "Ask the user how many values to generate.\n",
+      "zh_html": "要求用户输入要生成多少个值。\n"
+    },
+    {
+      "id": "b119",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Pick a random integer between 2 and 4.  This is the multiplier.",
+      "en_html": "Pick a random integer between 2 and 4.  This is the multiplier.\n",
+      "zh_html": "在 2 到 4 之间随机选择一个整数，作为乘数（multiplier）。\n"
+    },
+    {
+      "id": "b120",
+      "tag": "li",
+      "words": 25,
+      "en_text": "Generate the number of values the user indicated.  Begining with the starting number, each value should be the next square number, multiplied by the multiplier.",
+      "en_html": "Generate the number of values the user indicated.  Begining with the starting number, each value should be the next square number, multiplied by the multiplier.\n",
+      "zh_html": "生成用户指定数量的数值。从起始数字开始，每个值都应是下一个平方数乘以该乘数。\n"
+    },
+    {
+      "id": "b121",
+      "tag": "p",
+      "words": 4,
+      "en_text": "To play the game:",
+      "en_html": "To play the game:",
+      "zh_html": "游戏玩法："
+    },
+    {
+      "id": "b122",
+      "tag": "li",
+      "words": 5,
+      "en_text": "The user enters a guess.",
+      "en_html": "The user enters a guess.\n",
+      "zh_html": "用户输入一个猜测的数字。\n"
+    },
+    {
+      "id": "b123",
+      "tag": "li",
+      "words": 21,
+      "en_text": "If the guess matches any generated value, the value is removed from the list and the user gets to guess again.",
+      "en_html": "If the guess matches any generated value, the value is removed from the list and the user gets to guess again.\n",
+      "zh_html": "如果猜测的值匹配已生成的任意数值，则将该值从列表中移除，用户可以继续猜测。\n"
+    },
+    {
+      "id": "b124",
+      "tag": "li",
+      "words": 11,
+      "en_text": "If the user guesses all of the generated values, they win.",
+      "en_html": "If the user guesses all of the generated values, they win.\n",
+      "zh_html": "如果用户猜中了所有生成的数值，则获胜。\n"
+    },
+    {
+      "id": "b125",
+      "tag": "li",
+      "words": 21,
+      "en_text": "If the guess does not match a generated value, the user loses and the program tells them the nearest unguessed value.",
+      "en_html": "If the guess does not match a generated value, the user loses and the program tells them the nearest unguessed value.\n",
+      "zh_html": "如果猜测的值不匹配任何已生成的数值，则用户失败，程序告诉他们距离最近的未猜中数值。\n"
+    },
+    {
+      "id": "b126",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Here are a couple of sample sessions to give you a better understanding of how the game works:",
+      "en_html": "Here are a couple of sample sessions to give you a better understanding of how the game works:",
+      "zh_html": "以下是几个运行示例，帮助你更好地理解游戏规则："
+    },
+    {
+      "id": "b127",
+      "tag": "li",
+      "words": 15,
+      "en_text": "Starting at 4, the program generates the next 5 squares: 16, 25, 36, 49, 64",
+      "en_html": "Starting at 4, the program generates the next 5 squares: 16, 25, 36, 49, 64\n",
+      "zh_html": "从 4 开始，程序生成接下来的 5 个平方数：16, 25, 36, 49, 64\n"
+    },
+    {
+      "id": "b128",
+      "tag": "li",
+      "words": 20,
+      "en_text": "The program picked 2 as the random multiplier, so each square is multiplied by 2: 32, 50, 72, 98, 128",
+      "en_html": "The program picked 2 as the random multiplier, so each square is multiplied by 2: 32, 50, 72, 98, 128\n",
+      "zh_html": "程序随机选择了 2 作为乘数，因此每个平方数乘以 2 得到：32, 50, 72, 98, 128\n"
+    },
+    {
+      "id": "b129",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Now the user gets to guess.",
+      "en_html": "Now the user gets to guess.\n",
+      "zh_html": "现在用户开始猜测。\n"
+    },
+    {
+      "id": "b130",
+      "tag": "li",
+      "words": 5,
+      "en_text": "32 is in the list.",
+      "en_html": "32 is in the list.\n",
+      "zh_html": "32 在列表中。\n"
+    },
+    {
+      "id": "b131",
+      "tag": "li",
+      "words": 5,
+      "en_text": "72 is in the list.",
+      "en_html": "72 is in the list.\n",
+      "zh_html": "72 在列表中。\n"
+    },
+    {
+      "id": "b132",
+      "tag": "li",
+      "words": 16,
+      "en_text": "126 is not in the list, so the user loses.  The closest unguessed number is 128.",
+      "en_html": "126 is not in the list, so the user loses.  The closest unguessed number is 128.\n",
+      "zh_html": "126 不在列表中，因此用户失败。最接近的未猜中数字是 128。\n"
+    },
+    {
+      "id": "b133",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Starting at 1, the program generates the next 3 squares: 1, 4, 9",
+      "en_html": "Starting at 1, the program generates the next 3 squares: 1, 4, 9\n",
+      "zh_html": "从 1 开始，程序生成接下来的 3 个平方数：1, 4, 9\n"
+    },
+    {
+      "id": "b134",
+      "tag": "li",
+      "words": 18,
+      "en_text": "The program picked 4 as the random multiplier, so each square is multiplied by 4: 4, 16, 36",
+      "en_html": "The program picked 4 as the random multiplier, so each square is multiplied by 4: 4, 16, 36\n",
+      "zh_html": "程序随机选择了 4 作为乘数，因此每个平方数乘以 4 得到：4, 16, 36\n"
+    },
+    {
+      "id": "b135",
+      "tag": "li",
+      "words": 10,
+      "en_text": "The user guesses all numbers correctly and wins the game.",
+      "en_html": "The user guesses all numbers correctly and wins the game.\n",
+      "zh_html": "用户猜对了所有数字并赢得游戏。\n"
+    },
+    {
+      "id": "b136",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tips:",
+      "en_html": "Tips:",
+      "zh_html": "小贴士："
+    },
+    {
+      "id": "b137",
+      "tag": "li",
+      "words": 14,
+      "en_text": "Use Random.h ( 8.15 -- Global random numbers (Random.h) ) to generate random numbers.",
+      "en_html": "Use Random.h (<a href=\"cpp-tutorial__global-random-numbers-random-h.html\">8.15 -- Global random numbers (Random.h)</a>) to generate random numbers.\n",
+      "zh_html": "使用 Random.h（<a href=\"cpp-tutorial__global-random-numbers-random-h.html\">8.15 -- 全局随机数（Random.h）</a>）来生成随机数。\n"
+    },
+    {
+      "id": "b138",
+      "tag": "li",
+      "words": 18,
+      "en_text": "Use std::find() ( 18.3 -- Introduction to standard library algorithms ) to search for a number in the list.",
+      "en_html": "Use <code>std::find()</code> (<a href=\"cpp-tutorial__introduction-to-standard-library-algorithms.html#std_find\">18.3 -- Introduction to standard library algorithms</a>) to search for a number in the list.\n",
+      "zh_html": "使用 <code>std::find()</code>（<a href=\"cpp-tutorial__introduction-to-standard-library-algorithms.html#std_find\">18.3 -- 标准库算法简介</a>）在列表中查找数字。\n"
+    },
+    {
+      "id": "b139",
+      "tag": "li",
+      "words": 10,
+      "en_text": "Use std::vector::erase() to remove an element, e.g.",
+      "en_html": "Use <code>std::vector::erase()</code> to remove an element, e.g.\n",
+      "zh_html": "使用 <code>std::vector::erase()</code> 移除元素，例如：\n"
+    },
+    {
+      "id": "b140",
+      "tag": "li",
+      "words": 27,
+      "en_text": "Use std::min_element and a lambda to find the number closest to the user’s guess. std::min_element works analogous to std::max_element from the previous quiz.",
+      "en_html": "Use <code>std::min_element</code> and a lambda to find the number closest to the user’s guess. <code>std::min_element</code> works analogous to <code>std::max_element</code> from the previous quiz.\n",
+      "zh_html": "使用 <code>std::min_element</code> 和一个 lambda 来查找最接近用户猜测的数字。<code>std::min_element</code> 的用法与上一道测验中的 <code>std::max_element</code> 类似。\n"
+    },
+    {
+      "id": "b141",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Hint",
+      "en_html": "<a class=\"hint_link_show\" href=\"javascript:void(0)\" onclick=\"cppHintToggle(document.getElementById('cpp_hint_id_0'), this, 'Show Hint', '')\">Show Hint</a>",
+      "zh_html": "<a class=\"hint_link_show\" href=\"javascript:void(0)\" onclick=\"cppHintToggle(document.getElementById('cpp_hint_id_0'), this, '显示提示', '')\">显示提示</a>"
+    },
+    {
+      "id": "b142",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Hint: Use std::abs from <cmath> to calculate the positive difference between two numbers.",
+      "en_html": "Hint: Use <code>std::abs</code> from <cmath> to calculate the positive difference between two numbers.",
+      "zh_html": "提示：使用 &lt;cmath&gt; 中的 <code>std::abs</code> 来计算两个数之间的正差值（绝对值）。"
+    },
+    {
+      "id": "b143",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b144",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b145",
+      "tag": "div",
+      "words": 7,
+      "en_text": "20.x Chapter 20 summary and quiz",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">20.x</span>Chapter 20 summary and quiz\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">20.x</span>第 20 章总结与测验\n      "
+    },
+    {
+      "id": "b146",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b147",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b148",
+      "tag": "div",
+      "words": 7,
+      "en_text": "20.6 Introduction to lambdas (anonymous functions)",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">20.6</span>Introduction to lambdas (anonymous functions)\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">20.6</span>匿名函数（Lambda）简介\n      "
+    }
+  ]
+}

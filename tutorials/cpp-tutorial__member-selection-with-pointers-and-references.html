@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>13.12 — 使用指针与引用的成员选择 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/member-selection-with-pointers-and-references/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">13.12 — 使用指针与引用的成员选择</h1><div class="entry-content" itemprop="articleBody">
+<p class="cpp-section" data-tx-id="b1" id="sec-0">结构体与结构体引用的成员选择</p>
+<p data-tx-id="b2">在 <a href="cpp-tutorial__introduction-to-structs-members-and-member-selection.html">13.7 -- 结构体、成员与成员选择简介</a> 一课中，我们展示了可以使用成员选择运算符（.）从结构体对象中选择一个成员：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Employee
+{
+    int id {};
+    int age {};
+    double wage {};
+};
+
+int main()
+{
+    Employee joe { 1, 34, 65000.0 };
+
+    // Use member selection operator (.) to select a member from struct object
+    ++joe.age; // Joe had a birthday
+    joe.wage = 68000.0; // Joe got a promotion
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">由于对象的引用表现得就像对象本身一样，我们也可以使用成员选择运算符（.）从结构体的引用中选择成员：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Employee
+{
+    int id{};
+    int age{};
+    double wage{};
+};
+
+void printEmployee(const Employee&amp; e)
+{
+    // Use member selection operator (.) to select member from reference to struct
+    std::cout &lt;&lt; "Id: " &lt;&lt; e.id &lt;&lt; '\n';
+    std::cout &lt;&lt; "Age: " &lt;&lt; e.age &lt;&lt; '\n';
+    std::cout &lt;&lt; "Wage: " &lt;&lt; e.wage &lt;&lt; '\n';
+}
+
+int main()
+{
+    Employee joe{ 1, 34, 65000.0 };
+
+    ++joe.age;
+    joe.wage = 68000.0;
+
+    printEmployee(joe);
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-1" style="clear: both">结构体指针的成员选择</p>
+<p data-tx-id="b5">然而，成员选择运算符（.）不能直接用于指向结构体的指针：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Employee
+{
+    int id{};
+    int age{};
+    double wage{};
+};
+
+int main()
+{
+    Employee joe{ 1, 34, 65000.0 };
+
+    ++joe.age;
+    joe.wage = 68000.0;
+
+    Employee* ptr{ &amp;joe };
+    std::cout &lt;&lt; ptr.id &lt;&lt; '\n'; // Compile error: can't use operator. with pointers
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">使用普通变量或引用时，我们可以直接访问对象。但因为指针保存的是地址，我们必须先解引用指针拿到对象，然后才能对其进行操作。因此，从结构体指针访问成员的一种写法如下：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Employee
+{
+    int id{};
+    int age{};
+    double wage{};
+};
+
+int main()
+{
+    Employee joe{ 1, 34, 65000.0 };
+
+    ++joe.age;
+    joe.wage = 68000.0;
+
+    Employee* ptr{ &amp;joe };
+    std::cout &lt;&lt; (*ptr).id &lt;&lt; '\n'; // Not great but works: First dereference ptr, then use member selection
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b7">然而这种写法有点丑陋，尤其是我们必须用圆括号把解引用操作括起来，才能让它优先于成员选择操作执行。</p>
+<p data-tx-id="b8">为了提供更整洁的语法，C++ 提供了 <strong>member selection from 指针指针成员选择运算符（operator）</strong>（-&gt;，有时也称为 <strong>arrow operator，箭头运算符</strong>），可用于从指向对象的指针中选择成员：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Employee
+{
+    int id{};
+    int age{};
+    double wage{};
+};
+
+int main()
+{
+    Employee joe{ 1, 34, 65000.0 };
+
+    ++joe.age;
+    joe.wage = 68000.0;
+
+    Employee* ptr{ &amp;joe };
+    std::cout &lt;&lt; ptr-&gt;id &lt;&lt; '\n'; // Better: use -&gt; to select member from pointer to object
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b9">这个指针成员选择运算符（-&gt;）的工作方式与成员选择运算符（.）完全相同，只是它会在选择成员之前对指针对象执行一次隐式解引用。因此，<code>ptr-&gt;id</code> 等价于 <code>(*ptr).id</code>。</p>
+<p data-tx-id="b10">箭头运算符不仅输入更方便，而且出错率也低得多，因为间接寻址是隐式完成的，无需担心运算符优先级问题。因此，通过指针访问成员时，请始终使用 -&gt; 运算符而非 . 运算符。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">最佳实践（Best practice）</p>
+<p data-tx-id="b12">使用指针访问成员时，请使用指针成员选择运算符（-&gt;）而非成员选择运算符（.）。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-2" style="clear: both">链式使用 <code>operator-&gt;</code></p>
+<p data-tx-id="b14">如果通过 <code>operator-&gt;</code> 访问到的成员本身又是一个指向类类型的指针，可以在同一表达式中再次应用 <code>operator-&gt;</code> 来访问该类类型的成员。</p>
+<p data-tx-id="b15">下面这个例子演示了这一点（感谢读者 Luna 提供）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Point
+{
+    double x {};
+    double y {};
+};
+
+struct Triangle
+{
+    Point* a {};
+    Point* b {};
+    Point* c {};
+};
+
+int main()
+{
+    Point a {1,2};
+    Point b {3,7};
+    Point c {10,2};
+
+    Triangle tr { &amp;a, &amp;b, &amp;c };
+    Triangle* ptr {&amp;tr};
+
+    // ptr is a pointer to a Triangle, which contains members that are pointers to a Point
+    // To access member y of Point c of the Triangle pointed to by ptr, the following are equivalent:
+
+    // access via operator.
+    std::cout &lt;&lt; (*(*ptr).c).y &lt;&lt; '\n'; // ugly!
+
+    // access via operator-&gt;
+    std::cout &lt;&lt; ptr -&gt; c -&gt; y &lt;&lt; '\n'; // much nicer
+}</code></pre>
+<p data-tx-id="b16">当连续使用多个 <code>operator-&gt;</code>（例如 <code>ptr-&gt;c-&gt;y</code>）时，表达式可能不太容易阅读。在成员和 <code>operator-&gt;</code> 之间加上空格（例如 <code>ptr -&gt; c -&gt; y</code>）有助于更清晰地区分被访问的成员和运算符。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-3" style="clear: both">混合使用指针与非指针成员</p>
+<p data-tx-id="b18">成员选择运算符总是作用于当前选中的变量。如果你同时混用了指针和普通成员变量，就会看到连续混用 . 和 -&gt; 的成员选择写法：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+struct Paw
+{
+    int claws{};
+};
+ 
+struct Animal
+{
+    std::string name{};
+    Paw paw{};
+};
+ 
+int main()
+{
+    Animal puma{ "Puma", { 5 } };
+ 
+    Animal* ptr{ &amp;puma };
+ 
+    // ptr is a pointer, use -&gt;
+    // paw is not a pointer, use .
+
+    std::cout &lt;&lt; (ptr-&gt;paw).claws &lt;&lt; '\n';
+ 
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">注意在 <code>(ptr-&gt;paw).claws</code> 中，圆括号其实不是必需的，因为 <code>operator-&gt;</code> 和 <code>operator.</code> 都是按从左到右的顺序求值的，但加上括号确实能略微提升可读性。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__class-templates.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b20">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b21"><span class="nav-button-lesson-number">13.13</span>类模板
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__struct-miscellany.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b23">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b24"><span class="nav-button-lesson-number">13.11</span>结构体杂项
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

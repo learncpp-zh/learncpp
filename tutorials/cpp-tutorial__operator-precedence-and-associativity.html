@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>6.1 — 运算符优先级与结合性 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/operator-precedence-and-associativity/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">6.1 — 运算符优先级与结合性</h1><div class="entry-content" itemprop="articleBody">
+<p class="cpp-section" data-tx-id="b1" id="sec-0">章节简介</p>
+<p data-tx-id="b2">本章建立在课程 <a href="cpp-tutorial__introduction-to-literals-and-operators.html">1.9 -- 字面量与运算符简介</a> 的概念之上。下面快速回顾一下：</p>
+<p data-tx-id="b3"><strong>运算（operation）</strong>是一个涉及零个或多个输入值（称为<strong>操作数，operand</strong>）并产生一个新值（称为输出值）的数学过程。要执行的具体运算由一个结构（通常是一个符号或一对符号）来表示，称为<strong>运算符（operator）</strong>。</p>
+<p data-tx-id="b4">例如，我们从小就知道 <code>2 + 3</code> 等于 <code>5</code>。在这个例子中，字面量 <code>2</code> 和 <code>3</code> 是操作数，而符号 <code>+</code> 是运算符，它告诉我们对操作数执行数学加法以产生新值 <code>5</code>。因为这里只用到了一个运算符，所以非常直观。</p>
+<p data-tx-id="b5">在本章中，我们将讨论与运算符相关的主题，并探索 C++ 支持的许多常见运算符。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-1" style="clear: both">复合表达式的求值</p>
+<p data-tx-id="b7">现在，考虑一个复合表达式（compound expression），例如 <code>4 + 2 * 3</code>。它应该分组为求值结果为 <code>18</code> 的 <code>(4 + 2) * 3</code>，还是求值结果为 <code>10</code> 的 <code>4 + (2 * 3)</code>？根据常规数学优先级规则（先乘除后加减），我们知道上述表达式应该分组为 <code>4 + (2 * 3)</code> 以产生值 <code>10</code>。但编译器是如何知道的呢？</p>
+<p data-tx-id="b8">为了对表达式求值，编译器必须做两件事：</p>
+<ul>
+<li data-tx-id="b9">在编译期，编译器必须解析表达式并确定操作数如何与运算符分组。这是通过优先级（precedence）和结合性（associativity）规则完成的，我们马上就会讨论。
+</li>
+<li data-tx-id="b10">在编译期或运行时，对操作数进行求值并执行运算以产生结果。
+</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-2" style="clear: both">运算符优先级</p>
+<p data-tx-id="b12">为了辅助解析复合表达式，所有运算符都被分配了一个优先级等级。具有更高<strong>优先级（precedence）</strong>等级的运算符会先与操作数分组。</p>
+<p data-tx-id="b13">你可以在下表中看到，乘法和除法（优先级 5）的优先级高于加法和减法（优先级 6）。因此，乘法和除法会在加法和减法之前先与操作数分组。换句话说，<code>4 + 2 * 3</code> 会被分组为 <code>4 + (2 * 3)</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-3" style="clear: both">运算符结合性</p>
+<p data-tx-id="b15">考虑像 <code>7 - 4 - 1</code> 这样的复合表达式。它应该分组为求值结果为 <code>2</code> 的 <code>(7 - 4) - 1</code>，还是求值结果为 <code>4</code> 的 <code>7 - (4 - 1)</code>？由于两个减法运算符具有相同的优先级等级，编译器无法仅凭优先级来确定如何分组。</p>
+<p data-tx-id="b16">如果表达式中两个具有相同优先级的运算符彼此相邻，运算符的<strong>结合性（associativity）</strong>就会告诉编译器是从左到右还是从右到左对运算符（注意：不是操作数！）进行分组求值。减法的优先级为 6，而优先级 6 中的运算符具有从左到右的结合性。因此，该表达式从左到右分组：<code>(7 - 4) - 1</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-4" style="clear: both">运算符优先级与结合性表</p>
+<p data-tx-id="b18">下表主要用作参考图表，你在今后遇到任何优先级或结合性问题时都可以回来查阅。</p>
+<p data-tx-id="b19">说明：</p>
+<ul>
+<li data-tx-id="b20">优先级 1 是最高优先级，优先级 17 是最低优先级。优先级更高的运算符会先对其操作数进行分组。
+</li>
+<li data-tx-id="b21">L-&gt;R 表示从左到右结合。
+</li>
+<li data-tx-id="b22">R-&gt;L 表示从右到左结合。
+</li>
+</ul>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b23">优先级/结合性</th>
+<th data-tx-id="b24">运算符</th>
+<th data-tx-id="b25">描述</th>
+<th data-tx-id="b26">模式</th>
+</tr>
+<tr>
+<td data-tx-id="b27">1 L-&gt;R</td>
+<td data-tx-id="b28">::<br/>
+		::
+	</td>
+<td data-tx-id="b29">全局作用域（一元）<br/>
+		命名空间作用域（二元）
+	</td>
+<td data-tx-id="b30">::name<br/>
+		class_name::member_name<br/>
+</td>
+</tr>
+<tr>
+<td data-tx-id="b31">2 L-&gt;R</td>
+<td data-tx-id="b32">()<br/>
+		()<br/>
+		type()<br/>
+		type{}<br/>
+		[]<br/>
+		.<br/>
+		-&gt;<br/>
+		++<br/>
+		––<br/>
+		typeid<br/>
+		const_cast<br/>
+		dynamic_cast<br/>
+		reinterpret_cast<br/>
+		static_cast<br/>
+		sizeof…<br/>
+		noexcept<br/>
+		alignof
+	</td>
+<td data-tx-id="b33">圆括号<br/>
+		函数调用<br/>
+		函数式类型转换<br/>
+		列表初始化临时对象（C++11）<br/>
+		数组下标<br/>
+		通过对象访问成员<br/>
+		通过对象指针访问成员<br/>
+		后缀递增<br/>
+		后缀递减<br/>
+		运行时类型信息<br/>
+		移除 const 属性转换<br/>
+		运行时类型检查转换<br/>
+		将一种类型重新解释为另一种类型<br/>
+		编译期类型检查转换<br/>
+		获取形参包大小<br/>
+		编译期异常检查<br/>
+		获取类型对齐要求
+	</td>
+<td data-tx-id="b34">(expression)<br/>
+		function_name(arguments)<br/>
+		type(expression)<br/>
+		type{表达式}<br/>
+		指针[表达式]<br/>
+		对象.member_name<br/>
+		object_pointer-&gt;member_name<br/>
+		lvalue++<br/>
+		lvalue––<br/>
+		typeid(type) or typeid(expression)<br/>
+		const_cast<type>(expression)<br/>
+		dynamic_cast<type>(expression)<br/>
+		reinterpret_cast<type>(expression)<br/>
+		static_cast<type>(expression)<br/>
+		sizeof…(expression)<br/>
+		noexcept(expression)<br/>
+		alignof(type)
+	</type></type></type></type></td>
+</tr>
+<tr>
+<td data-tx-id="b35">3 R-&gt;L</td>
+<td data-tx-id="b36">+<br/>
+		-<br/>
+		++<br/>
+		––<br/>
+		!<br/>
+		not<br/>
+		~<br/>
+		(type)<br/>
+		sizeof<br/>
+		co_await<br/>
+		&amp;<br/>
+		*<br/>
+		new<br/>
+		new[]<br/>
+		delete<br/>
+		delete[]
+	</td>
+<td data-tx-id="b37">一元正号<br/>
+		一元负号<br/>
+		前缀递增<br/>
+		前缀递减<br/>
+		逻辑非<br/>
+		逻辑非<br/>
+		按位取反<br/>
+		C 风格类型转换<br/>
+		字节大小<br/>
+		等待异步调用<br/>
+		取地址<br/>
+		解引用<br/>
+		动态内存分配<br/>
+		动态数组分配<br/>
+		动态内存释放<br/>
+		动态数组释放
+	</td>
+<td data-tx-id="b38">+表达式<br/>
+		-表达式<br/>
+		++lvalue<br/>
+		––lvalue<br/>
+		!表达式<br/>
+		not 表达式<br/>
+		~表达式<br/>
+		(new_type)表达式<br/>
+		sizeof(type) or sizeof(expression)<br/>
+		co_await 表达式 (C++20)<br/>
+		&amp;lvalue<br/>
+		*表达式<br/>
+		new type<br/>
+		new type[表达式]<br/>
+		delete 指针<br/>
+		delete[] 指针
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b39">4 L-&gt;R</td>
+<td data-tx-id="b40">-&gt;*<br/>
+		.*
+	</td>
+<td data-tx-id="b41">成员指针选择器（通过指针）<br/>
+		成员指针选择器（通过对象）
+	</td>
+<td data-tx-id="b42">object_pointer-&gt;*pointer_to_member<br/>
+		对象.*pointer_to_member
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b43">5 L-&gt;R</td>
+<td data-tx-id="b44">*<br/>
+		/<br/>
+		%
+	</td>
+<td data-tx-id="b45">乘法<br/>
+		除法<br/>
+		取余
+	</td>
+<td data-tx-id="b46">表达式 * 表达式<br/>
+		表达式 / 表达式<br/>
+		表达式 % 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b47">6 L-&gt;R</td>
+<td data-tx-id="b48">+<br/>
+		-
+	</td>
+<td data-tx-id="b49">加法<br/>
+		减法
+	</td>
+<td data-tx-id="b50">表达式 + 表达式<br/>
+		表达式 - 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b51">7 L-&gt;R</td>
+<td data-tx-id="b52">&lt;&lt;<br/>
+		&gt;&gt;
+	</td>
+<td data-tx-id="b53">按位左移 / 插入（输出）<br/>
+		按位右移 / 提取（输入）
+	</td>
+<td data-tx-id="b54">表达式 &lt;&lt; 表达式<br/>
+		表达式 &gt;&gt; 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b55">8 L-&gt;R</td>
+<td data-tx-id="b56">&lt;=&gt;
+    </td>
+<td data-tx-id="b57">三路比较（C++20）
+    </td>
+<td data-tx-id="b58">表达式 &lt;=&gt; 表达式
+    </td>
+</tr>
+<tr>
+<td data-tx-id="b59">9 L-&gt;R</td>
+<td data-tx-id="b60">&lt;<br/>
+		&lt;=<br/>
+		&gt;<br/>
+		&gt;=
+	</td>
+<td data-tx-id="b61">小于比较<br/>
+		小于等于比较<br/>
+		大于比较<br/>
+		大于等于比较
+	</td>
+<td data-tx-id="b62">表达式 &lt; 表达式<br/>
+		表达式 &lt;= 表达式<br/>
+		表达式 &gt; 表达式<br/>
+		表达式 &gt;= 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b63">10 L-&gt;R</td>
+<td data-tx-id="b64">==<br/>
+		!=
+	</td>
+<td data-tx-id="b65">相等<br/>
+		不等
+	</td>
+<td data-tx-id="b66">表达式 == 表达式<br/>
+		表达式 != 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b67">11 L-&gt;R</td>
+<td data-tx-id="b68">&amp;
+	</td>
+<td data-tx-id="b69">按位与
+	</td>
+<td data-tx-id="b70">表达式 &amp; 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b71">12 L-&gt;R</td>
+<td data-tx-id="b72">^
+	</td>
+<td data-tx-id="b73">按位异或
+	</td>
+<td data-tx-id="b74">表达式 ^ 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b75">13 L-&gt;R</td>
+<td data-tx-id="b76">|
+	</td>
+<td data-tx-id="b77">按位或
+	</td>
+<td data-tx-id="b78">表达式 | 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b79">14 L-&gt;R</td>
+<td data-tx-id="b80">&amp;&amp;<br/>
+		and
+	</td>
+<td data-tx-id="b81">逻辑与<br/>
+		逻辑与
+	</td>
+<td>
+		expression &amp;&amp; expression<br/>
+		expression and expression<p></p>
+</td>
+</tr>
+<tr>
+<td data-tx-id="b82">15 L-&gt;R</td>
+<td data-tx-id="b83">||<br/>
+		or
+	</td>
+<td data-tx-id="b84">逻辑或<br/>
+		逻辑或
+	</td>
+<td data-tx-id="b85">表达式 || 表达式<br/>
+		表达式 or 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b86">16 R-&gt;L</td>
+<td data-tx-id="b87">throw<br/>
+		co_yield<br/>
+		?:<br/>
+		=<br/>
+		*=<br/>
+		/=<br/>
+		%=<br/>
+		+=<br/>
+		-=<br/>
+		&lt;&lt;=<br/>
+		&gt;&gt;=<br/>
+		&amp;=<br/>
+		|=<br/>
+		^=
+	</td>
+<td data-tx-id="b88">抛出异常表达式<br/>
+		Yield 表达式（C++20）<br/>
+		条件运算符<br/>
+		赋值<br/>
+		乘法赋值<br/>
+		除法赋值<br/>
+		取余赋值<br/>
+		加法赋值<br/>
+		减法赋值<br/>
+		按位左移赋值<br/>
+		按位右移赋值<br/>
+		按位与赋值<br/>
+		按位或赋值<br/>
+		按位异或赋值
+	</td>
+<td data-tx-id="b89">throw 表达式<br/>
+		co_yield 表达式<br/>
+		表达式 ? 表达式 : 表达式<br/>
+		lvalue = 表达式<br/>
+		lvalue *= 表达式<br/>
+		lvalue /= 表达式<br/>
+		lvalue %= 表达式<br/>
+		lvalue += 表达式<br/>
+		lvalue -= 表达式<br/>
+		lvalue &lt;&lt;= 表达式<br/>
+		lvalue &gt;&gt;= 表达式<br/>
+		lvalue &amp;= 表达式<br/>
+		lvalue |= 表达式<br/>
+		lvalue ^= 表达式
+	</td>
+</tr>
+<tr>
+<td data-tx-id="b90">17 L-&gt;R</td>
+<td data-tx-id="b91">,
+	</td>
+<td data-tx-id="b92">逗号运算符
+	</td>
+<td data-tx-id="b93">表达式, 表达式
+	</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b94">你应该已经认识其中几个运算符了，比如 <code>+</code>、<code>-</code>、<code>*</code>、<code>/</code>、<code>()</code> 和 <code>sizeof</code>。不过，除非你有其他编程语言的经验，否则表中的大多数运算符现在对你来说可能还难以理解。这在现阶段是完全正常的。我们会在本章中介绍其中许多运算符，其余的也会在需要用到时陆续引入。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b95">问：幂运算符在哪里？</p>
+<p data-tx-id="b96">C++ 没有包含用于执行幂运算的运算符（<code>operator^</code> 在 C++ 中有不同的作用）。我们在课程 <a href="cpp-tutorial__remainder-and-exponentiation.html">6.3 -- 取余与幂运算</a> 中会详细讨论幂运算。
+</p></div>
+<p data-tx-id="b97">注意，<code>operator&lt;&lt;</code> 同时负责按位左移和插入（输出）操作，而 <code>operator&gt;&gt;</code> 同时负责按位右移和提取（输入）操作。编译器可以根据操作数的类型来决定执行哪种操作。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b98" id="sec-5" style="clear: both">加圆括号（Parenthesization）</p>
+<p data-tx-id="b99">由于优先级规则，<code>4 + 2 * 3</code> 会被分组为 <code>4 + (2 * 3)</code>。但如果我们本意其实是 <code>(4 + 2) * 3</code> 呢？就像在常规数学中一样，在 C++ 中我们可以显式地使用圆括号来按期望的方式对操作数进行分组。之所以有效，是因为圆括号拥有最高的优先级之一，因此圆括号内的内容通常会优先被求值。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b100" id="sec-6" style="clear: both">使用圆括号让复合表达式更易理解</p>
+<p data-tx-id="b101">现在考虑像 <code>x &amp;&amp; y || z</code> 这样的表达式。它是按 <code>(x &amp;&amp; y) || z</code> 求值，还是按 <code>x &amp;&amp; (y || z)</code> 求值？你可以去查表，发现 <code>&amp;&amp;</code> 的优先级高于 <code>||</code>。但是运算符和优先级等级实在太多了，很难全部记住。而且你也不希望每次理解一个复合表达式的求值方式时都去查表。</p>
+<p data-tx-id="b102">为了减少错误并让代码无需查阅优先级表就能轻松理解，对任何非平凡的复合表达式都加上圆括号是个好主意，这样可以清楚地表达你的意图。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b103">最佳实践（Best practice）</p>
+<p data-tx-id="b104">使用圆括号来明确非平凡复合表达式的求值方式（即使从语法上讲它们并非必需）。
+</p></div>
+<p data-tx-id="b105">一个很好的经验法则是：除了加、减、乘、除之外，给所有运算都加上圆括号。</p>
+<p data-tx-id="b106">上述最佳实践有一个额外的例外情况：只包含单个赋值运算符（且没有逗号运算符）的表达式，不需要把赋值号右边的操作数用圆括号括起来。</p>
+<p data-tx-id="b107">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">x = (y + z + w);   // instead of this
+x = y + z + w;     // it's okay to do this
+
+x = ((y || z) &amp;&amp; w); // instead of this
+x = (y || z) &amp;&amp; w;   // it's okay to do this
+
+x = (y *= z); // expressions with multiple assignments still benefit from parenthesis</code></pre>
+<p data-tx-id="b108">赋值运算符的优先级是倒数第二低的（只有逗号运算符比它更低，而逗号运算符很少使用）。因此，只要表达式中只有一个赋值（且没有逗号），我们就知道右操作数一定会在赋值之前完全求值。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b109">最佳实践（Best practice）</p>
+<p data-tx-id="b110">只包含单个赋值运算符的表达式，不需要将赋值的右操作数用圆括号括起来。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b111" id="sec-7" style="clear: both">运算的值计算（Value computation）</p>
+<p data-tx-id="b112">C++ 标准使用术语<strong>值计算（value computation）</strong>来表示执行表达式中的运算符以产生一个值。优先级和结合性规则决定了值计算发生的顺序。</p>
+<p data-tx-id="b113">例如，对于表达式 <code>4 + 2 * 3</code>，由于优先级规则，它分组为 <code>4 + (2 * 3)</code>。<code>(2 * 3)</code> 的值计算必须先发生，这样 <code>4 + 6</code> 的值计算才能完成。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b114" id="sec-8" style="clear: both">操作数的求值（Evaluation of operands）</p>
+<p data-tx-id="b115">C++ 标准（主要）使用术语<strong>求值（evaluation）</strong>来指代操作数的求值（而不是运算符或表达式的求值！）。例如，对于表达式 <code>a + b</code>，<code>a</code> 会被求值以产生某个值，<code>b</code> 也会被求值以产生某个值。随后这些值才能作为 <code>operator+</code> 的操作数进行值计算。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b116">术语说明（Nomenclature）</p>
+<p data-tx-id="b117">在非正式场合，我们通常用“求值（evaluates）”来指代整个表达式的求值（值计算），而不仅仅是表达式的操作数。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b118" id="sec-9" style="clear: both"><a name="unspecified"></a>操作数（包括函数实参）的求值顺序大多是未指明的（unspecified） <a href="#unspecified"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b119">在大多数情况下，操作数和函数实参的求值顺序是未指明的（unspecified），这意味着它们可以按任意顺序求值。</p>
+<p data-tx-id="b120">来看下面这个表达式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">a * b + c * d</code></pre>
+<p data-tx-id="b121">根据上面的优先级和结合性规则，我们知道这个表达式会按如下方式分组，就像我们输入了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">(a * b) + (c * d)</code></pre>
+<p data-tx-id="b122">如果 <code>a</code> 为 <code>1</code>、<code>b</code> 为 <code>2</code>、<code>c</code> 为 <code>3</code>、<code>d</code> 为 <code>4</code>，这个表达式总是计算出值 <code>14</code>。</p>
+<p data-tx-id="b123">然而，优先级和结合性规则只告诉我们运算符和操作数如何分组，以及值计算发生的顺序。它们并没有告诉我们操作数或子表达式的求值顺序。编译器可以自由地以任何顺序对操作数 <code>a</code>、<code>b</code>、<code>c</code> 或 <code>d</code> 求值。编译器也可以自由决定先计算 <code>a * b</code> 还是先计算 <code>c * d</code>。</p>
+<p data-tx-id="b124">对于大多数表达式来说，这无关紧要。在上面的示例表达式中，无论变量 <code>a</code>、<code>b</code>、<code>c</code> 或 <code>d</code> 按什么顺序求值，计算出的结果永远是 <code>14</code>，不存在任何歧义。</p>
+<p data-tx-id="b125">但也有可能写出求值顺序确实会产生影响的表达式。来看下面这个程序，它包含了 C++ 新手常犯的一个错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValue()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+
+    int x{};
+    std::cin &gt;&gt; x;
+    return x;
+}
+
+void printCalculation(int x, int y, int z)
+{
+    std::cout &lt;&lt; x + (y * z);
+}
+
+int main()
+{
+    printCalculation(getValue(), getValue(), getValue()); // this line is ambiguous
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b126">如果你运行这个程序并依次输入 <code>1</code>、<code>2</code> 和 <code>3</code>，你可能会以为程序会计算 <code>1 + (2 * 3)</code> 并打印 <code>7</code>。但这是建立在“传给 <code>printCalculation()</code> 的实参会按从左到右的顺序求值（因此形参 <code>x</code> 得到 <code>1</code>，<code>y</code> 得到 <code>2</code>，<code>z</code> 得到 <code>3</code>）”这一假设之上的。如果实参反过来按从右到左的顺序求值（因此形参 <code>z</code> 得到 <code>1</code>，<code>y</code> 得到 <code>2</code>，<code>x</code> 得到 <code>3</code>），那么程序就会打印 <code>5</code>。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b127">小贴士（Tip）</p>
+<p data-tx-id="b128">Clang 编译器按从左到右的顺序对实参求值，而 GCC 编译器按从右到左的顺序对实参求值。</p>
+<p data-tx-id="b129">如果你想亲自验证这种行为，可以在 <a href="https://wandbox.org/#">Wandbox</a> 上测试。粘贴上面的程序，在 <em>Stdin</em> 标签页中输入 <code>1 2 3</code>，选择 GCC 或 Clang，然后编译程序。输出会显示在页面底部（你可能需要向下滚动才能看到）。你会注意到 GCC 和 Clang 的输出并不相同！
+</p></div>
+<p data-tx-id="b130">可以通过将每次对 <code>getValue()</code> 的函数调用写成独立的语句，来消除上述程序的歧义：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValue()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+
+    int x{};
+    std::cin &gt;&gt; x;
+    return x;
+}
+
+void printCalculation(int x, int y, int z)
+{
+    std::cout &lt;&lt; x + (y * z);
+}
+
+int main()
+{
+    int a{ getValue() }; // will execute first
+    int b{ getValue() }; // will execute second
+    int c{ getValue() }; // will execute third
+
+    printCalculation(a, b, c); // this line is now unambiguous
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b131">在这个版本中，<code>a</code> 永远是 <code>1</code>，<code>b</code> 永远是 <code>2</code>，<code>c</code> 永远是 <code>3</code>。当对 <code>printCalculation()</code> 的实参求值时，无论求值按什么顺序进行，形参 <code>x</code> 永远得到 <code>1</code>，<code>y</code> 永远得到 <code>2</code>，<code>z</code> 永远得到 <code>3</code>。这个版本将确定性地打印 <code>7</code>。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b132">核心洞见（Key insight）</p>
+<p data-tx-id="b133">操作数、函数实参和子表达式可以按任意顺序求值。</p>
+<p data-tx-id="b134">认为运算符优先级和结合性会影响求值顺序是一个常见误区。优先级和结合性仅用于确定操作数如何与运算符分组，以及值计算的顺序。
+</p></div>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b135">注意（Warning）</p>
+<p data-tx-id="b136">确保你编写的表达式（或函数调用）不依赖于操作数（或实参）的求值顺序。
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b137">相关内容</p>
+<p data-tx-id="b138">带有副作用的运算符也可能导致意外的求值结果。我们在课程 <a href="cpp-tutorial__increment-decrement-operators-and-side-effects.html">6.4 -- 递增/递减运算符与副作用</a> 中讨论这一点。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b139" id="sec-10" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b140">问题 #1</p>
+<p data-tx-id="b141">你从日常数学中就知道，圆括号内的表达式会最先求值。例如，在表达式 <code>(2 + 3) * 4</code> 中，<code>(2 + 3)</code> 部分会先被求值。</p>
+<p data-tx-id="b142">在这个练习中，你会得到一组没有圆括号的表达式。请使用上表中的运算符优先级和结合性规则，为每个表达式加上圆括号，以明确编译器将如何对表达式求值。</p>
+<p data-tx-id="b143"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, '显示提示', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b144">提示：使用上表中的“模式”列来判断运算符是一元的（有一个操作数）还是二元的（有两个操作数）。如果需要复习一元和二元运算符的概念，请回顾课程 <a href="cpp-tutorial__introduction-to-literals-and-operators.html">1.9 -- 字面量与运算符简介</a>。</p></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+Sample problem: x = 2 + 3 % 4<p></p>
+<p data-tx-id="b145">二元运算符 <code>%</code> 的优先级高于运算符 <code>+</code> 和运算符 <code>=</code>，因此它最先求值：</p>
+<p data-tx-id="b146">x = 2 + (3 % 4)</p>
+<p data-tx-id="b147">二元运算符 <code>+</code> 的优先级高于运算符 <code>=</code>，因此它接下来求值：</p>
+<p data-tx-id="b148">最终答案：x = (2 + (3 % 4))</p>
+<p data-tx-id="b149">现在我们不再需要查阅上表就能理解这个表达式是如何求值的了。</p>
+</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b150">a) x = 3 + 4 + 5;</p>
+<p data-tx-id="b151"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b152">二元运算符 <code>+</code> 的优先级高于 <code>=</code>：</p>
+<p data-tx-id="b153">x = (3 + 4 + 5);</p>
+<p data-tx-id="b154">二元运算符 <code>+</code> 具有从左到右的结合性：</p>
+<p data-tx-id="b155">最终答案：x = ((3 + 4) + 5);
+</p></div>
+<p data-tx-id="b156">b) x = y = z;</p>
+<p data-tx-id="b157"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b158">二元运算符 <code>=</code> 具有从右到左的结合性：</p>
+<p data-tx-id="b159">最终答案：x = (y = z);
+</p></div>
+<p data-tx-id="b160">c) z *= ++y + 5;</p>
+<p data-tx-id="b161"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b162">一元运算符 <code>++</code> 具有最高优先级：</p>
+<p data-tx-id="b163">z *= (++y) + 5;</p>
+<p data-tx-id="b164">二元运算符 <code>+</code> 具有次高优先级：</p>
+<p data-tx-id="b165">最终答案：z *= ((++y) + 5);
+</p></div>
+<p data-tx-id="b166">d) a || b &amp;&amp; c || d;</p>
+<p data-tx-id="b167"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<p data-tx-id="b168">二元运算符 <code>&amp;&amp;</code> 的优先级高于 <code>||</code>：</p>
+<p data-tx-id="b169">a || (b &amp;&amp; c) || d;</p>
+<p data-tx-id="b170">二元运算符 <code>||</code> 具有从左到右的结合性：</p>
+<p data-tx-id="b171">最终答案：(a || (b &amp;&amp; c)) || d;
+</p></div>
+<p></p>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__arithmetic-operators.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b172">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b173"><span class="nav-button-lesson-number">6.2</span>算术运算符
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__chapter-5-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b175">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b176"><span class="nav-button-lesson-number">5.x</span>第 5 章总结与测验
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

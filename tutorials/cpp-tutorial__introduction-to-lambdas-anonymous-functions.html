@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>20.6 — 匿名函数（Lambda）简介 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-lambdas-anonymous-functions/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">20.6 — 匿名函数（Lambda）简介</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">请看我们在第 <a href="cpp-tutorial__introduction-to-standard-library-algorithms.html">18.3 -- 标准库算法简介</a> 课中介绍过的这段代码：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+// Our function will return true if the element matches
+bool containsNut(std::string_view str)
+{
+    // std::string_view::find returns std::string_view::npos if it doesn't find
+    // the substring. Otherwise it returns the index where the substring occurs
+    // in str.
+    return str.find("nut") != std::string_view::npos;
+}
+
+int main()
+{
+    constexpr std::array&lt;std::string_view, 4&gt; arr{ "apple", "banana", "walnut", "lemon" };
+
+    // Scan our array to see if any elements contain the "nut" substring
+    auto found{ std::find_if(arr.begin(), arr.end(), containsNut) };
+
+    if (found == arr.end())
+    {
+        std::cout &lt;&lt; "No nuts\n";
+    }
+    else
+    {
+        std::cout &lt;&lt; "Found " &lt;&lt; *found &lt;&lt; '\n';
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">这段代码在一个字符串数组中查找第一个包含子串 “nut” 的元素。因此，它的输出结果为：</p>
+<pre>Found walnut
+</pre>
+<p data-tx-id="b3">虽然它能正常工作，但其实还有改进的空间。</p>
+<p data-tx-id="b4">问题的根源在于 <code>std::find_if</code> 要求我们传入一个函数指针。正因为如此，我们被迫定义一个只会被使用一次的函数，还必须给它起个名字，并把它放在全局作用域中（因为 C++ 不支持嵌套函数！）。而且这个函数实在太短了，直接看那一行代码几乎比看函数名和注释更容易明白它的作用。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">Lambda 就是匿名函数</p>
+<p data-tx-id="b6"><strong>lambda 表达式（lambda expression）</strong>（也称为 <strong>lambda</strong> 或 <strong>闭包（closure）</strong>）允许我们在另一个函数内部定义一个匿名函数。这种嵌套非常重要，因为它既能让我们避免命名空间污染，又能将函数定义在尽可能靠近其使用位置的地方（从而提供额外的上下文信息）。</p>
+<p data-tx-id="b7">lambda 的语法是 C++ 中比较奇特的语法之一，需要一点时间适应。lambda 的形式如下：</p>
+<pre>[ captureClause ] ( parameters ) -&gt; returnType
+{
+    statements;
+}
+</pre>
+<ul>
+<li data-tx-id="b8">如果不需要捕获任何变量，捕获子句（capture clause）可以为空。
+</li>
+<li data-tx-id="b9">如果不需要参数，形参列表（parameter list）可以为空。除非指定了返回类型，否则甚至可以完全省略圆括号。
+</li>
+<li data-tx-id="b10">返回类型是可选的；如果省略，将假定为 <code>auto</code>（即使用类型推导来确定返回类型）。虽然我们之前曾指出应避免对函数返回类型使用类型推导，但在这个场景下使用它是完全没问题的（因为这类函数通常非常简单）。
+</li>
+</ul>
+<p data-tx-id="b11">另外请注意，作为匿名函数（lambda）没有名字，因此不需要提供函数名。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b12">顺带一提……</p>
+<p data-tx-id="b13">这意味着一个最简单的 lambda 定义看起来像这样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+  [] {}; // a lambda with an omitted return type, no captures, and omitted parameters.
+
+  return 0;
+}</code></pre>
+</div>
+<p data-tx-id="b14">让我们用 lambda 重写上面的示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+  constexpr std::array&lt;std::string_view, 4&gt; arr{ "apple", "banana", "walnut", "lemon" };
+
+  // Define the function right where we use it.
+  auto found{ std::find_if(arr.begin(), arr.end(),
+                           [](std::string_view str) // here's our lambda, no capture clause
+                           {
+                             return str.find("nut") != std::string_view::npos;
+                           }) };
+
+  if (found == arr.end())
+  {
+    std::cout &lt;&lt; "No nuts\n";
+  }
+  else
+  {
+    std::cout &lt;&lt; "Found " &lt;&lt; *found &lt;&lt; '\n';
+  }
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b15">这与使用函数指针的情况完全一样，并产生相同的结果：</p>
+<pre>Found walnut
+</pre>
+<p data-tx-id="b16">注意我们的 lambda 与之前的 <code>containsNut</code> 函数有多相似。它们拥有完全相同的形参和函数体。这个 lambda 没有捕获子句（我们将在下一课解释什么是捕获子句），因为它不需要捕获任何东西。为了简洁，我们还省略了 lambda 中的尾置返回类型，但由于 <code>operator!=</code> 返回 <code>bool</code>，我们的 lambda 也会返回 <code>bool</code>。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b17">最佳实践（Best practice）</p>
+<p data-tx-id="b18">遵循“在最小作用域内、尽可能靠近首次使用处进行定义”的最佳实践，当我们需要一个简单的一次性函数作为实参传递给另一个函数时，应优先使用 lambda 而不是普通函数。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-1" style="clear: both">lambda 的类型</p>
+<p data-tx-id="b20">在上面的示例中，我们直接在需要的地方定义了一个 lambda。这种用法有时被称为<strong>函数字面量（function literal）</strong>。</p>
+<p data-tx-id="b21">不过，把 lambda 写在使用它的同一行有时会降低代码的可读性。就像我们可以用字面量值（或函数指针）初始化一个变量以备后用一样，我们也可以用 lambda 定义来初始化一个 lambda 变量，然后再在后面使用它。带有清晰名称的具名 lambda 可以让代码更易读。</p>
+<p data-tx-id="b22">例如，在下面的代码片段中，我们使用 <code>std::all_of</code> 检查数组中的所有元素是否都是偶数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Bad: We have to read the lambda to understand what's happening.
+return std::all_of(array.begin(), array.end(), [](int i){ return ((i % 2) == 0); });</code></pre>
+<p data-tx-id="b23">我们可以像下面这样提升它的可读性：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Good: Instead, we can store the lambda in a named variable and pass it to the function.
+auto isEven{
+  [](int i)
+  {
+    return (i % 2) == 0;
+  }
+};
+
+return std::all_of(array.begin(), array.end(), isEven);</code></pre>
+<p data-tx-id="b24">注意最后一行读起来多顺畅：“返回<em>数组</em>中的<em>所有</em>元素是否都为<em>偶数</em>”。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b25">核心洞见（Key insight）</p>
+<p data-tx-id="b26">将 lambda 存储在变量中为我们提供了一种为 lambda 起一个有意义名称的方式，有助于提高代码可读性。</p>
+<p data-tx-id="b27">将 lambda 存储在变量中也使我们能够多次复用该 lambda。
+</p></div>
+<p data-tx-id="b28">但是 lambda <code>isEven</code> 的类型到底是什么呢？</p>
+<p data-tx-id="b29">事实证明，lambda 并没有一个我们可以显式写出来的类型。当我们编写一个 lambda 时，编译器会专门为该 lambda 生成一个唯一的、对我们隐藏的类型。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b30">进阶阅读</p>
+<p data-tx-id="b31">实际上，lambda 并不是函数（这也是它们能够绕过 C++ 不支持嵌套函数这一限制的原因之一）。它们是一种称为仿函数（functor，函数对象）的特殊对象。仿函数是包含重载的 <code>operator()</code> 的对象，这使得它们可以像函数一样被调用。
+</p></div>
+<p data-tx-id="b32">尽管我们不知道 lambda 的具体类型，但有几种方法可以存储 lambda 以便定义后使用。如果 lambda 拥有空的捕获子句（方括号 [] 之间没有任何内容），我们可以使用普通的函数指针。<code>std::function</code> 或通过 <code>auto</code> 关键字进行类型推导也同样有效（即使 lambda 拥有非空的捕获子句）。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;
+
+int main()
+{
+  // A regular function pointer. Only works with an empty capture clause (empty []).
+  double (*addNumbers1)(double, double){
+    [](double a, double b) {
+      return a + b;
+    }
+  };
+
+  addNumbers1(1, 2);
+
+  // Using std::function. The lambda could have a non-empty capture clause (discussed next lesson).
+  std::function addNumbers2{ // note: pre-C++17, use std::function&lt;double(double, double)&gt; instead
+    [](double a, double b) {
+      return a + b;
+    }
+  };
+
+  addNumbers2(3, 4);
+
+  // Using auto. Stores the lambda with its real type.
+  auto addNumbers3{
+    [](double a, double b) {
+      return a + b;
+    }
+  };
+
+  addNumbers3(5, 6);
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b33">使用 lambda 实际类型的唯一方式就是通过 <code>auto</code>。与 <code>std::function</code> 相比，<code>auto</code> 还具有零额外开销的优势。</p>
+<p data-tx-id="b34">如果我们想把 lambda 传递给一个函数呢？有 4 种选择：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;
+#include &lt;iostream&gt;
+
+// Case 1: use a `std::function` parameter
+void repeat1(int repetitions, const std::function&lt;void(int)&gt;&amp; fn)
+{
+    for (int i{ 0 }; i &lt; repetitions; ++i)
+        fn(i);
+}
+
+// Case 2: use a function template with a type template parameter
+template &lt;typename T&gt;
+void repeat2(int repetitions, const T&amp; fn)
+{
+    for (int i{ 0 }; i &lt; repetitions; ++i)
+        fn(i);
+}
+
+// Case 3: use the abbreviated function template syntax (C++20)
+void repeat3(int repetitions, const auto&amp; fn)
+{
+    for (int i{ 0 }; i &lt; repetitions; ++i)
+        fn(i);
+}
+
+// Case 4: use function pointer (only for lambda with no captures)
+void repeat4(int repetitions, void (*fn)(int))
+{
+    for (int i{ 0 }; i &lt; repetitions; ++i)
+        fn(i);   
+}
+
+int main()
+{
+    auto lambda = [](int i)
+    {
+        std::cout &lt;&lt; i &lt;&lt; '\n';
+    };
+
+    repeat1(3, lambda);
+    repeat2(3, lambda);
+    repeat3(3, lambda);
+    repeat4(3, lambda);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b35">在方案 1 中，我们的函数形参是 <code>std::function</code>。这样做的好处是可以清晰地看到 <code>std::function</code> 的形参和返回类型。但每次调用该函数时都需要将 lambda 隐式转换为 std::function，这会带来一定的开销。此外，如果需要的话，这种方法还支持将函数声明（放在头文件中）和函数定义（放在 .cpp 文件中）分离开。</p>
+<p data-tx-id="b36">在方案 2 中，我们使用了带有类型模板形参 <code>T</code> 的函数模板。当调用该函数时，编译器会实例化一个函数，其中 <code>T</code> 匹配 lambda 的实际类型。这种方式效率更高，但 <code>T</code> 的形参和返回类型不够直观。</p>
+<p data-tx-id="b37">在方案 3 中，我们使用了 C++20 的 <code>auto</code> 来使用简写函数模板语法（abbreviated function template syntax）。这会生成与方案 2 完全相同的函数模板。</p>
+<p data-tx-id="b38">在方案 4 中，函数形参是一个函数指针。由于不带任何捕获的 lambda 可以隐式转换为函数指针，因此我们可以将无捕获的 lambda 传递给这个函数。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b39">最佳实践（Best practice）</p>
+<p data-tx-id="b40">将 lambda 存储在变量中时，使用 <code>auto</code> 作为变量的类型。</p>
+<p data-tx-id="b41">将 lambda 传递给函数时：</p>
+<ul>
+<li data-tx-id="b42">如果支持 C++20，使用 <code>auto</code> 作为形参类型。
+</li>
+<li data-tx-id="b43">否则，使用带有类型模板形参的函数或 <code>std::function</code> 形参（如果 lambda 没有捕获，也可以使用函数指针）。
+</li>
+</ul>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b44" id="sec-2" style="clear: both">泛型 lambda（Generic lambdas）</p>
+<p data-tx-id="b45">在绝大多数情况下，lambda 的形参遵循与普通函数形参相同的规则。</p>
+<p data-tx-id="b46">一个值得注意的例外是，自 C++14 起我们被允许在 lambda 形参中使用 <code>auto</code>（注：在 C++20 中，普通函数也可以在形参中使用 <code>auto</code> 了）。当一个 lambda 拥有一个或多个 <code>auto</code> 形参时，编译器会根据对该 lambda 的调用来推导所需的形参类型。</p>
+<p data-tx-id="b47">由于带有一个或多个 <code>auto</code> 形参的 lambda 能够适用于多种不同的类型，因此它们被称为<strong>泛型 lambda（generic lambdas）</strong>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">进阶阅读</p>
+<p data-tx-id="b49">在 lambda 的语境中使用时，<code>auto</code> 只是模板形参的一种简写形式。
+</p></div>
+<p data-tx-id="b50">让我们来看一个泛型 lambda：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+  constexpr std::array months{ // pre-C++17 use std::array&lt;const char*, 12&gt;
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  };
+
+  // Search for two consecutive months that start with the same letter.
+  const auto sameLetter{ std::adjacent_find(months.begin(), months.end(),
+                                      [](const auto&amp; a, const auto&amp; b) {
+                                        return a[0] == b[0];
+                                      }) };
+
+  // Make sure that two months were found.
+  if (sameLetter != months.end())
+  {
+    // std::next returns the next iterator after sameLetter
+    std::cout &lt;&lt; *sameLetter &lt;&lt; " and " &lt;&lt; *std::next(sameLetter)
+              &lt;&lt; " start with the same letter\n";
+  }
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b51">输出：</p>
+<pre>June and July start with the same letter
+</pre>
+<p data-tx-id="b52">在上面的示例中，我们使用 <code>auto</code> 形参按 <code>const</code> 引用接收字符串。因为所有字符串类型都允许通过 <code>operator[]</code> 访问单个字符，所以我们无需关心用户传入的是 <code>std::string</code>、C 风格字符串还是其他类型。这使我们能够写出可以接受其中任意类型的 lambda，意味着如果以后更改了 <code>months</code> 的类型，我们也不必重写这个 lambda。</p>
+<p data-tx-id="b53">然而，<code>auto</code> 并不总是最佳选择。请看下面这个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+  constexpr std::array months{ // pre-C++17 use std::array&lt;const char*, 12&gt;
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  };
+
+  // Count how many months consist of 5 letters
+  const auto fiveLetterMonths{ std::count_if(months.begin(), months.end(),
+                                       [](std::string_view str) {
+                                         return str.length() == 5;
+                                       }) };
+
+  std::cout &lt;&lt; "There are " &lt;&lt; fiveLetterMonths &lt;&lt; " months with 5 letters\n";
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b54">输出：</p>
+<pre>There are 2 months with 5 letters
+</pre>
+<p data-tx-id="b55">在这个例子中，使用 <code>auto</code> 会推导出 <code>const char*</code> 类型。C 风格字符串用起来并不方便（除了使用 <code>operator[]</code> 之外）。在这种情况下，我们更倾向于显式将形参定义为 <code>std::string_view</code>，这样就能更轻松地处理底层数据（例如，即使传入的是 C 风格数组，我们也可以直接向 string view 查询其长度）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b56" id="sec-3" style="clear: both">Constexpr lambda</p>
+<p data-tx-id="b57">自 C++17 起，如果 lambda 的结果满足常量表达式的要求，它就会隐式成为 constexpr。这通常需要满足两个条件：</p>
+<ul>
+<li data-tx-id="b58">该 lambda 必须没有捕获，或者所有捕获都是 constexpr。
+</li>
+<li data-tx-id="b59">该 lambda 调用的函数也必须是 constexpr。请注意，许多标准库算法和数学函数直到 C++20 或 C++23 才被标记为 constexpr。
+</li>
+</ul>
+<p data-tx-id="b60">在上面的示例中，我们的 lambda 在 C++17 中不会是隐式 constexpr，但在 C++20 中则是（因为 <code>std::count_if</code> 在 C++20 中变成了 constexpr）。这意味着在 C++20 中我们可以将 <code>fiveLetterMonths</code> 声明为 constexpr：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">  constexpr auto fiveLetterMonths{ std::count_if(months.begin(), months.end(),
+                                       [](std::string_view str) {
+                                         return str.length() == 5;
+                                       }) };</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b61" id="sec-4" style="clear: both">泛型 lambda 与静态变量</p>
+<p data-tx-id="b62">在第 <a href="cpp-tutorial__function-template-instantiation.html">11.7 -- 函数模板实例化</a> 课中，我们讨论过当函数模板包含静态局部变量时，由该模板实例化的每个函数都会获得自己独立的静态局部变量。如果这不是你预期的行为，就可能会引发问题。</p>
+<p data-tx-id="b63">泛型 lambda 的工作方式完全相同：对于 <code>auto</code> 解析出的每一种不同类型，都会生成一个独立的 lambda。</p>
+<p data-tx-id="b64">下面的示例展示了单个泛型 lambda 是如何变成两个不同的 lambda 的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+  // Print a value and count how many times @print has been called.
+  auto print{
+    [](auto value) {
+      static int callCount{ 0 };
+      std::cout &lt;&lt; callCount++ &lt;&lt; ": " &lt;&lt; value &lt;&lt; '\n';
+    }
+  };
+
+  print("hello"); // 0: hello
+  print("world"); // 1: world
+
+  print(1); // 0: 1
+  print(2); // 1: 2
+
+  print("ding dong"); // 2: ding dong
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b65">输出</p>
+<pre>0: hello
+1: world
+0: 1
+1: 2
+2: ding dong
+</pre>
+<p data-tx-id="b66">在上面的示例中，我们定义了一个 lambda，然后用两个不同的实参（一个字符串字面量实参和一个整数实参）调用它。这会生成两个不同版本的 lambda（一个接受字符串字面量形参，另一个接受整数形参）。</p>
+<p data-tx-id="b67">大多数时候这无关紧要。但请注意，如果泛型 lambda 使用了静态存储期（static duration）的变量，这些变量不会在生成的多个 lambda 之间共享。</p>
+<p data-tx-id="b68">我们可以在上面的示例中看到这一点，每种类型（字符串字面量和整数）都有自己独立的计数！尽管我们只编写了一次 lambda，但实际上生成了两个 lambda——且每个都有自己版本的 <code>callCount</code>。如果想让生成的两个 lambda 之间共享计数器，我们就必须在 lambda 外部定义一个全局变量或 <code>static</code> 局部变量。正如你从前面课程中所知，全局变量和静态局部变量都可能引发问题并降低代码可读性。在下一课学习了 lambda 捕获之后，我们将能够避免使用这些变量。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b69" id="sec-5" style="clear: both">返回类型推导与尾置返回类型</p>
+<p data-tx-id="b70">如果使用了返回类型推导，lambda 的返回类型将根据 lambda 内部的 <code>return</code> 语句进行推导，且 lambda 中的所有 return 语句必须返回相同的类型（否则编译器不知道该优先选择哪一个）。</p>
+<p data-tx-id="b71">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+  auto divide{ [](int x, int y, bool intDivision) { // note: no specified return type
+    if (intDivision)
+      return x / y; // return type is int
+    else
+      return static_cast&lt;double&gt;(x) / y; // ERROR: return type doesn't match previous return type
+  } };
+
+  std::cout &lt;&lt; divide(3, 2, true) &lt;&lt; '\n';
+  std::cout &lt;&lt; divide(3, 2, false) &lt;&lt; '\n';
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b72">这会产生编译错误，因为第一条 return 语句的返回类型（int）与第二条 return 语句的返回类型（double）不匹配。</p>
+<p data-tx-id="b73">当需要返回不同类型时，我们有两种选择：</p>
+<ol start="1">
+<li data-tx-id="b74">进行显式类型转换，使所有返回类型保持一致；或者
+</li>
+<li data-tx-id="b75">为 lambda 显式指定返回类型，让编译器执行隐式转换。
+</li>
+</ol>
+<p data-tx-id="b76">第二种方式通常是更好的选择：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+  // note: explicitly specifying this returns a double
+  auto divide{ [](int x, int y, bool intDivision) -&gt; double {
+    if (intDivision)
+      return x / y; // will do an implicit conversion of result to double
+    else
+      return static_cast&lt;double&gt;(x) / y;
+  } };
+
+  std::cout &lt;&lt; divide(3, 2, true) &lt;&lt; '\n';
+  std::cout &lt;&lt; divide(3, 2, false) &lt;&lt; '\n';
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b77">这样一来，如果你以后决定更改返回类型，（通常）只需要修改 lambda 的返回类型声明，而无需改动 lambda 函数体。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b78" id="sec-6" style="clear: both">标准库函数对象</p>
+<p data-tx-id="b79">对于常见操作（如加法、取反或比较），你不需要自己编写 lambda，因为标准库已经自带了许多可以直接使用的基本可调用对象。它们定义在 <a href="https://en.cppreference.com/w/cpp/utility/functional#Operator_function_objects">&lt;functional&gt;</a> 头文件中。</p>
+<p data-tx-id="b80">在下面的示例中：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+bool greater(int a, int b)
+{
+  // Order @a before @b if @a is greater than @b.
+  return a &gt; b;
+}
+
+int main()
+{
+  std::array arr{ 13, 90, 99, 5, 40, 80 };
+
+  // Pass greater to std::sort
+  std::sort(arr.begin(), arr.end(), greater);
+
+  for (int i : arr)
+  {
+    std::cout &lt;&lt; i &lt;&lt; ' ';
+  }
+
+  std::cout &lt;&lt; '\n';
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b81">输出</p>
+<pre>99 90 80 40 13 5
+</pre>
+<p data-tx-id="b82">与其把我们的 <code>greater</code> 函数改写成 lambda（这会稍微模糊它的意图），不如直接使用 <code>std::greater</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;functional&gt; // for std::greater
+
+int main()
+{
+  std::array arr{ 13, 90, 99, 5, 40, 80 };
+
+  // Pass std::greater to std::sort
+  std::sort(arr.begin(), arr.end(), std::greater{}); // note: need curly braces to instantiate object
+
+  for (int i : arr)
+  {
+    std::cout &lt;&lt; i &lt;&lt; ' ';
+  }
+
+  std::cout &lt;&lt; '\n';
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b83">输出</p>
+<pre>99 90 80 40 13 5
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b84" id="sec-7" style="clear: both">总结</p>
+<p data-tx-id="b85">与使用循环的解决方案相比，lambda 和算法库乍一看可能显得有些复杂。然而，这种组合只需几行代码就能实现非常强大的操作，而且往往比手写循环更具可读性。除此之外，算法库还提供了强大且易于使用的并行化特性，这是普通循环无法比拟的。升级使用了库函数的源代码，也比升级使用了循环的代码更容易。</p>
+<p data-tx-id="b86">lambda 非常棒，但它们并不能在所有场景下替代普通函数。对于非平凡且需要复用的逻辑，请优先使用普通函数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b87" id="sec-8" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b88">问题 #1</p>
+<p data-tx-id="b89">创建一个 <code>struct Student</code> 用于存储学生的姓名（name）和分数（points）。创建一个学生数组，并使用 <a href="https://en.cppreference.com/w/cpp/algorithm/max_element"><code>std::max_element</code></a> 找出分数最高的学生，然后打印该学生的姓名。<code>std::max_element</code> 接受列表的 <code>begin</code> 和 <code>end</code>，以及一个函数（该函数接受 2 个形参，并在第一个实参小于第二个实参时返回 <code>true</code>）。</p>
+<p data-tx-id="b90">给定以下数组</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::array&lt;Student, 8&gt; arr{
+  { { "Albert", 3 },
+    { "Ben", 5 },
+    { "Christine", 2 },
+    { "Dan", 8 }, // Dan has the most points (8).
+    { "Enchilada", 4 },
+    { "Francis", 1 },
+    { "Greg", 3 },
+    { "Hagrid", 5 } }
+};</code></pre>
+<p data-tx-id="b91">你的程序应当输出</p>
+<pre>Dan is the best student
+</pre>
+<p data-tx-id="b92"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, '显示提示', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b93">提示：</p><p></p><pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Student
+{
+  std::string_view name{};
+  int points{};
+};
+
+int main()
+{
+  constexpr std::array&lt;Student, 8&gt; arr{
+    { { "Albert", 3 },
+      { "Ben", 5 },
+      { "Christine", 2 },
+      { "Dan", 8 },
+      { "Enchilada", 4 },
+      { "Francis", 1 },
+      { "Greg", 3 },
+      { "Hagrid", 5 } }
+  };
+
+  const auto best{
+    std::max_element(arr.begin(), arr.end(), /* lambda */) // returns an iterator
+  };
+
+  std::cout &lt;&lt; best-&gt;name &lt;&lt; " is the best student\n"; // must dereference iterator to get element
+
+  return 0;
+}</code></pre></div>
+<p data-tx-id="b94"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Student
+{
+  std::string_view name{};
+  int points{};
+};
+
+int main()
+{
+  constexpr std::array&lt;Student, 8&gt; arr{
+    { { "Albert", 3 },
+      { "Ben", 5 },
+      { "Christine", 2 },
+      { "Dan", 8 },
+      { "Enchilada", 4 },
+      { "Francis", 1 },
+      { "Greg", 3 },
+      { "Hagrid", 5 } }
+  };
+
+  const auto best { // returns an iterator
+    std::max_element(arr.begin(), arr.end(), [](const auto&amp; a, const auto&amp; b) {
+      return a.points &lt; b.points;
+    })
+  };
+
+  std::cout &lt;&lt; best-&gt;name &lt;&lt; " is the best student\n"; // must dereference iterator to get element
+
+  return 0;
+}</code></pre>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b95">问题 #2</p>
+<p data-tx-id="b96">在下面的代码中使用 <code>std::sort</code> 和一个 lambda，按平均温度升序对季节进行排序。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Season
+{
+  std::string_view name{};
+  double averageTemperature{};
+};
+
+int main()
+{
+  std::array&lt;Season, 4&gt; seasons{
+    { { "Spring", 285.0 },
+      { "Summer", 296.0 },
+      { "Fall", 288.0 },
+      { "Winter", 263.0 } }
+  };
+
+  /*
+   * Use std::sort here
+   */
+
+  for (const auto&amp; season : seasons)
+  {
+    std::cout &lt;&lt; season.name &lt;&lt; '\n';
+  }
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b97">程序应当输出</p>
+<pre>Winter
+Spring
+Fall
+Summer
+</pre>
+<p data-tx-id="b98"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Season
+{
+  std::string_view name{};
+  double averageTemperature{};
+};
+
+int main()
+{
+  std::array&lt;Season, 4&gt; seasons{
+    { { "Spring", 285.0 },
+      { "Summer", 296.0 },
+      { "Fall", 288.0 },
+      { "Winter", 263.0 } }
+  };
+
+  // We can compare averageTemperature of the two arguments to
+  // sort the array.
+  std::sort(seasons.begin(), seasons.end(),
+            [](const auto&amp; a, const auto&amp; b) {
+              return a.averageTemperature &lt; b.averageTemperature;
+            });
+
+  for (const auto&amp; season : seasons)
+  {
+    std::cout &lt;&lt; season.name &lt;&lt; '\n';
+  }
+
+  return 0;
+}</code></pre>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__lambda-captures.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b99">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b100"><span class="nav-button-lesson-number">20.7</span>Lambda 捕获
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__ellipsis-and-why-to-avoid-them.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b102">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b103"><span class="nav-button-lesson-number">20.5</span>省略号（以及为何应避免使用它）
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

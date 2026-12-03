@@ -1,0 +1,282 @@
+{
+  "filename": "cpp-tutorial__class-template-specialization.html",
+  "title": "26.4 — Class template specialization",
+  "word_count": 1172,
+  "block_count": 34,
+  "translated_blocks": 34,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 5,
+      "en_text": "26.4 — Class template specialization",
+      "en_html": "26.4 — Class template specialization",
+      "zh_html": "26.4 — 类模板特化"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 47,
+      "en_text": "In the previous lesson 26.3 -- Function template specialization , we saw how it was possible to specialize functions in order to provide different functionality for specific data types.  As it turns out, it is not only possible to specialize functions, it is also possible to specialize classes!",
+      "en_html": "In the previous lesson <a href=\"cpp-tutorial__function-template-specialization.html\">26.3 -- Function template specialization</a>, we saw how it was possible to specialize functions in order to provide different functionality for specific data types.  As it turns out, it is not only possible to specialize functions, it is also possible to specialize classes!",
+      "zh_html": "在上一课 <a href=\"cpp-tutorial__function-template-specialization.html\">26.3 — 函数 template 特化</a> 中，我们了解了如何特化函数，以便为特定数据类型提供不同功能。实际上，不仅可以特化函数，也可以特化 class！"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Consider the case where you want a class that stores 8 objects.  Here’s a simplified class template to do so:",
+      "en_html": "Consider the case where you want a class that stores 8 objects.  Here’s a simplified class template to do so:",
+      "zh_html": "假设你想要一个存储 8 个对象的 class。下面是实现这一目标的简化 class template："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This example prints:",
+      "en_html": "This example prints:",
+      "zh_html": "此示例打印："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 115,
+      "en_text": "While this class is completely functional, it turns out that the implementation of Storage8<bool> is more inefficient than it needs to be.  Because all variables must have an address, and the CPU can’t address anything smaller than a byte, all variables must be at least a byte in size.  Consequently, a variable of type bool ends up using an entire byte even though technically it only needs a single bit to store its true or false value!  Thus, a bool is 1 bit of useful information and 7 bits of wasted space.  Our Storage8<bool> class, which contains 8 bool , is 1 byte worth of useful information and 7 bytes of wasted space.",
+      "en_html": "While this class is completely functional, it turns out that the implementation of <code>Storage8&lt;bool&gt;</code> is more inefficient than it needs to be.  Because all variables must have an address, and the CPU can’t address anything smaller than a byte, all variables must be at least a byte in size.  Consequently, a variable of type <code>bool</code> ends up using an entire byte even though technically it only needs a single bit to store its true or false value!  Thus, a <code>bool</code> is 1 bit of useful information and 7 bits of wasted space.  Our <code>Storage8&lt;bool&gt;</code> class, which contains 8 <code>bool</code>, is 1 byte worth of useful information and 7 bytes of wasted space.",
+      "zh_html": "虽然这个 class 功能完整，但 <code>Storage8&lt;bool&gt;</code> 的实现比必要情况更低效。由于所有变量都必须有地址，而 CPU 无法寻址小于一个字节的内容，所有变量都必须至少占一个字节。因此，<code>bool</code> 类型变量最终占据整个字节，尽管从技术上讲只需一个 bit 即可存储 true 或 false 值！于是，一个 <code>bool</code> 包含 1 bit 有用信息和 7 bit 浪费空间。包含 8 个 <code>bool</code> 的 <code>Storage8&lt;bool&gt;</code> class 有 1 字节有用信息和 7 字节浪费空间。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 129,
+      "en_text": "As it turns out, using some basic bit logic, it’s possible to compress all 8 bools into a single byte, eliminating the wasted space altogether.  However, in order to do this, we’ll need to revamp the class when used with type bool , replacing the array of 8 bool with a variable that is a single byte in size.  While we could create an entirely new class to do so, this has one major downside: we have to give it a different name.  Then the programmer has to remember that Storage8<T> is meant for non-bool types, whereas Storage8Bool (or whatever we name the new class) is meant for bool .  That’s needless complexity we’d rather avoid.  Fortunately, C++ provides us a better method: class template specialization.",
+      "en_html": "As it turns out, using some basic bit logic, it’s possible to compress all 8 bools into a single byte, eliminating the wasted space altogether.  However, in order to do this, we’ll need to revamp the class when used with type <code>bool</code>, replacing the array of 8 <code>bool</code> with a variable that is a single byte in size.  While we could create an entirely new class to do so, this has one major downside: we have to give it a different name.  Then the programmer has to remember that <code>Storage8&lt;T&gt;</code> is meant for non-bool types, whereas <code>Storage8Bool</code> (or whatever we name the new class) is meant for <code>bool</code>.  That’s needless complexity we’d rather avoid.  Fortunately, C++ provides us a better method: class template specialization.",
+      "zh_html": "事实证明，通过一些基本的位逻辑，可以将 8 个 bool 压缩到一个字节中，完全消除浪费。但为此需要在使用 <code>bool</code> 类型时改造 class，将 8 个 <code>bool</code> 组成的数组替换为一个字节大小的变量。虽然可以创建全新 class，但这有一个主要缺点：必须给它另起一个名字。然后程序员必须记住 <code>Storage8&lt;T&gt;</code> 用于非 bool 类型，而 <code>Storage8Bool</code>（或新 class 的其他名称）用于 <code>bool</code>。这是我们希望避免的不必要复杂性。幸运的是，C++ 提供了更好的方法：class template 特化。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Class template specialization",
+      "en_html": "Class template specialization",
+      "zh_html": "class template 特化"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 53,
+      "en_text": "Class template specialization allows us to specialize a template class for a particular data type (or data types, if there are multiple template parameters).  In this case, we’re going to use class template specialization to write a customized version of Storage8<bool> that will take precedence over the generic Storage8<T> class.",
+      "en_html": "Class template specialization allows us to specialize a template class for a particular data type (or data types, if there are multiple template parameters).  In this case, we’re going to use class template specialization to write a customized version of <code>Storage8&lt;bool&gt;</code> that will take precedence over the generic <code>Storage8&lt;T&gt;</code> class.",
+      "zh_html": "class template 特化允许针对特定数据类型（如果有多个 template parameter，则可以是多个数据类型）特化 template class。这里我们使用 class template 特化编写自定义的 <code>Storage8&lt;bool&gt;</code> 版本，它将优先于通用的 <code>Storage8&lt;T&gt;</code> class。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 56,
+      "en_text": "Class template specializations are treated as completely independent classes, even though they are instantiated in the same way as the templated class.  This means that we can change anything and everything about our specialization class, including the way it’s implemented and even the functions it makes public, just as if it were an independent class.",
+      "en_html": "Class template specializations are treated as completely independent classes, even though they are instantiated in the same way as the templated class.  This means that we can change anything and everything about our specialization class, including the way it’s implemented and even the functions it makes public, just as if it were an independent class.",
+      "zh_html": "class template 特化被视为完全独立的 class，尽管它们以与模板化 class 相同的方式实例化。这意味着我们可以改变特化 class 的任何内容，包括实现方式甚至公开的函数，就像它是一个独立 class 一样。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 34,
+      "en_text": "Just like all templates, the compiler must be able to see the full definition of a specialization to use it.  Also, defining a class template specialization requires the non-specialized class to be defined first.",
+      "en_html": "Just like all templates, the compiler must be able to see the full definition of a specialization to use it.  Also, defining a class template specialization requires the non-specialized class to be defined first.",
+      "zh_html": "与所有 template 一样，编译器必须能看到特化的完整定义才能使用它。此外，定义 class template 特化前必须先定义未特化的 class。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Here’s an example of a specialized Storage8<bool> class:",
+      "en_html": "Here’s an example of a specialized <code>Storage8&lt;bool&gt;</code> class:",
+      "zh_html": "下面是特化的 <code>Storage8&lt;bool&gt;</code> class 的例子："
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 59,
+      "en_text": "First, note that our specialized class template starts off with template<> .  The template keyword tells the compiler that what follows is a template, and the empty angle braces means that there aren’t any template parameters.  In this case, there aren’t any template parameters because we’re replacing the only template parameter ( T ) with a specific type ( bool ).",
+      "en_html": "First, note that our specialized class template starts off with <code>template&lt;&gt;</code>.  The template keyword tells the compiler that what follows is a template, and the empty angle braces means that there aren’t any template parameters.  In this case, there aren’t any template parameters because we’re replacing the only template parameter (<code>T</code>) with a specific type (<code>bool</code>).",
+      "zh_html": "首先注意，特化的 class template 以 <code>template&lt;&gt;</code> 开头。template 关键字告诉编译器后面是 template，空尖括号表示没有模板参数。这里没有模板参数，因为我们将唯一的模板参数（<code>T</code>）替换为了特定类型（<code>bool</code>）。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Next, we add <bool> to the class name to denote that we’re specializing a bool version of class Storage8 .",
+      "en_html": "Next, we add <code>&lt;bool&gt;</code> to the class name to denote that we’re specializing a <code>bool</code> version of <code>class Storage8</code>.",
+      "zh_html": "接下来，在 class 名称后添加 <code>&lt;bool&gt;</code>，表示我们正在特化 <code>class Storage8</code> 的 <code>bool</code> 版本。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 50,
+      "en_text": "All of the other changes are just class implementation details.  You do not need to understand how the bit-logic works in order to use the class (though you can review O.2 -- Bitwise operators if you want to figure it out, but need a refresher on how bitwise operators work).",
+      "en_html": "All of the other changes are just class implementation details.  You do not need to understand how the bit-logic works in order to use the class (though you can review <a href=\"cpp-tutorial__bitwise-operators.html\">O.2 -- Bitwise operators</a> if you want to figure it out, but need a refresher on how bitwise operators work).",
+      "zh_html": "其余所有变化都是 class 实现细节。使用该 class 不需要理解位逻辑的工作方式；如果想弄明白但需要复习按位运算符，可以查看 <a href=\"cpp-tutorial__bitwise-operators.html\">O.2 — 按位运算符</a>。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Note that this specialization class utilizes a std::uint8_t (1 byte unsigned int) instead of an array of 8 bool (8 bytes).",
+      "en_html": "Note that this specialization class utilizes a <code>std::uint8_t</code> (1 byte unsigned int) instead of an array of 8 <code>bool</code> (8 bytes).",
+      "zh_html": "注意，该特化 class 使用 <code>std::uint8_t</code>（1 字节 unsigned int），而不是 8 个 <code>bool</code> 组成的数组（8 字节）。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 95,
+      "en_text": "Now, when we instantiate an object type Storage<T> , where T is not a bool , we’ll get a version stenciled from the generic templated Storage8<T> class.  When we instantiate an object of type Storage8<bool> , we’ll get the specialized version we just created.  Note that we have kept the publicly exposed interface of both classes the same -- while C++ gives us free reign to add, remove, or change functions of Storage8<bool> as we see fit, keeping a consistent interface means the programmer can use either class in exactly the same manner.",
+      "en_html": "Now, when we instantiate an object type <code>Storage&lt;T&gt;</code>, where <code>T</code> is not a <code>bool</code>, we’ll get a version stenciled from the generic templated <code>Storage8&lt;T&gt;</code> class.  When we instantiate an object of type <code>Storage8&lt;bool&gt;</code>, we’ll get the specialized version we just created.  Note that we have kept the publicly exposed interface of both classes the same -- while C++ gives us free reign to add, remove, or change functions of <code>Storage8&lt;bool&gt;</code> as we see fit, keeping a consistent interface means the programmer can use either class in exactly the same manner.",
+      "zh_html": "现在，当我们实例化类型为 <code>Storage&lt;T&gt;</code> 的对象且 <code>T</code> 不是 <code>bool</code> 时，会得到从通用模板化 <code>Storage8&lt;T&gt;</code> class 生成的版本。实例化 <code>Storage8&lt;bool&gt;</code> 类型的对象时，会得到刚创建的特化版本。注意，我们保持了两个 class 的公开接口相同：虽然 C++ 允许我们根据需要自由添加、移除或更改 <code>Storage8&lt;bool&gt;</code> 的函数，但保持一致的接口意味着程序员可以以完全相同的方式使用两个 class。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 21,
+      "en_text": "As you might expect, this prints the same result as the previous example that used the non-specialized version of Storage8<bool> :",
+      "en_html": "As you might expect, this prints the same result as the previous example that used the non-specialized version of <code>Storage8&lt;bool&gt;</code>:",
+      "zh_html": "正如你所期望的，这会打印与之前使用未特化的 <code>Storage8&lt;bool&gt;</code> 版本的例子相同的结果："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Specializing member functions",
+      "en_html": "Specializing member functions",
+      "zh_html": "特化成员函数"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 8,
+      "en_text": "In the previous lesson, we introduced this example:",
+      "en_html": "In the previous lesson, we introduced this example:",
+      "zh_html": "上一课中我们介绍了这个例子："
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Our desire is to specialize the print() function so that it prints doubles in scientific notation.  Using class template specialization, we could define a specialized class for Storage<double> :",
+      "en_html": "Our desire is to specialize the <code>print()</code> function so that it prints doubles in scientific notation.  Using class template specialization, we could define a specialized class for <code>Storage&lt;double&gt;</code>:",
+      "zh_html": "我们希望特化 <code>print()</code> 函数，使其以科学计数法打印 double。使用 class template 特化，可以为 <code>Storage&lt;double&gt;</code> 定义一个特化 class："
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 24,
+      "en_text": "However, note how much redundancy there is here.  We’ve duplicated an entire class definition just so that we can change one member function!",
+      "en_html": "However, note how much redundancy there is here.  We’ve duplicated an entire class definition just so that we can change one member function!",
+      "zh_html": "但注意这里有多少重复：我们复制了整个 class 定义，只是为了修改一个成员函数！"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 50,
+      "en_text": "Fortunately, we can do better.  C++ does not require us to explicitly specialize Storage<double> to explicitly specialize Storage<double>::print() .  Instead, we can let the compiler implicitly specialize Storage<double> from Storage<T> , and provide an explicit specialization of just Storage<double>::print() !  Here’s what that looks like:",
+      "en_html": "Fortunately, we can do better.  C++ does not require us to explicitly specialize <code>Storage&lt;double&gt;</code> to explicitly specialize <code>Storage&lt;double&gt;::print()</code>.  Instead, we can let the compiler implicitly specialize <code>Storage&lt;double&gt;</code> from <code>Storage&lt;T&gt;</code>, and provide an explicit specialization of just <code>Storage&lt;double&gt;::print()</code>!  Here’s what that looks like:",
+      "zh_html": "幸运的是，我们可以做得更好。C++ 不要求显式特化 <code>Storage&lt;double&gt;</code> 才能显式特化 <code>Storage&lt;double&gt;::print()</code>。我们可以让编译器从 <code>Storage&lt;T&gt;</code> 隐式特化 <code>Storage&lt;double&gt;</code>，然后只提供 <code>Storage&lt;double&gt;::print()</code> 的显式特化！具体如下："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 3,
+      "en_text": "That’s it!",
+      "en_html": "That’s it!",
+      "zh_html": "这样就完成了！"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 39,
+      "en_text": "As noted in the prior lesson ( 26.3 -- Function template specialization ), explicit function specializations are not implicitly inline, so we should mark our specialization of Storage<double>::print() as inline if it is defined it in a header file.",
+      "en_html": "As noted in the prior lesson (<a href=\"cpp-tutorial__function-template-specialization.html\">26.3 -- Function template specialization</a>), explicit function specializations are not implicitly inline, so we should mark our specialization of <code>Storage&lt;double&gt;::print()</code> as inline if it is defined it in a header file.",
+      "zh_html": "如上一课（<a href=\"cpp-tutorial__function-template-specialization.html\">26.3 — 函数 template 特化</a>）所述，显式函数特化不会隐式成为 inline，因此如果在头文件中定义 <code>Storage&lt;double&gt;::print()</code> 的特化，应将其标记为 inline。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Where to define class template specializations",
+      "en_html": "Where to define class template specializations",
+      "zh_html": "class template 特化应定义在哪里"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 45,
+      "en_text": "In order to use a specialization, the compiler must be able to see the full definition of both the non-specialized class and the specialized class.  If the compiler can only see the definition of the non-specialized class, it will use that instead of the specialization.",
+      "en_html": "In order to use a specialization, the compiler must be able to see the full definition of both the non-specialized class and the specialized class.  If the compiler can only see the definition of the non-specialized class, it will use that instead of the specialization.",
+      "zh_html": "要使用特化，编译器必须能够看到未特化 class 和特化 class 的完整定义。如果编译器只能看到未特化 class 的定义，就会使用它而不是特化。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 52,
+      "en_text": "For this reason, specialized classes and functions are often defined in a header file just below the definition of the non-specialized class, so that including a single header includes both the non-specialized class and any specializations.  This ensures the specialization can always be seen whenever the non-specialized class can also be seen.",
+      "en_html": "For this reason, specialized classes and functions are often defined in a header file just below the definition of the non-specialized class, so that including a single header includes both the non-specialized class and any specializations.  This ensures the specialization can always be seen whenever the non-specialized class can also be seen.",
+      "zh_html": "因此，特化的 class 和函数通常定义在头文件中未特化 class 的定义正下方，这样包含一个头文件就能同时包含未特化 class 及其所有特化。这样确保只要能够看到未特化 class，就总能看到特化。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 46,
+      "en_text": "If a specialization is only required in a single translation unit, it can be defined in the source file for that translation unit.  Because other translation units will not be able to see the definition of the specialization, they will continue to use the non-specialized version.",
+      "en_html": "If a specialization is only required in a single translation unit, it can be defined in the source file for that translation unit.  Because other translation units will not be able to see the definition of the specialization, they will continue to use the non-specialized version.",
+      "zh_html": "如果仅有一个 translation unit 需要某个特化，可以在该 translation unit 的源文件中定义它。由于其他 translation unit 无法看到该特化的定义，它们会继续使用未特化版本。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 105,
+      "en_text": "Be wary of putting a specialization in its own separate header file, with the intent of including the specialization’s header in any translation unit where the specialization is desired.  It’s a bad idea to design code that transparently changes behavior based on the presence or absence of a header file.  For example, if you intend to use the specialization but forget to include the header of the specialization, you may end up using the non-specialized version instead.  If you intend to use the non-specialization, you may end up using the specialization anyway if some other header includes the specialization as a transitive include.",
+      "en_html": "Be wary of putting a specialization in its own separate header file, with the intent of including the specialization’s header in any translation unit where the specialization is desired.  It’s a bad idea to design code that transparently changes behavior based on the presence or absence of a header file.  For example, if you intend to use the specialization but forget to include the header of the specialization, you may end up using the non-specialized version instead.  If you intend to use the non-specialization, you may end up using the specialization anyway if some other header includes the specialization as a transitive include.",
+      "zh_html": "应谨慎将特化放在单独的头文件中，再打算在需要它的各个 translation unit 中包含该头文件。设计依赖头文件有无而悄然改变行为的代码是个坏主意。例如，如果你想使用特化，却忘记包含其头文件，可能最终会使用未特化版本。如果你想使用未特化版本，但其他头文件传递性地包含了该特化，最终也可能使用特化版本。"
+    },
+    {
+      "id": "b29",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b30",
+      "tag": "div",
+      "words": 5,
+      "en_text": "26.5 Partial template specialization",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">26.5</span>Partial template specialization\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">26.5</span>template 偏特化"
+    },
+    {
+      "id": "b31",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b32",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b33",
+      "tag": "div",
+      "words": 5,
+      "en_text": "26.3 Function template specialization",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">26.3</span>Function template specialization\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">26.3</span>函数 template 特化"
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "filename": "cpp-tutorial__rethrowing-exceptions.html",
+  "title": "27.6 — Rethrowing exceptions",
+  "word_count": 669,
+  "block_count": 31,
+  "translated_blocks": 31,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "27.6 — Rethrowing exceptions",
+      "en_html": "27.6 — Rethrowing exceptions",
+      "zh_html": "27.6 — 重新抛出异常"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Occasionally you may run into a case where you want to catch an exception, but not want to (or have the ability to) fully handle it at the point where you catch it.  This is common when you want to log an error, but pass the issue along to the caller to actually handle.",
+      "en_html": "Occasionally you may run into a case where you want to catch an exception, but not want to (or have the ability to) fully handle it at the point where you catch it.  This is common when you want to log an error, but pass the issue along to the caller to actually handle.",
+      "zh_html": "有时你可能希望捕获异常，却不希望或无法在捕获位置完全处理它。这在希望记录错误，但将问题传给调用方实际处理时很常见。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 15,
+      "en_text": "When a function can use a return code, this is simple.  Consider the following example:",
+      "en_html": "When a function can use a return code, this is simple.  Consider the following example:",
+      "zh_html": "当函数可以使用返回码时，这很简单。考虑以下示例："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 50,
+      "en_text": "In the above code snippet, the function is tasked with creating a Database object, opening the database, and returning the Database object.  In the case where something goes wrong (e.g. the wrong filename is passed in), the exception handler logs an error, and then reasonably returns a null pointer.",
+      "en_html": "In the above code snippet, the function is tasked with creating a Database object, opening the database, and returning the Database object.  In the case where something goes wrong (e.g. the wrong filename is passed in), the exception handler logs an error, and then reasonably returns a null pointer.",
+      "zh_html": "在上面的代码片段中，函数负责创建 Database 对象、打开数据库并返回该对象。如果出现问题（例如传入错误的文件名），异常 handler 会记录错误，然后合理地返回空指针。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Now consider the following function:",
+      "en_html": "Now consider the following function:",
+      "zh_html": "现在考虑以下函数："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 20,
+      "en_text": "In the case where this function succeeds, it returns an integer value -- any integer value could be a valid value.",
+      "en_html": "In the case where this function succeeds, it returns an integer value -- any integer value could be a valid value.  ",
+      "zh_html": "该函数成功时返回整数值，而任何整数都可能是有效值。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 74,
+      "en_text": "But what about the case where something goes wrong with getIntValue()?  In that case, getIntValue() will throw an integer exception, which will be caught by the catch block in getIntValueFromDatabase(), which will log the error.  But then how do we tell the caller of getIntValueFromDatabase() that something went wrong?  Unlike the top example, there isn’t a good return code we can use here (because any integer return value could be a valid one).",
+      "en_html": "But what about the case where something goes wrong with getIntValue()?  In that case, getIntValue() will throw an integer exception, which will be caught by the catch block in getIntValueFromDatabase(), which will log the error.  But then how do we tell the caller of getIntValueFromDatabase() that something went wrong?  Unlike the top example, there isn’t a good return code we can use here (because any integer return value could be a valid one).",
+      "zh_html": "但如果 getIntValue() 出现问题呢？此时 getIntValue() 会抛出整数异常，由 getIntValueFromDatabase() 中的 catch block 捕获并记录错误。但接下来如何告诉 getIntValueFromDatabase() 的调用方出了问题？与上面的例子不同，这里没有合适的返回码可用，因为任何整数返回值都可能有效。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Throwing a new exception",
+      "en_html": "<strong>Throwing a new exception</strong>",
+      "zh_html": "<strong>抛出新的异常</strong>"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 9,
+      "en_text": "One obvious solution is to throw a new exception.",
+      "en_html": "One obvious solution is to throw a new exception.",
+      "zh_html": "一个显而易见的解决方法是抛出新的异常。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 86,
+      "en_text": "In the example above, the program catches the int exception from getIntValue(), logs the error, and then throws a new exception with char value ‘q’.  Although it may seem weird to throw an exception from a catch block, this is allowed.  Remember, only exceptions thrown within a try block are eligible to be caught.  This means that an exception thrown within a catch block will not be caught by the catch block it’s in.  Instead, it will be propagated up the stack to the caller.",
+      "en_html": "In the example above, the program catches the int exception from getIntValue(), logs the error, and then throws a new exception with char value ‘q’.  Although it may seem weird to throw an exception from a catch block, this is allowed.  Remember, only exceptions thrown within a try block are eligible to be caught.  This means that an exception thrown within a catch block will not be caught by the catch block it’s in.  Instead, it will be propagated up the stack to the caller.",
+      "zh_html": "在上面的例子中，程序捕获来自 getIntValue() 的 int 异常，记录错误，然后抛出值为 ‘q’ 的新 char 异常。虽然从 catch block 抛出异常看起来可能奇怪，但这是允许的。记住，只有 try block 内抛出的异常才能被捕获。这意味着在 catch block 内抛出的异常不会被它所在的 catch block 捕获，而是沿调用栈向上传播到调用方。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 30,
+      "en_text": "The exception thrown from the catch block can be an exception of any type -- it doesn’t need to be the same type as the exception that was just caught.",
+      "en_html": "The exception thrown from the catch block can be an exception of any type -- it doesn’t need to be the same type as the exception that was just caught.",
+      "zh_html": "从 catch block 抛出的异常可以是任何类型，不需要与刚捕获的异常类型相同。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Rethrowing an exception (the wrong way)",
+      "en_html": "<strong>Rethrowing an exception (the wrong way)</strong>",
+      "zh_html": "<strong>重新抛出错误方法（exception）</strong>"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Another option is to rethrow the same exception.  One way to do this is as follows:",
+      "en_html": "Another option is to rethrow the same exception.  One way to do this is as follows:",
+      "zh_html": "另一种选择是重新抛出相同的异常。一种做法如下："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 52,
+      "en_text": "Although this works, this method has a couple of downsides.  First, this doesn’t throw the exact same exception as the one that is caught -- rather, it throws a copy-initialized copy of variable exception.  Although the compiler is free to elide the copy, it may not, so this could be less performant.",
+      "en_html": "Although this works, this method has a couple of downsides.  First, this doesn’t throw the exact same exception as the one that is caught -- rather, it throws a copy-initialized copy of variable exception.  Although the compiler is free to elide the copy, it may not, so this could be less performant.",
+      "zh_html": "虽然这样有效，但有几个缺点。首先，抛出的不是与捕获对象完全相同的异常，而是通过 copy 初始化从变量异常创建的副本。虽然编译器可以省略复制，但也可能不省略，因此性能可能较低。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 9,
+      "en_text": "But significantly, consider what happens in the following case:",
+      "en_html": "But significantly, consider what happens in the following case:",
+      "zh_html": "更重要的是，考虑以下情况下会发生什么："
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 71,
+      "en_text": "In this case, getIntValue() throws a Derived object, but the catch block is catching a Base reference.  This is fine, as we know we can have a Base reference to a Derived object.  However, when we throw an exception, the thrown exception is copy-initialized from variable exception.  Variable exception has type Base, so the copy-initialized exception also has type Base (not Derived!).  In other words, our Derived object has been sliced!",
+      "en_html": "In this case, getIntValue() throws a Derived object, but the catch block is catching a Base reference.  This is fine, as we know we can have a Base reference to a Derived object.  However, when we throw an exception, the thrown exception is copy-initialized from variable exception.  Variable exception has type Base, so the copy-initialized exception also has type Base (not Derived!).  In other words, our Derived object has been sliced!",
+      "zh_html": "这里 getIntValue() 抛出一个 Derived 对象，但 catch block 捕获的是 Base 引用。这没有问题，因为我们知道可以用 Base 引用指向 Derived 对象。但抛出异常时，被抛出的异常是从变量异常通过 copy 初始化创建的。变量异常的类型是 Base，因此复制初始化的异常类型也是 Base，而不是 Derived！换句话说，我们的 Derived 对象被切片了！"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 8,
+      "en_text": "You can see this in the following program:",
+      "en_html": "You can see this in the following program:",
+      "zh_html": "可以在下面的程序中看到这一点："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "打印结果："
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 24,
+      "en_text": "The fact that the second line indicates that Base is actually a Base rather than a Derived proves that the Derived object was sliced.",
+      "en_html": "The fact that the second line indicates that Base is actually a Base rather than a Derived proves that the Derived object was sliced.",
+      "zh_html": "第二行表明 Base 实际上是 Base 而非 Derived，证明 Derived 对象已被切片。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Rethrowing an exception (the right way)",
+      "en_html": "<strong>Rethrowing an exception (the right way)</strong>",
+      "zh_html": "<strong>重新抛出正确方法（exception）</strong>"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 37,
+      "en_text": "Fortunately, C++ provides a way to rethrow the exact same exception as the one that was just caught.  To do so, simply use the throw keyword from within the catch block (with no associated variable), like so:",
+      "en_html": "Fortunately, C++ provides a way to rethrow the exact same exception as the one that was just caught.  To do so, simply use the throw keyword from within the catch block (with no associated variable), like so:",
+      "zh_html": "幸运的是，C++ 提供了一种重新抛出刚捕获的完全相同异常的方法。只需在 catch block 内单独使用 throw 关键字，不关联任何变量，如下："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "打印结果："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 39,
+      "en_text": "This throw keyword that doesn’t appear to throw anything in particular actually re-throws the exact same exception that was just caught.  No copies are made, meaning we don’t have to worry about performance killing copies or slicing.",
+      "en_html": "This throw keyword that doesn’t appear to throw anything in particular actually re-throws the exact same exception that was just caught.  No copies are made, meaning we don’t have to worry about performance killing copies or slicing.",
+      "zh_html": "这个看似没有抛出任何具体内容的 throw 关键字，实际上重新抛出了刚捕获的完全相同的异常。它不创建副本，因此无需担心影响性能的复制或切片。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 14,
+      "en_text": "If rethrowing an exception is required, this method should be preferred over the alternatives.",
+      "en_html": "If rethrowing an exception is required, this method should be preferred over the alternatives.",
+      "zh_html": "如果需要重新抛出异常，应优先使用此方法，而不是其他方法。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Rule",
+      "en_html": "Rule",
+      "zh_html": "规则"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 11,
+      "en_text": "When rethrowing the same exception, use the throw keyword by itself",
+      "en_html": "When rethrowing the same exception, use the throw keyword by itself\n",
+      "zh_html": "重新抛出同一个异常时，单独使用 throw 关键字。"
+    },
+    {
+      "id": "b26",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b27",
+      "tag": "div",
+      "words": 5,
+      "en_text": "27.7 Function try blocks",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.7</span>Function try blocks\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.7</span>函数 try block"
+    },
+    {
+      "id": "b28",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b29",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b30",
+      "tag": "div",
+      "words": 6,
+      "en_text": "27.5 Exceptions, classes, and inheritance",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.5</span>Exceptions, classes, and inheritance\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.5</span>异常、class 与继承"
+    }
+  ]
+}

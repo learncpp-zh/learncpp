@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>27.8 — 异常的风险和缺点 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/exception-dangers-and-downsides/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">27.8 — 异常的风险和缺点</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">与几乎所有有好处的事物一样，异常也有一些潜在缺点。本文并非要全面覆盖，而是指出使用异常或决定是否使用时应考虑的一些主要问题。</p>
+<p data-tx-id="b2"><strong>清理资源</strong></p>
+<p data-tx-id="b3">新程序员使用异常时遇到的最大问题之一，是发生异常时如何清理资源。考虑以下示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+try
+{
+    openFile(filename);
+    writeFile(filename, data);
+    closeFile(filename);
+}
+catch (const FileException&amp; exception)
+{
+    std::cerr &lt;&lt; "Failed to write to file: " &lt;&lt; exception.what() &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b4">如果 WriteFile() 失败并抛出 FileException，会发生什么？此时我们已打开文件，而控制流跳转到 FileException handler，后者打印错误并退出。注意文件从未关闭！应将此示例改写为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+try
+{
+    openFile(filename);
+    writeFile(filename, data);
+}
+catch (const FileException&amp; exception)
+{
+    std::cerr &lt;&lt; "Failed to write to file: " &lt;&lt; exception.what() &lt;&lt; '\n';
+}
+
+// Make sure file is closed
+closeFile(filename);</code></pre>
+<p data-tx-id="b5">处理动态分配的内存时，这类错误经常以另一种形式出现：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+try
+{
+    auto* john { new Person{ "John", 18, PERSON_MALE } };
+    processPerson(john);
+    delete john;
+}
+catch (const PersonException&amp; exception)
+{
+    std::cerr &lt;&lt; "Failed to process person: " &lt;&lt; exception.what() &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b6">如果 processPerson() 抛出异常，控制流会跳转到 catch handler，因此 john 永远不会被释放！这个例子比前一个稍微棘手：由于 john 是 try block 的局部变量，try block 退出时它就离开作用域。这意味着异常 handler 根本无法访问它已被销毁（john），因此无法释放内存。</p>
+<p data-tx-id="b7">不过有两种相对简单的方法解决。首先，在 try block 之外声明 john，使其不会在 try block 退出时离开作用域：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+Person* john{ nullptr };
+
+try
+{
+    john = new Person("John", 18, PERSON_MALE);
+    processPerson(john);
+}
+catch (const PersonException&amp; exception)
+{
+    std::cerr &lt;&lt; "Failed to process person: " &lt;&lt; exception.what() &lt;&lt; '\n';
+}
+
+delete john;</code></pre>
+<p data-tx-id="b8">由于 john 在 try block 之外声明，因此在 try block 和 catch handler 中都可以访问。这意味着 catch handler 可以正确清理。</p>
+<p data-tx-id="b9">第二种方法是使用一个 class 的局部变量，该 class 知道如何在离开作用域时自行清理，通常称为“smart pointer”。标准库提供了可用于此目的的 std::unique_ptr。<strong>std::unique_ptr</strong> 是保存指针的 template class，并在离开作用域时将其释放。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;memory&gt; // for std::unique_ptr
+
+try
+{
+    auto* john { new Person("John", 18, PERSON_MALE) };
+    std::unique_ptr&lt;Person&gt; upJohn { john }; // upJohn now owns john
+
+    ProcessPerson(john);
+
+    // when upJohn goes out of scope, it will delete john
+}
+catch (const PersonException&amp; exception)
+{
+    std::cerr &lt;&lt; "Failed to process person: " &lt;&lt; exception.what() &lt;&lt; '\n';
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b10">相关内容</p>
+<p data-tx-id="b11">我们在第 <a href="cpp-tutorial__stdunique_ptr.html">22.5 课——std::unique_ptr</a> 中介绍 <code>std::unique_ptr</code>。</p></div>
+<p data-tx-id="b12">只要可能，最佳选择是优先在栈上分配实现 RAII 的对象，即构造时自动分配资源、析构时释放资源。这样，无论管理资源的对象出于何种原因离开作用域，它都会按需自动释放资源，我们就不必担心这些事情！</p>
+<p data-tx-id="b13"><strong>异常与析构函数</strong></p>
+<p data-tx-id="b14">与构造函数不同，抛出异常可以是表明对象创建失败的有用方式；析构函数中则<em>绝不</em>应抛出异常。</p>
+<p data-tx-id="b15">问题发生在栈展开期间从析构函数抛出异常时。如果发生这种情况，编译器不知道应该继续栈展开还是处理新异常。最终结果是程序立即终止。</p>
+<p data-tx-id="b16">因此，最好的做法是在析构函数中完全避免使用异常，改为向日志文件写入消息。</p>
+<div class="cpp-note cpp-lightpurplebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b17">规则</p>
+<p data-tx-id="b18">如果在栈展开期间从析构函数抛出异常，程序会停止。</p></div>
+<p data-tx-id="b19"><strong>性能方面的考虑</strong></p>
+<p data-tx-id="b20">异常确实需要付出少量性能代价。它会增加可执行文件的大小，也可能因为必须进行额外检查而导致运行变慢。但异常的主要性能开销发生在实际抛出异常时。此时必须展开调用栈并找到适当的异常 handler，这是一项相对昂贵的操作。</p>
+<p data-tx-id="b21">另外，一些现代计算机架构支持称为 zero-cost 异常的模型。如果支持，zero-cost 异常在无错误情况下没有额外运行时成本，而这正是我们最关心性能的情况。但在发现异常时，它的代价甚至更大。</p>
+<p data-tx-id="b22"><strong>那么什么时候应该使用异常？</strong></p>
+<p data-tx-id="b23">当以下条件全部成立时，最适合使用异常处理：</p>
+<ul>
+<li data-tx-id="b24">被处理的错误很可能只会偶尔发生。</li>
+<li data-tx-id="b25">错误严重，否则执行无法继续。</li>
+<li data-tx-id="b26">无法在错误发生的位置处理它。</li>
+<li data-tx-id="b27">没有其他合适的方法将错误码返回给调用方。</li>
+</ul>
+<p data-tx-id="b28">例如，假设你编写了一个函数，期望用户传入磁盘上的文件名。函数会打开该文件、读取一些数据、关闭文件并向调用方返回结果。现在假设用户传入不存在的文件名或 null 字符串。这适合使用异常吗？</p>
+<p data-tx-id="b29">此时上面前两条显然满足：这种情况不常发生，而函数没有数据可用时无法计算结果。函数也无法处理错误，因为重新提示用户输入文件名不是它的职责，而且根据程序设计，这甚至可能不合适。第四条是关键：是否有其他合适方法将错误码返回给调用方？这取决于程序的细节。如果有，例如可以返回空指针或表示失败的状态码，那可能是更好的选择。如果没有，使用异常就是合理的。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__exception-specifications-and-noexcept.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b30">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b31"><span class="nav-button-lesson-number">27.9</span>异常 specification 和 noexcept</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__function-try-blocks.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b33">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b34"><span class="nav-button-lesson-number">27.7</span>函数 try block</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

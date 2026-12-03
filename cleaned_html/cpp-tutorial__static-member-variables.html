@@ -1,0 +1,238 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">15.6 — Static member variables</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In the lesson <a href="cpp-tutorial__introduction-to-global-variables.html">7.4 -- Introduction to global variables</a>, we introduced global variables, and in lesson <a href="cpp-tutorial__static-local-variables.html">7.11 -- Static local variables</a>, we introduced static local variables.  Both of these types of variables have static duration, meaning they are created at the start of the program, and destroyed at the end of the program.  Such variables keep their values even if they go out of scope.</p>
+<p data-tx-id="b2">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int generateID()
+{
+    static int s_id{ 0 }; // static local variable
+    return ++s_id;
+}
+
+int main()
+{
+    std::cout &lt;&lt; generateID() &lt;&lt; '\n';
+    std::cout &lt;&lt; generateID() &lt;&lt; '\n';
+    std::cout &lt;&lt; generateID() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">This program prints:</p>
+<pre>1
+2
+3
+</pre>
+<p data-tx-id="b4">Note that static local variable <code>s_id</code> has kept its value across multiple function calls.</p>
+<p data-tx-id="b5">Class types bring two more uses for the <code>static</code> keyword: static member variables, and static member functions.  Fortunately, these uses are fairly straightforward.  We’ll talk about static member variables in this lesson, and static member functions in the next.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" style="clear: both">Static member variables</p>
+<p data-tx-id="b7">Before we go into the static keyword as applied to member variables, first consider the following class:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Something
+{
+    int value{ 1 };
+};
+
+int main()
+{
+    Something first{};
+    Something second{};
+    
+    first.value = 2;
+
+    std::cout &lt;&lt; first.value &lt;&lt; '\n';
+    std::cout &lt;&lt; second.value &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">When we instantiate a class object, each object gets its own copy of all normal member variables.  In this case, because we have declared two <code>Something</code> class objects, we end up with two copies of <code>value</code>: <code>first.value</code>, and <code>second.value</code>.  <code>first.value</code> is distinct from <code>second.value</code>.  Consequently, the program above prints:</p>
+<pre>2
+1
+</pre>
+<p data-tx-id="b9">Member variables of a class can be made static by using the <code>static</code> keyword.  Unlike normal member variables, <strong>static member variables</strong> are shared by all objects of the class.  Consider the following program, similar to the above:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Something
+{
+    static int s_value; // declare s_value as static (initializer moved below)
+};
+
+int Something::s_value{ 1 }; // define and initialize s_value to 1 (we'll discuss this section below)
+
+int main()
+{
+    Something first{};
+    Something second{};
+
+    first.s_value = 2;
+
+    std::cout &lt;&lt; first.s_value &lt;&lt; '\n';
+    std::cout &lt;&lt; second.s_value &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b10">This program produces the following output:</p>
+<pre>2
+2
+</pre>
+<p data-tx-id="b11">Because <code>s_value</code> is a static member variable, <code>s_value</code> is shared between all objects of the class.  Consequently, <code>first.s_value</code> is the same variable as <code>second.s_value</code>.  The above program shows that the value we set using <code>first</code> can be accessed using <code>second</code>!</p>
+<p class="cpp-section cpp-topline" data-tx-id="b12" style="clear: both">Static members are not associated with class objects</p>
+<p data-tx-id="b13">Although you can access static members through objects of the class (as shown with <code>first.s_value</code> and <code>second.s_value</code> in the example above), static members exist even if no objects of the class have been instantiated!  This makes sense: they are created at the start of the program and destroyed at the end of the program, so their lifetime is not bound to a class object like a normal member.</p>
+<p data-tx-id="b14">Essentially, static members are global variables that live inside the scope region of the class.  There is very little difference between a static member of a class and a normal variable inside a namespace.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">Key insight</p>
+<p data-tx-id="b16">Static members are global variables that live inside the scope region of the class.
+</p></div>
+<p data-tx-id="b17">Because static member <code>s_value</code> exists independently of any class objects, it can be accessed directly using the class name and the scope resolution operator (in this case, <code>Something::s_value</code>):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Something
+{
+public:
+    static int s_value; // declare s_value as static
+};
+
+int Something::s_value{ 1 }; // define and initialize s_value to 1 (we'll discuss this section below)
+
+int main()
+{
+    // note: we're not instantiating any objects of type Something
+
+    Something::s_value = 2;
+    std::cout &lt;&lt; Something::s_value &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">In the above snippet, <code>s_value</code> is referenced by class name <code>Something</code> rather than through an object.  Note that we have not even instantiated an object of type <code>Something</code>, but we are still able to access and use <code>Something::s_value</code>.  This is the preferred method for accessing static members.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">Best practice</p>
+<p data-tx-id="b20">Access static members using the class name and the scope resolution operator (::).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b21" style="clear: both">Defining and initializing static member variables</p>
+<p data-tx-id="b22">When we declare a static member variable inside a class type, we’re telling the compiler about the existence of a static member variable, but not actually defining it (much like a forward declaration).  Because static member variables are essentially global variables, you must explicitly define (and optionally initialize) the static member outside of the class, in the global scope.</p>
+<p data-tx-id="b23">In the example above, we do so via this line:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int Something::s_value{ 1 }; // define and initialize s_value to 1</code></pre>
+<p data-tx-id="b24">This line serves two purposes: it instantiates the static member variable (just like a global variable), and initializes it.  In this case, we’re providing the initialization value <code>1</code>.  If no initializer is provided, static member variables are zero-initialized by default.</p>
+<p data-tx-id="b25">Note that this static member definition is not subject to access controls: you can define and initialize the value even if it’s declared as private (or protected) in the class (as definitions are not considered to be a form of access).</p>
+<p data-tx-id="b26">For non-template classes, if the class is defined in a header (.h) file, the static member definition is usually placed in the associated code file for the class (e.g. <code>Something.cpp</code>).  Alternatively, the member can also be defined as <code>inline</code> and placed below the class definition in the header (this is useful for header-only libraries).  If the class is defined in a source (.cpp) file, the static member definition is usually placed directly underneath the class.  Do not put the static member definition in a header file (much like a global variable, if that header file gets included more than once, you’ll end up with multiple definitions, which will cause a linker error).</p>
+<p data-tx-id="b27">For template classes, the (templated) static member definition is typically placed directly underneath the template class definition in the header file (this doesn’t violate the ODR because such definitions are implicitly inline).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b28" style="clear: both">Initialization of static member variables inside the class definition</p>
+<p data-tx-id="b29">There are a few shortcuts to the above.  First, when the static member is a constant integral type (which includes <code>char</code> and <code>bool</code>) or a const enum, the static member can be initialized inside the class definition:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Whatever
+{
+public:
+    static const int s_value{ 4 }; // a static const int can be defined and initialized directly
+};</code></pre>
+<p data-tx-id="b30">In the above example, because the static member variable is a const int, no explicit definition line is needed.  This shortcut is allowed because these specific const types are compile-time constants.</p>
+<p data-tx-id="b31">In lesson <a href="cpp-tutorial__sharing-global-constants-across-multiple-files-using-inline-variables.html">7.10 -- Sharing global constants across multiple files (using inline variables)</a>, we introduced inline variables, which are variables that are allowed to have multiple definitions.  C++17 allows static members to be inline variables:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Whatever
+{
+public:
+    static inline int s_value{ 4 }; // a static inline variable can be defined and initialized directly
+};</code></pre>
+<p data-tx-id="b32">Such variables can be initialized inside the class definition regardless of whether they are constant or not.  This is the preferred method of defining and initializing static members.</p>
+<p data-tx-id="b33">Because <code>constexpr</code> members are implicitly inline (as of C++17), static <code>constexpr</code> members can also be initialized inside the class definition without explicit use of the <code>inline</code> keyword:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
+
+class Whatever
+{
+public:
+    static constexpr double s_value{ 2.2 }; // ok
+    static constexpr std::string_view s_view{ "Hello" }; // this even works for classes that support constexpr initialization
+};</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">Best practice</p>
+<p data-tx-id="b35">Make your static members <code>inline</code> or <code>constexpr</code> so they can be initialized inside the class definition.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b36" style="clear: both">An example of static member variables</p>
+<p data-tx-id="b37">Why use static variables inside classes?  One use is to assign a unique ID to every instance of the class.  Here’s an example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Something
+{
+private:
+    static inline int s_idGenerator { 1 };
+    int m_id {};
+
+public:
+    // grab the next value from the id generator
+    Something() : m_id { s_idGenerator++ } 
+    {    
+    }
+
+    int getID() const { return m_id; }
+};
+
+int main()
+{
+    Something first{};
+    Something second{};
+    Something third{};
+
+    std::cout &lt;&lt; first.getID() &lt;&lt; '\n';
+    std::cout &lt;&lt; second.getID() &lt;&lt; '\n';
+    std::cout &lt;&lt; third.getID() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b38">This program prints:</p>
+<pre>1
+2
+3
+</pre>
+<p data-tx-id="b39">Because <code>s_idGenerator</code> is shared by all <code>Something</code> objects, when a new <code>Something</code> object is created, the constructor initializes <code>m_id</code> with the current value of <code>s_idGenerator</code> and then increments the value for the next object.  This guarantees that each instantiated <code>Something</code> object receives a unique id (incremented in the order of creation).</p>
+<p data-tx-id="b40">Giving each object a unique ID can help when debugging, as it can be used to differentiate objects that otherwise have identical data.  This is particularly true when working with arrays of data.</p>
+<p data-tx-id="b41">Static member variables are also useful when the class needs to utilize a lookup table (e.g. an array used to store a set of pre-calculated values).  By making the lookup table static, only one copy exists for all objects, rather than making a copy for each object instantiated.  This can save substantial amounts of memory.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b42" style="clear: both">Only static members may use type deduction (<code>auto</code> and CTAD)</p>
+<p data-tx-id="b43">A static member may use <code>auto</code> to deduce its type from the initializer, or Class Template Argument Deduction (CTAD) to deduce template type arguments from the initializer.</p>
+<p data-tx-id="b44">Non-static members may not use <code>auto</code> or CTAD.</p>
+<p data-tx-id="b45">The reasons for this distinction being made are quite complicated, but boil down to there being certain cases that can occur with non-static members that lead to ambiguity or non-intuitive results.  This does not occur for static members.  Thus non-static members are restricted from using these features, whereas static members are not.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::pair&lt;T, U&gt;
+
+class Foo
+{
+private:
+    auto m_x { 5 };           // auto not allowed for non-static members
+    std::pair m_v { 1, 2.3 }; // CTAD not allowed for non-static members
+
+    static inline auto s_x { 5 };           // auto allowed for static members
+    static inline std::pair s_v { 1, 2.3 }; // CTAD allowed for static members
+
+public:
+    Foo() {};
+};
+
+int main()
+{
+    Foo foo{};
+    
+    return 0;
+}</code></pre>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__static-member-functions.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b46">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b47">
+<span class="nav-button-lesson-number">15.7</span>Static member functions
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b48">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__class-templates-with-member-functions.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b49">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b50">
+<span class="nav-button-lesson-number">15.5</span>Class templates with member functions
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

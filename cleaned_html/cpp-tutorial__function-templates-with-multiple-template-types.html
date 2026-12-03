@@ -1,0 +1,261 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">11.8 — Function templates with multiple template types</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__function-templates.html">11.6 -- Function templates</a>, we wrote a function template to calculate the maximum of two values:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T max(T x, T y)
+{
+    return (x &lt; y) ? y : x;
+}
+
+int main()
+{
+    std::cout &lt;&lt; max(1, 2) &lt;&lt; '\n';   // will instantiate max(int, int)
+    std::cout &lt;&lt; max(1.5, 2.5) &lt;&lt; '\n'; // will instantiate max(double, double)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">Now consider the following similar program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T max(T x, T y)
+{
+    return (x &lt; y) ? y : x;
+}
+
+int main()
+{
+    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n';  // compile error
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">You may be surprised to find that this program won’t compile.  Instead, the compiler will issue a bunch of (probably crazy looking) error messages.  On Visual Studio, the author got the following:</p>
+<pre>Project3.cpp(11,18): error C2672: 'max': no matching overloaded function found
+Project3.cpp(11,28): error C2782: 'T max(T,T)': template parameter 'T' is ambiguous
+Project3.cpp(4): message : see declaration of 'max'
+Project3.cpp(11,28): message : could be 'double'
+Project3.cpp(11,28): message : or       'int'
+Project3.cpp(11,28): error C2784: 'T max(T,T)': could not deduce template argument for 'T' from 'double'
+Project3.cpp(4): message : see declaration of 'max'
+</pre>
+<p data-tx-id="b4">In our function call <code>max(2, 3.5)</code>, we’re passing arguments of two different types: one <code>int</code> and one <code>double</code>.  Because we’re making a function call without using angled brackets to specify an actual type, the compiler will first look to see if there is a non-template match for <code>max(int, double)</code>.  It won’t find one.</p>
+<p data-tx-id="b5">Next, the compiler will see if it can find a function template match (using template argument deduction, which we covered in lesson <a href="cpp-tutorial__function-template-instantiation.html">11.7 -- Function template instantiation</a>).  However, this will also fail, for a simple reason: <code>T</code> can only represent a single type.  There is no type for <code>T</code> that would allow the compiler to instantiate function template <code>max&lt;T&gt;(T, T)</code> into a function with two different parameter types.  Put another way, because both parameters in the function template are of type <code>T</code>, they must resolve to the same actual type.</p>
+<p data-tx-id="b6">Since both a non-template match and a template match couldn’t be found, the function call fails to resolve, and we get a compile error.</p>
+<p data-tx-id="b7">You might wonder why the compiler didn’t generate function <code>max&lt;double&gt;(double, double)</code> and then use numeric conversion to type convert the <code>int</code> argument to a <code>double</code>.  The answer is simple: type conversion is done only when resolving function overloads, not when performing template argument deduction.</p>
+<p data-tx-id="b8">This lack of type conversion is intentional for at least two reasons.  First, it helps keep things simple: we either find an exact match between the function call arguments and template type parameters, or we don’t.  Second, it allows us to create function templates for cases where we want to ensure that two or more parameters have the same type (as in the example above).</p>
+<p data-tx-id="b9">We’ll have to find another solution.  Fortunately, we can solve this problem in (at least) three ways.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" style="clear: both">Use static_cast to convert the arguments to matching types</p>
+<p data-tx-id="b11">The first solution is to put the burden on the caller to convert the arguments into matching types.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T max(T x, T y)
+{
+    return (x &lt; y) ? y : x;
+}
+
+int main()
+{
+    std::cout &lt;&lt; max(static_cast&lt;double&gt;(2), 3.5) &lt;&lt; '\n'; // convert our int to a double so we can call max(double, double)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">Now that both arguments are of type <code>double</code>, the compiler will be able to instantiate <code>max(double, double)</code> that will satisfy this function call.</p>
+<p data-tx-id="b13">However, this solution is awkward and hard to read.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" style="clear: both">Provide an explicit type template argument</p>
+<p data-tx-id="b15">If we had written a non-template <code>max(double, double)</code> function, then we would be able to call <code>max(int, double)</code> and let the implicit type conversion rules convert our <code>int</code> argument into a <code>double</code> so the function call could be resolved:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+double max(double x, double y)
+{
+    return (x &lt; y) ? y : x;
+}
+
+int main()
+{
+    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n'; // the int argument will be converted to a double
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b16">However, when the compiler is doing template argument deduction, it won’t do any type conversions.  Fortunately, we don’t have to use template argument deduction if we specify an explicit type template argument to be used instead:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T max(T x, T y)
+{
+    return (x &lt; y) ? y : x;
+}
+
+int main()
+{
+    // we've explicitly specified type double, so the compiler won't use template argument deduction
+    std::cout &lt;&lt; max&lt;double&gt;(2, 3.5) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">In the above example, we call <code>max&lt;double&gt;(2, 3.5)</code>.  Because we’ve explicitly specified that <code>T</code> should be replaced with <code>double</code>, the compiler won’t use template argument deduction.  Instead, it will just instantiate the function <code>max&lt;double&gt;(double, double)</code>, and then type convert any mismatched arguments.  Our <code>int</code> parameter will be implicitly converted to a <code>double</code>.</p>
+<p data-tx-id="b18">While this is more readable than using <code>static_cast</code>, it would be even nicer if we didn’t even have to think about the types when making a function call to <code>max</code> at all.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" style="clear: both">Function templates with multiple template type parameters</p>
+<p data-tx-id="b20">The root of our problem is that we’ve only defined the single template type (<code>T</code>) for our function template, and then specified that both parameters must be of this same type.</p>
+<p data-tx-id="b21">The best way to solve this problem is to rewrite our function template in such a way that our parameters can resolve to different types.  Rather than using one template type parameter <code>T</code>, we’ll now use two (<code>T</code> and <code>U</code>):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T, typename U&gt; // We're using two template type parameters named T and U
+T max(T x, U y) // x can resolve to type T, and y can resolve to type U
+{
+    return (x &lt; y) ? y : x; // uh oh, we have a narrowing conversion problem here
+}
+
+int main()
+{
+    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n'; // resolves to max&lt;int, double&gt;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">Because we’ve defined <code>x</code> with template type <code>T</code>, and <code>y</code> with template type <code>U</code>, <code>x</code> and <code>y</code> can now resolve their types independently.  When we call <code>max(2, 3.5)</code>, <code>T</code> can be an <code>int</code> and <code>U</code> can be a <code>double</code>.  The compiler will happily instantiate <code>max&lt;int, double&gt;(int, double)</code> for us.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">Key insight</p>
+<p data-tx-id="b24">Because <code>T</code> and <code>U</code> are independent template parameters, they resolve their types independent of each other.  This means <code>T</code> and <code>U</code> can resolve to different types, or they can resolve to the same type.
+</p></div>
+<p data-tx-id="b25">However, this example doesn’t work right.  If you compile and run the program (with “treat warnings as errors” turned off), it will produce the following result:</p>
+<pre>3
+</pre>
+<p data-tx-id="b26">What’s going on here?  How can the max of <code>2</code> and <code>3.5</code> be <code>3</code>?</p>
+<p data-tx-id="b27">The conditional operator (?:) requires its (non-condition) operands to be the same common type.  The usual arithmetic rules (<a href="cpp-tutorial__arithmetic-conversions.html">10.5 -- Arithmetic conversions</a>) are used to determine what the common type will be, and the result of the conditional operator will also use this common type.  For example, the common type of <code>int</code> and <code>double</code> is <code>double</code>, so when the (non-condition) operands of our conditional operator are an <code>int</code> and a <code>double</code>, the value produced by the conditional operator will be of type <code>double</code>.  In this case, that’s the value <code>3.5</code>, which is correct.</p>
+<p data-tx-id="b28">However, the declared return type of our function is <code>T</code>.  When <code>T</code> is an <code>int</code> and <code>U</code> is a <code>double</code>, the return type of the function is <code>int</code>.  Our value <code>3.5</code> is undergoing a narrowing conversion to <code>int</code> value <code>3</code>, resulting in a loss of data (and possibly a compiler warning).</p>
+<p data-tx-id="b29">So how do we solve this?  Making the return type a <code>U</code> instead doesn’t solve the problem, as <code>max(3.5, 2)</code> has <code>U</code> as an <code>int</code> and will exhibit the same issue.</p>
+<p data-tx-id="b30">In such cases, return type deduction (via <code>auto</code>) can be useful -- we’ll let the compiler deduce what the return type should be from the return statement:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T, typename U&gt;
+auto max(T x, U y) // ask compiler can figure out what the relevant return type is
+{
+    return (x &lt; y) ? y : x;
+}
+
+int main()
+{
+    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">This version of <code>max</code> now works fine with operands of different types.  Just note that a function with an <code>auto</code> return type needs to be fully defined before it can be used (a forward declaration won’t suffice), since the compiler has to inspect the function implementation to determine the return type.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b32">For advanced readers</p>
+<p data-tx-id="b33">If we need a function that can be forward declared, we have to be explicit about the return type.  Since our return type needs to be the common type of <code>T</code> and <code>U</code>, we can use <code>std::common_type_t</code> (discussed in lesson <a href="cpp-tutorial__arithmetic-conversions.html">10.5 -- Arithmetic conversions</a>) to fetch the common type of <code>T</code> and <code>U</code> to use as our explicit return type:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;type_traits&gt; // for std::common_type_t
+
+template &lt;typename T, typename U&gt;
+auto max(T x, U y) -&gt; std::common_type_t&lt;T, U&gt;; // returns the common type of T and U
+
+int main()
+{
+    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n';
+
+    return 0;
+}
+
+template &lt;typename T, typename U&gt;
+auto max(T x, U y) -&gt; std::common_type_t&lt;T, U&gt;
+{
+    return (x &lt; y) ? y : x;
+}</code></pre>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b34" style="clear: both">Abbreviated function templates <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b35">C++20 introduces a new use of the <code>auto</code> keyword: When the <code>auto</code> keyword is used as a parameter type in a normal function, the compiler will automatically convert the function into a function template with each auto parameter becoming an independent template type parameter.  This method for creating a function template is called an <strong>abbreviated function template</strong>.</p>
+<p data-tx-id="b36">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto max(auto x, auto y)
+{
+    return (x &lt; y) ? y : x;
+}</code></pre>
+<p data-tx-id="b37">is shorthand in C++20 for the following:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, typename U&gt;
+auto max(T x, U y)
+{
+    return (x &lt; y) ? y : x;
+}</code></pre>
+<p data-tx-id="b38">which is the same as the <code>max</code> function template we wrote above.</p>
+<p data-tx-id="b39">In cases where you want each template type parameter to be an independent type, this form is preferred as the removal of the template parameter declaration line makes your code more concise and readable.</p>
+<p data-tx-id="b40">There isn’t a concise way to use abbreviated function templates when you want more than one auto parameter to be the same type.  That is, there isn’t an easy abbreviated function template for something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt;
+T max(T x, T y) // two parameters of the same type
+{
+    return (x &lt; y) ? y : x;
+}</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">Best practice</p>
+<p data-tx-id="b42">Feel free to use abbreviated function templates with a single auto parameter, or where each auto parameter should be an independent type (and your language standard is set to C++20 or newer).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b43" style="clear: both">Function templates may be overloaded</p>
+<p data-tx-id="b44">Just like functions may be overloaded, function templates may also be overloaded.  Such overloads can have a different number of template types and/or a different number or type of function parameters:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// Add two values with matching types
+template &lt;typename T&gt;
+auto add(T x, T y)
+{
+    return x + y;
+}
+
+// Add two values with non-matching types
+// As of C++20 we could also use auto add(auto x, auto y)
+template &lt;typename T, typename U&gt;
+auto add(T x, U y)
+{
+    return x + y;
+}
+
+// Add three values with any type
+// As of C++20 we could also use auto add(auto x, auto y, auto z)
+template &lt;typename T, typename U, typename V&gt;
+auto add(T x, U y, V z)
+{
+    return x + y + z;
+}
+
+int main()
+{
+    std::cout &lt;&lt; add(1.2, 3.4) &lt;&lt; '\n'; // instantiates and calls add&lt;double&gt;()
+    std::cout &lt;&lt; add(5.6, 7) &lt;&lt; '\n';   // instantiates and calls add&lt;double, int&gt;()
+    std::cout &lt;&lt; add(8, 9, 10) &lt;&lt; '\n'; // instantiates and calls add&lt;int, int, int&gt;()
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b45">One interesting note here is that for the call to <code>add(1.2, 3.4)</code>, the compiler will prefer <code>add&lt;T&gt;(T, T)</code> over <code>add&lt;T, U&gt;(T, U)</code> even though both could possibly match.</p>
+<p data-tx-id="b46">The rules for determining which of multiple matching function templates should be preferred are called “partial ordering of function templates”.  In short, whichever function template is more restrictive/specialized will be preferred.  <code>add&lt;T&gt;(T, T)</code> is the more restrictive function template in this case (since it only has one template parameter), so it is preferred.</p>
+<p data-tx-id="b47">If multiple function templates can match a call and the compiler can’t determine which is more restrictive, the compiler will error with an ambiguous match.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__non-type-template-parameters.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b48">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b49">
+<span class="nav-button-lesson-number">11.9</span>Non-type template parameters
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b50">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__function-template-instantiation.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b51">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b52">
+<span class="nav-button-lesson-number">11.7</span>Function template instantiation
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

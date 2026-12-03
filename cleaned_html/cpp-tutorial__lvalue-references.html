@@ -1,0 +1,284 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.3 —  Lvalue references</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In C++, a <strong>reference</strong> is an alias for an existing object.  Once a reference has been defined, any operation on the reference is applied to the object being referenced.  This means we can use a reference to read or modify the object being referenced.</p>
+<p data-tx-id="b2">Although references might seem silly, useless, or redundant at first, references are used everywhere in C++ (we’ll see examples of this in a few lessons).</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b3">Key insight</p>
+<p data-tx-id="b4">A reference is essentially identical to the object being referenced.
+</p></div>
+<p data-tx-id="b5">You can also create references to functions, though this is done less often.</p>
+<p data-tx-id="b6">Modern C++ contains two types of references: lvalue references, and rvalue references.  In this chapter, we’ll discuss lvalue references.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">Related content</p>
+<p data-tx-id="b8">Because we’ll be talking about lvalues and rvalues in this lesson, please review <a href="cpp-tutorial__value-categories-lvalues-and-rvalues.html">12.2 -- Value categories (lvalues and rvalues)</a> if you need a refresher on these terms before proceeding.  Rvalue references are covered in the chapter on move semantics (<a href="../index.html">chapter 22</a>).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b9" style="clear: both">Lvalue references types</p>
+<p data-tx-id="b10">An <strong>lvalue reference</strong> (commonly just called a “reference” since prior to C++11 there was only one type of reference) acts as an alias for an existing lvalue (such as a variable).</p>
+<p data-tx-id="b11">Just like the type of an object determines what kind of value it can hold, the type of a reference determines what type of object it can reference.  Lvalue reference types can be identified by use of a single ampersand (&amp;) in the type specifier:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// regular types
+int        // a normal int type (not an reference)
+int&amp;       // an lvalue reference to an int object
+double&amp;    // an lvalue reference to a double object
+const int&amp; // an lvalue reference to a const int object</code></pre>
+<p data-tx-id="b12">For example, <code>int&amp;</code> is the type of an lvalue reference to an <code>int</code> object, and <code>const int&amp;</code> is the type of an lvalue reference to a <code>const int</code> object.</p>
+<p data-tx-id="b13">A type that specifies a reference (e.g. <code>int&amp;</code>) is called a <strong>reference type</strong>.  The type that can be referenced (e.g. <code>int</code>) is called the <strong>referenced type</strong>.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">Nomenclature</p>
+<p data-tx-id="b15">There are two kinds of lvalue references:</p>
+<ul>
+<li data-tx-id="b16">An lvalue reference to a non-const is commonly just called an “lvalue reference”, but may also be referred to as an <strong>lvalue reference to non-const</strong> or a <strong>non-const lvalue reference</strong> (since it isn’t defined using the <code>const</code> keyword).
+</li>
+<li data-tx-id="b17">An lvalue reference to a const  is commonly called either an <strong>lvalue reference to const</strong> or a <strong>const lvalue reference</strong>.
+</li>
+</ul>
+</div>
+<p data-tx-id="b18">We’ll focus on non-const lvalue references in this lesson, and on const lvalue references in the next lesson (<a href="cpp-tutorial__lvalue-references-to-const.html">12.4 -- Lvalue references to const</a>).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" style="clear: both">Lvalue reference variables</p>
+<p data-tx-id="b20">One of the things we can do with an lvalue reference type is create an lvalue reference variable.  An <strong>lvalue reference variable</strong> is a variable that acts as a reference to an lvalue (usually another variable).</p>
+<p data-tx-id="b21">To create an lvalue reference variable, we simply define a variable with an lvalue reference type:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 };    // x is a normal integer variable
+    int&amp; ref { x }; // ref is an lvalue reference variable that can now be used as an alias for variable x
+
+    std::cout &lt;&lt; x &lt;&lt; '\n';  // print the value of x (5)
+    std::cout &lt;&lt; ref &lt;&lt; '\n'; // print the value of x via ref (5)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">In the above example, the type <code>int&amp;</code> defines <code>ref</code> as an lvalue reference to an int, which we then initialize with lvalue expression <code>x</code>.  Thereafter, <code>ref</code> and <code>x</code> can be used synonymously.  This program thus prints:</p>
+<pre>5
+5
+</pre>
+<p data-tx-id="b23">From the compiler’s perspective, it doesn’t matter whether the ampersand is “attached” to the type name (<code>int&amp; ref</code>) or the variable’s name (<code>int &amp;ref</code>), and which you choose is a matter of style.  Modern C++ programmers tend to prefer attaching the ampersand to the type, as it makes clearer that the reference is part of the type information, not the identifier.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b24">Best practice</p>
+<p data-tx-id="b25">When defining a reference, place the ampersand next to the type (not the reference variable’s name).
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b26">For advanced readers</p>
+<p data-tx-id="b27">For those of you already familiar with pointers, the ampersand in this context does not mean “address of”, it means “lvalue reference to”.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b28" style="clear: both">Modifying values through a non-const lvalue reference</p>
+<p data-tx-id="b29">In the above example, we showed that we can use a reference to read the value of the object being referenced.  We can also use a non-const reference to modify the value of the object being referenced:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 }; // normal integer variable
+    int&amp; ref { x }; // ref is now an alias for variable x
+
+    std::cout &lt;&lt; x &lt;&lt; ref &lt;&lt; '\n'; // print 55
+
+    x = 6; // x now has value 6
+
+    std::cout &lt;&lt; x &lt;&lt; ref &lt;&lt; '\n'; // prints 66
+
+    ref = 7; // the object being referenced (x) now has value 7
+
+    std::cout &lt;&lt; x &lt;&lt; ref &lt;&lt; '\n'; // prints 77
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b30">This code prints:</p>
+<pre>55
+66
+77
+</pre>
+<p data-tx-id="b31">In the above example, <code>ref</code> is an alias for <code>x</code>, so we are able to change the value of <code>x</code> through either <code>x</code> or <code>ref</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b32" style="clear: both">Reference initialization</p>
+<p data-tx-id="b33">Much like constants, all references must be initialized.  References are initialized using a form of initialization called <strong>reference initialization</strong>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int&amp; invalidRef;   // error: references must be initialized
+
+    int x { 5 };
+    int&amp; ref { x }; // okay: reference to int is bound to int variable
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b34">When a reference is initialized with an object (or function), we say it is <strong>bound</strong> to that object (or function).  The process by which such a reference is bound is called <strong>reference binding</strong>.  The object (or function) being referenced is sometimes called the <strong>referent</strong>.</p>
+<p data-tx-id="b35">Non-const lvalue references can only be bound to a <em>modifiable</em> lvalue.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x { 5 };
+    int&amp; ref { x };         // okay: non-const lvalue reference bound to a modifiable lvalue
+
+    const int y { 5 };
+    int&amp; invalidRef { y };  // invalid: non-const lvalue reference can't bind to a non-modifiable lvalue 
+    int&amp; invalidRef2 { 0 }; // invalid: non-const lvalue reference can't bind to an rvalue
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">Key insight</p>
+<p data-tx-id="b37">If non-const lvalue references could be bound to non-modifiable (const) lvalues or rvalues, then you would be able to change those values through the reference, which would be a violation of their const-ness.
+</p></div>
+<p data-tx-id="b38">Lvalue references to <code>void</code> are disallowed (what would be the point?).</p>
+<p data-tx-id="b39">Even though the type of the reference (e.g. <code>int&amp;</code>) doesn’t exactly match the type of the object being bound (e.g. <code>int</code>), no conversion is applied here (not even a trivial conversion) -- the difference in types is handled as part of the reference initialization process.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b40" style="clear: both">A reference will (usually) only bind to an object matching its referenced type</p>
+<p data-tx-id="b41">In most cases, a reference will only bind to an object whose type matches the referenced type, (there are some exceptions to this rule that we’ll discuss when we get into inheritance).</p>
+<p data-tx-id="b42">If you try to bind a reference to an object that does not match its referenced type, the compiler will try to implicitly convert the object to the referenced type and then bind the reference to that.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b43">Key insight</p>
+<p data-tx-id="b44">Since the result of a conversion is an rvalue, and a non-const lvalue reference can’t bind to an rvalue, trying to bind a non-const lvalue reference to an object that does not match its referenced type will result in a compilation error.
+</p></div>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x { 5 };
+    int&amp; ref { x };            // okay: referenced type (int) matches type of initializer
+
+    double d { 6.0 };
+    int&amp; invalidRef { d };     // invalid: conversion of double to int is narrowing conversion, disallowed by list initialization
+    double&amp; invalidRef2 { x }; // invalid: non-const lvalue reference can't bind to rvalue (result of converting x to double)
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b45" style="clear: both">References can’t be reseated (changed to refer to another object)</p>
+<p data-tx-id="b46">Once initialized, a reference in C++ cannot be <strong>reseated</strong>, meaning it cannot be changed to reference another object.</p>
+<p data-tx-id="b47">New C++ programmers often try to reseat a reference by using assignment to provide the reference with another variable to reference.  This will compile and run -- but not function as expected.  Consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 };
+    int y { 6 };
+
+    int&amp; ref { x }; // ref is now an alias for x
+    
+    ref = y; // assigns 6 (the value of y) to x (the object being referenced by ref)
+    // The above line does NOT change ref into a reference to variable y!
+
+    std::cout &lt;&lt; x &lt;&lt; '\n'; // user is expecting this to print 5
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b48">Perhaps surprisingly, this prints:</p>
+<pre>6
+</pre>
+<p data-tx-id="b49">When a reference is evaluated in an expression, it resolves to the object it’s referencing.  So <code>ref = y</code> doesn’t change <code>ref</code> to now reference <code>y</code>.  Rather, because <code>ref</code> is an alias for <code>x</code>, the expression evaluates as if it was written <code>x = y</code> -- and since <code>y</code> evaluates to value <code>6</code>, <code>x</code> is assigned the value <code>6</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b50" style="clear: both">Reference scope and duration</p>
+<p data-tx-id="b51">Reference variables follow the same scoping and duration rules that normal variables do:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 }; // normal integer
+    int&amp; ref { x }; // reference to variable value
+
+     return 0;
+} // x and ref die here</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b52" style="clear: both">References and referents have independent lifetimes</p>
+<p data-tx-id="b53">With one exception (that we’ll cover next lesson), the lifetime of a reference and the lifetime of its referent are independent.  In other words, both of the following are true:</p>
+<ul>
+<li data-tx-id="b54">A reference can be destroyed before the object it is referencing.
+</li>
+<li data-tx-id="b55">The object being referenced can be destroyed before the reference.
+</li>
+</ul>
+<p data-tx-id="b56">When a reference is destroyed before the referent, the referent is not impacted.  The following program demonstrates this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 };
+
+    {
+        int&amp; ref { x };   // ref is a reference to x
+        std::cout &lt;&lt; ref &lt;&lt; '\n'; // prints value of ref (5)
+    } // ref is destroyed here -- x is unaware of this
+
+    std::cout &lt;&lt; x &lt;&lt; '\n'; // prints value of x (5)
+
+    return 0;
+} // x destroyed here</code></pre>
+<p data-tx-id="b57">The above prints:</p>
+<pre>5
+5
+</pre>
+<p data-tx-id="b58">When <code>ref</code> dies, variable <code>x</code> carries on as normal, blissfully unaware that a reference to it has been destroyed.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b59" style="clear: both">Dangling references</p>
+<p data-tx-id="b60">When an object being referenced is destroyed before a reference to it, the reference is left referencing an object that no longer exists.  Such a reference is called a <strong>dangling reference</strong>.  Accessing a dangling reference leads to undefined behavior.</p>
+<p data-tx-id="b61">Dangling references are fairly easy to avoid, but we’ll show a case where this can happen in practice in lesson <a href="cpp-tutorial__return-by-reference-and-return-by-address.html">12.12 -- Return by reference and return by address</a>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b62" style="clear: both">References aren’t objects</p>
+<p data-tx-id="b63">Perhaps surprisingly, references are not objects in C++.  A reference is not required to exist or occupy storage.  If possible, the compiler will optimize references away by replacing all occurrences of a reference with the referent.  However, this isn’t always possible, and in such cases, references may require storage.</p>
+<p data-tx-id="b64">This also means that the term “reference variable” is a bit of a misnomer, as variables are objects with a name, and references aren’t objects.</p>
+<p data-tx-id="b65">Because references aren’t objects, they can’t be used anywhere an object is required (e.g. you can’t have a reference to a reference, since an lvalue reference must reference an identifiable object).  In cases where you need a reference that is an object or a reference that can be reseated, <code>std::reference_wrapper</code> (which we cover in lesson <a href="cpp-tutorial__aggregation.html">23.3 -- Aggregation</a>) provides a solution.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b66">As an aside…</p>
+<p data-tx-id="b67">Consider the following variables:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int var{};
+int&amp; ref1{ var };  // an lvalue reference bound to var
+int&amp; ref2{ ref1 }; // an lvalue reference bound to var</code></pre>
+<p data-tx-id="b68">Because <code>ref2</code> (a reference) is initialized with <code>ref1</code> (a reference), you might be tempted to conclude that <code>ref2</code> is a reference to a reference.  It is not.  Because <code>ref1</code> is a reference to <code>var</code>, when used in an expression (such as an initializer), <code>ref1</code> evaluates to <code>var</code>.  So <code>ref2</code> is just a normal lvalue reference (as indicated by its type <code>int&amp;</code>), bound to <code>var</code>.</p>
+<p data-tx-id="b69">A reference to a reference (to an <code>int</code>) would have syntax <code>int&amp;&amp;</code> -- but since C++ doesn’t support references to references, this syntax was repurposed in C++11 to indicate an rvalue reference (which we cover in lesson <a href="cpp-tutorial__rvalue-references.html">22.2 -- R-value references</a>).
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b70">Author’s note</p>
+<p data-tx-id="b71">If references seem a bit useless at this point, don’t worry.  References are used a lot, and we’ll cover one of the primary reasons why shortly, in lessons <a href="cpp-tutorial__pass-by-lvalue-reference.html">12.5 -- Pass by lvalue reference</a> and <a href="cpp-tutorial__pass-by-const-lvalue-reference.html">12.6 -- Pass by const lvalue reference</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b72" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b73" style="clear: both">Question #1</p>
+<p data-tx-id="b74">Determine what values the following program prints by yourself (do not compile the program).</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x{ 1 };
+    int&amp; ref{ x };
+
+    std::cout &lt;&lt; x &lt;&lt; ref &lt;&lt; '\n';
+
+    int y{ 2 };
+    ref = y;
+    y = 3;
+
+    std::cout &lt;&lt; x &lt;&lt; ref &lt;&lt; '\n';
+
+    x = 4;
+
+    std::cout &lt;&lt; x &lt;&lt; ref &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b75"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b76">11<br/>
+22<br/>
+44</p>
+<p data-tx-id="b77">Because <code>ref</code> is bound to <code>x</code>, <code>x</code> and <code>ref</code> are synonymous, so they will always print the same value.  The line <code>ref = y</code> assigns the value of <code>y</code> (2) to <code>ref</code> -- it does not change <code>ref</code> to reference <code>y</code>.  The subsequent line <code>y = 3</code> only changes <code>y</code>.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__lvalue-references-to-const.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b78">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b79">
+<span class="nav-button-lesson-number">12.4</span>Lvalue references to const
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b80">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__value-categories-lvalues-and-rvalues.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b81">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b82">
+<span class="nav-button-lesson-number">12.2</span>Value categories (lvalues and rvalues)
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

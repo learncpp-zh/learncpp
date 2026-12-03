@@ -1,0 +1,198 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">2.3 — Void functions (non-value returning functions)</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In a prior lesson (<a href="cpp-tutorial__introduction-to-functions.html">2.1 -- Introduction to functions</a>), we indicated that the syntax for a function definition looks like this:</p>
+<pre>returnType identifier() // identifier replaced with the name of your function
+{
+// Your code here
+}
+</pre>
+<p data-tx-id="b2">Although we showed examples of functions that had return-type <code>void</code>, we did not discuss what this meant.  In this lesson, we’ll explore functions with a return type of <code>void</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" style="clear: both">Void return values</p>
+<p data-tx-id="b4">Functions are not required to return a value back to the caller.  To tell the compiler that a function does not return a value, a return type of <strong>void</strong> is used.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// void means the function does not return a value to the caller
+void printHi()
+{
+    std::cout &lt;&lt; "Hi" &lt;&lt; '\n';
+
+    // This function does not return a value so no return statement is needed
+}
+
+int main()
+{
+    printHi(); // okay: function printHi() is called, no value is returned
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b5">In the above example, the <code>printHi</code> function has a useful behavior (it prints “Hi”) but it doesn’t need to return anything back to the caller.  Therefore, <code>printHi</code> is given a <code>void</code> return type.</p>
+<p data-tx-id="b6">When <code>main</code> calls <code>printHi</code>, the code in <code>printHi</code> executes, and “Hi” is printed.   At the end of <code>printHi</code>, control returns to <code>main</code> and the program proceeds.</p>
+<p data-tx-id="b7">A function that does not return a value is called a <strong>non-value returning function</strong> (or a <strong>void function</strong>).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" style="clear: both">Void functions don’t need a return statement</p>
+<p data-tx-id="b9">A void function will automatically return to the caller at the end of the function.  No return statement is required.</p>
+<p data-tx-id="b10">A return statement (with no return value) can be used in a void function -- such a statement will cause the function to return to the caller at the point where the return statement is executed.  This is the same thing that happens at the end of the function anyway.  Consequently, putting an empty return statement at the end of a void function is redundant:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// void means the function does not return a value to the caller
+void printHi()
+{
+    std::cout &lt;&lt; "Hi" &lt;&lt; '\n';
+
+    return; // tell compiler to return to the caller -- this is redundant since the return will happen at the end of the function anyway!
+} // function will return to caller here
+
+int main()
+{
+    printHi();
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">Best practice</p>
+<p data-tx-id="b12">Do not put a return statement at the end of a non-value returning function.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b13" style="clear: both">Void functions can’t be used in expression that require a value</p>
+<p data-tx-id="b14">Some types of expressions require values.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; 5; // ok: 5 is a literal value that we're sending to the console to be printed
+    std::cout &lt;&lt; ;  // compile error: no value provided
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b15">In the above program, the value to be printed needs to be provided on the right-side of the <code>std::cout &lt;&lt;</code>.  If no value is provided, the compiler will produce a syntax error.  Since the second call to <code>std::cout</code> does not provide a value to be printed, this causes an error.</p>
+<p data-tx-id="b16">Now consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// void means the function does not return a value to the caller
+void printHi()
+{
+    std::cout &lt;&lt; "Hi" &lt;&lt; '\n';
+}
+
+int main()
+{
+    printHi(); // okay: function printHi() is called, no value is returned
+
+    std::cout &lt;&lt; printHi(); // compile error
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">The first call to <code>printHi()</code> is called in a context that does not require a value.  Since the function doesn’t return a value, this is fine.</p>
+<p data-tx-id="b18">The second function call to function <code>printHi()</code> won’t even compile.  Function <code>printHi</code> has a <code>void</code> return type, meaning it doesn’t return a value.  However, this statement is trying to send the return value of <code>printHi</code> to <code>std::cout</code> to be printed.  <code>std::cout</code> doesn’t know how to handle this (what value would it output?).  Consequently, the compiler will flag this as an error.  You’ll need to comment out this line of code in order to make your code compile.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">Tip</p>
+<p data-tx-id="b20">Some statements require values to be provided, and others don’t.</p>
+<p data-tx-id="b21">When we have a statement that consists of just a function call (e.g. the first <code>printHi()</code> in the above example), we’re calling a function for its behavior, not its return value.  In this case, we can call either a non-value returning function, or we can call a value-returning function and just ignore the return value.</p>
+<p data-tx-id="b22">When we call a function in a context that requires a value (e.g. <code>std::cout</code>), a value must be provided.  In such a context, we can only call value-returning functions.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// Function that does not return a value
+void returnNothing()
+{
+}
+
+// Function that returns a value
+int returnFive()
+{
+    return 5;
+}
+
+int main()
+{
+    // When calling a function by itself, no value is required
+    returnNothing(); // ok: we can call a function that does not return a value
+    returnFive();    // ok: we can call a function that returns a value, and ignore that return value
+
+    // When calling a function in a context that requires a value (like std::cout)
+    std::cout &lt;&lt; returnFive();    // ok: we can call a function that returns a value, and the value will be used
+    std::cout &lt;&lt; returnNothing(); // compile error: we can't call a function that returns void in this context
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b23" style="clear: both">Returning a value from a void function is a compile error</p>
+<p data-tx-id="b24">Trying to return a value from a non-value returning function will result in a compilation error:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printHi() // This function is non-value returning
+{
+    std::cout &lt;&lt; "In printHi()" &lt;&lt; '\n';
+
+    return 5; // compile error: we're trying to return a value
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b25" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b26" style="clear: both">Question #1</p>
+<p data-tx-id="b27">Inspect the following programs and state what they output, or whether they will not compile.</p>
+<p data-tx-id="b28">1a)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printA()
+{
+    std::cout &lt;&lt; "A\n";
+}
+
+void printB()
+{
+    std::cout &lt;&lt; "B\n";
+}
+
+int main()
+{
+    printA();
+    printB();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b29"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none"><p data-tx-id="b30">
+This program prints the letters A and B on separate lines.</p></div>
+<p data-tx-id="b31">1b)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printA()
+{
+    std::cout &lt;&lt; "A\n";
+}
+
+int main()
+{
+    std::cout &lt;&lt; printA() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b32"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none"><p data-tx-id="b33">
+This program does not compile.  Function <code>printA()</code> returns <code>void</code>, which can’t be sent to <code>std::cout</code> to be printed.  This will produce a compile error.</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-function-parameters-and-arguments.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b34">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b35">
+<span class="nav-button-lesson-number">2.4</span>Introduction to function parameters and arguments
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b36">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__function-return-values-value-returning-functions.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b37">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b38">
+<span class="nav-button-lesson-number">2.2</span>Function return values (value-returning functions)
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

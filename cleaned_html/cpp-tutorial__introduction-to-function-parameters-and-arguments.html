@@ -1,0 +1,431 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">2.4 — Introduction to function parameters and arguments</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In the previous lesson, we learned that we could have a function return a value back to the function’s caller.  We used that to create a modular <em>getValueFromUser</em> function that we used in this program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValueFromUser()
+{
+ 	std::cout &lt;&lt; "Enter an integer: ";
+	int input{};
+	std::cin &gt;&gt; input;  
+
+	return input;
+}
+
+int main()
+{
+	int num { getValueFromUser() };
+
+	std::cout &lt;&lt; num &lt;&lt; " doubled is: " &lt;&lt; num * 2 &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b2">However, what if we wanted to put the output line into its own function as well?  You might try something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValueFromUser()
+{
+ 	std::cout &lt;&lt; "Enter an integer: ";
+	int input{};
+	std::cin &gt;&gt; input;  
+
+	return input;
+}
+
+// This function won't compile
+void printDouble()
+{
+	std::cout &lt;&lt; num &lt;&lt; " doubled is: " &lt;&lt; num * 2 &lt;&lt; '\n';
+}
+
+int main()
+{
+	int num { getValueFromUser() };
+
+	printDouble();
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b3">This won’t compile, because function <em>printDouble</em> doesn’t know what identifier <em>num</em> is.  You might try defining num as a variable inside function printDouble():</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printDouble()
+{
+	int num{}; // we added this line
+	std::cout &lt;&lt; num &lt;&lt; " doubled is: " &lt;&lt; num * 2 &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b4">While this addresses the compiler error and makes the program compile-able, the program still doesn’t work correctly (it always prints “0 doubled is: 0”).  The core of the problem here is that function <em>printDouble</em> doesn’t have a way to access the value the user entered.</p>
+<p data-tx-id="b5">We need some way to pass the value of variable <em>num</em> to function <em>printDouble</em> so that <em>printDouble</em> can use that value in the function body.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" style="clear: both">Function parameters and arguments</p>
+<p data-tx-id="b7">In many cases, it is useful to be able to pass information <em>to</em> a function being called, so that the function has data to work with.  For example, if we wanted to write a function to add two numbers, we need some way to tell the function which two numbers to add when we call it.  Otherwise, how would the function know what to add?  We do that via function parameters and arguments.</p>
+<p data-tx-id="b8">A <strong>function parameter</strong> is a variable used in the header of a function.  Function parameters work almost identically to variables defined inside the function, but with one difference: they are initialized with a value provided by the caller of the function.</p>
+<p data-tx-id="b9">Function parameters are defined in the function header by placing them in between the parenthesis after the function name, with multiple parameters being separated by commas.</p>
+<p data-tx-id="b10">Here are some examples of functions with different numbers of parameters:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// This function takes no parameters
+// It does not rely on the caller for anything
+void doPrint()
+{
+    std::cout &lt;&lt; "In doPrint()\n";
+}
+
+// This function takes one integer parameter named x
+// The caller will supply the value of x
+void printValue(int x)
+{
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+}
+
+// This function has two integer parameters, one named x, and one named y
+// The caller will supply the value of both x and y
+int add(int x, int y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b11">An <strong>argument</strong> is a value that is passed <em>from</em> the caller <em>to</em> the function when a function call is made:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">doPrint(); // this call has no arguments
+printValue(6); // 6 is the argument passed to function printValue()
+add(2, 3); // 2 and 3 are the arguments passed to function add()</code></pre>
+<p data-tx-id="b12">Note that multiple arguments are also separated by commas.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b13" style="clear: both">How parameters and arguments work together</p>
+<p data-tx-id="b14">When a function is called, all of the parameters of the function are created as variables, and the value of each of the arguments is <em>copied</em> into the matching parameter (using copy initialization).  This process is called <strong>pass by value</strong>.  Function parameters that utilize pass by value are called <strong>value parameters</strong>.</p>
+<p data-tx-id="b15">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// This function has two integer parameters, one named x, and one named y
+// The values of x and y are passed in by the caller
+void printValues(int x, int y)
+{
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+    std::cout &lt;&lt; y &lt;&lt; '\n';
+}
+
+int main()
+{
+    printValues(6, 7); // This function call has two arguments, 6 and 7
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b16">When function <em>printValues</em> is called with arguments <em>6</em> and <em>7</em>, <em>printValues</em>‘s parameter <em>x</em> is created and initialized with the value of <em>6</em>, and <em>printValues</em>‘s parameter <em>y</em> is created and initialized with the value of <em>7</em>.</p>
+<p data-tx-id="b17">This results in the output:</p>
+<pre>6
+7
+</pre>
+<p data-tx-id="b18">Note that the number of arguments must generally match the number of function parameters, or the compiler will throw an error.  The argument passed to a function can be any valid expression (as the argument is essentially just an initializer for the parameter, and initializers can be any valid expression).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" style="clear: both">Fixing our challenge program</p>
+<p data-tx-id="b20">We now have the tool we need to fix the program we presented at the top of the lesson:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValueFromUser()
+{
+ 	std::cout &lt;&lt; "Enter an integer: ";
+	int input{};
+	std::cin &gt;&gt; input;  
+
+	return input;
+}
+
+void printDouble(int value) // This function now has an integer parameter
+{
+	std::cout &lt;&lt; value &lt;&lt; " doubled is: " &lt;&lt; value * 2 &lt;&lt; '\n';
+}
+
+int main()
+{
+	int num { getValueFromUser() };
+
+	printDouble(num);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b21">In this program, variable <em>num</em> is first initialized with the value entered by the user.  Then, function <em>printDouble</em> is called, and the value of argument <em>num</em> is copied into the <em>value</em> parameter of function <em>printDouble</em>.  Function <em>printDouble</em> then uses the value of parameter <em>value</em>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b22" style="clear: both">Using return values as arguments</p>
+<p data-tx-id="b23">In the above problem, we can see that variable <em>num</em> is only used once, to transport the return value of function <em>getValueFromUser</em> to the argument of the call to function <em>printDouble</em>.</p>
+<p data-tx-id="b24">We can simplify the above example slightly as follows:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValueFromUser()
+{
+ 	std::cout &lt;&lt; "Enter an integer: ";
+	int input{};
+	std::cin &gt;&gt; input;  
+
+	return input;
+}
+
+void printDouble(int value)
+{
+	std::cout &lt;&lt; value &lt;&lt; " doubled is: " &lt;&lt; value * 2 &lt;&lt; '\n';
+}
+
+int main()
+{
+	printDouble(getValueFromUser());
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b25">Now, we’re using the return value of function <em>getValueFromUser</em> directly as an argument to function <em>printDouble</em>!</p>
+<p data-tx-id="b26">Although this program is more concise (and makes it clear that the value read by the user will be used for nothing else), you may also find this “compact syntax” a bit hard to read.  If you’re more comfortable sticking with the version that uses the variable instead, that’s fine.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" style="clear: both">How parameters and return values work together</p>
+<p data-tx-id="b28">By using both parameters and a return value, we can create functions that take data as input, do some calculation with it, and return the value to the caller.</p>
+<p data-tx-id="b29">Here is an example of a very simple function that adds two numbers together and returns the result to the caller:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// add() takes two integers as parameters, and returns the result of their sum
+// The values of x and y are determined by the function that calls add()
+int add(int x, int y)
+{
+    return x + y;
+}
+
+// main takes no parameters
+int main()
+{
+    std::cout &lt;&lt; add(4, 5) &lt;&lt; '\n'; // Arguments 4 and 5 are passed to function add()
+    return 0;
+}</code></pre>
+<p data-tx-id="b30">Execution starts at the top of <em>main</em>.  When <code>add(4, 5)</code> is evaluated, function <em>add</em> is called, with parameter <em>x</em> being initialized with value <em>4</em>, and parameter <em>y</em> being initialized with value <em>5</em>.</p>
+<p data-tx-id="b31">The <em>return statement</em> in function <em>add</em> evaluates <em>x + y</em> to produce the value <em>9</em>, which is then returned back to <em>main</em>.  This value of <em>9</em> is then sent to <em>std::cout</em> to be printed on the console.</p>
+<p data-tx-id="b32">Output:</p>
+<pre>9
+</pre>
+<p data-tx-id="b33">In pictorial format:</p>
+
+<p class="cpp-section cpp-topline" data-tx-id="b34" style="clear: both">More examples</p>
+<p data-tx-id="b35">Let’s take a look at some more function calls:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y)
+{
+    return x + y;
+}
+
+int multiply(int z, int w)
+{
+    return z * w;
+}
+
+int main()
+{
+    std::cout &lt;&lt; add(4, 5) &lt;&lt; '\n'; // within add() x=4, y=5, so x+y=9
+    std::cout &lt;&lt; add(1 + 2, 3 * 4) &lt;&lt; '\n'; // within add() x=3, y=12, so x+y=15
+
+    int a{ 5 };
+    std::cout &lt;&lt; add(a, a) &lt;&lt; '\n'; // evaluates (5 + 5)
+
+    std::cout &lt;&lt; add(1, multiply(2, 3)) &lt;&lt; '\n'; // evaluates 1 + (2 * 3)
+    std::cout &lt;&lt; add(1, add(2, 3)) &lt;&lt; '\n'; // evaluates 1 + (2 + 3)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b36">This program produces the output:</p>
+<pre>9
+15
+10
+7
+6
+</pre>
+<p data-tx-id="b37">The first statement is straightforward.</p>
+<p data-tx-id="b38">In the second statement, the arguments are expressions that get evaluated before being passed.  In this case, <em>1 + 2</em> evaluates to <em>3</em>, so <em>3</em> is copied to parameter <em>x</em>.  <em>3 * 4</em> evaluates to <em>12</em>, so <em>12</em> is copied to parameter <em>y</em>.  <em>add(3, 12)</em> resolves to <em>15</em>.</p>
+<p data-tx-id="b39">The next pair of statements is relatively easy as well:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int a{ 5 };
+    std::cout &lt;&lt; add(a, a) &lt;&lt; '\n'; // evaluates (5 + 5)</code></pre>
+<p data-tx-id="b40">In this case, <em>add()</em> is called where the value of <em>a</em> is copied into both parameters <em>x</em> and <em>y</em>.  Since <em>a</em> has value <em>5</em>, <em>add(a, a)</em> = <em>add(5, 5)</em>, which resolves to value <em>10</em>.</p>
+<p data-tx-id="b41">Let’s take a look at the first tricky statement in the bunch:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; add(1, multiply(2, 3)) &lt;&lt; '\n'; // evaluates 1 + (2 * 3)</code></pre>
+<p data-tx-id="b42">When the function <em>add</em> is executed, the program needs to determine what the values for parameters <em>x</em> and <em>y</em> are.  <em>x</em> is simple since we just passed it the integer <em>1</em>.  To get a value for parameter <em>y</em>, it needs to evaluate <em>multiply(2, 3)</em> first.  The program calls <em>multiply</em> and initializes <em>z</em> = <em>2</em> and <em>w</em> = <em>3</em>, so <em>multiply(2, 3)</em> returns the integer value <em>6</em>.  That return value of <em>6</em> can now be used to initialize the <em>y</em> parameter of the <em>add</em> function.  <em>add(1, 6)</em> returns the integer <em>7</em>, which is then passed to std::cout for printing.</p>
+<p data-tx-id="b43">Put less verbosely:<br/>
+<em>add(1, multiply(2, 3))</em> evaluates to <em>add(1, 6)</em> evaluates to <em>7</em></p>
+<p data-tx-id="b44">The following statement looks tricky because one of the arguments given to <em>add</em> is another call to <em>add</em>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; add(1, add(2, 3)) &lt;&lt; '\n'; // evaluates 1 + (2 + 3)</code></pre>
+<p data-tx-id="b45">But this case works exactly the same as the prior case.  add(2, 3) resolves first, resulting in the return value of <em>5</em>.  Now it can resolve add(1, 5), which evaluates to the value <em>6</em>, which is passed to std::cout for printing.</p>
+<p data-tx-id="b46">Less verbosely:<br/>
+<em>add(1, add(2, 3))</em> evaluates to <em>add(1, 5)</em> =&gt; evaluates to <em>6</em></p>
+<p class="cpp-section cpp-topline" data-tx-id="b47" style="clear: both">Unreferenced parameters and unnamed parameters</p>
+<p data-tx-id="b48">In certain cases, you will encounter functions that have parameters that are not used in the body of the function.  These are called <strong>unreferenced parameters</strong>.</p>
+<p data-tx-id="b49">As a trivial example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething(int count) // warning: unreferenced parameter count
+{
+    // This function used to do something with count but it is not used any longer
+}
+
+int main()
+{
+    doSomething(4);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b50">Just like with unused local variables, your compiler will probably warn that variable <code>count</code> has been defined but not used.</p>
+<p data-tx-id="b51">In a function definition, the name of a function parameter is optional.  Therefore, in cases where a function parameter needs to exist but is not used in the body of the function, you can simply omit the name.  A parameter without a name is called an <strong>unnamed parameter</strong>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething(int) // ok: unnamed parameter will not generate warning
+{
+}</code></pre>
+<p data-tx-id="b52">The Google C++ style guide recommends using a comment to document what the unnamed parameter was:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething(int /*count*/)
+{
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b53">Author’s note</p>
+<p data-tx-id="b54">You’re probably wondering why we’d write a function that has a parameter whose value isn’t used.  This happens most often in cases similar to the following:</p>
+<ol start="1">
+<li data-tx-id="b55">Let’s say we have a function with a single parameter.  Later, the function is updated in some way, and the value of the parameter is no longer needed.  If the now-unused function parameter were simply removed, then every existing call to the function would break (because the function call would be supplying more arguments than the function could accept).  This would require us to find every call to the function and remove the unneeded argument.  This might be a lot of work (and require a lot of retesting).  It also might not even be possible (in cases where we did not control all of the code calling the function).  So instead, we might leave the parameter as it is, and just have it do nothing.
+</li>
+</ol>
+</div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b56">For advanced readers</p>
+<p data-tx-id="b57">Other cases where this occurs:</p>
+<ol start="2">
+<li data-tx-id="b58">Operators <code>++</code> and <code>--</code> have prefix and postfix variants (e.g.  <code>++foo</code> vs <code>foo++</code>).  An unreferenced function parameter is used to differentiate whether an overload of such an operator is for the prefix or postfix case.  We cover this in lesson <a href="cpp-tutorial__overloading-the-increment-and-decrement-operators.html">21.8 -- Overloading the increment and decrement operators</a>.
+</li>
+<li data-tx-id="b59">When we need to determine something from the type (rather than the value) of a type template parameter.
+</li>
+</ol>
+</div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b60">Author’s note</p>
+<p data-tx-id="b61">If unnamed parameters still don’t make sense to you yet, don’t worry.  We’ll encounter them again in future lessons, when we have more context to explain when they are useful.
+</p></div>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b62">Best practice</p>
+<p data-tx-id="b63">When a function parameter exists but is not used in the body of the function, do not give it a name.  You can optionally put a name inside a comment.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b64" style="clear: both">Conclusion</p>
+<p data-tx-id="b65">Function parameters and return values are the key mechanisms by which functions can be written in a reusable way, as it allows us to write functions that can perform tasks and return retrieved or calculated results back to the caller without knowing what the specific inputs or outputs are ahead of time.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b66" style="clear: both">Quiz time</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b67">Question #1</p>
+<p data-tx-id="b68">What’s wrong with this program fragment?</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void multiply(int x, int y)
+{
+    return x * y;
+}
+
+int main()
+{
+    std::cout &lt;&lt; multiply(4, 5) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b69"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none"><p data-tx-id="b70">
+multiply() has a return type of void, meaning it is a non-value returning function.  Since the function is trying to return a value (via a return statement), this function will produce a compiler error.  The return type should be int.</p></div>
+<p></p>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b71">Question #2</p>
+<p data-tx-id="b72">What two things are wrong with this program fragment?</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int multiply(int x, int y)
+{
+    int product { x * y };
+}
+
+int main()
+{
+    std::cout &lt;&lt; multiply(4) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b73"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none"><p data-tx-id="b74">
+Problem 1: main() passes one argument to multiply(), but multiply() requires two arguments.  Problem 2: multiply() doesn’t have a return statement.</p></div>
+<p></p>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b75">Question #3</p>
+<p data-tx-id="b76">What value does the following program print?</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y, int z)
+{
+    return x + y + z;
+}
+
+int multiply(int x, int y)
+{
+    return x * y;
+}
+
+int main()
+{
+    std::cout &lt;&lt; multiply(add(1, 2, 3), 4) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b77"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none"><p data-tx-id="b78">
+multiply is called where x = add(1, 2, 3), and y = 4.  First, the CPU resolves x = add(1, 2, 3), which returns 1 + 2 + 3, or x = 6.  multiply(6, 4) = 24, which is the answer.</p></div>
+<p></p>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b79">Question #4</p>
+<p data-tx-id="b80">Write a function called doubleNumber() that takes one integer parameter.  The function should return double the value of the parameter.</p>
+<p data-tx-id="b81"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int doubleNumber(int x)
+{
+    return 2 * x;
+}</code></pre>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b82">Question #5</p>
+<ol start="5">
+<li data-tx-id="b83">Write a complete program that reads an integer from the user, doubles it using the doubleNumber() function you wrote in the previous quiz question, and then prints the doubled value out to the console.
+</li>
+</ol>
+<p data-tx-id="b84"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int doubleNumber(int x)
+{
+    return 2 * x;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Enter an integer value: ";
+    int x{};
+    std::cin &gt;&gt; x;
+    std::cout &lt;&lt; doubleNumber(x) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b85">Note: You may come up with other (similar) solutions.  There are often many ways to do the same thing in C++.
+</p></div>
+<p></p>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-local-scope.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b86">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b87">
+<span class="nav-button-lesson-number">2.5</span>Introduction to local scope
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b88">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__void-functions-non-value-returning-functions.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b89">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b90">
+<span class="nav-button-lesson-number">2.3</span>Void functions (non-value returning functions)
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

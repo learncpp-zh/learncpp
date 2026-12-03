@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>24.2 — C++ 中的基本继承 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/basic-inheritance-in-c/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">24.2 — C++ 中的基本继承</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">既然已经从抽象层面讨论过继承是什么，现在来看看 C++ 中如何使用它。</p>
+<p data-tx-id="b2">在 C++ 中，继承发生在 class 之间。在继承（is-a）关系中，被继承的 class 称为 <strong>parent class</strong>、<strong>基类</strong> 或 <strong>superclass</strong>；进行继承的 class 称为 <strong>child class</strong>、<strong>派生类</strong> 或 <strong>subclass</strong>。</p>
+<p></p>
+<p data-tx-id="b3">在上图中，Fruit 是 parent，而 Apple 和 Banana 都是 child。</p>
+<p></p>
+<p data-tx-id="b4">在这张图中，Triangle 既是 Shape 的 child，也是 Right Triangle 的 parent。</p>
+<p data-tx-id="b5">Child class 从 parent 继承行为（member function）和属性（member variable），但受到一些访问限制，我们会在后续课程介绍。<br/>这些变量和函数会成为派生类的 member。</p>
+<p data-tx-id="b6">由于 child class 本身也是完整的 class，它当然可以拥有该 class 特有的 member。稍后会看到一个例子。</p>
+<p data-tx-id="b7"><strong>Person class</strong></p>
+<p data-tx-id="b8">下面是一个表示一般人的简单 class：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Person
+{
+// In this example, we're making our members public for simplicity
+public: 
+    std::string m_name{};
+    int m_age{};
+
+    Person(std::string_view name = "", int age = 0)
+        : m_name{ name }, m_age{ age }
+    {
+    }
+
+    const std::string&amp; getName() const { return m_name; }
+    int getAge() const { return m_age; }
+
+};</code></pre>
+<p data-tx-id="b9">由于 Person class 旨在表示一般的人，我们只定义了各种人共同具有的 member。每个人都有名称和年龄，不论性别、职业等，因此这里表示这两项信息。</p>
+<p data-tx-id="b10">注意，在这个例子中，我们将所有变量和函数设为 public，纯粹是为了暂时保持示例简单。通常会将变量设为 private。本章稍后会讨论访问控制及其与继承的关系。</p>
+<p data-tx-id="b11"><strong>BaseballPlayer class</strong></p>
+<p data-tx-id="b12">假设我们想编写一个程序来记录一些棒球运动员的信息。棒球运动员需要包含其特有的信息，例如可能希望保存击球率和本垒打次数。</p>
+<p data-tx-id="b13">下面是尚未完成的 BaseballPlayer class：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class BaseballPlayer
+{
+// In this example, we're making our members public for simplicity
+public:
+    double m_battingAverage{};
+    int m_homeRuns{};
+
+    BaseballPlayer(double battingAverage = 0.0, int homeRuns = 0)
+       : m_battingAverage{battingAverage}, m_homeRuns{homeRuns}
+    {
+    }
+};</code></pre>
+<p data-tx-id="b14">我们还希望记录棒球运动员的名称和年龄，而 Person class 已经包含这些信息。</p>
+<p data-tx-id="b15">将名称和年龄添加到 BaseballPlayer 有三种选择：</p>
+<ol start="1">
+<li data-tx-id="b16">直接将名称和年龄作为 member 添加到 BaseballPlayer class。这可能是最差的选择，因为它重复了 Person class 中已有的代码。对 Person 的任何更新也必须在 BaseballPlayer 中进行。</li>
+<li data-tx-id="b17">使用 composition 将 Person 作为 BaseballPlayer 的 member。但我们需要问自己：“BaseballPlayer 拥有一个 Person 吗？”没有，因此这不是正确的关系模型。</li>
+<li data-tx-id="b18">让 BaseballPlayer 从 Person 继承这些属性。记住，继承表示 is-a 关系。BaseballPlayer 是 Person 吗？是的，因此继承在这里是不错的选择。</li>
+</ol>
+<p data-tx-id="b19"><strong>让 BaseballPlayer 成为派生类</strong></p>
+<p data-tx-id="b20">让 BaseballPlayer 继承 Person class 的语法相当简单。在 <code>class BaseballPlayer</code> 声明之后，写一个冒号、单词 “public”，再写希望继承的 class 名称。这称为 <em>public 继承</em>。我们会在后续课程详细讨论 public 继承的含义。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// BaseballPlayer publicly inheriting Person
+class BaseballPlayer : public Person
+{
+public:
+    double m_battingAverage{};
+    int m_homeRuns{};
+
+    BaseballPlayer(double battingAverage = 0.0, int homeRuns = 0)
+       : m_battingAverage{battingAverage}, m_homeRuns{homeRuns}
+    {
+    }
+};</code></pre>
+<p data-tx-id="b21">使用派生图表示，继承如下：</p>
+<p></p>
+<p data-tx-id="b22">当 BaseballPlayer 继承 Person 时，会获得 Person 的成员函数和变量。此外，BaseballPlayer 还定义了自己的两个 member：m_battingAverage 和 m_homeRuns。这很合理，因为这些属性属于 BaseballPlayer，而不是任何 Person 都具有。</p>
+<p data-tx-id="b23">因此，BaseballPlayer 对象会有 4 个成员变量：来自 BaseballPlayer 的 m_battingAverage 和 m_homeRuns，以及来自 Person 的 m_name 和 m_age。</p>
+<p data-tx-id="b24">很容易证明这一点：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Person
+{
+public:
+    std::string m_name{};
+    int m_age{};
+
+    Person(std::string_view name = "", int age = 0)
+        : m_name{name}, m_age{age}
+    {
+    }
+
+    const std::string&amp; getName() const { return m_name; }
+    int getAge() const { return m_age; }
+
+};
+
+// BaseballPlayer publicly inheriting Person
+class BaseballPlayer : public Person
+{
+public:
+    double m_battingAverage{};
+    int m_homeRuns{};
+
+    BaseballPlayer(double battingAverage = 0.0, int homeRuns = 0)
+       : m_battingAverage{battingAverage}, m_homeRuns{homeRuns}
+    {
+    }
+};
+
+int main()
+{
+    // Create a new BaseballPlayer object
+    BaseballPlayer joe{};
+    // Assign it a name (we can do this directly because m_name is public)
+    joe.m_name = "Joe";
+    // Print out the name
+    std::cout &lt;&lt; joe.getName() &lt;&lt; '\n'; // use the getName() function we've acquired from the Person base class
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b25">输出的值是：</p>
+<pre>Joe
+</pre>
+<p data-tx-id="b26">这段代码能够编译和运行，是因为 joe 是 BaseballPlayer，而所有 BaseballPlayer 对象都有从 Person class 继承的 m_name 成员变量和 getName() 成员函数。</p>
+<p data-tx-id="b27"><strong>Employee 派生类</strong></p>
+<p data-tx-id="b28">现在编写另一个同样继承 Person 的 class：Employee。Employee “is a”（是一名）Person，因此使用继承是合适的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Employee publicly inherits from Person
+class Employee: public Person
+{
+public:
+    double m_hourlySalary{};
+    long m_employeeID{};
+
+    Employee(double hourlySalary = 0.0, long employeeID = 0)
+        : m_hourlySalary{hourlySalary}, m_employeeID{employeeID}
+    {
+    }
+
+    void printNameAndSalary() const
+    {
+        std::cout &lt;&lt; m_name &lt;&lt; ": " &lt;&lt; m_hourlySalary &lt;&lt; '\n';
+    }
+};</code></pre>
+<p data-tx-id="b29">Employee 从 Person 继承 m_name 和 m_age，以及两个访问函数，还增加了自己的两个成员变量和一个成员函数。注意，printNameAndSalary() 使用了所属 class 的变量（Employee::m_hourlySalary）和 parent class 的变量（Person::m_name）。</p>
+<p data-tx-id="b30">派生关系图如下：</p>
+<p></p>
+<p data-tx-id="b31">注意，虽然 Employee 和 BaseballPlayer 都继承 Person，但它们之间没有直接关系。</p>
+<p data-tx-id="b32">下面是使用 Employee 的完整示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Person
+{
+public:
+    std::string m_name{};
+    int m_age{};
+
+    Person(std::string_view name = "", int age = 0)
+        : m_name{name}, m_age{age}
+    {
+    }
+
+    const std::string&amp; getName() const { return m_name; }
+    int getAge() const { return m_age; }
+
+};
+
+// Employee publicly inherits from Person
+class Employee: public Person
+{
+public:
+    double m_hourlySalary{};
+    long m_employeeID{};
+
+    Employee(double hourlySalary = 0.0, long employeeID = 0)
+        : m_hourlySalary{hourlySalary}, m_employeeID{employeeID}
+    {
+    }
+
+    void printNameAndSalary() const
+    {
+        std::cout &lt;&lt; m_name &lt;&lt; ": " &lt;&lt; m_hourlySalary &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    Employee frank{20.25, 12345};
+    frank.m_name = "Frank"; // we can do this because m_name is public
+
+    frank.printNameAndSalary();
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b33">输出如下：</p>
+<pre>Frank: 20.25
+</pre>
+<p data-tx-id="b34"><strong>继承链</strong></p>
+<p data-tx-id="b35">可以继承一个本身由其他 class 派生的 class。这没有什么特别之处，一切都按照上面示例中的方式进行。</p>
+<p data-tx-id="b36">例如，编写一个 Supervisor class。Supervisor 是 Employee，而 Employee 是 Person。我们已经编写了 Employee class，因此将它用作派生 Supervisor 的基类：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Supervisor: public Employee
+{
+public:
+    // This Supervisor can oversee a max of 5 employees
+    long m_overseesIDs[5]{};
+};</code></pre>
+<p data-tx-id="b37">现在派生关系图如下：</p>
+<p></p>
+<p data-tx-id="b38">所有 Supervisor 对象都从 Employee 和 Person 继承函数与变量，并增加自己的 m_overseesIDs 成员变量。</p>
+<p data-tx-id="b39">通过构建这种继承链，可以创建一组可复用 class：顶部非常通用，每一层继承向下逐渐变得更加具体。</p>
+<p data-tx-id="b40"><strong>这种继承为什么有用？</strong></p>
+<p data-tx-id="b41">继承基类意味着不必在派生类中重新定义基类的信息。我们通过继承自动获得基类的成员函数和成员变量，然后只需添加想要的额外函数或成员变量。这不仅节省工作，还意味着如果以后更新或修改基类，例如添加新函数或修复 bug，所有派生类都会自动继承这些改动！</p>
+<p data-tx-id="b42">例如，如果以后向 Person 添加新函数，Employee、Supervisor 和 BaseballPlayer 都会自动获得对它的访问能力。如果向 Employee 添加新变量，Supervisor 也会获得对它的访问能力。这让我们能够以简单、直观且维护成本低的方式构建新 class！</p>
+<p data-tx-id="b43"><strong>总结</strong></p>
+<p data-tx-id="b44">继承让其他 class 继承已有 class 的 member，从而实现 class 复用。后续课程将继续探讨其工作方式。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__order-of-construction-of-derived-classes.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b45">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b46"><span class="nav-button-lesson-number">24.3</span>派生类的构造顺序</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-inheritance.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b48">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b49"><span class="nav-button-lesson-number">24.1</span>继承简介</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9.3 — C++ 中常见的语义错误 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/common-semantic-errors-in-c/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">9.3 — C++ 中常见的语义错误</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在第 <a href="cpp-tutorial__syntax-and-semantic-errors.html">3.1 课——语法错误与语义错误</a> 中，我们介绍了 <code>syntax errors</code>（语法错误）：当编写的代码不符合 C++ 语言的语法规则时，就会发生这类错误。编译器会通知你这些错误，因此很容易发现，通常也容易修复。</p>
+<p data-tx-id="b2">我们还介绍了 <code>semantic errors</code>（语义错误）：当编写的代码没有实现你的意图时，就会发生这类错误。编译器一般不会发现语义错误（但在某些情况下，智能的编译器可能会生成警告）。</p>
+<p data-tx-id="b3">语义错误可能引发与 <code>undefined behavior</code> 类似的大多数症状，例如程序产生错误结果、行为异常、破坏程序数据或崩溃——也可能完全没有影响。</p>
+<p data-tx-id="b4">编写程序时，几乎不可避免地会犯语义错误。仅通过使用程序，你就可能注意到其中一些：例如，你正在编写一个迷宫游戏，角色却能穿墙。测试程序（<a href="cpp-tutorial__introduction-to-testing-your-code.html">9.1 — 代码测试简介</a>）也能帮助发现语义错误。</p>
+<p data-tx-id="b5">还有另一件事也有帮助：了解哪些类型的语义错误最常见，从而在这些情况下多花一点时间确认代码正确。</p>
+<p data-tx-id="b6">本课将介绍 C++ 中最常见的一些语义错误（其中大多数都以某种方式与控制流有关）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">条件逻辑错误</p>
+<p data-tx-id="b8">条件逻辑错误是最常见的语义错误之一。当程序员错误地编写条件语句或循环条件的逻辑时，就会发生<strong>条件逻辑错误（conditional logic error）</strong>。下面是一个简单的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+    int x{};
+    std::cin &gt;&gt; x;
+
+    if (x &gt;= 5) // oops, we used operator&gt;= instead of operator&gt;
+        std::cout &lt;&lt; x &lt;&lt; " is greater than 5\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b9">下面一次程序运行展示了这个条件逻辑错误：</p>
+<pre>Enter an integer: 5
+5 is greater than 5
+</pre>
+<p data-tx-id="b10">当用户输入 <code>5</code> 时，条件表达式 <code>x &gt;= 5</code> 求值为 <code>true</code>，因此执行了关联的语句。</p>
+<p data-tx-id="b11">下面是另一个使用 for 循环的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+    int x{};
+    std::cin &gt;&gt; x;
+
+    // oops, we used operator&gt; instead of operator&lt;
+    for (int count{ 1 }; count &gt; x; ++count)
+    {
+        std::cout &lt;&lt; count &lt;&lt; ' ';
+    }
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">该程序本应打印 1 到用户输入的数字之间的所有数字。但它实际的行为如下：</p>
+<pre>Enter an integer: 5
+</pre>
+<p data-tx-id="b13">它什么也没有打印。这是因为进入 for 循环时，<code>count &gt; x</code> 为 <code>false</code>，所以循环一次也没有执行。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-1" style="clear: both">无限循环</p>
+<p data-tx-id="b15">在第 <a href="cpp-tutorial__introduction-to-loops-and-while-statements.html">8.8 课——循环和 while 语句简介</a> 中，我们介绍了无限循环，并展示了这个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+ 
+int main()
+{
+    int count{ 1 };
+    while (count &lt;= 10) // this condition will never be false
+    {
+        std::cout &lt;&lt; count &lt;&lt; ' '; // so this line will repeatedly execute
+    }
+ 
+    std::cout &lt;&lt; '\n'; // this line will never execute
+
+    return 0; // this line will never execute
+}</code></pre>
+<p data-tx-id="b16">这里我们忘记递增 <code>count</code>，所以循环条件永远不会为假，循环会不断打印：</p>
+<pre>1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+</pre>
+<p data-tx-id="b17">……直到用户关闭程序。</p>
+<p data-tx-id="b18">下面是另一个老师喜欢拿来当测验题的例子。以下代码有什么问题？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    for (unsigned int count{ 5 }; count &gt;= 0; --count)
+    {
+        if (count == 0)
+            std::cout &lt;&lt; "blastoff! ";
+        else
+          std::cout &lt;&lt; count &lt;&lt; ' ';
+    }
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">程序本应打印 <code>5 4 3 2 1 blastoff!</code>，它确实做到了，但并没有就此停止。实际上，它会打印：</p>
+<pre>5 4 3 2 1 blastoff! 4294967295 4294967294 4294967293 4294967292 4294967291
+</pre>
+<p data-tx-id="b20">然后继续递减。程序永远不会终止，因为当 <code>count</code> 为 unsigned 整数时，<code>count &gt;= 0</code> 永远不可能是 <code>false</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b21" id="sec-2" style="clear: both">差一错误</p>
+<p data-tx-id="b22"><strong>差一错误（off-by-one error）</strong>是指循环多执行一次或少执行一次的错误。下面是我们在第 <a href="cpp-tutorial__for-statements.html">8.10 课——for 语句</a> 中介绍过的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    for (int count{ 1 }; count &lt; 5; ++count)
+    {
+        std::cout &lt;&lt; count &lt;&lt; ' ';
+    }
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b23">程序员本来希望这段代码打印 <code>1 2 3 4 5</code>。但由于使用了错误的关系运算符（<code>&lt;</code> 而不是 <code>&lt;=</code>），循环比预期少执行了一次，打印出 <code>1 2 3 4</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-3" style="clear: both">运算符优先级错误</p>
+<p data-tx-id="b25">第 <a href="cpp-tutorial__logical-operators.html">6.8 课——逻辑运算符</a> 中的下列程序犯了运算符优先级错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x{ 5 };
+    int y{ 7 };
+
+    if (!x &gt; y) // oops: operator precedence issue
+        std::cout &lt;&lt; x &lt;&lt; " is not greater than " &lt;&lt; y &lt;&lt; '\n';
+    else
+        std::cout &lt;&lt; x &lt;&lt; " is greater than " &lt;&lt; y &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b26">由于 <code>logical NOT</code> 的优先级高于 <code>operator&gt;</code>，条件的求值方式相当于写成了 <code>(!x) &gt; y</code>，这并不是程序员的意图。</p>
+<p data-tx-id="b27">因此，程序打印：</p>
+<pre>5 is greater than 7
+</pre>
+<p data-tx-id="b28">在同一个表达式中混用 Logical OR 和 Logical AND 时也可能发生这种情况（Logical AND 的优先级高于 Logical OR）。使用明确的括号可以避免这类错误。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-4" style="clear: both">浮点类型的精度问题</p>
+<p data-tx-id="b30">下面的浮点变量没有足够的精度存储完整的数字：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    float f{ 0.123456789f };
+    std::cout &lt;&lt; f &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">由于精度不足，该数字被略微舍入：</p>
+<pre>0.123457
+</pre>
+<p data-tx-id="b32">在第 <a href="cpp-tutorial__relational-operators-and-floating-point-comparisons.html">6.7 课——关系运算符与浮点比较</a> 中，我们讨论了由于微小的舍入误差，使用 <code>operator==</code> 和 <code>operator!=</code> 比较浮点数可能存在的问题，以及如何处理。下面是一个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    double d{ 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 }; // should sum to 1.0
+
+    if (d == 1.0)
+        std::cout &lt;&lt; "equal\n";
+    else
+        std::cout &lt;&lt; "not equal\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b33">该程序打印：</p>
+<pre>not equal
+</pre>
+<p data-tx-id="b34">对浮点数进行的算术运算越多，累积的微小舍入误差就越多。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-5" style="clear: both">整数除法</p>
+<p data-tx-id="b36">在下面的例子中，我们本想进行浮点除法，但由于两个操作数都是整数，最终进行的却是整数除法：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x{ 5 };
+    int y{ 3 };
+
+    std::cout &lt;&lt; x &lt;&lt; " divided by " &lt;&lt; y &lt;&lt; " is: " &lt;&lt; x / y &lt;&lt; '\n'; // integer division
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b37">这会打印：</p>
+<pre>5 divided by 3 is: 1
+</pre>
+<p data-tx-id="b38">在第 <a href="cpp-tutorial__arithmetic-operators.html">6.2 课——算术运算符</a> 中，我们介绍了可以使用 static_cast 将其中一个整数操作数转换为浮点值，从而进行浮点除法。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-6" style="clear: both">意外的空语句</p>
+<p data-tx-id="b40">在第 <a href="cpp-tutorial__common-if-statement-problems.html">8.3 课——常见的 if 语句问题</a> 中，我们介绍了 <code>null statements</code>，即不执行任何操作的语句。</p>
+<p data-tx-id="b41">在下面的程序中，我们只想在获得用户许可时才炸毁世界：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void blowUpWorld()
+{
+    std::cout &lt;&lt; "Kaboom!\n";
+} 
+
+int main()
+{
+    std::cout &lt;&lt; "Should we blow up the world again? (y/n): ";
+    char c{};
+    std::cin &gt;&gt; c;
+
+    if (c == 'y');     // accidental null statement here
+        blowUpWorld(); // so this will always execute since it's not part of the if-statement
+ 
+    return 0;
+}</code></pre>
+<p data-tx-id="b42">然而，由于意外出现了一个 <code>null statement</code>，对 <code>blowUpWorld()</code> 的函数调用总会执行，所以无论如何都会炸毁世界：</p>
+<pre>Should we blow up the world again? (y/n): n
+Kaboom!
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b43" id="sec-7" style="clear: both">需要 compound 语句时没有使用它</p>
+<p data-tx-id="b44">上面程序的另一个变体也总会炸毁世界：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void blowUpWorld()
+{
+    std::cout &lt;&lt; "Kaboom!\n";
+} 
+
+int main()
+{
+    std::cout &lt;&lt; "Should we blow up the world again? (y/n): ";
+    char c{};
+    std::cin &gt;&gt; c;
+
+    if (c == 'y')
+        std::cout &lt;&lt; "Okay, here we go...\n";
+        blowUpWorld(); // Will always execute.  Should be inside compound statement.
+ 
+    return 0;
+}</code></pre>
+<p data-tx-id="b45">该程序打印：</p>
+<pre>Should we blow up the world again? (y/n): n
+Kaboom!
+</pre>
+<p data-tx-id="b46"><code>dangling else</code>（在第 <a href="cpp-tutorial__common-if-statement-problems.html">8.3 课——常见的 if 语句问题</a> 中介绍）也属于这一类。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-8" style="clear: both">在条件中误用赋值而非相等比较</p>
+<p data-tx-id="b48">由于赋值运算符（<code>=</code>）和相等运算符（<code>==</code>）很相似，我们可能本想进行相等比较，却不小心使用了赋值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void blowUpWorld()
+{
+    std::cout &lt;&lt; "Kaboom!\n";
+} 
+
+int main()
+{
+    std::cout &lt;&lt; "Should we blow up the world again? (y/n): ";
+    char c{};
+    std::cin &gt;&gt; c;
+
+    if (c = 'y') // uses assignment operator instead of equality operator
+        blowUpWorld();
+ 
+    return 0;
+}</code></pre>
+<p data-tx-id="b49">该程序打印：</p>
+<pre>Should we blow up the world again? (y/n): n
+Kaboom!
+</pre>
+<p data-tx-id="b50">赋值运算符返回其左操作数。<code>c = 'y'</code> 首先执行，将 <code>y</code> 赋给 <code>c</code> 并返回 <code>c</code>。然后对 <code>if (c)</code> 求值。由于此时 <code>c</code> 不为零，它被隐式转换为 <code>bool</code> 值 <code>true</code>，从而执行与 if 语句关联的语句。</p>
+<p data-tx-id="b51">由于在条件中进行赋值几乎从来不是有意的，现代编译器遇到这种情况时通常会发出警告。但如果你没有养成解决所有警告的习惯，这样的警告很容易被忽略。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b52" id="sec-9" style="clear: both">调用函数时忘记使用函数调用运算符</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getValue()
+{
+    return 5;
+}
+
+int main()
+{
+    std::cout &lt;&lt; getValue &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b53">虽然你可能期望该程序打印 <code>5</code>，但它很可能会打印 <code>1</code>（在某些编译器上，它会以十六进制打印一个内存地址）。</p>
+<p data-tx-id="b54">我们没有使用 <code>getValue()</code>（它会调用函数并产生一个 <code>int</code> 返回值），而是使用了不带函数调用运算符的 <code>getValue</code>。在很多情况下，这会产生一个被转换为 <code>bool</code> 值 <code>true</code> 的值。</p>
+<p data-tx-id="b55">在上面的例子中，输出的正是这个 <code>bool</code> 值 <code>true</code>，因此打印出 <code>1</code>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b56">进阶阅读</p>
+<p data-tx-id="b57">使用函数名而不调用函数通常会得到一个保存该函数地址的函数指针。这样的函数指针会隐式转换为 <code>bool</code> 值。由于这个指针的地址不应为 <code>0</code>，该 <code>bool</code> 值始终为 <code>true</code>。</p>
+<p data-tx-id="b58">我们在第 <a href="cpp-tutorial__function-pointers.html">20.1 课——函数指针</a> 中介绍函数指针。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b59" id="sec-10" style="clear: both">还有什么？</p>
+<p data-tx-id="b60">以上列举了 C++ 初学者常犯的语义错误中一些很有代表性的例子，但这样的错误还有很多。各位读者，如果你认为还有其他常见陷阱，请在评论中留言。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__detecting-and-handling-errors.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b61">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b62"><span class="nav-button-lesson-number">9.4</span>错误的检测与处理</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__code-coverage.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b64">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b65"><span class="nav-button-lesson-number">9.2</span>代码覆盖率</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

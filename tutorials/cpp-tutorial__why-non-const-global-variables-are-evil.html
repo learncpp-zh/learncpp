@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7.8 — 为什么（非 const）全局变量是万恶之源 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/why-non-const-global-variables-are-evil/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.8 — 为什么（非 const）全局变量是万恶之源</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">如果你向一位资深程序员请教<em>一条</em>关于良好编程实践的建议，经过一番思考后，最有可能得到的回答就是：“避免使用全局变量！”。这是有充分理由的：全局变量是这门语言历史上最容易被滥用的概念之一。虽然它们在小型学术练习程序中看起来无害，但在大型程序中往往会带来灾难。</p>
+<p data-tx-id="b2">新手程序员常常忍不住想要使用大量的全局变量，因为它们用起来很方便，尤其是在涉及多次调用不同函数的时候（通过函数形参传递数据太麻烦了）。然而，这通常是个糟糕的主意。许多开发者认为非 const 全局变量应该被彻底避免！</p>
+<p data-tx-id="b3">不过在深入探讨原因之前，我们需要先澄清一点。当开发者告诉你全局变量是万恶之源时，他们通常并不是指<em>所有</em>全局变量，而主要是指非 const 全局变量。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">为什么（非 const）全局变量是万恶之源</p>
+<p data-tx-id="b5">非 const 全局变量危险的最大原因在于：它们的值可以被调用的<em>任何</em>函数修改，而程序员却没有简单的方法知道这件事会发生。来看下面这个程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int g_mode; // declare global variable (will be zero-initialized by default)
+
+void doSomething()
+{
+    g_mode = 2; // set the global g_mode variable to 2
+}
+
+int main()
+{
+    g_mode = 1; // note: this sets the global g_mode variable to 1.  It does not declare a local g_mode variable!
+
+    doSomething();
+
+    // Programmer still expects g_mode to be 1
+    // But doSomething changed it to 2!
+
+    if (g_mode == 1)
+    {
+        std::cout &lt;&lt; "No threat detected.\n";
+    }
+    else
+    {
+        std::cout &lt;&lt; "Launching nuclear missiles...\n";
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">注意，程序员将变量 <code>g_mode</code> 设为 <em>1</em>，然后调用了 <code>doSomething()</code>。除非程序员明确知道 <code>doSomething()</code> 会修改 <code>g_mode</code> 的值，否则他/她很可能不会预料到 <code>doSomething()</code> 会改变这个值！结果，<code>main()</code> 剩下的部分就没有按程序员预期的那样工作（于是世界被毁灭了）。</p>
+<p data-tx-id="b7">简而言之，全局变量会使程序的状态变得不可预测。每一次函数调用都变得具有潜在危险，而程序员没有简单的方法分辨哪些函数是危险的、哪些不是！局部变量则安全得多，因为其他函数无法直接影响它们。</p>
+<p data-tx-id="b8">不使用非 const 全局变量还有许多其他充分理由。</p>
+<p data-tx-id="b9">在使用全局变量的代码中，看到下面这样的代码片段并不罕见：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void someFunction()
+{
+    // useful code
+
+    if (g_mode == 4)
+    {
+        // do something good
+    }
+}</code></pre>
+<p data-tx-id="b10">经过调试后，你确定程序没有正常工作的的原因是 <code>g_mode</code> 的值变成了 <code>3</code>，而不是 <em>4</em>。你该如何修复它呢？现在你必须找出所有可能把 <code>g_mode</code> 设为 <code>3</code> 的地方，并追踪它最初是怎么被设置成这样的。而这很可能发生在一段完全不相关的代码中！</p>
+<p data-tx-id="b11">之所以要将局部变量声明在尽可能靠近其使用位置的地方，关键原因之一就是这样做可以最大限度地减少你需要阅读的代码量，从而理解该变量的作用。而全局变量恰恰处于另一个极端——因为它们可以在任何地方被访问，你可能不得不通读整个程序才能理解它们的用法。在小程序中这或许不是问题，但在大型程序中这绝对是个大问题。</p>
+<p data-tx-id="b12">例如，你可能会发现 <code>g_mode</code> 在你的程序中被引用了 442 次。除非 <code>g_mode</code> 有非常完善的文档说明，否则你可能需要查看 <code>g_mode</code> 的每一处使用，才能理解它在不同情况下的用途、它的有效值是什么，以及它的整体职责是什么。</p>
+<p data-tx-id="b13">全局变量还会降低程序的模块化和灵活性。一个只使用自身形参且没有副作用的函数是完全模块化的。模块化既有助于理解程序在做什么，也有助于代码复用。全局变量则会显著降低模块化程度。</p>
+<p data-tx-id="b14">尤其要避免将全局变量用于重要的“决策点”变量（例如你在条件语句中使用的变量，就像上面例子中的变量 <code>g_mode</code>）。如果一个保存信息性数值的全局变量（例如用户的名字）发生了变化，你的程序不太可能崩溃；但如果你修改了一个影响程序<em>如何</em>实际运行的全局变量，程序就极有可能崩溃。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">最佳实践（Best practice）</p>
+<p data-tx-id="b16">尽可能使用局部变量来代替全局变量。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-1" style="clear: both">全局变量的初始化顺序问题</p>
+<p data-tx-id="b18">静态变量（包括全局变量）的初始化发生在程序启动阶段，在执行 <code>main</code> 函数之前。这一过程分为两个阶段进行。</p>
+<p data-tx-id="b19">第一阶段称为<strong>静态初始化（static initialization）</strong>。静态初始化分为两步：</p>
+<ul>
+<li data-tx-id="b20">带有 constexpr 初始化器（包括字面量）的全局变量会被初始化为这些值。这称为<strong>常量初始化（constant initialization）</strong>。
+</li>
+<li data-tx-id="b21">没有初始化器的全局变量会被零初始化（zero-initialized）。由于 <code>0</code> 是 constexpr 值，零初始化被视为静态初始化的一种形式。
+</li>
+</ul>
+<p data-tx-id="b22">第二阶段称为<strong>动态初始化（dynamic initialization）</strong>。这个阶段更加复杂和微妙，但核心意思是带有非 constexpr 初始化器的全局变量在此阶段被初始化。</p>
+<p data-tx-id="b23">下面是一个非 constexpr 初始化器的示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int init()
+{
+    return 5;
+}
+
+int g_something{ init() }; // non-constexpr initialization</code></pre>
+<p data-tx-id="b24">在单个文件内部，在每个阶段中，全局变量通常按照定义的顺序进行初始化（对于动态初始化阶段有少数例外）。有鉴于此，你需要注意不要让变量依赖于其他尚未初始化的变量的初始化值。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int initX();  // forward declaration
+int initY();  // forward declaration
+
+int g_x{ initX() }; // g_x is initialized first
+int g_y{ initY() };
+
+int initX()
+{
+    return g_y; // g_y isn't initialized when this is called
+}
+
+int initY()
+{
+    return 5;
+}
+
+int main()
+{
+    std::cout &lt;&lt; g_x &lt;&lt; ' ' &lt;&lt; g_y &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b25">这将打印：</p>
+<pre>0 5
+</pre>
+<p data-tx-id="b26">更严重的问题是，跨不同翻译单元的静态对象的初始化顺序是不确定的。</p>
+<p data-tx-id="b27">给定两个文件 <em>a.cpp</em> 和 <em>b.cpp</em>，其中任何一个都可能先初始化自己的全局变量。如果 <em>a.cpp</em> 中某个具有静态存储期的变量使用定义在 <em>b.cpp</em> 中的静态存储期变量来初始化，就有 50% 的概率 <em>b.cpp</em> 中的那个变量此时尚未初始化。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b28">术语说明（Nomenclature）</p>
+<p data-tx-id="b29">不同翻译单元中具有静态存储期的对象初始化顺序的不确定性，通常被称为<a href="https://en.cppreference.com/w/cpp/language/siof">静态初始化顺序灾难（static initialization order fiasco）</a>。
+</p></div>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b30">注意（Warning）</p>
+<p data-tx-id="b31">避免使用来自不同翻译单元的其他静态存储期对象来初始化静态存储期对象。</p>
+<p data-tx-id="b32">全局变量的动态初始化也容易受到初始化顺序问题的影响，应尽可能避免。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-2" style="clear: both">那么，有哪些非常充分的理由可以使用非 const 全局变量呢？</p>
+<p data-tx-id="b34">其实并不多。在大多数情况下，使用局部变量并将它们作为实参传递给其他函数是更优的选择。但在某些情况下，审慎地使用非 const 全局变量<em>确实</em>可以降低程序复杂度；在这些罕见的情况下，使用它们可能比其他替代方案更好。</p>
+<p data-tx-id="b35">一个很好的例子是日志文件，你可以向其中转储错误或调试信息。将其定义为全局对象很可能是合理的，因为你的程序中通常只会有一个这样的日志对象，而且程序各处都会用到它。另一个很好的例子是随机数生成器（我们在课程 <a href="cpp-tutorial__global-random-numbers-random-h.html">8.15 -- 全局随机数（Random.h）</a> 中展示了这样一个例子）。</p>
+<p data-tx-id="b36">值得一提的是，std::cout 和 std::cin 对象就是作为全局变量（在 <em>std</em> 命名空间内部）实现的。</p>
+<p data-tx-id="b37">作为经验法则，任何对全局变量的使用都应至少满足以下两个条件：在你的程序中，该变量所代表的事物永远只应存在一份；并且它在整个程序中的使用应当是普遍的（随处可见的）。</p>
+<p data-tx-id="b38">许多新手程序员会犯一个错误，认为某个东西<em>现在</em>只需要一个，就可以实现为全局变量。例如，你可能会认为因为你正在开发一个单人游戏，所以你只需要一个玩家。但当你以后想添加多人模式（对战或热座模式）时该怎么办呢？</p>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-3" style="clear: both">保护自己免受全局变量的破坏</p>
+<p data-tx-id="b40">如果你确实为非 const 全局变量找到了一个合理的使用场景，下面几条实用建议可以将你陷入麻烦的风险降到最低。这些建议不仅适用于非 const 全局变量，对所有全局变量都有帮助。</p>
+<p data-tx-id="b41">首先，为所有未放入命名空间的全局变量加上“g”或“g_”前缀，或者更好的是，把它们放入命名空间中（在课程 <a href="cpp-tutorial__user-defined-namespaces-and-the-scope-resolution-operator.html">7.2 -- 用户自定义命名空间与作用域解析运算符</a> 中讨论过），以减少命名冲突的机会。</p>
+<p data-tx-id="b42">例如，与其这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+constexpr double gravity { 9.8 }; // risk of collision with some other global variable named gravity
+
+int main()
+{
+    std::cout &lt;&lt; gravity &lt;&lt; '\n'; // unclear if this is a local or global variable from the name
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b43">不如这样做：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+namespace constants
+{
+    constexpr double gravity { 9.8 }; // will not collide with other global variables named gravity
+}
+
+int main()
+{
+    std::cout &lt;&lt; constants::gravity &lt;&lt; '\n'; // clear this is a global variable (since namespaces are global)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b44">其次，与其允许直接访问全局变量，不如“封装”该变量，这是更好的实践。确保该变量只能从声明它的文件内部访问，例如通过将变量设为 static 或 const，然后提供外部全局的“访问函数（access functions）”来操作该变量。这些函数可以确保维持正确的使用方式（例如进行输入验证、范围检查等）。此外，如果你以后决定更改底层实现（例如从一个数据库迁移到另一个数据库），你只需更新访问函数，而不必修改每一处直接使用该全局变量的代码。</p>
+<p data-tx-id="b45">例如，与其这样写：</p>
+<p data-tx-id="b46">constants.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">namespace constants
+{
+    extern const double gravity { 9.8 }; // has external linkage, can be accessed by other files
+}</code></pre>
+<p data-tx-id="b47">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+namespace constants
+{
+    extern const double gravity; // forward declaration
+}
+
+int main()
+{
+    std::cout &lt;&lt; constants::gravity &lt;&lt; '\n'; // direct access to global variable
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b48">不如这样做：</p>
+<p data-tx-id="b49">contants.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">namespace constants
+{
+    constexpr double gravity { 9.8 }; // has internal linkage, is accessible only within this file
+}
+
+double getGravity() // has external linkage, can be accessed by other files
+{
+    // We could add logic here if needed later
+    // or change the implementation transparently to the callers
+    return constants::gravity;
+} </code></pre>
+<p data-tx-id="b50">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+double getGravity(); // forward declaration
+
+int main()
+{
+    std::cout &lt;&lt; getGravity() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b51">温馨提示</p>
+<p data-tx-id="b52">全局 <code>const</code> 变量默认具有内部链接性，<code>gravity</code> 不需要加 <code>static</code>。
+</p></div>
+<p data-tx-id="b53">第三，当编写一个本可以独立的、需要使用该全局变量的函数时，不要在函数体中直接使用该全局变量，而是将其作为实参传入。这样一来，如果函数在某种情况下需要使用不同的值，你只需改变传入的实参即可。这有助于保持模块化。</p>
+<p data-tx-id="b54">与其这样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+namespace constants
+{
+    constexpr double gravity { 9.8 };
+}
+
+// This function is only useful for calculating your instant velocity based on the global gravity
+double instantVelocity(int time)
+{
+    return constants::gravity * time;
+}
+
+int main()
+{
+    std::cout &lt;&lt; instantVelocity(5) &lt;&lt; '\n';
+
+    return 0;
+
+}</code></pre>
+<p data-tx-id="b55">不如这样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+namespace constants
+{
+    constexpr double gravity { 9.8 };
+}
+
+// This function can calculate the instant velocity for any gravity value (more useful)
+double instantVelocity(int time, double gravity)
+{
+    return gravity * time;
+}
+
+int main()
+{
+    std::cout &lt;&lt; instantVelocity(5, constants::gravity) &lt;&lt; '\n'; // pass our constant to the function as a parameter
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b56" id="sec-4" style="clear: both">一个 C++ 笑话</p>
+<p data-tx-id="b57">全局变量最好的命名前缀是什么？</p>
+<p data-tx-id="b58">答案：//</p>
+<p data-tx-id="b59">这个笑话值回所有注释的票价。（译注：双关语，注释掉全局变量，以及“值得所有评论”）</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__inline-functions-and-variables.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b60">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b61"><span class="nav-button-lesson-number">7.9</span>内联函数与内联变量
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__external-linkage-and-variable-forward-declarations.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b63">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b64"><span class="nav-button-lesson-number">7.7</span>外部链接性与变量前向声明
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

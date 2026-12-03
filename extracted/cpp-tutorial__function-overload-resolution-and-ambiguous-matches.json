@@ -1,0 +1,618 @@
+{
+  "filename": "cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html",
+  "title": "11.3 — Function overload resolution and ambiguous matches",
+  "word_count": 2008,
+  "block_count": 76,
+  "translated_blocks": 76,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 8,
+      "en_text": "11.3 — Function overload resolution and ambiguous matches",
+      "en_html": "11.3 — Function overload resolution and ambiguous matches",
+      "zh_html": "11.3 — 函数重载决议与有歧义的匹配"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 49,
+      "en_text": "In the previous lesson ( 11.2 -- Function overload differentiation ), we discussed which attributes of a function are used to differentiate overloaded functions from each other.  If an overloaded function is not properly differentiated from the other overloads of the same name, then the compiler will issue a compile error.",
+      "en_html": "In the previous lesson (<a href=\"cpp-tutorial__function-overload-differentiation.html\">11.2 -- Function overload differentiation</a>), we discussed which attributes of a function are used to differentiate overloaded functions from each other.  If an overloaded function is not properly differentiated from the other overloads of the same name, then the compiler will issue a compile error.",
+      "zh_html": "在上一课（<a href=\"cpp-tutorial__function-overload-differentiation.html\">11.2 — 重载函数的区分</a>）中，我们讨论了函数的哪些属性用于区分重载函数。如果一个重载函数没有与同名的其他 overload 正确区分，编译器就会报编译错误。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 33,
+      "en_text": "However, having a set of differentiated overloaded functions is only half of the picture.  When any function call is made, the compiler must also ensure that a matching function declaration can be found.",
+      "en_html": "However, having a set of differentiated overloaded functions is only half of the picture.  When any function call is made, the compiler must also ensure that a matching function declaration can be found.",
+      "zh_html": "但拥有一组可区分的重载函数只是问题的一半。进行任何函数调用时，编译器还必须确保能找到匹配的函数声明。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 96,
+      "en_text": "With non-overloaded functions (functions with unique names), there is only one function that can potentially match a function call.  That function either matches (or can be made to match after type conversions are applied), or it doesn’t (and a compile error results).  With overloaded functions, there can be many functions that can potentially match a function call.  Since a function call can only resolve to one of them, the compiler has to determine which overloaded function is the best match.  The process of matching function calls to a specific overloaded function is called overload resolution .",
+      "en_html": "With non-overloaded functions (functions with unique names), there is only one function that can potentially match a function call.  That function either matches (or can be made to match after type conversions are applied), or it doesn’t (and a compile error results).  With overloaded functions, there can be many functions that can potentially match a function call.  Since a function call can only resolve to one of them, the compiler has to determine which overloaded function is the best match.  The process of matching function calls to a specific overloaded function is called <strong>overload resolution</strong>.",
+      "zh_html": "对于未重载的函数（名称唯一的函数），最多只有一个函数可能匹配某次调用。该函数要么匹配（或通过类型转换后可以匹配），要么不匹配（并产生编译错误）。对于重载函数，可能有多个函数与一次调用匹配。由于一次函数调用只能解析到其中一个，编译器必须确定哪个重载函数最匹配。将函数调用匹配到特定重载函数的过程称为<strong>重载决议（overload resolution）</strong>。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In simple cases where the type of the function arguments and type of the function parameters match exactly, this is (usually) straightforward:",
+      "en_html": "In simple cases where the type of the function arguments and type of the function parameters match exactly, this is (usually) straightforward:",
+      "zh_html": "在函数实参类型与函数参数类型完全匹配的简单情况下，这通常很直接："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 28,
+      "en_text": "But what happens in cases where the argument types in the function call don’t exactly match the parameter types in any of the overloaded functions?  For example:",
+      "en_html": "But what happens in cases where the argument types in the function call don’t exactly match the parameter types in any of the overloaded functions?  For example:",
+      "zh_html": "但如果函数调用中的实参类型与任何重载函数的参数类型都不完全匹配，会发生什么？例如："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Just because there is no exact match here doesn’t mean a match can’t be found -- after all, a char or long can be implicitly type converted to an int or a double .  But which is the best conversion to make in each case?",
+      "en_html": "Just because there is no exact match here doesn’t mean a match can’t be found -- after all, a <code>char</code> or <code>long</code> can be implicitly type converted to an <code>int</code> or a <code>double</code>.  But which is the best conversion to make in each case?",
+      "zh_html": "这里没有完全匹配并不意味着找不到匹配：毕竟 <code>char</code> 或 <code>long</code> 可以隐式转换为 <code>int</code> 或 <code>double</code>。但每种情况下哪种转换最好？"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 19,
+      "en_text": "In this lesson, we’ll explore how the compiler matches a given function call to a specific overloaded function.",
+      "en_html": "In this lesson, we’ll explore how the compiler matches a given function call to a specific overloaded function.",
+      "zh_html": "本课将探讨编译器如何将给定的函数调用匹配到特定的重载函数。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Resolving overloaded function calls",
+      "en_html": "Resolving overloaded function calls",
+      "zh_html": "解析重载函数调用"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 41,
+      "en_text": "When a function call is made to an overloaded function, the compiler steps through a sequence of rules to determine which (if any) of the overloaded functions is the best match (we’ll cover these steps in the next section below).",
+      "en_html": "When a function call is made to an overloaded function, the compiler steps through a sequence of rules to determine which (if any) of the overloaded functions is the best match (we’ll cover these steps in the next section below).",
+      "zh_html": "调用重载函数时，编译器按一系列规则逐步确定哪个重载函数最匹配（如果有的话）。我们将在下一节介绍这些步骤。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 63,
+      "en_text": "At each step, the compiler applies a bunch of different type conversions to the argument(s) in the function call.  For each conversion applied, the compiler checks if any of the overloaded functions are now a match.  After all the different type conversions have been applied and checked for matches, the step is done.  The result will be one of three possible outcomes:",
+      "en_html": "At each step, the compiler applies a bunch of different type conversions to the argument(s) in the function call.  For each conversion applied, the compiler checks if any of the overloaded functions are now a match.  After all the different type conversions have been applied and checked for matches, the step is done.  The result will be one of three possible outcomes:",
+      "zh_html": "每一步中，编译器都会对函数调用的实参应用多种不同的类型转换。每应用一种转换，编译器就检查是否有重载函数与之匹配。所有不同的类型转换都应用并检查完毕后，该步骤结束。结果有三种可能："
+    },
+    {
+      "id": "b11",
+      "tag": "li",
+      "words": 15,
+      "en_text": "No matching functions were found.  The compiler moves to the next step in the sequence.",
+      "en_html": "No matching functions were found.  The compiler moves to the next step in the sequence.",
+      "zh_html": "没有找到匹配函数。编译器进入序列中的下一步。"
+    },
+    {
+      "id": "b12",
+      "tag": "li",
+      "words": 27,
+      "en_text": "A single matching function was found.  This function is considered to be the best match.  The matching process is now complete, and subsequent steps are not executed.",
+      "en_html": "A single matching function was found.  This function is considered to be the best match.  The matching process is now complete, and subsequent steps are not executed.",
+      "zh_html": "找到一个匹配函数。该函数被视为最佳匹配，匹配过程完成，不再执行后续步骤。"
+    },
+    {
+      "id": "b13",
+      "tag": "li",
+      "words": 25,
+      "en_text": "More than one matching function was found.  The compiler will issue an ambiguous match compile error.  We’ll discuss this case further in a bit.",
+      "en_html": "More than one matching function was found.  The compiler will issue an ambiguous match compile error.  We’ll discuss this case further in a bit.",
+      "zh_html": "找到多个匹配函数。编译器会报匹配有歧义的编译错误。稍后会进一步讨论这种情况。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 32,
+      "en_text": "If the compiler reaches the end of the entire sequence without finding a match, it will generate a compile error that no matching overloaded function could be found for the function call.",
+      "en_html": "If the compiler reaches the end of the entire sequence without finding a match, it will generate a compile error that no matching overloaded function could be found for the function call.",
+      "zh_html": "如果编译器走完整个序列仍未找到匹配，就会报编译错误，说明无法为该函数调用找到匹配的重载函数。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The argument matching sequence",
+      "en_html": "The argument matching sequence",
+      "zh_html": "实参匹配顺序"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 49,
+      "en_text": "Step 1) The compiler tries to find an exact match.  This happens in two phases.  First, the compiler will see if there is an overloaded function where the type of the arguments in the function call exactly matches the type of the parameters in the overloaded functions.  For example:",
+      "en_html": "Step 1) The compiler tries to find an exact match.  This happens in two phases.  First, the compiler will see if there is an overloaded function where the type of the arguments in the function call exactly matches the type of the parameters in the overloaded functions.  For example:",
+      "zh_html": "步骤 1）编译器尝试查找完全匹配。这分为两个阶段。首先，编译器查看是否有重载函数的参数类型与函数调用中的实参类型完全匹配。例如："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 39,
+      "en_text": "Because the 0 in the function call foo(0) is an int, the compiler will look to see if a foo(int) overload has been declared.  Since it has, the compiler determines that foo(int) is an exact match.",
+      "en_html": "Because the <code>0</code> in the function call <code>foo(0)</code> is an int, the compiler will look to see if a <code>foo(int)</code> overload has been declared.  Since it has, the compiler determines that <code>foo(int)</code> is an exact match.",
+      "zh_html": "由于函数调用 <code>foo(0)</code> 中的 <code>0</code> 是 int，编译器会查找是否声明了 <code>foo(int)</code> overload。由于它已经声明，编译器确定 <code>foo(int)</code> 是完全匹配。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 43,
+      "en_text": "Second, the compiler will apply a number of trivial conversions to the arguments in the function call.  The trivial conversions are a set of specific conversion rules that will modify types (without modifying the value) for purposes of finding a match.  These include:",
+      "en_html": "Second, the compiler will apply a number of trivial conversions to the arguments in the function call.  The <strong>trivial conversions</strong> are a set of specific conversion rules that will modify types (without modifying the value) for purposes of finding a match.  These include:",
+      "zh_html": "其次，编译器对函数调用中的实参应用若干平凡转换。<strong>平凡转换（trivial conversions）</strong>是一组用于查找匹配的特定转换规则，它们会修改类型但不修改值，包括："
+    },
+    {
+      "id": "b19",
+      "tag": "li",
+      "words": 4,
+      "en_text": "lvalue to rvalue conversions",
+      "en_html": "lvalue to rvalue conversions\n",
+      "zh_html": "lvalue 到 rvalue 的转换"
+    },
+    {
+      "id": "b20",
+      "tag": "li",
+      "words": 7,
+      "en_text": "qualification conversions (e.g. non-const to const)",
+      "en_html": "qualification conversions (e.g. non-const to const)\n",
+      "zh_html": "限定转换（例如非 const 到 const）"
+    },
+    {
+      "id": "b21",
+      "tag": "li",
+      "words": 4,
+      "en_text": "non-reference to reference conversions",
+      "en_html": "non-reference to reference conversions\n",
+      "zh_html": "非引用到引用的转换"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 63,
+      "en_text": "In the above example, we’ve called foo(x) , where x is an int .  The compiler will trivially convert x from an int into a const int , which then matches foo(const int) .  We’ve also called foo(d) , where d is a double .  The compiler will trivially convert d from a double to a const double& , which then matches foo(const double&) .",
+      "en_html": "In the above example, we’ve called <code>foo(x)</code>, where <code>x</code> is an <code>int</code>.  The compiler will trivially convert <code>x</code> from an <code>int</code> into a <code>const int</code>, which then matches <code>foo(const int)</code>.  We’ve also called <code>foo(d)</code>, where <code>d</code> is a <code>double</code>.  The compiler will trivially convert <code>d</code> from a <code>double</code> to a <code>const double&amp;</code>, which then matches <code>foo(const double&amp;)</code>.",
+      "zh_html": "在上面的例子中，我们调用了 <code>foo(x)</code>，其中 <code>x</code> 是 <code>int</code>。编译器会将 <code>x</code> 从 <code>int</code> 平凡转换为 <code>const int</code>，进而匹配 <code>foo(const int)</code>。我们还调用了 <code>foo(d)</code>，其中 <code>d</code> 是 <code>double</code>。编译器会将 <code>d</code> 从 <code>double</code> 平凡转换为 <code>const double&amp;</code>，进而匹配 <code>foo(const double&amp;)</code>。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 9,
+      "en_text": "We cover references in lesson 12.3 --  Lvalue references .",
+      "en_html": "We cover references in lesson <a href=\"cpp-tutorial__lvalue-references.html\">12.3 --  Lvalue references</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__lvalue-references.html\">12.3 课——lvalue 引用</a> 中介绍引用。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Matches made via the trivial conversions are considered exact matches.  This means the following program results in an ambiguous match:",
+      "en_html": "Matches made via the trivial conversions are considered exact matches.  This means the following program results in an ambiguous match:",
+      "zh_html": "通过平凡转换得到的匹配被视为完全匹配。这意味着以下程序会产生有歧义的匹配："
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 65,
+      "en_text": "Step 2) If no exact match is found, the compiler tries to find a match by applying numeric promotion to the argument(s).  In lesson ( 10.1 -- Implicit type conversion ), we covered how certain narrow integral and floating point types can be automatically promoted to wider types, such as int or double .  If, after numeric promotion, a match is found, the function call is resolved.",
+      "en_html": "Step 2) If no exact match is found, the compiler tries to find a match by applying numeric promotion to the argument(s).  In lesson (<a href=\"cpp-tutorial__implicit-type-conversion.html\">10.1 -- Implicit type conversion</a>), we covered how certain narrow integral and floating point types can be automatically promoted to wider types, such as <code>int</code> or <code>double</code>.  If, after numeric promotion, a match is found, the function call is resolved. ",
+      "zh_html": "步骤 2）如果没有找到完全匹配，编译器尝试对实参应用 numeric promotion 来查找匹配。在第 <a href=\"cpp-tutorial__implicit-type-conversion.html\">10.1 课——隐式类型转换</a> 中，我们介绍了某些较窄的整数和浮点类型如何自动提升为较宽的类型，例如 <code>int</code> 或 <code>double</code>。如果数值提升后找到匹配，函数调用就得以解析。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 44,
+      "en_text": "For foo('a') , because an exact match for foo(char) could not be found in the prior step, the compiler promotes the char 'a' to an int , and looks for a match.  This matches foo(int) , so the function call resolves to foo(int) .",
+      "en_html": "For <code>foo('a')</code>, because an exact match for <code>foo(char)</code> could not be found in the prior step, the compiler promotes the char <code>'a'</code> to an <code>int</code>, and looks for a match.  This matches <code>foo(int)</code>, so the function call resolves to <code>foo(int)</code>.",
+      "zh_html": "对于 <code>foo('a')</code>，由于上一步没有找到 <code>foo(char)</code> 的完全匹配，编译器会将 char <code>'a'</code> 提升为 <code>int</code>，然后查找匹配。这匹配 <code>foo(int)</code>，因此函数调用解析到 <code>foo(int)</code>。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Step 3) If no match is found via numeric promotion, the compiler tries to find a match by applying numeric conversions ( 10.3 -- Numeric conversions ) to the arguments.",
+      "en_html": "Step 3) If no match is found via numeric promotion, the compiler tries to find a match by applying numeric conversions (<a href=\"cpp-tutorial__numeric-conversions.html\">10.3 -- Numeric conversions</a>) to the arguments.",
+      "zh_html": "步骤 3）如果通过 numeric promotion 没有找到匹配，编译器尝试对实参应用 numeric 转换（<a href=\"cpp-tutorial__numeric-conversions.html\">10.3 — 数值转换</a>）来查找匹配。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 30,
+      "en_text": "In this case, because there is no foo(char) (exact match), and no foo(int) (promotion match), the 'a' is numerically converted to a double and matched with foo(double) .",
+      "en_html": "In this case, because there is no <code>foo(char)</code> (exact match), and no <code>foo(int)</code> (promotion match), the <code>'a'</code> is numerically converted to a double and matched with <code>foo(double)</code>.",
+      "zh_html": "这里既没有 <code>foo(char)</code>（完全匹配），也没有 <code>foo(int)</code>（提升匹配），因此 <code>'a'</code> 被数值转换为 double，并匹配 <code>foo(double)</code>。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Matches made by applying numeric promotions take precedence over any matches made by applying numeric conversions.",
+      "en_html": "Matches made by applying numeric promotions take precedence over any matches made by applying numeric conversions.\n",
+      "zh_html": "通过 numeric promotion 得到的匹配优先于通过 numeric 转换得到的任何匹配。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Step 4) If no match is found via numeric conversion, the compiler tries to find a match through any user-defined conversions.  Although we haven’t covered user-defined conversions yet, certain types (e.g. classes) can define conversions to other types that can be implicitly invoked.  Here’s an example, just to illustrate the point:",
+      "en_html": "Step 4) If no match is found via numeric conversion, the compiler tries to find a match through any user-defined conversions.  Although we haven’t covered user-defined conversions yet, certain types (e.g. classes) can define conversions to other types that can be implicitly invoked.  Here’s an example, just to illustrate the point:",
+      "zh_html": "步骤 4）如果通过 numeric 转换没有找到匹配，编译器尝试通过用户定义的转换查找匹配。虽然我们还没有介绍用户定义的转换，但某些类型（例如 class）可以定义到其他类型的转换，并可隐式调用。下面是一个仅用于说明的例子："
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 85,
+      "en_text": "In this example, the compiler will first check whether an exact match to foo(X) exists.  We haven’t defined one.  Next the compiler will check whether x can be numerically promoted, which it can’t.  The compiler will then check if x can be numerically converted, which it also can’t.  Finally, the compiler will then look for any user-defined conversions.  Because we’ve defined a user-defined conversion from X to int , the compiler will convert X to an int to match foo(int) .",
+      "en_html": "In this example, the compiler will first check whether an exact match to <code>foo(X)</code> exists.  We haven’t defined one.  Next the compiler will check whether <code>x</code> can be numerically promoted, which it can’t.  The compiler will then check if <code>x</code> can be numerically converted, which it also can’t.  Finally, the compiler will then look for any user-defined conversions.  Because we’ve defined a user-defined conversion from <code>X</code> to <code>int</code>, the compiler will convert <code>X</code> to an <code>int</code> to match <code>foo(int)</code>.",
+      "zh_html": "在这个例子中，编译器首先检查是否存在与 <code>foo(X)</code> 的完全匹配。我们没有定义这样的函数。接着编译器检查 <code>x</code> 是否可以进行数值提升，结果不可以。然后检查 <code>x</code> 是否可以进行数值转换，也不可以。最后，编译器查找用户定义的转换。由于我们定义了从 <code>X</code> 到 <code>int</code> 的转换，编译器会将 <code>X</code> 转换为 <code>int</code>，以匹配 <code>foo(int)</code>。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 51,
+      "en_text": "After applying a user-defined conversion, the compiler may apply additional implicit promotions or conversions to find a match.  So if our user-defined conversion had been to type char instead of int , the compiler would have used the user-defined conversion to char and then promoted the result into an int to match.",
+      "en_html": "After applying a user-defined conversion, the compiler may apply additional implicit promotions or conversions to find a match.  So if our user-defined conversion had been to type <code>char</code> instead of <code>int</code>, the compiler would have used the user-defined conversion to <code>char</code> and then promoted the result into an <code>int</code> to match.",
+      "zh_html": "应用用户定义的转换后，编译器可能进一步应用隐式提升或转换以找到匹配。因此，如果用户定义的转换是转为 <code>char</code> 而不是 <code>int</code>，编译器会先将其转换为 <code>char</code>，然后将结果提升为 <code>int</code> 来匹配。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 21,
+      "en_text": "We discuss how to create user-defined conversions for class types (by overloading the typecast operators) in lesson 21.11 -- Overloading typecasts .",
+      "en_html": "We discuss how to create user-defined conversions for class types (by overloading the typecast operators) in lesson <a href=\"cpp-tutorial__overloading-typecasts.html\">21.11 -- Overloading typecasts</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__overloading-typecasts.html\">21.11 课——重载类型转换</a> 中讨论如何通过重载类型转换运算符为 class 类型创建用户定义的转换。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 29,
+      "en_text": "The constructor of a class also acts as a user-defined conversion from other types to that class type, and can be used during this step to find matching functions.",
+      "en_html": "The constructor of a class also acts as a user-defined conversion from other types to that class type, and can be used during this step to find matching functions.\n",
+      "zh_html": "class 的构造函数也充当从其他类型到该 class 类型的用户定义转换，可以在此步骤中用于查找匹配的函数。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Step 5) If no match is found via user-defined conversion, the compiler will look for a matching function that uses ellipsis.",
+      "en_html": "Step 5) If no match is found via user-defined conversion, the compiler will look for a matching function that uses ellipsis.",
+      "zh_html": "步骤 5）如果通过用户定义转换没有找到匹配，编译器会查找使用 ellipsis 的匹配函数。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 13,
+      "en_text": "We cover ellipses in lesson 20.5 -- Ellipsis (and why to avoid them) .",
+      "en_html": "We cover ellipses in lesson <a href=\"cpp-tutorial__ellipsis-and-why-to-avoid-them.html\">20.5 -- Ellipsis (and why to avoid them)</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__ellipsis-and-why-to-avoid-them.html\">20.5 课——ellipsis（以及为何应避免使用）</a> 中介绍 ellipsis。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Step 6) If no matches have been found by this point, the compiler gives up and will issue a compile error about not being able to find a matching function.",
+      "en_html": "Step 6) If no matches have been found by this point, the compiler gives up and will issue a compile error about not being able to find a matching function.",
+      "zh_html": "步骤 6）如果到此仍未找到匹配，编译器会放弃，并报无法找到匹配函数的编译错误。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Ambiguous matches",
+      "en_html": "Ambiguous matches",
+      "zh_html": "有歧义的匹配"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 26,
+      "en_text": "With non-overloaded functions, each function call will either resolve to a function, or no match will be found and the compiler will issue a compile error:",
+      "en_html": "With non-overloaded functions, each function call will either resolve to a function, or no match will be found and the compiler will issue a compile error:",
+      "zh_html": "对于未重载的函数，每次函数调用要么解析到某个函数，要么找不到匹配并由编译器报编译错误："
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 59,
+      "en_text": "With overloaded functions, there is a third possible outcome: an ambiguous match may be found.  An ambiguous match occurs when the compiler finds two or more functions that can be made to match in the same step.  When this occurs, the compiler will stop matching and issue a compile error stating that it has found an ambiguous function call.",
+      "en_html": "With overloaded functions, there is a third possible outcome: an <code>ambiguous match</code> may be found.  An <strong>ambiguous match</strong> occurs when the compiler finds two or more functions that can be made to match in the same step.  When this occurs, the compiler will stop matching and issue a compile error stating that it has found an ambiguous function call.",
+      "zh_html": "对于重载函数，还有第三种可能的结果：可能找到 <code>ambiguous match</code>。当编译器在同一步中找到两个或更多可以匹配的函数时，就会发生<strong>有歧义的匹配（ambiguous match）</strong>。此时编译器会停止匹配，并报编译错误，指出发现了有歧义的函数调用。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Since every overloaded function must be differentiated in order to compile, you might be wondering how it is possible that a function call could result in more than one match.  Let’s take a look at an example that illustrates this:",
+      "en_html": "Since every overloaded function must be differentiated in order to compile, you might be wondering how it is possible that a function call could result in more than one match.  Let’s take a look at an example that illustrates this:",
+      "zh_html": "由于每个重载函数都必须可区分才能编译，你可能想知道一次函数调用怎么可能产生多个匹配。让我们看一个说明这一点的例子："
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 53,
+      "en_text": "Since literal 5L is of type long , the compiler will first look to see if it can find an exact match for foo(long) , but it will not find one.  Next, the compiler will try numeric promotion, but values of type long can’t be promoted, so there is no match here either.",
+      "en_html": "Since literal <code>5L</code> is of type <code>long</code>, the compiler will first look to see if it can find an exact match for <code>foo(long)</code>, but it will not find one.  Next, the compiler will try numeric promotion, but values of type <code>long</code> can’t be promoted, so there is no match here either.",
+      "zh_html": "由于字面量 <code>5L</code> 的类型是 <code>long</code>，编译器首先查找是否存在与 <code>foo(long)</code> 完全匹配的函数，但找不到。接下来编译器尝试数值提升，但 <code>long</code> 类型的值不能提升，因此这里也没有匹配。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 86,
+      "en_text": "Following that, the compiler will try to find a match by applying numeric conversions to the long argument.  In the process of checking all the numeric conversion rules, the compiler will find two potential matches.  If the long argument is numerically converted into an int , then the function call will match foo(int) .  If the long argument is instead converted into a double , then it will match foo(double) instead.  Since two possible matches via numeric conversion have been found, the function call is considered ambiguous.",
+      "en_html": "Following that, the compiler will try to find a match by applying numeric conversions to the <code>long</code> argument.  In the process of checking all the numeric conversion rules, the compiler will find two potential matches.  If the <code>long</code> argument is numerically converted into an <code>int</code>, then the function call will match <code>foo(int)</code>.  If the <code>long</code> argument is instead converted into a <code>double</code>, then it will match <code>foo(double)</code> instead.  Since two possible matches via numeric conversion have been found, the function call is considered ambiguous.",
+      "zh_html": "然后，编译器尝试对 <code>long</code> 实参应用数值转换以查找匹配。在检查所有数值转换规则的过程中，编译器会找到两个可能的匹配。如果将 <code>long</code> 实参数值转换为 <code>int</code>，函数调用会匹配 <code>foo(int)</code>；如果将 <code>long</code> 实参转换为 <code>double</code>，则会匹配 <code>foo(double)</code>。由于通过数值转换找到了两个可能匹配，该函数调用被认为有歧义。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 11,
+      "en_text": "On Visual Studio 2019, this results in the following error message:",
+      "en_html": "On Visual Studio 2019, this results in the following error message:",
+      "zh_html": "在 Visual Studio 2019 上，这会产生以下错误消息："
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 37,
+      "en_text": "If the compiler finds multiple matches in a given step, an ambiguous function call will result.  This means no match from a given step is considered to be better than any other match from the same step.",
+      "en_html": "If the compiler finds multiple matches in a given step, an ambiguous function call will result.  This means no match from a given step is considered to be better than any other match from the same step.\n",
+      "zh_html": "如果编译器在某一步找到多个匹配，就会导致有歧义的函数调用。这意味着同一步中的任何一个匹配都不被认为优于同一步中的其他匹配。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Here’s another example that yields ambiguous matches:",
+      "en_html": "Here’s another example that yields ambiguous matches:",
+      "zh_html": "下面是另一个会产生有歧义匹配的例子："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Although you might expect 0 to resolve to foo(unsigned int) and 3.14159 to resolve to foo(float) , both of these calls result in an ambiguous match.  The int value 0 can be numerically converted to either an unsigned int or a float , so either overload matches equally well, and the result is an ambiguous function call.",
+      "en_html": "Although you might expect <code>0</code> to resolve to <code>foo(unsigned int)</code> and <code>3.14159</code> to resolve to <code>foo(float)</code>, both of these calls result in an ambiguous match.  The <code>int</code> value <code>0</code> can be numerically converted to either an <code>unsigned int</code> or a <code>float</code>, so either overload matches equally well, and the result is an ambiguous function call.  ",
+      "zh_html": "虽然你可能期望 <code>0</code> 解析到 <code>foo(unsigned int)</code>、<code>3.14159</code> 解析到 <code>foo(float)</code>，但这两个调用都会产生有歧义的匹配。<code>int</code> 值 <code>0</code> 可以数值转换为 <code>unsigned int</code> 或 <code>float</code>，因此两个 overload 的匹配程度相同，结果就是有歧义的函数调用。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 32,
+      "en_text": "The same applies for the conversion of a double to either a float or unsigned int .  Both are numeric conversions, so either overload matches equally well, and the result is again ambiguous.",
+      "en_html": "The same applies for the conversion of a <code>double</code> to either a <code>float</code> or <code>unsigned int</code>.  Both are numeric conversions, so either overload matches equally well, and the result is again ambiguous.",
+      "zh_html": "从 <code>double</code> 转换为 <code>float</code> 或 <code>unsigned int</code> 的情况也是如此。两者都是数值转换，因此两个 overload 的匹配程度相同，结果再次出现歧义。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Default arguments can also cause ambiguous matches.  We cover such cases in lesson 11.5 -- Default arguments .",
+      "en_html": "Default arguments can also cause ambiguous matches.  We cover such cases in lesson <a href=\"cpp-tutorial__default-arguments.html\">11.5 -- Default arguments</a>.\n",
+      "zh_html": "默认实参也可能导致有歧义的匹配。我们在第 <a href=\"cpp-tutorial__default-arguments.html\">11.5 课——默认实参</a> 中讨论这些情况。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Resolving ambiguous matches",
+      "en_html": "Resolving ambiguous matches",
+      "zh_html": "解决有歧义的匹配"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Because ambiguous matches are a compile-time error, an ambiguous match needs to be disambiguated before your program will compile.  There are a few ways to resolve ambiguous matches:",
+      "en_html": "Because ambiguous matches are a compile-time error, an ambiguous match needs to be disambiguated before your program will compile.  There are a few ways to resolve ambiguous matches:",
+      "zh_html": "由于有歧义的匹配是编译时错误，程序要编译通过，就需要消除歧义。有几种解决方法："
+    },
+    {
+      "id": "b62",
+      "tag": "li",
+      "words": 41,
+      "en_text": "Often, the best way is simply to define a new overloaded function that takes parameters of exactly the type you are trying to call the function with.  Then C++ will be able to find an exact match for the function call.",
+      "en_html": "Often, the best way is simply to define a new overloaded function that takes parameters of exactly the type you are trying to call the function with.  Then C++ will be able to find an exact match for the function call.\n",
+      "zh_html": "通常最好的方法是定义一个新的重载函数，使其参数类型与调用时使用的类型完全相同。这样 C++ 就能找到函数调用的完全匹配。"
+    },
+    {
+      "id": "b63",
+      "tag": "li",
+      "words": 36,
+      "en_text": "Alternatively, explicitly cast the ambiguous argument(s) to match the type of the function you want to call.  For example, to have foo(0) match foo(unsigned int) in the above example, you would do this:",
+      "en_html": "Alternatively, explicitly cast the ambiguous argument(s) to match the type of the function you want to call.  For example, to have <code>foo(0)</code> match <code>foo(unsigned int)</code> in the above example, you would do this:\n",
+      "zh_html": "另一种方法是显式转换有歧义的实参，使其匹配想调用的函数的类型。例如，要让上例中的 <code>foo(0)</code> 匹配 <code>foo(unsigned int)</code>，可以这样做："
+    },
+    {
+      "id": "b64",
+      "tag": "li",
+      "words": 22,
+      "en_text": "If your argument is a literal, you can use the literal suffix to ensure your literal is interpreted as the correct type:",
+      "en_html": "If your argument is a literal, you can use the literal suffix to ensure your literal is interpreted as the correct type:\n",
+      "zh_html": "如果实参是字面量，可以使用字面量后缀确保它被解释为正确的类型："
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 15,
+      "en_text": "The list of the most used suffixes can be found in lesson 5.2 -- Literals .",
+      "en_html": "The list of the most used suffixes can be found in lesson <a href=\"cpp-tutorial__literals.html\">5.2 -- Literals</a>.",
+      "zh_html": "最常用后缀的列表可在第 <a href=\"cpp-tutorial__literals.html\">5.2 课——字面量</a> 中找到。"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Matching for functions with multiple arguments",
+      "en_html": "Matching for functions with multiple arguments",
+      "zh_html": "具有多个实参的函数匹配"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 79,
+      "en_text": "If there are multiple arguments, the compiler applies the matching rules to each argument in turn.  The function chosen is the one for which each argument matches at least as well as all the other functions, with at least one argument matching better than all the other functions.  In other words, the function chosen must provide a better match than all the other candidate functions for at least one parameter, and no worse for all of the other parameters.",
+      "en_html": "If there are multiple arguments, the compiler applies the matching rules to each argument in turn.  The function chosen is the one for which each argument matches at least as well as all the other functions, with at least one argument matching better than all the other functions.  In other words, the function chosen must provide a better match than all the other candidate functions for at least one parameter, and no worse for all of the other parameters.",
+      "zh_html": "如果有多个实参，编译器会依次将匹配规则应用于每个实参。所选函数的每个实参的匹配程度必须至少与其他所有函数一样好，并且至少有一个实参的匹配程度优于所有其他函数。换句话说，所选函数至少在一个参数上必须比所有其他候选函数匹配得更好，且在其他所有参数上都不能更差。"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 33,
+      "en_text": "In the case that such a function is found, it is clearly and unambiguously the best choice.  If no such function can be found, the call will be considered ambiguous (or a non-match).",
+      "en_html": "In the case that such a function is found, it is clearly and unambiguously the best choice.  If no such function can be found, the call will be considered ambiguous (or a non-match).",
+      "zh_html": "如果找到这样的函数，它显然是唯一的最佳选择。如果找不到，调用将被视为有歧义（或无匹配）。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 37,
+      "en_text": "In the above program, all functions match the first argument exactly.  However, the top function matches the second parameter via promotion, whereas the other functions require a conversion.  Therefore, print(char, int) is unambiguously the best match.",
+      "en_html": "In the above program, all functions match the first argument exactly.  However, the top function matches the second parameter via promotion, whereas the other functions require a conversion.  Therefore, <code>print(char, int)</code> is unambiguously the best match.",
+      "zh_html": "在上述程序中，所有函数都与第一个实参完全匹配。但最上面的函数通过提升匹配第二个参数，而其他函数需要转换。因此 <code>print(char, int)</code> 是唯一的最佳匹配。"
+    },
+    {
+      "id": "b71",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b72",
+      "tag": "div",
+      "words": 4,
+      "en_text": "11.4 Deleting functions",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">11.4</span>Deleting functions\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">11.4</span>删除函数"
+    },
+    {
+      "id": "b73",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b74",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b75",
+      "tag": "div",
+      "words": 5,
+      "en_text": "11.2 Function overload differentiation",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">11.2</span>Function overload differentiation\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">11.2</span>重载函数的区分"
+    }
+  ]
+}

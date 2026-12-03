@@ -1,0 +1,298 @@
+{
+  "filename": "cpp-tutorial__stdshared_ptr.html",
+  "title": "22.6 — std::shared_ptr",
+  "word_count": 1025,
+  "block_count": 36,
+  "translated_blocks": 36,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "22.6 — std::shared_ptr",
+      "en_html": "22.6 — std::shared_ptr",
+      "zh_html": "22.6 — std::shared_ptr"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Unlike std::unique_ptr, which is designed to singly own and manage a resource, std::shared_ptr is meant to solve the case where you need multiple smart pointers co-owning a resource.",
+      "en_html": "Unlike std::unique_ptr, which is designed to singly own and manage a resource, std::shared_ptr is meant to solve the case where you need multiple smart pointers co-owning a resource.",
+      "zh_html": "与旨在独占拥有并管理单个资源的 std::unique_ptr 不同，std::shared_ptr 旨在解决你需要多个智能指针共同拥有同一资源的场景。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 83,
+      "en_text": "This means that it is fine to have multiple std::shared_ptr pointing to the same resource.  Internally, std::shared_ptr keeps track of how many std::shared_ptr are sharing the resource.  As long as at least one std::shared_ptr is pointing to the resource, the resource will not be deallocated, even if individual std::shared_ptr are destroyed.  As soon as the last std::shared_ptr managing the resource goes out of scope (or is reassigned to point at something else), the resource will be deallocated.",
+      "en_html": "This means that it is fine to have multiple std::shared_ptr pointing to the same resource.  Internally, std::shared_ptr keeps track of how many std::shared_ptr are sharing the resource.  As long as at least one std::shared_ptr is pointing to the resource, the resource will not be deallocated, even if individual std::shared_ptr are destroyed.  As soon as the last std::shared_ptr managing the resource goes out of scope (or is reassigned to point at something else), the resource will be deallocated.",
+      "zh_html": "这意味着可以让多个 std::shared_ptr 指向同一个资源。在内部，std::shared_ptr 会追踪当前有多少个 std::shared_ptr 正在共享该资源。只要至少还有一个 std::shared_ptr 指向该资源，即使个别的 std::shared_ptr 被销毁，该资源也不会被释放。一旦最后一个管理该资源的 std::shared_ptr 离开作用域（或被重新赋值指向其他对象），该资源就会被立即释放。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Like std::unique_ptr, std::shared_ptr lives in the <memory> header.",
+      "en_html": "Like std::unique_ptr, std::shared_ptr lives in the <memory> header.",
+      "zh_html": "与 std::unique_ptr 一样，std::shared_ptr 位于 &lt;memory&gt; 头文件中。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "这会输出："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 83,
+      "en_text": "In the above code, we create a dynamic Resource object, and set a std::shared_ptr named ptr1 to manage it.  Inside the nested block, we use the copy constructor to create a second std::shared_ptr (ptr2) that points to the same Resource.  When ptr2 goes out of scope, the Resource is not deallocated, because ptr1 is still pointing at the Resource.  When ptr1 goes out of scope, ptr1 notices there are no more std::shared_ptr managing the Resource, so it deallocates the Resource.",
+      "en_html": "In the above code, we create a dynamic Resource object, and set a std::shared_ptr named ptr1 to manage it.  Inside the nested block, we use the copy constructor to create a second std::shared_ptr (ptr2) that points to the same Resource.  When ptr2 goes out of scope, the Resource is not deallocated, because ptr1 is still pointing at the Resource.  When ptr1 goes out of scope, ptr1 notices there are no more std::shared_ptr managing the Resource, so it deallocates the Resource.",
+      "zh_html": "在上面的代码中，我们创建了一个动态的 Resource 对象，并设置一个名为 ptr1 的 std::shared_ptr 来管理它。在嵌套代码块内部，我们使用拷贝构造函数创建了第二个指向同一 Resource 的 std::shared_ptr（ptr2）。当 ptr2 离开作用域时，Resource 并不会被释放，因为 ptr1 仍然指向该 Resource。当 ptr1 离开作用域时，ptr1 发现不再有其他 std::shared_ptr 管理该 Resource，于是它释放了该 Resource。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Note that we created a second shared pointer from the first shared pointer.  This is important.  Consider the following similar program:",
+      "en_html": "Note that we created a second shared pointer from the first shared pointer.  This is important.  Consider the following similar program:",
+      "zh_html": "请注意，我们是从第一个共享指针拷贝创建了第二个共享指针。这一点非常重要。请看下面这个类似的程序："
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This program prints:",
+      "en_html": "This program prints:",
+      "zh_html": "该程序输出："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 10,
+      "en_text": "and then crashes (at least on the author’s machine).",
+      "en_html": "and then crashes (at least on the author’s machine).",
+      "zh_html": "然后崩溃（至少在作者的机器上是这样）。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 77,
+      "en_text": "The difference here is that we created two std::shared_ptr independently from each other.  As a consequence, even though they’re both pointing to the same Resource, they aren’t aware of each other.  When ptr2 goes out of scope, it thinks it’s the only owner of the Resource, and deallocates it.  When ptr1 later goes out of the scope, it thinks the same thing, and tries to delete the Resource again.  Then bad things happen.",
+      "en_html": "The difference here is that we created two std::shared_ptr independently from each other.  As a consequence, even though they’re both pointing to the same Resource, they aren’t aware of each other.  When ptr2 goes out of scope, it thinks it’s the only owner of the Resource, and deallocates it.  When ptr1 later goes out of the scope, it thinks the same thing, and tries to delete the Resource again.  Then bad things happen.",
+      "zh_html": "这里的区别在于，我们彼此独立地创建了两个 std::shared_ptr。结果，尽管它们都指向同一个 Resource，但它们彼此并不知道对方的存在。当 ptr2 离开作用域时，它以为自己是该 Resource 的唯一拥有者，于是将其释放。随后当 ptr1 离开作用域时，它也以为如此，于是试图再次删除该 Resource。然后灾难就发生了。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Fortunately, this is easily avoided: if you need more than one std::shared_ptr to a given resource, copy an existing std::shared_ptr.",
+      "en_html": "Fortunately, this is easily avoided: if you need more than one std::shared_ptr to a given resource, copy an existing std::shared_ptr.",
+      "zh_html": "幸运的是，这很容易避免：如果你需要多个指向同一资源的 std::shared_ptr，请拷贝一个已存在的 std::shared_ptr。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Always make a copy of an existing std::shared_ptr if you need more than one std::shared_ptr pointing to the same resource.",
+      "en_html": "Always make a copy of an existing std::shared_ptr if you need more than one std::shared_ptr pointing to the same resource.\n",
+      "zh_html": "如果你需要多个指向同一资源的 std::shared_ptr，请始终通过拷贝已有的 std::shared_ptr 来创建。\n"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Just like with std::unique_ptr, std::shared_ptr can be a null pointer, so check to make sure it is valid before using it.",
+      "en_html": "Just like with std::unique_ptr, std::shared_ptr can be a null pointer, so check to make sure it is valid before using it.",
+      "zh_html": "就像 std::unique_ptr 一样，std::shared_ptr 也可能是空指针，因此在使用前请检查它是否有效。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 2,
+      "en_text": "std::make_shared",
+      "en_html": "std::make_shared",
+      "zh_html": "std::make_shared"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 34,
+      "en_text": "Much like std::make_unique() can be used to create a std::unique_ptr in C++14, std::make_shared() can (and should) be used to make a std::shared_ptr.  std::make_shared() is available in C++11.",
+      "en_html": "Much like std::make_unique() can be used to create a std::unique_ptr in C++14, std::make_shared() can (and should) be used to make a std::shared_ptr.  std::make_shared() is available in C++11.",
+      "zh_html": "就像在 C++14 中可以使用 std::make_unique() 来创建 std::unique_ptr 一样，我们也可以（且应该）使用 std::make_shared() 来创建 std::shared_ptr。std::make_shared() 自 C++11 起即可使用。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Here’s our original example, using std::make_shared():",
+      "en_html": "Here’s our original example, using std::make_shared():",
+      "zh_html": "下面是我们最初的示例，改用 std::make_shared()："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 75,
+      "en_text": "The reasons for using std::make_shared() are the same as std::make_unique() -- std::make_shared() is simpler and safer (there’s no way to create two independent std::shared_ptr pointing to the same resource but unaware of each other using this method).  However, std::make_shared() is also more performant than not using it.  The reasons for this lie in the way that std::shared_ptr keeps track of how many pointers are pointing at a given resource.",
+      "en_html": "The reasons for using std::make_shared() are the same as std::make_unique() -- std::make_shared() is simpler and safer (there’s no way to create two independent std::shared_ptr pointing to the same resource but unaware of each other using this method).  However, std::make_shared() is also more performant than not using it.  The reasons for this lie in the way that std::shared_ptr keeps track of how many pointers are pointing at a given resource.",
+      "zh_html": "使用 std::make_shared() 的原因与使用 std::make_unique() 相同——std::make_shared() 更简洁且更安全（使用这种方法绝不可能创建出两个指向同一资源却彼此不知情的独立 std::shared_ptr）。此外，std::make_shared() 的性能也比不使用它更高。其原因在于 std::shared_ptr 追踪“有多少个指针指向给定资源”的方式。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Digging into std::shared_ptr",
+      "en_html": "Digging into std::shared_ptr",
+      "zh_html": "深入探究 std::shared_ptr"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 104,
+      "en_text": "Unlike std::unique_ptr, which uses a single pointer internally, std::shared_ptr uses two pointers internally.  One pointer points at the resource being managed.  The other points at a “control block”, which is a dynamically allocated object that tracks of a bunch of stuff, including how many std::shared_ptr are pointing at the resource.  When a std::shared_ptr is created via a std::shared_ptr constructor, the memory for the managed object (which is usually passed in) and control block (which the constructor creates) are allocated separately.  However, when using std::make_shared(), this can be optimized into a single memory allocation, which leads to better performance.",
+      "en_html": "Unlike std::unique_ptr, which uses a single pointer internally, std::shared_ptr uses two pointers internally.  One pointer points at the resource being managed.  The other points at a “control block”, which is a dynamically allocated object that tracks of a bunch of stuff, including how many std::shared_ptr are pointing at the resource.  When a std::shared_ptr is created via a std::shared_ptr constructor, the memory for the managed object (which is usually passed in) and control block (which the constructor creates) are allocated separately.  However, when using std::make_shared(), this can be optimized into a single memory allocation, which leads to better performance.",
+      "zh_html": "与内部只使用单个指针的 std::unique_ptr 不同，std::shared_ptr 内部使用两个指针。一个指针指向被管理的资源；另一个指针指向一个“控制块（control block）”，这是一个动态分配的对象，用于追踪一系列信息，包括当前有多少个 std::shared_ptr 指向该资源。当通过 std::shared_ptr 构造函数创建 std::shared_ptr 时，被管理对象的内存（通常由外部传入）和控制块的内存（由构造函数创建）是分开两次分配的。而使用 std::make_shared() 时，这可以优化为单次内存分配，从而带来更好的性能。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 79,
+      "en_text": "This also explains why independently creating two std::shared_ptr pointed to the same resource gets us into trouble.  Each std::shared_ptr will have one pointer pointing at the resource.  However, each std::shared_ptr will independently allocate its own control block, which will indicate that it is the only pointer owning that resource.  Thus, when that std::shared_ptr goes out of scope, it will deallocate the resource, not realizing there are other std::shared_ptr also trying to manage that resource.",
+      "en_html": "This also explains why independently creating two std::shared_ptr pointed to the same resource gets us into trouble.  Each std::shared_ptr will have one pointer pointing at the resource.  However, each std::shared_ptr will independently allocate its own control block, which will indicate that it is the only pointer owning that resource.  Thus, when that std::shared_ptr goes out of scope, it will deallocate the resource, not realizing there are other std::shared_ptr also trying to manage that resource.",
+      "zh_html": "这也解释了为什么独立创建两个指向同一资源的 std::shared_ptr 会让我们陷入麻烦。每个 std::shared_ptr 都会有一个指向该资源的指针，但同时每个 std::shared_ptr 都会独立分配自己的控制块，而每个控制块都会表明它是拥有该资源的唯一指针。因此，当其中一个 std::shared_ptr 离开作用域时，它就会直接释放该资源，根本不知道还有其他 std::shared_ptr 也在试图管理该资源。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 32,
+      "en_text": "However, when a std::shared_ptr is cloned using copy assignment, the data in the control block can be appropriately updated to indicate that there are now additional std::shared_ptr co-managing the resource.",
+      "en_html": "However, when a std::shared_ptr is cloned using copy assignment, the data in the control block can be appropriately updated to indicate that there are now additional std::shared_ptr co-managing the resource.",
+      "zh_html": "而当通过拷贝赋值克隆一个 std::shared_ptr 时，控制块中的数据就能被正确更新，表明现在有额外的 std::shared_ptr 在共同管理该资源。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Shared pointers can be created from unique pointers",
+      "en_html": "Shared pointers can be created from unique pointers",
+      "zh_html": "可以从 unique_ptr 创建 shared_ptr"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 35,
+      "en_text": "A std::unique_ptr can be converted into a std::shared_ptr via a special std::shared_ptr constructor that accepts a std::unique_ptr r-value.  The contents of the std::unique_ptr will be moved to the std::shared_ptr.",
+      "en_html": "A std::unique_ptr can be converted into a std::shared_ptr via a special std::shared_ptr constructor that accepts a std::unique_ptr r-value.  The contents of the std::unique_ptr will be moved to the std::shared_ptr.",
+      "zh_html": "可以通过接受 std::unique_ptr rvalue 的特殊 std::shared_ptr 构造函数，将 std::unique_ptr 转换为 std::shared_ptr。std::unique_ptr 中的内容将被移动到 std::shared_ptr 中。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 50,
+      "en_text": "However, std::shared_ptr can not be safely converted to a std::unique_ptr.  This means that if you’re creating a function that is going to return a smart pointer, you’re better off returning a std::unique_ptr and assigning it to a std::shared_ptr if and when that’s appropriate.",
+      "en_html": "However, std::shared_ptr can not be safely converted to a std::unique_ptr.  This means that if you’re creating a function that is going to return a smart pointer, you’re better off returning a std::unique_ptr and assigning it to a std::shared_ptr if and when that’s appropriate.",
+      "zh_html": "然而，std::shared_ptr 不能安全地转换为 std::unique_ptr。这意味着，如果你正在编写一个将返回智能指针的函数，最好让它返回 std::unique_ptr，并在适当的时候再将其赋值给 std::shared_ptr。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 5,
+      "en_text": "The perils of std::shared_ptr",
+      "en_html": "The perils of std::shared_ptr",
+      "zh_html": "std::shared_ptr 的隐患"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 100,
+      "en_text": "std::shared_ptr has some of the same challenges as std::unique_ptr -- if the std::shared_ptr is not properly disposed of (either because it was dynamically allocated and never deleted, or it was part of an object that was dynamically allocated and never deleted) then the resource it is managing won’t be deallocated either.  With std::unique_ptr, you only have to worry about one smart pointer being properly disposed of.  With std::shared_ptr, you have to worry about them all.  If any of the std::shared_ptr managing a resource are not properly destroyed, the resource will not be deallocated properly.",
+      "en_html": "std::shared_ptr has some of the same challenges as std::unique_ptr -- if the std::shared_ptr is not properly disposed of (either because it was dynamically allocated and never deleted, or it was part of an object that was dynamically allocated and never deleted) then the resource it is managing won’t be deallocated either.  With std::unique_ptr, you only have to worry about one smart pointer being properly disposed of.  With std::shared_ptr, you have to worry about them all.  If any of the std::shared_ptr managing a resource are not properly destroyed, the resource will not be deallocated properly.",
+      "zh_html": "std::shared_ptr 面临着一些与 std::unique_ptr 相同的挑战——如果 std::shared_ptr 没有被妥善销毁（要么是因为它本身被动态分配且从未删除，要么是因为它是某个动态分配且从未删除的对象的一部分），那么它所管理的资源也不会被释放。对于 std::unique_ptr，你只需关心一个智能指针是否被妥善销毁；而对于 std::shared_ptr，你必须关心它们全部。只要管理同一资源的任何一个 std::shared_ptr 没有被正确销毁，该资源就无法被正确释放。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 4,
+      "en_text": "std::shared_ptr and arrays",
+      "en_html": "std::shared_ptr and arrays",
+      "zh_html": "std::shared_ptr 与数组"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 36,
+      "en_text": "In C++17 and earlier, std::shared_ptr does not have proper support for managing arrays, and should not be used to manage a C-style array.  As of C++20, std::shared_ptr does have support for arrays.",
+      "en_html": "In C++17 and earlier, std::shared_ptr does not have proper support for managing arrays, and should not be used to manage a C-style array.  As of C++20, std::shared_ptr does have support for arrays.",
+      "zh_html": "在 C++17 及更早版本中，std::shared_ptr 并没有对管理数组提供完善支持，不应被用于管理 C 风格数组。从 C++20 开始，std::shared_ptr 才真正支持数组。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Conclusion",
+      "en_html": "Conclusion",
+      "zh_html": "总结"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 32,
+      "en_text": "std::shared_ptr is designed for the case where you need multiple smart pointers co-managing the same resource.  The resource will be deallocated when the last std::shared_ptr managing the resource is destroyed.",
+      "en_html": "std::shared_ptr is designed for the case where you need multiple smart pointers co-managing the same resource.  The resource will be deallocated when the last std::shared_ptr managing the resource is destroyed.   ",
+      "zh_html": "std::shared_ptr 专为需要多个智能指针共同管理同一资源的场景而设计。当最后一个管理该资源的 std::shared_ptr 被销毁时，该资源将被释放。"
+    },
+    {
+      "id": "b31",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b32",
+      "tag": "div",
+      "words": 11,
+      "en_text": "22.7 Circular dependency issues with std::shared_ptr, and std::weak_ptr",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">22.7</span>Circular dependency issues with std::shared_ptr, and std::weak_ptr\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">22.7</span>std::shared_ptr 的循环依赖问题与 std::weak_ptr\n      "
+    },
+    {
+      "id": "b33",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b34",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b35",
+      "tag": "div",
+      "words": 4,
+      "en_text": "22.5 std::unique_ptr",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">22.5</span>std::unique_ptr\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">22.5</span>std::unique_ptr\n      "
+    }
+  ]
+}

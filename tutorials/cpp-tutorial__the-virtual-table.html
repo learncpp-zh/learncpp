@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>25.6 — 虚函数表 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/the-virtual-table/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">25.6 — 虚函数表</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">考虑以下程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+class Base
+{
+public:
+    std::string_view getName() const { return "Base"; }                // not virtual
+    virtual std::string_view getNameVirtual() const { return "Base"; } // virtual
+};
+
+class Derived: public Base
+{
+public:
+    std::string_view getName() const { return "Derived"; }
+    virtual std::string_view getNameVirtual() const override { return "Derived"; }
+};
+
+int main()
+{
+    Derived derived {};
+    Base&amp; base { derived };
+
+    std::cout &lt;&lt; "base has static type " &lt;&lt; base.getName() &lt;&lt; '\n';
+    std::cout &lt;&lt; "base has dynamic type " &lt;&lt; base.getNameVirtual() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">首先看对 <code>base.getName()</code> 的调用。由于这是 non-虚函数，编译器可以使用 <code>base</code> 的实际类型（<code>Base</code>），在编译期确定它应解析为 <code>Base::getName()</code>。</p>
+<p data-tx-id="b3">虽然看起来几乎相同，对 <code>base.getNameVirtual()</code> 的调用必须以不同方式解析。由于这是虚函数调用，编译器必须使用 <code>base</code> 的动态类型来解析，而 <code>base</code> 的动态类型直到运行时才可知。因此，只有在运行时才能确定这次 <code>base.getNameVirtual()</code> 调用解析为 <code>Derived::getNameVirtual()</code>，而不是 <code>Base::getNameVirtual()</code>。</p>
+<p data-tx-id="b4">那么虚函数实际上如何工作？</p>
+<p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">Virtual table</p>
+<p data-tx-id="b6">C++ 标准没有规定虚函数应如何实现，这个细节由具体实现决定。</p>
+<p data-tx-id="b7">不过，C++ 实现通常使用一种称为 virtual table 的 late binding 方式来实现虚函数。</p>
+<p data-tx-id="b8"><strong>Virtual table</strong>（虚表）是一个函数查找表，用于以 dynamic／late binding 方式解析函数调用。Virtual table 有时也有其他名称，如 “vtable”、“virtual function table”、“virtual method table” 或 “dispatch table”。在 C++ 中，虚函数 resolution 有时称为 <strong>dynamic dispatch</strong>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b9">术语说明（Nomenclature）</p>
+<p data-tx-id="b10">在 C++ 中，可以用以下更简单的方式理解：<br/>Early binding／static dispatch = 直接函数调用的 overload resolution<br/>Late binding = 间接函数调用解析<br/>Dynamic dispatch = 虚函数 override 解析</p></div>
+<p data-tx-id="b11">由于使用虚函数不需要知道 virtual table 如何工作，本节可视为选读内容。</p>
+<p data-tx-id="b12">Virtual table 实际上很简单，虽然用文字描述稍微复杂。首先，每个使用虚函数的 class，或派生自使用虚函数的 class，都有对应的 virtual table。这只是编译器在编译期建立的 static array。Virtual table 对该 class 对象可调用的每个虚函数都包含一个条目。每个条目只是一个函数指针，指向该 class 可以访问的最派生函数。</p>
+<p data-tx-id="b13">其次，编译器还会添加一个隐藏指针，作为基类的 member，我们称之为 <code>*__vptr</code>。创建 class 对象时会自动设置 <code>*__vptr</code>，使其指向该 class 的 virtual table。与实际作为函数参数、供编译器解析自引用的 <code>this</code> 指针不同，<code>*__vptr</code> 是真正的指针 member。因此，每个分配的 class 对象会增加一个指针的大小。这也意味着派生类会继承 <code>*__vptr</code>，这一点很重要。</p>
+<p data-tx-id="b14">现在你可能对这些内容如何组合在一起感到困惑，让我们看一个简单示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Base
+{
+public:
+    virtual void function1() {};
+    virtual void function2() {};
+};
+
+class D1: public Base
+{
+public:
+    void function1() override {};
+};
+
+class D2: public Base
+{
+public:
+    void function2() override {};
+};</code></pre>
+<p data-tx-id="b15">由于这里有 3 个 class，编译器会建立 3 个 virtual table：Base、D1 和 D2 各一个。</p>
+<p data-tx-id="b16">编译器还会向使用虚函数的最基础 class 添加一个隐藏指针 member。虽然编译器会自动完成，我们还是在下一个示例中写出它，以展示添加的位置：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Base
+{
+public:
+    VirtualTable* __vptr;
+    virtual void function1() {};
+    virtual void function2() {};
+};
+
+class D1: public Base
+{
+public:
+    void function1() override {};
+};
+
+class D2: public Base
+{
+public:
+    void function2() override {};
+};</code></pre>
+<p data-tx-id="b17">创建 class 对象时，<code>*__vptr</code> 会被设置为指向该 class 的 virtual table。例如，创建 Base 类型对象时，<code>*__vptr</code> 指向 Base 的 virtual table；构造 D1 或 D2 类型对象时，<code>*__vptr</code> 分别指向 D1 或 D2 的 virtual table。</p>
+<p data-tx-id="b18">现在讨论如何填充这些 virtual table。由于这里只有两个虚函数，每张 virtual table 都有两个条目，function1() 和 function2() 各一个。记住，填充 virtual table 时，每个条目都指向该 class 类型对象能调用的最派生函数。</p>
+<p data-tx-id="b19">Base 对象的 virtual table 很简单。Base 类型对象只能访问 Base 的 member，Base 无法访问 D1 或 D2 的函数。因此，function1 条目指向 Base::function1()，function2 条目指向 Base::function2()。</p>
+<p data-tx-id="b20">D1 的 virtual table 稍微复杂一些。D1 类型对象可以访问 D1 和 Base 的 member。但 D1 覆盖了 function1()，使 D1::function1() 比 Base::function1() 更派生，因此 function1 条目指向 D1::function1()。D1 没有覆盖 function2()，所以 function2 条目指向 Base::function2()。</p>
+<p data-tx-id="b21">D2 的 virtual table 与 D1 类似，只是 function1 条目指向 Base::function1()，function2 条目指向 D2::function2()。</p>
+<p data-tx-id="b22">下图以图形方式展示：</p>
+<p></p>
+<p data-tx-id="b23">虽然这个图看起来有点复杂，实际上很简单：每个 class 中的 <code>*__vptr</code> 都指向该 class 的 virtual table。Virtual table 中的条目指向该 class 对象允许调用的最派生函数版本。</p>
+<p data-tx-id="b24">考虑创建 D1 类型对象时会发生什么：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    D1 d1 {};
+}</code></pre>
+<p data-tx-id="b25">由于 d1 是 D1 对象，其 *__vptr 被设为指向 D1 virtual table。</p>
+<p data-tx-id="b26">现在将 base 指针指向 D1：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    D1 d1 {};
+    Base* dPtr = &amp;d1;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b27">注意，由于 dPtr 是 base 指针，它只指向 d1 的 Base 部分。但 <code>*__vptr</code> 位于 class 的 Base 部分，因此 dPtr 可以访问该指针。最后注意，<code>dPtr-&gt;__vptr</code> 指向 D1 virtual table！因此即使 dPtr 的类型是 <code>Base*</code>，它仍可以通过 <code>__vptr</code> 访问 D1 的 virtual table。</p>
+<p data-tx-id="b28">那么尝试调用 dPtr-&gt;function1() 时会发生什么？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    D1 d1 {};
+    Base* dPtr = &amp;d1;
+    dPtr-&gt;function1();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b29">首先，程序识别出 function1() 是虚函数。其次，程序使用 <code>dPtr-&gt;__vptr</code> 访问 D1 的 virtual table。第三，它在 D1 virtual table 中查找要调用的 function1() 版本，该条目已设置为 D1::function1()。因此 <code>dPtr-&gt;function1()</code> 解析为 D1::function1()！</p>
+<p data-tx-id="b30">现在你可能会问：“如果 dPtr 实际指向的是 Base object，而不是 D1 object，仍会调用 D1::function1() 吗？”答案是否定的。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    Base b {};
+    Base* bPtr = &amp;b;
+    bPtr-&gt;function1();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">在这种情况下，创建 b 时，b.__vptr 指向 Base 的 virtual table，而不是 D1 的。由于 bPtr 指向 b，<code>bPtr-&gt;__vptr</code> 也指向 Base 的 virtual table。Base virtual table 的 function1() 条目指向 Base::function1()。因此，<code>bPtr-&gt;function1()</code> 解析为 Base::function1()，这是 Base 对象应能调用的最派生版本 function1()。</p>
+<p data-tx-id="b32">通过这些表，即使只使用基类的指针或引用，编译器和程序也能确保函数调用解析到正确的虚函数！</p>
+<p data-tx-id="b33">调用虚函数比调用 non-虚函数慢，有几个原因：首先必须使用 <code>*__vptr</code> 找到适当的 virtual table；其次必须索引 virtual table，找到正确的待调用函数；只有这样才能调用函数。因此查找待调用函数需要 3 个操作，而普通间接函数调用需要 2 个，直接函数调用只需 1 个。不过在现代计算机上，这些额外时间通常微不足道。</p>
+<p data-tx-id="b34">再提醒一下，任何使用虚函数的 class 都有 <code>*__vptr</code>，因此该 class 的每个对象都会增加一个指针的大小。虚函数很强大，但确实有性能成本。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__pure-virtual-functions-abstract-base-classes-and-interface-classes.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b35">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b36"><span class="nav-button-lesson-number">25.7</span>Pure 虚函数、abstract 基类与 interface class</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__early-binding-and-late-binding.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b38">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b39"><span class="nav-button-lesson-number">25.5</span>Early binding 与 late binding</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

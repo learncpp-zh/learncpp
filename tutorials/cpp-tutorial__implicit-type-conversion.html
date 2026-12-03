@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10.1 — 隐式类型转换 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/implicit-type-conversion/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">10.1 — 隐式类型转换</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">我们在第 <a href="cpp-tutorial__introduction-to-type-conversion-and-static_cast.html">4.12 课——类型转换和 static_cast 简介</a> 中介绍了类型转换。先回顾该课最重要的几点：</p>
+<ul>
+<li data-tx-id="b2">将数据从一种类型转换为另一种类型的过程称为“类型转换（type conversion）”。</li>
+<li data-tx-id="b3">当需要一种数据类型但提供的是另一种数据类型时，编译器会自动执行隐式类型转换（implicit type conversion）。</li>
+<li data-tx-id="b4">显式类型转换（explicit type conversion）通过使用 cast 运算符（例如 <code>static_cast</code>）请求。</li>
+<li data-tx-id="b5">转换不会改变被转换的数据。转换过程以该数据作为输入，并产生转换后的结果。</li>
+<li data-tx-id="b6">将一个值转换为另一类型的值时，转换过程会产生一个目标类型的临时对象，用于保存转换结果。</li>
+</ul>
+<p data-tx-id="b7">在本章前半部分，我们将进一步深入了解类型转换的工作方式。本课从隐式转换开始，后面的第 <a href="cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html">10.6 课——显式类型转换（casting）和 static_cast</a> 会介绍 explicit type 转换。类型转换无处不在，因此理解需要转换时底层发生了什么很重要。这些知识也有助于理解重载函数（可以与其他函数同名的函数）的工作方式。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b8">作者注</p>
+<p data-tx-id="b9">本章重点介绍将一种类型的值转换为其他类型的值。等介绍了相关前置主题（如 pointer、reference、inheritance 等）之后，我们再讨论其他类型的转换。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-0" style="clear: both">为什么需要转换</p>
+<p data-tx-id="b11">对象的值以一系列 bit 的形式存储，对象的数据类型告诉编译器如何将这些 bit 解释为有意义的值。不同数据类型可能以不同方式表示“相同”的值。例如，整数值 <code>3</code> 可能存储为二进制 <code>0000 0000 0000 0000 0000 0000 0000 0011</code>，而浮点值 <code>3.0</code> 可能存储为二进制 <code>0100 0000 0100 0000 0000 0000 0000 0000</code>。</p>
+<p style="clear: both"></p> <!-- break around image -->
+<p data-tx-id="b12">那么，执行下面这样的操作时会发生什么？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">float f{ 3 }; // initialize floating point variable with int 3</code></pre>
+<p data-tx-id="b13">在这种情况下，编译器不能直接将表示 <code>int</code> 值 <code>3</code> 的 bit 复制到为 <code>float</code> 变量 <code>f</code> 分配的内存中。如果这样做，那么对 <code>f</code>（类型为 <code>float</code>）求值时，这些 bit 会被解释为 <code>float</code> 而不是 <code>int</code>，谁知道最终会得到什么 <code>float</code> 值！</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">顺带一提……</p>
+<p data-tx-id="b15">下面的程序实际上将 <code>int</code> 值 <code>3</code> 作为 <code>float</code> 打印：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+
+int main()
+{
+    int n { 3 };                        // here's int value 3
+    float f {};                         // here's our float variable
+    std::memcpy(&amp;f, &amp;n, sizeof(float)); // copy the bits from n into f
+    std::cout &lt;&lt; f &lt;&lt; '\n';             // print f (containing the bits from n)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b16">结果如下：</p>
+<pre>4.2039e-45
+</pre>
+</div>
+<p data-tx-id="b17">正确的做法是将整数值 <code>3</code> 转换为等价的浮点值 <code>3.0</code>，然后才能使用 <code>float</code> 值 <code>3.0</code> 的 bit 表示，将它存储到为 <code>f</code> 分配的内存中。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-1" style="clear: both">何时发生隐式类型转换</p>
+<p data-tx-id="b19">当某种类型的表达式出现在期望其他类型的上下文中时，编译器会自动执行<strong>隐式类型转换（implicit type conversion）</strong>（也称 <strong>automatic type 转换</strong> 或 <strong>coercion</strong>）。C++ 中绝大多数类型转换都是隐式类型转换。例如，以下情况都会发生隐式类型转换：</p>
+<p data-tx-id="b20">使用不同数据类型的值初始化变量（或向变量赋值）时：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d{ 3 }; // int value 3 implicitly converted to type double
+d = 6; // int value 6 implicitly converted to type double</code></pre>
+<p data-tx-id="b21">返回值的类型与函数声明的返回类型不同时：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">float doSomething()
+{
+    return 3.0; // double value 3.0 implicitly converted to type float
+}</code></pre>
+<p data-tx-id="b22">对不同类型的操作数使用某些二元运算符时：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double division{ 4.0 / 3 }; // int value 3 implicitly converted to type double</code></pre>
+<p data-tx-id="b23">在 if 语句中使用非布尔值时：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (5) // int value 5 implicitly converted to type bool
+{
+}</code></pre>
+<p data-tx-id="b24">传给函数的实参类型与函数参数不同时：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething(long l)
+{
+}
+
+doSomething(3); // int value 3 implicitly converted to type long</code></pre>
+<p data-tx-id="b25">那么，编译器究竟如何知道怎样将值转换为不同类型呢？</p>
+<p class="cpp-section cpp-topline" data-tx-id="b26" id="sec-2" style="clear: both">标准转换</p>
+<p data-tx-id="b27">作为核心语言的一部分，C++ 标准定义了一组称为“标准转换（standard conversions）”的转换规则。<strong>标准转换</strong>规定各种基础类型（以及包括数组、reference、pointer 和 enumeration 在内的某些 compound type）如何转换为同组中的其他类型。</p>
+<p data-tx-id="b28">截至 C++23，共有 14 种不同的标准转换，大致可以分为以下 5 类：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b29">类别</th>
+<th data-tx-id="b30">含义</th>
+<th data-tx-id="b31">链接</th>
+</tr>
+<tr>
+<td data-tx-id="b32">数值提升（numeric promotions）</td>
+<td data-tx-id="b33">将较小的整数类型转换为 <code>int</code> 或 <code>unsigned int</code>，以及将 <code>float</code> 转换为 <code>double</code>。</td>
+<td data-tx-id="b34"><a href="cpp-tutorial__floating-point-and-integral-promotion.html">10.2 — 浮点和整数的提升</a></td>
+</tr>
+<tr>
+<td data-tx-id="b35">数值转换（numeric conversions）</td>
+<td data-tx-id="b36">其他不属于 promotion 的整数和浮点转换。</td>
+<td data-tx-id="b37"><a href="cpp-tutorial__numeric-conversions.html">10.3 — 数值转换</a></td>
+</tr>
+<tr>
+<td data-tx-id="b38">限定转换（qualification conversions）</td>
+<td data-tx-id="b39">添加或移除 <code>const</code> 或 <code>volatile</code> 的转换。</td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b40">值变换（value transformations）</td>
+<td data-tx-id="b41">改变表达式的 value category 的转换</td>
+<td data-tx-id="b42"><a href="cpp-tutorial__value-categories-lvalues-and-rvalues.html">12.2 — value category（lvalue 和 rvalue）</a></td>
+</tr>
+<tr>
+<td data-tx-id="b43">指针转换</td>
+<td data-tx-id="b44">从 <code>std::nullptr</code> 到指针类型，或从指针类型到其他指针类型的转换</td>
+<td> </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b45">例如，将 <code>int</code> 值转换为 <code>float</code> 值属于 numeric 转换，因此编译器只需应用 <code>int</code> 到 <code>float</code> 的数值转换规则即可完成转换。</p>
+<p data-tx-id="b46">numeric 转换和 numeric promotions 是这些类别中最重要的，我们将在后续课程中更详细地介绍。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b47">进阶阅读</p>
+<p data-tx-id="b48">以下是标准转换的完整列表：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b49">类别</th>
+<th data-tx-id="b50">标准转换</th>
+<th data-tx-id="b51">说明</th>
+<th data-tx-id="b52">另请参阅</th>
+</tr>
+<tr>
+<td data-tx-id="b53">值变换</td>
+<td data-tx-id="b54">lvalue 到 rvalue</td>
+<td data-tx-id="b55">将 lvalue 表达式转换为 rvalue 表达式</td>
+<td data-tx-id="b56"><a href="cpp-tutorial__value-categories-lvalues-and-rvalues.html">12.2 — value category（lvalue 和 rvalue）</a></td>
+</tr>
+<tr>
+<td data-tx-id="b57">值变换</td>
+<td data-tx-id="b58">数组到指针</td>
+<td data-tx-id="b59">将 C 风格数组转换为指向其首元素的指针（也称为 array decay）</td>
+<td data-tx-id="b60"><a href="cpp-tutorial__c-style-array-decay.html">17.8 — C 风格数组退化</a></td>
+</tr>
+<tr>
+<td data-tx-id="b61">值变换</td>
+<td data-tx-id="b62">函数到指针</td>
+<td data-tx-id="b63">将函数转换为函数指针</td>
+<td data-tx-id="b64"><a href="cpp-tutorial__function-pointers.html">20.1 — 函数指针</a></td>
+</tr>
+<tr>
+<td data-tx-id="b65">值变换</td>
+<td data-tx-id="b66">临时对象实体化（temporary materialization）</td>
+<td data-tx-id="b67">将值转换为临时对象</td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b68">限定转换</td>
+<td data-tx-id="b69">限定转换</td>
+<td data-tx-id="b70">为类型添加或移除 <code>const</code> 或 <code>volatile</code></td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b71">数值提升</td>
+<td data-tx-id="b72">整数提升（integral promotions）</td>
+<td data-tx-id="b73">将较小的整数类型转换为 <code>int</code> 或 <code>unsigned int</code></td>
+<td data-tx-id="b74"><a href="cpp-tutorial__floating-point-and-integral-promotion.html">10.2 — 浮点和整数的提升</a></td>
+</tr>
+<tr>
+<td data-tx-id="b75">数值提升</td>
+<td data-tx-id="b76">浮点提升</td>
+<td data-tx-id="b77">将 <code>float</code> 转换为 <code>double</code></td>
+<td data-tx-id="b78"><a href="cpp-tutorial__floating-point-and-integral-promotion.html">10.2 — 浮点和整数的提升</a></td>
+</tr>
+<tr>
+<td data-tx-id="b79">数值转换</td>
+<td data-tx-id="b80">整数转换</td>
+<td data-tx-id="b81">不属于整数提升的整数转换</td>
+<td data-tx-id="b82"><a href="cpp-tutorial__numeric-conversions.html">10.3 — 数值转换</a></td>
+</tr>
+<tr>
+<td data-tx-id="b83">数值转换</td>
+<td data-tx-id="b84">浮点转换</td>
+<td data-tx-id="b85">不属于浮点提升的浮点转换</td>
+<td data-tx-id="b86"><a href="cpp-tutorial__numeric-conversions.html">10.3 — 数值转换</a></td>
+</tr>
+<tr>
+<td data-tx-id="b87">数值转换</td>
+<td data-tx-id="b88">整数与浮点之间的转换</td>
+<td data-tx-id="b89">转换整数和浮点类型</td>
+<td data-tx-id="b90"><a href="cpp-tutorial__numeric-conversions.html">10.3 — 数值转换</a></td>
+</tr>
+<tr>
+<td data-tx-id="b91">数值转换</td>
+<td data-tx-id="b92">布尔转换</td>
+<td data-tx-id="b93">将整数、unscoped enumeration、指针或成员指针转换为 bool</td>
+<td data-tx-id="b94"><a href="cpp-tutorial__introduction-to-if-statements.html">4.10 — if 语句简介</a></td>
+</tr>
+<tr>
+<td data-tx-id="b95">指针转换</td>
+<td data-tx-id="b96">指针转换</td>
+<td data-tx-id="b97">将 <code>std::nullptr</code> 转换为指针，或将指针转换为 void 指针或基类指针</td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b98">指针转换</td>
+<td data-tx-id="b99">成员指针转换</td>
+<td data-tx-id="b100">将 <code>std::nullptr</code> 转换为成员指针<br/>或将基类的成员指针转换为派生类的成员指针</td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b101">指针转换</td>
+<td data-tx-id="b102">函数指针转换</td>
+<td data-tx-id="b103">将指向 noexcept 函数的指针转换为函数指针</td>
+<td> </td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b104" id="sec-3" style="clear: both">类型转换可能失败</p>
+<p data-tx-id="b105">执行类型转换时（无论是隐式还是显式），编译器都会判断是否能够将值从当前类型转换为所需类型。如果可以找到有效的转换，编译器就会产生所需类型的新值。</p>
+<p data-tx-id="b106">如果编译器找不到可接受的转换，编译就会失败并出现编译错误。类型转换可能因各种原因失败。例如，编译器可能不知道如何在原始类型和所需类型之间转换值。</p>
+<p data-tx-id="b107">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x { "14" };
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b108">由于不存在从 string 字面量 “14” 到 <code>int</code> 的标准转换，编译器会产生错误。例如，GCC 产生的错误为：<code>prog.cc:3:13: error: invalid conversion from 'const char*' to 'int' [-fpermissive]</code>。</p>
+<p data-tx-id="b109">在其他情况下，特定语言特性可能禁止某些类别的转换。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 3.5 }; // brace-initialization disallows conversions that result in data loss</code></pre>
+<p data-tx-id="b110">尽管编译器知道如何将 <code>double</code> 值转换为 <code>int</code> 值，使用花括号初始化时仍禁止窄化转换。</p>
+<p data-tx-id="b111">还有一些情况，编译器可能无法确定多个可用类型转换中哪一个最合适。我们将在第 <a href="cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html">11.3 课——函数重载决议与有歧义的匹配</a> 中看到相关例子。</p>
+<p data-tx-id="b112">描述类型转换工作方式的完整规则既冗长又复杂，而大多数时候类型转换“自然就能工作”。在接下来的几课中，我们会介绍有关标准转换最重要的知识。如果某些不常见情况需要更精细的细节，可以参阅<a href="https://en.cppreference.com/w/cpp/language/implicit_conversion">隐式转换技术参考文档</a>中的完整规则。</p>
+<p data-tx-id="b113">开始吧！</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__floating-point-and-integral-promotion.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b114">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b115"><span class="nav-button-lesson-number">10.2</span>浮点和整数的提升</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__chapter-9-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b117">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b118"><span class="nav-button-lesson-number">9.x</span>第 9 章总结与测验</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

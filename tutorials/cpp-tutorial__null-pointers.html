@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12.8 — 空指针 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/null-pointers/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.8 — 空指针</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__introduction-to-pointers.html">12.7 -- 指针简介</a>）中，我们学习了指针的基础知识——指针是保存另一个对象地址的对象。可以使用解引用运算符（*）对该地址进行解引用，从而获取该地址上的对象：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x{ 5 };
+    std::cout &lt;&lt; x &lt;&lt; '\n'; // print the value of variable x
+
+    int* ptr{ &amp;x }; // ptr holds the address of x
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // use dereference operator to print the value of the object at the address that ptr is holding (which is x's address)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">上面的例子输出：</p>
+<pre>5
+5
+</pre>
+<p data-tx-id="b3">在上一课中，我们还提到指针并不一定非要指向某个对象。在本课中，我们将进一步探讨这类指针（以及“不指向任何东西”所带来的各种影响）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">空指针（Null pointers）</p>
+<p data-tx-id="b5">除了内存地址之外，指针还可以保存另一种特殊的值：空值（null value）。<strong>null value（空值，通常简称为 null）</strong>是一个表示“没有值”的特殊值。当指针保存空值时，意味着该指针当前不指向任何东西。这样的指针称为 <strong>空指针（空指针）</strong>。</p>
+<p data-tx-id="b6">创建空指针最简单的方法是使用值初始化（value initialization）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int* ptr {}; // ptr is now a null pointer, and is not holding an address
+ 
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">最佳实践（Best practice）</p>
+<p data-tx-id="b8">如果你没有用有效对象的地址来初始化指针，请对指针进行值初始化（使其成为空指针）。</p></div>
+<p data-tx-id="b9">因为我们可以通过赋值来改变指针指向的对象，所以最初设为 null 的指针之后还可以改为指向一个有效对象：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int* ptr {}; // ptr is a null pointer, and is not holding an address
+
+    int x { 5 };
+    ptr = &amp;x; // ptr now pointing at object x (no longer a null pointer)
+
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // print value of x through dereferenced ptr
+ 
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-1" style="clear: both">nullptr 关键字</p>
+<p data-tx-id="b11">就像关键字 <code>true</code> 和 <code>false</code> 表示布尔字面量一样，<strong>nullptr</strong> 关键字表示空指针字面量。我们可以使用 <code>nullptr</code> 显式地将指针初始化或赋值为空值。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int* ptr { nullptr }; // can use nullptr to initialize a pointer to be a null pointer
+
+    int value { 5 };
+    int* ptr2 { &amp;value }; // ptr2 is a valid pointer
+    ptr2 = nullptr; // Can assign nullptr to make the pointer a null pointer
+
+    someFunction(nullptr); // we can also pass nullptr to a function that has a pointer parameter
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">在上面的例子中，我们使用赋值将 <code>ptr2</code> 的值设为 <code>nullptr</code>，使 <code>ptr2</code> 成为一个空指针。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">最佳实践（Best practice）</p>
+<p data-tx-id="b14">当你需要空指针字面量来进行初始化、赋值或向函数传递空指针时，请使用 <code>nullptr</code>。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-2" style="clear: both">解引用空指针会导致未定义行为</p>
+<p data-tx-id="b16">就像解引用悬垂指针（或野指针）会导致未定义行为一样，解引用空指针同样会导致未定义行为。在大多数情况下，这会使你的应用程序崩溃。</p>
+<p data-tx-id="b17">下面的程序演示了这一点，运行它时很可能会导致程序崩溃或异常终止（尽管去试试，不会损坏你的电脑）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int* ptr {}; // Create a null pointer
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // Dereference the null pointer
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">从概念上讲，这很合理。解引用指针意味着“前往指针指向的地址并访问那里的值”。而空指针保存的是空值，在语义上表示该指针没有指向任何东西。那它又能访问什么值呢？</p>
+<p data-tx-id="b19">意外解引用空指针和悬垂指针是 C++ 程序员最常犯的错误之一，也可能是现实中 C++ 程序崩溃的最常见原因。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">注意（Warning）</p>
+<p data-tx-id="b21">每当你使用指针时，都必须格外小心，确保代码不会解引用空指针或悬垂指针，因为这会导致未定义行为（很可能是应用程序崩溃）。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-3" style="clear: both">检查空指针</p>
+<p data-tx-id="b23">就像我们可以用条件语句测试布尔值是 <code>true</code> 还是 <code>false</code> 一样，我们也可以用条件语句测试一个指针的值是否为 <code>nullptr</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 };
+    int* ptr { &amp;x };
+
+    if (ptr == nullptr) // explicit test for equivalence
+        std::cout &lt;&lt; "ptr is null\n";
+    else
+        std::cout &lt;&lt; "ptr is non-null\n";
+
+    int* nullPtr {};
+    std::cout &lt;&lt; "nullPtr is " &lt;&lt; (nullPtr==nullptr ? "null\n" : "non-null\n"); // explicit test for equivalence
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b24">上述程序输出：</p>
+<pre>ptr is non-null
+nullPtr is null
+</pre>
+<p data-tx-id="b25">在 <a href="cpp-tutorial__boolean-values.html">4.9 -- 布尔值</a> 一课中，我们提到整数值会隐式转换为布尔值：整数 <code>0</code> 转换为布尔值 <code>false</code>，而其他任何整数值都转换为布尔值 <code>true</code>。</p>
+<p data-tx-id="b26">类似地，指针也会隐式转换为布尔值：空指针转换为布尔值 <code>false</code>，非空指针转换为布尔值 <code>true</code>。这使我们可以省略显式的 <code>nullptr</code> 比较，直接利用到布尔值的隐式转换来判断指针是否为空指针。下面这个程序与前一个程序等价：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 };
+    int* ptr { &amp;x };
+
+    // pointers convert to Boolean false if they are null, and Boolean true if they are non-null
+    if (ptr) // implicit conversion to Boolean
+        std::cout &lt;&lt; "ptr is non-null\n";
+    else
+        std::cout &lt;&lt; "ptr is null\n";
+
+    int* nullPtr {};
+    std::cout &lt;&lt; "nullPtr is " &lt;&lt; (nullPtr ? "non-null\n" : "null\n"); // implicit conversion to Boolean
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">注意（Warning）</p>
+<p data-tx-id="b28">条件语句只能用来区分空指针和非空指针。目前没有简便的方法能够判断一个非空指针究竟是指向有效对象，还是已经悬垂（指向无效对象）。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-4" style="clear: both">使用 nullptr 避免悬垂指针</p>
+<p data-tx-id="b30">前文我们提到，解引用空指针或悬垂指针都会导致未定义行为。因此，我们必须确保代码不会做出这两种行为。</p>
+<p data-tx-id="b31">通过在解引用前使用条件语句确保指针非空，我们可以很容易地避免解引用空指针：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Assume ptr is some pointer that may or may not be a null pointer
+if (ptr) // if ptr is not a null pointer
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // okay to dereference
+else
+    // do something else that doesn't involve dereferencing ptr (print an error message, do nothing at all, etc...)</code></pre>
+<p data-tx-id="b32">但悬垂指针怎么办呢？由于无法检测一个指针是否处于悬垂状态，我们必须从源头上避免程序中出现任何悬垂指针。做法就是：确保任何不指向有效对象的指针都被设为 <code>nullptr</code>。</p>
+<p data-tx-id="b33">这样一来，在解引用指针之前，我们只需检测它是否为空——只要它非空，就可以认为它不是悬垂指针。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">最佳实践（Best practice）</p>
+<p data-tx-id="b35">指针要么应当保存有效对象的地址，要么应当设为 nullptr。这样我们只需检查指针是否为空，就可以假定任何非空指针都是有效的。</p></div>
+<p data-tx-id="b36">遗憾的是，避免悬垂指针并不总是那么容易：当一个对象被销毁时，所有指向该对象的指针都会变成悬垂指针。这些指针<em>不会</em>被自动置空！程序员有责任确保将所有指向刚被销毁对象的指针妥善设为 <code>nullptr</code>。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">注意（Warning）</p>
+<p data-tx-id="b38">当对象被销毁时，任何指向该已销毁对象的指针都会变成悬垂指针（它们不会自动设为 <code>nullptr</code>）。你有责任发现这些情况并确保随后将这些指针设为 <code>nullptr</code>。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-5" style="clear: both">遗留的空指针字面量：0 和 NULL</p>
+<p data-tx-id="b40">在较老的代码中，你可能会看到另外两个字面量被用来代替 <code>nullptr</code>。</p>
+<p data-tx-id="b41">第一个是字面量 <code>0</code>。在指针的上下文中，字面量 <code>0</code> 被特别定义为表示空值，这也是唯一允许将整数字面量赋给指针的情况。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    float* ptr { 0 };  // ptr is now a null pointer (for example only, don't do this)
+
+    float* ptr2; // ptr2 is uninitialized
+    ptr2 = 0; // ptr2 is now a null pointer (for example only, don't do this)
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b42">顺带一提……</p>
+<p data-tx-id="b43">在现代架构上，地址 <code>0</code> 通常被用来表示空指针。然而，C++ 标准并不保证这一点，某些架构会使用其他值。字面量 <code>0</code> 在用作空指针上下文时，会被翻译为该架构用来表示空指针的任意地址。</p></div>
+<p data-tx-id="b44">此外，还有一个名为 <code>NULL</code> 的预处理器宏（定义在 &lt;cstddef&gt; 头文件中）。这个宏继承自 C 语言，在 C 中常用于表示空指针。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt; // for NULL
+
+int main()
+{
+    double* ptr { NULL }; // ptr is a null pointer
+
+    double* ptr2; // ptr2 is uninitialized
+    ptr2 = NULL; // ptr2 is now a null pointer
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b45">在现代 C++ 中，<code>0</code> 和 <code>NULL</code> 都应当避免使用（请改用 <code>nullptr</code>）。我们将在 <a href="cpp-tutorial__pass-by-address-part-2.html">12.11 -- 按地址传递（第 2 部分）</a> 一课中解释原因。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-6" style="clear: both">只要有可能，优先使用引用而非指针</p>
+<p data-tx-id="b47">指针和引用都能让我们间接地访问其他对象。</p>
+<p data-tx-id="b48">指针拥有额外的功能：可以改变所指向的对象，以及可以指向 null。然而，指针的这些能力本质上也是危险的：空指针存在被解引用的风险，而能够改变指针所指向的对象也更容易制造出悬垂指针：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int* ptr { };
+    
+    {
+        int x{ 5 };
+        ptr = &amp;x; // assign the pointer to an object that will be destroyed (not possible with a reference)
+    } // ptr is now dangling and pointing to invalid object
+
+    if (ptr) // condition evaluates to true because ptr is not nullptr
+        std::cout &lt;&lt; *ptr; // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b49">由于引用不能绑定到 null，我们不必担心空引用问题。而且由于引用在创建时必须绑定到一个有效对象且之后不能重新绑定，悬垂引用也更难产生。</p>
+<p data-tx-id="b50">因为引用更安全，所以除非确实需要指针提供的额外能力，否则应当优先使用引用而非指针。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b51">最佳实践（Best practice）</p>
+<p data-tx-id="b52">除非需要指针提供的额外能力，否则请优先使用引用而非指针。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-7" style="clear: both">一个小笑话</p>
+<p data-tx-id="b54">你听说过那个关于空指针的笑话吗？</p>
+<p data-tx-id="b55">没关系，反正你也拿不到它的引用（注：原文 get dereference 谐音 get the reference，意为“get 不到这个梗”）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b56" id="sec-8" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b57" style="clear: both">问题 #1</p>
+<p data-tx-id="b58">1a) 我们能判断一个指针是不是空指针吗？如果可以，怎么做？</p>
+<p data-tx-id="b59"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b60">可以，我们可以对指针使用条件语句（if 语句或条件运算符）。如果指针是空指针，它会转换为布尔值 <code>false</code>，否则转换为 <code>true</code>。</p></div>
+<p data-tx-id="b61">1b) 我们能判断一个非空指针是有效的还是悬垂的吗？如果可以，怎么做？</p>
+<p data-tx-id="b62"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b63">没有简便的方法可以判断这一点。</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b64" style="clear: both">问题 #2</p>
+<p data-tx-id="b65">针对以下每一小项，回答所描述的操作会导致哪种行为：可预测的（predictable）、未定义的（undefined），还是可能未定义的（possibly undefined）。如果答案是“可能未定义”，请说明在什么情况下会未定义。</p>
+<p data-tx-id="b66">假设所提到的任何对象都属于该指针可以指向的类型。</p>
+<p data-tx-id="b67">2a) 将一个对象的地址赋给非 const 指针</p>
+<p data-tx-id="b68"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b69">可预测的。这只是把地址拷贝进指针对象中。</p></div>
+<p data-tx-id="b70">2b) 将 nullptr 赋给指针</p>
+<p data-tx-id="b71"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<p data-tx-id="b72">可预测的。</p></div>
+<p data-tx-id="b73">2c) 解引用一个指向有效对象的指针</p>
+<p data-tx-id="b74"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<p data-tx-id="b75">可预测的。</p></div>
+<p data-tx-id="b76">2d) 解引用一个悬垂指针</p>
+<p data-tx-id="b77"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none">
+<p data-tx-id="b78">未定义的。</p></div>
+<p data-tx-id="b79">2e) 解引用一个空指针</p>
+<p data-tx-id="b80"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_6" style="display:none">
+<p data-tx-id="b81">未定义的。</p></div>
+<p data-tx-id="b82">2f) 解引用一个非空指针</p>
+<p data-tx-id="b83"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_7'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_7" style="display:none">
+<p data-tx-id="b84">可能未定义——如果该指针是悬垂指针的话。</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b85" style="clear: both">问题 #3</p>
+<p data-tx-id="b86">为什么我们应该把不指向有效对象的指针设为 ‘nullptr’？</p>
+<p data-tx-id="b87"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_8'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_8" style="display:none">
+<p data-tx-id="b88">我们无法判断一个非空指针究竟是有效的还是悬垂的，而访问悬垂指针会导致未定义行为。因此，我们需要确保程序中没有任何悬垂指针。</p>
+<p data-tx-id="b89">如果我们确保所有指针要么指向有效对象，要么被设为 <code>nullptr</code>，那么我们就可以用条件语句测试指针是否为空以确保不会解引用空指针，并假定所有非空指针都指向有效对象。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__pointers-and-const.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b90">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b91"><span class="nav-button-lesson-number">12.9</span>指针与 const
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-pointers.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b93">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b94"><span class="nav-button-lesson-number">12.7</span>指针简介
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

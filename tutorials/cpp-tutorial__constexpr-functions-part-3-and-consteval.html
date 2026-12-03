@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>F.3 — constexpr 函数（第 3 部分）和 consteval - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/constexpr-functions-part-3-and-consteval/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">F.3 — constexpr 函数（第 3 部分）和 consteval</h1><div class="entry-content" itemprop="articleBody">
+<p class="cpp-section" data-tx-id="b1" id="sec-0">强制 constexpr 函数在编译时求值</p>
+<p data-tx-id="b2">没有办法告诉编译器，只要可能就优先在编译时对 constexpr 函数求值，例如 constexpr 函数的返回值用于非常量表达式的情况。</p>
+<p data-tx-id="b3">但我们可以确保返回值用于要求常量表达式的位置，从而强制符合编译时求值条件的 constexpr 函数实际在编译时求值。这需要针对每次调用分别处理。</p>
+<p data-tx-id="b4">最常见的方法是使用返回值初始化 constexpr 变量，这也是我们在先前例子中使用变量 ‘g’ 的原因。遗憾的是，这需要仅为了确保编译时求值而在程序中引入新变量，不够美观，也会降低代码可读性。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b5">进阶阅读</p>
+<p data-tx-id="b6">人们尝试了几种变通方法，来避免每次强制编译时求值时都必须引入新的 constexpr 变量。参见<a href="https://quuxplusone.github.io/blog/2018/08/07/force-constexpr/">这里</a>和<a href="https://artificial-mind.net/blog/2020/11/14/cpp17-consteval">这里</a>。</p></div>
+<p data-tx-id="b7">不过，在 C++20 中有一种更好的解决方法，我们稍后介绍。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-1" style="clear: both">consteval <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b9">C++20 引入了关键字 <strong>consteval</strong>，用于表明函数<em>必须</em>在编译时求值，否则会产生编译错误。这种函数称为 <strong>immediate 函数</strong>。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+consteval int greater(int x, int y) // function is now consteval
+{
+    return (x &gt; y ? x : y);
+}
+
+int main()
+{
+    constexpr int g { greater(5, 6) };              // ok: will evaluate at compile-time
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    std::cout &lt;&lt; greater(5, 6) &lt;&lt; " is greater!\n"; // ok: will evaluate at compile-time
+
+    int x{ 5 }; // not constexpr
+    std::cout &lt;&lt; greater(x, 6) &lt;&lt; " is greater!\n"; // error: consteval functions must evaluate at compile-time
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b10">在上面的例子中，前两次 <code>greater()</code> 调用会在编译时求值。调用 <code>greater(x, 6)</code> 无法在编译时求值，因此会产生编译错误。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">最佳实践（Best practice）</p>
+<p data-tx-id="b12">如果函数由于某种原因必须在编译时求值（例如因为它执行了只能在编译时完成的操作），请使用 <code>consteval</code>。</p></div>
+<p data-tx-id="b13">也许令人意外，consteval 函数的参数不是 constexpr，尽管 consteval 函数只能在编译时求值。这个决定是为了保持一致性。</p>
+<p class="cpp-section" data-tx-id="b14" id="sec-2">判断 constexpr 函数调用是在编译时还是运行时求值</p>
+<p data-tx-id="b15">C++ 目前没有提供可靠的机制来做到这一点。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-3" style="clear: both"><code>std::is_constant_evaluated</code> 或 <code>if consteval</code> 呢？ <span class="cpp-section-pill cpp-section-advanced">进阶</span></p>
+<p data-tx-id="b17">这两个功能都不能告诉你函数调用是在编译时还是运行时求值。</p>
+<p data-tx-id="b18"><code>std::is_constant_evaluated()</code>（定义在 <type_traits> 头文件中）返回一个 <code>bool</code>，表示当前函数是否在常量求值上下文中执行。<strong>常量求值上下文（constant-evaluated context）</strong>（也称为 <strong>constant context</strong>）定义为要求常量表达式的上下文，例如初始化 constexpr 变量。因此，在编译器必须于编译时对常量表达式求值的情况下，<code>std::is_constant_evaluated()</code> 会按预期返回 <code>true</code>。</type_traits></p>
+<p data-tx-id="b19">其目的是允许你这样做：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt; // for std::is_constant_evaluated()
+
+constexpr int someFunction()
+{
+    if (std::is_constant_evaluated()) // if evaluating in constant context
+        doSomething();
+    else
+        doSomethingElse();
+}</code></pre>
+<p data-tx-id="b20">不过，在不要求常量表达式的上下文中，编译器也可能选择在编译时对 constexpr 函数求值。此时，即使函数确实在编译时求值，<code>std::is_constant_evaluated()</code> 也会返回 <code>false</code>。因此，<code>std::is_constant_evaluated()</code> 实际表示“编译器被强制在编译时对此求值”，而不是“这正在编译时求值”。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b21">核心洞见（Key insight）</p>
+<p data-tx-id="b22">虽然这看起来可能很奇怪，但有几个原因：</p>
+<ol start="1">
+<li data-tx-id="b23">正如<a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p0595r2.html">提出这一功能的论文</a>所指出的，标准实际上并不区分“编译时”和“运行时”。定义涉及这一区别的行为将是更大的变更。</li>
+<li data-tx-id="b24">优化不应改变程序的可观察行为，除非标准明确允许。如果函数出于任何原因在编译时求值时 <code>std::is_constant_evaluated()</code> 都返回 <code>true</code>，那么优化器决定在编译时而不是运行时对函数求值，就可能改变该函数的可观察行为。结果，程序行为可能随编译时使用的优化级别而大不相同！</li>
+</ol>
+<p data-tx-id="b25">虽然可以通过多种方式解决这个问题，但它们涉及增加优化器的复杂性和（或）限制其在某些情况下的优化能力。</p></div>
+<p data-tx-id="b26">C++23 引入的 <code>if consteval</code> 是 <code>if (std::is_constant_evaluated())</code> 的替代方式，提供更好的语法并修复了其他一些问题。但它的求值方式相同。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-4" style="clear: both">使用 consteval 使 constexpr 在编译时执行 <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b28">consteval 函数的缺点是无法在运行时求值，因此不如能在编译时或运行时求值的 constexpr 函数灵活。所以，若能方便地强制 constexpr 函数在编译时求值仍然有用，即使返回值用于不要求常量表达式的位置也如此；这样可以在可能时显式强制编译时求值，在不可能时进行运行时求值。</p>
+<p data-tx-id="b29">下面的例子展示如何做到这一点：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+#define CONSTEVAL(...) [] consteval { return __VA_ARGS__; }()               // C++20 version per Jan Scultke (https://stackoverflow.com/a/77107431/460250)
+#define CONSTEVAL11(...) [] { constexpr auto _ = __VA_ARGS__; return _; }() // C++11 version per Justin (https://stackoverflow.com/a/63637573/460250)
+
+// This function returns the greater of the two numbers if executing in a constant context
+// and the lesser of the two numbers otherwise
+constexpr int compare(int x, int y) // function is constexpr
+{
+    if (std::is_constant_evaluated())
+        return (x &gt; y ? x : y);
+    else
+        return (x &lt; y ? x : y);
+}
+
+int main()
+{
+    int x { 5 };
+    std::cout &lt;&lt; compare(x, 6) &lt;&lt; '\n';                  // will execute at runtime and return 5
+
+    std::cout &lt;&lt; compare(5, 6) &lt;&lt; '\n';                  // may or may not execute at compile-time, but will always return 5
+    std::cout &lt;&lt; CONSTEVAL(compare(5, 6)) &lt;&lt; '\n';       // will always execute at compile-time and return 6
+    
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b30">进阶阅读</p>
+<p data-tx-id="b31">这里使用可变参数预处理宏（#define、<code>...</code> 和 <code>__VA_ARGS__</code>）定义一个立即调用的 consteval lambda，末尾的圆括号执行调用。<br/>可变参数宏的信息可在 <a href="https://en.cppreference.com/w/cpp/preprocessor/replace">https://en.cppreference.com/w/cpp/预处理器/replace</a> 查阅。<br/>我们在第 <a href="cpp-tutorial__introduction-to-lambdas-anonymous-functions.html">20.6 课——lambda 简介（匿名函数）</a> 中介绍 lambda。</p></div>
+<p data-tx-id="b32">下面的写法也应该有效，而且由于不使用预处理宏而更简洁：</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">给 gcc 用户</p>
+<p data-tx-id="b34">GCC 14 及更新版本存在一个 bug，启用任何级别优化时会导致下面的示例产生错误答案。</p></div>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// Uses abbreviated function template (C++20) and `auto` return type to make this function work with any type of value
+// See 'related content' box below for more info (you don't need to know how these work to use this function)
+// We've opted to use an uppercase name here for consistency with the prior example, but it also makes it easier to see the call
+consteval auto CONSTEVAL(auto value)
+{
+    return value;
+}
+
+// This function returns the greater of the two numbers if executing in a constant context
+// and the lesser of the two numbers otherwise
+constexpr int compare(int x, int y) // function is constexpr
+{
+    if (std::is_constant_evaluated())
+        return (x &gt; y ? x : y);
+    else
+        return (x &lt; y ? x : y);
+}
+
+int main()
+{
+    std::cout &lt;&lt; CONSTEVAL(compare(5, 6)) &lt;&lt; '\n';       // will execute at compile-time
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b35">由于 consteval 函数的实参始终进行显式常量求值，如果把 constexpr 函数作为 consteval 函数的实参调用，该 constexpr 函数就必须在编译时求值！consteval 函数随后将 constexpr 函数的结果作为自己的返回值返回，以便调用方使用。</p>
+<p data-tx-id="b36">注意 consteval 函数按值返回。虽然在运行时这样做可能效率不高（如果值是复制成本较高的类型，如 <code>std::string</code>），但在编译时上下文中无关紧要，因为整个 consteval 函数调用会直接被计算出的返回值替换。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">进阶阅读</p>
+<p data-tx-id="b38">我们在第 <a href="cpp-tutorial__type-deduction-for-functions.html">10.9 课——函数的类型推导</a> 中介绍 auto 返回类型。<br/>我们在第 11.8 课介绍 abbreviated 函数 template（auto parameter）：<a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 — 具有多个 template 类型的函数 template</a>。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__constexpr-functions-part-4.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b39">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b40"><span class="nav-button-lesson-number">F.4</span>constexpr 函数（第 4 部分）</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__constexpr-functions-part-2.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b43"><span class="nav-button-lesson-number">F.2</span>constexpr 函数（第 2 部分）</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

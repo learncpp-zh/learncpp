@@ -1,0 +1,490 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">5.9 — std::string_view (part 2)</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In prior lessons, we introduced two string types: <code>std::string</code> (<a href="cpp-tutorial__introduction-to-stdstring.html">5.7 -- Introduction to std::string</a>) and <code>std::string_view</code> (<a href="cpp-tutorial__introduction-to-stdstring_view.html">5.8 -- Introduction to std::string_view</a>).</p>
+<p data-tx-id="b2">Because <code>std::string_view</code> is our first encounter with a view type, we’re going to spend some additional time discussing it further.  We will focus on how to use <code>std::string_view</code> safely, and provide some examples illustrating how it can be used incorrectly.  We’ll conclude with some guidelines on when to use <code>std::string</code> vs <code>std::string_view</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" style="clear: both">An introduction to owners and viewers</p>
+<p data-tx-id="b4">Let’s sidebar into an analogy for a moment.  Say you’ve decided that you’re going to paint a picture of a bicycle.  But you don’t have a bicycle!  What are you to do?</p>
+<p data-tx-id="b5">Well, you could go to the local cycle shop and buy one.  You would own that bike.  This has some benefits: you now have a bike that you can ride.  You can guarantee the bike will always be available when you want it.  You can decorate it, or move it.  There are also some downsides to this choice.  Bicycles are expensive.  And if you buy one, you are now responsible for it.  You have to periodically maintain it.  And when you eventually decide you don’t want it any more, you have to properly dispose of it.</p>
+<p data-tx-id="b6">Ownership can be expensive.  As an owner, it is your responsibility to acquire, manage, and properly dispose of the objects you own.</p>
+<p data-tx-id="b7">On your way out of the house, you glance out your window front.  You notice that your neighbor has parked their bike across from your window.  You could just paint a picture of your neighbor’s bike (as seen from your window) instead.  There are lots of benefits to this choice.  You save the expense of having to go acquire your own bike.  You don’t have to maintain it.  Nor are you responsible for disposing of it.  When you are done viewing, you can just shut your curtains and move on with your life.  This ends your view of the object, but the object itself is not affected by this.  There are also some potential downsides to this choice.  You can’t paint or customize your neighbors bike.  And while you are viewing the bike, your neighbor may decide to change the way the bike looks, or move it out of your view altogether.  You may end up with a view of something unexpected instead.</p>
+<p data-tx-id="b8">Viewing is inexpensive.  As a viewer, you have no responsibility for the objects you are viewing, but you also have no control over those objects.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" style="clear: both"><code>std::string</code> is a (sole) owner</p>
+<p data-tx-id="b10">You might be wondering why <code>std::string</code> makes an expensive copy of its initializer.  When an object is instantiated, memory is allocated for that object to store whatever data it needs to use throughout its lifetime.  This memory is reserved for the object, and guaranteed to exist for as long as the object does.  It is a safe space.  <code>std::string</code> (and most other objects) copy the initialization value they are given into this memory so that they can have their own independent value to access and manipulate later.  Once the initialization value has been copied, the object is no longer reliant on the initializer in any way.</p>
+<p data-tx-id="b11">And that’s a good thing, because the initializer generally can’t be trusted after initialization is complete.  If you imagine the initialization process as a function call that initializes the object, who is passing in the initializer?  The caller.  When initialization is done, control returns back to the caller.  At this point, the initialization statement is complete, and one of two things will typically happen:</p>
+<ul>
+<li data-tx-id="b12">If the initializer was a temporary value or object, that temporary will be destroyed immediately.
+</li>
+<li data-tx-id="b13">If the initializer was a variable, the caller still has access to that object.  The caller can then do whatever it wants with the object, including modify or destroy it.
+</li>
+</ul>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">Key insight</p>
+<p data-tx-id="b15">An initialized object has no control over what happens to the initialization value after initialization is finished.
+</p></div>
+<p data-tx-id="b16">Because <code>std::string</code> makes its own copy of the initializer, it doesn’t have to worry about what happens to the initializer after initialization is finished.  The initializer can be destroyed, or modified, and it doesn’t affect the <code>std::string</code>.  The downside is that this independence comes with the cost of making an expensive copy.</p>
+<p data-tx-id="b17">In the context of our analogy, <code>std::string</code> is an owner -- it is responsible for acquiring its string data from the initializer, managing access to the string data, and properly disposing of the string data when the <code>std::string</code> object is destroyed.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b18">Key insight</p>
+<p data-tx-id="b19">In programming, when we call an object an owner, we generally mean that it is the sole owner (unless otherwise specified).  Sole ownership (also called single ownership) ensures it is clear who has responsibility for that data.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b20" style="clear: both">We don’t always need a copy</p>
+<p data-tx-id="b21">Let’s revisit this example from the prior lesson:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+void printString(std::string str) // str makes a copy of its initializer
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::string s{ "Hello, world!" };
+    printString(s);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">When <code>printString(s)</code> is called, <code>str</code> makes an expensive copy of <code>s</code>.  The function prints the copied string and then destroys it.</p>
+<p data-tx-id="b23">Note that <code>s</code> is already holding the string we want to print.  Could we just use the string that <code>s</code> is holding instead of making a copy?  The answer is possibly -- there are three criteria we need to assess:</p>
+<ul>
+<li data-tx-id="b24">Could <code>s</code> be destroyed while <code>str</code> is still using it?  No, <code>str</code> dies at the end of the function, and <code>s</code> exists in the scope of the caller and can’t be destroyed before the function returns.
+</li>
+<li data-tx-id="b25">Could <code>s</code> be modified while <code>str</code> is still using it?  No, <code>str</code> dies at the end of the function, and the caller has no opportunity to modify the <code>s</code> before the function returns.
+</li>
+<li data-tx-id="b26">Does <code>str</code> modify the string in some way that the caller would not expect?  No, the function does not modify the string at all.
+</li>
+</ul>
+<p data-tx-id="b27">Since all three of these criteria are false, there is no risk in using the string that <code>s</code> is holding instead of making a copy.  And since string copies are expensive, why pay for one that we don’t need?</p>
+<p class="cpp-section cpp-topline" data-tx-id="b28" style="clear: both"><code>std::string_view</code> is a viewer</p>
+<p data-tx-id="b29"><code>std::string_view</code> takes a different approach to initialization.  Instead of making an expensive copy of the initialization string, <code>std::string_view</code> creates an inexpensive view <em>of</em> the initialization string.  The <code>std::string_view</code> can then be used whenever access to the string is required.</p>
+<p data-tx-id="b30">In the context of our analogy, <code>std::string_view</code> is a viewer.  It views an object that already exists elsewhere, and cannot modify that object.  When the view is destroyed, the object being viewed is not affected.  Having multiple viewers viewing an object simultaneously is fine.</p>
+<p data-tx-id="b31">It is important to note that a <code>std::string_view</code> remains dependent on the initializer through its lifetime.  If the string being viewed is modified or destroyed while the view is still being used, unexpected or undefined behavior will result.</p>
+<p data-tx-id="b32">Whenever we use a view, it is up to us to ensure these possibilities do not occur.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">Warning</p>
+<p data-tx-id="b34">A view is dependent on the object being viewed.  If the object being viewed is modified or destroyed while the view is still being used, unexpected or undefined behavior will result.
+</p></div>
+<p data-tx-id="b35">A <code>std::string_view</code> that is viewing a string that has been destroyed is sometimes called a <strong>dangling</strong> view.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b36" style="clear: both"><code>std::string_view</code> is best used as a read-only function parameter</p>
+<p data-tx-id="b37">The best use for <code>std::string_view</code> is as a read-only function parameter.  This allows us to pass in a C-style string, <code>std::string</code>, or <code>std::string_view</code> argument without making a copy, as the <code>std::string_view</code> will create a view to the argument.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+void printSV(std::string_view str) // now a std::string_view, creates a view of the argument
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    printSV("Hello, world!"); // call with C-style string literal
+
+    std::string s2{ "Hello, world!" };
+    printSV(s2); // call with std::string
+
+    std::string_view s3 { s2 };
+    printSV(s3); // call with std::string_view
+       
+    return 0;
+}</code></pre>
+<p data-tx-id="b38">Because the <code>str</code> function parameter is created, initialized, used, and destroyed before control returns to the caller, there is no risk that the string being viewed (the function argument) will be modified or destroyed before our <code>str</code> parameter.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b39" style="clear: both">Should I prefer <code>std::string_view</code> or <code>const std::string&amp;</code> function parameters? <span class="cpp-section-pill cpp-section-advanced">Advanced</span></p>
+<p data-tx-id="b40">Prefer <code>std::string_view</code> in most cases.  We cover this topic further in lesson <a href="cpp-tutorial__pass-by-const-lvalue-reference.html#stringparameter">12.6 -- Pass by const lvalue reference</a>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b41" style="clear: both">Improperly using <code>std::string_view</code></p>
+<p data-tx-id="b42">Let’s take a look at a few cases where misusing <code>std::string_view</code> gets us into trouble.</p>
+<p data-tx-id="b43">Here’s our first example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string_view sv{};
+
+    { // create a nested block
+        std::string s{ "Hello, world!" }; // create a std::string local to this nested block
+        sv = s; // sv is now viewing s
+    } // s is destroyed here, so sv is now viewing an invalid string
+
+    std::cout &lt;&lt; sv &lt;&lt; '\n'; // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b44">In this example, we’re creating <code>std::string s</code> inside a nested block (don’t worry about what a nested block is yet).  Then we set <code>sv</code> to view <code>s</code>.  <code>s</code> is then destroyed at the end of the nested block.  <code>sv</code> doesn’t know that <code>s</code> has been destroyed.  When we then use <code>sv</code>, we are accessing an invalid object, and undefined behavior results.</p>
+<p data-tx-id="b45">Here’s another variant of the same issue, where we initialize a <code>std::string_view</code> with the <code>std::string</code> return value of a function:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::string getName()
+{
+    std::string s { "Alex" };
+    return s;
+}
+
+int main()
+{
+  std::string_view name { getName() }; // name initialized with return value of function
+  std::cout &lt;&lt; name &lt;&lt; '\n'; // undefined behavior
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b46">This behaves similarly to the prior example.  The <code>getName()</code> function is returning a <code>std::string</code> containing the string “Alex”.  Return values are temporary objects that are destroyed at the end of the full expression containing the function call.  We must either use this return value immediately, or copy it to use later.</p>
+<p data-tx-id="b47">But <code>std::string_view</code> doesn’t make copies.  Instead, it creates a view to the temporary return value, which is then destroyed.  That leaves our <code>std::string_view</code> dangling (viewing an invalid object), and printing the view results in undefined behavior.</p>
+<p data-tx-id="b48">The following is a less-obvious variant of the above:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    using namespace std::string_literals;
+    std::string_view name { "Alex"s }; // "Alex"s creates a temporary std::string
+    std::cout &lt;&lt; name &lt;&lt; '\n'; // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b49">A <code>std::string</code> literal (created via the <code>s</code> literal suffix) creates a temporary <code>std::string</code> object.  So in this case, <code>"Alex"s</code> creates a temporary <code>std::string</code>, which we then use as the initializer for <code>name</code>.  At this point, <code>name</code> is viewing the temporary <code>std::string</code>.  Then the temporary <code>std::string</code> is destroyed, leaving <code>name</code> dangling.  We get undefined behavior when we then use <code>name</code>.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b50">Warning</p>
+<p data-tx-id="b51">Do not initialize a <code>std::string_view</code> with a <code>std::string</code> literal, as this will leave the <code>std::string_view</code> dangling.</p>
+<p data-tx-id="b52">It is okay to initialize a <code>std::string_view</code> with a C-style string literal or a <code>std::string_view</code> literal.  It’s also okay to initialize a <code>std::string_view</code> with a C-style string object, a <code>std::string</code> object, or a <code>std::string_view</code> object, as long as that string object outlives the view.
+</p></div>
+<p data-tx-id="b53">We can also get undefined behavior when the underlying string is modified:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string s { "Hello, world!" };
+    std::string_view sv { s }; // sv is now viewing s
+
+    s = "Hello, a!";    // modifies s, which invalidates sv (s is still valid)
+    std::cout &lt;&lt; sv &lt;&lt; '\n';   // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b54">In this example, <code>sv</code> is again set to view <code>s</code>.  <code>s</code> is then modified.  When a <code>std::string</code> is modified, any views into that <code>std::string</code> are likely to be <strong>invalidated</strong>, meaning those views are now invalid or incorrect.  Using an invalidated view will result in undefined behavior.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b55">For advanced readers</p>
+<ul>
+<li data-tx-id="b56">If the <code>std::string</code> reallocates memory in order to accommodate the new string data, it will return the memory used for the old string data back to the operating system.  Since the <code>std::string_view</code> is still viewing the old string data, it is now dangling (pointing to a now-invalid object).
+</li>
+<li data-tx-id="b57">If the <code>std::string</code> does not reallocate memory, it will copy the new string data over the old string data (starting at the same memory address).  The <code>std::string_view</code> will now be viewing the new string data (since it was placed at the same memory address as it was viewing), but it will not realize that the length of the <code>std::string</code> has probably changed.  If the new string is longer than the old string, the <code>std::string_view</code> will now be viewing a substring of the new string (of the same length as the old string).  If the new string is shorter than the old string, the <code>std::string_view</code> will now be viewing a superstring of the new string (consisting of the entire new string, plus whatever garbage characters are still in the memory beyond the end of the string).
+</li>
+</ul>
+</div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">Key insight</p>
+<p data-tx-id="b59">Modifying a <code>std::string</code> is likely to invalidate all views into that <code>std::string</code>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b60" style="clear: both">Revalidating an invalid <code>std::string_view</code></p>
+<p data-tx-id="b61">Invalidated objects can often be revalidated (made valid again) by setting them back to a known good state.  For an invalidated <code>std::string_view</code>, we can do this by assigning the invalidated <code>std::string_view</code> object a valid string to view.</p>
+<p data-tx-id="b62">Here’s the same example as prior, but we’ll revalidate <code>sv</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string s { "Hello, world!" };
+    std::string_view sv { s }; // sv is now viewing s
+
+    s = "Hello, universe!";    // modifies s, which invalidates sv (s is still valid)
+    std::cout &lt;&lt; sv &lt;&lt; '\n';   // undefined behavior
+
+    sv = s;                    // revalidate sv: sv is now viewing s again
+    std::cout &lt;&lt; sv &lt;&lt; '\n';   // prints "Hello, universe!"
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b63">After <code>sv</code> is invalidated by the modification of <code>s</code>, we revalidate <code>sv</code> via the statement <code>sv = s</code>, which causes <code>sv</code> to become a valid view of <code>s</code> again.  When we print <code>sv</code> the second time, it prints “Hello, universe!”.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b64" style="clear: both">Be careful returning a <code>std::string_view</code></p>
+<p data-tx-id="b65"><code>std::string_view</code> can be used as the return value of a function.  However, this is often dangerous.</p>
+<p data-tx-id="b66">Because local variables are destroyed at the end of the function, returning a <code>std::string_view</code> that is viewing a local variable will result in the returned <code>std::string_view</code> being invalid, and further use of that <code>std::string_view</code> will result in undefined behavior.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::string_view getBoolName(bool b)
+{
+    std::string t { "true" };  // local variable
+    std::string f { "false" }; // local variable
+
+    if (b)
+        return t;  // return a std::string_view viewing t
+
+    return f; // return a std::string_view viewing f
+} // t and f are destroyed at the end of the function
+
+int main()
+{
+    std::cout &lt;&lt; getBoolName(true) &lt;&lt; ' ' &lt;&lt; getBoolName(false) &lt;&lt; '\n'; // undefined behavior
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b67">In the above example, when <code>getBoolName(true)</code> is called, the function returns a <code>std::string_view</code> that is viewing <code>t</code>.  However, <code>t</code> is destroyed at the end of the function.  This means the returned <code>std::string_view</code> is viewing an object that has been destroyed.  So when the returned <code>std::string_view</code> is printed, undefined behavior results.</p>
+<p data-tx-id="b68">Your compiler may or may not warn you about such cases.</p>
+<p data-tx-id="b69">There are two main cases where a <code>std::string_view</code> can be returned safely.  First, because C-style string literals exist for the entire program, it’s fine (and useful) to return C-style string literals from a function that has a return type of <code>std::string_view</code>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+std::string_view getBoolName(bool b)
+{
+    if (b)
+        return "true";  // return a std::string_view viewing "true"
+
+    return "false"; // return a std::string_view viewing "false"
+} // "true" and "false" are not destroyed at the end of the function
+
+int main()
+{
+    std::cout &lt;&lt; getBoolName(true) &lt;&lt; ' ' &lt;&lt; getBoolName(false) &lt;&lt; '\n'; // ok
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b70">This prints:</p>
+<pre>true false
+</pre>
+<p data-tx-id="b71">When <code>getBoolName(true)</code> is called, the function will return a <code>std::string_view</code> viewing the C-style string <code>"true"</code>.  Because <code>"true"</code> exists for the entire program, there’s no problem when we use the returned <code>std::string_view</code> to print <code>"true"</code> within <code>main()</code>.</p>
+<p data-tx-id="b72">Second, it is generally okay to return a function parameter of type <code>std::string_view</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::string_view firstAlphabetical(std::string_view s1, std::string_view s2)
+{
+    if (s1 &lt; s2)
+        return s1;
+    return s2;
+}
+
+int main()
+{
+    std::string a { "World" };
+    std::string b { "Hello" };
+
+    std::cout &lt;&lt; firstAlphabetical(a, b) &lt;&lt; '\n'; // prints "Hello"
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b73">It may be less obvious why this is okay.  First, note that arguments <code>a</code> and <code>b</code> exist in the scope of the caller.  When the function is called, function parameter <code>s1</code> is a view into <code>a</code>, and function parameter <code>s2</code> is a view into <code>b</code>.  When the function returns either <code>s1</code> or <code>s2</code>, it is returning a view into <code>a</code> or <code>b</code> back to the caller.  Since <code>a</code> and <code>b</code> still exist at this point, it’s fine to use the returned <code>std::string_view</code> into <code>a</code> or <code>b</code>.</p>
+<p data-tx-id="b74">There is one important subtlety here.  If the argument is a temporary object (that will be destroyed at the end of the full expression containing the function call), the <code>std::string_view</code> return value must be used in the same expression.  After that point, the temporary is destroyed and the std::string_view is left dangling.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b75">Warning</p>
+<p data-tx-id="b76">If an argument is a temporary that is destroyed at the end of the full expression containing the function call, the returned <code>std::string_view</code> must be used immediately, as it will be left dangling after the temporary is destroyed.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b77" style="clear: both">View modification functions</p>
+<p data-tx-id="b78">Consider a window in your house, looking at an electric car sitting on the street. You can look through the window and see the car, but you can’t touch or move the car. Your window just provides a view to the car, which is a completely separate object.</p>
+<p data-tx-id="b79">Many windows have curtains, which allow us to modify our view.  We can close either the left or right curtain to reduce what we can see.  We don’t change what’s outside, we just reduce the visible area.</p>
+<p data-tx-id="b80">Because <code>std::string_view</code> is a view, it contains functions that let us modify our view by “closing the curtains”.  This does not modify the string being viewed in any way, just the view itself.</p>
+<ul>
+<li data-tx-id="b81">The <code>remove_prefix()</code> member function removes characters from the left side of the view.
+</li>
+<li data-tx-id="b82">The <code>remove_suffix()</code> member function removes characters from the right side of the view.
+</li>
+</ul>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+	std::string_view str{ "Peach" };
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+
+	// Remove 1 character from the left side of the view
+	str.remove_prefix(1);
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+
+	// Remove 2 characters from the right side of the view
+	str.remove_suffix(2);
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+
+	str = "Peach"; // reset the view
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b83">This program produces the following output:</p>
+<pre>Peach
+each
+ea
+Peach
+</pre>
+<p data-tx-id="b84">Unlike real curtains, once <code>remove_prefix()</code> and <code>remove_suffix()</code> have been called, the only way to reset the view is by reassigning the source string to it again.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b85" style="clear: both"><code>std::string_view</code> can view a substring</p>
+<p data-tx-id="b86">This brings up an important use of <code>std::string_view</code>.  While <code>std::string_view</code> can be used to view an entire string without making a copy, they are also useful when we want to view a substring without making a copy.  A <strong>substring</strong> is a contiguous sequence of characters within an existing string.  For example, given the string “snowball”, some substrings are “snow”, “all”, and “now”.  “owl” is not a substring of “snowball” because these characters do not appear contiguously in “snowball”.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b87" style="clear: both"><code>std::string_view</code> may or may not be null-terminated</p>
+<p data-tx-id="b88">The ability to view just a substring of a larger string comes with one consequence of note: a <code>std::string_view</code> may or may not be null-terminated.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b89">Related content</p>
+<p data-tx-id="b90">We cover what a null-terminated string is in lesson <a href="cpp-tutorial__literals.html">5.2 -- Literals</a>.
+</p></div>
+<p data-tx-id="b91">Consider the string “snowball”, which is null-terminated (because it is a C-style string literal, which are always null-terminated).  If a <code>std::string_view</code> views the whole string, then it is viewing a null-terminated string.  However, if <code>std::string_view</code> is only viewing the substring “now”, then that substring is not null-terminated (the next character is a ‘b’).</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b92">Key insight</p>
+<p data-tx-id="b93">A C-style string literal and a <code>std::string</code> are always null-terminated.<br/>
+A <code>std::string_view</code> may or may not be null-terminated.
+</p></div>
+<p data-tx-id="b94">In almost all cases, this doesn’t matter -- a <code>std::string_view</code> keeps track of the length of the string or substring it is viewing, so it doesn’t need the null-terminator.  Converting a <code>std::string_view</code> to a <code>std::string</code> will work regardless of whether or not the <code>std::string_view</code> is null-terminated.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b95">Warning</p>
+<p data-tx-id="b96">Take care not to write any code that assumes a <code>std::string_view</code> is null terminated.
+</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b97">Tip</p>
+<p data-tx-id="b98">If you have a non-null-terminated <code>std::string_view</code> and you need a null-terminated string for some reason, convert the <code>std::string_view</code> into a <code>std::string</code>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b99" style="clear: both"><a name="stringvsstringview"></a>A quick guide on when to use <code>std::string</code> vs <code>std::string_view</code> <a href="#stringvsstringview"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b100">This guide is not meant to be comprehensive, but is intended to highlight the most common cases:</p>
+<p data-tx-id="b101"><strong>Variables</strong></p>
+<p data-tx-id="b102">Use a <code>std::string</code> variable when:</p>
+<ul>
+<li data-tx-id="b103">You need a string that you can modify.
+</li>
+<li data-tx-id="b104">You need to store user-inputted text.
+</li>
+<li data-tx-id="b105">You need to store the return value of a function that returns a <code>std::string</code>.
+</li>
+</ul>
+<p data-tx-id="b106">Use a <code>std::string_view</code> variable when:</p>
+<ul>
+<li data-tx-id="b107">You need read-only access to part or all of a string that already exists elsewhere and will not be modified or destroyed before use of the <code>std::string_view</code> is complete.
+</li>
+<li data-tx-id="b108">You need a symbolic constant for a C-style string.
+</li>
+<li data-tx-id="b109">You need to continue viewing the return value of a function that returns a C-style string or a non-dangling <code>std::string_view</code>.
+</li>
+</ul>
+<p data-tx-id="b110"><strong>Function parameters</strong></p>
+<p data-tx-id="b111">Use a <code>std::string</code> function parameter when:</p>
+<ul>
+<li data-tx-id="b112">The function needs to modify the string passed in as an argument without affecting the caller.  This is rare.
+</li>
+<li data-tx-id="b113">You are using language standard C++14 or older and aren’t comfortable using references yet.
+</li>
+</ul>
+<p data-tx-id="b114">Use a <code>std::string_view</code> function parameter when:</p>
+<ul>
+<li data-tx-id="b115">The function needs a read-only string.
+</li>
+<li data-tx-id="b116">The function needs to work with non-null-terminated strings.
+</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b117">For advanced readers</p>
+<p data-tx-id="b118">Also see  <a href="cpp-tutorial__pass-by-const-lvalue-reference.html#stringparameter">12.6 -- Pass by const lvalue reference</a>.</p>
+<p data-tx-id="b119">Use a <code>const std::string&amp;</code> function parameter when:</p>
+<ul>
+<li data-tx-id="b120">You are using language standard C++14 or older, and the function needs a read-only string to work with (as <code>std::string_view</code> is not available until C++17).
+</li>
+<li data-tx-id="b121">You are calling other functions that require a <code>const std::string</code>, <code>const std::string&amp;</code>, or const C-style string (as <code>std::string_view</code> may not be null-terminated).
+</li>
+</ul>
+<p data-tx-id="b122">Use a <code>std::string&amp;</code> function parameter when:</p>
+<ul>
+<li data-tx-id="b123">You are using a <code>std::string</code> as an out-parameter (see <a href="cpp-tutorial__in-and-out-parameters.html">12.13 -- In and out parameters</a>).
+</li>
+<li data-tx-id="b124">You are calling other functions that require a <code>std::string&amp;</code>, or non-const C-style string.
+</li>
+</ul>
+</div>
+<p data-tx-id="b125"><strong>Return types</strong></p>
+<p data-tx-id="b126">Use a <code>std::string</code> return type when:</p>
+<ul>
+<li data-tx-id="b127">The return value is a <code>std::string</code> local variable or function parameter.
+</li>
+<li data-tx-id="b128">The return value is a function call or operator that returns a <code>std::string</code> by value.
+</li>
+</ul>
+<p data-tx-id="b129">Use a <code>std::string_view</code> return type when:</p>
+<ul>
+<li data-tx-id="b130">The function returns a C-style string literal or local <code>std::string_view</code> that has been initialized with a C-style string literal.
+</li>
+<li data-tx-id="b131">The function returns a <code>std::string_view</code> parameter.
+</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b132">For advanced readers</p>
+<p data-tx-id="b133">See lesson <a href="cpp-tutorial__return-by-reference-and-return-by-address.html">12.12 -- Return by reference and return by address</a> for more information on returning reference types.</p>
+<p data-tx-id="b134">Use a <code>std::string_view</code> return type when:</p>
+<ul>
+<li data-tx-id="b135">Writing an accessor for a <code>std::string_view</code> member.
+</li>
+</ul>
+<p data-tx-id="b136">Use a <code>std::string&amp;</code> return type when:</p>
+<ul>
+<li data-tx-id="b137">The function returns a <code>std::string&amp;</code> parameter.
+</li>
+</ul>
+<p data-tx-id="b138">Use a <code>const std::string&amp;</code> return type when:</p>
+<ul>
+<li data-tx-id="b139">The function returns a <code>const std::string&amp;</code> parameter.
+</li>
+<li data-tx-id="b140">Writing an accessor for a <code>std::string</code> or <code>const std::string</code> member.
+</li>
+<li data-tx-id="b141">The function returns a static (local or global) <code>const std::string</code>.
+</li>
+</ul>
+</div>
+<p data-tx-id="b142"><strong>Insights</strong></p>
+<p data-tx-id="b143">Things to remember about <code>std::string</code>:</p>
+<ul>
+<li data-tx-id="b144">Initializing and copying <code>std::string</code> is expensive, so avoid this as much as possible.
+</li>
+<li data-tx-id="b145">Avoid passing <code>std::string</code> by value, as this makes a copy.
+</li>
+<li data-tx-id="b146">If possible, avoid creating short-lived <code>std::string</code> objects.
+</li>
+<li data-tx-id="b147">Modifying a <code>std::string</code> will invalidate any views to that string.
+</li>
+<li data-tx-id="b148">It is okay to return a local <code>std::string</code> by value.
+</li>
+</ul>
+<p data-tx-id="b149">Things to remember about <code>std::string_view</code>:</p>
+<ul>
+<li data-tx-id="b150"><code>std::string_view</code> is typically used for passing string function parameters and returning string literals.
+</li>
+<li data-tx-id="b151">Because C-style string literals exist for the entire program, it is always okay to set a <code>std::string_view</code> to a C-style string literal.
+</li>
+<li data-tx-id="b152">When a string is destroyed, all views to that string are invalidated.
+</li>
+<li data-tx-id="b153">Using an invalidated view (other than using assignment to revalidate the view) will cause undefined behavior.
+</li>
+<li data-tx-id="b154">A <code>std::string_view</code> may or may not be null-terminated.
+</li>
+</ul>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-5-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b155">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b156">
+<span class="nav-button-lesson-number">5.x</span>Chapter 5 summary and quiz
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b157">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__introduction-to-stdstring_view.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b158">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b159">
+<span class="nav-button-lesson-number">5.8</span>Introduction to std::string_view
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

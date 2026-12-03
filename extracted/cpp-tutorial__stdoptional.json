@@ -1,0 +1,682 @@
+{
+  "filename": "cpp-tutorial__stdoptional.html",
+  "title": "12.15 — std::optional",
+  "word_count": 1702,
+  "block_count": 84,
+  "translated_blocks": 84,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "12.15 — std::optional",
+      "en_html": "12.15 — std::optional",
+      "zh_html": "12.15 — std::optional"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 34,
+      "en_text": "In lesson 9.4 -- Detecting and handling errors , we discussed cases where a function encounters an error that it cannot reasonably handle itself.  For example, consider a function that calculates and returns a value:",
+      "en_html": "In lesson <a href=\"cpp-tutorial__detecting-and-handling-errors.html\">9.4 -- Detecting and handling errors</a>, we discussed cases where a function encounters an error that it cannot reasonably handle itself.  For example, consider a function that calculates and returns a value:",
+      "zh_html": "在 <a href=\"cpp-tutorial__detecting-and-handling-errors.html\">9.4 -- 错误检测与处理</a> 一课中，我们讨论过函数遇到无法自行合理处理的错误时的情况。例如，考虑下面这个计算并返回值的函数："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 86,
+      "en_text": "If the caller passes in a value that is semantically invalid (such as y = 0 ), this function cannot calculate a value to return (as division by 0 is mathematically undefined).  What do we do in that case?  Because functions that calculate results should have no side effects, this function cannot reasonably resolve the error itself.  In such cases, the typical thing to do is have the function detect the error, but then pass the error back to the caller to deal with in some program-appropriate way.",
+      "en_html": "If the caller passes in a value that is semantically invalid (such as <code>y</code> = <code>0</code>), this function cannot calculate a value to return (as division by 0 is mathematically undefined).  What do we do in that case?  Because functions that calculate results should have no side effects, this function cannot reasonably resolve the error itself.  In such cases, the typical thing to do is have the function detect the error, but then pass the error back to the caller to deal with in some program-appropriate way.",
+      "zh_html": "如果调用方传入了语义上无效的值（例如 <code>y</code> = <code>0</code>），该函数就无法计算出可供返回的值（因为除以 0 在数学上是未定义的）。这种情况下该怎么办呢？由于计算结果的函数不应产生副作用，该函数无法合理地自行解决这个错误。在这类情况下，通常的做法是让函数检测到错误，然后把错误传回给调用方，由调用方以适合程序的方式来处理。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 21,
+      "en_text": "In the previously linked lesson, we covered two different ways to have a function return an error back to the caller:",
+      "en_html": "In the previously linked lesson, we covered two different ways to have a function return an error back to the caller:",
+      "zh_html": "在前面链接的那一课中，我们介绍了让函数向调用方返回错误的两种不同方式："
+    },
+    {
+      "id": "b4",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Have a void-returning function return a bool instead (indicating success or failure).",
+      "en_html": "Have a void-returning function return a bool instead (indicating success or failure).\n",
+      "zh_html": "让原本返回 void 的函数改为返回 bool（表示成功或失败）。"
+    },
+    {
+      "id": "b5",
+      "tag": "li",
+      "words": 30,
+      "en_text": "Have a value-returning function return a sentinel value (a special value that does not occur in the set of possible values the function can otherwise return) to indicate an error.",
+      "en_html": "Have a value-returning function return a sentinel value (a special value that does not occur in the set of possible values the function can otherwise return) to indicate an error.\n",
+      "zh_html": "让返回值的函数返回一个哨兵值（sentinel value，即函数正常情况下可能返回的值集合中不会出现的特殊值）来表示错误。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 31,
+      "en_text": "As an example of the latter, the reciprocal() function that follows returns value 0.0 (which can never otherwise occur) if the user passes in a semantically invalid argument for x :",
+      "en_html": "As an example of the latter, the <code>reciprocal()</code> function that follows returns value <code>0.0</code> (which can never otherwise occur) if the user passes in a semantically invalid argument for <code>x</code>:",
+      "zh_html": "作为后者的示例，下面的 <code>reciprocal()</code> 函数在用户为 <code>x</code> 传入语义无效的实参时返回 <code>0.0</code>（正常情况下绝不会出现该结果）："
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 14,
+      "en_text": "While this is a fairly attractive solution, there are a number of potential downsides:",
+      "en_html": "While this is a fairly attractive solution, there are a number of potential downsides:",
+      "zh_html": "虽然这是一个相当有吸引力的解决方案，但它存在若干潜在缺点："
+    },
+    {
+      "id": "b8",
+      "tag": "li",
+      "words": 29,
+      "en_text": "The programmer must know which sentinel value the function is using to indicate an error (and this value may differ for each function returning an error using this method).",
+      "en_html": "The programmer must know which sentinel value the function is using to indicate an error (and this value may differ for each function returning an error using this method).\n",
+      "zh_html": "程序员必须知道函数使用哪一个哨兵值来表示错误（而且每个采用此方法返回错误的函数所用的哨兵值可能各不相同）。"
+    },
+    {
+      "id": "b9",
+      "tag": "li",
+      "words": 13,
+      "en_text": "A different version of the same function may use a different sentinel value.",
+      "en_html": "A different version of the same function may use a different sentinel value.\n",
+      "zh_html": "同一个函数的不同版本可能会使用不同的哨兵值。"
+    },
+    {
+      "id": "b10",
+      "tag": "li",
+      "words": 16,
+      "en_text": "This method does not work for functions where all possible sentinel values are valid return values.",
+      "en_html": "This method does not work for functions where all possible sentinel values are valid return values.\n",
+      "zh_html": "对于所有可能的哨兵值本身都是合法返回值的函数，这种方法根本行不通。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 48,
+      "en_text": "Consider our doIntDivision() function above.  What value could it return if the user passes in 0 for y ?  We can’t use 0 , because 0 divided by anything yields 0 as a valid result.  In fact, there are no values that we could return that cannot occur naturally.",
+      "en_html": "Consider our <code>doIntDivision()</code> function above.  What value could it return if the user passes in <code>0</code> for <code>y</code>?  We can’t use <code>0</code>, because <code>0</code> divided by anything yields <code>0</code> as a valid result.  In fact, there are no values that we could return that cannot occur naturally.",
+      "zh_html": "考虑上面我们的 <code>doIntDivision()</code> 函数。如果用户为 <code>y</code> 传入 <code>0</code>，它能返回什么值呢？我们不能用 <code>0</code>，因为 <code>0</code> 除以任何数都会产生合法结果 <code>0</code>。事实上，没有任何一个值是不会自然出现的。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 6,
+      "en_text": "So what are we to do?",
+      "en_html": "So what are we to do?",
+      "zh_html": "那么我们该怎么办呢？"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 19,
+      "en_text": "First, we could pick some (hopefully) uncommon return value as our sentinel and use it to indicate an error:",
+      "en_html": "First, we could pick some (hopefully) uncommon return value as our sentinel and use it to indicate an error:",
+      "zh_html": "第一种办法：我们可以挑选一个（希望）不常见的返回值作为哨兵，并用它来表示错误："
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 49,
+      "en_text": "std::numeric_limits<T>::lowest() is a function that returns the most negative value for type T .  It is the counterpart to the std::numeric_limits<T>::max() function (which returns the largest positive value for type T ) that we introduced in lesson 9.5 -- std::cin and handling invalid input .",
+      "en_html": "<code>std::numeric_limits&lt;T&gt;::lowest()</code> is a function that returns the most negative value for type <code>T</code>.  It is the counterpart to the <code>std::numeric_limits&lt;T&gt;::max()</code> function (which returns the largest positive value for type <code>T</code>) that we introduced in lesson <a href=\"cpp-tutorial__stdcin-and-handling-invalid-input.html\">9.5 -- std::cin and handling invalid input</a>.",
+      "zh_html": "<code>std::numeric_limits&lt;T&gt;::lowest()</code> 是一个返回类型 <code>T</code> 最小负值的函数。它与我们在 <a href=\"cpp-tutorial__stdcin-and-handling-invalid-input.html\">9.5 -- std::cin 与无效输入处理</a> 一课中介绍的 <code>std::numeric_limits&lt;T&gt;::max()</code>（返回类型 <code>T</code> 的最大正值）相对应。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 31,
+      "en_text": "In the example above, if doIntDivision() cannot proceed, we return std::numeric_limits<int>::lowest() , which returns the most negative int value back to the caller to indicate that the function failed.",
+      "en_html": "In the example above, if <code>doIntDivision()</code> cannot proceed, we return <code>std::numeric_limits&lt;int&gt;::lowest()</code>, which returns the most negative int value back to the caller to indicate that the function failed.",
+      "zh_html": "在上面的例子中，如果 <code>doIntDivision()</code> 无法继续执行，我们就返回 <code>std::numeric_limits&lt;int&gt;::lowest()</code>，即向调用方返回最小的 int 负值以表明函数失败。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 8,
+      "en_text": "While this mostly works, it has two downsides:",
+      "en_html": "While this mostly works, it has two downsides:",
+      "zh_html": "虽然这在大多数情况下能工作，但它有两个缺点："
+    },
+    {
+      "id": "b17",
+      "tag": "li",
+      "words": 30,
+      "en_text": "Every time we call this function, we need to test the return value for equality with std::numeric_limits<int>::lowest() to see if it failed.  That’s verbose and ugly.",
+      "en_html": "Every time we call this function, we need to test the return value for equality with <code>std::numeric_limits&lt;int&gt;::lowest()</code> to see if it failed.  That’s verbose and ugly.\n",
+      "zh_html": "每次调用这个函数时，我们都必须测试返回值是否等于 <code>std::numeric_limits&lt;int&gt;::lowest()</code> 来判断是否失败。这既冗长又难看。"
+    },
+    {
+      "id": "b18",
+      "tag": "li",
+      "words": 73,
+      "en_text": "It is an example of a semipredicate problem : if the user calls doIntDivision(std::numeric_limits<int>::lowest(), 1) , the returned result std::numeric_limits<int>::lowest() will be ambiguous as to whether the function succeeded or failed.  That may or may not be a problem depending on how the function is actually used, but it’s another thing we have to worry about and another potential way that errors can creep into our program.",
+      "en_html": "It is an example of a <a href=\"https://en.wikipedia.org/wiki/Semipredicate_problem\">semipredicate problem</a>: if the user calls <code>doIntDivision(std::numeric_limits&lt;int&gt;::lowest(), 1)</code>, the returned result <code>std::numeric_limits&lt;int&gt;::lowest()</code> will be ambiguous as to whether the function succeeded or failed.  That may or may not be a problem depending on how the function is actually used, but it’s another thing we have to worry about and another potential way that errors can creep into our program.\n",
+      "zh_html": "这是 <a href=\"https://en.wikipedia.org/wiki/Semipredicate_problem\">半谓词问题（semipredicate problem）</a> 的一个典型例子：如果用户调用 <code>doIntDivision(std::numeric_limits&lt;int&gt;::lowest(), 1)</code>，返回结果 <code>std::numeric_limits&lt;int&gt;::lowest()</code> 就会产生歧义，让人无法分辨函数究竟是成功了还是失败了。这是否成问题取决于函数的实际使用方式，但它无疑是我们必须担心的又一隐患，也是错误潜入程序的又一途径。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Second, we could abandon using return values to return errors and use some other mechanism (e.g. exceptions).  However, exceptions have their own complications and performance costs, and may not be appropriate or desired.  That’s probably overkill for something like this.",
+      "en_html": "Second, we could abandon using return values to return errors and use some other mechanism (e.g. exceptions).  However, exceptions have their own complications and performance costs, and may not be appropriate or desired.  That’s probably overkill for something like this.",
+      "zh_html": "第二种办法：我们可以放弃使用返回值来返回错误，转而采用其他机制（例如异常 exceptions）。然而，异常有其自身的复杂度和性能开销，可能并不适用或并不受欢迎。对于这类简单场景，使用异常大概有点杀鸡用牛刀了。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Third, we could abandon returning a single value and return two values instead: one (of type bool ) that indicates whether the function succeeded, and the other (of the desired return type) that holds the actual return value (if the function succeeded) or an indeterminate value (if the function failed).  This is probably the best option of the bunch.",
+      "en_html": "Third, we could abandon returning a single value and return two values instead: one (of type <code>bool</code>) that indicates whether the function succeeded, and the other (of the desired return type) that holds the actual return value (if the function succeeded) or an indeterminate value (if the function failed).  This is probably the best option of the bunch.",
+      "zh_html": "第三种办法：我们可以放弃只返回单个值，改为返回两个值：一个（<code>bool</code> 类型）用来指示函数是否成功，另一个（期望的返回类型）在函数成功时保存实际返回值，在函数失败时保存一个不确定值。这可能是所有方案中最好的一个。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Prior to C++17, choosing this latter option required you to implement it yourself.  And while C++ provides multiple ways to do so, any roll-your-own approach will inevitably lead to inconsistencies and errors.",
+      "en_html": "Prior to C++17, choosing this latter option required you to implement it yourself.  And while C++ provides multiple ways to do so, any roll-your-own approach will inevitably lead to inconsistencies and errors.",
+      "zh_html": "在 C++17 之前，选择这最后一种方案需要你自己动手实现。尽管 C++ 提供了多种实现途径，但任何自行拼凑的做法都不可避免地会导致不一致和错误。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Returning a std::optional",
+      "en_html": "Returning a <code>std::optional</code>",
+      "zh_html": "返回 <code>std::optional</code>"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 42,
+      "en_text": "C++17 introduces std::optional , which is a class template type that implements an optional value.  That is, a std::optional<T> can either have a value of type T , or not.  We can use this to implement the third option above:",
+      "en_html": "C++17 introduces <code>std::optional</code>, which is a class template type that implements an optional value.  That is, a <code>std::optional&lt;T&gt;</code> can either have a value of type <code>T</code>, or not.  We can use this to implement the third option above:",
+      "zh_html": "C++17 引入了 <code>std::optional</code>，这是一个用于实现可选值的类模板类型。也就是说，一个 <code>std::optional&lt;T&gt;</code> 要么包含一个类型 <code>T</code> 的值，要么不包含任何值。我们可以用它来实现上面的第三种方案："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "程序输出："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Using std::optional is quite easy.  We can construct a std::optional<T> either with or without a value:",
+      "en_html": "Using <code>std::optional</code> is quite easy.  We can construct a <code>std::optional&lt;T&gt;</code> either with or without a value:",
+      "zh_html": "使用 <code>std::optional</code> 非常简单。我们既可以构造带值的 <code>std::optional&lt;T&gt;</code>，也可以构造不带值的："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 16,
+      "en_text": "To see if a std::optional has a value, we can choose one of the following:",
+      "en_html": "To see if a <code>std::optional</code> has a value, we can choose one of the following:",
+      "zh_html": "要检查 <code>std::optional</code> 是否包含值，可以使用以下方式之一："
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 15,
+      "en_text": "To get the value from a std::optional , we can choose one of the following:",
+      "en_html": "To get the value from a <code>std::optional</code>, we can choose one of the following:",
+      "zh_html": "要从 <code>std::optional</code> 中获取值，可以使用以下方式之一："
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Note that std::optional has a usage syntax that is essentially identical to a pointer:",
+      "en_html": "Note that <code>std::optional</code> has a usage syntax that is essentially identical to a pointer:",
+      "zh_html": "注意，<code>std::optional</code> 的使用语法与指针几乎完全一致："
+    },
+    {
+      "id": "b29",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Behavior",
+      "en_html": " Behavior ",
+      "zh_html": " 行为 "
+    },
+    {
+      "id": "b30",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Pointer",
+      "en_html": " Pointer ",
+      "zh_html": " 指针 "
+    },
+    {
+      "id": "b31",
+      "tag": "th",
+      "words": 2,
+      "en_text": "std::optional",
+      "en_html": " <code>std::optional</code> ",
+      "zh_html": " <code>std::optional</code> "
+    },
+    {
+      "id": "b32",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Hold no value",
+      "en_html": " Hold no value ",
+      "zh_html": " 不保存值 "
+    },
+    {
+      "id": "b33",
+      "tag": "td",
+      "words": 5,
+      "en_text": "initialize/assign {} or std::nullptr",
+      "en_html": " initialize/assign <code>{}</code> or <code>std::nullptr</code> ",
+      "zh_html": " 初始化/赋值为 <code>{}</code> 或 <code>std::nullptr</code> "
+    },
+    {
+      "id": "b34",
+      "tag": "td",
+      "words": 5,
+      "en_text": "initialize/assign {} or std::nullopt",
+      "en_html": " initialize/assign <code>{}</code> or <code>std::nullopt</code> ",
+      "zh_html": " 初始化/赋值为 <code>{}</code> 或 <code>std::nullopt</code> "
+    },
+    {
+      "id": "b35",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Hold a value",
+      "en_html": " Hold a value ",
+      "zh_html": " 保存值 "
+    },
+    {
+      "id": "b36",
+      "tag": "td",
+      "words": 4,
+      "en_text": "initialize/assign an address",
+      "en_html": " initialize/assign an address ",
+      "zh_html": " 初始化/赋值为一个地址 "
+    },
+    {
+      "id": "b37",
+      "tag": "td",
+      "words": 4,
+      "en_text": "initialize/assign a value",
+      "en_html": " initialize/assign a value ",
+      "zh_html": " 初始化/赋值为一个值 "
+    },
+    {
+      "id": "b38",
+      "tag": "td",
+      "words": 4,
+      "en_text": "Check if has value",
+      "en_html": " Check if has value ",
+      "zh_html": " 检查是否有值 "
+    },
+    {
+      "id": "b39",
+      "tag": "td",
+      "words": 4,
+      "en_text": "implicit conversion to bool",
+      "en_html": " implicit conversion to bool ",
+      "zh_html": " 隐式转换为 bool "
+    },
+    {
+      "id": "b40",
+      "tag": "td",
+      "words": 6,
+      "en_text": "implicit conversion to bool or has_value()",
+      "en_html": " implicit conversion to bool or <code>has_value()</code> ",
+      "zh_html": " 隐式转换为 bool 或 <code>has_value()</code> "
+    },
+    {
+      "id": "b41",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Get value",
+      "en_html": " Get value ",
+      "zh_html": " 获取值 "
+    },
+    {
+      "id": "b42",
+      "tag": "td",
+      "words": 1,
+      "en_text": "dereference",
+      "en_html": " dereference ",
+      "zh_html": " 解引用 "
+    },
+    {
+      "id": "b43",
+      "tag": "td",
+      "words": 3,
+      "en_text": "dereference or value()",
+      "en_html": " dereference or <code>value()</code> ",
+      "zh_html": " 解引用或 <code>value()</code> "
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 11,
+      "en_text": "However, semantically, a pointer and a std::optional are quite different.",
+      "en_html": "However, semantically, a pointer and a <code>std::optional</code> are quite different.",
+      "zh_html": "然而，在语义上，指针和 <code>std::optional</code> 截然不同。"
+    },
+    {
+      "id": "b45",
+      "tag": "li",
+      "words": 75,
+      "en_text": "A pointer has reference semantics, meaning it references some other object, and assignment copies the pointer, not the object.  If we return a pointer by address, the pointer is copied back to the caller, not the object being pointed to.  This means we can’t return a local object by address, as we’ll copy that object’s address back to the caller, and then the object will be destroyed, leaving the returned pointer dangling.",
+      "en_html": "A pointer has reference semantics, meaning it references some other object, and assignment copies the pointer, not the object.  If we return a pointer by address, the pointer is copied back to the caller, not the object being pointed to.  This means we can’t return a local object by address, as we’ll copy that object’s address back to the caller, and then the object will be destroyed, leaving the returned pointer dangling.\n",
+      "zh_html": "指针具有引用语义（reference semantics），意味着它引用其他某个对象，且赋值操作拷贝的是指针本身，而非所指向的对象。如果我们按地址返回指针，拷贝回调用方的是指针，而不是被指向的对象。这意味着我们不能按地址返回局部对象，因为那样会把局部对象的地址拷贝回调用方，而随后局部对象被销毁，留给调用方的就是一个悬垂指针。"
+    },
+    {
+      "id": "b46",
+      "tag": "li",
+      "words": 55,
+      "en_text": "A std::optional has value semantics, meaning it actually contains its value, and assignment copies the value.  If we return a std::optional by value, the std::optional (including the contained value) is copied back to the caller.  This means we can return a value from the function back to the caller using std::optional .",
+      "en_html": "A <code>std::optional</code> has value semantics, meaning it actually contains its value, and assignment copies the value.  If we return a <code>std::optional</code> by value, the <code>std::optional</code> (including the contained value) is copied back to the caller.  This means we can return a value from the function back to the caller using <code>std::optional</code>.\n",
+      "zh_html": "而 <code>std::optional</code> 具有值语义（value semantics），意味着它真正包含自己的值，且赋值操作拷贝的是值本身。如果我们按值返回 <code>std::optional</code>，整个 <code>std::optional</code>（包括其中包含的值）都会被拷贝回调用方。这意味着我们可以使用 <code>std::optional</code> 从函数中把值安全地返回给调用方。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 62,
+      "en_text": "With this in mind, let’s look at how our example works.  Our doIntDivision() now returns a std::optional<int> instead of an int .  Inside the function body, if we detect an error, we return {} , which implicitly returns a std::optional containing no value.  If we have a value, we return that value, which implicit returns a std::optional containing that value.",
+      "en_html": "With this in mind, let’s look at how our example works.  Our <code>doIntDivision()</code> now returns a <code>std::optional&lt;int&gt;</code> instead of an <code>int</code>.  Inside the function body, if we detect an error, we return <code>{}</code>, which implicitly returns a <code>std::optional</code> containing no value.  If we have a value, we return that value, which implicit returns a <code>std::optional</code> containing that value.",
+      "zh_html": "理解了这一点，再来看我们的例子是如何工作的。现在 <code>doIntDivision()</code> 返回的是 <code>std::optional&lt;int&gt;</code> 而不是 <code>int</code>。在函数体内部，如果检测到错误，我们就返回 <code>{}</code>，这会隐式返回一个不包含值的 <code>std::optional</code>；如果计算出了值，我们就返回该值，这会隐式返回一个包含该值的 <code>std::optional</code>。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 47,
+      "en_text": "Within main() , we use an implicit conversion to bool to check if our returned std::optional has a value or not.  If it does, we dereference the std::optional object to get the value.  If it doesn’t, then we execute our error condition.  That’s it!",
+      "en_html": "Within <code>main()</code>, we use an implicit conversion to bool to check if our returned <code>std::optional</code> has a value or not.  If it does, we dereference the <code>std::optional</code> object to get the value.  If it doesn’t, then we execute our error condition.  That’s it!",
+      "zh_html": "在 <code>main()</code> 中，我们利用到 bool 的隐式转换来检查返回的 <code>std::optional</code> 是否有值。如果有值，就解引用该 <code>std::optional</code> 对象以获取值；如果没有，就执行错误处理分支。就是这么简单！"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Pros and cons of returning a std::optional",
+      "en_html": "Pros and cons of returning a <code>std::optional</code>",
+      "zh_html": "返回 <code>std::optional</code> 的优缺点"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Returning a std::optional is nice for a number of reasons:",
+      "en_html": "Returning a <code>std::optional</code> is nice for a number of reasons:",
+      "zh_html": "返回 <code>std::optional</code> 有以下几个好处："
+    },
+    {
+      "id": "b51",
+      "tag": "li",
+      "words": 14,
+      "en_text": "Using std::optional effectively documents that a function may return a value or not.",
+      "en_html": "Using <code>std::optional</code> effectively documents that a function may return a value or not.\n",
+      "zh_html": "使用 <code>std::optional</code> 清晰地表明了该函数可能返回一个值，也可能不返回。"
+    },
+    {
+      "id": "b52",
+      "tag": "li",
+      "words": 14,
+      "en_text": "We don’t have to remember which value is being returned as a sentinel.",
+      "en_html": "We don’t have to remember which value is being returned as a sentinel.\n",
+      "zh_html": "我们无需再记忆究竟哪个值被用作表示错误的哨兵值。"
+    },
+    {
+      "id": "b53",
+      "tag": "li",
+      "words": 10,
+      "en_text": "The syntax for using std::optional is convenient and intuitive.",
+      "en_html": "The syntax for using <code>std::optional</code> is convenient and intuitive.\n",
+      "zh_html": "使用 <code>std::optional</code> 的语法方便且直观。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Returning a std::optional does come with a few downsides:",
+      "en_html": "Returning a <code>std::optional</code> does come with a few downsides:",
+      "zh_html": "返回 <code>std::optional</code> 也有几个缺点："
+    },
+    {
+      "id": "b55",
+      "tag": "li",
+      "words": 31,
+      "en_text": "We have to make sure the std::optional contains a value before getting the value.  If we dereference a std::optional that does not contain a value, we get undefined behavior.",
+      "en_html": "We have to make sure the <code>std::optional</code> contains a value before getting the value.  If we dereference a <code>std::optional</code> that does not contain a value, we get undefined behavior.\n",
+      "zh_html": "在取值之前，我们必须确保 <code>std::optional</code> 确实包含值。如果解引用一个不包含值的 <code>std::optional</code>，就会引发未定义行为。"
+    },
+    {
+      "id": "b56",
+      "tag": "li",
+      "words": 16,
+      "en_text": "std::optional does not provide a way to pass back information about why the function failed.",
+      "en_html": "<code>std::optional</code> does not provide a way to pass back information about why the function failed.\n",
+      "zh_html": "<code>std::optional</code> 无法传回关于函数为何失败的详细信息。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Unless your function needs to return additional information about why it failed (either to better understand the failure, or to differentiate different kinds of failure), std::optional is an excellent choice for functions that may return a value or fail.",
+      "en_html": "Unless your function needs to return additional information about why it failed (either to better understand the failure, or to differentiate different kinds of failure), <code>std::optional</code> is an excellent choice for functions that may return a value or fail.",
+      "zh_html": "除非你的函数需要返回有关失败原因的额外信息（以便更好地了解失败细节，或区分不同种类的失败），否则对于可能返回值也可能失败的函数来说，<code>std::optional</code> 是一个极佳的选择。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Return a std::optional (instead of a sentinel value) for functions that may fail, unless your function needs to return additional information about why it failed.",
+      "en_html": "Return a <code>std::optional</code> (instead of a sentinel value) for functions that may fail, unless your function needs to return additional information about why it failed.\n",
+      "zh_html": "对于可能失败的函数，请返回 <code>std::optional</code>（而不是哨兵值），除非函数需要返回有关失败原因的额外信息。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 34,
+      "en_text": "std::expected (introduced in C++23) is designed to handle the case where a function can return either an expected value or an unexpected error code.  See the std::expected reference for more information.",
+      "en_html": "<code>std::expected</code> (introduced in C++23) is designed to handle the case where a function can return either an expected value or an unexpected error code.  See the <a href=\"https://en.cppreference.com/w/cpp/utility/expected\">std::expected reference</a> for more information.\n",
+      "zh_html": "<code>std::expected</code>（C++23 引入）专门用于处理函数既可能返回预期值、也可能返回非预期错误码的情况。更多信息请参阅 <a href=\"https://en.cppreference.com/w/cpp/utility/expected\">std::expected 参考文档</a>。"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Using std::optional as an optional function parameter",
+      "en_html": "Using <code>std::optional</code> as an optional function parameter",
+      "zh_html": "将 <code>std::optional</code> 用作可选的函数形参"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 68,
+      "en_text": "In lesson 12.11 -- Pass by address (part 2) , we discussed how pass by address can be used to allow a function to accept an “optional” argument (that is, the caller can either pass in nullptr to represent “no argument” or an object).  However, one downside of this approach is that a non-nullptr argument must be an lvalue (so that its address can be passed to the function).",
+      "en_html": "In lesson <a href=\"cpp-tutorial__pass-by-address-part-2.html\">12.11 -- Pass by address (part 2)</a>, we discussed how pass by address can be used to allow a function to accept an “optional” argument (that is, the caller can either pass in <code>nullptr</code> to represent “no argument” or an object).  However, one downside of this approach is that a non-nullptr argument must be an lvalue (so that its address can be passed to the function).",
+      "zh_html": "在 <a href=\"cpp-tutorial__pass-by-address-part-2.html\">12.11 -- 按地址传递（第 2 部分）</a> 一课中，我们讨论过如何用按地址传递让函数接受一个“可选”实参（即调用方既可以传入 <code>nullptr</code> 表示“无实参”，也可以传入一个对象）。然而，这种方法的一个缺点是：非 nullptr 的实参必须是一个 lvalue（这样才能将其地址传给函数）。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Perhaps unsurprisingly (given the name), std::optional is an alternative way for a function to accept an optional argument (that is used as an in-parameter only).  Instead of this:",
+      "en_html": "Perhaps unsurprisingly (given the name), <code>std::optional</code> is an alternative way for a function to accept an optional argument (that is used as an in-parameter only).  Instead of this:",
+      "zh_html": "也许并不令人意外（从名字就能看出来），<code>std::optional</code> 是让函数接受可选实参（仅用作输入形参）的另一种方式。与其这样写："
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 4,
+      "en_text": "You can do this:",
+      "en_html": "You can do this:",
+      "zh_html": "不如这样写："
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 7,
+      "en_text": "There are two advantages to this approach:",
+      "en_html": "There are two advantages to this approach:",
+      "zh_html": "这种做法有两个优点："
+    },
+    {
+      "id": "b67",
+      "tag": "li",
+      "words": 8,
+      "en_text": "It effectively documents that the parameter is optional.",
+      "en_html": "It effectively documents that the parameter is optional.\n",
+      "zh_html": "它清晰地表明了该形参是可选的。"
+    },
+    {
+      "id": "b68",
+      "tag": "li",
+      "words": 13,
+      "en_text": "We can pass in an rvalue (since std::optional will make a copy).",
+      "en_html": "We can pass in an rvalue (since <code>std::optional</code> will make a copy).\n",
+      "zh_html": "我们可以传入 rvalue（因为 <code>std::optional</code> 会进行一次拷贝）。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 57,
+      "en_text": "However, because std::optional makes a copy of its argument, this becomes problematic when T is an expensive-to-copy type (like std::string ).  With normal function parameters, we worked around this by making the parameter a const lvalue reference , so that a copy would not be made.  Unfortunately, as of C++23 std::optional does not support references.",
+      "en_html": "However, because <code>std::optional</code> makes a copy of its argument, this becomes problematic when <code>T</code> is an expensive-to-copy type (like <code>std::string</code>).  With normal function parameters, we worked around this by making the parameter a <code>const lvalue reference</code>, so that a copy would not be made.  Unfortunately, as of C++23 <code>std::optional</code> does not support references.",
+      "zh_html": "然而，由于 <code>std::optional</code> 会拷贝它的实参，当 <code>T</code> 是拷贝开销很大的类型（例如 <code>std::string</code>）时就会出现性能问题。对于普通函数形参，我们通过将形参设为 <code>const lvalue reference</code> 来绕过拷贝；遗憾的是，截至 C++23，<code>std::optional</code> 尚不支持引用。"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Therefore, we recommend using std::optional<T> as an optional parameter only when T would normally be passed by value.  Otherwise, use const T* .",
+      "en_html": "Therefore, we recommend using <code>std::optional&lt;T&gt;</code> as an optional parameter only when <code>T</code> would normally be passed by value.  Otherwise, use <code>const T*</code>.",
+      "zh_html": "因此，我们建议仅当 <code>T</code> 本身通常按值传递时，才使用 <code>std::optional&lt;T&gt;</code> 作为可选形参；否则请使用 <code>const T*</code>。"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 50,
+      "en_text": "Although std::optional doesn’t support references directly, you can use std::reference_wrapper (which we cover in lesson 17.5 -- Arrays of references via std::reference_wrapper ) to mimic a reference.  Let’s take a look at what the above program looks like using a std::string id and std::reference_wrapper :",
+      "en_html": "Although <code>std::optional</code> doesn’t support references directly, you can use <code>std::reference_wrapper</code> (which we cover in lesson <a href=\"cpp-tutorial__arrays-of-references-via-stdreference_wrapper.html\">17.5 -- Arrays of references via std::reference_wrapper</a>) to mimic a reference.  Let’s take a look at what the above program looks like using a <code>std::string</code> id and <code>std::reference_wrapper</code>:",
+      "zh_html": "尽管 <code>std::optional</code> 不直接支持引用，但你可以使用 <code>std::reference_wrapper</code>（我们在 <a href=\"cpp-tutorial__arrays-of-references-via-stdreference_wrapper.html\">17.5 -- 通过 std::reference_wrapper 实现引用数组</a> 一课中介绍）来模拟引用。下面看看使用 <code>std::string</code> 类型的 id 和 <code>std::reference_wrapper</code> 改写上述程序是什么样子："
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 6,
+      "en_text": "And for comparison, the pointer version:",
+      "en_html": "And for comparison, the pointer version:",
+      "zh_html": "作为对比，以下是指针版本："
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 32,
+      "en_text": "These two programs are nearly identical.  We’d argue the former isn’t more readable or maintainable than the latter, and isn’t worth introducing two additional types into your program for.",
+      "en_html": "These two programs are nearly identical.  We’d argue the former isn’t more readable or maintainable than the latter, and isn’t worth introducing two additional types into your program for.\n",
+      "zh_html": "这两个程序几乎一模一样。我们认为前一种写法并不比后一种更易读或更易维护，不值得为此在程序中额外引入两种类型。"
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 9,
+      "en_text": "In many cases, function overloading provides a superior solution:",
+      "en_html": "In many cases, function overloading provides a superior solution:",
+      "zh_html": "在许多情况下，函数重载提供了更优秀的解决方案："
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Prefer std::optional for optional return types.",
+      "en_html": "Prefer <code>std::optional</code> for optional return types.",
+      "zh_html": "对于可选的返回类型，优先使用 <code>std::optional</code>。"
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 34,
+      "en_text": "Prefer function overloading for optional function parameters (when possible).  Otherwise, use std::optional<T> for optional arguments when T would normally be passed by value.  Favor const T* when T is expensive to copy.",
+      "en_html": "Prefer function overloading for optional function parameters (when possible).  Otherwise, use <code>std::optional&lt;T&gt;</code> for optional arguments when <code>T</code> would normally be passed by value.  Favor <code>const T*</code> when <code>T</code> is expensive to copy.\n",
+      "zh_html": "对于可选的函数形参，（在可行时）优先使用函数重载。否则，当 <code>T</code> 通常按值传递时使用 <code>std::optional&lt;T&gt;</code> 作为可选实参；当 <code>T</code> 拷贝开销较大时则优先使用 <code>const T*</code>。"
+    },
+    {
+      "id": "b79",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b80",
+      "tag": "div",
+      "words": 7,
+      "en_text": "12.x Chapter 12 summary and quiz",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">12.x</span>Chapter 12 summary and quiz\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">12.x</span>第 12 章总结与测验\n      "
+    },
+    {
+      "id": "b81",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b82",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b83",
+      "tag": "div",
+      "words": 9,
+      "en_text": "12.14 Type deduction with pointers, references, and const",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">12.14</span>Type deduction with pointers, references, and const\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">12.14</span>指针、引用与 const 的类型推导\n      "
+    }
+  ]
+}

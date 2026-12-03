@@ -1,0 +1,92 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.1 — Introduction to operator overloading</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__introduction-to-function-overloading.html">11.1 -- Introduction to function overloading</a>, you learned about function overloading, which provides a mechanism to create and resolve function calls to multiple functions with the same name, so long as each function has a unique function prototype.  This allows you to create variations of a function to work with different data types, without having to think up a unique name for each variant.</p>
+<p data-tx-id="b2">In C++, operators are implemented as functions.  By using function overloading on the operator functions, you can define your own versions of the operators that work with different data types (including classes that you’ve written).  Using function overloading to overload operators is called <strong>operator overloading</strong>.</p>
+<p data-tx-id="b3">In this chapter, we’ll examine topics related to operator overloading.</p>
+<p data-tx-id="b4"><strong>Operators as functions</strong></p>
+<p data-tx-id="b5">Consider the following example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 2 };
+int y { 3 };
+std::cout &lt;&lt; x + y &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b6">The compiler comes with a built-in version of the plus operator (+) for integer operands -- this function adds integers x and y together and returns an integer result.  When you see the expression <code>x + y</code>, you can translate this in your head to the function call <code>operator+(x, y)</code> (where operator+ is the name of the function). </p>
+<p data-tx-id="b7">Now consider this similar snippet:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double z { 2.0 };
+double w { 3.0 };
+std::cout &lt;&lt; w + z &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b8">The compiler also comes with a built-in version of the plus operator (+) for double operands.  Expression w + z becomes function call <code>operator+(w, z)</code>, and function overloading is used to determine that the compiler should be calling the double version of this function instead of the integer version.</p>
+<p data-tx-id="b9">Now consider what happens if we try to add two objects of a program-defined class:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Mystring string1 { "Hello, " };
+Mystring string2 { "World!" };
+std::cout &lt;&lt; string1 + string2 &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b10">What would you expect to happen in this case?  The intuitive expected result is that the string “Hello, World!” would be printed on the screen.  However, because Mystring is a program-defined type, the compiler does not have a built-in version of the plus operator that it can use for Mystring operands.  So in this case, it will give us an error.  In order to make it work like we want, we’d need to write an overloaded function to tell the compiler how the + operator should work with two operands of type Mystring.  We’ll look at how to do this in the next lesson.</p>
+<p data-tx-id="b11"><strong>Resolving overloaded operators</strong></p>
+<p data-tx-id="b12">When evaluating an expression containing an operator, the compiler uses the following rules:</p>
+<ul>
+<li data-tx-id="b13">If <em>all</em> of the operands are fundamental data types, the compiler will call a built-in routine if one exists.  If one does not exist, the compiler will produce a compiler error.
+</li><li data-tx-id="b14">If <em>any</em> of the operands are program-defined types (e.g. one of your classes, or an enum type), the compiler will use the function overload resolution algorithm (described in lesson <a href="cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html">11.3 -- Function overload resolution and ambiguous matches</a>) to see if it can find an overloaded operator that is an unambiguous best match.  This may involve implicitly converting one or more operands to match the parameter types of an overloaded operator.  It may also involve implicitly converting program-defined types into fundamental types (via an overloaded typecast, which we’ll cover later in this chapter) so that it can match a built-in operator.  If no match can be found (or an ambiguous match is found), the compiler will error.
+</li></ul>
+<p data-tx-id="b15"><strong>What are the limitations on operator overloading?</strong></p>
+<p data-tx-id="b16">First, almost any existing operator in C++ can be overloaded.  The exceptions are: conditional (?:), sizeof, scope (::), member selector (.), pointer member selector (.*), typeid, and the casting operators.</p>
+<p data-tx-id="b17">Second, you can only overload the operators that exist.  You can not create new operators or rename existing operators.  For example, you could not create an <code>operator**</code> to do exponents.</p>
+<p data-tx-id="b18">Third, at least one of the operands in an overloaded operator must be a user-defined type.  This means you could overload <code>operator+(int, Mystring)</code>, but not <code>operator+(int, double)</code>.</p>
+<p data-tx-id="b19">Because standard library classes are considered to be user-defined, this means you could define <code>operator+(double, std::string)</code>.  However, this is not a good idea because a future language standard could define this overload, which could break any programs that used your overload.  Thus a best practice is that your overloaded operators should operate on at least one program-defined type.  This guarantees that a future language standard won’t potentially break your programs.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">Best practice</p>
+<p data-tx-id="b21">An overloaded operator should operate on at least one program-defined type (either as a parameter of the function, or the implicit object).
+</p></div>
+<p data-tx-id="b22">Fourth, it is not possible to change the number of operands an operator supports.</p>
+<p data-tx-id="b23">Finally, all operators keep their default precedence and associativity (regardless of what they’re used for) and this can not be changed.</p>
+<p data-tx-id="b24">Some new programmers attempt to overload the bitwise XOR operator (^) to do exponentiation.  However, in C++, operator^ has a lower precedence level than the basic arithmetic operators, which causes expressions to evaluate incorrectly.</p>
+<p data-tx-id="b25">In basic mathematics, exponentiation is resolved before basic arithmetic, so 4 + 3 ^ 2 resolves as 4 + (3 ^ 2) =&gt; 4 + 9 =&gt; 13.<br/>
+However, in C++, the arithmetic operators have higher precedence than operator^, so 4 + 3 ^ 2 resolves as (4 + 3) ^ 2 =&gt; 7 ^ 2 =&gt; 49.</p>
+<p data-tx-id="b26">You’d need to explicitly parenthesize the exponent portion (e.g. 4 + (3 ^ 2)) every time you used it for this to work properly, which isn’t intuitive, and is potentially error-prone.</p>
+<p data-tx-id="b27">Because of this precedence issue, it’s generally a good idea to use operators only in an analogous way to their original intent.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b28">Best practice</p>
+<p data-tx-id="b29">When overloading operators, it’s best to keep the function of the operators as close to the original intent of the operators as possible.
+</p></div>
+<p data-tx-id="b30">Furthermore, because operators don’t have descriptive names, it’s not always clear what they are intended to do.  For example, operator+ might be a reasonable choice for a string class to do concatenation of strings.  But what about operator-?  What would you expect that to do?  It’s unclear.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b31">Best practice</p>
+<p data-tx-id="b32">If the meaning of an overloaded operator is not clear and intuitive, use a named function instead.
+</p></div>
+<p data-tx-id="b33">Finally, overloaded operators should return values in the way that is consistent with the original operators.  Operators that do not modify their operands (e.g. arithmetic operators) should generally return results by value.  Operators that modify their leftmost operand (e.g. pre-increment, any of the assignment operators) should generally return the leftmost operand by reference.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">Best practice</p>
+<p data-tx-id="b35">Operators that do not modify their operands (e.g. arithmetic operators) should generally return results by value.</p>
+<p data-tx-id="b36">Operators that modify their leftmost operand (e.g. pre-increment, any of the assignment operators) should generally return the leftmost operand by reference.
+</p></div>
+<p data-tx-id="b37">Within those confines, you will still find plenty of useful functionality to overload for your custom classes!  You can overload the + operator to concatenate your program-defined string class, or add two Fraction class objects together.  You can overload the &lt;&lt; operator to make it easy to print your class to the screen (or a file).   You can overload the equality operator (==) to compare two class objects.  This makes operator overloading one of the most useful features in C++ -- simply because it allows you to work with your classes in a more intuitive way.</p>
+<p data-tx-id="b38">In the upcoming lessons, we’ll take a deeper look at overloading different kinds of operators.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__overloading-the-arithmetic-operators-using-friend-functions.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b39">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b40">
+<span class="nav-button-lesson-number">21.2</span>Overloading the arithmetic operators using friend functions
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b41">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__chapter-20-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b43">
+<span class="nav-button-lesson-number">20.x</span>Chapter 20 summary and quiz
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

@@ -1,0 +1,226 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">A.4 — C++ FAQ</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1"><br/>
+There are certain questions that tend to get asked over and over.  This FAQ will attempt to answer the most common ones.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b2" style="clear: both"><a name="usingnamespace"></a>Q1: Why shouldn’t we use “using namespace std”? <a href="#usingnamespace"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b3">The statement <code>using namespace std;</code> is a <strong>using directive</strong>.  A using-directive allows all of the identifiers from a given namespace to be accessed within the scope of the using-directive statement.</p>
+<p data-tx-id="b4">You may have seen something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+using namespace std;
+
+int main()
+{
+    cout &lt;&lt; "Hello world!";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b5">This allows us to use names from the <code>std</code> namespace without having to explicitly type <code>std::</code> over and over.  In the above program, we can just type <code>cout</code> instead of <code>std::cout</code>.  Sounds great, right?</p>
+<p data-tx-id="b6">However, when the compiler encounters <code>using namespace std</code>, it will make every single identifier in the <code>std</code> namespace available from the global scope (since that’s where the using directive has been placed).  This introduces 3 key challenges:</p>
+<ul>
+<li data-tx-id="b7">The chance for a naming collision between a name you’ve picked and something that already exists in the <code>std</code> namespace is massively increased.
+</li>
+<li data-tx-id="b8">New versions of the standard library may break your currently working program.  These future versions could introduce names that cause new naming collisions, or in the worst case, the behavior of your program might change silently and unexpectedly!
+</li>
+<li data-tx-id="b9">The lack of <code>std::</code> prefixes makes it harder for readers to understand what is a <code>std</code> library name and what is a user-defined name.
+</li>
+</ul>
+<p data-tx-id="b10">For these reasons, we recommend avoiding <code>using namespace std</code> (or any other using-directive) entirely.  The small savings in typing isn’t worth the additional headaches and future risks.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">Related content</p>
+<p data-tx-id="b12">See lesson <a href="cpp-tutorial__using-declarations-and-using-directives.html">7.13 -- Using declarations and using directives</a> for more detail and examples.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b13" style="clear: both"><a name="transitiveInclude"></a>Q2: Why can I use some function or type without including the header that declares that function or type? <a href="#transitiveInclude"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b14">For example, many readers ask why their program that uses <code>std::string_view</code> needs to <code>#include &lt;string_view&gt;</code> when it seems to work fine without the #include.</p>
+<p data-tx-id="b15">Headers can #include other headers.  When you #include a header, you also get all of the additional headers that it includes (and all of the headers that those headers include too). All of the additional headers that come along for the ride that you didn’t explicitly include are called “transitive includes”.</p>
+<p data-tx-id="b16">In your <em>main.cpp</em> file, you probably <code>#include &lt;iostream&gt;</code>.  On your compiler, if your &lt;iostream&gt; header includes the &lt;string_view&gt; header (for its own use), then when you <code>#include &lt;iostream&gt;</code> you will get the contents of the &lt;string_view&gt; header (and any other headers that &lt;iostream&gt; includes).  This means your <em>main.cpp</em> will be able to use the <code>std::string_view</code> type without explicitly including &lt;string_view&gt; header.</p>
+<p data-tx-id="b17">Even though this may compile on your compiler, you should not rely on this.  What compiles for you now may not compile on another compiler, or even on a future version of your compiler.</p>
+<p data-tx-id="b18">There is no way to warn when this happens, or prevent it from happening.  The best you can do is take care to explicitly include the proper headers for all of the things you use.  Compiling your program on several different compilers may help identify headers that are being transitively included on other compilers.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">Related content</p>
+<p data-tx-id="b20">Covered in lesson <a href="cpp-tutorial__header-files.html">2.11 -- Header files</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b21" style="clear: both"><a name="undefinedbehavior"></a>Q3: My code that produces undefined behavior appears to be working fine.  Is this okay? <a href="#undefinedbehavior"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b22">aka: “I did that thing you told me not to do, and it worked.  So what’s the issue?”</p>
+<p data-tx-id="b23">Undefined behavior occurs when you perform an operation whose behavior is not defined by the C++ language.  Code implementing undefined behavior may exhibit <em>any</em> of the following symptoms:</p>
+<ul>
+<li data-tx-id="b24">Your program produces a different result every time it is run.
+</li>
+<li data-tx-id="b25">Your program behaves inconsistently (sometimes produces the desired result, sometimes not).
+</li>
+<li data-tx-id="b26">Your program consistently produces the same incorrect result.
+</li>
+<li data-tx-id="b27">Your program initially seems like its working but produces some incorrect result later in the program.
+</li>
+<li data-tx-id="b28">Your program crashes, either immediately or later.
+</li>
+<li data-tx-id="b29">Your program works on some compilers or platforms but not others.
+</li>
+<li data-tx-id="b30">Your program works until you change some other seemingly unrelated code.
+</li>
+<li data-tx-id="b31">Your program appears to produce the desired result anyway.
+</li>
+</ul>
+<p data-tx-id="b32">One of the biggest problems with undefined behavior is that the behavior exhibited by the program may change at any point, for any reason.  So while such code may appear to work now, there is no guarantee it will do so when run again later.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">Related content</p>
+<p data-tx-id="b34">Undefined behavior is covered in lesson <a href="cpp-tutorial__uninitialized-variables-and-undefined-behavior.html">1.6 -- Uninitialized variables and undefined behavior</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b35" style="clear: both"><a name="howundefinedworks"></a>Q4: Why does my code that produces undefined behavior generate a certain result? <a href="#howundefinedworks"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b36">Readers often ask what is happening to produce a specific result on their system.  In most cases, it’s difficult to say, as the result produced may be dependent upon the current program state, your compiler settings, how the compiler implements a feature, the computer’s architecture, and/or the operating system.  For example, if you print the value of an uninitialized variable, you might get garbage, or you might always get a particular value.  It depends on what type of variable it is, how the compiler lays out the variable in memory, and what’s in that memory beforehand (which might be impacted by the OS or the state of the program prior to that point).</p>
+<p data-tx-id="b37">And while such an answer may be interesting mechanically, it’s rarely useful overall (and likely to change if and when anything else changes).  It’s like asking, “When I put my seat belt through the steering wheel and connect it to the accelerator, why does the car pull left when I turn my head on a rainy day?”  The best answer isn’t a physical explanation of what’s occurring, it’s “don’t do that”.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b38" style="clear: both"><a name="languagestandard"></a>Q5: Why am I getting a compile error when I try to compile an example that seems like it should work? <a href="#languagestandard"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b39">The most common reason for this is that your project is being compiled using the wrong language standard.</p>
+<p data-tx-id="b40">C++ introduces many new features with each new language standard.  If one of our examples uses a feature that was introduced in C++17, but your program is compiling using the C++14 language standard, then it probably won’t compile because the feature we’re using isn’t supported by the language standard we’ve selected.</p>
+<p data-tx-id="b41">Try setting your language standard to the latest version your compiler supports and see if that resolves the issue.  You can also check that your compiler is properly configured to use the language standard you’re expecting by running the program here: <a href="cpp-tutorial__what-language-standard-is-my-compiler-using.html">0.13 -- What language standard is my compiler using?</a>.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b42">Related content</p>
+<p data-tx-id="b43">Covered in lesson <a href="cpp-tutorial__configuring-your-compiler-choosing-a-language-standard.html">0.12 -- Configuring your compiler: Choosing a language standard</a>.
+</p></div>
+<p data-tx-id="b44">It is also possible that your compiler either doesn’t support a specific feature yet, or has a bug preventing use in some cases.  In this case, try updating your compiler to the latest version available.</p>
+<p data-tx-id="b45">The CPPReference website tracks compiler support for each feature per language standard. You can find those support tables linked from their <a href="https://en.cppreference.com/w/cpp">home page</a>, top right, under “Compiler Support” (by language standard). For example, you can see which C++23 features are supported <a href="https://en.cppreference.com/w/cpp/compiler_support/23">here</a>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" style="clear: both"><a name="pairedheader"></a>Q6: Why should I #include “foo.h” from foo.cpp? <a href="#pairedheader"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b47">It is a best practice for a source file (e.g. foo.cpp) to include its paired header (e.g. foo.h).  In many cases, foo.h will contain definitions that foo.cpp will need to compile correctly.</p>
+<p data-tx-id="b48">However, even if foo.cpp compiles file without foo.h, including the paired header allows the compiler to discover certain types of inconsistencies between the two files (e.g. when the return type of a function doesn’t match the return type of its forward declaration).  Without the inclusion, this might cause undefined behavior.</p>
+<p data-tx-id="b49">The cost of the #include is negligible, so there is little downside to including the header.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b50">Related content</p>
+<p data-tx-id="b51">Covered in lesson <a href="cpp-tutorial__header-files.html#corresponding_include">2.11 -- Header files</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b52" style="clear: both"><a name="includecpp"></a>Q7: Why does my project only compile when I #include “foo.cpp” from “main.cpp”? <a href="#includecpp"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b53">This is almost always due to forgetting to add foo.cpp to your project and/or compilation command line.  Update your project and/or command line to include each source (.cpp) file.  When you compile your project, you should see each source file being compiled.</p>
+<p data-tx-id="b54">Normally in a project that has multiple files, the compiler will compile each source (.cpp) file individually.  After all the source files have been compiled, the linker links them together and creates the resulting output file (e.g. an executable).  However, if you split your code between two or more files (e.g. main.cpp and foo.cpp) and then only compiles main.cpp, you will probably get a compilation error or linker error, since part of the code required for your project is not being compiled.</p>
+<p data-tx-id="b55">New programmers sometimes discover that they can make their program work by adding <code>#include "foo.cpp"</code> to main.cpp instead of adding foo.cpp to the project or compilation command line.  After doing so, when main.cpp is compiled, the will preprocessor will create a translation unit consisting of the code from both foo.cpp and main.cpp, which will then be compiled and linked.  In smaller project, this may work.  So why not do this?</p>
+<p data-tx-id="b56">There are a few reasons:</p>
+<ol start="1">
+<li data-tx-id="b57">It can result in naming collisions between files.
+</li>
+<li data-tx-id="b58">It can be hard to avoid ODR violations.
+</li>
+<li data-tx-id="b59">Any change to any .cpp file will result in your entire project being recompiled.  This can take a long time.
+</li>
+</ol>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b60">Related content</p>
+<p data-tx-id="b61">Covered in lesson <a href="cpp-tutorial__header-files.html#includecpp">2.11 -- Header files</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b62" style="clear: both"><a name="reteurnzero"></a>Q8: Why do I need to <code>return 0</code> at the bottom of main? <a href="#reteurnzero"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b63">You don’t.  The <code>main()</code> function is special in that it will implicitly return 0 if you do not provide a return statement.</p>
+<p data-tx-id="b64">However, any other value-returning function that reaches the end of its body without encountering a return statement will produce undefined behavior.</p>
+<p data-tx-id="b65">For consistency, we recommend explicitly returning 0 from <code>main()</code>.  But if you prefer to omit the return statement in <code>main()</code> for conciseness, you can.  Just don’t make the mistake of thinking other value-returning functions work similarly.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b66">Related content</p>
+<p data-tx-id="b67">Covered in lesson <a href="cpp-tutorial__function-return-values-value-returning-functions.html">2.2 -- Function return values (value-returning functions)</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b68" style="clear: both"><a name="CTAD"></a>Q9: When I compile an example from this website, I get an error similar to “argument list for class template XXX is missing”.  Why? <a href="#CTAD"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b69">The most likely reason is that the example makes use of a feature called Class Template Argument Deduction (CTAD), which is a C++17 feature.  Many compilers default to C++14, which doesn’t support this feature.</p>
+<p data-tx-id="b70">If the following program doesn’t compile for you, that’s the reason:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::pair
+
+int main()
+{
+    std::pair p2{ 1, 2 }; // CTAD used to deduce std::pair&lt;int, int&gt; from the initializers (C++17)
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b71">Related content</p>
+<p data-tx-id="b72">You can check which language standard your compiler is configured for using the program in lesson <a href="cpp-tutorial__what-language-standard-is-my-compiler-using.html">0.13 -- What language standard is my compiler using?</a>.</p>
+<p data-tx-id="b73">We cover CTAD in lesson <a href="cpp-tutorial__class-template-argument-deduction-ctad-and-deduction-guides.html">13.14 -- Class template argument deduction (CTAD) and deduction guides</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b74" style="clear: both"><a name="constbyvalue"></a>Q10: Why don’t we make function parameters or return types const when passing or returning by value? <a href="#constbyvalue"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b75">We typically don’t <code>const</code> by-value function parameters because:</p>
+<ul>
+<li data-tx-id="b76">Making such parameters <code>const</code> offers no meaningful value to the caller of the function, but adds clutter to the function’s interface.
+</li>
+<li data-tx-id="b77">We generally don’t care if the function modifies those parameters, since they are copies that will be destroyed at the end of the function anyway.
+</li>
+</ul>
+<p data-tx-id="b78">We don’t <code>const</code> by-value return values because:</p>
+<ul>
+<li data-tx-id="b79">If the return type is a non-class-type (e.g. a fundamental type), const will be ignored anyway.
+</li>
+<li data-tx-id="b80">If the return type is a class type, const may inhibits certain kinds of optimizations (e.g. move semantics).
+</li>
+</ul>
+<p data-tx-id="b81">Note: <code>const</code> is relevant when passing/returning by address or by reference.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b82">Related content</p>
+<p data-tx-id="b83">Covered in lesson <a href="cpp-tutorial__constant-variables-named-constants.html">5.1 -- Constant variables (named constants)</a>
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b84" style="clear: both"><a name="whyconstexpr"></a>Q11: Why should I use constexpr? <a href="#whyconstexpr"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b85">Constexpr and other compile-time programming techniques provide many benefits, including:</p>
+<ul>
+<li data-tx-id="b86">Smaller and faster code.
+</li>
+<li data-tx-id="b87">We can have the compiler detect certain kinds of errors and halt compilation if they occur.
+</li>
+<li data-tx-id="b88">Undefined behavior is not allowed at compile-time.
+</li>
+<li data-tx-id="b89">The ability to use variables and functions in places that require a constant expression.
+</li>
+</ul>
+<p data-tx-id="b90">The last point is perhaps the most unavoidable, as certain C++ features require values that are known at compile-time.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b91">Related content</p>
+<p data-tx-id="b92">Covered in lesson <a href="cpp-tutorial__constant-expressions.html">5.5 -- Constant expressions</a>
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b93" style="clear: both"><a name="constexprruntimeeval"></a>Q12: Why should I constexpr an eligible function when I know it will only be evaluated at runtime in my program? <a href="#constexprruntimeeval"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b94">There are a few reasons you might want to do so:</p>
+<ol start="1">
+<li data-tx-id="b95">There’s little downside to using constexpr, and it may help the compiler optimize even in contexts where it isn’t evaluated at compile-time.
+</li>
+<li data-tx-id="b96">Just because you’re not calling the function in a compile-time evaluatable context right now doesn’t mean you won’t call it in such a context when you modify or extend your program.  And if you haven’t constexpr’d the function already, you may not think to when you do start to call it in such a context, and then you’ll miss out on the performance benefits.  Or you may be forced to constexpr it later when you need to use the return value in a context that requires a constant expression somewhere.
+</li>
+<li data-tx-id="b97">Repetition helps ingrain best practices.
+</li>
+</ol>
+<p data-tx-id="b98">On a non-trivial project, it’s a good idea to implement your functions with the mindset that they may be reused (or extended) in the future.  Any time you modify an existing function, you risk breaking it, and that means it needs to be retested, which takes time and energy.  It’s often worth spending an extra minute or two “doing it right the first time” so you don’t have to redo (and retest) it again later.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b99">Related content</p>
+<p data-tx-id="b100">Covered in lesson <a href="cpp-tutorial__constexpr-functions.html#constexprruntimeeval">F.1 -- Constexpr functions</a>
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b101" style="clear: both"><a name="unspecifiedevaluationorder"></a>Q13: Why shouldn’t I call the same input function more than once in an expression? <a href="#unspecifiedevaluationorder"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b102">In most cases, the C++ standard does not specify the order in which operands (including function arguments) are evaluated.  The precedence and associativity of operators is used only to determine how operands are grouped with operators, and the order of value computation. </p>
+<p data-tx-id="b103">For example, given the statement <code>std::cout &lt;&lt; subtract(getUserInput(), getUserInput())</code>, either the left argument or the right argument in the function call to <code>subtract()</code> could be evaluated first.  Let’s say the user inputs the values <code>5</code> and <code>2</code>.  If the left argument was evaluated first, the left argument will evaluate to <code>5</code>, and the right argument will evaluate to <code>2</code>.  <code>5 - 2</code> is <code>3</code>.  If the right argument was evaluated first, the right argument will evaluate to <code>5</code>, and the left argument will evaluate to <code>2</code>.  <code>2 - 5</code> is <code>-3</code>.  Thus, this statement might print either <code>3</code> or <code>-3</code>.</p>
+<p data-tx-id="b104">This can be disambiguated by making each function call to <code>getUserInput()</code> a separate statement (so the order is deterministic), and storing the return value in a variable until it is needed.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b105">Related content</p>
+<p data-tx-id="b106">Covered in lesson <a href="cpp-tutorial__operator-precedence-and-associativity.html#unspecified">6.1 -- Operator precedence and associativity</a>
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b107" style="clear: both"><a name="morepractice"></a>Q14: There aren’t enough quizzes!  Where can I get more practice? <a href="#morepractice"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b108">We recommend <a href="https://www.codewars.com/">https://www.codewars.com/</a>, which has plenty of bite-sized exercises to help improve your general problem-solving and C++ implementation skills.  It’s also fun!</p>
+<p data-tx-id="b109">Once you have a solution, you can compare it with the answers of others to see alternative approaches, or understand where your own code might be improved.</p>
+<p data-tx-id="b110">However, because disposable exercises have disposable answers, solving such quizzes doesn’t really encourage writing high quality code, or demonstrate what happens when you don’t follow best practices.  For that, nothing is better than creating your own project.</p>
+<p data-tx-id="b111">Start with something small -- a simple game or simulation.  Then layer in features over time.  As the complexity of your project increases, you’ll start the see the various deficiencies in your code show up.  This will help you identify what areas of your code are in need of quality improvements.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-c11.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b112">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b113">
+<span class="nav-button-lesson-number">B.1</span>Introduction to C++11
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b114">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__a3-using-libraries-with-codeblocks.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b115">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b116">
+<span class="nav-button-lesson-number">A.3</span>Using libraries with Code::Blocks
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

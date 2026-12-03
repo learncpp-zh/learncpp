@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2.10 — 预处理器简介 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-the-preprocessor/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">2.10 — 预处理器简介</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">当你编译项目时，你可能会以为编译器是原封不动地按照你写下的内容去编译每个代码文件的。事实其实并非如此。</p>
+<p data-tx-id="b2">相反，在编译之前，每个代码（.cpp）文件都会经历一个<strong>预处理（preprocessing）</strong>阶段。在这个阶段，一个名为<strong>预处理器（preprocessor）</strong>的程序会对代码文件的文本进行各种修改。预处理器实际上并不会以任何方式修改原始代码文件——相反，预处理器所做的所有更改要么临时发生在内存中，要么使用临时文件。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b3">顺带一提……</p>
+<p data-tx-id="b4">历史上，预处理器曾是一个独立于编译器的程序，但在现代编译器中，预处理器可能直接内置在编译器本身之中。</p></div>
+<p data-tx-id="b5">预处理器所做的大部分工作都相当枯燥。例如，它会剥离注释，并确保每个代码文件以换行符结尾。不过，预处理器确实承担着一个非常重要的角色：它负责处理 <code>#include</code> 指令（我们稍后会详细讨论）。</p>
+<p data-tx-id="b6">当预处理器处理完一个代码文件后，生成的结果称为一个<strong>翻译单元（translation unit）</strong>。随后真正交给编译器进行编译的，正是这个翻译单元。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">相关内容</p>
+<p data-tx-id="b8">预处理、编译和链接的整个过程称为<strong>翻译（translation）</strong>。</p>
+<p data-tx-id="b9">如果你感到好奇，这里有一份<a href="https://en.cppreference.com/w/cpp/language/translation_phases">翻译阶段（translation phases）</a>的列表。截至本文撰写时，预处理涵盖第 1 至第 4 阶段，而编译是第 5 至第 7 阶段。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-0" style="clear: both">预处理指令（Preprocessor directives）</p>
+<p data-tx-id="b11">当预处理器运行时，它会（从上到下）扫描代码文件，寻找预处理指令。<strong>预处理指令（Preprocessor directives）</strong>（常简称为 <em>directives</em>）是以 <em>#</em> 符号开头、以换行符（而不是分号）结尾的指令。这些指令告诉预处理器执行特定的文本操作任务。注意，预处理器并不理解 C++ 语法——相反，指令有它们自己的语法（在某些情况下与 C++ 语法相似，而在另一些情况下则相差甚远）。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b12">核心洞见（Key insight）</p>
+<p data-tx-id="b13">预处理器的最终输出中不包含任何指令——只有处理指令后的输出内容会被传递给编译器。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">顺带一提……</p>
+<p data-tx-id="b15"><code>Using directives</code>（在第 <a href="cpp-tutorial__naming-collisions-and-an-introduction-to-namespaces.html">2.9 — 命名冲突与命名空间简介</a> 课中介绍）并不是预处理指令（因此不由预处理器处理）。所以尽管术语 <code>directive</code> <em>通常</em>指代 <code>preprocessor directive</code>，但并不总是如此。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">#Include</p>
+<p data-tx-id="b17">你已经见过 <em>#include</em> 指令的实际应用了（通常是 #include &lt;iostream&gt;）。当你 <em>#include</em> 一个文件时，预处理器会用被包含文件的内容替换这条 #include 指令。随后被包含的内容也会被预处理（这可能会导致递归地预处理更多的 #include），然后再预处理文件的其余部分。</p>
+<p data-tx-id="b18">考虑以下程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Hello, world!\n";
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">当预处理器运行于这个程序时，它会用名为“iostream”的文件的内容替换 <code>#include &lt;iostream&gt;</code>，然后预处理被包含的内容以及文件的其余部分。</p>
+<p data-tx-id="b20">由于 <em>#include</em> 几乎专门用于包含头文件，我们将在下一课（讨论头文件时）更详细地讨论 <em>#include</em>。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b21">核心洞见（Key insight）</p>
+<p data-tx-id="b22">每个翻译单元通常由单个代码（.cpp）文件以及它所 #include 的所有头文件组成（递归应用，因为头文件还可以 #include 其他头文件）。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b23" id="sec-2" style="clear: both">宏定义（Macro defines）</p>
+<p data-tx-id="b24"><em>#define</em> 指令可用于创建宏。在 C++ 中，<strong>宏（macro）</strong>是一条定义了输入文本如何转换为替换输出文本的规则。</p>
+<p data-tx-id="b25">宏有两种基本类型：<em>对象式宏（object-like macros）</em>和<em>函数式宏（function-like macros）</em>。</p>
+<p data-tx-id="b26"><em>函数式宏</em>的行为类似函数，用途也相似。它们的使用通常被认为是不安全的，而且它们能做的几乎所有事情都可以由普通函数完成。</p>
+<p data-tx-id="b27"><em>对象式宏</em>可以通过以下两种方式之一来定义：</p>
+<pre>#define IDENTIFIER
+#define IDENTIFIER substitution_text
+</pre>
+<p data-tx-id="b28">上面的定义没有替换文本，而下面的定义有替换文本。因为这些是预处理指令（不是语句），注意两种形式都不以分号结尾。</p>
+<p data-tx-id="b29">宏的标识符使用与普通标识符相同的命名规则：可以使用字母、数字和下划线，不能以数字开头，也不应以下划线开头。按照惯例，宏名称通常全部大写，单词之间用下划线分隔。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b30">最佳实践（Best practice）</p>
+<p data-tx-id="b31">宏名称应当全部使用大写字母书写，单词之间用下划线分隔。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b32" id="sec-3" style="clear: both">带替换文本的对象式宏</p>
+<p data-tx-id="b33">当预处理器遇到这条指令时，会在宏标识符和 <em>substitution_text</em> 之间建立关联。随后（在其他预处理器命令之外）所有出现该宏标识符的地方，都会被替换为 <em>substitution_text</em>。</p>
+<p data-tx-id="b34">考虑以下程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+#define MY_NAME "Alex"
+
+int main()
+{
+    std::cout &lt;&lt; "My name is: " &lt;&lt; MY_NAME &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b35">预处理器会将上面的代码转换为以下形式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// The contents of iostream are inserted here
+
+int main()
+{
+    std::cout &lt;&lt; "My name is: " &lt;&lt; "Alex" &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b36">运行这段代码时，会打印输出 <code>My name is: Alex</code>。</p>
+<p data-tx-id="b37">带替换文本的对象式宏曾（在 C 语言中）被用作给字面量命名的方式。在 C++ 中这已经不再必要，因为有更好的方法可用（见 <a href="cpp-tutorial__sharing-global-constants-across-multiple-files-using-inline-variables.html">7.10 — 使用内联变量在多个文件间共享全局常量</a>）。如今带替换文本的对象式宏大多只见于遗留代码中，我们建议尽可能避免使用它们。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b38">最佳实践（Best practice）</p>
+<p data-tx-id="b39">除非没有可行的替代方案，否则避免使用带替换文本的宏。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b40" id="sec-4" style="clear: both">不带替换文本的对象式宏</p>
+<p data-tx-id="b41"><em>对象式宏</em>也可以不带替换文本进行定义。</p>
+<p data-tx-id="b42">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#define USE_YEN</code></pre>
+<p data-tx-id="b43">这种形式的宏的工作方式正如你所预期的那样：随后大多数出现该标识符的地方都会被移除，并替换为空内容！</p>
+<p data-tx-id="b44">这看起来似乎毫无用处，而且用来做文本替换也<em>确实没用</em>。然而，那并不是这种形式指令的常见用途。我们马上就会讨论这种形式的用途。</p>
+<p data-tx-id="b45">与带替换文本的对象式宏不同，这种形式的宏通常被认为是可以接受使用的。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-5" style="clear: both">条件编译（Conditional compilation）</p>
+<p data-tx-id="b47"><em>条件编译（conditional compilation）</em>预处理指令允许你指定在什么条件下某段代码会被编译或不会被编译。条件编译指令有好几种，但我们只介绍最常用的几种：<em>#ifdef</em>、<em>#ifndef</em> 和 <em>#endif</em>。</p>
+<p data-tx-id="b48"><em>#ifdef</em> 预处理指令允许预处理器检查某个标识符此前是否已通过 #define 定义。如果是，则编译 <em>#ifdef</em> 与匹配的 <em>#endif</em> 之间的代码；如果不是，则忽略这段代码。</p>
+<p data-tx-id="b49">考虑以下程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+#define PRINT_JOE
+
+int main()
+{
+#ifdef PRINT_JOE
+    std::cout &lt;&lt; "Joe\n"; // will be compiled since PRINT_JOE is defined
+#endif
+
+#ifdef PRINT_BOB
+    std::cout &lt;&lt; "Bob\n"; // will be excluded since PRINT_BOB is not defined
+#endif
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b50">因为 PRINT_JOE 已经被 #define 定义过，所以 <code>std::cout &lt;&lt; "Joe\n"</code> 这一行会被编译。因为 PRINT_BOB 没有被 #define 定义过，所以 <code>std::cout &lt;&lt; "Bob\n"</code> 这一行会被忽略。</p>
+<p data-tx-id="b51"><em>#ifndef</em> 与 <em>#ifdef</em> 相反，它允许你检查某个标识符是否<em>尚未</em>被 <em>#define</em> 定义。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+#ifndef PRINT_BOB
+    std::cout &lt;&lt; "Bob\n";
+#endif
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b52">这个程序打印“Bob”，因为 PRINT_BOB 从未被 <em>#define</em> 定义过。</p>
+<p data-tx-id="b53">除了 <code>#ifdef PRINT_BOB</code> 和 <code>#ifndef PRINT_BOB</code>，你还会看到 <code>#if defined(PRINT_BOB)</code> 和 <code>#if !defined(PRINT_BOB)</code>。它们的作用完全相同，只是使用了稍微更偏 C++ 风格的语法。</p>
+<p data-tx-id="b54">你可以在第 <a href="cpp-tutorial__what-language-standard-is-my-compiler-using.html">0.13 — 我的编译器正在使用哪个语言标准？</a> 课中看到这一特性的实际应用。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b55" id="sec-6" style="clear: both"><a name="if0"></a>#if 0 <a href="#if0"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b56">条件编译的另一个常见用途是使用 <em>#if 0</em> 将一段代码排除在编译之外（就好像它位于注释块中一样）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Joe\n";
+
+#if 0 // Don't compile anything starting here
+    std::cout &lt;&lt; "Bob\n";
+    std::cout &lt;&lt; "Steve\n";
+#endif // until this point
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b57">上面的代码只会打印“Joe”，因为“Bob”和“Steve”被 <em>#if 0</em> 预处理指令排除在了编译之外。</p>
+<p data-tx-id="b58">这提供了一种便捷的方式来“注释掉”内部包含多行注释的代码（由于多行注释不可嵌套，这类代码无法用另一对多行注释来注释掉）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Joe\n";
+
+#if 0 // Don't compile anything starting here
+    std::cout &lt;&lt; "Bob\n";
+    /* Some
+     * multi-line
+     * comment here
+     */
+    std::cout &lt;&lt; "Steve\n";
+#endif // until this point
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b59">要临时重新启用被 <code>#if 0</code> 包裹的代码，只需将 <code>#if 0</code> 改为 <code>#if 1</code> 即可：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Joe\n";
+
+#if 1 // always true, so the following code will be compiled
+    std::cout &lt;&lt; "Bob\n";
+    /* Some
+     * multi-line
+     * comment here
+     */
+    std::cout &lt;&lt; "Steve\n";
+#endif
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-7" style="clear: both">其他预处理器命令中的宏替换</p>
+<p data-tx-id="b61">现在你可能会疑惑，给定以下代码：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#define PRINT_JOE
+
+int main()
+{
+#ifdef PRINT_JOE
+    std::cout &lt;&lt; "Joe\n"; // will be compiled since PRINT_JOE is defined
+#endif
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b62">既然我们把 <em>PRINT_JOE</em> 定义为了空内容，为什么预处理器没有把 <em>#ifdef PRINT_JOE</em> 中的 <em>PRINT_JOE</em> 也替换为空内容，从而把输出语句排除在编译之外呢？</p>
+<p data-tx-id="b63">在大多数情况下，当宏标识符在另一条预处理器命令内部使用时，不会发生宏替换。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b64">顺带一提……</p>
+<p data-tx-id="b65">这条规则至少有一个例外：大多数形式的 <code>#if</code> 和 <code>#elif</code> 会在预处理器命令内部进行宏替换。</p></div>
+<p data-tx-id="b66">作为另一个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#define FOO 9 // Here's a macro substitution
+
+#ifdef FOO // This FOO does not get replaced with 9 because it’s part of another preprocessor directive
+    std::cout &lt;&lt; FOO &lt;&lt; '\n'; // This FOO gets replaced with 9 because it's part of the normal code
+#endif</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b67" id="sec-8" style="clear: both">#define 的作用域</p>
+<p data-tx-id="b68">指令是在编译之前、以逐个文件为基础从上到下解析的。</p>
+<p data-tx-id="b69">考虑以下程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void foo()
+{
+#define MY_NAME "Alex"
+}
+
+int main()
+{
+	std::cout &lt;&lt; "My name is: " &lt;&lt; MY_NAME &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b70">尽管看起来 <em>#define MY_NAME “Alex”</em> 是定义在函数 <em>foo</em> 内部的，但预处理器并不理解像函数这样的 C++ 概念。因此，这个程序的行为与把 <em>#define MY_NAME “Alex”</em> 定义在函数 <em>foo</em> 之前或紧邻其后的程序完全相同。为了避免混淆，你通常应该在函数外部 #define 标识符。</p>
+<p data-tx-id="b71">由于 #include 指令会用被包含文件的内容替换 #include 指令本身，因此 #include 可以将指令从被包含文件复制到当前文件中。这些指令随后会按顺序被处理。</p>
+<p data-tx-id="b72">例如，下面的代码行为也与前面的示例完全相同：</p>
+<p data-tx-id="b73">Alex.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#define MY_NAME "Alex"</code></pre>
+<p data-tx-id="b74">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "Alex.h" // copies #define MY_NAME from Alex.h here
+#include &lt;iostream&gt;
+
+int main()
+{
+	std::cout &lt;&lt; "My name is: " &lt;&lt; MY_NAME &lt;&lt; '\n'; // preprocessor replaces MY_NAME with "Alex"
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b75">一旦预处理器完成工作，该文件中所有已定义的标识符都会被丢弃。这意味着指令仅从定义点到其所在文件的末尾有效。在一个文件中定义的指令不会对其他文件产生任何影响（除非它们被 #include 到另一个文件中）。例如：</p>
+<p data-tx-id="b76">函数.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void doSomething()
+{
+#ifdef PRINT
+    std::cout &lt;&lt; "Printing!\n";
+#endif
+#ifndef PRINT
+    std::cout &lt;&lt; "Not printing!\n";
+#endif
+}</code></pre>
+<p data-tx-id="b77">main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething(); // forward declaration for function doSomething()
+
+#define PRINT
+
+int main()
+{
+    doSomething();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b78">上述程序将打印：</p>
+<pre>Not printing!
+</pre>
+<p data-tx-id="b79">尽管 PRINT 是在 <em>main.cpp</em> 中定义的，但这不会对 <em>函数.cpp</em> 中的任何代码产生任何影响（PRINT 仅从定义点到 main.cpp 末尾有效）。这一点在后续课程中我们讨论头文件保护（header guards）时将非常关键。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__header-files.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b80">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b81"><span class="nav-button-lesson-number">2.11</span>头文件</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__naming-collisions-and-an-introduction-to-namespaces.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b83">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b84"><span class="nav-button-lesson-number">2.9</span>命名冲突与命名空间简介</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

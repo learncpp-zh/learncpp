@@ -1,0 +1,331 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">4.3 — Object sizes and the sizeof operator</h1><div class="entry-content" itemprop="articleBody">
+
+<p class="cpp-section" data-tx-id="b1">Object sizes</p>
+<p data-tx-id="b2">As you learned in the lesson <a href="cpp-tutorial__introduction-to-fundamental-data-types.html">4.1 -- Introduction to fundamental data types</a>, memory on modern machines is typically organized into byte-sized units, with each byte of memory having a unique address.  Up to this point, it has been useful to think of memory as a bunch of cubbyholes or mailboxes where we can put and retrieve information, and variables as names for accessing those cubbyholes or mailboxes.</p>
+<p data-tx-id="b3">However, this analogy is not quite correct in one regard -- most objects actually take up more than 1 byte of memory.  A single object may use 1, 2, 4, 8, or even more consecutive memory addresses.  The amount of memory that an object uses is based on its data type.</p>
+<p data-tx-id="b4">Because we typically access memory through variable names (and not directly via memory addresses), the compiler is able to hide the details of how many bytes a given object uses from us.  When we access some variable <code>x</code> in our source code, the compiler knows how many bytes of data need to be retrieved (based on the type of variable <code>x</code>), and will output the appropriate machine language code to handle that detail for us.</p>
+<p data-tx-id="b5">Even so, there are several reasons it is useful to know how much memory an object uses.</p>
+<p data-tx-id="b6">First, the more memory an object uses, the more information it can hold.</p>
+<p data-tx-id="b7">A single bit can hold 2 possible values, a 0, or a 1:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b8"> bit 0 </th>
+</tr>
+<tr>
+<td data-tx-id="b9"> 0 </td>
+</tr>
+<tr>
+<td data-tx-id="b10"> 1 </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b11">2 bits can hold 4 possible values:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b12"> bit 0 </th>
+<th data-tx-id="b13"> bit 1 </th>
+</tr>
+<tr>
+<td data-tx-id="b14"> 0 </td>
+<td data-tx-id="b15"> 0 </td>
+</tr>
+<tr>
+<td data-tx-id="b16"> 0 </td>
+<td data-tx-id="b17"> 1 </td>
+</tr>
+<tr>
+<td data-tx-id="b18"> 1 </td>
+<td data-tx-id="b19"> 0 </td>
+</tr>
+<tr>
+<td data-tx-id="b20"> 1 </td>
+<td data-tx-id="b21"> 1 </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b22">3 bits can hold 8 possible values:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b23"> bit 0 </th>
+<th data-tx-id="b24"> bit 1 </th>
+<th data-tx-id="b25"> bit 2 </th>
+</tr>
+<tr>
+<td data-tx-id="b26"> 0 </td>
+<td data-tx-id="b27"> 0 </td>
+<td data-tx-id="b28"> 0 </td>
+</tr>
+<tr>
+<td data-tx-id="b29"> 0 </td>
+<td data-tx-id="b30"> 0 </td>
+<td data-tx-id="b31"> 1 </td>
+</tr>
+<tr>
+<td data-tx-id="b32"> 0 </td>
+<td data-tx-id="b33"> 1 </td>
+<td data-tx-id="b34"> 0 </td>
+</tr>
+<tr>
+<td data-tx-id="b35"> 0 </td>
+<td data-tx-id="b36"> 1 </td>
+<td data-tx-id="b37"> 1 </td>
+</tr>
+<tr>
+<td data-tx-id="b38"> 1 </td>
+<td data-tx-id="b39"> 0 </td>
+<td data-tx-id="b40"> 0 </td>
+</tr>
+<tr>
+<td data-tx-id="b41"> 1 </td>
+<td data-tx-id="b42"> 0 </td>
+<td data-tx-id="b43"> 1 </td>
+</tr>
+<tr>
+<td data-tx-id="b44"> 1 </td>
+<td data-tx-id="b45"> 1 </td>
+<td data-tx-id="b46"> 0 </td>
+</tr>
+<tr>
+<td data-tx-id="b47"> 1 </td>
+<td data-tx-id="b48"> 1 </td>
+<td data-tx-id="b49"> 1 </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b50">To generalize, an object with <em>n</em> bits (where n is an integer) can hold 2<sup>n</sup> (2 to the power of n, also commonly written 2^n) unique values.  Therefore, with an 8-bit byte, a byte-sized object can hold 2<sup>8</sup> (256) different values.  An object that uses 2 bytes can hold 2^16 (65536) different values!</p>
+<p data-tx-id="b51">Thus, the size of the object puts a limit on the amount of unique values it can store -- objects that utilize more bytes can store a larger number of unique values.  We will explore this further when we talk more about integers.</p>
+<p data-tx-id="b52">Second, computers have a finite amount of free memory.  Every time we define an object, a small portion of that free memory is used for as long as the object is in existence.  Because modern computers have a lot of memory, this impact is usually negligible.  However, for programs that need a large amount of objects or data (e.g. a game that is rendering millions of polygons), the difference between using 1 byte and 8 byte objects can be significant.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b53">Key insight</p>
+<p data-tx-id="b54">New programmers often focus too much on optimizing their code to use as little memory as possible.  In most cases, this makes a negligible difference.  Focus on writing maintainable code, and optimize only when and where the benefit will be substantive.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b55" style="clear: both">Fundamental data type sizes</p>
+<p data-tx-id="b56">The obvious next question is “how much memory do objects of a given data type use?”.  Perhaps surprisingly, the C++ standard does not define the exact size (in bits) of any of the fundamental types.</p>
+<p data-tx-id="b57">Instead, the standard says the following:</p>
+<ul>
+<li data-tx-id="b58">An object must occupy at least 1 byte (so that each object has a distinct memory address).
+</li>
+<li data-tx-id="b59">A byte must be at least 8 bits.
+</li>
+<li data-tx-id="b60">The integral types <code>char</code>, <code>short</code>, <code>int</code>, <code>long</code>, and <code>long long</code> have a minimum size of 8, 16, 16, 32, and 64 bits respectively.
+</li>
+<li data-tx-id="b61"><code>char</code> and <code>char8_t</code> are exactly 1 byte (at least 8 bits).
+</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b62">Nomenclature</p>
+<p data-tx-id="b63">When we talk about the size of a type, we really mean the size of an instantiated object of that type.
+</p></div>
+<p data-tx-id="b64">In this tutorial series, we will present a simplified view, by making some reasonable assumptions that are generally true for modern architectures:</p>
+<ul>
+<li data-tx-id="b65">A byte is 8 bits.
+</li>
+<li data-tx-id="b66">Memory is byte addressable (we can access every byte of memory independently).
+</li>
+<li data-tx-id="b67">Floating point support is IEEE-754 compliant.
+</li>
+<li data-tx-id="b68">We are on a 32-bit or 64-bit architecture.
+</li>
+</ul>
+<p data-tx-id="b69">Given the above assumptions, we can reasonably state the following:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b70"> Category </th>
+<th data-tx-id="b71"> Type </th>
+<th data-tx-id="b72"> Minimum Size </th>
+<th data-tx-id="b73"> Typical Size </th>
+</tr>
+<tr>
+<td data-tx-id="b74"> Boolean        </td>
+<td data-tx-id="b75"> bool        </td>
+<td data-tx-id="b76"> 1 byte   </td>
+<td data-tx-id="b77"> 1 byte       </td>
+</tr>
+<tr>
+<td data-tx-id="b78"> Character      </td>
+<td data-tx-id="b79"> char        </td>
+<td data-tx-id="b80"> 1 byte (exactly) </td>
+<td data-tx-id="b81"> 1 byte       </td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b82"> wchar_t     </td>
+<td data-tx-id="b83"> 1 byte   </td>
+<td data-tx-id="b84"> 2 or 4 bytes </td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b85"> char8_t     </td>
+<td data-tx-id="b86"> 1 byte   </td>
+<td data-tx-id="b87"> 1 byte       </td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b88"> char16_t    </td>
+<td data-tx-id="b89"> 2 bytes  </td>
+<td data-tx-id="b90"> 2 bytes      </td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b91"> char32_t    </td>
+<td data-tx-id="b92"> 4 bytes  </td>
+<td data-tx-id="b93"> 4 bytes      </td>
+</tr>
+<tr>
+<td data-tx-id="b94"> Integral       </td>
+<td data-tx-id="b95"> short       </td>
+<td data-tx-id="b96"> 2 bytes  </td>
+<td data-tx-id="b97"> 2 bytes      </td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b98"> int         </td>
+<td data-tx-id="b99"> 2 bytes  </td>
+<td data-tx-id="b100"> 4 bytes      </td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b101"> long        </td>
+<td data-tx-id="b102"> 4 bytes  </td>
+<td data-tx-id="b103"> 4 or 8 bytes </td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b104"> long long   </td>
+<td data-tx-id="b105"> 8 bytes  </td>
+<td data-tx-id="b106"> 8 bytes      </td>
+</tr>
+<tr>
+<td data-tx-id="b107"> Floating point </td>
+<td data-tx-id="b108"> float       </td>
+<td data-tx-id="b109"> 4 bytes  </td>
+<td data-tx-id="b110"> 4 bytes      </td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b111"> double      </td>
+<td data-tx-id="b112"> 8 bytes  </td>
+<td data-tx-id="b113"> 8 bytes      </td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b114"> long double </td>
+<td data-tx-id="b115"> 8 bytes  </td>
+<td data-tx-id="b116"> 8, 12, or 16 bytes </td>
+</tr>
+<tr>
+<td data-tx-id="b117"> Pointer        </td>
+<td data-tx-id="b118"> std::nullptr_t </td>
+<td data-tx-id="b119"> 4 bytes </td>
+<td data-tx-id="b120"> 4 or 8 bytes </td>
+</tr>
+</tbody></table>
+</div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b121">Tip</p>
+<p data-tx-id="b122">For maximum portability, you shouldn’t assume that objects are larger than the specified minimum size.</p>
+<p data-tx-id="b123">Alternatively, if you want to assume that a type has some non-minimum size (e.g. that an int is at least <code>4</code> bytes), you can use <code>static_assert</code> to have the compiler fail a build if it is compiled on an architecture where this assumption is not true.  We cover how to do this in lesson <a href="cpp-tutorial__assert-and-static_assert.html#static_assert">9.6 -- Assert and static_assert</a>.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b124">Related content</p>
+<p data-tx-id="b125">You can find more information about what the C++ standard says about the minimum size of various types <a href="https://en.cppreference.com/w/cpp/language/types">here</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b126" style="clear: both">The sizeof operator</p>
+<p data-tx-id="b127">In order to determine the size of data types on a particular machine, C++ provides an operator named <code>sizeof</code>.  The <strong>sizeof operator</strong> is a unary operator that takes either a type or a variable, and returns the size of an object of that type (in bytes).  You can compile and run the following program to find out how large some of your data types are:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // for std::setw (which sets the width of the subsequent output)
+#include &lt;iostream&gt;
+#include &lt;climits&gt; // for CHAR_BIT
+
+int main()
+{
+    std::cout &lt;&lt; "A byte is " &lt;&lt; CHAR_BIT &lt;&lt; " bits\n\n";
+
+    std::cout &lt;&lt; std::left; // left justify output
+
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "bool:" &lt;&lt; sizeof(bool) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "char:" &lt;&lt; sizeof(char) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "short:" &lt;&lt; sizeof(short) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "int:" &lt;&lt; sizeof(int) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "long:" &lt;&lt; sizeof(long) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "long long:" &lt;&lt; sizeof(long long) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "float:" &lt;&lt; sizeof(float) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "double:" &lt;&lt; sizeof(double) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "long double:" &lt;&lt; sizeof(long double) &lt;&lt; " bytes\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b128">Here is the output from the author’s machine:</p>
+<pre>bool:           1 bytes
+char:           1 bytes
+short:          2 bytes
+int:            4 bytes
+long:           4 bytes
+long long:      8 bytes
+float:          4 bytes
+double:         8 bytes
+long double:    8 bytes
+</pre>
+<p data-tx-id="b129">Your results may vary based on compiler, computer architecture, OS, compilation settings (32-bit vs 64-bit), etc…</p>
+<p data-tx-id="b130">Trying to use <code>sizeof</code> on an incomplete type (such as <code>void</code>) will result in a compilation error.</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b131">For gcc users</p>
+<p data-tx-id="b132">If you have not disabled compiler extensions, gcc allows <code>sizeof(void)</code> to return 1 instead of producing a diagnostic (<a href="https://gcc.gnu.org/onlinedocs/gcc-4.4.2/gcc/Pointer-Arith.html#Pointer-Arith">Pointer-Arith</a>).  We show how to disable compiler extensions in lesson <a href="cpp-tutorial__configuring-your-compiler-compiler-extensions.html">0.10 -- Configuring your compiler: Compiler extensions</a>.
+</p></div>
+<p data-tx-id="b133">You can also use the <code>sizeof</code> operator on a variable name:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x{};
+    std::cout &lt;&lt; "x is " &lt;&lt; sizeof(x) &lt;&lt; " bytes\n";
+
+    return 0;
+}</code></pre>
+<pre>x is 4 bytes
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b134">For advanced readers</p>
+<p data-tx-id="b135"><code>sizeof</code> does not include dynamically allocated memory used by an object.  We discuss dynamic memory allocation in a future lesson.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b136" style="clear: both">Fundamental data type performance</p>
+<p data-tx-id="b137">On modern machines, objects of the fundamental data types are fast, so performance while using or copying these types should generally not be a concern.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b138">As an aside…</p>
+<p data-tx-id="b139">You might assume that types that use less memory would be faster than types that use more memory.  This is not always true.  CPUs are often optimized to process data of a certain size (e.g. 32 bits), and types that match that size may be processed quicker.  On such a machine, a 32-bit int could be faster than a 16-bit short or an 8-bit char.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__signed-integers.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b140">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b141">
+<span class="nav-button-lesson-number">4.4</span>Signed integers
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b142">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__void.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b143">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b144">
+<span class="nav-button-lesson-number">4.2</span>Void
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

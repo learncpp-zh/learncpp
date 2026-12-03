@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>16.11 — std::vector 与栈的行为 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/stdvector-and-stack-behavior/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">16.11 — std::vector 与栈的行为</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">假设你正在编写一个程序，用户会输入一组值，例如许多考试成绩。在这种情况下，用户将输入多少个值在编译时未知，而且每次运行程序时都可能不同。你会将这些值保存在 <code>std::vector</code> 中，以供显示和／或处理。</p>
+<p data-tx-id="b2">根据目前讨论的内容，有几种可能的处理方法：</p>
+<p data-tx-id="b3">首先，可以询问用户有多少条数据，创建相应 length 的 vector，然后要求用户输入这么多值。</p>
+<p data-tx-id="b4">这不是个坏方法，但要求用户事先准确知道数据条数，且计数不能出错。手动数十几个或几十个项目可能很繁琐；既然应该由程序为用户计数，为什么还要让用户自己数输入的值呢？</p>
+<p data-tx-id="b5">另一种做法是，假设用户输入的值不会超过某个数量（例如 30 个），创建或调整一个具有这么多元素的 vector。然后要求用户输入数据，直到用户结束或输入达到 30 个值。由于 vector 的 length 应表示使用中的元素数量，我们可以随后将 vector 的大小调整为用户实际输入的值的数量。</p>
+<p data-tx-id="b6">这种方法的缺点是用户最多只能输入 30 个值，而我们不知道这个限制太多还是太少。如果用户想输入更多值，那就没办法了。</p>
+<p data-tx-id="b7">我们可以增加一些逻辑，在用户输入达到最大数量时扩大 vector。但这意味着要将 array 大小管理混入程序逻辑，程序的复杂度会显著增加，并不可避免地带来 bug。</p>
+<p data-tx-id="b8">真正的问题在于，我们正试图猜测用户可能输入多少个元素，以便适当地管理 vector 大小。对于事先确实不知道输入元素数量的情况，有更好的方法。</p>
+<p data-tx-id="b9">不过在介绍它之前，我们需要先简短地岔开一下话题。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-0" style="clear: both">什么是 stack？</p>
+<p data-tx-id="b11">来打个比方！想象食堂里一摞盘子。由于某种未知原因，这些盘子特别重，一次只能拿起一个。因为盘子堆叠且很重，你只能通过两种方式改变这一摞盘子：</p>
+<ol start="1">
+<li data-tx-id="b12">将新盘子放在最上面，遮住下面的盘子（如果有）。</li>
+<li data-tx-id="b13">取走最上面的盘子，露出下面的盘子（如果有）。</li>
+</ol>
+<p data-tx-id="b14">不能从中间或底部添加、移除盘子，因为那需要一次拿起多个盘子。</p>
+<p data-tx-id="b15">物品加入和移出 stack 的顺序可以描述为 <strong>last-in, first-out（LIFO，后进先出）</strong>。最后放上去的盘子会最先被取走。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">编程中的 stack</p>
+<p data-tx-id="b17">在编程中，<strong>stack</strong> 是一种以 LIFO 方式插入和移除元素的容器数据类型。这通常通过两个名为 <strong>push</strong> 和 <strong>pop</strong> 的操作实现：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b18">操作名称</th>
+<th data-tx-id="b19">行为</th>
+<th data-tx-id="b20">必需？</th>
+<th data-tx-id="b21">说明</th>
+</tr>
+<tr>
+<td data-tx-id="b22">Push</td>
+<td data-tx-id="b23">将新元素放在 stack 顶部</td>
+<td data-tx-id="b24">是</td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b25">Pop</td>
+<td data-tx-id="b26">移除 stack 顶部的元素</td>
+<td data-tx-id="b27">是</td>
+<td data-tx-id="b28">可返回被移除的元素或 void</td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b29">许多 stack 实现还选择支持其他有用的操作：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b30">操作名称</th>
+<th data-tx-id="b31">行为</th>
+<th data-tx-id="b32">必需？</th>
+<th data-tx-id="b33">说明</th>
+</tr>
+<tr>
+<td data-tx-id="b34">Top 或 Peek</td>
+<td data-tx-id="b35">获取 stack 顶部的元素</td>
+<td data-tx-id="b36">可选</td>
+<td data-tx-id="b37">不移除该项</td>
+</tr>
+<tr>
+<td data-tx-id="b38">Empty</td>
+<td data-tx-id="b39">判断 stack 是否没有元素</td>
+<td data-tx-id="b40">可选</td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b41">Size</td>
+<td data-tx-id="b42">Stack 中的元素数量</td>
+<td data-tx-id="b43">可选</td>
+<td> </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b44">Stack 在编程中很常见。在 <a href="cpp-tutorial__using-an-integrated-debugger-the-call-stack.html">3.9 — 使用集成调试器：call stack</a> 中，我们讨论了记录已调用函数的 call stack。Call stack 就是……一个 stack！（我知道，这个揭晓有点令人失望。）调用函数时，包含该函数信息的条目会被加入 call stack 顶部；函数返回时，包含该函数信息的条目会从 call stack 顶部移除。这样，call stack 顶部始终代表当前正在执行的函数，往下的每个条目则代表之前执行的函数。</p>
+<p data-tx-id="b45">例如，下面这个简短序列展示了 stack 上的 push 和 pop 如何工作：</p>
+<pre>       (Stack: empty)
+Push 1 (Stack: 1)
+Push 2 (Stack: 1 2)
+Push 3 (Stack: 1 2 3)
+Pop    (Stack: 1 2)
+Push 4 (Stack: 1 2 4)
+Pop    (Stack: 1 2)
+Pop    (Stack: 1)
+Pop    (Stack: empty)
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-2" style="clear: both">C++ 中的 stack</p>
+<p data-tx-id="b47">在一些语言中，stack 被实现为独立于其他容器的单独容器类型，但这可能相当受限。想象我们希望在不修改 stack 的情况下打印其中所有值，纯 stack 接口无法直接做到这一点。</p>
+<p data-tx-id="b48">在 C++ 中，类似 stack 的操作被作为成员函数添加到已有的标准库容器 class 中，这些 class 支持在一端高效插入和移除元素：<code>std::vector</code>、<code>std::deque</code> 和 <code>std::list</code>。这使它们除了原有功能外，也都可以作为 stack 使用。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">顺带一提……</p>
+<p data-tx-id="b50">一摞盘子的比喻很好，但我们可以使用更好的比喻，帮助理解如何用 array 实现 stack。不再想象盘子数量可变的一摞盘子，而是想象一列上下堆叠的邮箱。每个邮箱只能放一件物品，且所有邮箱最初都是空的。每个邮箱都钉在下方的邮箱上，而顶部布满有毒尖刺，因此无法在任何位置插入新邮箱。</p>
+<p data-tx-id="b51">如果不能改变邮箱数量，如何实现类似 stack 的行为？</p>
+<p data-tx-id="b52">首先，我们使用一个标记（例如便利贴）记录 stack 顶部的位置，它始终是最下面的空邮箱。一开始 stack 为空，因此将标记放在最底部的邮箱上。</p>
+<p data-tx-id="b53">向邮箱 stack push 一件物品时，将它放入被标记的邮箱（最下面的空邮箱），并将标记向上移动一个邮箱。从 stack pop 一件物品时，将标记向下移动一个邮箱，使它指向最上面的非空邮箱，然后取出其中物品，使该邮箱变空。</p>
+<p data-tx-id="b54">标记下方的物品被视为“在 stack 上”，标记所在位置及其上方的物品则不在 stack 上。</p>
+<p data-tx-id="b55">现在，把标记称为 <code>length</code>，把邮箱数量称为 <code>capacity</code>……</p></div>
+<p data-tx-id="b56">在本节剩余部分，我们将研究 <code>std::vector</code> 的 stack 接口如何工作，最后展示它如何帮助解决本节开头提出的问题。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b57" id="sec-3" style="clear: both"><code>std::vector</code> 的 stack 行为</p>
+<p data-tx-id="b58"><code>std::vector</code> 中的 stack 行为通过以下成员函数实现：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b59">函数名称</th>
+<th data-tx-id="b60">Stack 操作</th>
+<th data-tx-id="b61">行为</th>
+<th data-tx-id="b62">说明</th>
+</tr>
+<tr>
+<td data-tx-id="b63">push_back()</td>
+<td data-tx-id="b64">Push</td>
+<td data-tx-id="b65">将新元素放在 stack 顶部</td>
+<td data-tx-id="b66">将元素添加到 vector 末尾</td>
+</tr>
+<tr>
+<td data-tx-id="b67">pop_back()</td>
+<td data-tx-id="b68">Pop</td>
+<td data-tx-id="b69">移除 stack 顶部的元素</td>
+<td data-tx-id="b70">返回 void，移除 vector 末尾的元素</td>
+</tr>
+<tr>
+<td data-tx-id="b71">back()</td>
+<td data-tx-id="b72">Top 或 Peek</td>
+<td data-tx-id="b73">获取 stack 顶部的元素</td>
+<td data-tx-id="b74">不移除该项</td>
+</tr>
+<tr>
+<td data-tx-id="b75">emplace_back()</td>
+<td data-tx-id="b76">Push</td>
+<td data-tx-id="b77">push_back() 的另一种形式，可能更高效（见下文）</td>
+<td data-tx-id="b78">将元素添加到 vector 末尾</td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b79">来看一个使用其中一些函数的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printStack(const std::vector&lt;int&gt;&amp; stack)
+{
+	if (stack.empty()) // if stack.size == 0
+		std::cout &lt;&lt; "Empty";
+
+	for (auto element : stack)
+		std::cout &lt;&lt; element &lt;&lt; ' ';
+
+	// \t is a tab character, to help align the text
+	std::cout &lt;&lt; "\tCapacity: " &lt;&lt; stack.capacity() &lt;&lt; "  Length " &lt;&lt; stack.size() &lt;&lt; "\n";
+}
+
+int main()
+{
+	std::vector&lt;int&gt; stack{}; // empty stack
+
+	printStack(stack);
+
+	stack.push_back(1); // push_back() pushes an element on the stack
+	printStack(stack);
+
+	stack.push_back(2);
+	printStack(stack);
+
+	stack.push_back(3);
+	printStack(stack);
+
+	std::cout &lt;&lt; "Top: " &lt;&lt; stack.back() &lt;&lt; '\n'; // back() returns the last element
+
+	stack.pop_back(); // pop_back() pops an element off the stack
+	printStack(stack);
+
+	stack.pop_back();
+	printStack(stack);
+
+	stack.pop_back();
+	printStack(stack);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b80">在 GCC 或 Clang 上，输出如下：</p>
+<pre>Empty   Capacity: 0  Length: 0
+1       Capacity: 1  Length: 1
+1 2     Capacity: 2  Length: 2
+1 2 3   Capacity: 4  Length: 3
+Top:3
+1 2     Capacity: 4  Length: 2
+1       Capacity: 4  Length: 1
+Empty   Capacity: 4  Length: 0
+</pre>
+<p data-tx-id="b81">记住，length 是 vector 中的元素数量；在这里，也就是 stack 上的元素数量。</p>
+<p data-tx-id="b82">与下标 operator <code>operator[]</code> 或 <code>at()</code> 成员函数不同，<code>push_back()</code>（和 <code>emplace_back()</code>）会增加 vector 的 length；如果容量不足以插入该值，还会触发 reallocation。</p>
+<p data-tx-id="b83">在上例中，vector 重新分配了 3 次：容量从 0 到 1、从 1 到 2，以及从 2 到 4。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b84">核心洞见（Key insight）</p>
+<p data-tx-id="b85"><code>push_back()</code> 和 <code>emplace_back()</code> 会增加 <code>std::vector</code> 的 length；如果容量不足以插入该值，还会触发 reallocation。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b86" id="sec-4" style="clear: both">Push 时产生的额外容量</p>
+<p data-tx-id="b87">在上面的输出中，注意第三次也是最后一次 reallocation 发生时，容量从 2 跳到了 4，尽管我们只 push 了一个元素。当 push 触发 reallocation 时，<code>std::vector</code> 通常会额外分配一些容量，使之后可以添加更多元素，而不必在下一次添加时再次触发 reallocation。</p>
+<p data-tx-id="b88">额外分配多少容量由编译器对 <code>std::vector</code> 的实现决定，不同编译器通常采用不同做法：</p>
+<ul>
+<li data-tx-id="b89">GCC 和 Clang 将当前容量翻倍。最后一次调整大小时，容量从 2 翻倍为 4。</li>
+<li data-tx-id="b90">Visual Studio 2022 将当前容量乘以 1.5。最后一次调整大小时，容量从 2 改为 3。</li>
+</ul>
+<p data-tx-id="b91">因此，之前程序的输出可能因使用的编译器不同而略有不同。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b92" id="sec-5" style="clear: both">调整 vector 大小不适合 stack 行为</p>
+<p data-tx-id="b93">重新分配 vector 的计算开销很大，与 vector length 成正比，因此在合理情况下应避免 reallocation。上例中，如果在程序开始时手动将 vector 大小调整为容量 3，就可以避免 vector 被重新分配 3 次。</p>
+<p data-tx-id="b94">让我们看看将上例第 18 行改为下面这样时会发生什么：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector&lt;int&gt; stack(3); // parenthesis init to set vector's capacity to 3</code></pre>
+<p data-tx-id="b95">现在再次运行程序，得到以下输出：</p>
+<pre>0 0 0 	Capacity: 3  Length 3
+0 0 0 1 	Capacity: 6  Length 4
+0 0 0 1 2 	Capacity: 6  Length 5
+0 0 0 1 2 3 	Capacity: 6  Length 6
+Top: 3
+0 0 0 1 2 	Capacity: 6  Length 5
+0 0 0 1 	Capacity: 6  Length 4
+0 0 0 	Capacity: 6  Length 3
+</pre>
+<p data-tx-id="b96">这不对——我们的 stack 开头不知怎么多出了一堆 <code>0</code>！问题在于，圆括号初始化（用于设置 vector 的初始 size）和 <code>resize()</code> 函数同时设置容量和 length。Vector 开始时的容量是我们想要的 3，但 length 也被设置为 3。因此 vector 一开始就有 3 个值为 0 的元素，之后 push 的元素会放在这些初始元素上面。</p>
+<p data-tx-id="b97">打算通过下标访问元素时，<code>resize()</code> 成员函数改变 vector 的 length 没有问题，因为 index 必须小于 length 才有效；但把 vector 用作 stack 时，这会导致问题。</p>
+<p data-tx-id="b98">我们真正需要的是一种改变容量以避免后续 reallocation、却不改变 length 的方法；改变 length 会产生向 stack 添加新元素的副作用。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b99" id="sec-6" style="clear: both"><code>reserve()</code> 成员函数改变容量，但不改变 length</p>
+<p data-tx-id="b100">可以使用 <code>reserve()</code> 成员函数对 <code>std::vector</code> 重新分配空间，而不改变当前 length。</p>
+<p data-tx-id="b101">下面是与之前相同的例子，但增加了对 <code>reserve()</code> 的调用来设置容量：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printStack(const std::vector&lt;int&gt;&amp; stack)
+{
+	if (stack.empty()) // if stack.size == 0
+		std::cout &lt;&lt; "Empty";
+
+	for (auto element : stack)
+		std::cout &lt;&lt; element &lt;&lt; ' ';
+
+	// \t is a tab character, to help align the text
+	std::cout &lt;&lt; "\tCapacity: " &lt;&lt; stack.capacity() &lt;&lt; "  Length " &lt;&lt; stack.size() &lt;&lt; "\n";
+}
+
+int main()
+{
+	std::vector&lt;int&gt; stack{};
+
+	printStack(stack);
+
+	stack.reserve(6); // reserve space for 6 elements (but do not change length)
+	printStack(stack);
+
+	stack.push_back(1);
+	printStack(stack);
+
+	stack.push_back(2);
+	printStack(stack);
+
+	stack.push_back(3);
+	printStack(stack);
+
+	std::cout &lt;&lt; "Top: " &lt;&lt; stack.back() &lt;&lt; '\n';
+
+	stack.pop_back();
+	printStack(stack);
+
+	stack.pop_back();
+	printStack(stack);
+
+	stack.pop_back();
+	printStack(stack);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b102">在作者的机器上，输出如下：</p>
+<pre>Empty   Capacity: 0  Length: 0
+Empty   Capacity: 6  Length: 0
+1       Capacity: 6  Length: 1
+1 2     Capacity: 6  Length: 2
+1 2 3   Capacity: 6  Length: 3
+Top: 3
+1 2     Capacity: 6  Length: 2
+1       Capacity: 6  Length: 1
+Empty   Capacity: 6  Length: 0
+</pre>
+<p data-tx-id="b103">可以看到，调用 <code>reserve(6)</code> 将容量改为 6，但没有影响 length。由于 std::vector 足够大，能够容纳我们 push 的所有元素，因此不再发生 reallocation。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b104">核心洞见（Key insight）</p>
+<p data-tx-id="b105"><code>resize()</code> 成员函数会改变 vector 的 length，并在必要时改变容量。<br/><code>reserve()</code> 成员函数只在必要时改变容量。</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b106">小贴士（Tip）</p>
+<p data-tx-id="b107">要增加 <code>std::vector</code> 中的元素数量：<br/>通过索引访问 vector 时使用 <code>resize()</code>。它会改变 vector 的 length，使 index 有效。<br/>通过 stack 操作访问 vector 时使用 <code>reserve()</code>。它增加容量，但不改变 vector 的 length。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b108" id="sec-7" style="clear: both"><a name="push_vs_emplace"></a><code>push_back()</code> 与 <code>emplace_back()</code> <a href="#push_vs_emplace"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b109"><code>push_back()</code> 和 <code>emplace_back()</code> 都会将一个元素 push 到 stack 上。如果要 push 的对象已经存在，<code>push_back()</code> 和 <code>emplace_back()</code> 等价，应优先使用 <code>push_back()</code>。</p>
+<p data-tx-id="b110">不过，如果为了将对象 push 到 vector 而创建一个与 vector 元素同类型的 temporary 对象，<code>emplace_back()</code> 可能更高效：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+#include &lt;vector&gt;
+
+class Foo
+{
+private:
+    std::string m_a{};
+    int m_b{};
+
+public:
+    Foo(std::string_view a, int b)
+        : m_a { a }, m_b { b }
+        {}
+
+    explicit Foo(int b)
+        : m_a {}, m_b { b }
+        {};
+};
+
+int main()
+{
+	std::vector&lt;Foo&gt; stack{};
+
+	// When we already have an object, push_back and emplace_back are similar in efficiency
+	Foo f{ "a", 2 };
+	stack.push_back(f);    // prefer this one
+	stack.emplace_back(f);
+
+	// When we need to create a temporary object to push, emplace_back is more efficient
+	stack.push_back({ "a", 2 }); // creates a temporary object, and then copies it into the vector
+	stack.emplace_back("a", 2);  // forwards the arguments so the object can be created directly in the vector (no copy made)
+
+	// push_back won't use explicit constructors, emplace_back will
+	stack.push_back({ 2 }); // compile error: Foo(int) is explicit
+	stack.emplace_back(2);  // ok
+    
+	return 0;
+}</code></pre>
+<p data-tx-id="b111">在上例中，我们有一个 <code>Foo</code> 对象的 vector。使用 <code>push_back({ "a", 2 })</code> 时，我们创建并初始化一个 temporary <code>Foo</code> 对象，然后将其复制到 vector。对于复制开销大的类型（例如 <code>std::string</code>），这种复制可能带来性能损失。</p>
+<p data-tx-id="b112">使用 <code>emplace_back()</code> 时，不需要创建 temporary 对象传入。相反，我们传入用于创建 temporary 对象的实参，<code>emplace_back()</code> 将它们通过称为 perfect forwarding 的特性转发给 vector，用于在 vector 内创建和初始化对象。这样可以避免原本需要的一次复制。</p>
+<p data-tx-id="b113">值得注意的是，<code>push_back()</code> 不会使用 explicit 构造函数，而 <code>emplace_back()</code> 会。这使 <code>emplace_back</code> 更危险，因为更容易意外调用 explicit 构造函数来执行无意义的转换。</p>
+<p data-tx-id="b114">在 C++20 之前，<code>emplace_back()</code> 不适用于聚合初始化。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b115">最佳实践（Best practice）</p>
+<p data-tx-id="b116">创建新的 temporary 对象并将其添加到容器时，或需要访问 explicit 构造函数时，优先使用 <code>emplace_back()</code>。</p>
+<p data-tx-id="b117">其他情况下优先使用 <code>push_back()</code>。</p>
+<p data-tx-id="b118"><a href="https://abseil.io/tips/112">这篇文章</a>对这一最佳实践有更多解释。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b119" id="sec-8" style="clear: both">使用 stack 操作解决问题</p>
+<p data-tx-id="b120">现在应该很清楚如何解决本节开头提出的问题了：如果事先不知道会向 <code>std::vector</code> 添加多少个元素，就应使用 stack 函数插入这些元素。</p>
+<p data-tx-id="b121">下面是一个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+	std::vector&lt;int&gt; scoreList{};
+
+	while (true)
+	{
+		std::cout &lt;&lt; "Enter a score (or -1 to finish): ";
+		int x{};
+		std::cin &gt;&gt; x;
+
+		if (!std::cin) // handle bad input
+		{
+			std::cin.clear();
+			std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
+			continue;
+		}
+
+		// If we're done, break out of loop
+		if (x == -1)
+			break;
+
+		// The user entered a valid element, so let's push it on the vector
+		scoreList.push_back(x);
+	}
+
+	std::cout &lt;&lt; "Your list of scores: \n";
+
+	for (const auto&amp; score : scoreList)
+		std::cout &lt;&lt; score &lt;&lt; ' ';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b122">这个程序让用户输入考试成绩，并将每个成绩添加到 vector。用户输入完成后，程序会打印 vector 中的所有值。</p>
+<p data-tx-id="b123">注意，在这个程序中，我们完全不必计数、索引或处理 array length！只需专注于程序要完成的逻辑，让 vector 处理所有存储问题即可！</p>
+<p></p><p class="cpp-section cpp-topline" data-tx-id="b124" id="sec-9" style="clear: both">测验时间（Quiz time）</p><p class="cpp-quiz-question" data-tx-id="b125" style="clear: both">问题 1</p><p></p>
+<p data-tx-id="b126">编写一个程序，push 和 pop 值，并输出以下序列：</p>
+<pre>       (Stack: empty)
+Push 1 (Stack: 1)
+Push 2 (Stack: 1 2)
+Push 3 (Stack: 1 2 3)
+Pop    (Stack: 1 2)
+Push 4 (Stack: 1 2 4)
+Pop    (Stack: 1 2)
+Pop    (Stack: 1)
+Pop    (Stack: empty)
+</pre>
+<p data-tx-id="b127"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printStackValues(const std::vector&lt;int&gt;&amp; v)
+{
+    std::cout &lt;&lt; "\t(Stack:";
+    
+    for (auto e : v)
+        std::cout &lt;&lt; ' ' &lt;&lt; e;
+
+    if (v.empty()) // if v.size == 0
+        std::cout &lt;&lt; " empty";
+
+    std::cout &lt;&lt; ")\n";
+}
+
+void pushAndPrint(std::vector&lt;int&gt;&amp; v, int val)
+{
+    v.push_back(val);
+    std::cout &lt;&lt; "Push " &lt;&lt; val;
+    printStackValues(v);
+}
+
+void popAndPrint(std::vector&lt;int&gt;&amp; v)
+{
+    v.pop_back();
+    std::cout &lt;&lt; "Pop ";
+    printStackValues(v);
+}
+
+int main()
+{
+    std::vector&lt;int&gt; v {};
+
+    printStackValues(v);
+
+    pushAndPrint(v, 1);
+    pushAndPrint(v, 2);
+    pushAndPrint(v, 3);
+    popAndPrint(v);
+    pushAndPrint(v, 4);
+    popAndPrint(v);
+    popAndPrint(v);
+    popAndPrint(v);
+
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdvector-bool.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b128">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b129"><span class="nav-button-lesson-number">16.12</span>std::vector&lt;bool&gt;</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__stdvector-resizing-and-capacity.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b131">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b132"><span class="nav-button-lesson-number">16.10</span>std::vector 的调整大小与容量</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

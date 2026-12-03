@@ -1,0 +1,263 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.2 — R-value references</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In chapter 12, we introduced the concept of value categories (<a href="cpp-tutorial__value-categories-lvalues-and-rvalues.html">12.2 -- Value categories (lvalues and rvalues)</a>), which is a property of expressions that helps determine whether an expression resolves to a value, function, or object.  We also introduced l-values and r-values so that we could discuss l-value references.</p>
+<p data-tx-id="b2">If you’re hazy on l-values and r-values, now would be a good time to refresh on that topic since we’ll be talking a lot about them in this chapter.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" style="clear: both">L-value references recap</p>
+<p data-tx-id="b4">Prior to C++11, only one type of reference existed in C++, and so it was just called a “reference”.  However, in C++11, it’s called an l-value reference.  L-value references can only be initialized with modifiable l-values.</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b5">L-value reference</th>
+<th data-tx-id="b6">Can be initialized with</th>
+<th data-tx-id="b7">Can modify</th>
+</tr>
+<tr>
+<td data-tx-id="b8">Modifiable l-values</td>
+<td data-tx-id="b9">Yes</td>
+<td data-tx-id="b10">Yes</td>
+</tr>
+<tr>
+<td data-tx-id="b11">Non-modifiable l-values</td>
+<td data-tx-id="b12">No</td>
+<td data-tx-id="b13">No</td>
+</tr>
+<tr>
+<td data-tx-id="b14">R-values</td>
+<td data-tx-id="b15">No</td>
+<td data-tx-id="b16">No</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b17">L-value references to const objects can be initialized with modifiable and non-modifiable l-values and r-values alike.  However, those values can’t be modified.</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b18">L-value reference to const</th>
+<th data-tx-id="b19">Can be initialized with</th>
+<th data-tx-id="b20">Can modify</th>
+</tr>
+<tr>
+<td data-tx-id="b21">Modifiable l-values</td>
+<td data-tx-id="b22">Yes</td>
+<td data-tx-id="b23">No</td>
+</tr>
+<tr>
+<td data-tx-id="b24">Non-modifiable l-values</td>
+<td data-tx-id="b25">Yes</td>
+<td data-tx-id="b26">No</td>
+</tr>
+<tr>
+<td data-tx-id="b27">R-values</td>
+<td data-tx-id="b28">Yes</td>
+<td data-tx-id="b29">No</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b30">L-value references to const objects are particularly useful because they allow us to pass any type of argument (l-value or r-value) into a function without making a copy of the argument.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b31" style="clear: both">R-value references</p>
+<p data-tx-id="b32">C++11 adds a new type of reference called an r-value reference.  An r-value reference is a reference that is designed to be initialized with an r-value (only).  While an l-value reference is created using a single ampersand, an r-value reference is created using a double ampersand:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x{ 5 };
+int&amp; lref{ x }; // l-value reference initialized with l-value x
+int&amp;&amp; rref{ 5 }; // r-value reference initialized with r-value 5</code></pre>
+<p data-tx-id="b33">R-values references cannot be initialized with l-values.</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b34">R-value reference</th>
+<th data-tx-id="b35">Can be initialized with</th>
+<th data-tx-id="b36">Can modify</th>
+</tr>
+<tr>
+<td data-tx-id="b37">Modifiable l-values</td>
+<td data-tx-id="b38">No</td>
+<td data-tx-id="b39">No</td>
+</tr>
+<tr>
+<td data-tx-id="b40">Non-modifiable l-values</td>
+<td data-tx-id="b41">No</td>
+<td data-tx-id="b42">No</td>
+</tr>
+<tr>
+<td data-tx-id="b43">R-values</td>
+<td data-tx-id="b44">Yes</td>
+<td data-tx-id="b45">Yes</td>
+</tr>
+</tbody></table></div>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b46">R-value reference to const</th>
+<th data-tx-id="b47">Can be initialized with</th>
+<th data-tx-id="b48">Can modify</th>
+</tr>
+<tr>
+<td data-tx-id="b49">Modifiable l-values</td>
+<td data-tx-id="b50">No</td>
+<td data-tx-id="b51">No</td>
+</tr>
+<tr>
+<td data-tx-id="b52">Non-modifiable l-values</td>
+<td data-tx-id="b53">No</td>
+<td data-tx-id="b54">No</td>
+</tr>
+<tr>
+<td data-tx-id="b55">R-values</td>
+<td data-tx-id="b56">Yes</td>
+<td data-tx-id="b57">No</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b58">R-value references have two properties that are useful.  First, r-value references extend the lifespan of the object they are initialized with to the lifespan of the r-value reference (l-value references to const objects can do this too).  Second, non-const r-value references allow you to modify the r-value!</p>
+<p data-tx-id="b59">Let’s take a look at some examples:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+ 
+class Fraction
+{
+private:
+	int m_numerator { 0 };
+	int m_denominator { 1 };
+ 
+public:
+	Fraction(int numerator = 0, int denominator = 1) :
+		m_numerator{ numerator }, m_denominator{ denominator }
+	{
+	}
+ 
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Fraction&amp; f1)
+	{
+		out &lt;&lt; f1.m_numerator &lt;&lt; '/' &lt;&lt; f1.m_denominator;
+		return out;
+	}
+};
+ 
+int main()
+{
+	auto&amp;&amp; rref{ Fraction{ 3, 5 } }; // r-value reference to temporary Fraction
+	
+	// f1 of operator&lt;&lt; binds to the temporary, no copies are created.
+	std::cout &lt;&lt; rref &lt;&lt; '\n';
+ 
+	return 0;
+} // rref (and the temporary Fraction) goes out of scope here</code></pre>
+<p data-tx-id="b60">This program prints:</p>
+<pre>3/5
+</pre>
+<p data-tx-id="b61">As an anonymous object, Fraction(3, 5) would normally go out of scope at the end of the expression in which it is defined.  However, since we’re initializing an r-value reference with it, its duration is extended until the end of the block.  We can then use that r-value reference to print the Fraction’s value.</p>
+<p data-tx-id="b62">Now let’s take a look at a less intuitive example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int&amp;&amp; rref{ 5 }; // because we're initializing an r-value reference with a literal, a temporary with value 5 is created here
+    rref = 10;
+    std::cout &lt;&lt; rref &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b63">This program prints:</p>
+<pre>10
+</pre>
+<p data-tx-id="b64">While it may seem weird to initialize an r-value reference with a literal value and then be able to change that value, when initializing an r-value reference with a literal, a temporary object is constructed from the literal so that the reference is referencing a temporary object, not a literal value.</p>
+<p data-tx-id="b65">R-value references are not very often used in either of the manners illustrated above.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b66" style="clear: both">R-value references as function parameters</p>
+<p data-tx-id="b67">R-value references are more often used as function parameters.  This is most useful for function overloads when you want to have different behavior for l-value and r-value arguments.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void fun(const int&amp; lref) // l-value arguments will select this function
+{
+	std::cout &lt;&lt; "l-value reference to const: " &lt;&lt; lref &lt;&lt; '\n';
+}
+
+void fun(int&amp;&amp; rref) // r-value arguments will select this function
+{
+	std::cout &lt;&lt; "r-value reference: " &lt;&lt; rref &lt;&lt; '\n';
+}
+
+int main()
+{
+	int x{ 5 };
+	fun(x); // l-value argument calls l-value version of function
+	fun(5); // r-value argument calls r-value version of function
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b68">This prints:</p>
+<pre>l-value reference to const: 5
+r-value reference: 5
+</pre>
+<p data-tx-id="b69">As you can see, when passed an l-value, the overloaded function resolved to the version with the l-value reference.  When passed an r-value, the overloaded function resolved to the version with the r-value reference (this is considered a better match than an l-value reference to const).</p>
+<p data-tx-id="b70">Why would you ever want to do this?  We’ll discuss this in more detail in the next lesson.  Needless to say, it’s an important part of move semantics.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b71" style="clear: both">Rvalue reference variables are lvalues</p>
+<p data-tx-id="b72">Consider the following snippet:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	int&amp;&amp; ref{ 5 };
+	fun(ref);</code></pre>
+<p data-tx-id="b73">Which version of <code>fun</code> would you expect the above to call: <code>fun(const int&amp;)</code> or <code>fun(int&amp;&amp;)</code>?</p>
+<p data-tx-id="b74">The answer might surprise you.  This calls <code>fun(const int&amp;)</code>.</p>
+<p data-tx-id="b75">Although variable <code>ref</code> has type <code>int&amp;&amp;</code>, when used in an expression it is an lvalue (as are all named variables).  The type of an object and its value category are independent.</p>
+<p data-tx-id="b76">You already know that literal <code>5</code> is an rvalue of type <code>int</code>, and <code>int x</code> is an lvalue of type <code>int</code>.  Similarly, <code>int&amp;&amp; ref</code> is an lvalue of type <code>int&amp;&amp;</code>.</p>
+<p data-tx-id="b77">So not only does <code>fun(ref)</code> call <code>fun(const int&amp;)</code>, it does not even match <code>fun(int&amp;&amp;)</code>, as rvalue references can’t bind to lvalues.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b78" style="clear: both">Returning an r-value reference</p>
+<p data-tx-id="b79">You should almost never return an r-value reference, for the same reason you should almost never return an l-value reference.  In most cases, you’ll end up returning a hanging reference when the referenced object goes out of scope at the end of the function.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b80" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b81" style="clear: both">Question #1</p>
+<p data-tx-id="b82">State which of the following lettered statements will not compile:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+	int x{};
+
+	// l-value references
+	int&amp; ref1{ x }; // A
+	int&amp; ref2{ 5 }; // B
+
+	const int&amp; ref3{ x }; // C
+	const int&amp; ref4{ 5 }; // D
+
+	// r-value references
+	int&amp;&amp; ref5{ x }; // E
+	int&amp;&amp; ref6{ 5 }; // F
+
+	const int&amp;&amp; ref7{ x }; // G
+	const int&amp;&amp; ref8{ 5 }; // H
+	
+	return 0;
+}</code></pre>
+<p data-tx-id="b83"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b84">B, E, and G won’t compile.</p>
+<p data-tx-id="b85">Recapping the binding combinations:</p>
+<ul>
+<li data-tx-id="b86">Non-const l-value references can only bind to non-const l-values.
+</li>
+<li data-tx-id="b87">Const l-value references can bind to non-const l-values, const l-values, and r-values.
+</li>
+<li data-tx-id="b88">R-value references can only bind to r-values.
+</li>
+</ul>
+<p data-tx-id="b89"><code>x</code> is a non-const l-value, so we can bind a non-const l-value reference (A) and a const l-value reference (C) to it.  We cannot bind a non-const l-value reference to an r-value (B).<br/>
+<code>5</code> is an rvalue, so we can bind a const l-value reference (D) and r-value reference (F &amp; H) to it.  We cannot bind an rvalue reference to an l-value (E &amp; G).</p>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__move-constructors-and-move-assignment.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b90">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b91">
+<span class="nav-button-lesson-number">22.3</span>Move constructors and move assignment
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b92">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__introduction-to-smart-pointers-move-semantics.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b93">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b94">
+<span class="nav-button-lesson-number">22.1</span>Introduction to smart pointers and move semantics
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

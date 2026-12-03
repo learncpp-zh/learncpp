@@ -1,0 +1,162 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.7 — External linkage and variable forward declarations</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In the prior lesson (<a href="cpp-tutorial__internal-linkage.html">7.6 -- Internal linkage</a>), we discussed how <code>internal linkage</code> limits the use of an identifier to a single file.  In this lesson, we’ll explore the concept of <code>external linkage</code>.</p>
+<p data-tx-id="b2">An identifier with <strong>external linkage</strong> can be seen and used both from the file in which it is defined, and from other code files (via a forward declaration).  In this sense, identifiers with external linkage are truly “global” in that they can be used anywhere in your program!</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b3">Key insight</p>
+<p data-tx-id="b4">Identifiers with external linkage are visible to the linker.  This allows the linker to do two things:</p>
+<ul>
+<li data-tx-id="b5">Connect an identifier used in one translation unit with the appropriate definition in another translation unit.
+</li>
+<li data-tx-id="b6">Deduplicate inline identifiers so one canonical definition remains.  We discuss inline variables and functions in lesson <a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- Inline functions and variables</a>.
+</li>
+</ul>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b7" style="clear: both">Functions have external linkage by default</p>
+<p data-tx-id="b8">In lesson <a href="cpp-tutorial__programs-with-multiple-code-files.html">2.8 -- Programs with multiple code files</a>, you learned that you can call a function defined in one file from another file.  This is because functions have external linkage by default.</p>
+<p data-tx-id="b9">In order to call a function defined in another file, you must place a <code>forward declaration</code> for the function in any other files wishing to use the function.  The forward declaration tells the compiler about the existence of the function, and the linker connects the function calls to the actual function definition.</p>
+<p data-tx-id="b10">Here’s an example:</p>
+<p data-tx-id="b11">a.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void sayHi() // this function has external linkage, and can be seen by other files
+{
+    std::cout &lt;&lt; "Hi!\n";
+}</code></pre>
+<p data-tx-id="b12">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void sayHi(); // forward declaration for function sayHi, makes sayHi accessible in this file
+
+int main()
+{
+    sayHi(); // call to function defined in another file, linker will connect this call to the function definition
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">The above program prints:</p>
+<pre>Hi!
+</pre>
+<p data-tx-id="b14">In the above example, the forward declaration of function <code>sayHi()</code> in <code>main.cpp</code> allows <code>main.cpp</code> to access the <code>sayHi()</code> function defined in <code>a.cpp</code>.  The forward declaration satisfies the compiler, and the linker is able to link the function call to the function definition.</p>
+<p data-tx-id="b15">If function <code>sayHi()</code> had internal linkage instead, the linker would not be able to connect the function call to the function definition, and a linker error would result.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b16" style="clear: both">Global variables with external linkage</p>
+<p data-tx-id="b17">Global variables with external linkage are sometimes called <strong>external variables</strong>.  To make a global variable external (and thus accessible by other files), we can use the <code>extern</code> keyword to do so:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int g_x { 2 }; // non-constant globals are external by default (no need to use extern)
+
+extern const int g_y { 3 }; // const globals can be defined as extern, making them external
+extern constexpr int g_z { 3 }; // constexpr globals can be defined as extern, making them external (but this is pretty useless, see the warning in the next section)
+
+int main()
+{
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">Non-const global variables are external by default, so we don’t need to mark them as <code>extern</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" style="clear: both">Variable forward declarations via the extern keyword</p>
+<p data-tx-id="b20">To actually use an external global variable that has been defined in another file, you also must place a <code>forward declaration</code> for the global variable in any other files wishing to use the variable.  For variables, creating a forward declaration is also done via the <code>extern</code> keyword (with no initialization value).</p>
+<p data-tx-id="b21">Here is an example of using variable forward declarations:</p>
+<p data-tx-id="b22">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+extern int g_x;       // this extern is a forward declaration of a variable named g_x that is defined somewhere else
+extern const int g_y; // this extern is a forward declaration of a const variable named g_y that is defined somewhere else
+
+int main()
+{
+    std::cout &lt;&lt; g_x &lt;&lt; ' ' &lt;&lt; g_y &lt;&lt; '\n'; // prints 2 3
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b23">Here’s the definitions for those variables:</p>
+<p data-tx-id="b24">a.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// global variable definitions
+int g_x { 2 };              // non-constant globals have external linkage by default
+extern const int g_y { 3 }; // this extern gives g_y external linkage</code></pre>
+<p data-tx-id="b25">In the above example, <code>a.cpp</code> and <code>main.cpp</code> both reference the same global variable named <code>g_x</code>.  So even though <code>g_x</code> is defined and initialized in <code>a.cpp</code>, we are able to use its value in <code>main.cpp</code> via the forward declaration of <code>g_x</code>.</p>
+<p data-tx-id="b26">Note that the <code>extern</code> keyword has different meanings in different contexts.  In some contexts, <code>extern</code> means “give this variable external linkage”.  In other contexts, <code>extern</code> means “this is a forward declaration for an external variable that is defined somewhere else”.  Yes, this is confusing, so we summarize all of these usages in lesson <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- Scope, duration, and linkage summary</a>.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">Warning</p>
+<p data-tx-id="b28">If you want to define an uninitialized non-const global variable, do not use the extern keyword, otherwise C++ will think you’re trying to make a forward declaration for the variable.
+</p></div>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b29">Warning</p>
+<p data-tx-id="b30">Although constexpr variables can be given external linkage via the <code>extern</code> keyword, they can not be forward declared as constexpr.  This is because the compiler needs to know the value of the constexpr variable (at compile time). If that value is defined in some other file, the compiler has no visibility on what value was defined in that other file.</p>
+<p data-tx-id="b31">However, you can forward declare a constexpr variable as const, which the compiler will treat as a runtime const.  This isn’t particularly useful.
+</p></div>
+<p data-tx-id="b32">Note that function forward declarations don’t need the <code>extern</code> keyword -- the compiler is able to tell whether you’re defining a new function or making a forward declaration based on whether you supply a function body or not.  Variables forward declarations <em>do</em> need the <code>extern</code> keyword to help differentiate uninitialized variables definitions from variable forward declarations (they look otherwise identical):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// non-constant 
+int g_x;        // variable definition (no initializer)
+int g_x { 1 };  // variable definition (w/ initializer)
+extern int g_x; // forward declaration (no initializer)
+
+// constant
+extern const int g_y { 1 }; // variable definition (const requires initializers)
+extern const int g_y;       // forward declaration (no initializer)</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b33" style="clear: both">Avoid using <code>extern</code> on a non-const global variable with an initializer</p>
+<p data-tx-id="b34">The following two lines are semantically equivalent:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int g_x { 1 };        // extern by default
+extern int g_x { 1 }; // explicitly extern (may cause compiler warning)</code></pre>
+<p data-tx-id="b35">However, your compiler may issue a warning about the latter statement, even though it is technically valid.</p>
+<p data-tx-id="b36">Remember when we said compilers have the leeway to issue a diagnostic for things they find suspicious?  This is one of those cases.  Conventionally, <code>extern</code> is applied to a non-const variable when we want a forward declaration.  However, adding an initializer makes the statement a definition instead.  The compiler is telling you that something seems amiss.  To correct it, either remove the initializer (if you intended a forward declaration) or remove the <code>extern</code> (if you intended a definition).</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">Best practice</p>
+<p data-tx-id="b38">Only use <code>extern</code> for global variable forward declarations or const global variable definitions.<br/>
+Do not use <code>extern</code> for non-const global variable definitions (they are implicitly <code>extern</code>).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" style="clear: both">Quick summary</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Global variable forward declarations (extern w/ no initializer):
+extern int g_y;                 // forward declaration for non-constant global variable
+extern const int g_y;           // forward declaration for const global variable
+extern constexpr int g_y;       // not allowed: constexpr variables can't be forward declared
+
+// External global variable definitions (no extern)
+int g_x;                        // defines non-initialized external global variable (zero initialized by default)
+int g_x { 1 };                  // defines initialized external global variable
+
+// External const global variable definitions (extern w/ initializer)
+extern const int g_x { 2 };     // defines initialized const external global variable
+extern constexpr int g_x { 3 }; // defines initialized constexpr external global variable</code></pre>
+<p data-tx-id="b40">We provide a comprehensive summary in lesson <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- Scope, duration, and linkage summary</a>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b41" style="clear: both">Quiz time</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b42">Question #1</p>
+<p data-tx-id="b43">
+What’s the difference between a variable’s scope, duration, and linkage?  What kind of scope, duration, and linkage do global variables have?</p>
+<p data-tx-id="b44"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b45">Scope determines where a variable is accessible.  Duration determines when a variable is created and destroyed.  Linkage determines whether the variable can be exported to another file or not.</p>
+<p data-tx-id="b46">Global variables have global scope (a.k.a. file scope), which means they can be accessed from the point of declaration to the end of the file in which they are declared.</p>
+<p data-tx-id="b47">Global variables have static duration, which means they are created when the program is started, and destroyed when it ends.</p>
+<p data-tx-id="b48">Global variables can have either internal or external linkage, via the static and extern keywords respectively.
+</p></div>
+<p></p>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__why-non-const-global-variables-are-evil.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b49">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b50">
+<span class="nav-button-lesson-number">7.8</span>Why (non-const) global variables are evil
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b51">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__internal-linkage.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b52">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b53">
+<span class="nav-button-lesson-number">7.6</span>Internal linkage
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

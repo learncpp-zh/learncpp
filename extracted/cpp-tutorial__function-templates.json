@@ -1,0 +1,594 @@
+{
+  "filename": "cpp-tutorial__function-templates.html",
+  "title": "11.6 — Function templates",
+  "word_count": 2146,
+  "block_count": 73,
+  "translated_blocks": 73,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "11.6 — Function templates",
+      "en_html": "11.6 — Function templates",
+      "zh_html": "11.6 — 函数模板"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Let’s say you wanted to write a function to calculate the maximum of two numbers.  You might do so like this:",
+      "en_html": "Let’s say you wanted to write a function to calculate the maximum of two numbers.  You might do so like this:",
+      "zh_html": "假设你想编写一个函数来计算两个数中的较大值，可以这样写："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 44,
+      "en_text": "While the caller can pass different values into the function, the type of the parameters is fixed, so the caller can only pass in int values.  That means this function really only works well for integers (and types that can be promoted to int ).",
+      "en_html": "While the caller can pass different values into the function, the type of the parameters is fixed, so the caller can only pass in <code>int</code> values.  That means this function really only works well for integers (and types that can be promoted to <code>int</code>).",
+      "zh_html": "虽然调用方可以向函数传入不同的值，但参数类型是固定的，因此调用方只能传入 <code>int</code> 值。这意味着该函数实际上只适合整数（以及可以提升为 <code>int</code> 的类型）。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 43,
+      "en_text": "So what happens later when you want to find the max of two double values?  Because C++ requires us to specify the type of all function parameters, the solution is to create a new overloaded version of max with parameters of type double :",
+      "en_html": "So what happens later when you want to find the max of two <code>double</code> values?  Because C++ requires us to specify the type of all function parameters, the solution is to create a new overloaded version of <code>max</code> with parameters of type <code>double</code>:",
+      "zh_html": "如果以后想找出两个 <code>double</code> 值中的较大值呢？由于 C++ 要求我们指定所有函数参数的类型，解决方法是创建一个参数类型为 <code>double</code> 的重载版本 <code>max</code>："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Note that the code for the implementation of the double version of max is exactly the same as for the int version of max !  In fact, this implementation works for many different types: including int , double , long , long double , and even new types that you’ve created yourself (which we’ll cover how to do in future lessons).",
+      "en_html": "Note that the code for the implementation of the double version of <code>max</code> is exactly the same as for the int version of <code>max</code>!  In fact, this implementation works for many different types: including <code>int</code>, <code>double</code>, <code>long</code>, <code>long double</code>, and even new types that you’ve created yourself (which we’ll cover how to do in future lessons).",
+      "zh_html": "注意，<code>max</code> 的 double 版本实现代码与 int 版本的 <code>max</code> 完全相同！事实上，这个实现适用于许多不同类型，包括 <code>int</code>、<code>double</code>、<code>long</code>、<code>long double</code>，甚至你自己创建的新类型（后续课程会介绍如何创建）。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 83,
+      "en_text": "Having to create overloaded functions with the same implementation for each set of parameter types we want to support is a maintenance headache, a recipe for errors, and a clear violation of the DRY (don’t repeat yourself) principle.  There’s a less-obvious challenge here as well: a programmer who wishes to use the max function may wish to call it with an argument type that the author of the max did not anticipate (and thus did not write an overloaded function for).",
+      "en_html": "Having to create overloaded functions with the same implementation for each set of parameter types we want to support is a maintenance headache, a recipe for errors, and a clear violation of the DRY (don’t repeat yourself) principle.  There’s a less-obvious challenge here as well: a programmer who wishes to use the <code>max</code> function may wish to call it with an argument type that the author of the <code>max</code> did not anticipate (and thus did not write an overloaded function for).",
+      "zh_html": "为每组想支持的参数类型创建实现相同的重载函数，会使维护变得头疼、容易出错，并明显违反不要重复自己（DRY）原则。这里还有一个不太明显的挑战：想使用 <code>max</code> 函数的程序员可能希望用 <code>max</code> 的作者未预料到的实参类型调用它，而作者也就没有为这种类型编写重载函数。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 63,
+      "en_text": "What we are really missing is some way to write a single version of max that can work with arguments of any type (even types that may not have been anticipated when the code for max was written).  Normal functions are simply not up to the task here.  Fortunately, C++ supports another feature that was designed specifically to solve this kind of problem.",
+      "en_html": "What we are really missing is some way to write a single version of <code>max</code> that can work with arguments of any type (even types that may not have been anticipated when the code for <code>max</code> was written).  Normal functions are simply not up to the task here.  Fortunately, C++ supports another feature that was designed specifically to solve this kind of problem.",
+      "zh_html": "我们真正缺少的是一种方法：只写一个版本的 <code>max</code>，使它能够处理任何类型的实参，甚至包括编写 <code>max</code> 代码时没有预料到的类型。普通函数无法胜任此任务。幸运的是，C++ 支持另一项专门为解决这类问题而设计的功能。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Welcome to the world of C++ templates.",
+      "en_html": "Welcome to the world of C++ templates.",
+      "zh_html": "欢迎来到 C++ template 的世界。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Introduction to C++ templates",
+      "en_html": "Introduction to C++ templates",
+      "zh_html": "C++ template 简介"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 25,
+      "en_text": "In C++, the template system was designed to simplify the process of creating functions (or classes) that are able to work with different data types.",
+      "en_html": "In C++, the template system was designed to simplify the process of creating functions (or classes) that are able to work with different data types.",
+      "zh_html": "在 C++ 中，template 系统旨在简化创建能够处理不同数据类型的函数（或 class）的过程。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 89,
+      "en_text": "Instead of manually creating a bunch of mostly-identical functions or classes (one for each set of different types), we instead create a single template .  Just like a normal definition, a template definition describes what a function or class looks like.  Unlike a normal definition (where all types must be specified), in a template we can use one or more placeholder types.  A placeholder type represents some type that is not known at the time the template is defined, but that will be provided later (when the template is used).",
+      "en_html": "Instead of manually creating a bunch of mostly-identical functions or classes (one for each set of different types), we instead create a single <em>template</em>.  Just like a normal definition, a <strong>template</strong> definition describes what a function or class looks like.  Unlike a normal definition (where all types must be specified), in a template we can use one or more placeholder types.  A placeholder type represents some type that is not known at the time the template is defined, but that will be provided later (when the template is used).",
+      "zh_html": "我们不再手动创建一堆大体相同的函数或 class（针对每组不同类型各创建一份），而是创建一个<em>template</em>。与普通定义一样，<strong>template</strong> 定义描述函数或 class 的样子。与必须指定所有类型的普通定义不同，在 template 中可以使用一个或多个占位类型。占位类型代表定义 template 时尚未知晓、但稍后使用 template 时会提供的类型。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Once a template is defined, the compiler can use the template to generate as many overloaded functions (or classes) as needed, each using different actual types!",
+      "en_html": "Once a template is defined, the compiler can use the template to generate as many overloaded functions (or classes) as needed, each using different actual types!",
+      "zh_html": "定义 template 之后，编译器就可以根据需要使用它生成任意数量的重载函数（或 class），每个都使用不同的实际类型！"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 49,
+      "en_text": "The end result is the same -- we end up with a bunch of mostly-identical functions or classes (one for each set of different types).  But we only have to create and maintain a single template, and the compiler does all the hard work to create the rest for us.",
+      "en_html": "The end result is the same -- we end up with a bunch of mostly-identical functions or classes (one for each set of different types).  But we only have to create and maintain a single template, and the compiler does all the hard work to create the rest for us.",
+      "zh_html": "最终结果是相同的：我们会得到一堆大体相同的函数或针对每组不同类型各一份（class）。但我们只需创建和维护一个 template，其他繁重的创建工作都由编译器完成。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 24,
+      "en_text": "The compiler can use a single template to generate a family of related functions or classes, each using a different set of actual types.",
+      "en_html": "The compiler can use a single template to generate a family of related functions or classes, each using a different set of actual types.\n",
+      "zh_html": "编译器可以使用一个 template 生成一组相关函数或 class，每个都使用不同的一组实际类型。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Because the concept behind templates can be hard to describe in words, let’s try an analogy.",
+      "en_html": "Because the concept behind templates can be hard to describe in words, let’s try an analogy.",
+      "zh_html": "由于 template 背后的概念可能难以用语言描述，让我们来打个比方。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 160,
+      "en_text": "If you were to look up the word “template” in the dictionary, you’d find a definition that was similar to the following: “a template is a model that serves as a pattern for creating similar objects”.  One type of template that is very easy to understand is that of a stencil.  A stencil is a thin piece of material (such as a piece of cardboard or plastic) with a shape cut out of it (e.g. a happy face).  By placing the stencil on top of another object, then spraying paint through the hole, you can very quickly replicate the cut-out shape.  The stencil itself only needs to be created once, and then it can be reused as many times as desired, to create the cut out shape in as many different colors as you like.  Even better, the color of a shape made with the stencil doesn’t have to be determined until the stencil is actually used.",
+      "en_html": "If you were to look up the word “template” in the dictionary, you’d find a definition that was similar to the following: “a template is a model that serves as a pattern for creating similar objects”.  One type of template that is very easy to understand is that of a stencil.  A stencil is a thin piece of material (such as a piece of cardboard or plastic) with a shape cut out of it (e.g. a happy face).  By placing the stencil on top of another object, then spraying paint through the hole, you can very quickly replicate the cut-out shape.  The stencil itself only needs to be created once, and then it can be reused as many times as desired, to create the cut out shape in as many different colors as you like.  Even better, the color of a shape made with the stencil doesn’t have to be determined until the stencil is actually used.",
+      "zh_html": "如果在词典中查找“template”一词，你会找到类似这样的定义：“template 是用作创建相似对象的模式的模型。”一种很容易理解的 template 是镂空模版。镂空模版是一片薄材料（如硬纸板或塑料），上面裁出一个形状（例如笑脸）。将模版放在另一个物体上，再通过镂空处喷漆，就可以非常快速地复制这个形状。模版本身只需制作一次，之后可以根据需要反复使用，以任意不同颜色制作该形状。更好的是，用模版制作的形状的颜色不必在实际使用模版之前确定。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 58,
+      "en_text": "A template is essentially a stencil for creating functions or classes.  We create the template (our stencil) once, and then we can use it as many times as needed, to stencil out a function or class for a specific set of actual types.  Those actual types don’t need to be determined until the template is actually used.",
+      "en_html": "A template is essentially a stencil for creating functions or classes.  We create the template (our stencil) once, and then we can use it as many times as needed, to stencil out a function or class for a specific set of actual types.  Those actual types don’t need to be determined until the template is actually used.\n",
+      "zh_html": "template 本质上就是创建函数或 class 的镂空模版。我们只创建一次模版（template），然后可以根据需要反复使用它，为特定的一组实际类型制作函数或 class。这些实际类型不必在实际使用 template 之前确定。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 85,
+      "en_text": "Because the actual types aren’t determined until the template is used in a program (not when the template is written), the author of the template doesn’t have to try to anticipate all of the actual types that might be used.  This means template code can be used with types that didn’t even exist when the template was written!  We’ll see how this comes in handy later, when we start exploring the C++ standard library, which is absolutely full of template code!",
+      "en_html": "Because the actual types aren’t determined until the template is used in a program (not when the template is written), the author of the template doesn’t have to try to anticipate all of the actual types that might be used.  This means template code can be used with types that didn’t even exist when the template was written!  We’ll see how this comes in handy later, when we start exploring the C++ standard library, which is absolutely full of template code!",
+      "zh_html": "由于实际类型直到程序使用 template 时才确定（而不是编写 template 时），template 作者不必尝试预见可能使用的所有实际类型。这意味着 template 代码可以用于编写 template 时甚至还不存在的类型！之后开始探索充满 template 代码的 C++ 标准库时，我们会看到这有多方便。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Templates can work with types that didn’t even exist when the template was written.  This helps make template code both flexible and future proof!",
+      "en_html": "Templates can work with types that didn’t even exist when the template was written.  This helps make template code both flexible and future proof!\n",
+      "zh_html": "template 可以用于编写 template 时甚至还不存在的类型。这有助于让 template 代码同时具备灵活性和面向未来的适应性！"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 39,
+      "en_text": "In the rest of this lesson, we’ll introduce and explore how to create function templates, and describe how they work in more detail.  We’ll save discussion of class templates until after we’ve covered what classes are.",
+      "en_html": "In the rest of this lesson, we’ll introduce and explore how to create function templates, and describe how they work in more detail.  We’ll save discussion of class templates until after we’ve covered what classes are.",
+      "zh_html": "本课剩余部分将介绍如何创建函数模板，并更详细地描述其工作方式。等介绍完 class 是什么之后，再讨论 class template。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Function templates",
+      "en_html": "Function templates",
+      "zh_html": "函数 template"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 69,
+      "en_text": "A function template is a function-like definition that is used to generate one or more overloaded functions, each with a different set of actual types.  This is what will allow us to create functions that can work with many different types.  The initial function template that is used to generate other functions is called the primary template , and the functions generated from the primary template are called instantiated functions .",
+      "en_html": "A <strong>function template</strong> is a function-like definition that is used to generate one or more overloaded functions, each with a different set of actual types.  This is what will allow us to create functions that can work with many different types.  The initial function template that is used to generate other functions is called the <strong>primary template</strong>, and the functions generated from the primary template are called <strong>instantiated functions</strong>.",
+      "zh_html": "<strong>函数模板</strong> 是类似函数的定义，用于生成一个或多个重载函数，每个函数使用不同的一组实际类型。这使我们能够创建适用于多种不同类型的函数。用于生成其他函数的初始函数模板称为 <strong>primary template</strong>，从 primary template 生成的函数称为<strong>实例化函数（instantiated functions）</strong>。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 46,
+      "en_text": "When we create a primary function template, we use placeholder types (technically called type template parameters , informally called template types ) for any parameter types, return types, or types used in the function body that we want to be specified later, by the user of the template.",
+      "en_html": "When we create a primary function template, we use <strong>placeholder types</strong> (technically called <strong>type template parameters</strong>, informally called <strong>template types</strong>) for any parameter types, return types, or types used in the function body that we want to be specified later, by the user of the template.",
+      "zh_html": "创建 primary 函数 template 时，对于希望稍后由 template 使用者指定的参数类型、返回类型或函数体中使用的类型，我们使用<strong>占位类型（placeholder types）</strong>，其正式名称为 <strong>type 模板参数</strong>，非正式名称为 <strong>template types</strong>。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 8,
+      "en_text": "C++ supports 3 different kinds of template parameters:",
+      "en_html": "C++ supports 3 different kinds of template parameters:",
+      "zh_html": "C++ 支持三种不同的模板参数："
+    },
+    {
+      "id": "b28",
+      "tag": "li",
+      "words": 10,
+      "en_text": "Type template parameters (where the template parameter represents a type).",
+      "en_html": "Type template parameters (where the template parameter represents a type).\n",
+      "zh_html": "type 模板参数（template parameter 表示一个类型）。"
+    },
+    {
+      "id": "b29",
+      "tag": "li",
+      "words": 11,
+      "en_text": "Non-type template parameters (where the template parameter represents a constexpr value).",
+      "en_html": "Non-type template parameters (where the template parameter represents a constexpr value).\n",
+      "zh_html": "non-type 模板参数（template parameter 表示一个 constexpr 值）。"
+    },
+    {
+      "id": "b30",
+      "tag": "li",
+      "words": 10,
+      "en_text": "Template template parameters (where the template parameter represents a template).",
+      "en_html": "Template template parameters (where the template parameter represents a template).\n",
+      "zh_html": "template 模板参数（template parameter 表示一个 template）。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Type template parameters are by far the most common, so we’ll focus on those first.  We’ll also discuss non-type template parameters, which are seeing increased usage in modern C++.",
+      "en_html": "Type template parameters are by far the most common, so we’ll focus on those first.  We’ll also discuss non-type template parameters, which are seeing increased usage in modern C++.\n",
+      "zh_html": "type 模板参数最为常见，因此我们先重点介绍它。我们还会讨论在现代 C++ 中使用越来越多的 non-type 模板参数。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Function templates are something that is best taught by example, so let’s convert our normal max(int, int) function from the example above into a function template.  It’s surprisingly easy, and we’ll explain what’s happening along the way.",
+      "en_html": "Function templates are something that is best taught by example, so let’s convert our normal <code>max(int, int)</code> function from the example above into a function template.  It’s surprisingly easy, and we’ll explain what’s happening along the way.",
+      "zh_html": "函数模板最适合通过示例学习，因此让我们将上面示例中的普通 <code>max(int, int)</code> 函数转换为函数模板。这出乎意料地简单，我们会一边操作一边解释发生了什么。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Creating a max() function template",
+      "en_html": "Creating a <code>max()</code> function template",
+      "zh_html": "创建 <code>max()</code> 函数模板"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Here’s the int version of max() again:",
+      "en_html": "Here’s the <code>int</code> version of <code>max()</code> again:",
+      "zh_html": "再次展示 <code>max()</code> 的 <code>int</code> 版本："
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Note that we use type int three times in this function: once for parameter x , once for parameter y , and once for the return type of the function.",
+      "en_html": "Note that we use type <code>int</code> three times in this function: once for parameter <code>x</code>, once for parameter <code>y</code>, and once for the return type of the function.",
+      "zh_html": "注意这个函数中使用了三次 <code>int</code> 类型：参数 <code>x</code> 一次，参数 <code>y</code> 一次，函数返回类型一次。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 59,
+      "en_text": "To create a function template for max() , we’re going to do two things.  First, we’re going to replace any actual types that we want to be specified later with type template parameters.  In this case, because we have only one type that needs replacing ( int ), we only need one type template parameter (which we’ll call T ):",
+      "en_html": "To create a function template for <code>max()</code>, we’re going to do two things.  First, we’re going to replace any actual types that we want to be specified later with type template parameters.  In this case, because we have only one type that needs replacing (<code>int</code>), we only need one type template parameter (which we’ll call <code>T</code>):",
+      "zh_html": "创建 <code>max()</code> 函数模板时，我们要做两件事。首先，用 type 模板参数替换希望稍后指定的所有实际类型。这里由于只有一个需要替换的类型（<code>int</code>），所以只需要一个 type 模板参数（命名为 <code>T</code>）："
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Here’s our new function that uses a single template type, where all occurrences of actual type int have been replaced with type template parameter T :",
+      "en_html": "Here’s our new function that uses a single template type, where all occurrences of actual type <code>int</code> have been replaced with type template parameter <code>T</code> :",
+      "zh_html": "下面是使用单一 template 类型的新函数，其中实际类型 <code>int</code> 的所有出现都被替换为 type 模板参数 <code>T</code>："
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 30,
+      "en_text": "This is a good start -- however, it won’t compile because the compiler doesn’t know what T is!  And this is still a normal function, not a function template.",
+      "en_html": "This is a good start -- however, it won’t compile because the compiler doesn’t know what <code>T</code> is!  And this is still a normal function, not a function template.",
+      "zh_html": "这是一个好的开始——但代码无法编译，因为编译器不知道 <code>T</code> 是什么！而且这仍然是一个普通函数，不是函数模板。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 80,
+      "en_text": "Second, we’re going to tell the compiler that this is a template, and that T is a type template parameter that is a placeholder for any type.  Both of these are done using a template parameter declaration , which defines any template parameters that will be subsequently used.  The scope of a template parameter declaration is strictly limited to the function template (or class template) that follows.  Therefore, each function template or class template needs its own template parameter declaration.",
+      "en_html": "Second, we’re going to tell the compiler that this is a template, and that <code>T</code> is a type template parameter that is a placeholder for any type.  Both of these are done using a <strong>template parameter declaration</strong>, which defines any template parameters that will be subsequently used.  The scope of a template parameter declaration is strictly limited to the function template (or class template) that follows.  Therefore, each function template or class template needs its own template parameter declaration.",
+      "zh_html": "其次，要告诉编译器这是一个 template，而 <code>T</code> 是可代表任意类型的 type 模板参数。这两件事都通过<strong>模板参数声明（template parameter declaration）</strong>完成，它定义了随后将使用的模板参数。模板参数声明的作用域严格限制在紧随其后的函数模板（或 class template）内。因此，每个函数模板或 class template 都需要自己的模板参数声明。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 62,
+      "en_text": "In our template parameter declaration, we start with the keyword template , which tells the compiler that we’re creating a template.  Next, we specify all of the template parameters that our template will use inside angled brackets ( <> ).  For each type template parameter, we use the keyword typename (preferred) or class , followed by the name of the type template parameter (e.g. T ).",
+      "en_html": "In our template parameter declaration, we start with the keyword <code>template</code>, which tells the compiler that we’re creating a template.  Next, we specify all of the template parameters that our template will use inside angled brackets (<code>&lt;&gt;</code>).  For each type template parameter, we use the keyword <code>typename</code> (preferred) or <code>class</code>, followed by the name of the type template parameter (e.g. <code>T</code>).",
+      "zh_html": "在模板参数声明中，我们以关键字 <code>template</code> 开头，告诉编译器正在创建一个 template。接着，在尖括号（<code>&lt;&gt;</code>）内指定 template 将使用的所有模板参数。对于每个 type 模板参数，使用关键字 <code>typename</code>（推荐）或 <code>class</code>，后跟 type 模板参数的名称（例如 <code>T</code>）。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 21,
+      "en_text": "We discuss how to create function templates with multiple template types in lesson 11.8 -- Function templates with multiple template types .",
+      "en_html": "We discuss how to create function templates with multiple template types in lesson <a href=\"cpp-tutorial__function-templates-with-multiple-template-types.html\">11.8 -- Function templates with multiple template types</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__function-templates-with-multiple-template-types.html\">11.8 课——具有多个 template 类型的函数 template</a> 中讨论如何创建具有多个 template 类型的函数模板。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 62,
+      "en_text": "There is no difference between the typename and class keywords in this context.  You will often see people use the class keyword since it was introduced into the language earlier.  However, we prefer the newer typename keyword, because it makes it clearer that the type template parameter can be replaced by any type (such as a fundamental type), not just class types.",
+      "en_html": "There is no difference between the <code>typename</code> and <code>class</code> keywords in this context.  You will often see people use the <code>class</code> keyword since it was introduced into the language earlier.  However, we prefer the newer <code>typename</code> keyword, because it makes it clearer that the type template parameter can be replaced by any type (such as a fundamental type), not just class types.\n",
+      "zh_html": "在此上下文中，<code>typename</code> 和 <code>class</code> 关键字没有区别。你经常会看到人们使用 <code>class</code> 关键字，因为它更早被引入语言。但我们更喜欢较新的 <code>typename</code> 关键字，因为它更清楚地表明 type 模板参数可以被任何类型（例如 fundamental type）替换，而不仅限于 class 类型。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Believe it or not, we’re done!  We have created a template version of our max() function that can accept arguments of different types.",
+      "en_html": "Believe it or not, we’re done!  We have created a template version of our <code>max()</code> function that can accept arguments of different types.",
+      "zh_html": "信不信由你，我们已经完成了！我们创建了 <code>max()</code> 函数的 template 版本，可以接受不同类型的实参。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 32,
+      "en_text": "In the next lesson, we’ll look at how we use our max function template to generate one or more max() functions with parameters of different types and actually call those functions.",
+      "en_html": "In the next lesson, we’ll look at how we use our <code>max</code> function template to generate one or more <code>max()</code> functions with parameters of different types and actually call those functions.",
+      "zh_html": "下一课，我们将看看如何使用 <code>max</code> 函数模板生成一个或多个参数类型不同的 <code>max()</code> 函数，并实际调用这些函数。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Naming template parameters",
+      "en_html": "Naming template parameters",
+      "zh_html": "模板参数的命名"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 49,
+      "en_text": "Much like we often use a single letter for variable names used in trivial situations (e.g. x ), it’s conventional to use a single capital letter (starting with T ) when the template parameter is used in a trivial or obvious way.  For example, in our max function template:",
+      "en_html": "Much like we often use a single letter for variable names used in trivial situations (e.g. <code>x</code>), it’s conventional to use a single capital letter (starting with <code>T</code>) when the template parameter is used in a trivial or obvious way.  For example, in our <code>max</code> function template:",
+      "zh_html": "与我们经常在简单场景中为变量使用单字母名称（如 <code>x</code>）类似，当模板参数的用途简单或显而易见时，惯例是使用一个大写字母命名（从 <code>T</code> 开始）。例如，在我们的 <code>max</code> 函数模板中："
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 42,
+      "en_text": "We don’t need to give T a complex name, because it’s obviously just a placeholder type for the values being compared, and T can be any type that can be compared (such as int , double , or char , but not nullptr ).",
+      "en_html": "We don’t need to give <code>T</code> a complex name, because it’s obviously just a placeholder type for the values being compared, and <code>T</code> can be any type that can be compared (such as <code>int</code>, <code>double</code>, or <code>char</code>, but not <code>nullptr</code>).",
+      "zh_html": "我们不需要给 <code>T</code> 起复杂的名称，因为显然它只是被比较的值的占位类型，而 <code>T</code> 可以是任何可比较的类型（如 <code>int</code>、<code>double</code> 或 <code>char</code>，但不能是 <code>nullptr</code>）。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Our function templates will generally use this naming convention.",
+      "en_html": "Our function templates will generally use this naming convention.",
+      "zh_html": "我们的函数模板一般会使用这种命名约定。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 24,
+      "en_text": "If a type template parameter has a non-obvious usage or specific requirements that must be met, there are two common conventions for such names:",
+      "en_html": "If a type template parameter has a non-obvious usage or specific requirements that must be met, there are two common conventions for such names:",
+      "zh_html": "如果 type 模板参数的用途不明显，或必须满足特定要求，通常有两种命名约定："
+    },
+    {
+      "id": "b52",
+      "tag": "li",
+      "words": 15,
+      "en_text": "Starting with a capital letter (e.g. Allocator ).  The standard library uses this naming convention.",
+      "en_html": "Starting with a capital letter (e.g. <code>Allocator</code>).  The standard library uses this naming convention.\n",
+      "zh_html": "以大写字母开头（如 <code>Allocator</code>）。标准库使用这种命名约定。"
+    },
+    {
+      "id": "b53",
+      "tag": "li",
+      "words": 27,
+      "en_text": "Prefixed with a T , then starting with a capital letter (e.g. TAllocator ).  This makes it easier to see that the type is a type template parameter.",
+      "en_html": "Prefixed with a <code>T</code>, then starting with a capital letter (e.g. <code>TAllocator</code>).  This makes it easier to see that the type is a type template parameter.\n",
+      "zh_html": "以 <code>T</code> 为前缀，再以大写字母开头（如 <code>TAllocator</code>）。这样更容易看出该类型是 type 模板参数。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Which you choose is a matter of personal preference.",
+      "en_html": "Which you choose is a matter of personal preference.",
+      "zh_html": "选择哪一种取决于个人喜好。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 17,
+      "en_text": "As an example, the standard library has an overload of std::max() that is declared like this:",
+      "en_html": "As an example, the standard library has an overload of <code>std::max()</code> that is declared like this:",
+      "zh_html": "例如，标准库中有一个 <code>std::max()</code> overload，声明如下："
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 49,
+      "en_text": "Because a and b are of type T , we know that we don’t care what type a and b are -- they can be any type.  Because comp has type Compare , we know that comp must be a type that meets the requirements for a Compare (whatever that is).",
+      "en_html": "Because <code>a</code> and <code>b</code> are of type <code>T</code>, we know that we don’t care what type <code>a</code> and <code>b</code> are -- they can be any type.  Because <code>comp</code> has type <code>Compare</code>, we know that <code>comp</code> must be a type that meets the requirements for a <code>Compare</code> (whatever that is).",
+      "zh_html": "由于 <code>a</code> 和 <code>b</code> 的类型是 <code>T</code>，我们知道不必关心 <code>a</code> 和 <code>b</code> 的具体类型——它们可以是任意类型。由于 <code>comp</code> 的类型是 <code>Compare</code>，我们知道 <code>comp</code> 必须是满足 <code>Compare</code> 要求的类型，无论这些要求是什么。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 53,
+      "en_text": "When a function template is instantiated, the compiler replaces the template parameters with the template arguments and then compiles the resulting instantiated function.  Whether the function compiles depends on how the object(s) of each type are used within the function.  Therefore, the requirements for a given template parameter are essentially implicitly defined.",
+      "en_html": "When a function template is instantiated, the compiler replaces the template parameters with the template arguments and then compiles the resulting instantiated function.  Whether the function compiles depends on how the object(s) of each type are used within the function.  Therefore, the requirements for a given template parameter are essentially implicitly defined.",
+      "zh_html": "实例化函数模板时，编译器会用模板实参替换模板参数，然后编译生成的实例化函数。函数是否能够编译取决于各类型的对象在函数中如何使用。因此，给定模板参数的要求实际上是隐式定义的。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 76,
+      "en_text": "Because it can be hard to infer requirements from how objects of the type are used, this is one of those areas where it is useful to consult technical documentation, which should explicitly state the requirements.  For example, if we want to know what the requirements for a Compare are, we can look up the documentation for std::max (e.g. see https://en.cppreference.com/w/cpp/algorithm/max ) and it should be listed there.",
+      "en_html": "Because it can be hard to infer requirements from how objects of the type are used, this is one of those areas where it is useful to consult technical documentation, which should explicitly state the requirements.  For example, if we want to know what the requirements for a <code>Compare</code> are, we can look up the documentation for <code>std::max</code> (e.g. see <a href=\"https://en.cppreference.com/w/cpp/algorithm/max\">https://en.cppreference.com/w/cpp/algorithm/max</a>) and it should be listed there.\n",
+      "zh_html": "由于从对象的使用方式推断类型要求可能很困难，这时查阅应当明确列出要求的技术文档就很有帮助。例如，如果想知道 <code>Compare</code> 的要求，可以查阅 <code>std::max</code> 的文档（如 <a href=\"https://en.cppreference.com/w/cpp/algorithm/max\">https://en.cppreference.com/w/cpp/algorithm/max</a>），其中应列出这些要求。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Use a single capital letter starting with T (e.g. T , U , V , etc…) to name type template parameters that are used in trivial or obvious ways and represent “any reasonable type”.",
+      "en_html": "Use a single capital letter starting with <code>T</code> (e.g. <code>T</code>, <code>U</code>, <code>V</code>, etc…) to name type template parameters that are used in trivial or obvious ways and represent “any reasonable type”.",
+      "zh_html": "对于用途简单或显而易见、表示“任何合理类型”的 type 模板参数，使用从 <code>T</code> 开始的单个大写字母（如 <code>T</code>、<code>U</code>、<code>V</code> 等）命名。"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 28,
+      "en_text": "If the type template parameter has a non-obvious usage or specific requirements that must be met, then a more descriptive name is warranted (e.g. Allocator or TAllocator ).",
+      "en_html": "If the type template parameter has a non-obvious usage or specific requirements that must be met, then a more descriptive name is warranted (e.g. <code>Allocator</code> or <code>TAllocator</code>).\n",
+      "zh_html": "如果 type 模板参数的用途不明显，或必须满足特定要求，则应使用更具描述性的名称（如 <code>Allocator</code> 或 <code>TAllocator</code>）。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 1"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Describe why construction blueprints are a type of template.",
+      "en_html": "Describe why construction blueprints are a type of template.",
+      "zh_html": "说明为什么建筑蓝图是一种 template。"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 69,
+      "en_text": "The construction blueprint itself is just a piece of paper that describes how to construct a building.  Using the blueprint, construction crews can quickly erect many buildings with an identical structure.  However, the specific material types used for each building can vary (e.g. what type of material is used for the siding of the building), and don’t need to be determined until the buildings are actually built.",
+      "en_html": "The construction blueprint itself is just a piece of paper that describes how to construct a building.  Using the blueprint, construction crews can quickly erect many buildings with an identical structure.  However, the specific material types used for each building can vary (e.g. what type of material is used for the siding of the building), and don’t need to be determined until the buildings are actually built.\n",
+      "zh_html": "建筑蓝图本身只是一张描述如何建造建筑物的纸。使用蓝图，施工队可以快速建造许多结构相同的建筑。但每栋建筑使用的具体材料类型可能不同（例如建筑外墙使用的材料），而且不必在实际建造之前确定。"
+    },
+    {
+      "id": "b68",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b69",
+      "tag": "div",
+      "words": 5,
+      "en_text": "11.7 Function template instantiation",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">11.7</span>Function template instantiation\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">11.7</span>函数模板的实例化"
+    },
+    {
+      "id": "b70",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b71",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b72",
+      "tag": "div",
+      "words": 4,
+      "en_text": "11.5 Default arguments",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">11.5</span>Default arguments\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">11.5</span>默认实参"
+    }
+  ]
+}

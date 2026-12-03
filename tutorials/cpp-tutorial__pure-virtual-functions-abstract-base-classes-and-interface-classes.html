@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>25.7 — 纯虚函数、抽象基类与接口类 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/pure-virtual-functions-abstract-base-classes-and-interface-classes/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">25.7 — 纯虚函数、抽象基类与接口类</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1"><strong>Pure virtual（abstract）函数与 abstract 基类</strong></p>
+<p data-tx-id="b2">到目前为止，我们编写的所有虚函数都有函数体，即有定义。但 C++ 允许创建一种特殊的虚函数，称为 <strong>pure 虚函数</strong>（或 <strong>abstract 函数</strong>），它完全没有函数体！Pure 虚函数只是一个占位符，旨在由派生类重新定义。</p>
+<p data-tx-id="b3">要创建 pure 虚函数，无需定义函数体，只需将函数赋值为 0。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
+
+class Base
+{
+public:
+    std::string_view sayHi() const { return "Hi"; } // a normal non-virtual function    
+
+    virtual std::string_view getName() const { return "Base"; } // a normal virtual function
+
+    virtual int getValue() const = 0; // a pure virtual function
+
+    int doSomething() = 0; // Compile error: can not set non-virtual functions to 0
+};</code></pre>
+<p data-tx-id="b4">向 class 添加 pure 虚函数，实际上是在说：“由 derived class 负责实现这个函数。”</p>
+<p data-tx-id="b5">使用 pure 虚函数有两个主要后果。首先，任何具有一个或多个 pure 虚函数的 class 都会成为 <strong>abstract 基类</strong>，这意味着它不能被实例化！想想如果能够创建 Base 实例会发生什么：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    Base base {}; // We can't instantiate an abstract base class, but for the sake of example, pretend this was allowed
+    base.getValue(); // what would this do?
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">由于 getValue() 没有定义，base.getValue() 会解析到哪里？</p>
+<p data-tx-id="b7">其次，任何派生类都必须为该函数定义函数体，否则该派生类也会被视为 abstract 基类。</p>
+<p data-tx-id="b8"><strong>Pure 虚函数示例</strong></p>
+<p data-tx-id="b9">来看一个使用 pure 虚函数的例子。在前面的课程中，我们编写了简单的 Animal 基类，并从它派生出 Cat 和 Dog class。之前的代码如下：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Animal
+{
+protected:
+    std::string m_name {};
+
+    // We're making this constructor protected because
+    // we don't want people creating Animal objects directly,
+    // but we still want derived classes to be able to use it.
+    Animal(std::string_view name)
+        : m_name{ name }
+    {
+    }
+
+public:
+    const std::string&amp; getName() const { return m_name; }
+    virtual std::string_view speak() const { return "???"; }
+    
+    virtual ~Animal() = default;
+};
+
+class Cat: public Animal
+{
+public:
+    Cat(std::string_view name)
+        : Animal{ name }
+    {
+    }
+
+    std::string_view speak() const override { return "Meow"; }
+};
+
+class Dog: public Animal
+{
+public:
+    Dog(std::string_view name)
+        : Animal{ name }
+    {
+    }
+
+    std::string_view speak() const override { return "Woof"; }
+};</code></pre>
+<p data-tx-id="b10">我们通过将构造函数设为 protected，阻止别人分配 Animal 类型的对象。但仍然可以创建不重新定义 speak() 函数的派生类。</p>
+<p data-tx-id="b11">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Animal
+{
+protected:
+    std::string m_name {};
+
+    // We're making this constructor protected because
+    // we don't want people creating Animal objects directly,
+    // but we still want derived classes to be able to use it.
+    Animal(std::string_view name)
+        : m_name{ name }
+    {
+    }
+
+public:
+    const std::string&amp; getName() const { return m_name; }
+    virtual std::string_view speak() const { return "???"; }
+    
+    virtual ~Animal() = default;
+};
+
+class Cow : public Animal
+{
+public:
+    Cow(std::string_view name)
+        : Animal{ name }
+    {
+    }
+
+    // We forgot to redefine speak
+};
+
+int main()
+{
+    Cow cow{"Betsy"};
+    std::cout &lt;&lt; cow.getName() &lt;&lt; " says " &lt;&lt; cow.speak() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">这会打印：</p>
+<pre>Betsy says ???
+</pre>
+<p data-tx-id="b13">发生了什么？我们忘记重新定义 speak() 函数，因此 cow.Speak() 解析为 Animal.speak()，这不是我们想要的。</p>
+<p data-tx-id="b14">解决这个问题的更好方法是使用 pure 虚函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Animal // This Animal is an abstract base class
+{
+protected:
+    std::string m_name {};
+
+public:
+    Animal(std::string_view name)
+        : m_name{ name }
+    {
+    }
+
+    const std::string&amp; getName() const { return m_name; }
+    virtual std::string_view speak() const = 0; // note that speak is now a pure virtual function
+    
+    virtual ~Animal() = default;
+};</code></pre>
+<p data-tx-id="b15">这里有几点需要注意。首先，speak() 现在是 pure 虚函数。这意味着 Animal 现在是 abstract 基类，不能实例化。因此，不再需要将构造函数设为 protected，虽然这样做也无妨。其次，由于 Cow class 派生自 Animal，而我们没有定义 Cow::speak()，Cow 也是 abstract 基类。现在尝试编译以下代码时：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Animal // This Animal is an abstract base class
+{
+protected:
+    std::string m_name {};
+
+public:
+    Animal(std::string_view name)
+        : m_name{ name }
+    {
+    }
+
+    const std::string&amp; getName() const { return m_name; }
+    virtual std::string_view speak() const = 0; // note that speak is now a pure virtual function
+    
+    virtual ~Animal() = default;
+};
+
+class Cow: public Animal
+{
+public:
+    Cow(std::string_view name)
+        : Animal{ name }
+    {
+    }
+
+    // We forgot to redefine speak
+};
+
+int main()
+{
+    Cow cow{ "Betsy" };
+    std::cout &lt;&lt; cow.getName() &lt;&lt; " says " &lt;&lt; cow.speak() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b16">编译器会报错，因为 Cow 是 abstract 基类，不能创建 abstract 基类的实例：</p>
+<pre>prog.cc:35:9: error: variable type 'Cow' is an abstract class
+   35 |     Cow cow{ "Betsy" };
+      |         ^
+prog.cc:17:30: note: unimplemented pure virtual method 'speak' in 'Cow'
+   17 |     virtual std::string_view speak() const = 0; // note that speak is now a pure virtual function
+      |                              ^
+</pre>
+<p data-tx-id="b17">这告诉我们，只有 Cow 为 speak() 提供函数体，才能实例化 Cow。</p>
+<p data-tx-id="b18">现在就这样做：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Animal // This Animal is an abstract base class
+{
+protected:
+    std::string m_name {};
+
+public:
+    Animal(std::string_view name)
+        : m_name{ name }
+    {
+    }
+
+    const std::string&amp; getName() const { return m_name; }
+    virtual std::string_view speak() const = 0; // note that speak is now a pure virtual function
+    
+    virtual ~Animal() = default;
+};
+
+class Cow: public Animal
+{
+public:
+    Cow(std::string_view name)
+        : Animal(name)
+    {
+    }
+
+    std::string_view speak() const override { return "Moo"; }
+};
+
+int main()
+{
+    Cow cow{ "Betsy" };
+    std::cout &lt;&lt; cow.getName() &lt;&lt; " says " &lt;&lt; cow.speak() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">现在程序能够编译，并打印：</p>
+<pre>Betsy says Moo
+</pre>
+<p data-tx-id="b20">当希望将函数放在基类中，但只有派生类知道它应该返回什么时，pure 虚函数很有用。Pure 虚函数使基类不能实例化，并强制派生类在实例化之前定义这些函数。这有助于确保派生类不会忘记重新定义基类期望它们定义的函数。</p>
+<p data-tx-id="b21">与普通虚函数一样，可以使用基类的引用或指针调用 pure 虚函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    Cow cow{ "Betsy" };
+    Animal&amp; a{ cow };
+
+    std::cout &lt;&lt; a.speak(); // resolves to Cow::speak(), prints "Moo"
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">在上例中，<code>a.speak()</code> 通过虚函数 resolution 解析为 <code>Cow::speak()</code>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">提醒</p>
+<p data-tx-id="b24">任何具有 pure 虚函数的 class 也应具有 virtual 析构函数。</p></div>
+<p data-tx-id="b25"><strong>带定义的 pure 虚函数</strong></p>
+<p data-tx-id="b26">实际上，我们可以创建具有定义的 pure 虚函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Animal // This Animal is an abstract base class
+{
+protected:
+    std::string m_name {};
+
+public:
+    Animal(std::string_view name)
+        : m_name{ name }
+    {
+    }
+
+    const std::string&amp; getName() { return m_name; }
+    virtual std::string_view speak() const = 0; // The = 0 means this function is pure virtual
+    
+    virtual ~Animal() = default;
+};
+
+std::string_view Animal::speak() const  // even though it has a definition
+{
+    return "buzz";
+}</code></pre>
+<p data-tx-id="b27">在这种情况下，由于 “= 0”，speak() 仍被视为 pure 虚函数，即使已经提供了定义；Animal 仍被视为 abstract 基类，因此不能实例化。任何继承 Animal 的 class 都需要为 speak() 提供自己的定义，否则也会被视为 abstract 基类。</p>
+<p data-tx-id="b28">为 pure 虚函数提供定义时，必须单独提供该定义，而不能使用 inline 形式。</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b29">针对 Visual Studio 用户</p>
+<p data-tx-id="b30">Visual Studio 允许 pure 虚函数的声明同时作为定义，例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">virtual std::string_view speak() const = 0
+{
+  return "buzz";
+}</code></pre>
+<p data-tx-id="b31">这不符合 C++ 标准，并且无法禁用。</p></div>
+<p data-tx-id="b32">当希望基类为函数提供默认实现，同时仍强制所有派生类提供自己的实现时，这种模式很有用。不过，如果派生类满意基类提供的默认实现，可以直接调用基类的实现。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+class Animal // This Animal is an abstract base class
+{
+protected:
+    std::string m_name {};
+
+public:
+    Animal(std::string_view name)
+        : m_name(name)
+    {
+    }
+
+    const std::string&amp; getName() const { return m_name; }
+    virtual std::string_view speak() const = 0; // note that speak is a pure virtual function
+    
+    virtual ~Animal() = default;
+};
+
+std::string_view Animal::speak() const
+{
+    return "buzz"; // some default implementation
+}
+
+class Dragonfly: public Animal
+{
+
+public:
+    Dragonfly(std::string_view name)
+        : Animal{name}
+    {
+    }
+
+    std::string_view speak() const override// this class is no longer abstract because we defined this function
+    {
+        return Animal::speak(); // use Animal's default implementation
+    }
+};
+
+int main()
+{
+    Dragonfly dfly{"Sally"};
+    std::cout &lt;&lt; dfly.getName() &lt;&lt; " says " &lt;&lt; dfly.speak() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b33">上述代码打印：</p>
+<pre>Sally says buzz
+</pre>
+<p data-tx-id="b34">这种能力并不常用。</p>
+<p data-tx-id="b35">析构函数可以设为 pure virtual，但必须提供定义，以便销毁 derived 对象时能够调用它。</p>
+<p data-tx-id="b36"><strong>Interface class</strong></p>
+<p data-tx-id="b37"><strong>Interface class</strong> 是没有成员变量，且<em>所有</em>函数都是 pure virtual 的 class！当希望定义派生类必须实现的功能，却将实现细节完全交由派生类决定时，interface 很有用。</p>
+<p data-tx-id="b38">Interface class 的名称通常以 I 开头。下面是一个 interface class 示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
+
+class IErrorLog
+{
+public:
+    virtual bool openLog(std::string_view filename) = 0;
+    virtual bool closeLog() = 0;
+
+    virtual bool writeError(std::string_view errorMessage) = 0;
+
+    virtual ~IErrorLog() {} // make a virtual destructor in case we delete an IErrorLog pointer, so the proper derived destructor is called
+};</code></pre>
+<p data-tx-id="b39">任何继承 IErrorLog 的 class 都必须提供全部三个函数的实现才能实例化。可以派生一个名为 FileErrorLog 的 class，其中 openLog() 打开磁盘文件，closeLog() 关闭文件，writeError() 将消息写入文件。也可以派生另一个名为 ScreenErrorLog 的 class，其中 openLog() 和 closeLog() 不做任何事情，writeError() 则在屏幕的弹出消息框中打印消息。</p>
+<p data-tx-id="b40">现在假设需要编写使用错误日志的代码。如果代码直接包含 FileErrorLog 或 ScreenErrorLog，就实际上只能使用对应类型的错误日志，至少不重写程序无法改变。例如，下面的函数实际上强制 mySqrt() 的调用方使用 FileErrorLog，这可能符合也可能不符合他们的需求。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // for sqrt()
+
+double mySqrt(double value, FileErrorLog&amp; log)
+{
+    if (value &lt; 0.0)
+    {
+        log.writeError("Tried to take square root of value less than 0");
+        return 0.0;
+    }
+
+    return std::sqrt(value);
+}</code></pre>
+<p data-tx-id="b41">实现该函数的更好方法是改用 IErrorLog：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // for sqrt()
+double mySqrt(double value, IErrorLog&amp; log)
+{
+    if (value &lt; 0.0)
+    {
+        log.writeError("Tried to take square root of value less than 0");
+        return 0.0;
+    }
+
+    return std::sqrt(value);
+}</code></pre>
+<p data-tx-id="b42">现在调用方可以传入符合 IErrorLog 接口的<em>任何</em> class。如果希望错误写入文件，可以传入 FileErrorLog 实例；如果希望显示在屏幕上，可以传入 ScreenErrorLog 实例。如果希望执行你根本没有想到的操作，例如出错时向某人发送邮件，他们可以从 IErrorLog 派生新 class（如 EmailErrorLog）并使用其实例！使用 IErrorLog 后，函数变得更加独立和灵活。</p>
+<p data-tx-id="b43">别忘了为 interface class 提供 virtual 析构函数，以便删除指向 interface 的指针时调用正确的 derived 析构函数。</p>
+<p data-tx-id="b44">Interface class 非常流行，因为它易于使用、扩展和维护。事实上，Java 和 C# 等一些现代语言添加了 “interface” 关键字，允许程序员直接定义 interface class，而无需显式将所有成员函数标记为 abstract。此外，虽然 Java 和 C# 不允许普通 class 使用 multiple 继承，却允许多继承任意数量的 interface。由于 interface 没有数据和函数体，它们避开了 multiple 继承的许多传统问题，同时仍保留了相当大的灵活性。</p>
+<p data-tx-id="b45"><strong>Pure 虚函数与 virtual table</strong></p>
+<p data-tx-id="b46">为了保持一致性，abstract class 仍然有 virtual table。Abstract class 的构造函数或析构函数可以调用虚函数，该调用需要解析到正确的函数：同一个 class 中的函数，因为派生类要么尚未构造，要么已经销毁。</p>
+<p data-tx-id="b47">具有 pure 虚函数的 class 的 virtual table 条目通常要么包含空指针，要么指向一个打印错误的通用函数，该函数有时名为 __purecall。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__virtual-base-classes.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b48">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b49"><span class="nav-button-lesson-number">25.8</span>Virtual 基类</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__the-virtual-table.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b51">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b52"><span class="nav-button-lesson-number">25.6</span>Virtual table</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

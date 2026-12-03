@@ -1,0 +1,345 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.17 — Constexpr aggregates and classes</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__constexpr-functions.html">F.1 -- Constexpr functions</a>, we covered constexpr functions, which are functions that may be evaluated at either compile-time or runtime.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+constexpr int greater(int x, int y)
+{
+    return (x &gt; y ? x : y);
+}
+
+int main()
+{
+    std::cout &lt;&lt; greater(5, 6) &lt;&lt; '\n'; // greater(5, 6) may be evaluated at compile-time or runtime
+
+    constexpr int g { greater(5, 6) };  // greater(5, 6) must be evaluated at compile-time
+    std::cout &lt;&lt; g &lt;&lt; '\n';             // prints 6
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">In this example, <code>greater()</code> is a constexpr function, and <code>greater(5, 6)</code> is a constant expression, which may be evaluated at either compile-time or runtime.  Because <code>std::cout &lt;&lt; greater(5, 6)</code> calls <code>greater(5, 6)</code> in a non-constexpr context, the compiler is free to choose whether to evaluate <code>greater(5, 6</code>) at compile-time or runtime.  When <code>greater(5, 6)</code> is used to initialize constexpr variable <code>g</code>, <code>greater(5, 6)</code> is called in a constexpr context, and must be evaluated at compile-time.</p>
+<p data-tx-id="b3">Now consider the following similar example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Pair
+{
+    int m_x {};
+    int m_y {};
+
+    int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    Pair p { 5, 6 };                  // inputs are constexpr values
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // p.greater() evaluates at runtime
+
+    constexpr int g { p.greater() };  // compile error: greater() not constexpr
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">In this version, we have an aggregate struct named <code>Pair</code>, and <code>greater()</code> is now a member function.  However, because member function <code>greater()</code> is not constexpr, <code>p.greater()</code> is not a constant expression.  When <code>std::cout &lt;&lt; p.greater()</code> calls <code>p.greater()</code> (in a non-constexpr context), <code>p.greater()</code> will be evaluated at runtime.  However, when we try to use <code>p.greater()</code> to initialize constexpr variable <code>g</code>, we get a compile error, as <code>p.greater()</code> cannot be evaluated at compile-time.</p>
+<p data-tx-id="b5">Since the inputs to <code>p</code> are constexpr values (<code>5</code> and <code>6</code>), it seems like <code>p.greater()</code> should be capable of being evaluated at compile-time.  But how do we do that?</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" style="clear: both">Constexpr member functions</p>
+<p data-tx-id="b7">Just like non-member functions, member functions can be made constexpr via use of the <code>constexpr</code> keyword.  Constexpr member functions can be evaluated at either compile-time or runtime.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Pair
+{
+    int m_x {};
+    int m_y {};
+
+    constexpr int greater() const // can evaluate at either compile-time or runtime
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    Pair p { 5, 6 };
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // okay: p.greater() evaluates at runtime
+
+    constexpr int g { p.greater() };  // compile error: p not constexpr
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">In this example, we’ve made <code>greater()</code> a constexpr function, so the compiler can evaluate it at either runtime or compile-time.</p>
+<p data-tx-id="b9">When we call <code>p.greater()</code> in runtime expression <code>std::cout &lt;&lt; p.greater()</code>, it evaluates at runtime.</p>
+<p data-tx-id="b10">However, when <code>p.greater()</code> is used to initialize constexpr variable <code>g</code>, we get a compiler error.  Although <code>greater()</code> is now constexpr, <code>p</code> is still not constexpr, therefore <code>p.greater()</code> is not a constant expression.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b11" style="clear: both">Constexpr aggregates</p>
+<p data-tx-id="b12">Okay, so if we need <code>p</code> to be constexpr, let’s just make it constexpr:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Pair // Pair is an aggregate
+{
+    int m_x {};
+    int m_y {};
+
+    constexpr int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    constexpr Pair p { 5, 6 };        // now constexpr
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // p.greater() evaluates at runtime or compile-time
+
+    constexpr int g { p.greater() };  // p.greater() must evaluate at compile-time
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">Since <code>Pair</code> is an aggregate, and aggregates implicitly support constexpr, we’re done.  This works!  Since <code>p</code> is a constexpr type, and <code>greater()</code> is a constexpr member function, <code>p.greater()</code> is a constant expression and can be used in places where only constant expressions are allowed.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">Related content</p>
+<p data-tx-id="b15">We covered aggregates in lesson <a href="cpp-tutorial__struct-aggregate-initialization.html">13.8 -- Struct aggregate initialization</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b16" style="clear: both">Constexpr class objects and constexpr constructors</p>
+<p data-tx-id="b17">Now let’s make our <code>Pair</code> a non-aggregate:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Pair // Pair is no longer an aggregate
+{
+private:
+    int m_x {};
+    int m_y {};
+
+public:
+    Pair(int x, int y): m_x { x }, m_y { y } {}
+
+    constexpr int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    constexpr Pair p { 5, 6 };       // compile error: p is not a literal type
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n';
+
+    constexpr int g { p.greater() };
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">This example is almost identical to the prior one, except <code>Pair</code> is no longer an aggregate (due to having private data members and a constructor).</p>
+<p data-tx-id="b19">When we compile this program, we get a compiler error about <code>Pair</code> not being a “literal type”.  Say what?</p>
+<p data-tx-id="b20">In C++, a <strong>literal type</strong> is any type for which it might be possible to create an object within a constant expression.  Put another way, an object can’t be constexpr unless the type qualifies as a literal type.  And our non-aggregate <code>Pair</code> does not qualify.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b21">Nomenclature</p>
+<p data-tx-id="b22">A literal and a literal type are distinct (but related) things.  A literal is a constexpr value that is inserted into the source code.  A literal type is a type that can be used as the type of a constexpr value.  A literal always has a literal type.  However, a value or object with a literal type need not be a literal.
+</p></div>
+<p data-tx-id="b23">The definition of a literal type is complex, and a summary can be found on <a href="https://en.cppreference.com/w/cpp/named_req/LiteralType">cppreference</a>.  However, it’s worth noting that literal types include:</p>
+<ul>
+<li data-tx-id="b24">Scalar types (those holding a single value, such as fundamental types and pointers)
+</li>
+<li data-tx-id="b25">Reference types
+</li>
+<li data-tx-id="b26">Most aggregates
+</li>
+<li data-tx-id="b27">Classes that have a constexpr constructor
+</li>
+</ul>
+<p data-tx-id="b28">And now we see why our <code>Pair</code> isn’t a literal type.  When a class object is instantiated, the compiler will call the constructor function to initialize the object.  And the constructor function in our <code>Pair</code> class is not constexpr, so it can’t be invoked at compile-time.  Therefore, <code>Pair</code> objects cannot be constexpr.</p>
+<p data-tx-id="b29">The fix for this is simple: we just make our constructor <code>constexpr</code> as well:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Pair
+{
+private:
+    int m_x {};
+    int m_y {};
+
+public:
+    constexpr Pair(int x, int y): m_x { x }, m_y { y } {} // now constexpr
+
+    constexpr int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+int main()
+{
+    constexpr Pair p { 5, 6 };
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n';
+
+    constexpr int g { p.greater() };
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b30">This works as expected, just like our aggregate version of <code>Pair</code> did.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b31">Best practice</p>
+<p data-tx-id="b32">If you want your class to be able to be evaluated at compile-time, make your member functions and constructor constexpr.
+</p></div>
+<p data-tx-id="b33">Implicitly defined constructors are constexpr if they can be defined as such.  Explicitly defaulted constructors must be explicitly defined as constexpr.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">Tip</p>
+<p data-tx-id="b35">Constexpr is part of the interface of the class, and removing it later will break callers who are calling the function in a constant context.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b36" style="clear: both">Constexpr members may be needed with non-constexpr/non-const objects</p>
+<p data-tx-id="b37">In the above example, since the initializer of constexpr variable <code>g</code> must be a constant expression, it’s clear that <code>p.greater()</code> must be a constant expression, and therefore <code>p</code>, the <code>Pair</code> constructor, and <code>greater()</code> must all be constexpr.</p>
+<p data-tx-id="b38">However, if we replace <code>p.greater()</code> with a constexpr function, things get a little less obvious:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Pair
+{
+private:
+    int m_x {};
+    int m_y {};
+
+public:
+    constexpr Pair(int x, int y): m_x { x }, m_y { y } {}
+
+    constexpr int greater() const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+};
+
+constexpr int init()
+{
+    Pair p { 5, 6 };    // requires constructor to be constexpr when evaluated at compile-time
+    return p.greater(); // requires greater() to be constexpr when evaluated at compile-time
+}
+
+int main()
+{
+    constexpr int g { init() }; // init() evaluated in compile-time context
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b39">Remember that a constexpr function can evaluate at either runtime or compile-time.  And when a constexpr function evaluates at compile-time, it can only call functions capable of evaluating at compile-time.  In the case of a class type, that means constexpr member functions.</p>
+<p data-tx-id="b40">Since <code>g</code> is constexpr, <code>init()</code> must be evaluated at compile-time.  Within the <code>init()</code> function, we define <code>p</code> as non-constexpr/non-const (because we can, not because we should).  Even though <code>p</code> is not defined as constexpr, <code>p</code> still needs to be created at compile-time, and therefore requires a constexpr <code>Pair</code> constructor.  Similarly, in order for <code>p.greater()</code> to evaluate at compile-time, <code>greater()</code> must be a constexpr member function.  If either the <code>Pair</code> constructor or <code>greater()</code> were not constexpr, the compiler would error.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">Key insight</p>
+<p data-tx-id="b42">When a constexpr function is evaluating in a compile-time context, only constexpr functions can be called.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b43" style="clear: both">Constexpr member functions may be const or non-const <span class="cpp-section-pill cpp-section-standard">C++14</span></p>
+<p data-tx-id="b44">In C++11, non-static constexpr member functions are implicitly const (except constructors).</p>
+<p data-tx-id="b45">However, as of C++14, constexpr member functions are no longer implicitly const.  This means that if you want a constexpr function to be a const function, you must explicitly mark it as such.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" style="clear: both">Constexpr non-const member functions can change data members <span class="cpp-section-pill cpp-section-optional">Optional</span></p>
+<p data-tx-id="b47">A constexpr non-const member function can change data members of the class, so long as the implicit object isn’t const.  This is true even if the function is evaluating at compile-time.</p>
+<p data-tx-id="b48">Here’s a contrived example of this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Pair
+{
+private:
+    int m_x {};
+    int m_y {};
+
+public:
+    constexpr Pair(int x, int y): m_x { x }, m_y { y } {}
+
+    constexpr int greater() const // constexpr and const
+    {
+        return (m_x &gt; m_y  ? m_x : m_y);
+    }
+
+    constexpr void reset() // constexpr but non-const
+    {
+        m_x = m_y = 0; // non-const member function can change members
+    }
+
+    constexpr const int&amp; getX() const { return m_x; }
+};
+
+// This function is constexpr
+constexpr Pair zero()
+{
+    Pair p { 1, 2 }; // p is non-const
+    p.reset();       // okay to call non-const member function on non-const object
+    return p;
+}
+
+int main()
+{
+    Pair p1 { 3, 4 };
+    p1.reset();                     // okay to call non-const member function on non-const object
+    std::cout &lt;&lt; p1.getX() &lt;&lt; '\n'; // prints 0
+    
+    Pair p2 { zero() };             // zero() will be evaluated at runtime
+    p2.reset();                     // okay to call non-const member function on non-const object
+    std::cout &lt;&lt; p2.getX() &lt;&lt; '\n'; // prints 0
+
+    constexpr Pair p3 { zero() };   // zero() will be evaluated at compile-time
+//    p3.reset();                   // Compile error: can't call non-const member function on const object
+    std::cout &lt;&lt; p3.getX() &lt;&lt; '\n'; // prints 0
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b49">As we work through this example, remember:</p>
+<ul>
+<li data-tx-id="b50">A non-const member function can modify members of non-const objects.
+</li>
+<li data-tx-id="b51">A constexpr member function can be called in either runtime contexts or compile-time contexts.
+</li>
+</ul>
+<p data-tx-id="b52">These two things work independently.</p>
+<p data-tx-id="b53">In the case of <code>p1</code>, <code>p1</code> is non-const.  Therefore, we are allowed to call non-const member function <code>p1.reset()</code> to modify <code>p1</code>.  The fact that <code>reset()</code> is constexpr doesn’t matter here because nothing we’re doing requires compile-time evaluation.</p>
+<p data-tx-id="b54">The <code>p2</code> case is similar.  In this case, the initializer to <code>p2</code> is a function call to <code>zero()</code>.  Even though <code>zero()</code> is a constexpr function, in this case it is invoked in a runtime context, and acts just like a normal function.  Within <code>zero()</code>, we instantiate non-const <code>p</code>, call non-const member function <code>p.reset()</code> on it, and then return <code>p</code>.  The returned <code>Pair</code> is used as the initializer for <code>p2</code>.  The fact that <code>zero()</code> and <code>reset()</code> are constexpr don’t matter in this case, because nothing we’re doing requires compile-time evaluation.</p>
+<p data-tx-id="b55">The <code>p3</code> case is the interesting one.  Because <code>p3</code> is constexpr, it must have a constant expression initializer.  Therefore, this call to <code>zero()</code> must evaluate at compile-time.  And because we’re evaluating in a compile-time context, we can only call constexpr functions.  Inside <code>zero()</code>, <code>p</code> is non-const (which is allowed, even though we’re evaluating at compile-time).  However, because we’re in a compile-time context, the constructor used to create <code>p</code> must be constexpr.  And just like the <code>p2</code> case, we’re allowed to call non-const member function <code>p.reset()</code> on non-const object <code>p</code>.  But because we’re in a compile-time context, the <code>reset()</code> member function must be constexpr.  The function then returns <code>p</code>, which is used to initialize <code>p3</code>.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b56">Author’s note</p>
+<p data-tx-id="b57">Yes, we used a non-const object to initialize a constexpr object.  If this breaks your brain, it’s probably because you haven’t fully separated const from constexpr.</p>
+<p data-tx-id="b58">There is no requirement that a constexpr variable be initialized with a const value.  It may seem that way because most of the time we initialize constexpr variable using literals (which are const) or other constexpr variables (which are implicitly const), and because the terms <code>const</code> and <code>constexpr</code> have similar names.</p>
+<p data-tx-id="b59">The requirement is actually that a constexpr variable be initialized with a constant expression.  For functions (and operators), constexpr does not imply const, and constexpr functions (and operators) can make use of non-const objects and even return them.</p>
+<p data-tx-id="b60">The important thing isn’t the const, its that the compiler can determine the value of the object at compile-time.  And in the case of constexpr functions, that’s possible even when they return a non-const object!
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b61" style="clear: both">Constexpr functions that return const references (or pointers) <span class="cpp-section-pill cpp-section-optional">Optional</span></p>
+<p data-tx-id="b62">Normally you won’t see <code>constexpr</code> and <code>const</code> used right next to each other, but one case where this does happen is when you have a constexpr member function that returns a const reference (or (const) pointer-to-const).</p>
+<p data-tx-id="b63">In our <code>Pair</code> class above, <code>getX()</code> is a constexpr member function that returns a const reference:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    constexpr const int&amp; getX() const { return m_x; }</code></pre>
+<p data-tx-id="b64">That’s a lot of const-ing!</p>
+<p data-tx-id="b65">The <code>constexpr</code> indicates that the member function can be evaluated at compile-time.  The <code>const int&amp;</code> is the return type of the function.  The rightmost <code>const</code> means the member-function itself is const so it can be called on const objects.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b66">As an aside…</p>
+<p data-tx-id="b67">A member function that returned a const pointer to const instead might look something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr const int* const getXPtr() const { return &amp;m_x; }</code></pre>
+<p data-tx-id="b68">Isn’t it beautiful?  No?  Okay, fine.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-14-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b69">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b70">
+<span class="nav-button-lesson-number">14.x</span>Chapter 14 summary and quiz
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b71">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b72">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b73">
+<span class="nav-button-lesson-number">14.16</span>Converting constructors and the explicit keyword
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

@@ -1,0 +1,582 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">O.2 — Bitwise operators</h1><div class="entry-content" itemprop="articleBody">
+
+<p class="cpp-section" data-tx-id="b1">The bitwise operators</p>
+<p data-tx-id="b2">C++ provides 6 bit manipulation operators, often called <strong>bitwise</strong> operators:</p>
+<p style="clear: both">
+</p><div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b3"> Operator </th>
+<th data-tx-id="b4"> Symbol </th>
+<th data-tx-id="b5"> Form </th>
+<th data-tx-id="b6"> The operation returns a value where: </th>
+</tr>
+<tr>
+<td data-tx-id="b7"> left shift  </td>
+<td data-tx-id="b8"> &lt;&lt; </td>
+<td data-tx-id="b9"> x &lt;&lt; n </td>
+<td data-tx-id="b10"> the bits from <code>x</code> are shifted left by <code>n</code> positions, new bits are <code>0</code>. </td>
+</tr>
+<tr>
+<td data-tx-id="b11"> right shift </td>
+<td data-tx-id="b12"> &gt;&gt; </td>
+<td data-tx-id="b13"> x &gt;&gt; n </td>
+<td data-tx-id="b14"> the bits from <code>x</code> are shifted right by <code>n</code> positions, new bits are <code>0</code>. </td>
+</tr>
+<tr>
+<td data-tx-id="b15"> bitwise NOT </td>
+<td data-tx-id="b16"> ~    </td>
+<td data-tx-id="b17"> ~x       </td>
+<td data-tx-id="b18"> each bit from <code>x</code> is flipped. </td>
+</tr>
+<tr>
+<td data-tx-id="b19"> bitwise AND </td>
+<td data-tx-id="b20"> &amp;    </td>
+<td data-tx-id="b21"> x &amp; y    </td>
+<td data-tx-id="b22"> each bit is set when both corresponding bits in <code>x</code> and <code>y</code> are <code>1</code>. </td>
+</tr>
+<tr>
+<td data-tx-id="b23"> bitwise OR  </td>
+<td data-tx-id="b24"> |   </td>
+<td data-tx-id="b25"> x | y   </td>
+<td data-tx-id="b26"> each bit is set when either corresponding bit in <code>x</code> and <code>y</code> is <code>1</code>. </td>
+</tr>
+<tr>
+<td data-tx-id="b27"> bitwise XOR </td>
+<td data-tx-id="b28"> ^    </td>
+<td data-tx-id="b29"> x ^ y    </td>
+<td data-tx-id="b30"> each bit is set when the corresponding bits in <code>x</code> and <code>y</code> are different. </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b31">These are non-modifying operators (they do not modify their operands).</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b32">Author’s note</p>
+<p data-tx-id="b33">In the following examples, we will largely be working with 4-bit binary values.  This is for the sake of convenience and keeping the examples simple.  In actual programs, the number of bits used is based on the size of the object (e.g. a 2 byte object would store 16 bits).</p>
+<p data-tx-id="b34">To improve readability, we may also omit the <code>0b</code> prefix for binary literals outside of code examples (e.g. instead of <code>0b0101</code>, we may opt to use <code>0101</code>).
+</p></div>
+<p data-tx-id="b35">The bitwise operators are defined for integral types and <code>std::bitset</code>.  We’ll use <code>std::bitset</code> in our examples because it’s easier to print the output in binary.</p>
+<p data-tx-id="b36">Avoid using the bitwise operators with signed integral operands, as many operators will return implementation-defined results prior to C++20 or have other potential gotchas that are easily avoided by using unsigned operands (or <code>std::bitset</code>).</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">Best practice</p>
+<p data-tx-id="b38">To avoid surprises, use the bitwise operators with unsigned integral operands or <code>std::bitset</code>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" style="clear: both">Bitwise left shift (&lt;&lt;) and bitwise right shift (&gt;&gt;) operators</p>
+<p data-tx-id="b40">The <strong>bitwise left shift</strong> (&lt;&lt;) operator shifts bits to the left.  The left operand is an expression that provides the initial bit sequence, and the right operand is an integer number that specifies the number of bit-positions to move the bits over by.  For example, when we write <code>x &lt;&lt; 2</code>, we are saying “produce a value where the bits from <code>x</code> have been moved 2 positions to the left.”</p>
+<p data-tx-id="b41">The left operand is not modified, and new bits shifted in from the right size are <code>0</code>.</p>
+<p data-tx-id="b42">Here are some examples of left shifting the bit sequence <code>0011</code>:</p>
+<pre>0011 \&lt;\&lt; 1 is 0110
+0011 \&lt;\&lt; 2 is 1100
+0011 \&lt;\&lt; 3 is 1000
+</pre>
+<p data-tx-id="b43">Note that in the third case, we shifted a <code>1</code> bit off the end of the number!  Bits that are shifted off the end of the bit sequence are lost forever.</p>
+<p data-tx-id="b44">The <strong>bitwise right shift</strong> (&gt;&gt;) operator works similarly but shifts bits to the right.</p>
+<p data-tx-id="b45">Here are some examples of right shifting the bit sequence <code>1100</code>:</p>
+<pre>1100 /&gt;/&gt; 1 is 0110
+1100 /&gt;/&gt; 2 is 0011
+1100 /&gt;/&gt; 3 is 0001
+</pre>
+<p data-tx-id="b46">Note that in the third case we shifted a bit off the right end of the number, so it is lost.</p>
+<p data-tx-id="b47">Let’s do an example in C++ that you can compile and run:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::bitset&lt;4&gt; x { 0b1100 };
+
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+    std::cout &lt;&lt; (x &gt;&gt; 1) &lt;&lt; '\n'; // shift right by 1, yielding 0110
+    std::cout &lt;&lt; (x &lt;&lt; 1) &lt;&lt; '\n'; // shift left by 1, yielding 1000
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b48">This prints:</p>
+<pre>1100
+0110
+1000
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">For advanced readers</p>
+<p data-tx-id="b50">Bit-shifting in C++ is <a href="https://en.wikipedia.org/wiki/Endianness">endian</a>-agnostic.  Left-shift is always towards the most significant bit, and right-shift towards the least significant bit.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b51" style="clear: both">What!?  Aren’t operator&lt;&lt; and operator&gt;&gt; used for input and output?</p>
+<p data-tx-id="b52">They sure are.</p>
+<p data-tx-id="b53">Programs today typically do not make much use of the bitwise left and right shift operators to shift bits.  Rather, the bitwise left shift operator is more often used with <code>std::cout</code> (or other output stream objects) to output text.  Consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    unsigned int x { 0b0100 };
+    x = x &lt;&lt; 1; // use operator&lt;&lt; for left shift
+    std::cout &lt;&lt; std::bitset&lt;4&gt;{ x } &lt;&lt; '\n'; // use operator&lt;&lt; for output
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b54">This program prints:</p>
+<pre>1000
+</pre>
+<p data-tx-id="b55">In the above program, how does <code>operator&lt;&lt;</code> know to shift bits in one case and output <code>x</code> in another case?  The answer is that it looks at the type of the operands.  If the left operand is an integral type, then <code>operator&lt;&lt;</code> knows to do its usual bit-shifting behavior.  If the left operand is an output stream object like <code>std::cout</code>, then it knows it should do output instead.</p>
+<p data-tx-id="b56">The same applies for <code>operator&gt;&gt;</code>.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b57">Related content</p>
+<p data-tx-id="b58">This ability for operators to change their behavior based on the type of the arguments leverages a feature called <em>operator overloading</em>, which we introduce later in lesson <a href="cpp-tutorial__introduction-to-overloading-the-i-o-operators.html">13.5 -- Introduction to overloading the I/O operators</a>.
+</p></div>
+<p data-tx-id="b59">Note that if you’re using <code>operator&lt;&lt;</code> for both output and left shift, parenthesization is required to use for left-shifting:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+	std::bitset&lt;4&gt; x{ 0b0110 };
+
+	std::cout &lt;&lt; x &lt;&lt; 1 &lt;&lt; '\n'; // print value of x (0110), then 1
+	std::cout &lt;&lt; (x &lt;&lt; 1) &lt;&lt; '\n'; // print x left shifted by 1 (1100)
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b60">This prints:</p>
+<pre>01101
+1100
+</pre>
+<p data-tx-id="b61">The first line prints the value of <code>x</code> (<code>0110</code>), and then the literal <code>1</code>.  The second line prints the value of <code>x</code> left-shifted by <code>1</code> (<code>1100</code>).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b62" style="clear: both">Bitwise NOT</p>
+<p data-tx-id="b63">The <strong>bitwise NOT</strong> operator (~) is conceptually straightforward: It simply flips each bit from a <code>0</code> to a <code>1</code>, or vice versa.</p>
+<pre>~0011 is 1100
+~0000 0100 is 1111 1011
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b64">For advanced readers</p>
+<p data-tx-id="b65">When interpreted as an integer, the number of bits in the result of a bitwise NOT affects the value produced.</p>
+<p data-tx-id="b66">The following program illustrates this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::bitset&lt;4&gt; b4{ 0b100 }; // b4 is 0100
+    std::bitset&lt;8&gt; b8{ 0b100 }; // b8 is 0000 0100
+
+    std::cout &lt;&lt; "Initial values:\n";
+    std::cout &lt;&lt; "Bits: " &lt;&lt; b4 &lt;&lt; ' ' &lt;&lt; b8 &lt;&lt; '\n';
+    std::cout &lt;&lt; "Values: " &lt;&lt; b4.to_ulong() &lt;&lt; ' ' &lt;&lt; b8.to_ulong() &lt;&lt; "\n\n";    
+
+    b4 = ~b4; // flip b4 to 1011
+    b8 = ~b8; // flip b8 to 1111 1011
+    
+    std::cout &lt;&lt; "After bitwise NOT:\n";
+    std::cout &lt;&lt; "Bits: " &lt;&lt; b4 &lt;&lt; ' ' &lt;&lt; b8 &lt;&lt; '\n';
+    std::cout &lt;&lt; "Values: " &lt;&lt; b4.to_ulong() &lt;&lt; ' ' &lt;&lt; b8.to_ulong() &lt;&lt; '\n';    
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b67">This prints:</p>
+<pre>Initial values:
+Bits: 0100 00000100
+Values: 4 4
+
+After bitwise NOT:
+Bits: 1011 11111011
+Values: 11 251
+</pre>
+<p data-tx-id="b68">Initially, <code>b4</code> and <code>b8</code> are both set to <code>0b100</code>.  When padded with leading zeros, <code>b4</code> ends up as <code>0100</code> and <code>b8</code> as <code>00000100</code>, which is printed on the next line.</p>
+<p data-tx-id="b69">We then use the <code>to_ulong()</code> member function to interpret the value of the bits, interpreted as a <code>long</code> integer.  You can see that both <code>b4</code> and <code>b8</code> print the value <code>4</code>.  Despite the different number of bits, they both represent the same value.  This is because leading zero bits contribute no value to the interpreted integer.</p>
+<p data-tx-id="b70">Then we use bitwise NOT to flip the bits of each, so <code>b4</code> now has bits <code>1011</code> and <code>b8</code> now has bits <code>1111 1011</code>.  When printed as an integer, this prints the values <code>11</code> and <code>251</code>.  As you can see, these values are no longer identical.  This is because leading ones do contribute value to the interpreted integer, and <code>b8</code> has more leading ones than <code>b4</code>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b71" style="clear: both">Bitwise OR</p>
+<p data-tx-id="b72"><strong>Bitwise OR</strong> (|) works much like its logical OR counterpart.  If you remember, logical OR evaluates to <code>true</code> (<code>1</code>) if either of the <em>operands</em> are <code>true</code>, otherwise it evaluates to <code>false</code> (<code>0</code>). </p>
+<p data-tx-id="b73">However, whereas logical OR is applied to the entire operand (to produce a single true or false result), bitwise OR is applied to each pair of bits in the operands (to produce a single true or false result for each bit).</p>
+<p data-tx-id="b74">Let’s illustrate this with an example.  Consider the expression <code>0b0101 | 0b0110</code>.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b75">Tip</p>
+<p data-tx-id="b76">To do any binary bitwise operation by hand, it is easiest to line the two operands up like this:</p>
+<pre>0 1 0 1 OR (or whatever bitwise operation you are doing)
+0 1 1 0
+</pre>
+<p data-tx-id="b77">Then, apply the operation to each <em>column</em> of bits, and write the result underneath.
+</p></div>
+<p data-tx-id="b78">In the first column, <code>0</code> OR <code>0</code> is <code>0</code>, so we put a 0 underneath the line.</p>
+<pre>0 1 0 1 OR
+0 1 1 0
+-------
+0
+</pre>
+<p data-tx-id="b79">Second column, <code>1</code> OR <code>1</code> is <code>1</code>.  Third column <code>0</code> or <code>1</code> is <code>1</code>.  And fourth column, <code>1</code> or <code>0</code> is <code>1</code>.</p>
+<pre>0 1 0 1 OR
+0 1 1 0
+-------
+0 1 1 1
+</pre>
+<p data-tx-id="b80">Our result is <code>0111</code> binary.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+	std::cout &lt;&lt; (std::bitset&lt;4&gt;{ 0b0101 } | std::bitset&lt;4&gt;{ 0b0110 }) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b81">This prints:</p>
+<pre>0111
+</pre>
+<p data-tx-id="b82">We can do the same thing to compound bitwise OR expressions, such as <code>0b0111 | 0b0011 | 0b0001</code>.  If any of the bits in a column are <code>1</code>, the result of that column is <code>1</code>:</p>
+<pre>0 1 1 1 OR
+0 0 1 1 OR
+0 0 0 1
+--------
+0 1 1 1
+</pre>
+<p data-tx-id="b83">Here’s code for the above:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+	std::cout &lt;&lt; (std::bitset&lt;4&gt;{ 0b0111 } | std::bitset&lt;4&gt;{ 0b0011 } | std::bitset&lt;4&gt;{ 0b0001 }) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b84">This prints:</p>
+<pre>0111
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b85" style="clear: both">Bitwise AND</p>
+<p data-tx-id="b86"><strong>Bitwise AND</strong> (&amp;) works similarly to the above, except it uses AND logic instead of OR logic.  That is, for each pair of bits in the operands, Bitwise AND sets the resulting bit to <code>true</code> (<code>1</code>) if both paired bits are <code>1</code>, and <code>false</code> (<code>0</code>) otherwise.</p>
+<p data-tx-id="b87">Consider the expression <code>0b0101 &amp; 0b0110</code>.  Lining each of the bits up and applying bitwise AND to each column of bits:</p>
+<pre>0 1 0 1 AND
+0 1 1 0
+--------
+0 1 0 0
+</pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+	std::cout &lt;&lt; (std::bitset&lt;4&gt;{ 0b0101 } &amp; std::bitset&lt;4&gt;{ 0b0110 }) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b88">This prints:</p>
+<pre>0100
+</pre>
+<p data-tx-id="b89">Similarly, we can do the same thing to compound bitwise AND expressions, such as <code>0b0001 &amp; 0b0011 &amp; 0b0111</code>.  If all of the bits in a column are <code>1</code>, the result of that column is <code>1</code>.</p>
+<pre>0 0 0 1 AND
+0 0 1 1 AND
+0 1 1 1
+--------
+0 0 0 1
+</pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+	std::cout &lt;&lt; (std::bitset&lt;4&gt;{ 0b0001 } &amp; std::bitset&lt;4&gt;{ 0b0011 } &amp; std::bitset&lt;4&gt;{ 0b0111 }) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b90">This prints:</p>
+<pre>0001
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b91" style="clear: both">Bitwise XOR</p>
+<p data-tx-id="b92">The last operator is the <strong>bitwise XOR</strong> (^), also known as <strong>exclusive or</strong>.</p>
+<p data-tx-id="b93">For each pair of bits in the operands, Bitwise XOR sets the resulting bit to <code>true</code> (<code>1</code>) when exactly one of the paired bits is <code>1</code>, and <code>false</code> (<code>0</code>) otherwise.  Put another way, Bitwise XOR sets the resulting bit to <code>true</code> when the paired bits are different (one is a <code>0</code> and the other a <code>1</code>).</p>
+<p data-tx-id="b94">Consider the expression <code>0b0110 ^ 0b0011</code>:</p>
+<pre>0 1 1 0 XOR
+0 0 1 1
+-------
+0 1 0 1
+</pre>
+<p data-tx-id="b95">It is also possible to evaluate compound XOR expression column style, such as <code>0b0001 ^ 0b0011 ^ 0b0111</code>.  If there are an even number of <code>1</code> bits in a column, the result is <code>0</code>.  If there are an odd number of <code>1</code> bits in a column, the result is <code>1</code>.</p>
+<pre>0 0 0 1 XOR
+0 0 1 1 XOR
+0 1 1 1
+--------
+0 1 0 1
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b96" style="clear: both">Bitwise assignment operators</p>
+<p data-tx-id="b97">Similar to the arithmetic assignment operators, C++ provides bitwise assignment operators.  These do modify the left operand.</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b98"> Operator </th>
+<th data-tx-id="b99"> Symbol </th>
+<th data-tx-id="b100"> Form </th>
+<th data-tx-id="b101"> The operation modifies the left operand where: </th>
+</tr>
+<tr>
+<td data-tx-id="b102"> left shift  </td>
+<td data-tx-id="b103"> &lt;&lt; </td>
+<td data-tx-id="b104"> x &lt;&lt;= n </td>
+<td data-tx-id="b105"> the bits in <code>x</code> are shifted left by <code>n</code> positions, new bits are <code>0</code>. </td>
+</tr>
+<tr>
+<td data-tx-id="b106"> right shift </td>
+<td data-tx-id="b107"> &gt;&gt; </td>
+<td data-tx-id="b108"> x &gt;&gt;= n </td>
+<td data-tx-id="b109"> the bits in <code>x</code> are shifted right by <code>n</code> positions, new bits are <code>0</code>. </td>
+</tr>
+<tr>
+<td data-tx-id="b110"> bitwise AND </td>
+<td data-tx-id="b111"> &amp;    </td>
+<td data-tx-id="b112"> x &amp;= y    </td>
+<td data-tx-id="b113"> each bit is set when both corresponding bits in <code>x</code> and <code>y</code> are <code>1</code>. </td>
+</tr>
+<tr>
+<td data-tx-id="b114"> bitwise OR  </td>
+<td data-tx-id="b115"> |   </td>
+<td data-tx-id="b116"> x |= y   </td>
+<td data-tx-id="b117"> each bit is set when either corresponding bit in <code>x</code> and <code>y</code> is <code>1</code>. </td>
+</tr>
+<tr>
+<td data-tx-id="b118"> bitwise XOR </td>
+<td data-tx-id="b119"> ^    </td>
+<td data-tx-id="b120"> x ^= y    </td>
+<td data-tx-id="b121"> each bit is set when the corresponding bits in <code>x</code> and <code>y</code> are different. </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b122">For example, instead of writing <code>x = x &gt;&gt; 1;</code>, you can write <code>x &gt;&gt;= 1;</code>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::bitset&lt;4&gt; bits { 0b0100 };
+    bits &gt;&gt;= 1;
+    std::cout &lt;&lt; bits &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b123">This program prints:</p>
+<pre>0010
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b124">As an aside…</p>
+<p data-tx-id="b125">There is no bitwise NOT assignment operator.  This is because the other bitwise operators are binary, but bitwise NOT is unary (so what would go on the right-hand side of a <code>~=</code> operator?).  If you want to flip all of the bits of an object, you can use normal assignment: <code>x = ~x;</code>
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b126" style="clear: both">Bitwise operators perform integral promotion on smaller integral types <span class="cpp-section-pill cpp-section-advanced">Advanced</span></p>
+<p data-tx-id="b127">If the operand(s) of a bitwise operator are an integral type smaller than an <code>int</code>, those operands will be promoted (converted) to <code>int</code> or <code>unsigned int</code>, and the result returned will also be an <code>int</code> or <code>unsigned int</code>.  For example, if our operands are <code>unsigned short</code>, they will be promoted (converted) to <code>unsigned int</code>, and the result of the operation will be returned as an <code>unsigned int</code>.</p>
+<p data-tx-id="b128">In many cases, this won’t matter.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b129">Related content</p>
+<p data-tx-id="b130">We cover integral promotion in lesson <a href="cpp-tutorial__floating-point-and-integral-promotion.html">10.2 -- Floating-point and integral promotion</a>.
+</p></div>
+<p data-tx-id="b131">However, when using bitwise operators on integral types narrower than <code>int</code> or <code>unsigned int</code>, there are two cases to watch out for:</p>
+<ul>
+<li data-tx-id="b132"><code>operator~</code> and <code>operator&lt;&lt;</code> are width-sensitive and may produce different results depending on the width of the operand.
+</li>
+<li data-tx-id="b133">Initializing or assigning the result to a variable of the smaller integral type is a narrowing conversion (since converting an <code>int</code> or <code>unsigned int</code> to a smaller integral type may result in data loss).  This is disallowed in list initialization, and your compiler may or may not complain about a narrowing assignment.
+</li>
+</ul>
+<p data-tx-id="b134">The following program exhibits these issues (assuming 32-bit ints):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::uint8_t c { 0b00001111 };
+    
+    std::cout &lt;&lt; std::bitset&lt;32&gt;(~c) &lt;&lt; '\n';     // incorrect: prints 11111111111111111111111111110000
+    std::cout &lt;&lt; std::bitset&lt;32&gt;(c &lt;&lt; 6) &lt;&lt; '\n'; // incorrect: prints 0000000000000000001111000000
+    std::uint8_t cneg { ~c };                     // error: narrowing conversion from unsigned int to std::uint8_t
+    c = ~c;                                       // possible warning: narrowing conversion from unsigned int to std::uint8_t
+ 
+    return 0;
+}</code></pre>
+<p data-tx-id="b135">These issues can be addressed by using <code>static_cast</code> to convert the result of your bitwise operation back to the narrower integral type.  The following program produces the correct results:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::uint8_t c { 0b00001111 };
+
+    std::cout &lt;&lt; std::bitset&lt;32&gt;(static_cast&lt;std::uint8_t&gt;(~c)) &lt;&lt; '\n';     // correct: prints 00000000000000000000000011110000
+    std::cout &lt;&lt; std::bitset&lt;32&gt;(static_cast&lt;std::uint8_t&gt;(c &lt;&lt; 6)) &lt;&lt; '\n'; // correct: prints 0000000000000000000011000000
+    std::uint8_t cneg { static_cast&lt;std::uint8_t&gt;(~c) };                     // compiles
+    c = static_cast&lt;std::uint8_t&gt;(~c);                                       // no warning
+ 
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b136">Warning</p>
+<p data-tx-id="b137">Bitwise operators will promote operands with narrower integral types to <code>int</code> or <code>unsigned int</code>.</p>
+<p data-tx-id="b138"><code>operator~</code> and <code>operator&lt;&lt;</code> are width-sensitive and may produce different results depending on the width of the operand.  <code>static_cast</code> the result of such bitwise operations back to the narrower integral type before using to ensure correct results.
+</p></div>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b139">Best practice</p>
+<p data-tx-id="b140">Avoid bit shifting on integral types smaller than <code>int</code> whenever possible.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b141" style="clear: both">Summary</p>
+<p data-tx-id="b142">Summarizing how to evaluate bitwise operations utilizing the column method:</p>
+<p data-tx-id="b143">When evaluating bitwise OR, if any bit in a column is 1, the result for that column is 1.<br/>
+When evaluating bitwise AND, if all bits in a column are 1, the result for that column is 1.<br/>
+When evaluating bitwise XOR, if there are an odd number of 1 bits in a column, the result for that column is 1.</p>
+<p data-tx-id="b144">In the next lesson, we’ll explore how these operators can be used in conjunction with bit masks to facilitate bit manipulation.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b145" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b146" style="clear: both">Question #1</p>
+<p data-tx-id="b147">a) What does 0110 &gt;&gt; 2 evaluate to in binary?</p>
+<p data-tx-id="b148"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b149">0110 &gt;&gt; 2 evaluates to 0001
+</p></div>
+<p data-tx-id="b150">b) What does the following evaluate to in binary: 0011 | 0101?</p>
+<p data-tx-id="b151"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre>0 0 1 1 OR
+0 1 0 1
+--------
+0 1 1 1
+</pre>
+</div>
+<p data-tx-id="b152">c) What does the following evaluate to in binary: 0011 &amp; 0101?</p>
+<p data-tx-id="b153"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<pre>0 0 1 1 AND
+0 1 0 1
+--------
+0 0 0 1
+</pre>
+</div>
+<p data-tx-id="b154">d) What does the following evaluate to in binary (0011 | 0101) &amp; 1001?</p>
+<p data-tx-id="b155"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<pre>Inside the parenthesis:
+
+0 0 1 1 OR
+0 1 0 1
+--------
+0 1 1 1
+
+Then:
+
+0 1 1 1 AND
+1 0 0 1
+--------
+0 0 0 1
+</pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b156" style="clear: both">Question #2</p>
+<p data-tx-id="b157">A bitwise rotation is like a bitwise shift, except that any bits shifted off one end are added back to the other end.  For example <code>0b1001 &lt;&lt; 1</code> would be <code>0b0010</code>, but a left rotate by 1 would result in <code>0b0011</code> instead.  Implement a function that does a left rotate on a <code>std::bitset&lt;4&gt;</code>.  For this one, it’s okay to use test() and set().</p>
+<p data-tx-id="b158">The following code should execute:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+// "rotl" stands for "rotate left"
+std::bitset&lt;4&gt; rotl(std::bitset&lt;4&gt; bits)
+{
+// Your code here
+}
+
+int main()
+{
+	std::bitset&lt;4&gt; bits1{ 0b0001 };
+	std::cout &lt;&lt; rotl(bits1) &lt;&lt; '\n';
+
+	std::bitset&lt;4&gt; bits2{ 0b1001 };
+	std::cout &lt;&lt; rotl(bits2) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b159">and print the following:</p>
+<pre>0010
+0011
+</pre>
+<p data-tx-id="b160"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+std::bitset&lt;4&gt; rotl(std::bitset&lt;4&gt; bits)
+{
+	// keep track of whether the leftmost bit was a 1
+	const bool leftbit{ bits.test(3) };
+
+	bits &lt;&lt;= 1; // do left shift (which shifts the leftmost bit off the end)
+
+	// if the left bit was a 1
+	if (leftbit)
+		bits.set(0); // set the rightmost bit to a 1
+
+	return bits;
+}
+
+int main()
+{
+	std::bitset&lt;4&gt; bits1{ 0b0001 };
+	std::cout &lt;&lt; rotl(bits1) &lt;&lt; '\n';
+
+	std::bitset&lt;4&gt; bits2{ 0b1001 };
+	std::cout &lt;&lt; rotl(bits2) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b161">We have named the function “rotl” rather than “rotateLeft”, because “rotl” is a well-established name in computer science and also the name of the standard function, <a href="https://en.cppreference.com/w/cpp/numeric/rotl"><code>std::rotl</code></a>.
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b162" style="clear: both">Question #3</p>
+<p data-tx-id="b163">Extra credit: Redo quiz #2 but don’t use the test and set functions (use bitwise operators).</p>
+<p data-tx-id="b164"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, 'Show Hint', '')">Show Hint</a></p>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b165">Hint: How might we get the leftmost bit into the rightmost position?</p></div>
+<p data-tx-id="b166"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_1'), this, 'Show Hint', '')">Show Hint</a></p>
+<div class="wphint" id="cpp_hint_id_1" style="display:none; margin-bottom: 1em"><p data-tx-id="b167">Hint: Consider a “shift” in your perspective</p></div>
+<p data-tx-id="b168"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+// h/t to reader Chris for this solution
+std::bitset&lt;4&gt; rotl(std::bitset&lt;4&gt; bits)
+{
+	// bits &lt;&lt; 1 does the left shift
+	// bits &gt;&gt; 3 handle the rotation of the leftmost bit
+	return (bits&lt;&lt;1) | (bits&gt;&gt;3);
+}
+
+int main()
+{
+	std::bitset&lt;4&gt; bits1{ 0b0001 };
+	std::cout &lt;&lt; rotl(bits1) &lt;&lt; '\n';
+
+	std::bitset&lt;4&gt; bits2{ 0b1001 };
+	std::cout &lt;&lt; rotl(bits2) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__bit-manipulation-with-bitwise-operators-and-bit-masks.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b169">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b170">
+<span class="nav-button-lesson-number">O.3</span>Bit manipulation with bitwise operators and bit masks
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b171">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__bit-flags-and-bit-manipulation-via-stdbitset.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b172">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b173">
+<span class="nav-button-lesson-number">O.1</span>Bit flags and bit manipulation via std::bitset
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

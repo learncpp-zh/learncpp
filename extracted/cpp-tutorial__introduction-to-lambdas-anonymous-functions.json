@@ -1,0 +1,842 @@
+{
+  "filename": "cpp-tutorial__introduction-to-lambdas-anonymous-functions.html",
+  "title": "20.6 — Introduction to lambdas (anonymous functions)",
+  "word_count": 2185,
+  "block_count": 104,
+  "translated_blocks": 104,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "20.6 — Introduction to lambdas (anonymous functions)",
+      "en_html": "20.6 — Introduction to lambdas (anonymous functions)",
+      "zh_html": "20.6 — 匿名函数（Lambda）简介"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Consider this snippet of code that we introduced in lesson 18.3 -- Introduction to standard library algorithms :",
+      "en_html": "Consider this snippet of code that we introduced in lesson <a href=\"cpp-tutorial__introduction-to-standard-library-algorithms.html\">18.3 -- Introduction to standard library algorithms</a>:",
+      "zh_html": "请看我们在第 <a href=\"cpp-tutorial__introduction-to-standard-library-algorithms.html\">18.3 -- 标准库算法简介</a> 课中介绍过的这段代码："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 23,
+      "en_text": "This code searches through an array of strings looking for the first element that contains the substring “nut”.  Thus, it produces the result:",
+      "en_html": "This code searches through an array of strings looking for the first element that contains the substring “nut”.  Thus, it produces the result:",
+      "zh_html": "这段代码在一个字符串数组中查找第一个包含子串 “nut” 的元素。因此，它的输出结果为："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 8,
+      "en_text": "And while it works, it could be improved.",
+      "en_html": "And while it works, it could be improved.",
+      "zh_html": "虽然它能正常工作，但其实还有改进的空间。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 84,
+      "en_text": "The root of the issue here is that std::find_if requires that we pass it a function pointer.  Because of that, we are forced to define a function that’s only going to be used once, that must be given a name, and that must be put in the global scope (because functions can’t be nested!).  The function is also so short, it’s almost easier to discern what it does from the one line of code than from the name and comments.",
+      "en_html": "The root of the issue here is that <code>std::find_if</code> requires that we pass it a function pointer.  Because of that, we are forced to define a function that’s only going to be used once, that must be given a name, and that must be put in the global scope (because functions can’t be nested!).  The function is also so short, it’s almost easier to discern what it does from the one line of code than from the name and comments.",
+      "zh_html": "问题的根源在于 <code>std::find_if</code> 要求我们传入一个函数指针。正因为如此，我们被迫定义一个只会被使用一次的函数，还必须给它起个名字，并把它放在全局作用域中（因为 C++ 不支持嵌套函数！）。而且这个函数实在太短了，直接看那一行代码几乎比看函数名和注释更容易明白它的作用。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Lambdas are anonymous functions",
+      "en_html": "Lambdas are anonymous functions",
+      "zh_html": "Lambda 就是匿名函数"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 50,
+      "en_text": "A lambda expression (also called a lambda or closure ) allows us to define an anonymous function inside another function.  The nesting is important, as it allows us both to avoid namespace naming pollution, and to define the function as close to where it is used as possible (providing additional context).",
+      "en_html": "A <strong>lambda expression</strong> (also called a <strong>lambda</strong> or <strong>closure</strong>) allows us to define an anonymous function inside another function.  The nesting is important, as it allows us both to avoid namespace naming pollution, and to define the function as close to where it is used as possible (providing additional context).",
+      "zh_html": "<strong>lambda 表达式（lambda expression）</strong>（也称为 <strong>lambda</strong> 或 <strong>闭包（closure）</strong>）允许我们在另一个函数内部定义一个匿名函数。这种嵌套非常重要，因为它既能让我们避免命名空间污染，又能将函数定义在尽可能靠近其使用位置的地方（从而提供额外的上下文信息）。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 24,
+      "en_text": "The syntax for lambdas is one of the weirder things in C++, and takes a bit of getting used to.  Lambdas take the form:",
+      "en_html": "The syntax for lambdas is one of the weirder things in C++, and takes a bit of getting used to.  Lambdas take the form:",
+      "zh_html": "lambda 的语法是 C++ 中比较奇特的语法之一，需要一点时间适应。lambda 的形式如下："
+    },
+    {
+      "id": "b8",
+      "tag": "li",
+      "words": 11,
+      "en_text": "The capture clause can be empty if no captures are needed.",
+      "en_html": "The capture clause can be empty if no captures are needed.\n",
+      "zh_html": "如果不需要捕获任何变量，捕获子句（capture clause）可以为空。\n"
+    },
+    {
+      "id": "b9",
+      "tag": "li",
+      "words": 23,
+      "en_text": "The parameter list can be empty if no parameters are required.  It can also be omitted entirely unless a return type is specified.",
+      "en_html": "The parameter list can be empty if no parameters are required.  It can also be omitted entirely unless a return type is specified.\n",
+      "zh_html": "如果不需要参数，形参列表（parameter list）可以为空。除非指定了返回类型，否则甚至可以完全省略圆括号。\n"
+    },
+    {
+      "id": "b10",
+      "tag": "li",
+      "words": 51,
+      "en_text": "The return type is optional, and if omitted, auto will be assumed (thus using type deduction used to determine the return type).  While we previously noted that type deduction for function return types should be avoided, in this context, it’s fine to use (because these functions are typically so trivial).",
+      "en_html": "The return type is optional, and if omitted, <code>auto</code> will be assumed (thus using type deduction used to determine the return type).  While we previously noted that type deduction for function return types should be avoided, in this context, it’s fine to use (because these functions are typically so trivial).\n",
+      "zh_html": "返回类型是可选的；如果省略，将假定为 <code>auto</code>（即使用类型推导来确定返回类型）。虽然我们之前曾指出应避免对函数返回类型使用类型推导，但在这个场景下使用它是完全没问题的（因为这类函数通常非常简单）。\n"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Also note that lambdas (being anonymous) have no name, so we don’t need to provide one.",
+      "en_html": "Also note that lambdas (being anonymous) have no name, so we don’t need to provide one.",
+      "zh_html": "另外请注意，作为匿名函数（lambda）没有名字，因此不需要提供函数名。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 9,
+      "en_text": "This means a trivial lambda definition looks like this:",
+      "en_html": "This means a trivial lambda definition looks like this:",
+      "zh_html": "这意味着一个最简单的 lambda 定义看起来像这样："
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Let’s rewrite the above example using a lambda:",
+      "en_html": "Let’s rewrite the above example using a lambda:",
+      "zh_html": "让我们用 lambda 重写上面的示例："
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 13,
+      "en_text": "This works just like the function pointer case, and produces an identical result:",
+      "en_html": "This works just like the function pointer case, and produces an identical result:",
+      "zh_html": "这与使用函数指针的情况完全一样，并产生相同的结果："
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 68,
+      "en_text": "Note how similar our lambda is to our containsNut function.  They both have identical parameters and function bodies.  The lambda has no capture clause (we’ll explain what a capture clause is in the next lesson) because it doesn’t need one.  And we’ve omitted the trailing return type in the lambda (for conciseness), but since operator!= returns a bool , our lambda will return a bool too.",
+      "en_html": "Note how similar our lambda is to our <code>containsNut</code> function.  They both have identical parameters and function bodies.  The lambda has no capture clause (we’ll explain what a capture clause is in the next lesson) because it doesn’t need one.  And we’ve omitted the trailing return type in the lambda (for conciseness), but since <code>operator!=</code> returns a <code>bool</code>, our lambda will return a <code>bool</code> too.",
+      "zh_html": "注意我们的 lambda 与之前的 <code>containsNut</code> 函数有多相似。它们拥有完全相同的形参和函数体。这个 lambda 没有捕获子句（我们将在下一课解释什么是捕获子句），因为它不需要捕获任何东西。为了简洁，我们还省略了 lambda 中的尾置返回类型，但由于 <code>operator!=</code> 返回 <code>bool</code>，我们的 lambda 也会返回 <code>bool</code>。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Following the best practice of defining things in the smallest scope and closest to first use, lambdas are preferred over normal functions when we need a trivial, one-off function to pass as an argument to some other function.",
+      "en_html": "Following the best practice of defining things in the smallest scope and closest to first use, lambdas are preferred over normal functions when we need a trivial, one-off function to pass as an argument to some other function.\n",
+      "zh_html": "遵循“在最小作用域内、尽可能靠近首次使用处进行定义”的最佳实践，当我们需要一个简单的一次性函数作为实参传递给另一个函数时，应优先使用 lambda 而不是普通函数。\n"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Type of a lambda",
+      "en_html": "Type of a lambda",
+      "zh_html": "lambda 的类型"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 24,
+      "en_text": "In the above example, we defined a lambda right where it was needed.  This use of a lambda is sometimes called a function literal .",
+      "en_html": "In the above example, we defined a lambda right where it was needed.  This use of a lambda is sometimes called a <strong>function literal</strong>.",
+      "zh_html": "在上面的示例中，我们直接在需要的地方定义了一个 lambda。这种用法有时被称为<strong>函数字面量（function literal）</strong>。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 68,
+      "en_text": "However, writing a lambda in the same line as it’s used can sometimes make code harder to read.  Much like we can initialize a variable with a literal value (or a function pointer) for use later, we can also initialize a lambda variable with a lambda definition and then use it later.  A named lambda along with a good function name can make code easier to read.",
+      "en_html": "However, writing a lambda in the same line as it’s used can sometimes make code harder to read.  Much like we can initialize a variable with a literal value (or a function pointer) for use later, we can also initialize a lambda variable with a lambda definition and then use it later.  A named lambda along with a good function name can make code easier to read.",
+      "zh_html": "不过，把 lambda 写在使用它的同一行有时会降低代码的可读性。就像我们可以用字面量值（或函数指针）初始化一个变量以备后用一样，我们也可以用 lambda 定义来初始化一个 lambda 变量，然后再在后面使用它。带有清晰名称的具名 lambda 可以让代码更易读。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 21,
+      "en_text": "For example, in the following snippet, we’re using std::all_of to check if all elements of an array are even:",
+      "en_html": "For example, in the following snippet, we’re using <code>std::all_of</code> to check if all elements of an array are even:",
+      "zh_html": "例如，在下面的代码片段中，我们使用 <code>std::all_of</code> 检查数组中的所有元素是否都是偶数："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 9,
+      "en_text": "We can improve the readability of this as follows:",
+      "en_html": "We can improve the readability of this as follows:",
+      "zh_html": "我们可以像下面这样提升它的可读性："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Note how well the last line reads: “return whether all of the elements in the array are even ”",
+      "en_html": "Note how well the last line reads: “return whether <em>all of</em> the elements in the <em>array</em> are <em>even</em>”",
+      "zh_html": "注意最后一行读起来多顺畅：“返回<em>数组</em>中的<em>所有</em>元素是否都为<em>偶数</em>”。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Storing a lambda in a variable provides a way for us to give the lambda a useful name, which can help make our code more readable.",
+      "en_html": "Storing a lambda in a variable provides a way for us to give the lambda a useful name, which can help make our code more readable.",
+      "zh_html": "将 lambda 存储在变量中为我们提供了一种为 lambda 起一个有意义名称的方式，有助于提高代码可读性。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Storing a lambda in a variable also provides us with a way to use that lambda more than once.",
+      "en_html": "Storing a lambda in a variable also provides us with a way to use that lambda more than once.\n",
+      "zh_html": "将 lambda 存储在变量中也使我们能够多次复用该 lambda。\n"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 8,
+      "en_text": "But what is the type of lambda isEven ?",
+      "en_html": "But what is the type of lambda <code>isEven</code>?",
+      "zh_html": "但是 lambda <code>isEven</code> 的类型到底是什么呢？"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 36,
+      "en_text": "As it turns out, lambdas don’t have a type that we can explicitly use.  When we write a lambda, the compiler generates a unique type just for the lambda that is not exposed to us.",
+      "en_html": "As it turns out, lambdas don’t have a type that we can explicitly use.  When we write a lambda, the compiler generates a unique type just for the lambda that is not exposed to us.",
+      "zh_html": "事实证明，lambda 并没有一个我们可以显式写出来的类型。当我们编写一个 lambda 时，编译器会专门为该 lambda 生成一个唯一的、对我们隐藏的类型。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 46,
+      "en_text": "In actuality, lambdas aren’t functions (which is part of how they avoid the limitation of C++ not supporting nested functions).  They’re a special kind of object called a functor.  Functors are objects that contain an overloaded operator() that make them callable like a function.",
+      "en_html": "In actuality, lambdas aren’t functions (which is part of how they avoid the limitation of C++ not supporting nested functions).  They’re a special kind of object called a functor.  Functors are objects that contain an overloaded <code>operator()</code> that make them callable like a function.\n",
+      "zh_html": "实际上，lambda 并不是函数（这也是它们能够绕过 C++ 不支持嵌套函数这一限制的原因之一）。它们是一种称为仿函数（functor，函数对象）的特殊对象。仿函数是包含重载的 <code>operator()</code> 的对象，这使得它们可以像函数一样被调用。\n"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 62,
+      "en_text": "Although we don’t know the type of a lambda, there are several ways of storing a lambda for use post-definition. If the lambda has an empty capture clause (nothing between the hard brackets []), we can use a regular function pointer. std::function or type deduction via the auto keyword will also work (even if the lambda has a non-empty capture clause).",
+      "en_html": "Although we don’t know the type of a lambda, there are several ways of storing a lambda for use post-definition. If the lambda has an empty capture clause (nothing between the hard brackets []), we can use a regular function pointer.  <code>std::function</code> or type deduction via the <code>auto</code> keyword will also work (even if the lambda has a non-empty capture clause).",
+      "zh_html": "尽管我们不知道 lambda 的具体类型，但有几种方法可以存储 lambda 以便定义后使用。如果 lambda 拥有空的捕获子句（方括号 [] 之间没有任何内容），我们可以使用普通的函数指针。<code>std::function</code> 或通过 <code>auto</code> 关键字进行类型推导也同样有效（即使 lambda 拥有非空的捕获子句）。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 28,
+      "en_text": "The only way of using the lambda’s actual type is by means of auto . auto also has the benefit of having no overhead compared to std::function .",
+      "en_html": "The only way of using the lambda’s actual type is by means of <code>auto</code>. <code>auto</code> also has the benefit of having no overhead compared to <code>std::function</code>.",
+      "zh_html": "使用 lambda 实际类型的唯一方式就是通过 <code>auto</code>。与 <code>std::function</code> 相比，<code>auto</code> 还具有零额外开销的优势。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 15,
+      "en_text": "What if we want to pass a lambda to a function?  There are 4 options:",
+      "en_html": "What if we want to pass a lambda to a function?  There are 4 options:",
+      "zh_html": "如果我们想把 lambda 传递给一个函数呢？有 4 种选择："
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 73,
+      "en_text": "In case 1, our function parameter is a std::function .  This is nice because we can explicitly see what the parameters and return type of the std::function are.  However, this requires the lambda to be implicitly converted whenever the function is called, which adds some overhead.  This method also has the benefit of being separable into a declaration (in a header) and a definition (in a .cpp file) if that’s desirable.",
+      "en_html": "In case 1, our function parameter is a <code>std::function</code>.  This is nice because we can explicitly see what the parameters and return type of the <code>std::function</code> are.  However, this requires the lambda to be implicitly converted whenever the function is called, which adds some overhead.  This method also has the benefit of being separable into a declaration (in a header) and a definition (in a .cpp file) if that’s desirable.",
+      "zh_html": "在方案 1 中，我们的函数形参是 <code>std::function</code>。这样做的好处是可以清晰地看到 <code>std::function</code> 的形参和返回类型。但每次调用该函数时都需要将 lambda 隐式转换为 std::function，这会带来一定的开销。此外，如果需要的话，这种方法还支持将函数声明（放在头文件中）和函数定义（放在 .cpp 文件中）分离开。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 48,
+      "en_text": "In case 2, we’re using a function template with type template parameter T .  When the function is called, a function will be instantiated where T matches the actual type of the lambda.  This is more efficient, but the parameters and return type of T are not obvious.",
+      "en_html": "In case 2, we’re using a function template with type template parameter <code>T</code>.  When the function is called, a function will be instantiated where <code>T</code> matches the actual type of the lambda.  This is more efficient, but the parameters and return type of <code>T</code> are not obvious.",
+      "zh_html": "在方案 2 中，我们使用了带有类型模板形参 <code>T</code> 的函数模板。当调用该函数时，编译器会实例化一个函数，其中 <code>T</code> 匹配 lambda 的实际类型。这种方式效率更高，但 <code>T</code> 的形参和返回类型不够直观。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 25,
+      "en_text": "In case 3, we use C++20’s auto to invoke the abbreviated function template syntax.  This generates a function template identical to case 2.",
+      "en_html": "In case 3, we use C++20’s <code>auto</code> to invoke the abbreviated function template syntax.  This generates a function template identical to case 2. ",
+      "zh_html": "在方案 3 中，我们使用了 C++20 的 <code>auto</code> 来使用简写函数模板语法（abbreviated function template syntax）。这会生成与方案 2 完全相同的函数模板。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 34,
+      "en_text": "In case 4, the function parameter is a function pointer.  Since a lambda with no captures will implicitly convert to a function pointer, we can pass a lambda with no captures to this function.",
+      "en_html": "In case 4, the function parameter is a function pointer.  Since a lambda with no captures will implicitly convert to a function pointer, we can pass a lambda with no captures to this function.",
+      "zh_html": "在方案 4 中，函数形参是一个函数指针。由于不带任何捕获的 lambda 可以隐式转换为函数指针，因此我们可以将无捕获的 lambda 传递给这个函数。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 14,
+      "en_text": "When storing a lambda in a variable, use auto as the variable’s type.",
+      "en_html": "When storing a lambda in a variable, use <code>auto</code> as the variable’s type.",
+      "zh_html": "将 lambda 存储在变量中时，使用 <code>auto</code> 作为变量的类型。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 7,
+      "en_text": "When passing a lambda to a function:",
+      "en_html": "When passing a lambda to a function:",
+      "zh_html": "将 lambda 传递给函数时："
+    },
+    {
+      "id": "b42",
+      "tag": "li",
+      "words": 11,
+      "en_text": "If C++20 capable, use auto as the parameter’s type.",
+      "en_html": "If C++20 capable, use <code>auto</code> as the parameter’s type.\n",
+      "zh_html": "如果支持 C++20，使用 <code>auto</code> 作为形参类型。\n"
+    },
+    {
+      "id": "b43",
+      "tag": "li",
+      "words": 23,
+      "en_text": "Otherwise, use a function with a type template parameter or std::function parameter (or a function pointer if the lambda has no captures).",
+      "en_html": "Otherwise, use a function with a type template parameter or <code>std::function</code> parameter (or a function pointer if the lambda has no captures).\n",
+      "zh_html": "否则，使用带有类型模板形参的函数或 <code>std::function</code> 形参（如果 lambda 没有捕获，也可以使用函数指针）。\n"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Generic lambdas",
+      "en_html": "Generic lambdas",
+      "zh_html": "泛型 lambda（Generic lambdas）"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 15,
+      "en_text": "For the most part, lambda parameters work by the same rules as regular function parameters.",
+      "en_html": "For the most part, lambda parameters work by the same rules as regular function parameters.",
+      "zh_html": "在绝大多数情况下，lambda 的形参遵循与普通函数形参相同的规则。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 54,
+      "en_text": "One notable exception is that since C++14 we’re allowed to use auto for parameters (note: in C++20, regular functions are able to use auto for parameters too).  When a lambda has one or more auto parameter, the compiler will infer what parameter types are needed from the calls to the lambda.",
+      "en_html": "One notable exception is that since C++14 we’re allowed to use <code>auto</code> for parameters (note: in C++20, regular functions are able to use <code>auto</code> for parameters too).  When a lambda has one or more <code>auto</code> parameter, the compiler will infer what parameter types are needed from the calls to the lambda.",
+      "zh_html": "一个值得注意的例外是，自 C++14 起我们被允许在 lambda 形参中使用 <code>auto</code>（注：在 C++20 中，普通函数也可以在形参中使用 <code>auto</code> 了）。当一个 lambda 拥有一个或多个 <code>auto</code> 形参时，编译器会根据对该 lambda 的调用来推导所需的形参类型。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Because lambdas with one or more auto parameter can potentially work with a wide variety of types, they are called generic lambdas .",
+      "en_html": "Because lambdas with one or more <code>auto</code> parameter can potentially work with a wide variety of types, they are called <strong>generic lambdas</strong>.",
+      "zh_html": "由于带有一个或多个 <code>auto</code> 形参的 lambda 能够适用于多种不同的类型，因此它们被称为<strong>泛型 lambda（generic lambdas）</strong>。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 17,
+      "en_text": "When used in the context of a lambda, auto is just a shorthand for a template parameter.",
+      "en_html": "When used in the context of a lambda, <code>auto</code> is just a shorthand for a template parameter.\n",
+      "zh_html": "在 lambda 的语境中使用时，<code>auto</code> 只是模板形参的一种简写形式。\n"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Let’s take a look at a generic lambda:",
+      "en_html": "Let’s take a look at a generic lambda:",
+      "zh_html": "让我们来看一个泛型 lambda："
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output:",
+      "en_html": "Output:",
+      "zh_html": "输出："
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 77,
+      "en_text": "In the above example, we use auto parameters to capture our strings by const reference.  Because all string types allow access to their individual characters via operator[] , we don’t need to care whether the user is passing in a std::string , C-style string, or something else.  This allows us to write a lambda that could accept any of these, meaning if we change the type of months later, we won’t have to rewrite the lambda.",
+      "en_html": "In the above example, we use <code>auto</code> parameters to capture our strings by <code>const</code> reference.  Because all string types allow access to their individual characters via <code>operator[]</code>, we don’t need to care whether the user is passing in a <code>std::string</code>, C-style string, or something else.  This allows us to write a lambda that could accept any of these, meaning if we change the type of <code>months</code> later, we won’t have to rewrite the lambda.",
+      "zh_html": "在上面的示例中，我们使用 <code>auto</code> 形参按 <code>const</code> 引用接收字符串。因为所有字符串类型都允许通过 <code>operator[]</code> 访问单个字符，所以我们无需关心用户传入的是 <code>std::string</code>、C 风格字符串还是其他类型。这使我们能够写出可以接受其中任意类型的 lambda，意味着如果以后更改了 <code>months</code> 的类型，我们也不必重写这个 lambda。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 9,
+      "en_text": "However, auto isn’t always the best choice.  Consider:",
+      "en_html": "However, <code>auto</code> isn’t always the best choice.  Consider:",
+      "zh_html": "然而，<code>auto</code> 并不总是最佳选择。请看下面这个例子："
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output:",
+      "en_html": "Output:",
+      "zh_html": "输出："
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 70,
+      "en_text": "In this example, using auto would infer a type of const char* .  C-style strings aren’t easy to work with (apart from using operator[] ).  In this case, we prefer to explicitly define the parameter as a std::string_view , which allows us to work with the underlying data much more easily (e.g. we can ask the string view for its length, even if the user passed in a C-style array).",
+      "en_html": "In this example, using <code>auto</code> would infer a type of <code>const char*</code>.  C-style strings aren’t easy to work with (apart from using <code>operator[]</code>).  In this case, we prefer to explicitly define the parameter as a <code>std::string_view</code>, which allows us to work with the underlying data much more easily (e.g. we can ask the string view for its length, even if the user passed in a C-style array).",
+      "zh_html": "在这个例子中，使用 <code>auto</code> 会推导出 <code>const char*</code> 类型。C 风格字符串用起来并不方便（除了使用 <code>operator[]</code> 之外）。在这种情况下，我们更倾向于显式将形参定义为 <code>std::string_view</code>，这样就能更轻松地处理底层数据（例如，即使传入的是 C 风格数组，我们也可以直接向 string view 查询其长度）。"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Constexpr lambdas",
+      "en_html": "Constexpr lambdas",
+      "zh_html": "Constexpr lambda"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 23,
+      "en_text": "As of C++17, lambdas are implicitly constexpr if the result satisfies the requirements of a constant expression.  This generally requires two things:",
+      "en_html": "As of C++17, lambdas are implicitly constexpr if the result satisfies the requirements of a constant expression.  This generally requires two things:",
+      "zh_html": "自 C++17 起，如果 lambda 的结果满足常量表达式的要求，它就会隐式成为 constexpr。这通常需要满足两个条件："
+    },
+    {
+      "id": "b58",
+      "tag": "li",
+      "words": 13,
+      "en_text": "The lambda must either have no captures, or all captures must be constexpr.",
+      "en_html": "The lambda must either have no captures, or all captures must be constexpr.\n",
+      "zh_html": "该 lambda 必须没有捕获，或者所有捕获都是 constexpr。\n"
+    },
+    {
+      "id": "b59",
+      "tag": "li",
+      "words": 28,
+      "en_text": "The functions called by the lambda must be constexpr.  Note that many standard library algorithms and math functions weren’t made constexpr until C++20 or C++23.",
+      "en_html": "The functions called by the lambda must be constexpr.  Note that many standard library algorithms and math functions weren’t made constexpr until C++20 or C++23.\n",
+      "zh_html": "该 lambda 调用的函数也必须是 constexpr。请注意，许多标准库算法和数学函数直到 C++20 或 C++23 才被标记为 constexpr。\n"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 40,
+      "en_text": "In the above example, our lambda would not be implicitly constexpr in C++17 but it would be in C++20 (as std::count_if was made constexpr in C++20).  This means in C++20 we can make fiveLetterMonths constexpr:",
+      "en_html": "In the above example, our lambda would not be implicitly constexpr in C++17 but it would be in C++20 (as <code>std::count_if</code> was made constexpr in C++20).  This means in C++20 we can make <code>fiveLetterMonths</code> constexpr:",
+      "zh_html": "在上面的示例中，我们的 lambda 在 C++17 中不会是隐式 constexpr，但在 C++20 中则是（因为 <code>std::count_if</code> 在 C++20 中变成了 constexpr）。这意味着在 C++20 中我们可以将 <code>fiveLetterMonths</code> 声明为 constexpr："
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Generic lambdas and static variables",
+      "en_html": "Generic lambdas and static variables",
+      "zh_html": "泛型 lambda 与静态变量"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 42,
+      "en_text": "In lesson 11.7 -- Function template instantiation , we discussed that when a function template contains a static local variable, each function instantiated from that template will receive its own independent static local variable.  This may cause issues if that is not expected.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__function-template-instantiation.html\">11.7 -- Function template instantiation</a>, we discussed that when a function template contains a static local variable, each function instantiated from that template will receive its own independent static local variable.  This may cause issues if that is not expected.",
+      "zh_html": "在第 <a href=\"cpp-tutorial__function-template-instantiation.html\">11.7 -- 函数模板实例化</a> 课中，我们讨论过当函数模板包含静态局部变量时，由该模板实例化的每个函数都会获得自己独立的静态局部变量。如果这不是你预期的行为，就可能会引发问题。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Generic lambdas work the same way: a unique lambda will be generated for each different type that auto resolves to.",
+      "en_html": "Generic lambdas work the same way: a unique lambda will be generated for each different type that <code>auto</code> resolves to.",
+      "zh_html": "泛型 lambda 的工作方式完全相同：对于 <code>auto</code> 解析出的每一种不同类型，都会生成一个独立的 lambda。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 13,
+      "en_text": "The following example shows how one generic lambda turns into two distinct lambdas:",
+      "en_html": "The following example shows how one generic lambda turns into two distinct lambdas:",
+      "zh_html": "下面的示例展示了单个泛型 lambda 是如何变成两个不同的 lambda 的："
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output",
+      "en_html": "Output",
+      "zh_html": "输出"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 44,
+      "en_text": "In the above example, we define a lambda and then call it with two different parameters (a string literal parameter, and an integer parameter).  This generates two different versions of the lambda (one with a string literal parameter, and one with an integer parameter).",
+      "en_html": "In the above example, we define a lambda and then call it with two different parameters (a string literal parameter, and an integer parameter).  This generates two different versions of the lambda (one with a string literal parameter, and one with an integer parameter).",
+      "zh_html": "在上面的示例中，我们定义了一个 lambda，然后用两个不同的实参（一个字符串字面量实参和一个整数实参）调用它。这会生成两个不同版本的 lambda（一个接受字符串字面量形参，另一个接受整数形参）。"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Most of the time, this is inconsequential.  However, note that if the generic lambda uses static duration variables, those variables are not shared between the generated lambdas.",
+      "en_html": "Most of the time, this is inconsequential.  However, note that if the generic lambda uses static duration variables, those variables are not shared between the generated lambdas. ",
+      "zh_html": "大多数时候这无关紧要。但请注意，如果泛型 lambda 使用了静态存储期（static duration）的变量，这些变量不会在生成的多个 lambda 之间共享。"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 106,
+      "en_text": "We can see this in the example above, where each type (string literals and integers) has its own unique count!  Although we only wrote the lambda once, two lambdas were generated -- and each has its own version of callCount . To have a shared counter between the two generated lambdas, we’d have to define a global variable or a static local variable outside of the lambda. As you know from previous lessons, both global- and static local variables can cause problems and make it more difficult to understand code. We’ll be able to avoid those variables after talking about lambda captures in the next lesson.",
+      "en_html": "We can see this in the example above, where each type (string literals and integers) has its own unique count!  Although we only wrote the lambda once, two lambdas were generated -- and each has its own version of <code>callCount</code>. To have a shared counter between the two generated lambdas, we’d have to define a global variable or a <code>static</code> local variable outside of the lambda. As you know from previous lessons, both global- and static local variables can cause problems and make it more difficult to understand code. We’ll be able to avoid those variables after talking about lambda captures in the next lesson.",
+      "zh_html": "我们可以在上面的示例中看到这一点，每种类型（字符串字面量和整数）都有自己独立的计数！尽管我们只编写了一次 lambda，但实际上生成了两个 lambda——且每个都有自己版本的 <code>callCount</code>。如果想让生成的两个 lambda 之间共享计数器，我们就必须在 lambda 外部定义一个全局变量或 <code>static</code> 局部变量。正如你从前面课程中所知，全局变量和静态局部变量都可能引发问题并降低代码可读性。在下一课学习了 lambda 捕获之后，我们将能够避免使用这些变量。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Return type deduction and trailing return types",
+      "en_html": "Return type deduction and trailing return types",
+      "zh_html": "返回类型推导与尾置返回类型"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 42,
+      "en_text": "If return type deduction is used, a lambda’s return type is deduced from the return -statements inside the lambda, and all return statements in the lambda must return the same type (otherwise the compiler won’t know which one to prefer).",
+      "en_html": "If return type deduction is used, a lambda’s return type is deduced from the <code>return</code>-statements inside the lambda, and all return statements in the lambda must return the same type (otherwise the compiler won’t know which one to prefer).",
+      "zh_html": "如果使用了返回类型推导，lambda 的返回类型将根据 lambda 内部的 <code>return</code> 语句进行推导，且 lambda 中的所有 return 语句必须返回相同的类型（否则编译器不知道该优先选择哪一个）。"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 27,
+      "en_text": "This produces a compile error because the return type of the first return statement (int) doesn’t match the return type of the second return statement (double).",
+      "en_html": "This produces a compile error because the return type of the first return statement (int) doesn’t match the return type of the second return statement (double).",
+      "zh_html": "这会产生编译错误，因为第一条 return 语句的返回类型（int）与第二条 return 语句的返回类型（double）不匹配。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 13,
+      "en_text": "In the case where we’re returning different types, we have two options:",
+      "en_html": "In the case where we’re returning different types, we have two options:",
+      "zh_html": "当需要返回不同类型时，我们有两种选择："
+    },
+    {
+      "id": "b74",
+      "tag": "li",
+      "words": 11,
+      "en_text": "Do explicit casts to make all the return types match, or",
+      "en_html": "Do explicit casts to make all the return types match, or\n",
+      "zh_html": "进行显式类型转换，使所有返回类型保持一致；或者\n"
+    },
+    {
+      "id": "b75",
+      "tag": "li",
+      "words": 15,
+      "en_text": "explicitly specify a return type for the lambda, and let the compiler do implicit conversions.",
+      "en_html": "explicitly specify a return type for the lambda, and let the compiler do implicit conversions.\n",
+      "zh_html": "为 lambda 显式指定返回类型，让编译器执行隐式转换。\n"
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 8,
+      "en_text": "The second case is usually the better choice:",
+      "en_html": "The second case is usually the better choice:",
+      "zh_html": "第二种方式通常是更好的选择："
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 28,
+      "en_text": "That way, if you ever decide to change the return type, you (usually) only need to change the lambda’s return type, and not touch the lambda body.",
+      "en_html": "That way, if you ever decide to change the return type, you (usually) only need to change the lambda’s return type, and not touch the lambda body.",
+      "zh_html": "这样一来，如果你以后决定更改返回类型，（通常）只需要修改 lambda 的返回类型声明，而无需改动 lambda 函数体。"
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Standard library function objects",
+      "en_html": "Standard library function objects",
+      "zh_html": "标准库函数对象"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 40,
+      "en_text": "For common operations (e.g. addition, negation, or comparison) you don’t need to write your own lambdas, because the standard library comes with many basic callable objects that can be used instead.  These are defined in the <functional> header.",
+      "en_html": "For common operations (e.g. addition, negation, or comparison) you don’t need to write your own lambdas, because the standard library comes with many basic callable objects that can be used instead.  These are defined in the <a href=\"https://en.cppreference.com/w/cpp/utility/functional#Operator_function_objects\">&lt;functional&gt;</a> header.",
+      "zh_html": "对于常见操作（如加法、取反或比较），你不需要自己编写 lambda，因为标准库已经自带了许多可以直接使用的基本可调用对象。它们定义在 <a href=\"https://en.cppreference.com/w/cpp/utility/functional#Operator_function_objects\">&lt;functional&gt;</a> 头文件中。"
+    },
+    {
+      "id": "b80",
+      "tag": "p",
+      "words": 4,
+      "en_text": "In the following example:",
+      "en_html": "In the following example:",
+      "zh_html": "在下面的示例中："
+    },
+    {
+      "id": "b81",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output",
+      "en_html": "Output",
+      "zh_html": "输出"
+    },
+    {
+      "id": "b82",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Instead of converting our greater function to a lambda (which would obscure its meaning a bit), we can instead use std::greater :",
+      "en_html": "Instead of converting our <code>greater</code> function to a lambda (which would obscure its meaning a bit), we can instead use <code>std::greater</code>:",
+      "zh_html": "与其把我们的 <code>greater</code> 函数改写成 lambda（这会稍微模糊它的意图），不如直接使用 <code>std::greater</code>："
+    },
+    {
+      "id": "b83",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output",
+      "en_html": "Output",
+      "zh_html": "输出"
+    },
+    {
+      "id": "b84",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Conclusion",
+      "en_html": "Conclusion",
+      "zh_html": "总结"
+    },
+    {
+      "id": "b85",
+      "tag": "p",
+      "words": 78,
+      "en_text": "Lambdas and the algorithm library may seem unnecessarily complicated when compared to a solution that uses a loop.  However, this combination can allow some very powerful operations in just a few lines of code, and can be more readable than writing your own loops.  On top of that, the algorithm library features powerful and easy-to-use parallelism, which you won’t get with loops. Upgrading source code that uses library functions is easier than upgrading code that uses loops.",
+      "en_html": "Lambdas and the algorithm library may seem unnecessarily complicated when compared to a solution that uses a loop.  However, this combination can allow some very powerful operations in just a few lines of code, and can be more readable than writing your own loops.  On top of that, the algorithm library features powerful and easy-to-use parallelism, which you won’t get with loops. Upgrading source code that uses library functions is easier than upgrading code that uses loops.",
+      "zh_html": "与使用循环的解决方案相比，lambda 和算法库乍一看可能显得有些复杂。然而，这种组合只需几行代码就能实现非常强大的操作，而且往往比手写循环更具可读性。除此之外，算法库还提供了强大且易于使用的并行化特性，这是普通循环无法比拟的。升级使用了库函数的源代码，也比升级使用了循环的代码更容易。"
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Lambdas are great, but they don’t replace regular functions for all cases.  Prefer regular functions for non-trivial and reusable cases.",
+      "en_html": "Lambdas are great, but they don’t replace regular functions for all cases.  Prefer regular functions for non-trivial and reusable cases.",
+      "zh_html": "lambda 非常棒，但它们并不能在所有场景下替代普通函数。对于非平凡且需要复用的逻辑，请优先使用普通函数。"
+    },
+    {
+      "id": "b87",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b88",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 #1"
+    },
+    {
+      "id": "b89",
+      "tag": "p",
+      "words": 65,
+      "en_text": "Create a struct Student that stores the name and points of a student. Create an array of students and use std::max_element to find the student with the most points, then print that student’s name. std::max_element takes the begin and end of a list, and a function that takes 2 parameters and returns true if the first argument is less than the second.",
+      "en_html": "\nCreate a <code>struct Student</code> that stores the name and points of a student. Create an array of students and use <a href=\"https://en.cppreference.com/w/cpp/algorithm/max_element\"><code>std::max_element</code></a> to find the student with the most points, then print that student’s name. <code>std::max_element</code> takes the <code>begin</code> and <code>end</code> of a list, and a function that takes 2 parameters and returns <code>true</code> if the first argument is less than the second.",
+      "zh_html": "\n创建一个 <code>struct Student</code> 用于存储学生的姓名（name）和分数（points）。创建一个学生数组，并使用 <a href=\"https://en.cppreference.com/w/cpp/algorithm/max_element\"><code>std::max_element</code></a> 找出分数最高的学生，然后打印该学生的姓名。<code>std::max_element</code> 接受列表的 <code>begin</code> 和 <code>end</code>，以及一个函数（该函数接受 2 个形参，并在第一个实参小于第二个实参时返回 <code>true</code>）。"
+    },
+    {
+      "id": "b90",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Given the following array",
+      "en_html": "Given the following array",
+      "zh_html": "给定以下数组"
+    },
+    {
+      "id": "b91",
+      "tag": "p",
+      "words": 4,
+      "en_text": "your program should print",
+      "en_html": "your program should print",
+      "zh_html": "你的程序应当输出"
+    },
+    {
+      "id": "b92",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Hint",
+      "en_html": "<a class=\"hint_link_show\" href=\"javascript:void(0)\" onclick=\"cppHintToggle(document.getElementById('cpp_hint_id_0'), this, 'Show Hint', '')\">Show Hint</a>",
+      "zh_html": "<a class=\"hint_link_show\" href=\"javascript:void(0)\" onclick=\"cppHintToggle(document.getElementById('cpp_hint_id_0'), this, '显示提示', '')\">显示提示</a>"
+    },
+    {
+      "id": "b93",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Hint:",
+      "en_html": "Hint: ",
+      "zh_html": "提示："
+    },
+    {
+      "id": "b94",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b95",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #2",
+      "en_html": "Question #2",
+      "zh_html": "问题 #2"
+    },
+    {
+      "id": "b96",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Use std::sort and a lambda in the following code to sort the seasons by ascending average temperature.",
+      "en_html": "Use <code>std::sort</code> and a lambda in the following code to sort the seasons by ascending average temperature.",
+      "zh_html": "在下面的代码中使用 <code>std::sort</code> 和一个 lambda，按平均温度升序对季节进行排序。"
+    },
+    {
+      "id": "b97",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The program should print",
+      "en_html": "The program should print",
+      "zh_html": "程序应当输出"
+    },
+    {
+      "id": "b98",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b99",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b100",
+      "tag": "div",
+      "words": 4,
+      "en_text": "20.7 Lambda captures",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">20.7</span>Lambda captures\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">20.7</span>Lambda 捕获\n      "
+    },
+    {
+      "id": "b101",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b102",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b103",
+      "tag": "div",
+      "words": 8,
+      "en_text": "20.5 Ellipsis (and why to avoid them)",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">20.5</span>Ellipsis (and why to avoid them)\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">20.5</span>省略号（以及为何应避免使用它）\n      "
+    }
+  ]
+}

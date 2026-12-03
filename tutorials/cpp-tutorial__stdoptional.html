@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12.15 — std::optional - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/stdoptional/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.15 — std::optional</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在 <a href="cpp-tutorial__detecting-and-handling-errors.html">9.4 -- 错误检测与处理</a> 一课中，我们讨论过函数遇到无法自行合理处理的错误时的情况。例如，考虑下面这个计算并返回值的函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int doIntDivision(int x, int y)
+{
+    return x / y;
+}</code></pre>
+<p data-tx-id="b2">如果调用方传入了语义上无效的值（例如 <code>y</code> = <code>0</code>），该函数就无法计算出可供返回的值（因为除以 0 在数学上是未定义的）。这种情况下该怎么办呢？由于计算结果的函数不应产生副作用，该函数无法合理地自行解决这个错误。在这类情况下，通常的做法是让函数检测到错误，然后把错误传回给调用方，由调用方以适合程序的方式来处理。</p>
+<p data-tx-id="b3">在前面链接的那一课中，我们介绍了让函数向调用方返回错误的两种不同方式：</p>
+<ul>
+<li data-tx-id="b4">让原本返回 void 的函数改为返回 bool（表示成功或失败）。</li>
+<li data-tx-id="b5">让返回值的函数返回一个哨兵值（sentinel value，即函数正常情况下可能返回的值集合中不会出现的特殊值）来表示错误。</li>
+</ul>
+<p data-tx-id="b6">作为后者的示例，下面的 <code>reciprocal()</code> 函数在用户为 <code>x</code> 传入语义无效的实参时返回 <code>0.0</code>（正常情况下绝不会出现该结果）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// The reciprocal of x is 1/x, returns 0.0 if x=0
+double reciprocal(double x)
+{
+    if (x == 0.0) // if x is semantically invalid
+       return 0.0; // return 0.0 as a sentinel to indicate an error occurred
+
+    return 1.0 / x;
+}
+
+void testReciprocal(double d)
+{
+     double result { reciprocal(d) };
+     std::cout &lt;&lt; "The reciprocal of " &lt;&lt; d &lt;&lt; " is ";
+     if (result != 0.0)
+         std::cout &lt;&lt; result &lt;&lt; '\n';
+     else
+         std::cout &lt;&lt; "undefined\n";
+}
+
+int main()
+{
+    testReciprocal(5.0);
+    testReciprocal(-4.0);
+    testReciprocal(0.0);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b7">虽然这是一个相当有吸引力的解决方案，但它存在若干潜在缺点：</p>
+<ul>
+<li data-tx-id="b8">程序员必须知道函数使用哪一个哨兵值来表示错误（而且每个采用此方法返回错误的函数所用的哨兵值可能各不相同）。</li>
+<li data-tx-id="b9">同一个函数的不同版本可能会使用不同的哨兵值。</li>
+<li data-tx-id="b10">对于所有可能的哨兵值本身都是合法返回值的函数，这种方法根本行不通。</li>
+</ul>
+<p data-tx-id="b11">考虑上面我们的 <code>doIntDivision()</code> 函数。如果用户为 <code>y</code> 传入 <code>0</code>，它能返回什么值呢？我们不能用 <code>0</code>，因为 <code>0</code> 除以任何数都会产生合法结果 <code>0</code>。事实上，没有任何一个值是不会自然出现的。</p>
+<p data-tx-id="b12">那么我们该怎么办呢？</p>
+<p data-tx-id="b13">第一种办法：我们可以挑选一个（希望）不常见的返回值作为哨兵，并用它来表示错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;limits&gt; // for std::numeric_limits
+
+// returns std::numeric_limits&lt;int&gt;::lowest() on failure
+int doIntDivision(int x, int y)
+{
+    if (y == 0)
+        return std::numeric_limits&lt;int&gt;::lowest();
+    return x / y;
+}</code></pre>
+<p data-tx-id="b14"><code>std::numeric_limits&lt;T&gt;::lowest()</code> 是一个返回类型 <code>T</code> 最小负值的函数。它与我们在 <a href="cpp-tutorial__stdcin-and-handling-invalid-input.html">9.5 -- std::cin 与无效输入处理</a> 一课中介绍的 <code>std::numeric_limits&lt;T&gt;::max()</code>（返回类型 <code>T</code> 的最大正值）相对应。</p>
+<p data-tx-id="b15">在上面的例子中，如果 <code>doIntDivision()</code> 无法继续执行，我们就返回 <code>std::numeric_limits&lt;int&gt;::lowest()</code>，即向调用方返回最小的 int 负值以表明函数失败。</p>
+<p data-tx-id="b16">虽然这在大多数情况下能工作，但它有两个缺点：</p>
+<ul>
+<li data-tx-id="b17">每次调用这个函数时，我们都必须测试返回值是否等于 <code>std::numeric_limits&lt;int&gt;::lowest()</code> 来判断是否失败。这既冗长又难看。</li>
+<li data-tx-id="b18">这是 <a href="https://en.wikipedia.org/wiki/Semipredicate_problem">半谓词问题（semipredicate problem）</a> 的一个典型例子：如果用户调用 <code>doIntDivision(std::numeric_limits&lt;int&gt;::lowest(), 1)</code>，返回结果 <code>std::numeric_limits&lt;int&gt;::lowest()</code> 就会产生歧义，让人无法分辨函数究竟是成功了还是失败了。这是否成问题取决于函数的实际使用方式，但它无疑是我们必须担心的又一隐患，也是错误潜入程序的又一途径。</li>
+</ul>
+<p data-tx-id="b19">第二种办法：我们可以放弃使用返回值来返回错误，转而采用其他机制（例如异常 exceptions）。然而，异常有其自身的复杂度和性能开销，可能并不适用或并不受欢迎。对于这类简单场景，使用异常大概有点杀鸡用牛刀了。</p>
+<p data-tx-id="b20">第三种办法：我们可以放弃只返回单个值，改为返回两个值：一个（<code>bool</code> 类型）用来指示函数是否成功，另一个（期望的返回类型）在函数成功时保存实际返回值，在函数失败时保存一个不确定值。这可能是所有方案中最好的一个。</p>
+<p data-tx-id="b21">在 C++17 之前，选择这最后一种方案需要你自己动手实现。尽管 C++ 提供了多种实现途径，但任何自行拼凑的做法都不可避免地会导致不一致和错误。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-0" style="clear: both">返回 <code>std::optional</code></p>
+<p data-tx-id="b23">C++17 引入了 <code>std::optional</code>，这是一个用于实现可选值的类模板类型。也就是说，一个 <code>std::optional&lt;T&gt;</code> 要么包含一个类型 <code>T</code> 的值，要么不包含任何值。我们可以用它来实现上面的第三种方案：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;optional&gt; // for std::optional (C++17)
+
+// Our function now optionally returns an int value
+std::optional&lt;int&gt; doIntDivision(int x, int y)
+{
+    if (y == 0)
+        return {}; // or return std::nullopt
+    return x / y;
+}
+
+int main()
+{
+    std::optional&lt;int&gt; result1 { doIntDivision(20, 5) };
+    if (result1) // if the function returned a value
+        std::cout &lt;&lt; "Result 1: " &lt;&lt; *result1 &lt;&lt; '\n'; // get the value
+    else
+        std::cout &lt;&lt; "Result 1: failed\n";
+
+    std::optional&lt;int&gt; result2 { doIntDivision(5, 0) };
+
+    if (result2)
+        std::cout &lt;&lt; "Result 2: " &lt;&lt; *result2 &lt;&lt; '\n';
+    else
+        std::cout &lt;&lt; "Result 2: failed\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b24">程序输出：</p>
+<pre>Result 1: 4
+Result 2: failed
+</pre>
+<p data-tx-id="b25">使用 <code>std::optional</code> 非常简单。我们既可以构造带值的 <code>std::optional&lt;T&gt;</code>，也可以构造不带值的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::optional&lt;int&gt; o1 { 5 };            // initialize with a value
+std::optional&lt;int&gt; o2 {};               // initialize with no value
+std::optional&lt;int&gt; o3 { std::nullopt }; // initialize with no value</code></pre>
+<p data-tx-id="b26">要检查 <code>std::optional</code> 是否包含值，可以使用以下方式之一：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (o1.has_value()) // call has_value() to check if o1 has a value
+if (o2)             // use implicit conversion to bool to check if o2 has a value</code></pre>
+<p data-tx-id="b27">要从 <code>std::optional</code> 中获取值，可以使用以下方式之一：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; *o1;             // dereference to get value stored in o1 (undefined behavior if o1 does not have a value)
+std::cout &lt;&lt; o2.value();      // call value() to get value stored in o2 (throws std::bad_optional_access exception if o2 does not have a value)
+std::cout &lt;&lt; o3.value_or(42); // call value_or() to get value stored in o3 (or value `42` if o3 doesn't have a value)</code></pre>
+<p data-tx-id="b28">注意，<code>std::optional</code> 的使用语法与指针几乎完全一致：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b29">行为 </th>
+<th data-tx-id="b30">指针 </th>
+<th data-tx-id="b31"><code>std::optional</code> </th>
+</tr>
+<tr>
+<td data-tx-id="b32">不保存值 </td>
+<td data-tx-id="b33">初始化/赋值为 <code>{}</code> 或 <code>std::nullptr</code> </td>
+<td data-tx-id="b34">初始化/赋值为 <code>{}</code> 或 <code>std::nullopt</code> </td>
+</tr>
+<tr>
+<td data-tx-id="b35">保存值 </td>
+<td data-tx-id="b36">初始化/赋值为一个地址 </td>
+<td data-tx-id="b37">初始化/赋值为一个值 </td>
+</tr>
+<tr>
+<td data-tx-id="b38">检查是否有值 </td>
+<td data-tx-id="b39">隐式转换为 bool </td>
+<td data-tx-id="b40">隐式转换为 bool 或 <code>has_value()</code> </td>
+</tr>
+<tr>
+<td data-tx-id="b41">获取值 </td>
+<td data-tx-id="b42">解引用 </td>
+<td data-tx-id="b43">解引用或 <code>value()</code> </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b44">然而，在语义上，指针和 <code>std::optional</code> 截然不同。</p>
+<ul>
+<li data-tx-id="b45">指针具有引用语义（reference semantics），意味着它引用其他某个对象，且赋值操作拷贝的是指针本身，而非所指向的对象。如果我们按地址返回指针，拷贝回调用方的是指针，而不是被指向的对象。这意味着我们不能按地址返回局部对象，因为那样会把局部对象的地址拷贝回调用方，而随后局部对象被销毁，留给调用方的就是一个悬垂指针。</li>
+<li data-tx-id="b46">而 <code>std::optional</code> 具有值语义（value semantics），意味着它真正包含自己的值，且赋值操作拷贝的是值本身。如果我们按值返回 <code>std::optional</code>，整个 <code>std::optional</code>（包括其中包含的值）都会被拷贝回调用方。这意味着我们可以使用 <code>std::optional</code> 从函数中把值安全地返回给调用方。</li>
+</ul>
+<p data-tx-id="b47">理解了这一点，再来看我们的例子是如何工作的。现在 <code>doIntDivision()</code> 返回的是 <code>std::optional&lt;int&gt;</code> 而不是 <code>int</code>。在函数体内部，如果检测到错误，我们就返回 <code>{}</code>，这会隐式返回一个不包含值的 <code>std::optional</code>；如果计算出了值，我们就返回该值，这会隐式返回一个包含该值的 <code>std::optional</code>。</p>
+<p data-tx-id="b48">在 <code>main()</code> 中，我们利用到 bool 的隐式转换来检查返回的 <code>std::optional</code> 是否有值。如果有值，就解引用该 <code>std::optional</code> 对象以获取值；如果没有，就执行错误处理分支。就是这么简单！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b49" id="sec-1" style="clear: both">返回 <code>std::optional</code> 的优缺点</p>
+<p data-tx-id="b50">返回 <code>std::optional</code> 有以下几个好处：</p>
+<ul>
+<li data-tx-id="b51">使用 <code>std::optional</code> 清晰地表明了该函数可能返回一个值，也可能不返回。</li>
+<li data-tx-id="b52">我们无需再记忆究竟哪个值被用作表示错误的哨兵值。</li>
+<li data-tx-id="b53">使用 <code>std::optional</code> 的语法方便且直观。</li>
+</ul>
+<p data-tx-id="b54">返回 <code>std::optional</code> 也有几个缺点：</p>
+<ul>
+<li data-tx-id="b55">在取值之前，我们必须确保 <code>std::optional</code> 确实包含值。如果解引用一个不包含值的 <code>std::optional</code>，就会引发未定义行为。</li>
+<li data-tx-id="b56"><code>std::optional</code> 无法传回关于函数为何失败的详细信息。</li>
+</ul>
+<p data-tx-id="b57">除非你的函数需要返回有关失败原因的额外信息（以便更好地了解失败细节，或区分不同种类的失败），否则对于可能返回值也可能失败的函数来说，<code>std::optional</code> 是一个极佳的选择。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">最佳实践（Best practice）</p>
+<p data-tx-id="b59">对于可能失败的函数，请返回 <code>std::optional</code>（而不是哨兵值），除非函数需要返回有关失败原因的额外信息。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b60">相关内容</p>
+<p data-tx-id="b61"><code>std::expected</code>（C++23 引入）专门用于处理函数既可能返回预期值、也可能返回非预期错误码的情况。更多信息请参阅 <a href="https://en.cppreference.com/w/cpp/utility/expected">std::expected 参考文档</a>。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b62" id="sec-2" style="clear: both">将 <code>std::optional</code> 用作可选的函数形参</p>
+<p data-tx-id="b63">在 <a href="cpp-tutorial__pass-by-address-part-2.html">12.11 -- 按地址传递（第 2 部分）</a> 一课中，我们讨论过如何用按地址传递让函数接受一个“可选”实参（即调用方既可以传入 <code>nullptr</code> 表示“无实参”，也可以传入一个对象）。然而，这种方法的一个缺点是：非 nullptr 的实参必须是一个 lvalue（这样才能将其地址传给函数）。</p>
+<p data-tx-id="b64">也许并不令人意外（从名字就能看出来），<code>std::optional</code> 是让函数接受可选实参（仅用作输入形参）的另一种方式。与其这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printIDNumber(const int *id=nullptr)
+{
+    if (id)
+        std::cout &lt;&lt; "Your ID number is " &lt;&lt; *id &lt;&lt; ".\n";
+    else
+        std::cout &lt;&lt; "Your ID number is not known.\n";
+}
+
+int main()
+{
+    printIDNumber(); // we don't know the user's ID yet
+
+    int userid { 34 };
+    printIDNumber(&amp;userid); // we know the user's ID now
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b65">不如这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;optional&gt;
+
+void printIDNumber(std::optional&lt;const int&gt; id = std::nullopt)
+{
+    if (id)
+        std::cout &lt;&lt; "Your ID number is " &lt;&lt; *id &lt;&lt; ".\n";
+    else
+        std::cout &lt;&lt; "Your ID number is not known.\n";
+}
+
+int main()
+{
+    printIDNumber(); // we don't know the user's ID yet
+
+    int userid { 34 };
+    printIDNumber(userid); // we know the user's ID now
+
+    printIDNumber(62); // we can also pass an rvalue
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b66">这种做法有两个优点：</p>
+<ol start="1">
+<li data-tx-id="b67">它清晰地表明了该形参是可选的。</li>
+<li data-tx-id="b68">我们可以传入 rvalue（因为 <code>std::optional</code> 会进行一次拷贝）。</li>
+</ol>
+<p data-tx-id="b69">然而，由于 <code>std::optional</code> 会拷贝它的实参，当 <code>T</code> 是拷贝开销很大的类型（例如 <code>std::string</code>）时就会出现性能问题。对于普通函数形参，我们通过将形参设为 <code>const lvalue reference</code> 来绕过拷贝；遗憾的是，截至 C++23，<code>std::optional</code> 尚不支持引用。</p>
+<p data-tx-id="b70">因此，我们建议仅当 <code>T</code> 本身通常按值传递时，才使用 <code>std::optional&lt;T&gt;</code> 作为可选形参；否则请使用 <code>const T*</code>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b71">进阶阅读</p>
+<p data-tx-id="b72">尽管 <code>std::optional</code> 不直接支持引用，但你可以使用 <code>std::reference_wrapper</code>（我们在 <a href="cpp-tutorial__arrays-of-references-via-stdreference_wrapper.html">17.5 -- 通过 std::reference_wrapper 实现引用数组</a> 一课中介绍）来模拟引用。下面看看使用 <code>std::string</code> 类型的 id 和 <code>std::reference_wrapper</code> 改写上述程序是什么样子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;  // for std::reference_wrapper
+#include &lt;iostream&gt;
+#include &lt;optional&gt;
+#include &lt;string&gt;
+
+struct Employee
+{
+    std::string name{}; // expensive to copy
+    int id;
+};
+
+void printEmployeeID(std::optional&lt;std::reference_wrapper&lt;Employee&gt;&gt; e=std::nullopt)
+{
+    if (e)
+        std::cout &lt;&lt; "Your ID number is " &lt;&lt; e-&gt;get().id &lt;&lt; ".\n";
+    else
+        std::cout &lt;&lt; "Your ID number is not known.\n";
+}
+
+int main()
+{
+    printEmployeeID(); // we don't know the Employee yet
+
+    Employee e { "James", 34 };
+    printEmployeeID(e); // we know the Employee's ID now
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b73">作为对比，以下是指针版本：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+struct Employee
+{
+    std::string name{}; // expensive to copy
+    int id;
+};
+
+void printEmployeeID(const Employee* e=nullptr)
+{
+    if (e)
+        std::cout &lt;&lt; "Your ID number is " &lt;&lt; e-&gt;id &lt;&lt; ".\n";
+    else
+        std::cout &lt;&lt; "Your ID number is not known.\n";
+}
+
+int main()
+{
+    printEmployeeID(); // we don't know the Employee yet
+
+    Employee e { "James", 34 };
+    printEmployeeID(&amp;e); // we know the Employee's ID now
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b74">这两个程序几乎一模一样。我们认为前一种写法并不比后一种更易读或更易维护，不值得为此在程序中额外引入两种类型。</p></div>
+<p data-tx-id="b75">在许多情况下，函数重载提供了更优秀的解决方案：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+struct Employee
+{
+    std::string name{}; // expensive to copy
+    int id;
+};
+
+void printEmployeeID()
+{
+    std::cout &lt;&lt; "Your ID number is not known.\n";
+}
+
+void printEmployeeID(const Employee&amp; e)
+{
+    std::cout &lt;&lt; "Your ID number is " &lt;&lt; e.id &lt;&lt; ".\n";
+}
+
+int main()
+{
+    printEmployeeID(); // we don't know the Employee yet
+
+    Employee e { "James", 34 };
+    printEmployeeID(e); // we know the Employee's ID now
+
+    printEmployeeID( { "Dave", 62 } ); // we can even pass rvalues
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b76">最佳实践（Best practice）</p>
+<p data-tx-id="b77">对于可选的返回类型，优先使用 <code>std::optional</code>。</p>
+<p data-tx-id="b78">对于可选的函数形参，（在可行时）优先使用函数重载。否则，当 <code>T</code> 通常按值传递时使用 <code>std::optional&lt;T&gt;</code> 作为可选实参；当 <code>T</code> 拷贝开销较大时则优先使用 <code>const T*</code>。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-12-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b79">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b80"><span class="nav-button-lesson-number">12.x</span>第 12 章总结与测验
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__type-deduction-with-pointers-references-and-const.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b82">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b83"><span class="nav-button-lesson-number">12.14</span>指针、引用与 const 的类型推导
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

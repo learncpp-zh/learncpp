@@ -1,0 +1,874 @@
+{
+  "filename": "cpp-tutorial__using-an-integrated-debugger-stepping.html",
+  "title": "3.6 — Using an integrated debugger: Stepping",
+  "word_count": 2632,
+  "block_count": 108,
+  "translated_blocks": 108,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "3.6 — Using an integrated debugger: Stepping",
+      "en_html": "3.6 — Using an integrated debugger: Stepping",
+      "zh_html": "3.6 — 使用集成调试器：单步执行"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 105,
+      "en_text": "When you run your program, execution begins at the top of the main function, and then proceeds sequentially statement by statement, until the program ends.  At any point in time while your program is running, the program is keeping track of a lot of things: the value of the variables you’re using, which functions have been called (so that when those functions return, the program will know where to go back to), and the current point of execution within the program (so it knows which statement to execute next).  All of this tracked information is called your program state (or just state , for short).",
+      "en_html": "When you run your program, execution begins at the top of the <em>main</em> function, and then proceeds sequentially statement by statement, until the program ends.  At any point in time while your program is running, the program is keeping track of a lot of things: the value of the variables you’re using, which functions have been called (so that when those functions return, the program will know where to go back to), and the current point of execution within the program (so it knows which statement to execute next).  All of this tracked information is called your <strong>program state</strong> (or just <em>state</em>, for short).",
+      "zh_html": "运行程序时，执行从 <em>main</em> 函数顶部开始，随后逐条执行语句，直到程序结束。在程序运行的任何时刻，它都在跟踪许多信息：正在使用的变量的值、已调用的函数（以便这些函数返回时程序知道回到哪里），以及程序当前的执行位置（以便知道下一步执行哪条 statement）。所有这些被跟踪的信息称为<strong>程序状态（program state）</strong>，简称 <em>state</em>。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 75,
+      "en_text": "In previous lessons, we explored various ways to alter your code to help with debugging, including printing diagnostic information or using a logger.  These are simple methods for examining the state of a program while it is running.  Although these can be effective if used properly, they still have downsides: they require altering your code, which takes time and can introduce new bugs, and they clutter your code, making the existing code harder to understand.",
+      "en_html": "In previous lessons, we explored various ways to alter your code to help with debugging, including printing diagnostic information or using a logger.  These are simple methods for examining the state of a program while it is running.  Although these can be effective if used properly, they still have downsides: they require altering your code, which takes time and can introduce new bugs, and they clutter your code, making the existing code harder to understand.",
+      "zh_html": "前面的课程介绍了多种修改代码以辅助调试的方法，包括打印诊断信息或使用日志工具。这些都是检查运行中程序状态的简单方法。虽然正确使用时它们可能有效，但仍有缺点：它们需要修改代码，这既耗费时间又可能引入新 bug；它们还会使代码杂乱，导致已有代码更难理解。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 47,
+      "en_text": "Behind the techniques we’ve shown so far is an unstated assumption: that once we run the code, it will run to completion (only pausing to accept input) with no opportunity for us to intervene and inspect the results of the program at whatever point we want.",
+      "en_html": "Behind the techniques we’ve shown so far is an unstated assumption: that once we run the code, it will run to completion (only pausing to accept input) with no opportunity for us to intervene and inspect the results of the program at whatever point we want.",
+      "zh_html": "我们目前展示的技术背后有一个未言明的假设：一旦运行代码，程序就会一直执行到结束，只会暂停以接收输入，我们没有机会在任意时刻介入并检查程序的结果。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 29,
+      "en_text": "However, what if we were able to remove this assumption?  Fortunately, most modern IDEs come with an integrated tool called a debugger that is designed to do exactly this.",
+      "en_html": "However, what if we were able to remove this assumption?  Fortunately, most modern IDEs come with an integrated tool called a debugger that is designed to do exactly this.",
+      "zh_html": "但如果能够去掉这个假设呢？幸运的是，大多数现代 IDE 都自带一个称为调试器的集成工具，其设计目的正是如此。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 2,
+      "en_text": "The debugger",
+      "en_html": "The debugger",
+      "zh_html": "调试器"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 80,
+      "en_text": "A debugger is a computer program that allows the programmer to control how another program executes and examine the program state while that program is running.  For example, the programmer can use a debugger to execute a program line by line, examining the value of variables along the way.  By comparing the actual value of variables to what is expected, or watching the path of execution through the code, the debugger can help immensely in tracking down semantic (logic) errors.",
+      "en_html": "A <strong>debugger</strong> is a computer program that allows the programmer to control how another program executes and examine the program state while that program is running.  For example, the programmer can use a debugger to execute a program line by line, examining the value of variables along the way.  By comparing the actual value of variables to what is expected, or watching the path of execution through the code, the debugger can help immensely in tracking down semantic (logic) errors.",
+      "zh_html": "<strong>调试器（debugger）</strong>是一种计算机程序，它允许程序员控制另一个程序的执行方式，并在该程序运行时检查其状态。例如，程序员可以用调试器逐行执行程序，同时检查变量的值。通过将变量的实际值与预期值进行比较，或者观察代码的执行路径，调试器能够极大地帮助我们追查语义错误（逻辑错误）。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 29,
+      "en_text": "The power behind the debugger is twofold: the ability to precisely control execution of the program, and the ability to view (and modify, if desired) the program’s state.",
+      "en_html": "The power behind the debugger is twofold: the ability to precisely control execution of the program, and the ability to view (and modify, if desired) the program’s state.",
+      "zh_html": "调试器的强大之处在于两种能力：精确控制程序执行，以及查看程序状态（必要时还可以修改它）。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 94,
+      "en_text": "Initially, debuggers (such as gdb ) were separate programs that had command-line interfaces, where the programmer had to type arcane commands to make them work.   Later debuggers (such as early versions of Borland’s turbo debugger ) were still separate programs, but supplied a “graphical” front end to make working with them easier.  These days, many modern IDEs have an integrated debugger -- that is, a debugger that uses the same interface as the code editor, so you can debug using the same environment that you use to write your code (rather than having to switch programs).",
+      "en_html": "Initially, debuggers (such as <a href=\"https://en.wikipedia.org/wiki/Gdb\">gdb</a>) were separate programs that had command-line interfaces, where the programmer had to type arcane commands to make them work.   Later debuggers (such as early versions of Borland’s <a href=\"https://en.wikipedia.org/wiki/Turbo_Debugger\">turbo debugger</a>) were still separate programs, but supplied a “graphical” front end to make working with them easier.  These days, many modern IDEs have an <strong>integrated debugger</strong> -- that is, a debugger that uses the same interface as the code editor, so you can debug using the same environment that you use to write your code (rather than having to switch programs).",
+      "zh_html": "最初的调试器（例如 <a href=\"https://en.wikipedia.org/wiki/Gdb\">gdb</a>）是带有命令行界面的独立程序，程序员必须输入晦涩的命令才能使用它们。后来的调试器（例如 Borland 的早期 <a href=\"https://en.wikipedia.org/wiki/Turbo_Debugger\">turbo debugger</a>）仍然是独立程序，但提供了“图形化”前端，使操作更加容易。如今，许多现代 IDE 都有<strong>集成调试器（integrated debugger）</strong>，也就是使用与代码编辑器相同界面的调试器，因此你可以在编写代码的同一环境中进行调试，无需切换程序。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 32,
+      "en_text": "While integrated debuggers are highly convenient and recommended for beginners, command line debuggers are well supported and still commonly used in environments that do not support graphical interfaces (e.g. embedded systems).",
+      "en_html": "While integrated debuggers are highly convenient and recommended for beginners, command line debuggers are well supported and still commonly used in environments that do not support graphical interfaces (e.g. embedded systems).",
+      "zh_html": "集成调试器非常方便，也推荐初学者使用；命令行调试器同样受到良好支持，并且在不支持图形界面的环境（例如嵌入式系统）中仍然很常用。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 81,
+      "en_text": "Nearly all modern debuggers contain the same standard set of basic features -- however, there is little consistency in terms of how the menus to access these features are arranged, and even less consistency in the keyboard shortcuts.  Although our examples will use screenshots from Microsoft Visual Studio (and we’ll cover how to do everything in Code::Blocks as well), you should have little trouble figuring out how to access each feature we discuss no matter which IDE you are using.",
+      "en_html": "Nearly all modern debuggers contain the same standard set of basic features -- however, there is little consistency in terms of how the menus to access these features are arranged, and even less consistency in the keyboard shortcuts.  Although our examples will use screenshots from Microsoft Visual Studio (and we’ll cover how to do everything in Code::Blocks as well), you should have little trouble figuring out how to access each feature we discuss no matter which IDE you are using.",
+      "zh_html": "几乎所有现代调试器都包含同一套标准基本功能，但访问这些功能的菜单布局几乎没有统一标准，键盘快捷键则更加不统一。虽然我们的示例会使用 Microsoft Visual Studio 的截图，也会介绍如何在 Code::Blocks 中完成所有操作，但无论你使用哪个 IDE，应该都不难找到我们讨论的各项功能。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Debugger keyboard shortcuts will only work if the IDE/integrated debugger is the active window.",
+      "en_html": "Debugger keyboard shortcuts will only work if the IDE/integrated debugger is the active window.\n",
+      "zh_html": "只有 IDE 或集成调试器窗口处于活动状态时，调试器快捷键才会生效。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 14,
+      "en_text": "The remainder of this chapter will be spent learning how to use the debugger.",
+      "en_html": "The remainder of this chapter will be spent learning how to use the debugger.",
+      "zh_html": "本章剩余部分将用于学习如何使用调试器。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Don’t neglect learning to use a debugger. As your programs get more complicated, the amount of time you spend learning to use the integrated debugger effectively will pale in comparison to amount of time you save finding and fixing issues.",
+      "en_html": "Don’t neglect learning to use a debugger. As your programs get more complicated, the amount of time you spend learning to use the integrated debugger effectively will pale in comparison to amount of time you save finding and fixing issues.\n",
+      "zh_html": "不要忽视学习调试器。随着程序越来越复杂，学习有效使用集成调试器所花费的时间，与之后在查找和修复问题上节省的时间相比将微不足道。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 35,
+      "en_text": "Before proceeding with this lesson (and subsequent lessons related to using a debugger), make sure your project is compiled using a debug build configuration (see 0.9 -- Configuring your compiler: Build configurations for more information).",
+      "en_html": "Before proceeding with this lesson (and subsequent lessons related to using a debugger), make sure your project is compiled using a debug build configuration (see <a href=\"cpp-tutorial__configuring-your-compiler-build-configurations.html\">0.9 -- Configuring your compiler: Build configurations</a> for more information).",
+      "zh_html": "继续阅读本节及后续使用调试器的课程之前，请确保项目使用 debug 构建配置进行编译，详情参见 <a href=\"cpp-tutorial__configuring-your-compiler-build-configurations.html\">0.9 节——配置编译器：构建配置</a>。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 37,
+      "en_text": "If you’re compiling your project using a release configuration instead, the functionality of the debugger may not work correctly (e.g. when you try to step into your program, it will just run the program instead).",
+      "en_html": "If you’re compiling your project using a release configuration instead, the functionality of the debugger may not work correctly (e.g. when you try to step into your program, it will just run the program instead).\n",
+      "zh_html": "如果使用 release 配置编译项目，调试器功能可能无法正常工作。例如，尝试单步进入程序时，它可能只是运行程序。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For Code::Blocks users",
+      "en_html": "For Code::Blocks users",
+      "zh_html": "Code::Blocks 用户"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 19,
+      "en_text": "If you’re using Code::Blocks, your debugger may or may not be set up correctly.  Let’s check.",
+      "en_html": "If you’re using Code::Blocks, your debugger may or may not be set up correctly.  Let’s check.",
+      "zh_html": "如果使用 Code::Blocks，调试器可能已经正确设置，也可能没有。让我们检查一下。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 28,
+      "en_text": "First, go to Settings menu > Debugger… .  Next, open the GDB/CDB debugger tree on the left, and choose Default .  A dialog should open that looks something like this:",
+      "en_html": "First, go to <em>Settings menu &gt; Debugger…</em>.  Next, open the <em>GDB/CDB debugger</em> tree on the left, and choose <em>Default</em>.  A dialog should open that looks something like this:",
+      "zh_html": "首先进入 <em>Settings menu &gt; Debugger…</em>。然后在左侧展开 <em>GDB/CDB debugger</em> 树并选择 <em>Default</em>。此时应该打开一个类似下面的对话框："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 58,
+      "en_text": "If you see a big red bar where the “Executable path” should be, then you need to locate your debugger.  To do so, click the … button to the right of the Executable path field.  Next, find the “gdb32.exe” file on your system -- mine was in C:\\Program Files (x86)\\CodeBlocks\\MinGW\\bin\\gdb32.exe .  Then click OK .",
+      "en_html": "If you see a big red bar where the “Executable path” should be, then you need to locate your debugger.  To do so, click the <em>…</em> button to the right of the <em>Executable path</em> field.  Next, find the “gdb32.exe” file on your system -- mine was in <em>C:\\Program Files (x86)\\CodeBlocks\\MinGW\\bin\\gdb32.exe</em>.  Then click <em>OK</em>.\n",
+      "zh_html": "如果本应显示“Executable path”的位置出现一条大的红色条带，就需要找到调试器。点击 <em>Executable path</em> 字段右侧的 <em>…</em> 按钮，然后在系统中找到“gdb32.exe”文件——我的文件位于 <em>C:\\Program Files (x86)\\CodeBlocks\\MinGW\\bin\\gdb32.exe</em>。之后点击 <em>OK</em>。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For Code::Blocks users",
+      "en_html": "For Code::Blocks users",
+      "zh_html": "Code::Blocks 用户"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 45,
+      "en_text": "There have been reports that the Code::Blocks integrated debugger (GDB) can have issues recognizing some file paths that contain spaces or non-English characters in them.  If the debugger appears to be malfunctioning as you go through these lessons, that could be a reason why.",
+      "en_html": "There have been reports that the Code::Blocks integrated debugger (GDB) can have issues recognizing some file paths that contain spaces or non-English characters in them.  If the debugger appears to be malfunctioning as you go through these lessons, that could be a reason why.\n",
+      "zh_html": "有报告指出，Code::Blocks 集成调试器（GDB）识别某些包含空格或非英文字符的文件路径时可能出现问题。如果在学习这些课程时调试器似乎工作异常，这可能是原因之一。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For VS Code users",
+      "en_html": "For VS Code users",
+      "zh_html": "VS Code 用户"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 42,
+      "en_text": "To set up debugging, press Ctrl+Shift+P and select “C/C++: Add Debug Configuration”, followed by “C/C++: g++ build and debug active file”.  This should create and open the launch.json configuration file.  Change the “stopAtEntry” to true: \"stopAtEntry\": true,",
+      "en_html": "To set up debugging, press <em>Ctrl+Shift+P</em> and select “C/C++: Add Debug Configuration”, followed by “C/C++: g++ build and debug active file”.  This should create and open the <code>launch.json</code> configuration file.  Change the “stopAtEntry” to true:<br/>\n<code>\"stopAtEntry\": true,</code>",
+      "zh_html": "要设置调试，按 <em>Ctrl+Shift+P</em> 并选择“C/C++: Add Debug Configuration”，然后选择“C/C++: g++ build and debug active file”。这应该会创建并打开 <code>launch.json</code> 配置文件。将“stopAtEntry”改为 true：<br/><code>\"stopAtEntry\": true,</code>"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Then open main.cpp and start debugging by pressing F5 or by pressing Ctrl+Shift+P and selecting “Debug: Start Debugging and Stop on Entry”.",
+      "en_html": "Then open <em>main.cpp</em> and start debugging by pressing <em>F5</em> or by pressing <em>Ctrl+Shift+P</em> and selecting “Debug: Start Debugging and Stop on Entry”.\n",
+      "zh_html": "然后打开 <em>main.cpp</em>，按 <em>F5</em> 开始调试；或者按 <em>Ctrl+Shift+P</em>，选择“Debug: Start Debugging and Stop on Entry”。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Stepping",
+      "en_html": "Stepping",
+      "zh_html": "单步执行"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 28,
+      "en_text": "We’re going to start our exploration of the debugger by first examining some of the debugging tools that allow us to control the way a program executes.",
+      "en_html": "We’re going to start our exploration of the debugger by first examining some of the debugging tools that allow us to control the way a program executes.  ",
+      "zh_html": "我们将从调试器中一些能够控制程序执行方式的工具开始探索。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Stepping is the name for a set of related debugger features that let us execute (step through) our code statement by statement.",
+      "en_html": "<strong>Stepping</strong> is the name for a set of related debugger features that let us execute (step through) our code statement by statement.",
+      "zh_html": "<strong>单步执行（stepping）</strong>是一组相关调试器功能的统称，它们允许我们逐条执行代码中的语句。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 14,
+      "en_text": "There are a number of related stepping commands that we’ll cover in turn.",
+      "en_html": "There are a number of related stepping commands that we’ll cover in turn.",
+      "zh_html": "接下来我们将依次介绍几个相关的单步执行命令。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Step into",
+      "en_html": "Step into",
+      "zh_html": "单步进入（Step into）"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 62,
+      "en_text": "The step into command executes the next statement in the normal execution path of the program, and then pauses execution of the program so we can examine the program’s state using the debugger.  If the statement being executed contains a function call, step into causes the program to jump to the top of the function being called, where it will pause.",
+      "en_html": "The <strong>step into</strong> command executes the next statement in the normal execution path of the program, and then pauses execution of the program so we can examine the program’s state using the debugger.  If the statement being executed contains a function call, <em>step into</em> causes the program to jump to the top of the function being called, where it will pause.",
+      "zh_html": "<strong>step into</strong> 命令按程序的正常执行路径执行下一条语句，然后暂停程序，以便我们使用调试器检查程序状态。如果正在执行的语句包含函数调用，<em>step into</em> 会让程序跳到被调用函数的顶部，并在那里暂停。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Let’s take a look at a very simple program:",
+      "en_html": "Let’s take a look at a very simple program:",
+      "zh_html": "让我们看一个非常简单的程序："
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Let’s debug this program using the step into command.",
+      "en_html": "Let’s debug this program using the <em>step into</em> command.",
+      "zh_html": "接下来使用 <em>step into</em> 命令调试这个程序。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 11,
+      "en_text": "First, locate and then execute the step into debug command once.",
+      "en_html": "First, locate and then execute the <em>step into</em> debug command once.",
+      "zh_html": "首先找到并执行一次 <em>step into</em> 调试命令。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For Visual Studio users",
+      "en_html": "For Visual Studio users",
+      "zh_html": "Visual Studio 用户"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In Visual Studio, the step into command can be accessed via Debug menu > Step Into , or by pressing the F11 shortcut key.",
+      "en_html": "In Visual Studio, the <em>step into</em> command can be accessed via <em>Debug menu &gt; Step Into</em>, or by pressing the F11 shortcut key.\n",
+      "zh_html": "在 Visual Studio 中，可以通过 <em>Debug menu &gt; Step Into</em> 或按 F11 快捷键执行 <em>step into</em> 命令。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For Code::Blocks users",
+      "en_html": "For Code::Blocks users",
+      "zh_html": "Code::Blocks 用户"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In Code::Blocks, the step into command can be accessed via Debug menu > Step into , or by pressing the Shift-F7 shortcut combo.",
+      "en_html": "In Code::Blocks, the <em>step into</em> command can be accessed via <em>Debug menu &gt; Step into</em>, or by pressing the Shift-F7 shortcut combo.\n",
+      "zh_html": "在 Code::Blocks 中，可以通过 <em>Debug menu &gt; Step into</em> 或按 Shift-F7 组合键执行 <em>step into</em> 命令。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For VS Code users",
+      "en_html": "For VS Code users",
+      "zh_html": "VS Code 用户"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 14,
+      "en_text": "In VS Code, the step into command can be accessed via Run > Step Into .",
+      "en_html": "In VS Code, the <em>step into</em> command can be accessed via <em>Run &gt; Step Into</em>.\n",
+      "zh_html": "在 VS Code 中，可以通过 <em>Run &gt; Step Into</em> 执行 <em>step into</em> 命令。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For other compilers / IDEs",
+      "en_html": "For other compilers / IDEs",
+      "zh_html": "其他编译器 / IDE 用户"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 19,
+      "en_text": "If using a different IDE, you’ll likely find the step into command under a Debug or Run menu.",
+      "en_html": "If using a different IDE, you’ll likely find the <em>step into</em> command under a Debug or Run menu.\n",
+      "zh_html": "如果使用其他 IDE，通常可以在 Debug 或 Run 菜单中找到 <em>step into</em> 命令。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 21,
+      "en_text": "When your program isn’t running and you execute the first debug command, you may see quite a few things happen:",
+      "en_html": "When your program isn’t running and you execute the first debug command, you may see quite a few things happen:",
+      "zh_html": "当程序尚未运行而你执行第一条调试命令时，可能会看到发生了好几件事："
+    },
+    {
+      "id": "b46",
+      "tag": "li",
+      "words": 6,
+      "en_text": "The program will recompile if needed.",
+      "en_html": "The program will recompile if needed.\n",
+      "zh_html": "必要时程序会重新编译。"
+    },
+    {
+      "id": "b47",
+      "tag": "li",
+      "words": 30,
+      "en_text": "The program will begin to run.  Because our application is a console program, a console output window should open.  It will be empty because we haven’t output anything yet.",
+      "en_html": "The program will begin to run.  Because our application is a console program, a console output window should open.  It will be empty because we haven’t output anything yet.\n",
+      "zh_html": "程序开始运行。由于我们的应用程序是控制台程序，应该会打开一个控制台输出窗口。因为我们还没有输出任何内容，它将是空的。"
+    },
+    {
+      "id": "b48",
+      "tag": "li",
+      "words": 34,
+      "en_text": "Your IDE may open some diagnostic windows, which may have names such as “Diagnostic Tools”, “Call Stack”, and “Watch”.  We’ll cover what some of these are later -- for now you can ignore them.",
+      "en_html": "Your IDE may open some diagnostic windows, which may have names such as “Diagnostic Tools”, “Call Stack”, and “Watch”.  We’ll cover what some of these are later -- for now you can ignore them.\n",
+      "zh_html": "IDE 可能打开一些诊断窗口，名称可能包括“Diagnostic Tools”“Call Stack”和“Watch”。之后我们会介绍其中一些窗口，现在可以忽略它们。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Because we did a step into , you should now see some kind of marker appear to the left of the opening brace of function main (line 9).  In Visual Studio, this marker is a yellow arrow (Code::Blocks uses a yellow triangle).  If you are using a different IDE, you should see something that serves the same purpose.",
+      "en_html": "Because we did a <em>step into</em>, you should now see some kind of marker appear to the left of the opening brace of function <em>main</em> (line 9).  In Visual Studio, this marker is a yellow arrow (Code::Blocks uses a yellow triangle).  If you are using a different IDE, you should see something that serves the same purpose.",
+      "zh_html": "由于我们执行了 <em>step into</em>，现在应该能看到函数 <em>main</em> 左花括号（第 9 行）左侧出现某种标记。在 Visual Studio 中它是黄色箭头，Code::Blocks 使用黄色三角形。如果使用其他 IDE，也应该能看到起到相同作用的标记。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 38,
+      "en_text": "This arrow marker indicates that the line being pointed to will be executed next.  In this case, the debugger is telling us that the next line to be executed is the opening brace of function main (line 9).",
+      "en_html": "This arrow marker indicates that the line being pointed to will be executed next.  In this case, the debugger is telling us that the next line to be executed is the opening brace of function <em>main</em> (line 9).",
+      "zh_html": "箭头标记表示它所指的行将是下一行要执行的代码。在这里，调试器告诉我们下一行要执行的是函数 <em>main</em> 的左花括号（第 9 行）。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Choose step into (using the appropriate command for your IDE, listed above) to execute the opening brace, and the arrow will move to the next statement (line 10).",
+      "en_html": "Choose <em>step into</em> (using the appropriate command for your IDE, listed above) to execute the opening brace, and the arrow will move to the next statement (line 10).",
+      "zh_html": "选择 <em>step into</em>（使用上面列出的适用于你的 IDE 的命令）执行左花括号，箭头会移到下一条语句（第 10 行）。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 15,
+      "en_text": "This means the next line that will be executed is the call to function printValue .",
+      "en_html": "This means the next line that will be executed is the call to function <em>printValue</em>.",
+      "zh_html": "这意味着下一行要执行的是对函数 <em>printValue</em> 的调用。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Choose step into again.  Because this statement contains a function call to printValue , we step into the function, and the arrow will move to the top of the body of printValue (line 4).",
+      "en_html": "Choose <em>step into</em> again.  Because this statement contains a function call to <em>printValue</em>, we step into the function, and the arrow will move to the top of the body of <em>printValue</em> (line 4).",
+      "zh_html": "再次选择 <em>step into</em>。由于这条语句包含对 <em>printValue</em> 的函数调用，我们会进入该函数，箭头移到 <em>printValue</em> 函数体顶部（第 4 行）。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Choose step into again to execute the opening brace of function printValue , which will advance the arrow to line 5.",
+      "en_html": "Choose <em>step into</em> again to execute the opening brace of function <em>printValue</em>, which will advance the arrow to line 5.",
+      "zh_html": "再次选择 <em>step into</em>，执行函数 <em>printValue</em> 的左花括号，箭头将移到第 5 行。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Choose step into yet again, which will execute the statement std::cout << value << '\\n' and move the arrow to line 6.",
+      "en_html": "Choose <em>step into</em> yet again, which will execute the statement <code>std::cout &lt;&lt; value &lt;&lt; '\\n'</code> and move the arrow to line 6.",
+      "zh_html": "再一次选择 <em>step into</em>，执行语句 <code>std::cout &lt;&lt; value &lt;&lt; '\\n'</code>，箭头会移到第 6 行。"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 27,
+      "en_text": "The version of operator<< used for output is implemented as a function.  As a result, your IDE may step into the implementation of the operator<< function instead.",
+      "en_html": "The version of operator<< used for output is implemented as a function.  As a result, your IDE may step into the implementation of the operator<< function instead.",
+      "zh_html": "用于输出的 operator<< 版本是以函数实现的。因此，你的 IDE 可能会进入 operator<< 函数的实现。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 61,
+      "en_text": "If this happens, you’ll see your IDE open a new code file, and the arrow marker will move to the top of a function named operator<< (this is part of the standard library).  Close the code file that just opened, then find and execute step out debug command (instructions are below under the “step out” section, if you need help).",
+      "en_html": "If this happens, you’ll see your IDE open a new code file, and the arrow marker will move to the top of a function named operator<< (this is part of the standard library).  Close the code file that just opened, then find and execute <em>step out</em> debug command (instructions are below under the “step out” section, if you need help).\n",
+      "zh_html": "如果发生这种情况，IDE 会打开一个新的代码文件，箭头标记会移到名为 operator<< 的函数顶部（它是标准库的一部分）。关闭刚打开的代码文件，然后找到并执行 <em>step out</em> 调试命令。如果需要帮助，请参阅下方“step out”部分的说明。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Now because std::cout << value << '\\n' has executed, we should see the value 5 appear in the console window.",
+      "en_html": "Now because <code>std::cout &lt;&lt; value &lt;&lt; '\\n'</code> has executed, we should see the value <em>5</em> appear in the console window.",
+      "zh_html": "现在，由于 <code>std::cout &lt;&lt; value &lt;&lt; '\\n'</code> 已经执行，我们应该能在控制台窗口看到值 <em>5</em>。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 72,
+      "en_text": "In a prior lesson, we mentioned that std::cout is buffered, which means there may be a delay between when you ask std::cout to print a value, and when it actually does.  Because of this, you may not see the value 5 appear at this point.  To ensure that all output from std::cout is output immediately, you can temporarily add the following statement to the top of your main() function:",
+      "en_html": "In a prior lesson, we mentioned that std::cout is buffered, which means there may be a delay between when you ask std::cout to print a value, and when it actually does.  Because of this, you may not see the value 5 appear at this point.  To ensure that all output from std::cout is output immediately, you can temporarily add the following statement to the top of your main() function:",
+      "zh_html": "在之前的课程中，我们提到 std::cout 使用缓冲，这意味着要求 std::cout 打印一个值和它实际打印之间可能有延迟。因此，你此时可能看不到值 5。为了确保 std::cout 的所有输出都立即显示，可以临时将以下语句添加到 main() 函数的顶部："
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 13,
+      "en_text": "For performance reasons, this statement should be removed or commented out after debugging.",
+      "en_html": "For performance reasons, this statement should be removed or commented out after debugging.",
+      "zh_html": "出于性能考虑，调试完成后应删除或注释掉这条语句。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 33,
+      "en_text": "If you don’t want to continually add/remove/comment/uncomment the above, you can wrap the statement in a conditional compilation preprocessor directive (covered in lesson 2.10 -- Introduction to the preprocessor ):",
+      "en_html": "If you don’t want to continually add/remove/comment/uncomment the above, you can wrap the statement in a conditional compilation preprocessor directive (covered in lesson <a href=\"cpp-tutorial__introduction-to-the-preprocessor.html\">2.10 -- Introduction to the preprocessor</a>):",
+      "zh_html": "如果你不想反复添加、删除、注释或取消注释上面的代码，可以将该语句包装在条件编译预处理器 directive 中（参见 <a href=\"cpp-tutorial__introduction-to-the-preprocessor.html\">2.10 节——预处理器简介</a>）："
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 24,
+      "en_text": "You’ll need to make sure the DEBUG preprocessor macro is defined, either somewhere above this statement, or as part of your compiler settings.",
+      "en_html": "You’ll need to make sure the DEBUG preprocessor macro is defined, either somewhere above this statement, or as part of your compiler settings.\n",
+      "zh_html": "你需要确保 DEBUG 预处理器宏已在这条语句上方的某处或编译器设置中定义。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Choose step into again to execute the closing brace of function printValue .  At this point, printValue has finished executing and control is returned to main .",
+      "en_html": "Choose <em>step into</em> again to execute the closing brace of function <em>printValue</em>.  At this point, <em>printValue</em> has finished executing and control is returned to <em>main</em>.",
+      "zh_html": "再次选择 <em>step into</em>，执行函数 <em>printValue</em> 的右花括号。此时 <em>printValue</em> 已经执行完毕，控制权返回 <em>main</em>。"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 11,
+      "en_text": "You will note that the arrow is again pointing to printValue !",
+      "en_html": "You will note that the arrow is again pointing to <em>printValue</em>!",
+      "zh_html": "你会注意到箭头又指向了 <em>printValue</em>！"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 29,
+      "en_text": "While you might think that the debugger intends to call printValue again, in actuality the debugger is just letting you know that it is returning from the function call.",
+      "en_html": "While you might think that the debugger intends to call <em>printValue</em> again, in actuality the debugger is just letting you know that it is returning from the function call.  ",
+      "zh_html": "你可能以为调试器打算再次调用 <em>printValue</em>，但实际上调试器只是告诉你它正在从函数调用返回。"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 62,
+      "en_text": "Choose step into three more times.  At this point, we have executed all the lines in our program, so we are done.  Some debuggers will terminate the debugging session automatically at this point, others may not.  If your debugger does not, you may need to find a “Stop Debugging” command in your menus (in Visual Studio, this is under Debug > Stop Debugging ).",
+      "en_html": "Choose <em>step into</em> three more times.  At this point, we have executed all the lines in our program, so we are done.  Some debuggers will terminate the debugging session automatically at this point, others may not.  If your debugger does not, you may need to find a “Stop Debugging” command in your menus (in Visual Studio, this is under <em>Debug &gt; Stop Debugging</em>).",
+      "zh_html": "再选择三次 <em>step into</em>。此时，我们已经执行完程序中的所有行，因此完成了。有些调试器此时会自动终止调试会话，另一些可能不会。如果你的调试器没有自动结束，可能需要在菜单中找到“Stop Debugging”命令；在 Visual Studio 中，它位于 <em>Debug &gt; Stop Debugging</em>。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Note that Stop Debugging can be used at any point in the debugging process to end the debugging session.",
+      "en_html": "Note that <em>Stop Debugging</em> can be used at any point in the debugging process to end the debugging session.",
+      "zh_html": "注意，<em>Stop Debugging</em> 可以在调试过程中的任何时刻使用，以结束调试会话。"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Congratulations, you’ve now stepped through a program and watched every line execute!",
+      "en_html": "Congratulations, you’ve now stepped through a program and watched every line execute!",
+      "zh_html": "恭喜，你已经单步执行了一个程序，并观察了每一行的执行！"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 41,
+      "en_text": "In future lessons, we’ll explore other debugger commands, some of which may not be available unless the debugger is already running.  If the desired debugging command is not available, step into your code to start the debugger and try again.",
+      "en_html": "In future lessons, we’ll explore other debugger commands, some of which may not be available unless the debugger is already running.  If the desired debugging command is not available, <em>step into</em> your code to start the debugger and try again.\n",
+      "zh_html": "后续课程将介绍其他调试器命令，其中一些只有调试器已经运行时才可用。如果所需的调试命令不可用，请先通过 <em>step into</em> 代码启动调试器，然后重试。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Step over",
+      "en_html": "Step over",
+      "zh_html": "单步跳过（Step over）"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 53,
+      "en_text": "Like step into , The step over command executes the next statement in the normal execution path of the program.  However, whereas step into will enter function calls and execute them line by line, step over will execute an entire function without stopping and return control to you after the function has been executed.",
+      "en_html": "Like <em>step into</em>, The <strong>step over</strong> command executes the next statement in the normal execution path of the program.  However, whereas <em>step into</em> will enter function calls and execute them line by line, <em>step over</em> will execute an entire function without stopping and return control to you after the function has been executed.",
+      "zh_html": "与 <em>step into</em> 一样，<strong>step over</strong> 命令按程序的正常执行路径执行下一条语句。但是，<em>step into</em> 会进入函数调用并逐行执行，而 <em>step over</em> 会不间断地执行整个函数，并在函数执行完毕后将控制权交还给你。"
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For Visual Studio users",
+      "en_html": "For Visual Studio users",
+      "zh_html": "Visual Studio 用户"
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In Visual Studio, the step over command can be accessed via Debug menu > Step Over , or by pressing the F10 shortcut key.",
+      "en_html": "In Visual Studio, the <em>step over</em> command can be accessed via <em>Debug menu &gt; Step Over</em>, or by pressing the F10 shortcut key.\n",
+      "zh_html": "在 Visual Studio 中，可以通过 <em>Debug menu &gt; Step Over</em> 或按 F10 快捷键执行 <em>step over</em> 命令。"
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For Code::Blocks users",
+      "en_html": "For Code::Blocks users",
+      "zh_html": "Code::Blocks 用户"
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 28,
+      "en_text": "In Code::Blocks, the step over command is called Next line instead, and can be accessed via Debug menu > Next line , or by pressing the F7 shortcut key.",
+      "en_html": "In Code::Blocks, the <em>step over</em> command is called <em>Next line</em> instead, and can be accessed via <em>Debug menu &gt; Next line</em>, or by pressing the F7 shortcut key.\n",
+      "zh_html": "在 Code::Blocks 中，<em>step over</em> 命令称为 <em>Next line</em>，可以通过 <em>Debug menu &gt; Next line</em> 或按 F7 快捷键执行。"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For VS Code users",
+      "en_html": "For VS Code users",
+      "zh_html": "VS Code 用户"
+    },
+    {
+      "id": "b80",
+      "tag": "p",
+      "words": 21,
+      "en_text": "In VS Code, the step over command can be accessed via Run > Step Over , or by pressing the F10 shortcut key.",
+      "en_html": "In VS Code, the <em>step over</em> command can be accessed via <em>Run &gt; Step Over</em>, or by pressing the <em>F10</em> shortcut key.\n",
+      "zh_html": "在 VS Code 中，可以通过 <em>Run &gt; Step Over</em> 或按 <em>F10</em> 快捷键执行 <em>step over</em> 命令。"
+    },
+    {
+      "id": "b81",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Let’s take a look at an example where we step over the function call to printValue :",
+      "en_html": "Let’s take a look at an example where we step over the function call to <em>printValue</em>:",
+      "zh_html": "让我们看一个单步跳过对 <em>printValue</em> 的函数调用的例子："
+    },
+    {
+      "id": "b82",
+      "tag": "p",
+      "words": 15,
+      "en_text": "First, use step into on your program until the execution marker is on line 10:",
+      "en_html": "First, use <em>step into</em> on your program until the execution marker is on line 10:",
+      "zh_html": "首先对程序使用 <em>step into</em>，直到执行标记位于第 10 行："
+    },
+    {
+      "id": "b83",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Now, choose step over .  The debugger will execute the function (which prints the value 5 in the console output window) and then return control to you on the next statement (line 12).",
+      "en_html": "Now, choose <em>step over</em>.  The debugger will execute the function (which prints the value <em>5</em> in the console output window) and then return control to you on the next statement (line 12).",
+      "zh_html": "现在选择 <em>step over</em>。调试器会执行该函数（在控制台输出窗口打印值 <em>5</em>），然后在下一条语句（第 12 行）将控制权交还给你。"
+    },
+    {
+      "id": "b84",
+      "tag": "p",
+      "words": 27,
+      "en_text": "The step over command provides a convenient way to skip functions when you are sure they already work or are not interested in debugging them right now.",
+      "en_html": "The <em>step over</em> command provides a convenient way to skip functions when you are sure they already work or are not interested in debugging them right now.",
+      "zh_html": "当你确信函数已经正常工作，或者暂时不想调试它时，<em>step over</em> 命令提供了一种方便的方式来跳过函数。"
+    },
+    {
+      "id": "b85",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Step out",
+      "en_html": "Step out",
+      "zh_html": "单步跳出（Step out）"
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Unlike the other two stepping commands, Step out does not just execute the next line of code.  Instead, it executes all remaining code in the function currently being executed, and then returns control to you when the function has returned.",
+      "en_html": "Unlike the other two stepping commands, <strong>Step out</strong> does not just execute the next line of code.  Instead, it executes all remaining code in the function currently being executed, and then returns control to you when the function has returned.",
+      "zh_html": "与另外两个单步命令不同，<strong>step out</strong> 不只是执行下一行代码。它会执行当前正在执行的函数中剩余的所有代码，然后在函数返回后将控制权交还给你。"
+    },
+    {
+      "id": "b87",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For Visual Studio users",
+      "en_html": "For Visual Studio users",
+      "zh_html": "Visual Studio 用户"
+    },
+    {
+      "id": "b88",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In Visual Studio, the step out command can be accessed via Debug menu > Step Out , or by pressing the Shift-F11 shortcut combo.",
+      "en_html": "In Visual Studio, the <em>step out</em> command can be accessed via <em>Debug menu &gt; Step Out</em>, or by pressing the Shift-F11 shortcut combo.\n",
+      "zh_html": "在 Visual Studio 中，可以通过 <em>Debug menu &gt; Step Out</em> 或按 Shift-F11 组合键执行 <em>step out</em> 命令。"
+    },
+    {
+      "id": "b89",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For Code::Blocks users",
+      "en_html": "For Code::Blocks users",
+      "zh_html": "Code::Blocks 用户"
+    },
+    {
+      "id": "b90",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In Code::Blocks, the step out command can be accessed via Debug menu > Step out , or by pressing the ctrl-F7 shortcut combo.",
+      "en_html": "In Code::Blocks, the <em>step out</em> command can be accessed via <em>Debug menu &gt; Step out</em>, or by pressing the ctrl-F7 shortcut combo.\n",
+      "zh_html": "在 Code::Blocks 中，可以通过 <em>Debug menu &gt; Step out</em> 或按 ctrl-F7 组合键执行 <em>step out</em> 命令。"
+    },
+    {
+      "id": "b91",
+      "tag": "p",
+      "words": 4,
+      "en_text": "For VS Code users",
+      "en_html": "For VS Code users",
+      "zh_html": "VS Code 用户"
+    },
+    {
+      "id": "b92",
+      "tag": "p",
+      "words": 22,
+      "en_text": "In VS Code, the step out command can be accessed via Run > Step Out , or by pressing the shift+F11 shortcut combo.",
+      "en_html": "In VS Code, the <em>step out</em> command can be accessed via <em>Run &gt; Step Out</em>, or by pressing the <em>shift+F11</em> shortcut combo.\n",
+      "zh_html": "在 VS Code 中，可以通过 <em>Run &gt; Step Out</em> 或按 <em>shift+F11</em> 组合键执行 <em>step out</em> 命令。"
+    },
+    {
+      "id": "b93",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Let’s take a look at an example of this using the same program as above:",
+      "en_html": "Let’s take a look at an example of this using the same program as above:",
+      "zh_html": "让我们使用上面的同一个程序来看一个例子："
+    },
+    {
+      "id": "b94",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Step into the program until you are inside function printValue , with the execution marker on line 4.",
+      "en_html": "<em>Step into</em> the program until you are inside function <em>printValue</em>, with the execution marker on line 4.",
+      "zh_html": "使用 <em>step into</em> 进入程序，直到进入函数 <em>printValue</em>，且执行标记位于第 4 行。"
+    },
+    {
+      "id": "b95",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Then choose step out .  You will notice the value 5 appears in the output window, and the debugger returns control to you after the function has terminated (on line 10).",
+      "en_html": "Then choose <em>step out</em>.  You will notice the value <em>5</em> appears in the output window, and the debugger returns control to you after the function has terminated (on line 10).",
+      "zh_html": "然后选择 <em>step out</em>。你会发现值 <em>5</em> 出现在输出窗口中，而调试器在函数结束后（第 10 行）将控制权交还给你。"
+    },
+    {
+      "id": "b96",
+      "tag": "p",
+      "words": 20,
+      "en_text": "This command is most useful when you’ve accidentally stepped into a function that you don’t want to debug.",
+      "en_html": "This command is most useful when you’ve accidentally stepped into a function that you don’t want to debug.",
+      "zh_html": "当你不小心单步进入了不想调试的函数时，这个命令最有用。"
+    },
+    {
+      "id": "b97",
+      "tag": "p",
+      "words": 4,
+      "en_text": "A step too far",
+      "en_html": "A step too far",
+      "zh_html": "单步走过了头"
+    },
+    {
+      "id": "b98",
+      "tag": "p",
+      "words": 26,
+      "en_text": "When stepping through a program, you can normally only step forward.  It’s very easy to accidentally step past (overstep) the place you wanted to examine.",
+      "en_html": "When stepping through a program, you can normally only step forward.  It’s very easy to accidentally step past (overstep) the place you wanted to examine.",
+      "zh_html": "单步执行程序时，通常只能向前执行。你很容易不小心越过想要检查的位置。"
+    },
+    {
+      "id": "b99",
+      "tag": "p",
+      "words": 31,
+      "en_text": "If you step past your intended destination, the usual thing to do is stop debugging and restart debugging again, being a little more careful not to pass your target this time.",
+      "en_html": "If you step past your intended destination, the usual thing to do is stop debugging and restart debugging again, being a little more careful not to pass your target this time.",
+      "zh_html": "如果越过了目标位置，通常的做法是停止调试并重新开始，这次稍微小心一些，避免再次越过目标。"
+    },
+    {
+      "id": "b100",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Step back",
+      "en_html": "Step back",
+      "zh_html": "单步回退（Step back）"
+    },
+    {
+      "id": "b101",
+      "tag": "p",
+      "words": 64,
+      "en_text": "Some debuggers (such as Visual Studio Enterprise Edition and rr ) have introduced a stepping capability generally referred to as step back or reverse debugging .  The goal of a step back is to rewind the last step, so you can return the program to a prior state.  This can be useful if you overstep, or if you want to re-examine a statement that just executed.",
+      "en_html": "Some debuggers (such as Visual Studio Enterprise Edition and <a href=\"https://github.com/rr-debugger/rr\">rr</a>) have introduced a stepping capability generally referred to as <em>step back</em> or <em>reverse debugging</em>.  The goal of a <em>step back</em> is to rewind the last step, so you can return the program to a prior state.  This can be useful if you overstep, or if you want to re-examine a statement that just executed.",
+      "zh_html": "一些调试器（例如 Visual Studio Enterprise Edition 和 <a href=\"https://github.com/rr-debugger/rr\">rr</a>）引入了一种通常称为 <em>step back</em> 或 <em>reverse debugging</em> 的单步功能。<em>step back</em> 的目的是撤回上一步，使程序回到之前的状态。如果你走过了头，或想重新检查刚执行过的语句，这可能很有用。"
+    },
+    {
+      "id": "b102",
+      "tag": "p",
+      "words": 86,
+      "en_text": "Implementing step back requires a great deal of sophistication on the part of the debugger (because it has to keep track of a separate program state for each step).  Because of the complexity, this capability isn’t standardized yet, and varies by debugger.  As of the time of writing (Jan 2019), neither Visual Studio Community edition nor the latest version of Code::Blocks support this capability.  Hopefully at some point in the future, it will trickle down into these products and be available for wider use.",
+      "en_html": "Implementing <em>step back</em> requires a great deal of sophistication on the part of the debugger (because it has to keep track of a separate program state for each step).  Because of the complexity, this capability isn’t standardized yet, and varies by debugger.  As of the time of writing (Jan 2019), neither Visual Studio Community edition nor the latest version of Code::Blocks support this capability.  Hopefully at some point in the future, it will trickle down into these products and be available for wider use.",
+      "zh_html": "实现 <em>step back</em> 要求调试器非常复杂，因为它必须跟踪每一步各自的程序状态。由于这种复杂性，该功能尚未标准化，不同调试器的实现也不同。截至本文撰写时（2019 年 1 月），Visual Studio Community 版和最新版 Code::Blocks 都不支持这一功能。希望未来某个时候，它能逐步进入这些产品，得到更广泛的使用。"
+    },
+    {
+      "id": "b103",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b104",
+      "tag": "div",
+      "words": 9,
+      "en_text": "3.7 Using an integrated debugger: Running and breakpoints",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">3.7</span>Using an integrated debugger: Running and breakpoints\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">3.7</span>使用集成调试器：运行和断点"
+    },
+    {
+      "id": "b105",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b106",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b107",
+      "tag": "div",
+      "words": 5,
+      "en_text": "3.5 More debugging tactics",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">3.5</span>More debugging tactics\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">3.5</span>更多调试技巧"
+    }
+  ]
+}

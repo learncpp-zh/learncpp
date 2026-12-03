@@ -1,0 +1,502 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.4 — Overloading the I/O operators</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">For classes that have multiple member variables, printing each of the individual variables on the screen can get tiresome fast.  For example, consider the following class:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Point
+{
+private:
+    double m_x{};
+    double m_y{};
+    double m_z{};
+
+public:
+    Point(double x=0.0, double y=0.0, double z=0.0)
+      : m_x{x}, m_y{y}, m_z{z}
+    {
+    }
+
+    double getX() const { return m_x; }
+    double getY() const { return m_y; }
+    double getZ() const { return m_z; }
+};</code></pre>
+<p data-tx-id="b2">If you wanted to print an instance of this class to the screen, you’d have to do something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Point point { 5.0, 6.0, 7.0 };
+
+std::cout &lt;&lt; "Point(" &lt;&lt; point.getX() &lt;&lt; ", " &lt;&lt;
+    point.getY() &lt;&lt; ", " &lt;&lt;
+    point.getZ() &lt;&lt; ')';</code></pre>
+<p data-tx-id="b3">Of course, it makes more sense to do this as a reusable function.  And in previous examples, you’ve seen us create <code>print()</code> functions that work like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Point
+{
+private:
+    double m_x{};
+    double m_y{};
+    double m_z{};
+
+public:
+    Point(double x=0.0, double y=0.0, double z=0.0)
+      : m_x{x}, m_y{y}, m_z{z}
+    {
+    }
+
+    double getX() const { return m_x; }
+    double getY() const { return m_y; }
+    double getZ() const { return m_z; }
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Point(" &lt;&lt; m_x &lt;&lt; ", " &lt;&lt; m_y &lt;&lt; ", " &lt;&lt; m_z &lt;&lt; ')';
+    }
+};</code></pre>
+<p data-tx-id="b4">While this is much better, it still has some downsides.  Because <code>print()</code> returns <code>void</code>, it can’t be called in the middle of an output statement.  Instead, you have to do this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    const Point point { 5.0, 6.0, 7.0 };
+
+    std::cout &lt;&lt; "My point is: ";
+    point.print();
+    std::cout &lt;&lt; " in Cartesian space.\n";
+}</code></pre>
+<p data-tx-id="b5">It would be much easier if you could simply type:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Point point{5.0, 6.0, 7.0};
+cout &lt;&lt; "My point is: " &lt;&lt; point &lt;&lt; " in Cartesian space.\n";</code></pre>
+<p data-tx-id="b6">and get the same result.  There would be no breaking up output across multiple statements, and no having to remember what you named the print function.</p>
+<p data-tx-id="b7">Fortunately, by overloading <code>operator&lt;&lt;</code>, you can!</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" style="clear: both">Overloading <code>operator&lt;&lt;</code></p>
+<p data-tx-id="b9">Overloading <code>operator&lt;&lt;</code> is similar to overloading operator+ (they are both binary operators), except that the parameter types are different.</p>
+<p data-tx-id="b10">Consider the expression <code>std::cout &lt;&lt; point</code>.  If the operator is <code>&lt;&lt;</code>, what are the operands?  The left operand is the <code>std::cout</code> object, and the right operand is your <code>Point</code> class object.  <code>std::cout</code> is actually an object of type <code>std::ostream</code>.  Therefore, our overloaded function will look like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// std::ostream is the type for object std::cout
+friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point);</code></pre>
+<p data-tx-id="b11">Implementation of <code>operator&lt;&lt;</code> for our <code>Point</code> class is fairly straightforward -- because C++ already knows how to output doubles using <code>operator&lt;&lt;</code>, and our members are all doubles, we can simply use <code>operator&lt;&lt;</code> to output the data members of our <code>Point</code>.  Here is the above <code>Point</code> class with the overloaded <code>operator&lt;&lt;</code>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Point
+{
+private:
+    double m_x{};
+    double m_y{};
+    double m_z{};
+
+public:
+    Point(double x=0.0, double y=0.0, double z=0.0)
+      : m_x{x}, m_y{y}, m_z{z}
+    {
+    }
+
+    friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point);
+};
+
+std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point)
+{
+    // Since operator&lt;&lt; is a friend of the Point class, we can access Point's members directly.
+    out &lt;&lt; "Point(" &lt;&lt; point.m_x &lt;&lt; ", " &lt;&lt; point.m_y &lt;&lt; ", " &lt;&lt; point.m_z &lt;&lt; ')'; // actual output done here
+
+    return out; // return std::ostream so we can chain calls to operator&lt;&lt;
+}
+
+int main()
+{
+    const Point point1 { 2.0, 3.0, 4.0 };
+
+    std::cout &lt;&lt; point1 &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">This is pretty straightforward -- note how similar our output line is to the line in the <code>print()</code> function we wrote previously.  The most notable difference is that <code>std::cout</code> has become parameter <code>out</code> (which will be a reference to <code>std::cout</code> when the function is called).</p>
+<p data-tx-id="b13">The trickiest part here is the return type.  With the arithmetic operators, we calculated and returned a single answer by value (because we were creating and returning a new result).  However, if you try to return <code>std::ostream</code> by value, you’ll get a compiler error.  This happens because <code>std::ostream</code> specifically disallows being copied.</p>
+<p data-tx-id="b14">In this case, we return the left hand parameter as a reference.  This not only prevents a copy of <code>std::ostream</code> from being made, it also allows us to “chain” output commands together, such as <code>std::cout &lt;&lt; point &lt;&lt; '\n'</code>.</p>
+<p data-tx-id="b15">Consider what would happen if our <code>operator&lt;&lt;</code> returned <code>void</code> instead.  When the compiler evaluates <code>std::cout &lt;&lt; point &lt;&lt; '\n'</code>, due to the precedence/associativity rules, it evaluates this expression as <code>(std::cout &lt;&lt; point) &lt;&lt; '\n';</code>.  <code>std::cout &lt;&lt; point</code> would call our void-returning overloaded <code>operator&lt;&lt;</code> function, which returns <code>void</code>.  Then the partially evaluated expression becomes: <code>void &lt;&lt; '\n';</code>, which makes no sense!</p>
+<p data-tx-id="b16">By returning the <code>out</code> parameter as the return type instead, <code>(std::cout &lt;&lt; point)</code> returns <code>std::cout</code>.  Then our partially evaluated expression becomes: <code>std::cout &lt;&lt; '\n';</code>, which then gets evaluated itself!</p>
+<p data-tx-id="b17">Any time we want our overloaded binary operators to be chainable in such a manner, the left operand should be returned (by reference).  Returning the left-hand parameter by reference is okay in this case -- since the left-hand parameter was passed in by the calling function, it must still exist when the called function returns.  Therefore, we don’t have to worry about referencing something that will go out of scope and get destroyed when the operator returns.</p>
+<p data-tx-id="b18">Just to prove it works, consider the following example, which uses the Point class with the overloaded <code>operator&lt;&lt;</code> we wrote above:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Point
+{
+private:
+    double m_x{};
+    double m_y{};
+    double m_z{};
+
+public:
+    Point(double x=0.0, double y=0.0, double z=0.0)
+      : m_x{x}, m_y{y}, m_z{z}
+    {
+    }
+
+    friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point);
+};
+
+std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point)
+{
+    // Since operator&lt;&lt; is a friend of the Point class, we can access Point's members directly.
+    out &lt;&lt; "Point(" &lt;&lt; point.m_x &lt;&lt; ", " &lt;&lt; point.m_y &lt;&lt; ", " &lt;&lt; point.m_z &lt;&lt; ')';
+
+    return out;
+}
+
+int main()
+{
+    Point point1 { 2.0, 3.5, 4.0 };
+    Point point2 { 6.0, 7.5, 8.0 };
+
+    std::cout &lt;&lt; point1 &lt;&lt; ' ' &lt;&lt; point2 &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">This produces the following result:</p>
+<pre>Point(2, 3.5, 4) Point(6, 7.5, 8)
+</pre>
+<p data-tx-id="b20">In the above example, <code>operator&lt;&lt;</code> is a friend because it needs direct access to the member of <code>Point</code>.  However, if the members could be accessed via getters, then <code>operator&lt;&lt;</code> could be implemented as a non-friend.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b21" style="clear: both">Overloading <code>operator&gt;&gt;</code></p>
+<p data-tx-id="b22">It is also possible to overload the input operator.  This is done in a manner analogous to overloading the output operator.  The key thing you need to know is that <code>std::cin</code> is an object of type <code>std::istream</code>.  Here’s our <code>Point</code> class with an overloaded <code>operator&gt;&gt;</code> added:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Point
+{
+private:
+    double m_x{};
+    double m_y{};
+    double m_z{};
+
+public:
+    Point(double x=0.0, double y=0.0, double z=0.0)
+      : m_x{x}, m_y{y}, m_z{z}
+    {
+    }
+
+    friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point);
+    friend std::istream&amp; operator&gt;&gt; (std::istream&amp; out, Point&amp; point);
+};
+
+std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point)
+{
+    // Since operator&lt;&lt; is a friend of the Point class, we can access Point's members directly.
+    out &lt;&lt; "Point(" &lt;&lt; point.m_x &lt;&lt; ", " &lt;&lt; point.m_y &lt;&lt; ", " &lt;&lt; point.m_z &lt;&lt; ')';
+
+    return out;
+}
+
+// note that point must be non-const so we can modify the object
+std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
+{
+    // This version subject to partial extraction issues (see below)
+    in &gt;&gt; point.m_x &gt;&gt; point.m_y &gt;&gt; point.m_z;
+
+    return in;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a point: ";
+
+    Point point{ 1.0, 2.0, 3.0 }; // non-zero test data
+    std::cin &gt;&gt; point;
+
+    std::cout &lt;&lt; "You entered: " &lt;&lt; point &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b23">Assuming the user enters <code>4.0 5.6 7.26</code> as input, the program produces the following result:</p>
+<pre>You entered: Point(4, 5.6, 7.26)
+</pre>
+<p data-tx-id="b24">Now let’s see what happens when the user enters <code>4.0b 5.6 7.26</code> as input (notice the <code>b</code> after the <code>4.0</code>):</p>
+<pre>You entered: Point(4, 0, 3)
+</pre>
+<p data-tx-id="b25">Our point is now a weird hybrid consisting of one value from the user’s input (<code>4.0</code>), one value that has been zero-initialized (<code>0.0</code>), and one value that was untouched by the input function (<code>3.0</code>).  That’s…  not great!</p>
+<p class="cpp-section cpp-topline" data-tx-id="b26" style="clear: both">Guarding against partial extraction</p>
+<p data-tx-id="b27">When we’re extracting a single value, there are only two possible outcomes: the extraction fails, or it is successful.  However, when we’re extracting more than one value as part of an input operation, things get a bit more complicated.</p>
+<p data-tx-id="b28">The above implementation of <code>operator&gt;&gt;</code> can result in a partial extraction.  And this is exactly what we’re seeing with input <code>4.0b 5.6 7.26</code>.  The extraction to <code>x_y</code> successfully extracts <code>4.0</code> from the user’s input, leaving <code>b 5.6 7.26</code> in the input stream.  The extraction to <code>m_y</code> fails to extract <code>b</code>, so <code>m_y</code> is copy-assigned the value <code>0.0</code> and the input stream is set to failure mode.  Since we haven’t cleared failure mode, the extraction to <code>m_z</code> aborts immediately, and the value that <code>m_z</code> had before the extraction attempt remains (<code>3.0</code>).</p>
+<p data-tx-id="b29">There is no case where this is a desirable outcome.  And in some cases, it might even be actively dangerous.  Imagine we were writing an <code>operator&gt;&gt;</code> for a <code>Fraction</code> object instead.  After successfully extracting the numerator, a failed extraction to the denominator would set the denominator to <code>0.0</code>, which might later cause a divide by zero and cause the application to crash.</p>
+<p data-tx-id="b30">So how might we avoid this?  One way is to make our operations transactional.  A <strong>transactional operation</strong> must either completely succeed or completely fail -- no partial successes or failures are allowed.  This is sometimes known as “all or nothing”.  If a failure occurs at any point during the transaction, prior changes made by the operation must be undone.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b31">Key insight</p>
+<p data-tx-id="b32">Transactions occur all the time in real life.  Consider the case where I want to transfer money from one bank account to another.  This requires two steps: First the money must first be deducted from one account, and then it must be credited to the other account.  In the execution of this operation, there are three possibilities:</p>
+<ul>
+<li data-tx-id="b33">The deduction step fails (e.g. not enough funds).  The transaction fails, and neither account balance reflects the transfer.
+</li>
+<li data-tx-id="b34">The crediting step fails (e.g. due to a technical problem).  In this case, the deduction (which has already succeeded) must be undone.  The transaction fails, and neither account balance reflects the transfer.
+</li>
+<li data-tx-id="b35">Both steps succeed.  The transaction is successful, and both account balances reflect the transfer.
+</li>
+</ul>
+<p data-tx-id="b36">The end result is that there are only two possible outcomes: the transfer fully fails and the account balances are unchanged, or the transfer succeeds and the account balances are both changed.
+</p></div>
+<p data-tx-id="b37">Let’s reimplement our overloaded <code>Point</code> <code>operator&gt;&gt;</code> as a transactional operation:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// note that point must be non-const so we can modify the object
+// note that this implementation is a non-friend
+std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
+{
+    double x{};
+    double y{};
+    double z{};
+    
+    if (in &gt;&gt; x &gt;&gt; y &gt;&gt; z)      // if all extractions succeeded
+        point = Point{x, y, z}; // overwrite our existing point
+        
+    return in;
+}</code></pre>
+<p data-tx-id="b38">In this implementation, we’re not overwriting the data members directly with the user’s input.  Instead, we’re extracting the user’s input to temporary variables (<code>x</code>, <code>y</code>, and <code>z</code>).  Once all extraction attempts have completed, we check whether all extractions were successful.  If so, then we update all the members of <code>Point</code> together.  Otherwise, we do not update any of them.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b39">Tip</p>
+<p data-tx-id="b40"><code>if (in &gt;&gt; x &gt;&gt; y &gt;&gt; z)</code> is equivalent to <code>in &gt;&gt; x &gt;&gt; y &gt;&gt; z;  if (in)</code>.  Remember, each extraction returns <code>in</code> so that multiple extractions can be chained together.  The single-statement version uses the <code>in</code> returned from the last extraction as the condition of the if-statement, whereas the multi-statement version uses <code>in</code> explicitly.
+</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">Tip</p>
+<p data-tx-id="b42">Transactional operations can be implemented using a number of different strategies.  For example:</p>
+<ul>
+<li data-tx-id="b43">Alter on success: Store the result of each sub-operation.  If all sub-operations succeed, replace the relevant data with the stored results.  This is the strategy we use in the <code>Point</code> example above.
+</li>
+<li data-tx-id="b44">Restore on failure: Copy any data that can be altered.  If any sub-operation fails, the changes made by prior sub-operations can be reverted using the data from copy.
+</li>
+<li data-tx-id="b45">Rollback on failure: If any sub-operation fails, each prior sub-operation is reversed (using an opposite sub-operation).  This strategy is often used in databases, where the data is too large to back up, and the result of sub-operations can’t be stored.
+</li>
+</ul>
+</div>
+<p data-tx-id="b46">While the above <code>operator&gt;&gt;</code> prevents partial extractions, it is inconsistent with how <code>operator&gt;&gt;</code> works for fundamental types.  When extraction to an object with a fundamental type fails, the object isn’t left unaltered -- it is copy assigned the value <code>0</code> (this ensures the object has some consistent value in case it wasn’t initialized before the extraction attempt).  Therefore, for consistency, you may wish to have a failed extraction reset the object to its default state (at least in cases where such a thing exists).</p>
+<p data-tx-id="b47">Here’s an alternate version of <code>operator&gt;&gt;</code> that resets <code>Point</code> to its default state if any extraction fails:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// note that point must be non-const so we can modify the object
+// note that this implementation is a non-friend
+std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
+{
+    double x{};
+    double y{};
+    double z{};
+    
+    in &gt;&gt; x &gt;&gt; y &gt;&gt; z;
+    point = in ? Point{x, y, z} : Point{};
+        
+    return in;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">Author’s note</p>
+<p data-tx-id="b49">Such an operation is technically no longer transactional (because failure doesn’t “do nothing”).  There doesn’t appear to be a general term for operations that guarantee no partial results.  Perhaps “indivisible operation”.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b50" style="clear: both">Handling semantically invalid input</p>
+<p data-tx-id="b51">Extraction can fail in different ways.</p>
+<p data-tx-id="b52">In cases where <code>operator&gt;&gt;</code> simply fails to extract anything to a variable, <code>std::cin</code> will automatically be placed in failure mode (which we discuss in lesson <a href="cpp-tutorial__stdcin-and-handling-invalid-input.html">9.5 -- std::cin and handling invalid input</a>).  The caller of this function can then check <code>std::cin</code> to see if it failed and handle that case as appropriate.</p>
+<p data-tx-id="b53">But what about cases where the user inputs a value that is extractable but semantically invalid (e.g. a <code>Fraction</code> with a denominator of <code>0</code>)?  Because <code>std::cin</code> did extract something, it won’t go into failure mode automatically.  And then the caller probably won’t realize something went wrong.</p>
+<p data-tx-id="b54">To address this, we can have our overloaded <code>operator&gt;&gt;</code> determine whether any of the values that were extracted are semantically invalid, and if so, manually put the input stream in failure mode.  This can be done by calling <code>std::cin.setstate(std::ios_base::failbit);</code>.</p>
+<p data-tx-id="b55">Here’s an example of a transactional overloaded <code>operator&gt;&gt;</code> for <code>Point</code> that will cause the input stream to enter failure mode if the user inputs an extractable negative value:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
+{
+    double x{};
+    double y{};
+    double z{};
+    
+    in &gt;&gt; x &gt;&gt; y &gt;&gt; z;
+    if (x &lt; 0.0 || y &lt; 0.0 || z &lt; 0.0)       // if any extractable input is negative
+        in.setstate(std::ios_base::failbit); // set failure mode manually
+    point = in ? Point{x, y, z} : Point{};
+       
+    return in;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b56" style="clear: both">Conclusion</p>
+<p data-tx-id="b57">Overloading <code>operator&lt;&lt;</code> and <code>operator&gt;&gt;</code> make it easy to output your class to screen and accept user input from the console.  </p>
+<p class="cpp-section cpp-topline" data-tx-id="b58" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b59" style="clear: both">Question #1</p>
+<p data-tx-id="b60">Take the Fraction class below and add an overloaded <code>operator&lt;&lt;</code> and <code>operator&gt;&gt;</code> to it.  Your <code>operator&gt;&gt;</code> should avoid partial extractions and fail if user inputs a denominator of <code>0</code>.  It should not reset the Fraction to default on failure.</p>
+<p data-tx-id="b61">The following program should compile:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+	Fraction f1{};
+	std::cout &lt;&lt; "Enter fraction 1: ";
+	std::cin &gt;&gt; f1;
+
+	Fraction f2{};
+	std::cout &lt;&lt; "Enter fraction 2: ";
+	std::cin &gt;&gt; f2;
+
+	std::cout &lt;&lt; f1 &lt;&lt; " * " &lt;&lt; f2 &lt;&lt; " is " &lt;&lt; f1 * f2 &lt;&lt; '\n'; // note: The result of f1 * f2 is an r-value
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b62">And produce the result:</p>
+<pre>Enter fraction 1: 2/3
+Enter fraction 2: 3/8
+2/3 * 3/8 is 1/4
+</pre>
+<p data-tx-id="b63">Here’s the Fraction class:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;numeric&gt; // for std::gcd
+ 
+class Fraction
+{
+private:
+	int m_numerator{};
+	int m_denominator{};
+ 
+public:
+	Fraction(int numerator=0, int denominator=1):
+		m_numerator{numerator}, m_denominator{denominator}
+	{
+		// We put reduce() in the constructor to ensure any new fractions we make get reduced!
+		// Any fractions that are overwritten will need to be re-reduced
+		reduce();
+	}
+
+	void reduce()
+	{
+		int gcd{ std::gcd(m_numerator, m_denominator) };
+		if (gcd)
+		{
+			m_numerator /= gcd;
+			m_denominator /= gcd;
+		}
+	}
+ 
+	friend Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2);
+	friend Fraction operator*(const Fraction&amp; f1, int value);
+	friend Fraction operator*(int value, const Fraction&amp; f1);
+ 
+	void print() const
+	{
+		std::cout &lt;&lt; m_numerator &lt;&lt; '/' &lt;&lt; m_denominator &lt;&lt; '\n';
+	}
+};
+ 
+Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2)
+{
+	return Fraction { f1.m_numerator * f2.m_numerator, f1.m_denominator * f2.m_denominator };
+}
+ 
+Fraction operator*(const Fraction&amp; f1, int value)
+{
+	return Fraction { f1.m_numerator * value, f1.m_denominator };
+}
+ 
+Fraction operator*(int value, const Fraction&amp; f1)
+{
+	return Fraction { f1.m_numerator * value, f1.m_denominator };
+}</code></pre>
+<p data-tx-id="b64">If you’re on a pre-C++17 compiler, you can replace std::gcd with this function:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt;
+ 
+int gcd(int a, int b) {
+    return (b == 0) ? std::abs(a) : gcd(b, a % b);
+}</code></pre>
+<p data-tx-id="b65"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;limits&gt;
+#include &lt;numeric&gt; // for std::gcd
+
+class Fraction
+{
+private:
+    int m_numerator{ 0 };
+    int m_denominator{ 1 };
+
+public:
+    Fraction(int numerator=0, int denominator = 1) :
+        m_numerator{ numerator }, m_denominator{ denominator }
+    {
+        // We put reduce() in the constructor to ensure any new fractions we make get reduced!
+        // Any fractions that are overwritten will need to be re-reduced
+        reduce();
+    }
+
+    void reduce()
+    {
+        int gcd{ std::gcd(m_numerator, m_denominator) };
+        if (gcd)
+        {
+            m_numerator /= gcd;
+            m_denominator /= gcd;
+        }
+    }
+
+    friend Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2);
+    friend Fraction operator*(const Fraction&amp; f1, int value);
+    friend Fraction operator*(int value, const Fraction&amp; f1);
+
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Fraction&amp; f1);
+
+    void print() const
+    {
+        std::cout &lt;&lt; m_numerator &lt;&lt; '/' &lt;&lt; m_denominator &lt;&lt; '\n';
+    }
+};
+
+Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2)
+{
+    return Fraction { f1.m_numerator * f2.m_numerator, f1.m_denominator * f2.m_denominator };
+}
+
+Fraction operator*(const Fraction&amp; f1, int value)
+{
+    return Fraction { f1.m_numerator * value, f1.m_denominator };
+}
+
+Fraction operator*(int value, const Fraction&amp; f1)
+{
+    return Fraction { f1.m_numerator * value, f1.m_denominator };
+}
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Fraction&amp; f1)
+{
+    out &lt;&lt; f1.m_numerator &lt;&lt; '/' &lt;&lt; f1.m_denominator;
+    return out;
+}
+
+std::istream&amp; operator&gt;&gt;(std::istream&amp; in, Fraction&amp; f1)
+{
+    int numerator {};
+    char ignore {};
+    int denominator {};
+    
+    in &gt;&gt; numerator &gt;&gt; ignore &gt;&gt; denominator;
+    if (denominator == 0)                       // if our denominator is semantically invalid
+        in.setstate(std::ios_base::failbit);    // set failure mode manually
+    if (in)                                     // if we're not in failure mode
+        f1 = Fraction {numerator, denominator}; // update our object to the extracted values
+
+    return in;
+}
+
+int main()
+{
+    Fraction f1{};
+    std::cout &lt;&lt; "Enter fraction 1: ";
+    std::cin &gt;&gt; f1;
+
+    Fraction f2{};
+    std::cout &lt;&lt; "Enter fraction 2: ";
+    std::cin &gt;&gt; f2;
+
+    std::cout &lt;&lt; f1 &lt;&lt; " * " &lt;&lt; f2 &lt;&lt; " is " &lt;&lt; f1 * f2 &lt;&lt; '\n'; // note: The result of f1 * f2 is an r-value
+
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__overloading-operators-using-member-functions.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b66">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b67">
+<span class="nav-button-lesson-number">21.5</span>Overloading operators using member functions
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b68">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__overloading-operators-using-normal-functions.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b69">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b70">
+<span class="nav-button-lesson-number">21.3</span>Overloading operators using normal functions
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

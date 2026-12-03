@@ -1,0 +1,382 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.13 — Temporary class objects</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Consider the following example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y)
+{
+    int sum{ x + y }; // stores x + y in a variable
+    return sum;       // returns value of that variable
+}
+
+int main()
+{
+    std::cout &lt;&lt; add(5, 3) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">In the <code>add()</code> function, the variable <code>sum</code> is used to store the result of the expression <code>x + y</code>.  This variable is then evaluated in the return statement to produce the value to be returned.  While this might be occasionally useful for debugging (so we can inspect the value of <code>sum</code> if desired), it actually makes the function more complex than it needs to be by defining an object that is then only used one time.</p>
+<p data-tx-id="b3">In most cases where a variable is used only once, we actually don’t need a variable.  Instead, we can substitute in the expression used to initialize the variable where the variable would have been used.  Here is the <code>add()</code> function rewritten in this manner:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y)
+{
+    return x + y; // just return x + y directly
+}
+
+int main()
+{
+    std::cout &lt;&lt; add(5, 3) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">This works not only with return values, but also with most function arguments.  For example, instead of this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printValue(int value)
+{
+    std::cout &lt;&lt; value;
+}
+
+int main()
+{
+    int sum{ 5 + 3 };
+    printValue(sum);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b5">We can write this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printValue(int value)
+{
+    std::cout &lt;&lt; value;
+}
+
+int main()
+{
+    printValue(5 + 3);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">Note how much cleaner this keeps our code.  We don’t have to define and give a name to a variable.  And we don’t have to scan through the entire function to determine whether that variable is actually used elsewhere.  Because <code>5 + 3</code> is an expression, we know it is only used on that one line.</p>
+<p data-tx-id="b7">Do note that this only works in cases where an rvalue expression is accepted.  In cases where an lvalue expression is required, we must have an object:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void addOne(int&amp; value) // pass by non-const references requires lvalue
+{
+    ++value;
+}
+
+int main()
+{
+    int sum { 5 + 3 };
+    addOne(sum);   // okay, sum is an lvalue
+
+    addOne(5 + 3); // compile error: not an lvalue
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b8" style="clear: both">Temporary class objects</p>
+<p data-tx-id="b9">The same issue applies in the context of class types.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b10">Author’s note</p>
+<p data-tx-id="b11">We’ll use a class here, but everything in this lesson that uses list initialization is equally applicable to structs that are initialized using aggregate initialization.
+</p></div>
+<p data-tx-id="b12">The following example is similar to the ones above, but uses program-defined class type <code>IntPair</code> instead of <code>int</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class IntPair
+{
+private:
+    int m_x{};
+    int m_y{};
+
+public:
+    IntPair(int x, int y)
+        : m_x { x }, m_y { y }
+    {}
+
+    int x() const { return m_x; }
+    int y() const { return m_y; }
+};
+
+void print(IntPair p)
+{
+    std::cout &lt;&lt; "(" &lt;&lt; p.x() &lt;&lt; ", " &lt;&lt; p.y() &lt;&lt; ")\n";        
+}
+        
+int main()
+{
+    // Case 1: Pass variable
+    IntPair p { 3, 4 };
+    print(p); // prints (3, 4)
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">In case 1, we’re instantiating variable <code>IntPair p</code> and then passing <code>p</code> to function <code>print()</code>.</p>
+<p data-tx-id="b14">However, <code>p</code> is only used once, and function <code>print()</code> will accept rvalues, so there is really no reason to define a variable here.  So let’s get rid of <code>p</code>.</p>
+<p data-tx-id="b15">We can do that by passing a temporary object instead of a named variable.  A <strong>temporary object</strong> (sometimes called an <strong>anonymous object</strong> or an <strong>unnamed object</strong>) is an object that has no name and exists only for the duration of a single expression.</p>
+<p data-tx-id="b16">There are two common ways to create temporary class type objects:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class IntPair
+{
+private:
+    int m_x{};
+    int m_y{};
+
+public:
+    IntPair(int x, int y)
+        : m_x { x }, m_y { y }
+    {}
+
+    int x() const { return m_x; }
+    int y() const{ return m_y; }
+};
+
+void print(IntPair p)
+{
+    std::cout &lt;&lt; "(" &lt;&lt; p.x() &lt;&lt; ", " &lt;&lt; p.y() &lt;&lt; ")\n";        
+}
+        
+int main()
+{
+    // Case 1: Pass variable
+    IntPair p { 3, 4 };
+    print(p);
+
+    // Case 2: Construct temporary IntPair and pass to function
+    print(IntPair { 5, 6 } );
+
+    // Case 3: Implicitly convert { 7, 8 } to a temporary Intpair and pass to function
+    print( { 7, 8 } );
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">In case 2, we’re telling the compiler to construct an <code>IntPair</code> object, and initializing it with <code>{ 5, 6 }</code>.  Because this object has no name, it is a temporary.  The temporary object is then passed to parameter <code>p</code> of function <code>print()</code>.  When the function call returns, the temporary object is destroyed.</p>
+<p data-tx-id="b18">In case 3, we’re also creating a temporary <code>IntPair</code> object to pass to function <code>print()</code>.  However, because we have not explicitly specified what type to construct, the compiler will deduce the necessary type (<code>IntPair</code>) from the function parameter, and then implicitly convert <code>{ 7, 8 }</code> to an <code>IntPair</code> object.</p>
+<p data-tx-id="b19">To summarize:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">IntPair p { 1, 2 }; // create named object p initialized with { 1, 2 }
+IntPair { 1, 2 };   // create temporary object initialized with { 1, 2 }
+{ 1, 2 };           // compiler will try to convert { 1, 2 } to temporary object matching expected type (typically a parameter or return type)</code></pre>
+<p data-tx-id="b20">We’ll discuss this last case in more detail in lesson <a href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">14.16 -- Converting constructors and the explicit keyword</a>.</p>
+<p data-tx-id="b21">A few more examples:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string { "Hello" }; // create a temporary std::string initialized with "Hello"
+std::string {};          // create a temporary std::string using value initialization / default constructor</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b22" style="clear: both">Creating temporary objects via direct initialization <span class="cpp-section-pill cpp-section-optional">Optional</span></p>
+<p data-tx-id="b23">Since we can create temporary objects via direct-list-initialization, you might be wondering whether you can create temporary objects via the other initialization forms.  There is no syntax to create temporary objects using copy initialization.</p>
+<p data-tx-id="b24">However, you can create temporary objects using direct initialization.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Foo (1, 2); //  temporary Foo, direct-initialized with (1, 2) (similar to `Foo { 1, 2 }`)</code></pre>
+<p data-tx-id="b25">Putting aside the fact that it looks like a function call at first glance, this produces the same result as <code>Foo { 1, 2 }</code> (just with no narrowing conversion prevention).  Pretty normal right?</p>
+<p data-tx-id="b26">We’ll now spend the remainder of this section showing you why you probably shouldn’t do this.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">Author’s note</p>
+<p data-tx-id="b28">This is mostly here for your reading pleasure, not as something you need to digest, memorize, and be able to explain.</p>
+<p data-tx-id="b29">Even if you don’t have that much fun reading it, it might help you understand why list initialization is preferred in modern C++!
+</p></div>
+<p data-tx-id="b30">Now let’s look at the case where we don’t have any arguments:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Foo();     // temporary Foo, value-initialized (identical to `Foo {}`)</code></pre>
+<p data-tx-id="b31">You probably didn’t expect that <code>Foo()</code> would create a value-initialized temporary just like <code>Foo {}</code> does.  And that’s probably because this syntax has a completely different meaning when used with a named variable!</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Foo bar{}; // definition of variable bar, value-initialized
+Foo bar(); // declaration of function bar that has no parameters and returns a Foo (inconsistent with `Foo bar{}` and `Foo()`)</code></pre>
+<p data-tx-id="b32">Ready to get real weird?!?</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Foo(1);    // Function-style cast of literal 1, returns temporary Foo (similar to `Foo { 1 }`)
+Foo(bar);  // Defines variable bar of type Foo (inconsistent with `Foo { bar }` and `Foo(1)`)</code></pre>
+<p data-tx-id="b33">Wait, what?</p>
+<ul>
+<li data-tx-id="b34">The version with literal <code>1</code> in parentheses behaves consistently with all the other versions of this syntax that create temporary objects.
+</li>
+<li data-tx-id="b35">The version with identifier <code>bar</code> in parentheses defines a variable named <code>bar</code> (identical to <code>Foo bar;</code>).  If <code>bar</code> is already defined, this will cause a redefinition compile-error.
+</li>
+</ul>
+<p data-tx-id="b36">The compiler knows that literals can’t be used as identifiers for variables, so it’s able to treat that case consistently with the others.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">As an aside…</p>
+<p data-tx-id="b38">If you’re wondering why <code>Foo(bar);</code> behaves identically to <code>Foo bar;</code>… </p>
+<p data-tx-id="b39">One of the most common uses of parentheses is to group things.  For example, in mathematics: <code>(1 + 2) * 3</code> produces the result <code>9</code>, which is different than <code>1 + 2 * 3</code>, which produces the result <code>7</code>.  If we can do <code>(1 + 2) * 3</code>, there’s no reason we shouldn’t be able to do <code>(3) * 3</code>.</p>
+<p data-tx-id="b40">For similar reasons, the declaration syntax allows parenthesis-based grouping, and those groups can have a single thing in them.  <code>Foo(bar)</code> is interpreted as a variable definition consisting of type <code>Foo</code> followed by a group that consists only of identifier <code>bar</code>.  It just looks funny to us, mainly because the parentheses don’t serve any useful purpose in this case.  But there’s no compelling reason to disallow doing so (as that would just make the syntax of the language that much more complicated).
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">For advanced readers</p>
+<p data-tx-id="b42">Let’s look at a slightly more complicated case.  Consider the statement <code>Foo * bar();</code>.  By using (or not using) parentheses, we can completely change the meaning of this statement:</p>
+<ul>
+<li data-tx-id="b43"><code>Foo * bar();</code> (with no additional parenthesis) groups the <code>*</code> with <code>Foo</code> by default.  <code>Foo* bar();</code> is the declaration of a function named <code>bar</code> that has no parameters and returns a <code>Foo*</code>.
+</li>
+<li data-tx-id="b44"><code>Foo (*bar)();</code> explicitly groups the <code>*</code> with <code>bar</code>.  This defines a function pointer named <code>bar</code> that holds the address of a function that takes no parameters and returns a <code>Foo</code>.
+</li>
+<li data-tx-id="b45"><code>Foo (* bar());</code> is the same as <code>Foo * bar();</code> -- the parentheses are superfluous in this case.
+</li>
+</ul>
+<p data-tx-id="b46">Finally:</p>
+<ul>
+<li data-tx-id="b47"><code>(Foo *) bar();</code>.  You might expect this to be the same as <code>Foo* bar()</code>, but this is actually an expression statement that calls function <code>bar()</code>, C-style casts the return value to type <code>Foo*</code>, and then discards it!
+</li>
+</ul>
+<p data-tx-id="b48">C++ is so weird sometimes.
+</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">Key insight</p>
+<p data-tx-id="b50">Parentheses are complex because they are so overloaded, and used in the syntax of vastly different things.  This includes function calls, direct-initialization of objects, value initialization of temporaries, C-style casts, groupings of symbols/identifiers, and variable definitions.  So when you see parentheses in some syntax… it’s not always obvious what you’re going to get!</p>
+<p data-tx-id="b51">On the other hand, if we see curly braces, we know we’re dealing with objects.
+</p></div>
+<p data-tx-id="b52">Okay, fun over.  Back to the boring stuff.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b53" style="clear: both">Temporary objects and return by value</p>
+<p data-tx-id="b54">When a function returns by value, the object that is returned is a temporary object (initialized using the value or object identified in the return statement).</p>
+<p data-tx-id="b55">Here are some examples:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class IntPair
+{
+private:
+    int m_x{};
+    int m_y{};
+
+public:
+    IntPair(int x, int y)
+        : m_x { x }, m_y { y }
+    {}
+
+    int x() const { return m_x; }
+    int y() const { return m_y; }
+};
+
+void print(IntPair p)
+{
+    std::cout &lt;&lt; "(" &lt;&lt; p.x() &lt;&lt; ", " &lt;&lt; p.y() &lt;&lt; ")\n";        
+}
+
+// Case 1: Create named variable and return
+IntPair ret1()
+{
+    IntPair p { 3, 4 };
+    return p; // returns temporary object (initialized using p)
+}
+
+// Case 2: Create temporary IntPair and return
+IntPair ret2()
+{
+    return IntPair { 5, 6 }; // returns temporary object (initialized using another temporary object)
+}
+
+// Case 3: implicitly convert { 7, 8 } to IntPair and return
+IntPair ret3()
+{
+    return { 7, 8 }; // returns temporary object (initialized using another temporary object)
+}
+     
+int main()
+{
+    print(ret1());
+    print(ret2());
+    print(ret3());
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b56">In case 1, when we <code>return p</code>, a temporary object is created and initialized using <code>p</code>.</p>
+<p data-tx-id="b57">The cases in this example are analogous to the cases in the prior example.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b58" style="clear: both">A few notes</p>
+<p data-tx-id="b59">First, just as in the case of an <code>int</code>, when used in an expression, a temporary class object is an rvalue.  Thus, such objects can only be used where rvalue expressions are accepted.</p>
+<p data-tx-id="b60">Second, temporary objects are created at the point of definition, and destroyed at the end of the full expression in which they are defined .  A full expression is an expression that is not a subexpression.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b61" style="clear: both"><code>static_cast</code> vs explicit instantiation of a temporary object</p>
+<p data-tx-id="b62">In cases where we need to convert a value from one type to another but narrowing conversions aren’t involved, we often have the option to use either <code>static_cast</code> or explicit instantiation of a temporary object.</p>
+<p data-tx-id="b63">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    char c { 'a' };
+
+    std::cout &lt;&lt; static_cast&lt;int&gt;( c ) &lt;&lt; '\n'; // static_cast returns a temporary int direct-initialized with value of c
+    std::cout &lt;&lt; int { c } &lt;&lt; '\n';             // explicitly creates a temporary int list-initialized with value c
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b64"><code>static_cast&lt;int&gt;(c)</code> returns a temporary <code>int</code> that is direct-initialized with the value of <code>c</code>.  <code>int { c }</code> creates a temporary <code>int</code> that is list-initialized with the value of <code>c</code>.  Either way, we get a temporary int initialized with the value of <code>c</code>, which is what we want.</p>
+<p data-tx-id="b65">Let’s show a slightly more complex example:</p>
+<p data-tx-id="b66">printString.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+void printString(const std::string &amp;s)
+{
+    std::cout &lt;&lt; s &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b67">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "printString.h"
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string_view sv { "Hello" };
+
+    // We want to print sv using the printString() function
+    
+//    printString(sv); // compile error: a std::string_view won't implicitly convert to a std::string
+
+    printString( static_cast&lt;std::string&gt;(sv) ); // Case 1: static_cast returns a temporary std::string direct-initialized with sv
+    printString( std::string { sv } );           // Case 2: explicitly creates a temporary std::string list-initialized with sv
+    printString( std::string ( sv ) );           // Case 3: C-style cast returns temporary std::string direct-initialized with sv (avoid this one!)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b68">Let’s say the code in header file <code>printString.h</code> isn’t code we can modify (e.g. because it’s distributed with some 3rd party library we’re using, and has been written to be compatible with C++11, which doesn’t support <code>std::string_view</code>).  So how do we call <code>printString()</code> with <code>sv</code>?  Because a <code>std::string_view</code> won’t implicitly convert to a <code>std::string</code> (for efficiency reasons), we can’t just use <code>sv</code> as an argument.  We must use some explicit form of conversion.</p>
+<p data-tx-id="b69">In case 1, <code>static_cast&lt;std::string&gt;(sv)</code> invokes the static_cast operator to cast <code>sv</code> to a <code>std::string</code>.  This returns a temporary <code>std::string</code> that has been direct-initialized using <code>sv</code>, which is then used as the argument for the function call.</p>
+<p data-tx-id="b70">In case 2, <code>std::string { sv }</code> creates a temporary <code>std::string</code> that is list-initialized using <code>sv</code>.  Since this is an explicit construction, the conversion is allowed.  This temporary is then used as the argument for the function call.</p>
+<p data-tx-id="b71">In case 3, <code>std::string ( sv )</code> use a C-style cast to cast <code>sv</code> to a <code>std::string</code>.  Although this works here, C-style casting can be dangerous in general and should be avoided.  Notice how similar this looks to the prior case!</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b72">Best practice</p>
+<p data-tx-id="b73">As a quick rule of thumb: Prefer <code>static_cast</code> when converting to a fundamental type, and a list-initialized temporary when converting to a class type.</p>
+<p data-tx-id="b74">Prefer <code>static_cast</code> when to create a temporary object when any of the following are true:</p>
+<ul>
+<li data-tx-id="b75">We need to performing a narrowing conversion.
+</li>
+<li data-tx-id="b76">We want to make it really obvious that we’re converting to a type that will result in some different behavior (e.g. a <code>char</code> to an <code>int</code>).
+</li>
+<li data-tx-id="b77">We want to use direct-initialization for some reason (e.g. to avoid list constructors taking precedence).
+</li>
+</ul>
+<p data-tx-id="b78">Prefer creating a new object (using list initialization) to create a temporary object when any of the following are true:</p>
+<ul>
+<li data-tx-id="b79">We want to use list-initialization (e.g. for the protection against narrowing conversions, or because we need to invoke a list constructor).
+</li>
+<li data-tx-id="b80">We need to provide additional arguments to a constructor to facilitate the conversion.
+</li>
+</ul>
+</div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b81">Related content</p>
+<p data-tx-id="b82">We cover list constructors in lesson <a href="cpp-tutorial__introduction-to-stdvector-and-list-constructors.html">16.2 -- Introduction to std::vector and list constructors</a>.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-the-copy-constructor.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b83">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b84">
+<span class="nav-button-lesson-number">14.14</span>Introduction to the copy constructor
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b85">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__delegating-constructors.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b86">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b87">
+<span class="nav-button-lesson-number">14.12</span>Delegating constructors
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

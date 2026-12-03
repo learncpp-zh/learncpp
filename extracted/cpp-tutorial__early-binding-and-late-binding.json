@@ -1,0 +1,370 @@
+{
+  "filename": "cpp-tutorial__early-binding-and-late-binding.html",
+  "title": "25.5 — Early binding and late binding",
+  "word_count": 1048,
+  "block_count": 45,
+  "translated_blocks": 45,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "25.5 — Early binding and late binding",
+      "en_html": "25.5 — Early binding and late binding",
+      "zh_html": "25.5 — 早绑定与晚绑定"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 43,
+      "en_text": "In this lesson and the next, we are going to take a closer look at how virtual functions are implemented.  While this information is not strictly necessary to effectively use virtual functions, it is interesting.  Nevertheless, you can consider both sections optional reading.",
+      "en_html": "In this lesson and the next, we are going to take a closer look at how virtual functions are implemented.  While this information is not strictly necessary to effectively use virtual functions, it is interesting.  Nevertheless, you can consider both sections optional reading.",
+      "zh_html": "本节和下一节将更仔细地了解虚函数的实现方式。虽然有效使用虚函数并不严格要求掌握这些信息，但它们很有趣。尽管如此，你可以将这两节视为选读内容。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 42,
+      "en_text": "When a C++ program is executed, it executes sequentially, beginning at the top of main() .  When a function call is encountered, the point of execution jumps to the beginning of the function being called.  How does the CPU know to do this?",
+      "en_html": "When a C++ program is executed, it executes sequentially, beginning at the top of <code>main()</code>.  When a function call is encountered, the point of execution jumps to the beginning of the function being called.  How does the CPU know to do this?",
+      "zh_html": "C++ 程序执行时，从 <code>main()</code> 开头顺序执行。遇到函数调用时，执行位置会跳转到被调用函数的开头。CPU 如何知道要这样做？"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 66,
+      "en_text": "When a program is compiled, the compiler converts each statement in your C++ program into one or more lines of machine language.  Each line of machine language is given its own unique sequential address.  This is no different for functions -- when a function is encountered, it is converted into machine language and given the next available address.  Thus, each function ends up with a unique address.",
+      "en_html": "When a program is compiled, the compiler converts each statement in your C++ program into one or more lines of machine language.  Each line of machine language is given its own unique sequential address.  This is no different for functions -- when a function is encountered, it is converted into machine language and given the next available address.  Thus, each function ends up with a unique address.",
+      "zh_html": "编译程序时，编译器会将 C++ 程序中的每个语句转换为一行或多行机器语言。每一行机器语言都有唯一的连续地址。函数也一样：遇到函数时，它会被转换为机器语言并分配下一个可用地址。因此，每个函数最终都有唯一地址。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Binding and dispatching",
+      "en_html": "Binding and dispatching",
+      "zh_html": "Binding 与 dispatching"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 35,
+      "en_text": "Our programs contain many names (identifiers, keywords, etc…).  Each name has a set of associated properties: for example, if the name represents a variable, that variable has a type, a value, a memory address, etc…",
+      "en_html": "Our programs contain many names (identifiers, keywords, etc…).  Each name has a set of associated properties: for example, if the name represents a variable, that variable has a type, a value, a memory address, etc…  ",
+      "zh_html": "程序包含许多名称（identifier、关键字等）。每个名称都有一组关联属性：例如，如果名称表示变量，该变量就具有类型、值、内存地址等。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 43,
+      "en_text": "For example, when we say int x , we’re telling the compiler to associate the name x with the type int .  Later if we say x = 5 , the compiler can use this association to type check the assignment to ensure it is valid.",
+      "en_html": "For example, when we say <code>int x</code>, we’re telling the compiler to associate the name <code>x</code> with the type <code>int</code>.  Later if we say <code>x = 5</code>, the compiler can use this association to type check the assignment to ensure it is valid.",
+      "zh_html": "例如，写 <code>int x</code> 时，我们告诉编译器将名称 <code>x</code> 与类型 <code>int</code> 关联。之后写 <code>x = 5</code> 时，编译器可以利用这一关联对赋值进行类型检查，确保它有效。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 43,
+      "en_text": "In general programming, binding is the process of associating names with such properties. Function binding (or method binding ) is the process that determines what function definition is associated with a function call.  The process of actually invoking a bound function is called dispatching .",
+      "en_html": "In general programming, <strong>binding</strong> is the process of associating names with such properties.  <strong>Function binding</strong> (or <strong>method binding</strong>) is the process that determines what function definition is associated with a function call.  The process of actually invoking a bound function is called <strong>dispatching</strong>.",
+      "zh_html": "在一般编程语境中，<strong>binding</strong>（绑定）是将名称与这些属性关联的过程。<strong>函数 binding</strong>（或 <strong>method binding</strong>）是确定哪个函数定义与函数调用关联的过程。实际调用已绑定函数的过程称为 <strong>dispatching</strong>。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 27,
+      "en_text": "In C++, the term binding is used more casually (and dispatching is usually considered part of binding).  We’ll explore the C++ use of the terms below.",
+      "en_html": "In C++, the term binding is used more casually (and dispatching is usually considered part of binding).  We’ll explore the C++ use of the terms below.",
+      "zh_html": "在 C++ 中，binding 一词的使用更加宽泛，dispatching 通常被视为 binding 的一部分。下面将探讨 C++ 中这些术语的用法。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Nomenclature",
+      "en_html": "Nomenclature",
+      "zh_html": "术语说明（Nomenclature）"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Binding is an overloaded term.  In other contexts, binding may refer to:",
+      "en_html": "Binding is an overloaded term.  In other contexts, binding may refer to:",
+      "zh_html": "Binding 是一个具有多种含义的术语。在其他上下文中，它可能指："
+    },
+    {
+      "id": "b11",
+      "tag": "li",
+      "words": 8,
+      "en_text": "The binding of a reference to an object",
+      "en_html": "The binding of a reference to an object\n",
+      "zh_html": "将引用绑定到对象。"
+    },
+    {
+      "id": "b12",
+      "tag": "li",
+      "words": 2,
+      "en_text": "std::bind",
+      "en_html": "<code>std::bind</code>\n",
+      "zh_html": "<code>std::bind</code>"
+    },
+    {
+      "id": "b13",
+      "tag": "li",
+      "words": 2,
+      "en_text": "Language binding",
+      "en_html": "Language binding\n",
+      "zh_html": "Language binding。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Early binding",
+      "en_html": "Early binding",
+      "zh_html": "Early binding"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Most of the function calls the compiler encounters will be direct function calls.  A direct function call is a statement that directly calls a function.  For example:",
+      "en_html": "Most of the function calls the compiler encounters will be direct function calls.  A direct function call is a statement that directly calls a function.  For example:",
+      "zh_html": "编译器遇到的大多数函数调用都是直接函数调用。直接函数调用是直接调用函数的语句。例如："
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 69,
+      "en_text": "In C++, when a direct call is made to a non-member function or a non-virtual member function, the compiler can determine which function definition should be matched to the call.  This is sometimes called early binding (or static binding ), as it can be performed at compile-time.  The compiler (or linker) can then generate machine language instructions that tells the CPU to jump directly to the address of the function.",
+      "en_html": "In C++, when a direct call is made to a non-member function or a non-virtual member function, the compiler can determine which function definition should be matched to the call.  This is sometimes called <strong>early binding</strong> (or <strong>static binding</strong>), as it can be performed at compile-time.  The compiler (or linker) can then generate machine language instructions that tells the CPU to jump directly to the address of the function.",
+      "zh_html": "在 C++ 中，直接调用 non-成员函数或 non-virtual 成员函数时，编译器可以确定应将哪个函数定义与该调用匹配。这有时称为 <strong>early binding</strong>（或 <strong>static binding</strong>），因为它可以在编译期完成。随后编译器或 linker 可以生成机器语言指令，告诉 CPU 直接跳转到函数地址。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 22,
+      "en_text": "If we look at the assembly code generated for the call to printValue(5) (using clang x86-64), we see something like this:",
+      "en_html": "If we look at the assembly code generated for the call to <code>printValue(5)</code> (using clang x86-64), we see something like this:",
+      "zh_html": "查看调用 <code>printValue(5)</code> 所生成的汇编代码（使用 clang x86-64），可以看到类似以下内容："
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 14,
+      "en_text": "You can clearly see that this is a direct function call to printValue(int).",
+      "en_html": "You can clearly see that this is a direct function call to printValue(int).\n",
+      "zh_html": "可以清楚看到，这是对 printValue(int) 的直接函数调用。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Calls to overloaded functions and function templates can also be resolved at compile-time:",
+      "en_html": "Calls to overloaded functions and function templates can also be resolved at compile-time:",
+      "zh_html": "重载函数和函数模板的调用也可以在编译期解析："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Let’s take a look at a simple calculator program that uses early binding:",
+      "en_html": "Let’s take a look at a simple calculator program that uses early binding:",
+      "zh_html": "来看一个使用 early binding 的简单计算器程序："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Because add() , subtract() , and multiply() are all direct function calls to non-member functions, the compiler will match these function calls to their respective function definitions at compile-time.",
+      "en_html": "Because <code>add()</code>, <code>subtract()</code>, and <code>multiply()</code> are all direct function calls to non-member functions, the compiler will match these function calls to their respective function definitions at compile-time.",
+      "zh_html": "由于 <code>add()</code>、<code>subtract()</code> 和 <code>multiply()</code> 都是对 non-成员函数的直接调用，编译器会在编译期将这些调用与各自的函数定义匹配。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Note that because of the switch statement, which function is actually called is not determined until runtime.  However, that is a path of execution issue, not a binding issue.",
+      "en_html": "Note that because of the switch statement, which function is actually called is not determined until runtime.  However, that is a path of execution issue, not a binding issue.",
+      "zh_html": "注意，由于存在 switch 语句，实际调用哪个函数直到运行时才确定。但这是执行路径问题，而不是 binding 问题。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Late binding",
+      "en_html": "Late binding",
+      "zh_html": "Late binding"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 31,
+      "en_text": "In some cases, a function call can’t be resolved until runtime.  In C++, this is sometimes known as late binding (or in the case of virtual function resolution, dynamic dispatch ).",
+      "en_html": "In some cases, a function call can’t be resolved until runtime.  In C++, this is sometimes known as <strong>late binding</strong> (or in the case of virtual function resolution, <strong>dynamic dispatch</strong>).",
+      "zh_html": "有些情况下，函数调用直到运行时才能解析。在 C++ 中，这有时称为 <strong>late binding</strong>；在虚函数 resolution 的情况下，也称为 <strong>dynamic dispatch</strong>。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 33,
+      "en_text": "In general programming terminology, the term “late binding” usually means that the function being called can’t be determined based on static type information alone, but must be resolved using dynamic type information.",
+      "en_html": "In general programming terminology, the term “late binding” usually means that the function being called can’t be determined based on static type information alone, but must be resolved using dynamic type information.",
+      "zh_html": "在一般编程术语中，“late binding” 通常意味着仅靠静态类型信息无法确定被调用的函数，必须使用动态类型信息解析。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 40,
+      "en_text": "In C++, the term tends to be used more loosely to mean any function call where the actual function being called is not known by the compiler or linker at the point where the function call is actually being made.",
+      "en_html": "In C++, the term tends to be used more loosely to mean any function call where the actual function being called is not known by the compiler or linker at the point where the function call is actually being made.\n",
+      "zh_html": "在 C++ 中，这个术语的使用往往更宽泛，指实际进行函数调用时，编译器或 linker 不知道实际调用哪个函数的任何情况。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 55,
+      "en_text": "In C++, one way to get late binding is to use function pointers.  To review function pointers briefly, a function pointer is a type of pointer that points to a function instead of a variable.  The function that a function pointer points to can be called by using the function call operator () on the pointer.",
+      "en_html": "In C++, one way to get late binding is to use function pointers.  To review function pointers briefly, a function pointer is a type of pointer that points to a function instead of a variable.  The function that a function pointer points to can be called by using the function call operator <code>()</code> on the pointer.",
+      "zh_html": "在 C++ 中，实现 late binding 的一种方式是使用函数指针。简单回顾一下：函数指针是指向函数而不是变量的指针。可以对指针使用函数调用 operator <code>()</code>，调用它指向的函数。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 13,
+      "en_text": "For example, the following code calls the printValue() function through a function pointer:",
+      "en_html": "For example, the following code calls the <code>printValue()</code> function through a function pointer:",
+      "zh_html": "例如，下面的代码通过函数指针调用 <code>printValue()</code> 函数："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 57,
+      "en_text": "Calling a function via a function pointer is also known as an indirect function call.  At the point where fcn(5) is actually called, the compiler does not know at compile-time what function is being called.  Instead, at runtime, an indirect function call is made to whatever function exists at the address held by the function pointer.",
+      "en_html": "Calling a function via a function pointer is also known as an indirect function call.  At the point where <code>fcn(5)</code> is actually called, the compiler does not know at compile-time what function is being called.  Instead, at runtime, an indirect function call is made to whatever function exists at the address held by the function pointer.",
+      "zh_html": "通过函数指针调用函数也称为间接函数调用。实际调用 <code>fcn(5)</code> 的位置，编译器在编译期不知道调用的是哪个函数。运行时，程序会对函数指针所保存地址处的函数进行间接调用。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 22,
+      "en_text": "If we look at the assembly code generated for the call to fcn(5) (using clang x86-64), we see something like this:",
+      "en_html": "If we look at the assembly code generated for the call to <code>fcn(5)</code> (using clang x86-64), we see something like this:",
+      "zh_html": "查看调用 <code>fcn(5)</code> 所生成的汇编代码（使用 clang x86-64），可以看到类似以下内容："
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 17,
+      "en_text": "You can clearly see that this is a indirect function call to printValue(int) via its address.",
+      "en_html": "You can clearly see that this is a indirect function call to printValue(int) via its address.\n",
+      "zh_html": "可以清楚看到，这是通过地址对 printValue(int) 进行的间接函数调用。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 24,
+      "en_text": "The following calculator program is functionally identical to the calculator example above, except it uses a function pointer instead of a direct function call:",
+      "en_html": "The following calculator program is functionally identical to the calculator example above, except it uses a function pointer instead of a direct function call:",
+      "zh_html": "下面的计算器程序与上面的计算器示例功能完全相同，只是使用函数指针代替了直接函数调用："
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 35,
+      "en_text": "In this example, instead of calling the add() , subtract() , or multiply() function directly, we’ve instead set fcn to point at the function we wish to call.  Then we call the function through the pointer.",
+      "en_html": "In this example, instead of calling the <code>add()</code>, <code>subtract()</code>, or <code>multiply()</code> function directly, we’ve instead set <code>fcn</code> to point at the function we wish to call.  Then we call the function through the pointer.",
+      "zh_html": "在这个例子中，我们没有直接调用 <code>add()</code>、<code>subtract()</code> 或 <code>multiply()</code> 函数，而是让 <code>fcn</code> 指向希望调用的函数，然后通过指针调用该函数。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 31,
+      "en_text": "The compiler is unable to use early binding to resolve the function call fcn(x, y) because it can not tell which function fcn will be pointing to at compile time!",
+      "en_html": "The compiler is unable to use early binding to resolve the function call <code>fcn(x, y)</code> because it can not tell which function <code>fcn</code> will be pointing to at compile time!",
+      "zh_html": "编译器无法使用 early binding 解析函数调用 <code>fcn(x, y)</code>，因为它在编译期无法确定 <code>fcn</code> 会指向哪个函数！"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 86,
+      "en_text": "Late binding is slightly less efficient since it involves an extra level of indirection.  With early binding, the CPU can jump directly to the function’s address.  With late binding, the program has to read the address held in the pointer and then jump to that address.  This involves one extra step, making it slightly slower.  However, the advantage of late binding is that it is more flexible than early binding, because decisions about what function to call do not need to be made until runtime.",
+      "en_html": "Late binding is slightly less efficient since it involves an extra level of indirection.  With early binding, the CPU can jump directly to the function’s address.  With late binding, the program has to read the address held in the pointer and then jump to that address.  This involves one extra step, making it slightly slower.  However, the advantage of late binding is that it is more flexible than early binding, because decisions about what function to call do not need to be made until runtime.",
+      "zh_html": "Late binding 的效率略低，因为它多了一层间接访问。Early binding 时，CPU 可以直接跳转到函数地址；late binding 时，程序必须读取指针中保存的地址，然后跳转到该地址。这多了一个步骤，因此稍慢。不过 late binding 的优点是比 early binding 更灵活，因为决定调用哪个函数可以等到运行时。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 19,
+      "en_text": "In the next lesson, we’ll take a look at how late binding is used to implement virtual functions.",
+      "en_html": "In the next lesson, we’ll take a look at how late binding is used to implement virtual functions.",
+      "zh_html": "下一节将看看如何使用 late binding 实现虚函数。"
+    },
+    {
+      "id": "b40",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b41",
+      "tag": "div",
+      "words": 5,
+      "en_text": "25.6 The virtual table",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">25.6</span>The virtual table\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">25.6</span>Virtual table"
+    },
+    {
+      "id": "b42",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b43",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b44",
+      "tag": "div",
+      "words": 9,
+      "en_text": "25.4 Virtual destructors, virtual assignment, and overriding virtualization",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">25.4</span>Virtual destructors, virtual assignment, and overriding virtualization\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">25.4</span>Virtual 析构函数、virtual 赋值与覆盖虚拟行为"
+    }
+  ]
+}

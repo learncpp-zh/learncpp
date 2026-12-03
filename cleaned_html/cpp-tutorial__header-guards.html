@@ -1,0 +1,302 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">2.12 — Header guards</h1><div class="entry-content" itemprop="articleBody">
+
+<p class="cpp-section" data-tx-id="b1">The duplicate definition problem</p>
+<p data-tx-id="b2">In lesson <a href="cpp-tutorial__forward-declarations.html">2.7 -- Forward declarations and definitions</a>, we noted that a variable or function identifier can only have one definition (the one definition rule).  Thus, a program that defines a variable identifier more than once will cause a compile error:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x; // this is a definition for variable x
+    int x; // compile error: duplicate definition
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">Similarly, programs that define a function more than once will also cause a compile error:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int foo() // this is a definition for function foo
+{
+    return 5;
+}
+
+int foo() // compile error: duplicate definition
+{
+    return 5;
+}
+
+int main()
+{
+    std::cout &lt;&lt; foo();
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">While these programs are easy to fix (remove the duplicate definition), with header files, it’s quite easy to end up in a situation where a definition in a header file gets included more than once.  This can happen when a header file #includes another header file (which is common).</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b5">Author’s note</p>
+<p data-tx-id="b6">In upcoming examples, we’ll define some functions inside header files.  You generally shouldn’t do this.</p>
+<p data-tx-id="b7">We are doing so here because it is the most effective way to demonstrate some concepts using functionality we’ve already covered.
+</p></div>
+<p data-tx-id="b8">Consider the following academic example:</p>
+<p data-tx-id="b9">square.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getSquareSides()
+{
+    return 4;
+}</code></pre>
+<p data-tx-id="b10">wave.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "square.h"</code></pre>
+<p data-tx-id="b11">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "square.h"
+#include "wave.h"
+
+int main()
+{
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">This seemingly innocent looking program won’t compile!  Here’s what’s happening.  First, <em>main.cpp</em> #includes <em>square.h</em>, which copies the definition for function <em>getSquareSides</em> into <em>main.cpp</em>.  Then <em>main.cpp</em> #includes <em>wave.h</em>, which #includes <em>square.h</em> itself.  This copies contents of <em>square.h</em> (including the definition for function <em>getSquareSides</em>) into <em>wave.h</em>, which then gets copied into <em>main.cpp</em>.</p>
+<p data-tx-id="b13">Thus, after resolving all of the #includes, <em>main.cpp</em> ends up looking like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getSquareSides()  // from square.h
+{
+    return 4;
+}
+
+int getSquareSides() // from wave.h (via square.h)
+{
+    return 4;
+}
+
+int main()
+{
+    return 0;
+}</code></pre>
+<p data-tx-id="b14">Duplicate definitions and a compile error.  Each file, individually, is fine.  However, because <em>main.cpp</em> ends up #including the content of <em>square.h</em> twice, we’ve run into problems.  If <em>wave.h</em> needs <em>getSquareSides()</em>, and <em>main.cpp</em> needs both <em>wave.h</em> and <em>square.h</em>, how would you resolve this issue?</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" style="clear: both">Header guards</p>
+<p data-tx-id="b16">The good news is that we can avoid the above problem via a mechanism called a <strong>header guard</strong> (also called an <strong>include guard</strong>).  Header guards are conditional compilation directives that take the following form:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef SOME_UNIQUE_NAME_HERE
+#define SOME_UNIQUE_NAME_HERE
+
+// your declarations (and certain types of definitions) here
+
+#endif</code></pre>
+<p data-tx-id="b17">When this header is #included, the preprocessor will check whether <em>SOME_UNIQUE_NAME_HERE</em> has been previously defined in this translation unit.  If this is the first time we’re including the header, <em>SOME_UNIQUE_NAME_HERE</em> will not have been defined.  Consequently, it #defines <em>SOME_UNIQUE_NAME_HERE</em> and includes the contents of the file.  If the header is included again into the same file, <em>SOME_UNIQUE_NAME_HERE</em> will already have been defined from the first time the contents of the header were included, and the contents of the header will be ignored (thanks to the #ifndef).</p>
+<p data-tx-id="b18">All of your header files should have header guards on them.  <em>SOME_UNIQUE_NAME_HERE</em> can be any name you want, but by convention is set to the full filename of the header file, typed in all caps, using underscores for spaces or punctuation.  For example, <em>square.h</em> would have the header guard:</p>
+<p data-tx-id="b19">square.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef SQUARE_H
+#define SQUARE_H
+
+int getSquareSides()
+{
+    return 4;
+}
+
+#endif</code></pre>
+<p data-tx-id="b20">Even the standard library headers use header guards.  If you were to take a look at the iostream header file from Visual Studio, you would see:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef _IOSTREAM_
+#define _IOSTREAM_
+
+// content here
+
+#endif</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b21">For advanced readers</p>
+<p data-tx-id="b22">In large programs, it’s possible to have two separate header files (included from different directories) that end up having the same filename (e.g. directoryA\config.h and directoryB\config.h).  If only the filename is used for the include guard (e.g. CONFIG_H), these two files may end up using the same guard name.  If that happens, any file that includes (directly or indirectly) both config.h files will not receive the contents of the include file to be included second.  This will probably cause a compilation error.</p>
+<p data-tx-id="b23">Because of this possibility for guard name conflicts, many developers recommend using a more complex/unique name in your header guards.  Some good suggestions are a naming convention of PROJECT_PATH_FILE_H, FILE_LARGE-RANDOM-NUMBER_H, or FILE_CREATION-DATE_H.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b24" style="clear: both">Updating our previous example with header guards</p>
+<p data-tx-id="b25">Let’s return to the <em>square.h</em> example, using the <em>square.h</em> with header guards.  For good form, we’ll also add header guards to <em>wave.h</em>.</p>
+<p data-tx-id="b26">square.h</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef SQUARE_H
+#define SQUARE_H
+
+int getSquareSides()
+{
+    return 4;
+}
+
+#endif</code></pre>
+<p data-tx-id="b27">wave.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef WAVE_H
+#define WAVE_H
+
+#include "square.h"
+
+#endif</code></pre>
+<p data-tx-id="b28">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "square.h"
+#include "wave.h"
+
+int main()
+{
+    return 0;
+}</code></pre>
+<p data-tx-id="b29">After the preprocessor resolves all of the #include directives, this program looks like this:</p>
+<p data-tx-id="b30">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Square.h included from main.cpp
+#ifndef SQUARE_H // square.h included from main.cpp
+#define SQUARE_H // SQUARE_H gets defined here
+
+// and all this content gets included
+int getSquareSides()
+{
+    return 4;
+}
+
+#endif // SQUARE_H
+
+#ifndef WAVE_H // wave.h included from main.cpp
+#define WAVE_H
+#ifndef SQUARE_H // square.h included from wave.h, SQUARE_H is already defined from above
+#define SQUARE_H // so none of this content gets included
+
+int getSquareSides()
+{
+    return 4;
+}
+
+#endif // SQUARE_H
+#endif // WAVE_H
+
+int main()
+{
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">Let’s look at how this evaluates.</p>
+<p data-tx-id="b32">First, the preprocessor evaluates <code>#ifndef SQUARE_H</code>. <code>SQUARE_H</code> has not been defined yet, so the code from the <code>#ifndef</code> to the subsequent <code>#endif</code> is included for compilation. This code defines <code>SQUARE_H</code>, and has the definition for the <code>getSquareSides</code> function.</p>
+<p data-tx-id="b33">Later, the next <code>#ifndef SQUARE_H</code> is evaluated. This time, <code>SQUARE_H</code> is defined (because it got defined above), so the code from the <code>#ifndef</code> to the subsequent <code>#endif</code> is excluded from compilation.</p>
+<p data-tx-id="b34">Header guards prevent duplicate inclusions because the first time a guard is encountered, the guard macro isn’t defined, so the guarded content is included. Past that point, the guard macro is defined, so any subsequent copies of the guarded content are excluded.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b35" style="clear: both">Header guards do not prevent a header from being included once into different code files</p>
+<p data-tx-id="b36">Note that the goal of header guards is to prevent a code file from receiving more than one copy of a guarded header.  By design, header guards do <em>not</em> prevent a given header file from being included (once) into separate code files.  This can also cause unexpected problems.  Consider:</p>
+<p data-tx-id="b37">square.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef SQUARE_H
+#define SQUARE_H
+
+int getSquareSides()
+{
+    return 4;
+}
+
+int getSquarePerimeter(int sideLength); // forward declaration for getSquarePerimeter
+
+#endif</code></pre>
+<p data-tx-id="b38">square.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "square.h"  // square.h is included once here
+
+int getSquarePerimeter(int sideLength)
+{
+    return sideLength * getSquareSides();
+}</code></pre>
+<p data-tx-id="b39">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "square.h" // square.h is also included once here
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "a square has " &lt;&lt; getSquareSides() &lt;&lt; " sides\n";
+    std::cout &lt;&lt; "a square of length 5 has perimeter length " &lt;&lt; getSquarePerimeter(5) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b40">Note that <em>square.h</em> is included from both <em>main.cpp</em> and <em>square.cpp</em>.  This means the contents of <em>square.h</em> will be included once into <em>square.cpp</em> and once into <em>main.cpp</em>.</p>
+<p data-tx-id="b41">Let’s examine why this happens in more detail.  When <em>square.h</em> is included from <em>square.cpp</em>, <em>SQUARE_H</em> is defined until the end of <em>square.cpp</em>.  This define prevents <em>square.h</em> from being included into <em>square.cpp</em> a second time (which is the point of header guards).  However, once <em>square.cpp</em> is finished, <em>SQUARE_H</em> is no longer considered defined.  This means that when the preprocessor runs on <em>main.cpp</em>, <em>SQUARE_H</em> is not initially defined in <em>main.cpp</em>.</p>
+<p data-tx-id="b42">The end result is that both <em>square.cpp</em> and <em>main.cpp</em> get a copy of the definition of <em>getSquareSides</em>.  This program will compile, but the linker will complain about your program having multiple definitions for identifier <em>getSquareSides</em>!</p>
+<p data-tx-id="b43">The best way to work around this issue is simply to put the function definition in one of the .cpp files so that the header just contains a forward declaration:</p>
+<p data-tx-id="b44">square.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef SQUARE_H
+#define SQUARE_H
+
+int getSquareSides(); // forward declaration for getSquareSides
+int getSquarePerimeter(int sideLength); // forward declaration for getSquarePerimeter
+
+#endif</code></pre>
+<p data-tx-id="b45">square.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "square.h"
+
+int getSquareSides() // actual definition for getSquareSides
+{
+    return 4;
+}
+
+int getSquarePerimeter(int sideLength)
+{
+    return sideLength * getSquareSides();
+}</code></pre>
+<p data-tx-id="b46">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "square.h" // square.h is also included once here
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "a square has " &lt;&lt; getSquareSides() &lt;&lt; " sides\n";
+    std::cout &lt;&lt; "a square of length 5 has perimeter length " &lt;&lt; getSquarePerimeter(5) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b47">Now when the program is compiled, function <em>getSquareSides</em> will have just one definition (via <em>square.cpp</em>), so the linker is happy.  File <em>main.cpp</em> is able to call this function (even though it lives in <em>square.cpp</em>) because it includes <em>square.h</em>, which has a forward declaration for the function (the linker will connect the call to <em>getSquareSides</em> from <em>main.cpp</em> to the definition of <em>getSquareSides</em> in <em>square.cpp</em>).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b48" style="clear: both">Can’t we just avoid definitions in header files?</p>
+<p data-tx-id="b49">We’ve generally told you not to include function definitions in your headers.  So you may be wondering why you should include header guards if they protect you from something you shouldn’t do.</p>
+<p data-tx-id="b50">There are quite a few cases we’ll show you in the future where it’s necessary to put non-function definitions in a header file.  For example, C++ will let you create your own types.  These custom types are typically defined in header files, so the type definitions can be propagated out to the code files that need to use them.  Without a header guard, a code file could end up with multiple (identical) copies of a given type definition, which the compiler will flag as an error.</p>
+<p data-tx-id="b51">So even though it’s not strictly necessary to have header guards at this point in the tutorial series, we’re establishing good habits now, so you don’t have to unlearn bad habits later.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b52" style="clear: both">#pragma once</p>
+<p data-tx-id="b53">Modern compilers support a simpler, alternate form of header guards using the <code>#pragma</code> preprocessor directive:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#pragma once
+
+// your code here</code></pre>
+<p data-tx-id="b54"><code>#pragma once</code> serves the same purpose as header guards: to avoid a header file from being included multiple times.  With traditional header guards, the developer is responsible for guarding the header (by using preprocessor directives <code>#ifndef</code>, <code>#define</code>, and <code>#endif</code>).  With <code>#pragma once</code>, we’re requesting that the compiler guard the header.  How exactly it does this is an implementation-specific detail.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b55">For advanced readers</p>
+<p data-tx-id="b56">There is one known case where <code>#pragma once</code> will typically fail.  If a header file is copied so that it exists in multiple places on the file system, if somehow both copies of the header get included, header guards will successfully de-dupe the identical headers, but <code>#pragma once</code> won’t (because the compiler won’t realize they are actually identical content).
+</p></div>
+<p data-tx-id="b57">For most projects, <code>#pragma once</code> works fine, and many developers now prefer it because it is easier and less error-prone.  Many IDEs will also auto-include <code>#pragma once</code> at the top of a new header file generated through the IDE.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">Warning</p>
+<p data-tx-id="b59">The <code>#pragma</code> directive was designed for compiler implementers to use for whatever purposes they desire.  As such, which pragmas are supported and what meaning those pragmas have is completely implementation-specific.  With the exception of <code>#pragma once</code>, do not expect a pragma that works on one compiler to be supported by another.
+</p></div>
+<p data-tx-id="b60">Because <code>#pragma once</code> is not defined by the C++ standard, it is possible that some compilers may not implement it.  For this reason, some development houses (such as Google) recommend using traditional header guards.  In this tutorial series, we will favor header guards, as they are the most conventional way to guard headers.  However, support for <code>#pragma once</code> is fairly ubiquitous at this point, and if you wish to use <code>#pragma once</code> instead, that is generally accepted in modern C++.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b61" style="clear: both">Summary</p>
+<p data-tx-id="b62">Header guards are designed to ensure that the contents of a given header file are not copied more than once into any single file, in order to prevent duplicate definitions.</p>
+<p data-tx-id="b63">Duplicate <em>declarations</em> are fine -- but even if your header file is composed of all declarations (no definitions) it’s still a best practice to include header guards.</p>
+<p data-tx-id="b64">Note that header guards do <em>not</em> prevent the contents of a header file from being copied (once) into separate project files.  This is a good thing, because we often need to reference the contents of a given header from different project files.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b65" style="clear: both">Quiz time</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b66">Question #1</p>
+<p data-tx-id="b67">Add header guards to this header file:</p>
+<p data-tx-id="b68">add.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y);</code></pre>
+<p data-tx-id="b69"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef ADD_H
+#define ADD_H
+
+int add(int x, int y);
+
+#endif</code></pre>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__how-to-design-your-first-programs.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b70">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b71">
+<span class="nav-button-lesson-number">2.13</span>How to design your first programs
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b72">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__header-files.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b73">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b74">
+<span class="nav-button-lesson-number">2.11</span>Header files
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

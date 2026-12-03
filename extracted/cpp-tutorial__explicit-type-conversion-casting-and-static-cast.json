@@ -1,0 +1,850 @@
+{
+  "filename": "cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html",
+  "title": "10.6 — Explicit type conversion (casting) and static_cast",
+  "word_count": 2018,
+  "block_count": 105,
+  "translated_blocks": 105,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 8,
+      "en_text": "10.6 — Explicit type conversion (casting) and static_cast",
+      "en_html": "10.6 — Explicit type conversion (casting) and static_cast",
+      "zh_html": "10.6 — 显式类型转换（casting）和 static_cast"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 50,
+      "en_text": "In lesson 10.1 -- Implicit type conversion , we discussed that the compiler can use implicit type conversion to convert a value from one data type to another.  When you want to numerically promote a value from one data type to a wider data type, using implicit type conversion is fine.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__implicit-type-conversion.html\">10.1 -- Implicit type conversion</a>, we discussed that the compiler can use implicit type conversion to convert a value from one data type to another.  When you want to numerically promote a value from one data type to a wider data type, using implicit type conversion is fine.",
+      "zh_html": "在第 <a href=\"cpp-tutorial__implicit-type-conversion.html\">10.1 课——隐式类型转换</a> 中，我们讨论了编译器如何使用 implicit type 转换将值从一种数据类型转换为另一种。当你想将值从一种数据类型进行数值提升到更宽的数据类型时，使用隐式类型转换没有问题。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Many new C++ programmers try something like this:",
+      "en_html": "Many new C++ programmers try something like this:",
+      "zh_html": "许多 C++ 初学者会尝试这样的代码："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 47,
+      "en_text": "Because 10 and 4 are both of type int , integer division is performed, and the expression evaluates to int value 2 .  This value then undergoes numeric conversion to double value 2.0 before being used to initialize variable d .  Most likely, this isn’t what was intended.",
+      "en_html": "Because <code>10</code> and <code>4</code> are both of type <code>int</code>, integer division is performed, and the expression evaluates to <code>int</code> value <code>2</code>.  This value then undergoes numeric conversion to <code>double</code> value <code>2.0</code> before being used to initialize variable <code>d</code>.  Most likely, this isn’t what was intended.",
+      "zh_html": "由于 <code>10</code> 和 <code>4</code> 都是 <code>int</code> 类型，因此执行整数除法，表达式求值为 <code>int</code> 值 <code>2</code>。然后该值经过数值转换变为 <code>double</code> 值 <code>2.0</code>，再用来初始化变量 <code>d</code>。这很可能不是预期结果。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 28,
+      "en_text": "In the case where you are using literal operands, replacing one or both of the integer literals with double literals will cause floating point division to happen instead:",
+      "en_html": "In the case where you are using literal operands, replacing one or both of the integer literals with double literals will cause floating point division to happen instead:",
+      "zh_html": "使用字面量操作数时，将一个或两个整数字面量替换为 double 字面量，就可以改为执行浮点除法："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 13,
+      "en_text": "But what if you are using variables instead of literals?  Consider this case:",
+      "en_html": "But what if you are using variables instead of literals?  Consider this case:",
+      "zh_html": "但如果使用的是变量而不是字面量呢？考虑这种情况："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 73,
+      "en_text": "Because integer division is used here, variable d will end up with the value of 2.0 .  How do we tell the compiler that we want to use floating point division instead of integer division in this case?  Literal suffixes can’t be used with variables.  We need some way to convert one (or both) of the variable operands to a floating point type, so that floating point division will be used instead.",
+      "en_html": "Because integer division is used here, variable <code>d</code> will end up with the value of <code>2.0</code>.  How do we tell the compiler that we want to use floating point division instead of integer division in this case?  Literal suffixes can’t be used with variables.  We need some way to convert one (or both) of the variable operands to a floating point type, so that floating point division will be used instead.",
+      "zh_html": "由于这里使用了整数除法，变量 <code>d</code> 最终的值将为 <code>2.0</code>。在这种情况下，如何告诉编译器我们想用浮点除法而不是整数除法？字面量后缀不能用于变量。我们需要某种方式将一个（或两个）变量操作数转换为浮点类型，从而使用浮点除法。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 63,
+      "en_text": "Fortunately, C++ comes with a number of different type casting operators (more commonly called casts ) that can be used by the programmer to have the compiler perform type conversion.  Because casts are explicit requests by the programmer, this form of type conversion is often called an explicit type conversion (as opposed to implicit type conversion, where the compiler performs a type conversion automatically).",
+      "en_html": "Fortunately, C++ comes with a number of different <strong>type casting operators</strong> (more commonly called <strong>casts</strong>) that can be used by the programmer to have the compiler perform type conversion.  Because casts are explicit requests by the programmer, this form of type conversion is often called an <strong>explicit type conversion</strong> (as opposed to implicit type conversion, where the compiler performs a type conversion automatically).",
+      "zh_html": "幸运的是，C++ 提供了多种<strong>类型强制转换运算符（type casting operators）</strong>（更常称为 <strong>casts</strong>），程序员可以用它们让编译器执行类型转换。由于 cast 是程序员显式提出的请求，这种类型转换通常称为<strong>显式类型转换（explicit type conversion）</strong>，与编译器自动进行的 implicit type 转换相对应。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Type casting",
+      "en_html": "Type casting",
+      "zh_html": "类型强制转换"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 24,
+      "en_text": "C++ supports 5 different types of casts: static_cast , dynamic_cast , const_cast , reinterpret_cast , and C-style casts.  The first four are sometimes referred to as named casts .",
+      "en_html": "C++ supports 5 different types of casts: <code>static_cast</code>, <code>dynamic_cast</code>, <code>const_cast</code>, <code>reinterpret_cast</code>, and C-style casts.  The first four are sometimes referred to as <strong>named casts</strong>.",
+      "zh_html": "C++ 支持 5 种不同的 cast：<code>static_cast</code>、<code>dynamic_cast</code>、<code>const_cast</code>、<code>reinterpret_cast</code> 和 C 风格 cast。前四种有时称为<strong>命名 cast（named casts）</strong>。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b11",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Cast",
+      "en_html": " Cast ",
+      "zh_html": "cast"
+    },
+    {
+      "id": "b12",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Description",
+      "en_html": " Description ",
+      "zh_html": "说明"
+    },
+    {
+      "id": "b13",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Safe?",
+      "en_html": " Safe? ",
+      "zh_html": "安全吗？"
+    },
+    {
+      "id": "b14",
+      "tag": "td",
+      "words": 1,
+      "en_text": "static_cast",
+      "en_html": " static_cast ",
+      "zh_html": "static_cast"
+    },
+    {
+      "id": "b15",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Performs compile-time type conversions between related types.",
+      "en_html": " Performs compile-time type conversions between related types. ",
+      "zh_html": "在相关类型之间执行编译时类型转换。"
+    },
+    {
+      "id": "b16",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Yes",
+      "en_html": " Yes ",
+      "zh_html": "是"
+    },
+    {
+      "id": "b17",
+      "tag": "td",
+      "words": 1,
+      "en_text": "dynamic_cast",
+      "en_html": " dynamic_cast ",
+      "zh_html": "dynamic_cast"
+    },
+    {
+      "id": "b18",
+      "tag": "td",
+      "words": 13,
+      "en_text": "Performs runtime type conversions on pointers or references in an polymorphic (inheritance) hierarchy",
+      "en_html": " Performs runtime type conversions on pointers or references in an polymorphic (inheritance) hierarchy ",
+      "zh_html": "对多态（inheritance）层次结构中的指针或引用执行运行时类型转换。"
+    },
+    {
+      "id": "b19",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Yes",
+      "en_html": " Yes ",
+      "zh_html": "是"
+    },
+    {
+      "id": "b20",
+      "tag": "td",
+      "words": 1,
+      "en_text": "const_cast",
+      "en_html": " const_cast ",
+      "zh_html": "const_cast"
+    },
+    {
+      "id": "b21",
+      "tag": "td",
+      "words": 4,
+      "en_text": "Adds or removes const.",
+      "en_html": " Adds or removes const. ",
+      "zh_html": "添加或移除 const。"
+    },
+    {
+      "id": "b22",
+      "tag": "td",
+      "words": 4,
+      "en_text": "Only for adding const",
+      "en_html": " Only for adding const ",
+      "zh_html": "仅添加 const 时安全"
+    },
+    {
+      "id": "b23",
+      "tag": "td",
+      "words": 1,
+      "en_text": "reinterpret_cast",
+      "en_html": " reinterpret_cast ",
+      "zh_html": "reinterpret_cast"
+    },
+    {
+      "id": "b24",
+      "tag": "td",
+      "words": 13,
+      "en_text": "Reinterprets the bit-level representation of one type as if it were another type",
+      "en_html": " Reinterprets the bit-level representation of one type as if it were another type ",
+      "zh_html": "将一种类型的 bit 级表示重新解释为另一种类型。"
+    },
+    {
+      "id": "b25",
+      "tag": "td",
+      "words": 1,
+      "en_text": "No",
+      "en_html": " No ",
+      "zh_html": "否"
+    },
+    {
+      "id": "b26",
+      "tag": "td",
+      "words": 2,
+      "en_text": "C-style casts",
+      "en_html": " C-style casts ",
+      "zh_html": "C 风格 cast"
+    },
+    {
+      "id": "b27",
+      "tag": "td",
+      "words": 8,
+      "en_text": "Performs some combination of static_cast , const_cast , or reinterpret_cast .",
+      "en_html": " Performs some combination of <code>static_cast</code>, <code>const_cast</code>, or <code>reinterpret_cast</code>. ",
+      "zh_html": "执行 <code>static_cast</code>、<code>const_cast</code> 或 <code>reinterpret_cast</code> 的某种组合。"
+    },
+    {
+      "id": "b28",
+      "tag": "td",
+      "words": 1,
+      "en_text": "No",
+      "en_html": " No ",
+      "zh_html": "否"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 35,
+      "en_text": "Each cast works the same way.  As input, the cast takes an expression (that evaluates to a value or an object), and a target type.  As output, the cast returns the result of the conversion.",
+      "en_html": "Each cast works the same way.  As input, the cast takes an expression (that evaluates to a value or an object), and a target type.  As output, the cast returns the result of the conversion.",
+      "zh_html": "每种 cast 的工作方式相同：输入是一个表达式（求值为值或对象）和一个目标类型，输出则是转换结果。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Because they are the most commonly used casts, we’ll cover C-style casts and static_cast in this lesson.",
+      "en_html": "Because they are the most commonly used casts, we’ll cover C-style casts and <code>static_cast</code> in this lesson.",
+      "zh_html": "由于 C 风格 cast 和 <code>static_cast</code> 最常用，我们将在本课介绍它们。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 16,
+      "en_text": "We discuss dynamic_cast in lesson 25.10 -- Dynamic casting , after we’ve covered other prerequisite topics.",
+      "en_html": "We discuss <code>dynamic_cast</code> in lesson <a href=\"cpp-tutorial__dynamic-casting.html\">25.10 -- Dynamic casting</a>, after we’ve covered other prerequisite topics.\n",
+      "zh_html": "介绍其他前置主题之后，我们将在第 <a href=\"cpp-tutorial__dynamic-casting.html\">25.10 课——动态强制转换</a> 中讨论 <code>dynamic_cast</code>。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 22,
+      "en_text": "const_cast and reinterpret_cast should generally be avoided because they are only useful in rare cases and can be harmful if used incorrectly.",
+      "en_html": "<code>const_cast</code> and <code>reinterpret_cast</code> should generally be avoided because they are only useful in rare cases and can be harmful if used incorrectly.",
+      "zh_html": "一般应避免使用 <code>const_cast</code> 和 <code>reinterpret_cast</code>，因为它们只在少数情况下有用，而且使用不当可能造成危害。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Avoid const_cast and reinterpret_cast unless you have a very good reason to use them.",
+      "en_html": "Avoid <code>const_cast</code> and <code>reinterpret_cast</code> unless you have a very good reason to use them.\n",
+      "zh_html": "除非有充分理由，否则避免使用 <code>const_cast</code> 和 <code>reinterpret_cast</code>。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 2,
+      "en_text": "C-style cast",
+      "en_html": "C-style cast",
+      "zh_html": "C 风格 cast"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 62,
+      "en_text": "In standard C programming, casting is done via operator() , with the name of the type to convert to placed inside the parentheses, and the value to convert to placed immediately to the right of the closing parenthesis.  In C++, this type of cast is called a C-style cast .  You may still see these used in code that has been converted from C.",
+      "en_html": "In standard C programming, casting is done via <code>operator()</code>, with the name of the type to convert to placed inside the parentheses, and the value to convert to placed immediately to the right of the closing parenthesis.  In C++, this type of cast is called a <strong>C-style cast</strong>.  You may still see these used in code that has been converted from C.",
+      "zh_html": "在标准 C 编程中，通过 <code>operator()</code> 进行强制转换：将目标类型名称放在括号内，将待转换值紧跟在右括号后面。在 C++ 中，这种 cast 称为 <strong>C 风格 cast</strong>。你可能仍会在从 C 转换过来的代码中看到它。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 59,
+      "en_text": "In the above program, we use a C-style cast to tell the compiler to convert x to a double .  Because the left operand of operator/ now evaluates to a floating point value, the right operand will be converted to a floating point value as well, and the division will be done using floating point division instead of integer division.",
+      "en_html": "In the above program, we use a C-style cast to tell the compiler to convert <code>x</code> to a <code>double</code>.  Because the left operand of <code>operator/</code> now evaluates to a floating point value, the right operand will be converted to a floating point value as well, and the division will be done using floating point division instead of integer division.",
+      "zh_html": "在上面的程序中，我们使用 C 风格 cast 告诉编译器将 <code>x</code> 转换为 <code>double</code>。由于 <code>operator/</code> 的左操作数现在求值为浮点值，右操作数也会被转换为浮点值，除法将使用浮点除法，而不是整数除法。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 19,
+      "en_text": "C++ also provides an alternative form of C-style cast known as a function-style cast , which resembles a function call:",
+      "en_html": "C++ also provides an alternative form of C-style cast known as a <strong>function-style cast</strong>, which resembles a function call:",
+      "zh_html": "C++ 还提供另一种称为<strong>函数风格 cast（function-style cast）</strong>的 C 风格 cast，它看起来像函数调用："
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 22,
+      "en_text": "The function-style cast makes it a bit easier to tell what is being converted (as it looks like a standard function argument).",
+      "en_html": "The function-style cast makes it a bit easier to tell what is being converted (as it looks like a standard function argument).",
+      "zh_html": "函数风格 cast 让人稍微更容易看出被转换的是什么（因为它看起来像标准的函数 argument）。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 16,
+      "en_text": "There are a couple of significant reasons that C-style casts are generally avoided in modern C++.",
+      "en_html": "There are a couple of significant reasons that C-style casts are generally avoided in modern C++.",
+      "zh_html": "现代 C++ 通常避免使用 C 风格 cast，有几个重要原因。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 115,
+      "en_text": "First, although a C-style cast appears to be a single cast, it can actually perform a variety of different conversions depending on how it is used.  This can include a static cast, a const cast, or a reinterpret cast (the latter two of which we mentioned above you should avoid).  A C-style cast does not make it clear which cast(s) will actual be performed, which not only makes your code that much harder to understand, but also opens the door for inadvertent misuse (where you think you’re implementing a simple cast and you end up doing something dangerous instead).  Often this will end up producing an error that isn’t discovered until runtime.",
+      "en_html": "First, although a C-style cast appears to be a single cast, it can actually perform a variety of different conversions depending on how it is used.  This can include a static cast, a const cast, or a reinterpret cast (the latter two of which we mentioned above you should avoid).  A C-style cast does not make it clear which cast(s) will actual be performed, which not only makes your code that much harder to understand, but also opens the door for inadvertent misuse (where you think you’re implementing a simple cast and you end up doing something dangerous instead).  Often this will end up producing an error that isn’t discovered until runtime.",
+      "zh_html": "首先，尽管 C 风格 cast 看起来是单一的 cast，但实际上它可能根据使用方式执行多种不同的转换，包括 static cast、const cast 或我们上面提到应避免后两者（reinterpret cast）。C 风格 cast 无法清晰表明实际将执行哪种转换，这不仅让代码更难理解，也容易导致无意的误用：你以为自己正在进行简单转换，最终却做了危险的操作。这往往导致直到运行时才被发现的错误。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Also, because C-style casts are just a type name, parenthesis, and variable or value, they are both difficult to identify (making your code harder to read) and even more difficult to search for.",
+      "en_html": "Also, because C-style casts are just a type name, parenthesis, and variable or value, they are both difficult to identify (making your code harder to read) and even more difficult to search for.",
+      "zh_html": "此外，由于 C 风格 cast 只是类型名、括号和变量或值，它既难以识别（使代码更难阅读），也更加难以搜索。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 36,
+      "en_text": "In contrast, the named casts are easy to spot and search for, make it clear what they are doing, are limited in their abilities, and will produce a compilation error if you try to misuse them.",
+      "en_html": "In contrast, the named casts are easy to spot and search for, make it clear what they are doing, are limited in their abilities, and will produce a compilation error if you try to misuse them.",
+      "zh_html": "相比之下，named cast 容易发现和搜索，能清楚表明其作用，能力受限，而且误用时会产生编译错误。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Avoid using C-style casts.",
+      "en_html": "Avoid using C-style casts.\n",
+      "zh_html": "避免使用 C 风格 cast。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 12,
+      "en_text": "A C-style cast tries to perform the following C++ casts, in order:",
+      "en_html": "A C-style cast tries to perform the following C++ casts, in order:",
+      "zh_html": "C 风格 cast 会按顺序尝试执行以下 C++ cast："
+    },
+    {
+      "id": "b50",
+      "tag": "li",
+      "words": 1,
+      "en_text": "const_cast",
+      "en_html": "<code>const_cast</code>\n",
+      "zh_html": "<code>const_cast</code>"
+    },
+    {
+      "id": "b51",
+      "tag": "li",
+      "words": 1,
+      "en_text": "static_cast",
+      "en_html": "<code>static_cast</code>\n",
+      "zh_html": "<code>static_cast</code>"
+    },
+    {
+      "id": "b52",
+      "tag": "li",
+      "words": 4,
+      "en_text": "static_cast , followed by const_cast",
+      "en_html": "<code>static_cast</code>, followed by <code>const_cast</code>\n",
+      "zh_html": "<code>static_cast</code>，随后执行 <code>const_cast</code>"
+    },
+    {
+      "id": "b53",
+      "tag": "li",
+      "words": 1,
+      "en_text": "reinterpret_cast",
+      "en_html": "<code>reinterpret_cast</code>\n",
+      "zh_html": "<code>reinterpret_cast</code>"
+    },
+    {
+      "id": "b54",
+      "tag": "li",
+      "words": 4,
+      "en_text": "reinterpret_cast , followed by const_cast",
+      "en_html": "<code>reinterpret_cast</code>, followed by <code>const_cast</code>\n",
+      "zh_html": "<code>reinterpret_cast</code>，随后执行 <code>const_cast</code>"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 40,
+      "en_text": "There is one thing you can do with a C-style cast that you can’t do with C++ casts: C-style casts can convert a derived object to a base class that is inaccessible (e.g. because it was privately inherited).",
+      "en_html": "There is one thing you can do with a C-style cast that you can’t do with C++ casts: C-style casts can convert a derived object to a base class that is inaccessible (e.g. because it was privately inherited).\n",
+      "zh_html": "C 风格 cast 能做一件 C++ cast 不能做的事：将派生对象转换为不可访问的基类（例如因私有继承而不可访问）。"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 8,
+      "en_text": "static_cast should be used to cast most values",
+      "en_html": "<code>static_cast</code> should be used to cast most values",
+      "zh_html": "大多数值应使用 <code>static_cast</code> 进行转换"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 40,
+      "en_text": "By far the most used cast in C++ is the static cast operator, which is accessed via the static_cast keyword. static_cast is used when we want to explicitly convert a value of one type into a value of another type.",
+      "en_html": "By far the most used cast in C++ is the <strong>static cast</strong> operator, which is accessed via the <code>static_cast</code> keyword.  <code>static_cast</code> is used when we want to explicitly convert a value of one type into a value of another type.",
+      "zh_html": "C++ 中迄今最常用的 cast 是<strong>静态转换（static cast）</strong>运算符，通过 <code>static_cast</code> 关键字使用。当我们想显式地将一种类型的值转换为另一种类型的值时，就使用 <code>static_cast</code>。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 26,
+      "en_text": "You’ve previously seen static_cast used to convert a char into an int so that std::cout prints it as an integer instead of a character:",
+      "en_html": "You’ve previously seen <code>static_cast</code> used to convert a <code>char</code> into an <code>int</code> so that <code>std::cout</code> prints it as an integer instead of a character:",
+      "zh_html": "你之前见过用 <code>static_cast</code> 将 <code>char</code> 转换为 <code>int</code>，以便 <code>std::cout</code> 将其作为整数而不是字符打印："
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 83,
+      "en_text": "To perform a static cast, we start with the static_cast keyword, and then place the type to convert to inside angled brackets.  Then inside parenthesis, we place the expression whose value will be converted.  Note how much the syntax looks like a function call to a function named static_cast<type>() with the expression whose value will be converted provided as an argument!  Static casting a value to another type of value returns a temporary object that has been direct-initialized with the converted value.",
+      "en_html": "To perform a static cast, we start with the <code>static_cast</code> keyword, and then place the type to convert to inside angled brackets.  Then inside parenthesis, we place the expression whose value will be converted.  Note how much the syntax looks like a function call to a function named <code>static_cast&lt;type&gt;()</code> with the expression whose value will be converted provided as an argument!  Static casting a value to another type of value returns a temporary object that has been direct-initialized with the converted value.",
+      "zh_html": "要执行 static cast，先写 <code>static_cast</code> 关键字，然后在尖括号中放入目标类型。接着在圆括号中放入其值将被转换的表达式。注意这种语法非常像调用名为 <code>static_cast&lt;type&gt;()</code> 的函数，并将其值要被转换的表达式作为实参传入！将值静态转换为另一类型的值会返回一个临时对象，该对象用转换后的值进行了 direct 初始化。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Here’s how we’d use static_cast to solve the problem we introduced in the introduction of this lesson:",
+      "en_html": "Here’s how we’d use <code>static_cast</code> to solve the problem we introduced in the introduction of this lesson:",
+      "zh_html": "下面展示如何使用 <code>static_cast</code> 解决本课开头提出的问题："
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 27,
+      "en_text": "static_cast<double>(x) returns a temporary double object containing the converted value 10.0 .  This temporary is then used as the left-operand of the floating point division.",
+      "en_html": "<code>static_cast&lt;double&gt;(x)</code> returns a temporary <code>double</code> object containing the converted value <code>10.0</code>.  This temporary is then used as the left-operand of the floating point division.",
+      "zh_html": "<code>static_cast&lt;double&gt;(x)</code> 返回一个包含转换后值 <code>10.0</code> 的临时 <code>double</code> 对象。然后该临时对象被用作浮点除法的左操作数。"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 7,
+      "en_text": "There are two important properties of static_cast .",
+      "en_html": "There are two important properties of <code>static_cast</code>.",
+      "zh_html": "<code>static_cast</code> 有两个重要特性。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 33,
+      "en_text": "First, static_cast provides compile-time type checking.  If we try to convert a value to a type and the compiler doesn’t know how to perform that conversion, we will get a compilation error.",
+      "en_html": "First, <code>static_cast</code> provides compile-time type checking.  If we try to convert a value to a type and the compiler doesn’t know how to perform that conversion, we will get a compilation error.",
+      "zh_html": "第一，<code>static_cast</code> 提供编译时类型检查。如果尝试将值转换为某个类型，而编译器不知道如何执行该转换，就会得到编译错误。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Second, static_cast is (intentionally) less powerful than a C-style cast, as it will prevent certain kinds of dangerous conversions (such as those that require reinterpretation or discarding const).",
+      "en_html": "Second, <code>static_cast</code> is (intentionally) less powerful than a C-style cast, as it will prevent certain kinds of dangerous conversions (such as those that require reinterpretation or discarding const).",
+      "zh_html": "第二，<code>static_cast</code> 的能力（有意设计得）比 C 风格 cast 弱，因为它会阻止某些危险转换（如需要重新解释或丢弃 const 的转换）。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Favor static_cast when you need to convert a value from one type to another type.",
+      "en_html": "Favor <code>static_cast</code> when you need to convert a value from one type to another type.\n",
+      "zh_html": "需要将值从一种类型转换为另一种类型时，优先使用 <code>static_cast</code>。"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Since static_cast uses direct initialization, any explicit constructors of the target class type will be considered when initializing the temporary object to be returned.  We discuss explicit constructors in lesson 14.16 -- Converting constructors and the explicit keyword .",
+      "en_html": "Since static_cast uses direct initialization, any explicit constructors of the target class type will be considered when initializing the temporary object to be returned.  We discuss explicit constructors in lesson <a href=\"cpp-tutorial__converting-constructors-and-the-explicit-keyword.html\">14.16 -- Converting constructors and the explicit keyword</a>.\n",
+      "zh_html": "由于 static_cast 使用 direct 初始化，初始化要返回的临时对象时会考虑目标 class 类型的任何 explicit 构造函数。我们在第 <a href=\"cpp-tutorial__converting-constructors-and-the-explicit-keyword.html\">14.16 课——转换构造函数和 explicit 关键字</a> 中讨论 explicit 构造函数。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Using static_cast to make narrowing conversions explicit",
+      "en_html": "Using <code>static_cast</code> to make narrowing conversions explicit",
+      "zh_html": "使用 <code>static_cast</code> 显式进行窄化转换"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Compilers will often issue warnings when a potentially unsafe (narrowing) implicit type conversion is performed.  For example, consider the following snippet:",
+      "en_html": "Compilers will often issue warnings when a potentially unsafe (narrowing) implicit type conversion is performed.  For example, consider the following snippet:",
+      "zh_html": "执行潜在不安全的隐式类型转换（窄化转换）时，编译器通常会发出警告。例如，考虑以下代码片段："
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Casting an int (2 or 4 bytes) to a char (1 byte) is potentially unsafe (as the compiler can’t tell whether the integer value will overflow the range of the char or not), and so the compiler will typically print a warning.  If we used list initialization, the compiler would yield an error.",
+      "en_html": "Casting an <code>int</code> (2 or 4 bytes) to a <code>char</code> (1 byte) is potentially unsafe (as the compiler can’t tell whether the integer value will overflow the range of the <code>char</code> or not), and so the compiler will typically print a warning.  If we used list initialization, the compiler would yield an error.",
+      "zh_html": "将 <code>int</code>（2 或 4 字节）转换为 <code>char</code>（1 字节）可能不安全，因为编译器无法判断整数值是否会超出 <code>char</code> 的范围，因此通常会打印警告。如果使用 list 初始化，编译器会报错。"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 18,
+      "en_text": "To get around this, we can use a static cast to explicitly convert our integer to a char :",
+      "en_html": "To get around this, we can use a static cast to explicitly convert our integer to a <code>char</code>:",
+      "zh_html": "为了解决这个问题，可以使用 static cast 将整数显式转换为 <code>char</code>："
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 61,
+      "en_text": "When we do this, we’re explicitly telling the compiler that this conversion is intended, and we accept responsibility for the consequences (e.g. overflowing the range of a char if that happens).  Since the output of this static cast is of type char , the initialization of variable ch doesn’t generate any type mismatches, and hence no warnings or errors.",
+      "en_html": "When we do this, we’re explicitly telling the compiler that this conversion is intended, and we accept responsibility for the consequences (e.g. overflowing the range of a <code>char</code> if that happens).  Since the output of this static cast is of type <code>char</code>, the initialization of variable <code>ch</code> doesn’t generate any type mismatches, and hence no warnings or errors.",
+      "zh_html": "这样做时，我们明确告诉编译器该转换是有意的，并由我们承担后果（例如值超出 <code>char</code> 的范围）。由于 static cast 的输出类型为 <code>char</code>，初始化变量 <code>ch</code> 时不会出现类型不匹配，因此也不会有警告或错误。"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Here’s another example where the compiler will typically complain that converting a double to an int may result in loss of data:",
+      "en_html": "Here’s another example where the compiler will typically complain that converting a <code>double</code> to an <code>int</code> may result in loss of data:",
+      "zh_html": "下面是另一个例子，编译器通常会警告将 <code>double</code> 转换为 <code>int</code> 可能导致数据丢失："
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 11,
+      "en_text": "To tell the compiler that we explicitly mean to do this:",
+      "en_html": "To tell the compiler that we explicitly mean to do this:",
+      "zh_html": "要告诉编译器我们确实有意这样做："
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 18,
+      "en_text": "We discuss more uses of static_cast in relation to class types in lesson 14.13 -- Temporary class objects .",
+      "en_html": "We discuss more uses of static_cast in relation to class types in lesson <a href=\"cpp-tutorial__temporary-class-objects.html\">14.13 -- Temporary class objects</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__temporary-class-objects.html\">14.13 课——临时 class 对象</a> 中讨论 static_cast 与 class 类型有关的更多用法。"
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Casting vs initializing a temporary object",
+      "en_html": "Casting vs initializing a temporary object",
+      "zh_html": "cast 与初始化临时对象的比较"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Let’s say we have some variable x that we need to convert to an int .  There are two conventional ways we can do this:",
+      "en_html": "Let’s say we have some variable <code>x</code> that we need to convert to an <code>int</code>.  There are two conventional ways we can do this:",
+      "zh_html": "假设有一个变量 <code>x</code>，需要将其转换为 <code>int</code>。通常有两种方法："
+    },
+    {
+      "id": "b80",
+      "tag": "li",
+      "words": 12,
+      "en_text": "static_cast<int>(x) , which returns a temporary int object direct-initialized with x .",
+      "en_html": "<code>static_cast&lt;int&gt;(x)</code>, which returns a temporary <code>int</code> object <em>direct-initialized</em> with <code>x</code>.\n",
+      "zh_html": "<code>static_cast&lt;int&gt;(x)</code>，返回一个以 <code>x</code> 进行 <em>direct 初始化</em> 的临时 <code>int</code> 对象。"
+    },
+    {
+      "id": "b81",
+      "tag": "li",
+      "words": 11,
+      "en_text": "int { x } , which creates a temporary int object direct-list-initialized with x .",
+      "en_html": "<code>int { x }</code>, which creates a temporary <code>int</code> object <em>direct-list-initialized</em> with <code>x</code>.\n",
+      "zh_html": "<code>int { x }</code>，创建一个以 <code>x</code> 进行 <em>直接列表初始化</em> 的临时 <code>int</code> 对象。"
+    },
+    {
+      "id": "b82",
+      "tag": "p",
+      "words": 51,
+      "en_text": "We should avoid int ( x ) , which is a C-style cast.  This will return a temporary int direct-initialized with the value of x (like we’d expect from the syntax), but it also has the other downsides mentioned in the C-style cast section (like allowing the possibility of performing a dangerous conversion).",
+      "en_html": "We should avoid <code>int ( x )</code>, which is a C-style cast.  This will return a temporary <code>int</code> direct-initialized with the value of <code>x</code> (like we’d expect from the syntax), but it also has the other downsides mentioned in the C-style cast section (like allowing the possibility of performing a dangerous conversion).",
+      "zh_html": "应避免使用 <code>int ( x )</code>，因为它是 C 风格 cast。它会返回一个用 <code>x</code> 的值进行 direct 初始化的临时 <code>int</code>（正如语法所暗示的），但它也有 C 风格 cast 部分提到的其他缺点（如可能执行危险转换）。"
+    },
+    {
+      "id": "b83",
+      "tag": "p",
+      "words": 14,
+      "en_text": "There are (at least) three notable differences between the static_cast and the direct-list-initialized temporary:",
+      "en_html": "There are (at least) three notable differences between the <code>static_cast</code> and the direct-list-initialized temporary:",
+      "zh_html": "<code>static_cast</code> 与使用直接列表初始化的临时对象至少有三个显著区别："
+    },
+    {
+      "id": "b84",
+      "tag": "li",
+      "words": 71,
+      "en_text": "int { x } uses list initialization, which disallows narrowing conversions.  This is great when initializing a variable, because we rarely intend to lose data in such cases.  But when using a cast, it is presumed we know what we’re doing, and if we want to do a cast that might lose some data, we should be able to do that.  The narrowing conversion restriction can be an impediment in this case.",
+      "en_html": "<code>int { x }</code> uses list initialization, which disallows narrowing conversions.  This is great when initializing a variable, because we rarely intend to lose data in such cases.  But when using a cast, it is presumed we know what we’re doing, and if we want to do a cast that might lose some data, we should be able to do that.  The narrowing conversion restriction can be an impediment in this case.\n",
+      "zh_html": "<code>int { x }</code> 使用不允许窄化转换的 list 初始化。初始化变量时这很好，因为我们在这种情况下很少希望丢失数据。但使用 cast 时，我们被认为知道自己在做什么；如果想执行可能丢失一些数据的 cast，也应该能够这样做。窄化转换限制在此情况下可能成为障碍。"
+    },
+    {
+      "id": "b85",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Let’s show an example of this, including how it can lead to platform-specific issues:",
+      "en_html": "Let’s show an example of this, including how it can lead to platform-specific issues:",
+      "zh_html": "下面通过一个例子展示这一点，包括它如何导致特定平台上的问题："
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 92,
+      "en_text": "In this example, we have decided to convert x to a double so we can do floating-point division rather than integer division.  On a 32-bit architecture, this will work fine (because a double can represent all the values that can be stored in a 32-bit int , so it isn’t a narrowing conversion).  But on a 64-bit architecture, this is not the case, so converting a 64-bit int to a double is a narrowing conversion.  And since list initialization disallows narrowing conversions, this won’t compile on architectures where int is 64-bits.",
+      "en_html": "In this example, we have decided to convert <code>x</code> to a <code>double</code> so we can do floating-point division rather than integer division.  On a 32-bit architecture, this will work fine (because a <code>double</code> can represent all the values that can be stored in a 32-bit <code>int</code>, so it isn’t a narrowing conversion).  But on a 64-bit architecture, this is not the case, so converting a 64-bit <code>int</code> to a <code>double</code> is a narrowing conversion.  And since list initialization disallows narrowing conversions, this won’t compile on architectures where <code>int</code> is 64-bits.",
+      "zh_html": "在这个例子中，我们决定将 <code>x</code> 转换为 <code>double</code>，以便执行浮点除法而不是整数除法。在 32 位架构上，这可以正常工作（因为 <code>double</code> 可以表示 32 位 <code>int</code> 中能存储的所有值，因此这不是窄化转换）。但在 64 位架构上并非如此，将 64 位 <code>int</code> 转换为 <code>double</code> 是窄化转换。由于 list 初始化禁止窄化转换，该代码在 <code>int</code> 为 64 位的架构上无法编译。"
+    },
+    {
+      "id": "b87",
+      "tag": "li",
+      "words": 51,
+      "en_text": "static_cast makes it clearer that we are intending to perform a conversion.  Although the static_cast is more verbose than the direct-list-initialized alternative, in this case, that’s a good thing, as it makes the conversion easier to spot and search for.  That ultimately makes your code safer and easier to understand.",
+      "en_html": "<code>static_cast</code> makes it clearer that we are intending to perform a conversion.  Although the <code>static_cast</code> is more verbose than the direct-list-initialized alternative, in this case, that’s a good thing, as it makes the conversion easier to spot and search for.  That ultimately makes your code safer and easier to understand.\n",
+      "zh_html": "<code>static_cast</code> 更清楚地表明我们有意进行转换。虽然 <code>static_cast</code> 比直接列表初始化的写法更冗长，但这里这是好事，因为它让转换更容易被发现和搜索。这最终使代码更安全、更容易理解。"
+    },
+    {
+      "id": "b88",
+      "tag": "li",
+      "words": 51,
+      "en_text": "Direct-list-initializion of a temporary only allows single-word type names.  Due to a weird syntax quirk, there are several places within C++ where only single-word type names are allowed (the C++ standard calls these names “simple type specifiers”).  So while int { x } is a valid conversion syntax, unsigned int { x } is not.",
+      "en_html": "Direct-list-initializion of a temporary only allows single-word type names.  Due to a weird syntax quirk, there are several places within C++ where only single-word type names are allowed (the C++ standard calls these names “simple type specifiers”).  So while <code>int { x }</code> is a valid conversion syntax, <code>unsigned int { x }</code> is not.\n",
+      "zh_html": "临时对象的直接列表初始化只允许单词形式的类型名。由于一个奇特的语法细节，C++ 中有几个地方只允许单词形式的类型名（C++ 标准称之为“简单类型说明符”）。因此，<code>int { x }</code> 是有效的转换语法，<code>unsigned int { x }</code> 却不是。"
+    },
+    {
+      "id": "b89",
+      "tag": "p",
+      "words": 15,
+      "en_text": "You can see this for yourself in the following example, which produces a compile error:",
+      "en_html": "You can see this for yourself in the following example, which produces a compile error:",
+      "zh_html": "你可以通过下面会产生编译错误的例子亲自验证："
+    },
+    {
+      "id": "b90",
+      "tag": "p",
+      "words": 19,
+      "en_text": "There are simple ways to work around this, the easiest of which is to use a single-word type alias:",
+      "en_html": "There are simple ways to work around this, the easiest of which is to use a single-word type alias:",
+      "zh_html": "有一些简单的解决方法，其中最容易的是使用单词形式的 type alias："
+    },
+    {
+      "id": "b91",
+      "tag": "p",
+      "words": 11,
+      "en_text": "But why go to the trouble when you can just static_cast ?",
+      "en_html": "But why go to the trouble when you can just <code>static_cast</code>?",
+      "zh_html": "但既然可以直接使用 <code>static_cast</code>，为什么还要费这个事呢？"
+    },
+    {
+      "id": "b92",
+      "tag": "p",
+      "words": 13,
+      "en_text": "For all these reasons, we generally prefer static_cast over direct-list-initialization of a temporary.",
+      "en_html": "For all these reasons, we generally prefer <code>static_cast</code> over direct-list-initialization of a temporary.",
+      "zh_html": "基于以上原因，我们通常更倾向于使用 <code>static_cast</code>，而不是对临时对象进行直接列表初始化。"
+    },
+    {
+      "id": "b93",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b94",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Prefer static_cast over initializing a temporary object when a conversion is desired.",
+      "en_html": "Prefer <code>static_cast</code> over initializing a temporary object when a conversion is desired.\n",
+      "zh_html": "需要转换时，优先使用 <code>static_cast</code>，而不是初始化临时对象。"
+    },
+    {
+      "id": "b95",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b96",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 1"
+    },
+    {
+      "id": "b97",
+      "tag": "p",
+      "words": 10,
+      "en_text": "What’s the difference between implicit and explicit type conversion?",
+      "en_html": "What’s the difference between implicit and explicit type conversion?",
+      "zh_html": "implicit type 转换和 explicit type 转换有什么区别？"
+    },
+    {
+      "id": "b98",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b99",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Implicit type conversion is automatically performed whenever one data type is expected, but a different data type is supplied. Explicit type conversion happens when the programmer uses a type cast to explicitly convert a value from one type to another type.",
+      "en_html": "Implicit type conversion is automatically performed whenever one data type is expected, but a different data type is supplied.<br/>\nExplicit type conversion happens when the programmer uses a type cast to explicitly convert a value from one type to another type.\n",
+      "zh_html": "需要一种数据类型但提供了另一种数据类型时，会自动执行 implicit type 转换。<br/>当程序员使用 type cast 显式地将值从一种类型转换为另一种类型时，就发生 explicit type 转换。"
+    },
+    {
+      "id": "b100",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b101",
+      "tag": "div",
+      "words": 6,
+      "en_text": "10.7 Typedefs and type aliases",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">10.7</span>Typedefs and type aliases\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">10.7</span>typedef 与 type alias"
+    },
+    {
+      "id": "b102",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b103",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b104",
+      "tag": "div",
+      "words": 4,
+      "en_text": "10.5 Arithmetic conversions",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">10.5</span>Arithmetic conversions\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">10.5</span>算术转换"
+    }
+  ]
+}

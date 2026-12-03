@@ -1,0 +1,578 @@
+{
+  "filename": "cpp-tutorial__constexpr-variables.html",
+  "title": "5.6 — Constexpr variables",
+  "word_count": 1507,
+  "block_count": 71,
+  "translated_blocks": 71,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "5.6 — Constexpr variables",
+      "en_html": "5.6 — Constexpr variables",
+      "zh_html": "5.6 — constexpr 变量"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 31,
+      "en_text": "In the previous lesson 5.5 -- Constant expressions , we defined what a constant expression is, discussed why constant expressions are desirable, and concluded with when constant expressions actually evaluate at compile-time.",
+      "en_html": "In the previous lesson <a href=\"cpp-tutorial__constant-expressions.html#whywecare\">5.5 -- Constant expressions</a>, we defined what a constant expression is, discussed why constant expressions are desirable, and concluded with when constant expressions actually evaluate at compile-time.",
+      "zh_html": "在上一节 <a href=\"cpp-tutorial__constant-expressions.html#whywecare\">5.5 节——常量表达式</a>中，我们定义了常量表达式，讨论了它为什么有用，并以常量表达式实际何时在编译期求值作为结束。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 39,
+      "en_text": "In this lesson, we’ll take a closer look at how we create variables that can be used in constant expressions in modern C++.  We’ll also explore our first method for ensuring that code actually executes at compile-time.",
+      "en_html": "In this lesson, we’ll take a closer look at how we create variables that can be used in constant expressions in modern C++.  We’ll also explore our first method for ensuring that code actually executes at compile-time.",
+      "zh_html": "本节将更仔细地看看如何在现代 C++ 中创建能够用于常量表达式的变量。我们还将探索第一种确保代码实际在编译期执行的方法。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The compile-time const challenge",
+      "en_html": "The compile-time <code>const</code> challenge",
+      "zh_html": "编译期 <code>const</code> 的挑战"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 56,
+      "en_text": "In the prior lesson, we noted that one way to create a variable that can be used in a constant expression is to use the const keyword.  A const variable with an integral type and a constant expression initializer can be used in a constant expression.  All other const variables cannot be used in constant expressions.",
+      "en_html": "In the prior lesson, we noted that one way to create a variable that can be used in a constant expression is to use the <code>const</code> keyword.  A <code>const</code> variable with an integral type and a constant expression initializer can be used in a constant expression.  All other <code>const</code> variables cannot be used in constant expressions.",
+      "zh_html": "上一节提到，创建可用于常量表达式的变量的一种方法是使用 <code>const</code> 关键字。具有 integral type 和常量表达式初始化器的 <code>const</code> 变量可以用于常量表达式。其他所有 <code>const</code> 变量都不能用于常量表达式。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 19,
+      "en_text": "However, the use of const to create variables that can be used in constant expressions has a few challenges.",
+      "en_html": "However, the use of <code>const</code> to create variables that can be used in constant expressions has a few challenges.",
+      "zh_html": "不过，使用 <code>const</code> 创建可用于常量表达式的变量存在一些挑战。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 31,
+      "en_text": "First, use of const does not make it immediately clear whether the variable is usable in a constant expression or not.  In some cases, we can figure it out fairly easily:",
+      "en_html": "First, use of <code>const</code> does not make it immediately clear whether the variable is usable in a constant expression or not.  In some cases, we can figure it out fairly easily:",
+      "zh_html": "首先，使用 <code>const</code> 不能立即看出变量是否可用于常量表达式。在某些情况下，我们可以比较容易地判断："
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 8,
+      "en_text": "In other cases, it can be quite difficult:",
+      "en_html": "In other cases, it can be quite difficult:",
+      "zh_html": "在其他情况下，判断可能相当困难："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 77,
+      "en_text": "In the above example, variables d and e may or may not be usable in a constant expressions, depending on how someVar and getValue() are defined.  That means we have to go inspect the definitions of those initializers and infer what case we’re in.  And that may not even be sufficient -- if someVar is const and initialized with a variable or a function call, we’ll have to go inspect the definition of its initializer too!",
+      "en_html": "In the above example, variables <code>d</code> and <code>e</code> may or may not be usable in a constant expressions, depending on how <code>someVar</code> and <code>getValue()</code> are defined.  That means we have to go inspect the definitions of those initializers and infer what case we’re in.  And that may not even be sufficient -- if <code>someVar</code> is const and initialized with a variable or a function call, we’ll have to go inspect the definition of its initializer too!",
+      "zh_html": "在上面的例子中，变量 <code>d</code> 和 <code>e</code> 是否可用于常量表达式，取决于 <code>someVar</code> 和 <code>getValue()</code> 的定义。这意味着我们必须检查这些初始化器的定义并推断属于哪种情况。这样甚至可能仍然不够：如果 <code>someVar</code> 是 const，并且使用变量或函数调用初始化，我们还必须检查其初始化器的定义！"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 51,
+      "en_text": "Second, use of const does not provide a way to inform the compiler that we require a variable that is usable in a constant expression (and that it should halt compilation if it isn’t).  Instead, it will just silently create a variable that can only be used in runtime expressions.",
+      "en_html": "Second, use of <code>const</code> does not provide a way to inform the compiler that we require a variable that is usable in a constant expression (and that it should halt compilation if it isn’t).  Instead, it will just silently create a variable that can only be used in runtime expressions.",
+      "zh_html": "其次，使用 <code>const</code> 无法告诉编译器我们要求一个可用于常量表达式的变量，并要求在不满足时停止编译。相反，它只会静默地创建一个只能用于运行时表达式的变量。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Third, the use of const to create compile-time constant variables does not extend to non-integral variables.  And there are many cases where we would like non-integral variables to be compile-time constants too.",
+      "en_html": "Third, the use of <code>const</code> to create compile-time constant variables does not extend to non-integral variables.  And there are many cases where we would like non-integral variables to be compile-time constants too.",
+      "zh_html": "第三，使用 <code>const</code> 创建编译期常量变量的方法不适用于非 integral 变量。而在许多情况下，我们也希望非 integral 变量是编译期常量。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The constexpr keyword",
+      "en_html": "The <code>constexpr</code> keyword",
+      "zh_html": "<code>constexpr</code> 关键字"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 69,
+      "en_text": "Fortunately, we can enlist the compiler’s help to ensure we get a compile-time constant variable where we desire one.  To do so, we use the constexpr keyword (which is shorthand for “constant expression”) instead of const in a variable’s declaration.  A constexpr variable is always a compile-time constant.  As a result, a constexpr variable must be initialized with a constant expression, otherwise a compilation error will result.",
+      "en_html": "Fortunately, we can enlist the compiler’s help to ensure we get a compile-time constant variable where we desire one.  To do so, we use the <code>constexpr</code> keyword (which is shorthand for “constant expression”) instead of <code>const</code> in a variable’s declaration.  A <strong>constexpr</strong> variable is always a compile-time constant.  As a result, a constexpr variable must be initialized with a constant expression, otherwise a compilation error will result.",
+      "zh_html": "幸运的是，我们可以借助编译器确保在需要时得到编译期常量变量。为此，在变量的声明中使用 <code>constexpr</code> 关键字（“constant expression”的缩写）代替 <code>const</code>。<strong>constexpr</strong> 变量始终是编译期常量。因此，constexpr 变量必须使用常量表达式初始化，否则会产生编译错误。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Because functions normally execute at runtime, the return value of a function is not constexpr (even when the return expression is a constant expression).  This is why five() is not a legal initialization value for constexpr int f .",
+      "en_html": "Because functions normally execute at runtime, the return value of a function is not constexpr (even when the return expression is a constant expression).  This is why <code>five()</code> is not a legal initialization value for <code>constexpr int f</code>.",
+      "zh_html": "由于函数通常在运行时执行，函数的返回值不是 constexpr，即使 return 表达式是常量表达式也是如此。这就是 <code>five()</code> 不能作为 <code>constexpr int f</code> 合法初始化值的原因。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 19,
+      "en_text": "We talk about functions whose return values can be used in constant expressions in lesson F.1 -- Constexpr functions .",
+      "en_html": "We talk about functions whose return values can be used in constant expressions in lesson <a href=\"cpp-tutorial__constexpr-functions.html\">F.1 -- Constexpr functions</a>.\n",
+      "zh_html": "我们在 <a href=\"cpp-tutorial__constexpr-functions.html\">F.1 节——Constexpr 函数</a>讨论返回值可以用于常量表达式的函数。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Additionally, constexpr works for variables with non-integral types:",
+      "en_html": "Additionally, <code>constexpr</code> works for variables with non-integral types:",
+      "zh_html": "此外，<code>constexpr</code> 适用于非 integral type 的变量："
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 8,
+      "en_text": "The meaning of const vs constexpr for variables",
+      "en_html": "The meaning of const vs constexpr for variables",
+      "zh_html": "const 与 constexpr 对变量的含义"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For variables:",
+      "en_html": "For variables:",
+      "zh_html": "对于变量："
+    },
+    {
+      "id": "b20",
+      "tag": "li",
+      "words": 33,
+      "en_text": "const means that the value of an object cannot be changed after initialization.  The value of the initializer may be known at compile-time or runtime.  The const object can be evaluated at runtime.",
+      "en_html": "<code>const</code> means that the value of an object cannot be changed after initialization.  The value of the initializer may be known at compile-time or runtime.  The const object can be evaluated at runtime.\n",
+      "zh_html": "<code>const</code> 表示对象的值在初始化后不能改变。初始化器的值可以在编译期或运行时已知。const 对象可以在运行时求值。"
+    },
+    {
+      "id": "b21",
+      "tag": "li",
+      "words": 32,
+      "en_text": "constexpr means that the object can be used in a constant expression.  The value of the initializer must be known at compile-time.  The constexpr object can be evaluated at runtime or compile-time.",
+      "en_html": "<code>constexpr</code> means that the object can be used in a constant expression.  The value of the initializer must be known at compile-time.  The constexpr object can be evaluated at runtime or compile-time.\n",
+      "zh_html": "<code>constexpr</code> 表示对象可以用于常量表达式。初始化器的值必须在编译期已知。constexpr 对象可以在运行时或编译期求值。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 48,
+      "en_text": "Constexpr variables are implicitly const.  Const variables are not implicitly constexpr (except for const integral variables with a constant expression initializer).  Although a variable can be defined as both constexpr and const , in most cases this is redundant, and we only need to use either const or constexpr .",
+      "en_html": "Constexpr variables are implicitly const.  Const variables are not implicitly constexpr (except for const integral variables with a constant expression initializer).  Although a variable can be defined as both <code>constexpr</code> and <code>const</code>, in most cases this is redundant, and we only need to use either <code>const</code> or <code>constexpr</code>.",
+      "zh_html": "Constexpr 变量隐式为 const。const 变量不会隐式成为 constexpr，具有常量表达式初始化器的 const integral 变量除外。虽然变量可以同时定义为 <code>constexpr</code> 和 <code>const</code>，但大多数情况下这是多余的，只需要使用 <code>const</code> 或 <code>constexpr</code> 之一。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Unlike const , constexpr is not part of an object’s type.  Therefore a variable defined as constexpr int actually has type const int (due to the implicit const that constexpr provides for objects).",
+      "en_html": "Unlike <code>const</code>, <code>constexpr</code> is not part of an object’s type.  Therefore a variable defined as <code>constexpr int</code> actually has type <code>const int</code> (due to the implicit <code>const</code> that <code>constexpr</code> provides for objects).",
+      "zh_html": "与 <code>const</code> 不同，<code>constexpr</code> 不是对象类型的一部分。因此，定义为 <code>constexpr int</code> 的变量实际类型是 <code>const int</code>，因为 <code>constexpr</code> 为对象提供了隐式 <code>const</code>。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Any constant variable whose initializer is a constant expression should be declared as constexpr .",
+      "en_html": "Any constant variable whose initializer is a constant expression should be declared as <code>constexpr</code>.",
+      "zh_html": "初始化器为常量表达式的任何常量变量都应声明为 <code>constexpr</code>。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Any constant variable whose initializer is not a constant expression (making it a runtime constant) should be declared as const .",
+      "en_html": "Any constant variable whose initializer is not a constant expression (making it a runtime constant) should be declared as <code>const</code>.",
+      "zh_html": "初始化器不是常量表达式、因此属于运行时常量的任何常量变量都应声明为 <code>const</code>。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 57,
+      "en_text": "Caveat: In the future we will discuss some types that are not fully compatible with constexpr (including std::string , std::vector , and other types that use dynamic memory allocation).  For constant objects of these types, either use const instead of constexpr , or pick a different type that is constexpr compatible (e.g. std::string_view or std::array ).",
+      "en_html": "Caveat: In the future we will discuss some types that are not fully compatible with <code>constexpr</code> (including <code>std::string</code>, <code>std::vector</code>, and other types that use dynamic memory allocation).  For constant objects of these types, either use <code>const</code> instead of <code>constexpr</code>, or pick a different type that is constexpr compatible (e.g. <code>std::string_view</code> or <code>std::array</code>).\n",
+      "zh_html": "注意：以后我们会讨论一些与 <code>constexpr</code> 不完全兼容的类型，包括 <code>std::string</code>、<code>std::vector</code> 和其他使用动态内存分配的类型。对于这些类型的常量对象，可以使用 <code>const</code> 代替 <code>constexpr</code>，或者选择与 constexpr 兼容的其他类型，例如 <code>std::string_view</code> 或 <code>std::array</code>。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Nomenclature",
+      "en_html": "Nomenclature",
+      "zh_html": "术语说明（Nomenclature）"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 24,
+      "en_text": "The term constexpr is a portmanteau of “constant expression”.  This name was picked because constexpr objects (and functions) can be used in constant expressions.",
+      "en_html": "The term <code>constexpr</code> is a portmanteau of “constant expression”.  This name was picked because constexpr objects (and functions) can be used in constant expressions.",
+      "zh_html": "<code>constexpr</code> 是“constant expression”拼合而成的词。选择这个名称是因为 constexpr 对象和函数可以用于常量表达式。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Formally, the keyword constexpr applies only to objects and functions.  Conventionally, the term constexpr is used as shorthand for any constant expression (such as 1 + 2 ).",
+      "en_html": "Formally, the keyword <code>constexpr</code> applies only to objects and functions.  Conventionally, the term <code>constexpr</code> is used as shorthand for any constant expression (such as <code>1 + 2</code>).\n",
+      "zh_html": "形式上，<code>constexpr</code> 关键字只适用于对象和函数。按照惯例，<code>constexpr</code> 一词也被用作任何常量表达式的简称，例如 <code>1 + 2</code>。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 48,
+      "en_text": "Some of the examples on this site were written prior to the best practice to use constexpr -- as a result, you will note that some examples do not follow the above best practice.  We are currently in the process of updating non-compliant examples as we run across them.",
+      "en_html": "Some of the examples on this site were written prior to the best practice to use <code>constexpr</code> -- as a result, you will note that some examples do not follow the above best practice.  We are currently in the process of updating non-compliant examples as we run across them.\n",
+      "zh_html": "本站的一些例子编写于建议使用 <code>constexpr</code> 这一最佳实践之前，因此你会发现某些例子没有遵循上述最佳实践。我们目前正在遇到不符合要求的例子时逐步更新它们。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 49,
+      "en_text": "In C and C++, the declaration of an array object (an object can hold multiple values) requires the length of the array (the number of values that it can hold) be known at compile-time (so the compiler can ensure the correct amount of memory is allocated for array objects).",
+      "en_html": "In C and C++, the declaration of an array object (an object can hold multiple values) requires the length of the array (the number of values that it can hold) be known at compile-time (so the compiler can ensure the correct amount of memory is allocated for array objects).",
+      "zh_html": "在 C 和 C++ 中，声明数组对象（能保存多个值的 object）时，要求数组的长度，即它能保存的值的数量，在编译期已知，以便编译器确保为数组对象分配正确数量的内存。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Since literals are known at compile-time, they can be used as an array length:",
+      "en_html": "Since literals are known at compile-time, they can be used as an array length:",
+      "zh_html": "由于字面量在编译期已知，它们可以用作数组长度："
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 106,
+      "en_text": "In many cases, it would be preferable to use a symbolic constant as an array length (e.g. to avoid magic numbers and make the array length easier to change if it is used in multiple places).  In C, this can be done via a preprocessor macro, or via an enumerator, but not via a const variable (excluding VLA’s, which have other downsides).  C++, looking to improve on this situation, wanted to allow the use of const variables instead of macros.  But the value of variables was generally assumed to be known only at runtime, which made them ineligible to be used as array lengths.",
+      "en_html": "In many cases, it would be preferable to use a symbolic constant as an array length (e.g. to avoid magic numbers and make the array length easier to change if it is used in multiple places).  In C, this can be done via a preprocessor macro, or via an enumerator, but not via a const variable (excluding VLA’s, which have other downsides).  C++, looking to improve on this situation, wanted to allow the use of const variables instead of macros.  But the value of variables was generally assumed to be known only at runtime, which made them ineligible to be used as array lengths.",
+      "zh_html": "在许多情况下，使用符号常量作为数组长度更好，例如为了避免魔数，并在多个地方使用数组长度时使其更容易更改。在 C 中，可以通过预处理器宏或枚举项实现，但不能使用 const 变量，不考虑有其他缺点的 VLA。C++ 希望改善这种情况，允许使用 const 变量代替宏。但变量的值通常被假定为仅在运行时已知，因此不适合用作数组长度。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 36,
+      "en_text": "To solve this problem, the C++ language standard added an exemption so that const integral types with a constant expression initializer would be treated as values known at compile-time, and thus be usable as array lengths:",
+      "en_html": "To solve this problem, the C++ language standard added an exemption so that const integral types with a constant expression initializer would be treated as values known at compile-time, and thus be usable as array lengths:",
+      "zh_html": "为解决这个问题，C++ 语言标准添加了一项例外，使具有常量表达式初始化器的 const integral type 被视为编译期已知的值，从而可以用作数组长度："
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 40,
+      "en_text": "When C++11 introduced constant expressions, it made sense for a const int with a constant expression initializer to be grandfathered into that definition.  The committee discussed whether other types should be included as well, but ultimately decided not to.",
+      "en_html": "When C++11 introduced constant expressions, it made sense for a const int with a constant expression initializer to be grandfathered into that definition.  The committee discussed whether other types should be included as well, but ultimately decided not to.\n",
+      "zh_html": "当 C++11 引入常量表达式时，将具有常量表达式初始化器的 const int 沿用进该定义是合理的。委员会讨论过是否也应包含其他类型，但最终决定不这样做。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Const and constexpr function parameters",
+      "en_html": "Const and constexpr function parameters",
+      "zh_html": "Const 和 constexpr 函数参数"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Normal function calls are evaluated at runtime, with the supplied arguments being used to initialize the function’s parameters.  Because the initialization of function parameters happens at runtime, this leads to two consequences:",
+      "en_html": "Normal function calls are evaluated at runtime, with the supplied arguments being used to initialize the function’s parameters.  Because the initialization of function parameters happens at runtime, this leads to two consequences:",
+      "zh_html": "普通函数调用在运行时求值，提供的实参用于初始化函数的参数。由于函数参数的初始化发生在运行时，这带来两个后果："
+    },
+    {
+      "id": "b41",
+      "tag": "li",
+      "words": 17,
+      "en_text": "const function parameters are treated as runtime constants (even when the supplied argument is a compile-time constant).",
+      "en_html": "<code>const</code> function parameters are treated as runtime constants (even when the supplied argument is a compile-time constant).\n",
+      "zh_html": "<code>const</code> 函数参数被视为运行时常量，即使提供的实参是编译期常量也是如此。"
+    },
+    {
+      "id": "b42",
+      "tag": "li",
+      "words": 16,
+      "en_text": "Function parameters cannot be declared as constexpr , since their initialization value isn’t determined until runtime.",
+      "en_html": "Function parameters cannot be declared as <code>constexpr</code>, since their initialization value isn’t determined until runtime.\n",
+      "zh_html": "函数参数不能声明为 <code>constexpr</code>，因为其初始化值直到运行时才确定。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 17,
+      "en_text": "We discuss functions that can be evaluated at compile-time (and thus be used in constant expressions) below.",
+      "en_html": "We discuss functions that can be evaluated at compile-time (and thus be used in constant expressions) below.",
+      "zh_html": "下文会讨论可以在编译期求值、因此可以用于常量表达式的函数。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 22,
+      "en_text": "C++ also supports a way to pass compile-time constants to a function.  We discuss these in lesson 11.9 -- Non-type template parameters .",
+      "en_html": "C++ also supports a way to pass compile-time constants to a function.  We discuss these in lesson <a href=\"cpp-tutorial__non-type-template-parameters.html\">11.9 -- Non-type template parameters</a>.\n",
+      "zh_html": "C++ 还支持向函数传递编译期常量的方式。我们在 <a href=\"cpp-tutorial__non-type-template-parameters.html\">11.9 节——非类型模板参数</a>讨论这些方式。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Nomenclature recap",
+      "en_html": "Nomenclature recap",
+      "zh_html": "术语回顾"
+    },
+    {
+      "id": "b47",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Term",
+      "en_html": " Term ",
+      "zh_html": "术语"
+    },
+    {
+      "id": "b48",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Definition",
+      "en_html": " Definition ",
+      "zh_html": "定义"
+    },
+    {
+      "id": "b49",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Compile-time constant",
+      "en_html": " Compile-time constant ",
+      "zh_html": "编译期常量"
+    },
+    {
+      "id": "b50",
+      "tag": "td",
+      "words": 19,
+      "en_text": "A value or non-modifiable object whose value must be known at compile time (e.g. literals and constexpr variables).",
+      "en_html": " A value or non-modifiable object whose value must be known at compile time (e.g. literals and constexpr variables). ",
+      "zh_html": "值必须在编译期已知的值或不可修改对象，例如字面量和 constexpr 变量。"
+    },
+    {
+      "id": "b51",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Constexpr",
+      "en_html": " Constexpr ",
+      "zh_html": "Constexpr"
+    },
+    {
+      "id": "b52",
+      "tag": "td",
+      "words": 20,
+      "en_text": "Keyword that declares objects as compile-time constants (and functions that can be evaluated at compile-time).  Informally, shorthand for “constant expression”.",
+      "en_html": " Keyword that declares objects as compile-time constants (and functions that can be evaluated at compile-time).  Informally, shorthand for “constant expression”. ",
+      "zh_html": "将对象声明为编译期常量、将函数声明为可在编译期求值的关键字。非正式地，它是“constant expression”的简称。"
+    },
+    {
+      "id": "b53",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Constant expression",
+      "en_html": " Constant expression ",
+      "zh_html": "常量表达式"
+    },
+    {
+      "id": "b54",
+      "tag": "td",
+      "words": 14,
+      "en_text": "An expression that contains only compile-time constants and operators/functions that support compile-time evaluation.",
+      "en_html": " An expression that contains only compile-time constants and operators/functions that support compile-time evaluation. ",
+      "zh_html": "只包含编译期常量及支持编译期求值的 operator/函数的表达式。"
+    },
+    {
+      "id": "b55",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Runtime expression",
+      "en_html": " Runtime expression ",
+      "zh_html": "运行时表达式"
+    },
+    {
+      "id": "b56",
+      "tag": "td",
+      "words": 8,
+      "en_text": "An expression that is not a constant expression.",
+      "en_html": " An expression that is not a constant expression. ",
+      "zh_html": "不是常量表达式的表达式。"
+    },
+    {
+      "id": "b57",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Runtime constant",
+      "en_html": " Runtime constant ",
+      "zh_html": "运行时常量"
+    },
+    {
+      "id": "b58",
+      "tag": "td",
+      "words": 11,
+      "en_text": "A value or non-modifiable object that is not a compile-time constant.",
+      "en_html": " A value or non-modifiable object that is not a compile-time constant. ",
+      "zh_html": "不是编译期常量的值或不可修改对象。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 6,
+      "en_text": "A brief introduction to constexpr functions",
+      "en_html": "A brief introduction to constexpr functions",
+      "zh_html": "Constexpr 函数简介"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 69,
+      "en_text": "A constexpr function is a function that can be called in a constant expression.  A constexpr function must evaluate at compile-time when the constant expression it is part of must evaluate at compile time (e.g. in the initializer of a constexpr variable).  Otherwise, a constexpr function may be evaluated at either compile-time (if eligible) or runtime.  To be eligible for compile-time execution, all arguments must be constant expressions.",
+      "en_html": "A <strong>constexpr function</strong> is a function that can be called in a constant expression.  A constexpr function must evaluate at compile-time when the constant expression it is part of must evaluate at compile time (e.g. in the initializer of a constexpr variable).  Otherwise, a constexpr function may be evaluated at either compile-time (if eligible) or runtime.  To be eligible for compile-time execution, all arguments must be constant expressions.",
+      "zh_html": "<strong>constexpr 函数</strong> 是可以在常量表达式中调用的函数。当 constexpr 函数所在的常量表达式必须在编译期求值时，例如在 constexpr 变量的初始化器中，该函数也必须在编译期求值。否则，constexpr 函数可以在编译期（如果符合条件）或运行时求值。为了符合编译期执行的条件，所有实参都必须是常量表达式。"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 18,
+      "en_text": "To make a constexpr function, the constexpr keyword is placed in the function declaration before the return type:",
+      "en_html": "To make a constexpr function, the <code>constexpr</code> keyword is placed in the function declaration before the return type:",
+      "zh_html": "创建 constexpr 函数时，在函数声明的返回类型之前放置 <code>constexpr</code> 关键字："
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 48,
+      "en_text": "We used to discuss constexpr functions in detail in this chapter, but feedback from readers indicated that the topic was too long and nuanced to present this early in the tutorial series.  As a result, we’ve moved the full discussion back to lesson F.1 -- Constexpr functions .",
+      "en_html": "We used to discuss constexpr functions in detail in this chapter, but feedback from readers indicated that the topic was too long and nuanced to present this early in the tutorial series.  As a result, we’ve moved the full discussion back to lesson <a href=\"cpp-tutorial__constexpr-functions.html\">F.1 -- Constexpr functions</a>.",
+      "zh_html": "我们过去在本章详细讨论 constexpr 函数，但读者反馈表明，在教程系列如此靠前的阶段介绍这个主题过于冗长且细节复杂。因此，我们已将完整讨论移回 <a href=\"cpp-tutorial__constexpr-functions.html\">F.1 节——Constexpr 函数</a>。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 20,
+      "en_text": "The key thing to take away from this introduction is that a constexpr function may be called in constant expressions.",
+      "en_html": "The key thing to take away from this introduction is that a constexpr function may be called in constant expressions.",
+      "zh_html": "本简介需要记住的关键点是，constexpr 函数可以在常量表达式中调用。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 35,
+      "en_text": "You will see constexpr functions used in some future examples (where appropriate), but we will not expect you to understand them further or write your own constexpr functions until we’ve formally covered the topic.",
+      "en_html": "You will see constexpr functions used in some future examples (where appropriate), but we will not expect you to understand them further or write your own constexpr functions until we’ve formally covered the topic.\n",
+      "zh_html": "你会在后续一些例子中看到适当使用 constexpr 函数，但在正式介绍这个主题之前，我们不会要求你进一步理解它们或自己编写 constexpr 函数。"
+    },
+    {
+      "id": "b66",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b67",
+      "tag": "div",
+      "words": 6,
+      "en_text": "5.7 Introduction to std::string",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">5.7</span>Introduction to std::string\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">5.7</span>std::string 简介"
+    },
+    {
+      "id": "b68",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b69",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b70",
+      "tag": "div",
+      "words": 4,
+      "en_text": "5.5 Constant expressions",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">5.5</span>Constant expressions\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">5.5</span>常量表达式"
+    }
+  ]
+}

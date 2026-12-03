@@ -1,0 +1,362 @@
+{
+  "filename": "cpp-tutorial__constexpr-functions-part-3-and-consteval.html",
+  "title": "F.3 — Constexpr functions (part 3) and consteval",
+  "word_count": 1058,
+  "block_count": 44,
+  "translated_blocks": 44,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 8,
+      "en_text": "F.3 — Constexpr functions (part 3) and consteval",
+      "en_html": "F.3 — Constexpr functions (part 3) and consteval",
+      "zh_html": "F.3 — constexpr 函数（第 3 部分）和 consteval"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Forcing a constexpr function to be evaluated at compile-time",
+      "en_html": "Forcing a constexpr function to be evaluated at compile-time",
+      "zh_html": "强制 constexpr 函数在编译时求值"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 39,
+      "en_text": "There is no way to tell the compiler that a constexpr function should prefer to evaluate at compile-time whenever it can (e.g. in cases where the return value of a constexpr function is used in a non-constant expression).",
+      "en_html": "There is no way to tell the compiler that a constexpr function should prefer to evaluate at compile-time whenever it can (e.g. in cases where the return value of a constexpr function is used in a non-constant expression).",
+      "zh_html": "没有办法告诉编译器，只要可能就优先在编译时对 constexpr 函数求值，例如 constexpr 函数的返回值用于非常量表达式的情况。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 42,
+      "en_text": "However, we can force a constexpr function that is eligible to be evaluated at compile-time to actually evaluate at compile-time by ensuring the return value is used where a constant expression is required.  This needs to be done on a per-call basis.",
+      "en_html": "However, we can force a constexpr function that is eligible to be evaluated at compile-time to actually evaluate at compile-time by ensuring the return value is used where a constant expression is required.  This needs to be done on a per-call basis.",
+      "zh_html": "但我们可以确保返回值用于要求常量表达式的位置，从而强制符合编译时求值条件的 constexpr 函数实际在编译时求值。这需要针对每次调用分别处理。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 52,
+      "en_text": "The most common way to do this is to use the return value to initialize a constexpr variable (this is why we’ve been using variable ‘g’ in prior examples).  Unfortunately, this requires introducing a new variable into our program just to ensure compile-time evaluation, which is ugly and reduces code readability.",
+      "en_html": "The most common way to do this is to use the return value to initialize a constexpr variable (this is why we’ve been using variable ‘g’ in prior examples).  Unfortunately, this requires introducing a new variable into our program just to ensure compile-time evaluation, which is ugly and reduces code readability.",
+      "zh_html": "最常见的方法是使用返回值初始化 constexpr 变量，这也是我们在先前例子中使用变量 ‘g’ 的原因。遗憾的是，这需要仅为了确保编译时求值而在程序中引入新变量，不够美观，也会降低代码可读性。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 34,
+      "en_text": "There are several hacky ways that people have tried to work around the problem of having to introduce a new constexpr variable each time we want to force compile-time evaluation.  See here and here .",
+      "en_html": "There are several hacky ways that people have tried to work around the problem of having to introduce a new constexpr variable each time we want to force compile-time evaluation.  See <a href=\"https://quuxplusone.github.io/blog/2018/08/07/force-constexpr/\">here</a> and <a href=\"https://artificial-mind.net/blog/2020/11/14/cpp17-consteval\">here</a>.\n",
+      "zh_html": "人们尝试了几种变通方法，来避免每次强制编译时求值时都必须引入新的 constexpr 变量。参见<a href=\"https://quuxplusone.github.io/blog/2018/08/07/force-constexpr/\">这里</a>和<a href=\"https://artificial-mind.net/blog/2020/11/14/cpp17-consteval\">这里</a>。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 19,
+      "en_text": "However, in C++20, there is a better workaround to this issue, which we’ll present in a moment.",
+      "en_html": "However, in C++20, there is a better workaround to this issue, which we’ll present in a moment.",
+      "zh_html": "不过，在 C++20 中有一种更好的解决方法，我们稍后介绍。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Consteval C++20",
+      "en_html": "Consteval <span class=\"cpp-section-pill cpp-section-standard\">C++20</span>",
+      "zh_html": "consteval <span class=\"cpp-section-pill cpp-section-standard\">C++20</span>"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 30,
+      "en_text": "C++20 introduces the keyword consteval , which is used to indicate that a function must evaluate at compile-time, otherwise a compile error will result.  Such functions are called immediate functions .",
+      "en_html": "C++20 introduces the keyword <strong>consteval</strong>, which is used to indicate that a function <em>must</em> evaluate at compile-time, otherwise a compile error will result.  Such functions are called <strong>immediate functions</strong>.",
+      "zh_html": "C++20 引入了关键字 <strong>consteval</strong>，用于表明函数<em>必须</em>在编译时求值，否则会产生编译错误。这种函数称为 <strong>immediate 函数</strong>。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 31,
+      "en_text": "In the above example, the first two calls to greater() will evaluate at compile-time.  The call to greater(x, 6) cannot be evaluated at compile-time, so a compile error will result.",
+      "en_html": "In the above example, the first two calls to <code>greater()</code> will evaluate at compile-time.  The call to <code>greater(x, 6)</code> cannot be evaluated at compile-time, so a compile error will result.",
+      "zh_html": "在上面的例子中，前两次 <code>greater()</code> 调用会在编译时求值。调用 <code>greater(x, 6)</code> 无法在编译时求值，因此会产生编译错误。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Use consteval if you have a function that must evaluate at compile-time for some reason (e.g. because it does something that can only be done at compile time).",
+      "en_html": "Use <code>consteval</code> if you have a function that must evaluate at compile-time for some reason (e.g. because it does something that can only be done at compile time).\n",
+      "zh_html": "如果函数由于某种原因必须在编译时求值（例如因为它执行了只能在编译时完成的操作），请使用 <code>consteval</code>。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Perhaps surprisingly, the parameters of a consteval function are not constexpr (even though consteval functions can only be evaluated at compile-time).  This decision was made for the sake of consistency.",
+      "en_html": "Perhaps surprisingly, the parameters of a consteval function are not constexpr (even though consteval functions can only be evaluated at compile-time).  This decision was made for the sake of consistency.",
+      "zh_html": "也许令人意外，consteval 函数的参数不是 constexpr，尽管 consteval 函数只能在编译时求值。这个决定是为了保持一致性。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Determining if a constexpr function call is evaluating at compile-time or runtime",
+      "en_html": "Determining if a constexpr function call is evaluating at compile-time or runtime",
+      "zh_html": "判断 constexpr 函数调用是在编译时还是运行时求值"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 11,
+      "en_text": "C++ does not currently provide any reliable mechanisms to do this.",
+      "en_html": "C++ does not currently provide any reliable mechanisms to do this.",
+      "zh_html": "C++ 目前没有提供可靠的机制来做到这一点。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 8,
+      "en_text": "What about std::is_constant_evaluated or if consteval ? Advanced",
+      "en_html": "What about <code>std::is_constant_evaluated</code> or <code>if consteval</code>? <span class=\"cpp-section-pill cpp-section-advanced\">Advanced</span>",
+      "zh_html": "<code>std::is_constant_evaluated</code> 或 <code>if consteval</code> 呢？ <span class=\"cpp-section-pill cpp-section-advanced\">进阶</span>"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Neither of these capabilities tell you whether a function call is evaluating at compile-time or runtime.",
+      "en_html": "Neither of these capabilities tell you whether a function call is evaluating at compile-time or runtime.",
+      "zh_html": "这两个功能都不能告诉你函数调用是在编译时还是运行时求值。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 69,
+      "en_text": "std::is_constant_evaluated() (defined in the <type_traits> header) returns a bool indicating whether the current function is executing in a constant-evaluated context.  A constant-evaluated context (also called a constant context ) is defined as one in which a constant expression is required (such as the initialization of a constexpr variable).  So in cases where the compiler is required to evaluate a constant expression at compile-time std::is_constant_evaluated() will true as expected.",
+      "en_html": "<code>std::is_constant_evaluated()</code> (defined in the <type_traits> header) returns a <code>bool</code> indicating whether the current function is executing in a constant-evaluated context.  A <strong>constant-evaluated context</strong> (also called a <strong>constant context</strong>) is defined as one in which a constant expression is required (such as the initialization of a constexpr variable).  So in cases where the compiler is required to evaluate a constant expression at compile-time <code>std::is_constant_evaluated()</code> will <code>true</code> as expected.",
+      "zh_html": "<code>std::is_constant_evaluated()</code>（定义在 <type_traits> 头文件中）返回一个 <code>bool</code>，表示当前函数是否在常量求值上下文中执行。<strong>常量求值上下文（constant-evaluated context）</strong>（也称为 <strong>constant context</strong>）定义为要求常量表达式的上下文，例如初始化 constexpr 变量。因此，在编译器必须于编译时对常量表达式求值的情况下，<code>std::is_constant_evaluated()</code> 会按预期返回 <code>true</code>。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 11,
+      "en_text": "This is intended to allow you to do something like this:",
+      "en_html": "This is intended to allow you to do something like this:",
+      "zh_html": "其目的是允许你这样做："
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 60,
+      "en_text": "However, the compiler may also choose to evaluate a constexpr function at compile-time in a context that does not require a constant expression.  In such cases, std::is_constant_evaluated() will return false even though the function did evaluate at compile-time.  So std::is_constant_evaluated() really means “the compiler is being forced to evaluate this at compile-time”, not “this is evaluating at compile-time”.",
+      "en_html": "However, the compiler may also choose to evaluate a constexpr function at compile-time in a context that does not require a constant expression.  In such cases, <code>std::is_constant_evaluated()</code> will return <code>false</code> even though the function did evaluate at compile-time.  So <code>std::is_constant_evaluated()</code> really means “the compiler is being forced to evaluate this at compile-time”, not “this is evaluating at compile-time”.",
+      "zh_html": "不过，在不要求常量表达式的上下文中，编译器也可能选择在编译时对 constexpr 函数求值。此时，即使函数确实在编译时求值，<code>std::is_constant_evaluated()</code> 也会返回 <code>false</code>。因此，<code>std::is_constant_evaluated()</code> 实际表示“编译器被强制在编译时对此求值”，而不是“这正在编译时求值”。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 11,
+      "en_text": "While this may seem strange, there are several reasons for this:",
+      "en_html": "While this may seem strange, there are several reasons for this:",
+      "zh_html": "虽然这看起来可能很奇怪，但有几个原因："
+    },
+    {
+      "id": "b23",
+      "tag": "li",
+      "words": 32,
+      "en_text": "As the paper that proposed this feature indicates, the standard doesn’t actually make a distinction between “compile time” and “runtime”.  Defining behavior involving that distinction would have been a larger change.",
+      "en_html": "As <a href=\"https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p0595r2.html\">the paper that proposed this feature</a> indicates, the standard doesn’t actually make a distinction between “compile time” and “runtime”.  Defining behavior involving that distinction would have been a larger change.\n",
+      "zh_html": "正如<a href=\"https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p0595r2.html\">提出这一功能的论文</a>所指出的，标准实际上并不区分“编译时”和“运行时”。定义涉及这一区别的行为将是更大的变更。"
+    },
+    {
+      "id": "b24",
+      "tag": "li",
+      "words": 73,
+      "en_text": "Optimizations should not change the observable behavior of a program (unless explicitly allowed by the standard).  If std::is_constant_evaluated() were to return true when the function was evaluated at compile-time for any reason, then the optimizer deciding to evaluate a function at compile-time instead of runtime could potentially change the observable behavior of the function.  As a result, your program might behave very differently depending on what optimization level it was compiled with!",
+      "en_html": "Optimizations should not change the observable behavior of a program (unless explicitly allowed by the standard).  If <code>std::is_constant_evaluated()</code> were to return <code>true</code> when the function was evaluated at compile-time for any reason, then the optimizer deciding to evaluate a function at compile-time instead of runtime could potentially change the observable behavior of the function.  As a result, your program might behave very differently depending on what optimization level it was compiled with!\n",
+      "zh_html": "优化不应改变程序的可观察行为，除非标准明确允许。如果函数出于任何原因在编译时求值时 <code>std::is_constant_evaluated()</code> 都返回 <code>true</code>，那么优化器决定在编译时而不是运行时对函数求值，就可能改变该函数的可观察行为。结果，程序行为可能随编译时使用的优化级别而大不相同！"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 25,
+      "en_text": "While this could be addressed in various ways, those involve adding additional complexity to the optimizer and/or limiting its ability to optimize certain cases.",
+      "en_html": "While this could be addressed in various ways, those involve adding additional complexity to the optimizer and/or limiting its ability to optimize certain cases.\n",
+      "zh_html": "虽然可以通过多种方式解决这个问题，但它们涉及增加优化器的复杂性和（或）限制其在某些情况下的优化能力。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Introduced in C++23, if consteval is a replacement for if (std::is_constant_evaluated()) that provides a nicer syntax and fixes some other issues.  However, it evaluates the same way.",
+      "en_html": "Introduced in C++23, <code>if consteval</code> is a replacement for <code>if (std::is_constant_evaluated())</code> that provides a nicer syntax and fixes some other issues.  However, it evaluates the same way.",
+      "zh_html": "C++23 引入的 <code>if consteval</code> 是 <code>if (std::is_constant_evaluated())</code> 的替代方式，提供更好的语法并修复了其他一些问题。但它的求值方式相同。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Using consteval to make constexpr execute at compile-time C++20",
+      "en_html": "Using consteval to make constexpr execute at compile-time <span class=\"cpp-section-pill cpp-section-standard\">C++20</span>",
+      "zh_html": "使用 consteval 使 constexpr 在编译时执行 <span class=\"cpp-section-pill cpp-section-standard\">C++20</span>"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 76,
+      "en_text": "The downside of consteval functions is that such functions can’t evaluate at runtime, making them less flexible than constexpr functions, which can do either.  Therefore, it would still be useful to have a convenient way to force constexpr functions to evaluate at compile-time (even when the return value is being used where a constant expression is not required), so that we can explicitly force compile-time evaluation when possible, and runtime evaluation when we can’t.",
+      "en_html": "The downside of consteval functions is that such functions can’t evaluate at runtime, making them less flexible than constexpr functions, which can do either.  Therefore, it would still be useful to have a convenient way to force constexpr functions to evaluate at compile-time (even when the return value is being used where a constant expression is not required), so that we can explicitly force compile-time evaluation when possible, and runtime evaluation when we can’t.",
+      "zh_html": "consteval 函数的缺点是无法在运行时求值，因此不如能在编译时或运行时求值的 constexpr 函数灵活。所以，若能方便地强制 constexpr 函数在编译时求值仍然有用，即使返回值用于不要求常量表达式的位置也如此；这样可以在可能时显式强制编译时求值，在不可能时进行运行时求值。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Here’s an example that shows how this is possible:",
+      "en_html": "Here’s an example that shows how this is possible:",
+      "zh_html": "下面的例子展示如何做到这一点："
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 51,
+      "en_text": "This uses a variadic preprocessor macro (the #define, ... , and __VA_ARGS__ ) to define an consteval lambda that is immediately invoked (by the trailing parentheses). You can find information on variadic macros at https://en.cppreference.com/w/cpp/preprocessor/replace . We cover lambdas in lesson 20.6 -- Introduction to lambdas (anonymous functions) .",
+      "en_html": "This uses a variadic preprocessor macro (the #define, <code>...</code>, and <code>__VA_ARGS__</code>) to define an consteval lambda that is immediately invoked (by the trailing parentheses).<br/>\nYou can find information on variadic macros at <a href=\"https://en.cppreference.com/w/cpp/preprocessor/replace\">https://en.cppreference.com/w/cpp/preprocessor/replace</a>.<br/>\nWe cover lambdas in lesson <a href=\"cpp-tutorial__introduction-to-lambdas-anonymous-functions.html\">20.6 -- Introduction to lambdas (anonymous functions)</a>.\n",
+      "zh_html": "这里使用可变参数预处理宏（#define、<code>...</code> 和 <code>__VA_ARGS__</code>）定义一个立即调用的 consteval lambda，末尾的圆括号执行调用。<br/>可变参数宏的信息可在 <a href=\"https://en.cppreference.com/w/cpp/preprocessor/replace\">https://en.cppreference.com/w/cpp/预处理器/replace</a> 查阅。<br/>我们在第 <a href=\"cpp-tutorial__introduction-to-lambdas-anonymous-functions.html\">20.6 课——lambda 简介（匿名函数）</a> 中介绍 lambda。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 17,
+      "en_text": "The following should also work (and is a bit cleaner since it doesn’t use preprocessor macros):",
+      "en_html": "The following should also work (and is a bit cleaner since it doesn’t use preprocessor macros):",
+      "zh_html": "下面的写法也应该有效，而且由于不使用预处理宏而更简洁："
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For gcc users",
+      "en_html": "For gcc users",
+      "zh_html": "给 gcc 用户"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 25,
+      "en_text": "There is a bug in GCC 14 onward that causes the following example to produce the wrong answer when any level of optimization is enabled.",
+      "en_html": "There is a bug in GCC 14 onward that causes the following example to produce the wrong answer when any level of optimization is enabled.\n",
+      "zh_html": "GCC 14 及更新版本存在一个 bug，启用任何级别优化时会导致下面的示例产生错误答案。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Because the arguments of consteval functions are always manifestly constant evaluated, if we call a constexpr function as an argument to a consteval function, that constexpr function must be evaluated at compile-time!  The consteval function then returns the result of the constexpr function as its own return value, so the caller can use it.",
+      "en_html": "Because the arguments of consteval functions are always manifestly constant evaluated, if we call a constexpr function as an argument to a consteval function, that constexpr function must be evaluated at compile-time!  The consteval function then returns the result of the constexpr function as its own return value, so the caller can use it.",
+      "zh_html": "由于 consteval 函数的实参始终进行显式常量求值，如果把 constexpr 函数作为 consteval 函数的实参调用，该 constexpr 函数就必须在编译时求值！consteval 函数随后将 constexpr 函数的结果作为自己的返回值返回，以便调用方使用。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 57,
+      "en_text": "Note that the consteval function returns by value. While this might be inefficient to do at runtime (if the value was some type that is expensive to copy, e.g. std::string ), in a compile-time context, it doesn’t matter because the entire call to the consteval function will simply be replaced with the calculated return value.",
+      "en_html": "Note that the consteval function returns by value. While this might be inefficient to do at runtime (if the value was some type that is expensive to copy, e.g. <code>std::string</code>), in a compile-time context, it doesn’t matter because the entire call to the consteval function will simply be replaced with the calculated return value.",
+      "zh_html": "注意 consteval 函数按值返回。虽然在运行时这样做可能效率不高（如果值是复制成本较高的类型，如 <code>std::string</code>），但在编译时上下文中无关紧要，因为整个 consteval 函数调用会直接被计算出的返回值替换。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 38,
+      "en_text": "We cover auto return types in lesson 10.9 -- Type deduction for functions . We cover abbreviated function templates (auto parameters) in lesson 11.8 -- Function templates with multiple template types 11.8 -- Function templates with multiple template types .",
+      "en_html": "We cover auto return types in lesson <a href=\"cpp-tutorial__type-deduction-for-functions.html\">10.9 -- Type deduction for functions</a>.<br/>\nWe cover abbreviated function templates (auto parameters) in lesson 11.8 -- Function templates with multiple template types <a href=\"cpp-tutorial__function-templates-with-multiple-template-types.html\">11.8 -- Function templates with multiple template types</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__type-deduction-for-functions.html\">10.9 课——函数的类型推导</a> 中介绍 auto 返回类型。<br/>我们在第 11.8 课介绍 abbreviated 函数 template（auto parameter）：<a href=\"cpp-tutorial__function-templates-with-multiple-template-types.html\">11.8 — 具有多个 template 类型的函数 template</a>。"
+    },
+    {
+      "id": "b39",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b40",
+      "tag": "div",
+      "words": 6,
+      "en_text": "F.4 Constexpr functions (part 4)",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">F.4</span>Constexpr functions (part 4)\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">F.4</span>constexpr 函数（第 4 部分）"
+    },
+    {
+      "id": "b41",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b42",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b43",
+      "tag": "div",
+      "words": 6,
+      "en_text": "F.2 Constexpr functions (part 2)",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">F.2</span>Constexpr functions (part 2)\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">F.2</span>constexpr 函数（第 2 部分）"
+    }
+  ]
+}

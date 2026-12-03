@@ -1,0 +1,530 @@
+{
+  "filename": "cpp-tutorial__stdunique_ptr.html",
+  "title": "22.5 — std::unique_ptr",
+  "word_count": 1472,
+  "block_count": 65,
+  "translated_blocks": 65,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "22.5 — std::unique_ptr",
+      "en_html": "22.5 — std::unique_ptr",
+      "zh_html": "22.5 — std::unique_ptr"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 44,
+      "en_text": "At the beginning of the chapter, we discussed how the use of pointers can lead to bugs and memory leaks in some situations.  For example, this can happen when a function early returns, or throws an exception, and the pointer is not properly deleted.",
+      "en_html": "At the beginning of the chapter, we discussed how the use of pointers can lead to bugs and memory leaks in some situations.  For example, this can happen when a function early returns, or throws an exception, and the pointer is not properly deleted.",
+      "zh_html": "在本章开头，我们讨论过在某些情况下使用指针如何导致 bug 和内存泄漏。例如，当函数提前返回或抛出异常，导致指针未被正确释放时，就会发生这种情况。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 73,
+      "en_text": "Now that we’ve covered the fundamentals of move semantics, we can return to the topic of smart pointer classes.  Although smart pointers can offer other features, the defining characteristic of a smart pointer is that it manages a dynamically allocated resource provided by the user of the smart pointer, and ensures the dynamically allocated object is properly cleaned up at the appropriate time (usually when the smart pointer goes out of scope).",
+      "en_html": "Now that we’ve covered the fundamentals of move semantics, we can return to the topic of smart pointer classes.  Although smart pointers can offer other features, the defining characteristic of a smart pointer is that it manages a dynamically allocated resource provided by the user of the smart pointer, and ensures the dynamically allocated object is properly cleaned up at the appropriate time (usually when the smart pointer goes out of scope).",
+      "zh_html": "既然我们已经介绍了移动语义的基础知识，现在可以回到智能指针类这个主题了。虽然智能指针可以提供其他特性，但智能指针的决定性特征在于：它管理着由智能指针使用者提供的动态分配资源，并确保该动态分配对象在适当的时机（通常是在智能指针离开作用域时）得到妥善清理。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 89,
+      "en_text": "Because of this, smart pointers should never be dynamically allocated themselves (otherwise, there is the risk that the smart pointer may not be properly deallocated, which means the object it owns would not be deallocated, causing a memory leak).  By always allocating smart pointers on the stack (as local variables or composition members of a class), we’re guaranteed that the smart pointer will properly go out of scope when the function or object it is contained within ends, ensuring the object the smart pointer owns is properly deallocated.",
+      "en_html": "Because of this, smart pointers should never be dynamically allocated themselves (otherwise, there is the risk that the smart pointer may not be properly deallocated, which means the object it owns would not be deallocated, causing a memory leak).  By always allocating smart pointers on the stack (as local variables or composition members of a class), we’re guaranteed that the smart pointer will properly go out of scope when the function or object it is contained within ends, ensuring the object the smart pointer owns is properly deallocated.",
+      "zh_html": "正因如此，智能指针本身永远不应该被动态分配（否则就会存在智能指针本身未被正确释放的风险，进而导致它所拥有的对象也无法被释放，引发内存泄漏）。通过始终在栈上分配智能指针（作为局部变量或类的组合成员），我们可以保证当所在函数或对象结束时，智能指针一定会正常离开作用域，从而确保智能指针所拥有的对象被正确释放。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 53,
+      "en_text": "C++11 standard library ships with 4 smart pointer classes: std::auto_ptr (removed in C++17), std::unique_ptr, std::shared_ptr, and std::weak_ptr.  std::unique_ptr is by far the most used smart pointer class, so we’ll cover that one first.  In the following lessons, we’ll cover std::shared_ptr and std::weak_ptr.",
+      "en_html": "C++11 standard library ships with 4 smart pointer classes: std::auto_ptr (removed in C++17), std::unique_ptr, std::shared_ptr, and std::weak_ptr.  std::unique_ptr is by far the most used smart pointer class, so we’ll cover that one first.  In the following lessons, we’ll cover std::shared_ptr and std::weak_ptr.",
+      "zh_html": "C++11 标准库自带了 4 个智能指针类：std::auto_ptr（已在 C++17 中移除）、std::unique_ptr、std::shared_ptr 和 std::weak_ptr。迄今为止，std::unique_ptr 是最常用的智能指针类，因此我们将首先介绍它。在接下来的课程中，我们将介绍 std::shared_ptr 和 std::weak_ptr。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 2,
+      "en_text": "std::unique_ptr",
+      "en_html": "std::unique_ptr",
+      "zh_html": "std::unique_ptr"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 52,
+      "en_text": "std::unique_ptr is the C++11 replacement for std::auto_ptr.  It should be used to manage any dynamically allocated object that is not shared by multiple objects.  That is, std::unique_ptr should completely own the object it manages, not share that ownership with other classes.  std::unique_ptr lives in the <memory> header.",
+      "en_html": "std::unique_ptr is the C++11 replacement for std::auto_ptr.  It should be used to manage any dynamically allocated object that is not shared by multiple objects.  That is, std::unique_ptr should completely own the object it manages, not share that ownership with other classes.  std::unique_ptr lives in the <memory> header.",
+      "zh_html": "std::unique_ptr 是 std::auto_ptr 在 C++11 中的替代品。它应用于管理任何不被多个对象共享的动态分配对象。也就是说，std::unique_ptr 应当完全独占它所管理的对象，而不与其他类共享该所有权。std::unique_ptr 位于 &lt;memory&gt; 头文件中。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Let’s take a look at a simple smart pointer example:",
+      "en_html": "Let’s take a look at a simple smart pointer example:",
+      "zh_html": "让我们来看一个简单的智能指针示例："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Because the std::unique_ptr is allocated on the stack here, it’s guaranteed to eventually go out of scope, and when it does, it will delete the Resource it is managing.",
+      "en_html": "Because the std::unique_ptr is allocated on the stack here, it’s guaranteed to eventually go out of scope, and when it does, it will delete the Resource it is managing.",
+      "zh_html": "因为这里的 std::unique_ptr 是在栈上分配的，所以它保证最终会离开作用域；当它离开作用域时，就会 delete 它所管理的 Resource。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Unlike std::auto_ptr, std::unique_ptr properly implements move semantics.",
+      "en_html": "Unlike std::auto_ptr, std::unique_ptr properly implements move semantics. ",
+      "zh_html": "与 std::auto_ptr 不同，std::unique_ptr 正确地实现了移动语义。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "这会输出："
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 59,
+      "en_text": "Because std::unique_ptr is designed with move semantics in mind, copy initialization and copy assignment are disabled.  If you want to transfer the contents managed by std::unique_ptr, you must use move semantics.  In the program above, we accomplish this via std::move (which converts res1 into an r-value, which triggers a move assignment instead of a copy assignment).",
+      "en_html": "Because std::unique_ptr is designed with move semantics in mind, copy initialization and copy assignment are disabled.  If you want to transfer the contents managed by std::unique_ptr, you must use move semantics.  In the program above, we accomplish this via std::move (which converts res1 into an r-value, which triggers a move assignment instead of a copy assignment).",
+      "zh_html": "由于 std::unique_ptr 在设计上充分考虑了移动语义，拷贝初始化和拷贝赋值都被禁用了。如果你想转移 std::unique_ptr 所管理的内容，必须使用移动语义。在上面的程序中，我们通过 std::move 来实现这一点（它将 res1 转换为一个 rvalue，从而触发移动赋值而不是拷贝赋值）。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Accessing the managed object",
+      "en_html": "Accessing the managed object",
+      "zh_html": "访问被管理的对象"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 31,
+      "en_text": "std::unique_ptr has an overloaded operator* and operator-> that can be used to return the resource being managed.  Operator* returns a reference to the managed resource, and operator-> returns a pointer.",
+      "en_html": "std::unique_ptr has an overloaded operator* and operator-> that can be used to return the resource being managed.  Operator* returns a reference to the managed resource, and operator-> returns a pointer.",
+      "zh_html": "std::unique_ptr 重载了 operator* 和 operator-&gt;，可用于返回其正在管理的资源。operator* 返回指向被管理资源的引用，而 operator-&gt; 返回一个指针。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 83,
+      "en_text": "Remember that std::unique_ptr may not always be managing an object -- either because it was created empty (using the default constructor or passing in a nullptr as the parameter), or because the resource it was managing got moved to another std::unique_ptr.  So before we use either of these operators, we should check whether the std::unique_ptr actually has a resource.  Fortunately, this is easy: std::unique_ptr has a cast to bool that returns true if the std::unique_ptr is managing a resource.",
+      "en_html": "Remember that std::unique_ptr may not always be managing an object -- either because it was created empty (using the default constructor or passing in a nullptr as the parameter), or because the resource it was managing got moved to another std::unique_ptr.  So before we use either of these operators, we should check whether the std::unique_ptr actually has a resource.  Fortunately, this is easy: std::unique_ptr has a cast to bool that returns true if the std::unique_ptr is managing a resource.",
+      "zh_html": "请记住，std::unique_ptr 并不总是管理着一个对象——可能是因为它是空创建的（使用默认构造函数或传入 nullptr 作为实参），也可能是因为它原本管理的资源已被移动给了另一个 std::unique_ptr。因此，在使用这两个运算符中的任何一个之前，我们都应该检查 std::unique_ptr 是否确实持有资源。幸运的是，这很简单：std::unique_ptr 提供了向 bool 的类型转换，如果该 std::unique_ptr 正在管理一个资源，则返回 true。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Here’s an example of this:",
+      "en_html": "Here’s an example of this:",
+      "zh_html": "下面是一个示例："
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "这会输出："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 28,
+      "en_text": "In the above program, we use the overloaded operator* to get the Resource object owned by std::unique_ptr res, which we then send to std::cout for printing.",
+      "en_html": "In the above program, we use the overloaded operator* to get the Resource object owned by std::unique_ptr res, which we then send to std::cout for printing.",
+      "zh_html": "在上面的程序中，我们使用重载的 operator* 来获取 std::unique_ptr res 所拥有的 Resource 对象，然后将其发送给 std::cout 进行打印。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 4,
+      "en_text": "std::unique_ptr and arrays",
+      "en_html": "std::unique_ptr and arrays",
+      "zh_html": "std::unique_ptr 与数组"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Unlike std::auto_ptr, std::unique_ptr is smart enough to know whether to use scalar delete or array delete, so std::unique_ptr is okay to use with both scalar objects and arrays.",
+      "en_html": "Unlike std::auto_ptr, std::unique_ptr is smart enough to know whether to use scalar delete or array delete, so std::unique_ptr is okay to use with both scalar objects and arrays.",
+      "zh_html": "与 std::auto_ptr 不同，std::unique_ptr 足够聪明，知道何时使用标量 delete、何时使用数组 delete[]，因此 std::unique_ptr 可以安全地同时用于标量对象和数组。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 27,
+      "en_text": "However, std::array or std::vector (or std::string) are almost always better choices than using std::unique_ptr with a fixed array, dynamic array, or C-style string.",
+      "en_html": "However, std::array or std::vector (or std::string) are almost always better choices than using std::unique_ptr with a fixed array, dynamic array, or C-style string.",
+      "zh_html": "不过，相比使用 std::unique_ptr 来管理固定数组、动态数组或 C 风格字符串，std::array 或 std::vector（或 std::string）几乎总是更好的选择。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Favor std::array, std::vector, or std::string over a smart pointer managing a fixed array, dynamic array, or C-style string.",
+      "en_html": "Favor std::array, std::vector, or std::string over a smart pointer managing a fixed array, dynamic array, or C-style string.\n",
+      "zh_html": "优先使用 std::array、std::vector 或 std::string，而不是用智能指针管理固定数组、动态数组或 C 风格字符串。\n"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 2,
+      "en_text": "std::make_unique",
+      "en_html": "std::make_unique",
+      "zh_html": "std::make_unique"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 30,
+      "en_text": "C++14 comes with an additional function named std::make_unique().  This templated function constructs an object of the template type and initializes it with the arguments passed into the function.",
+      "en_html": "C++14 comes with an additional function named std::make_unique().  This templated function constructs an object of the template type and initializes it with the arguments passed into the function.",
+      "zh_html": "C++14 新增了一个名为 std::make_unique() 的函数。这个模板函数会构造一个模板类型的对象，并用传入该函数的实参对其初始化。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The code above prints:",
+      "en_html": "The code above prints:",
+      "zh_html": "上面的代码输出："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 59,
+      "en_text": "Use of std::make_unique() is optional, but is recommended over creating std::unique_ptr yourself.  This is because code using std::make_unique is simpler, and it also requires less typing (when used with automatic type deduction).  Furthermore, in C++14 it resolves an exception safety issue that can result from C++ leaving the order of evaluation for function arguments unspecified.",
+      "en_html": "Use of std::make_unique() is optional, but is recommended over creating std::unique_ptr yourself.  This is because code using std::make_unique is simpler, and it also requires less typing (when used with automatic type deduction).  Furthermore, in C++14 it resolves an exception safety issue that can result from C++ leaving the order of evaluation for function arguments unspecified.",
+      "zh_html": "使用 std::make_unique() 是可选的，但推荐用它来代替自己手动创建 std::unique_ptr。这是因为使用 std::make_unique 的代码更简洁，而且（配合自动类型推导时）需要敲的字更少。此外，在 C++14 中它还解决了一个因 C++ 未规定函数实参求值顺序而可能引发的异常安全问题。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Use std::make_unique() instead of creating std::unique_ptr and using new yourself.",
+      "en_html": "Use std::make_unique() instead of creating std::unique_ptr and using new yourself.\n",
+      "zh_html": "使用 std::make_unique()，而不是自己手动创建 std::unique_ptr 并使用 new。\n"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 7,
+      "en_text": "The exception safety issue in more detail",
+      "en_html": "<a name=\"smartpointerexceptionsafety\"></a>The exception safety issue in more detail <a href=\"#smartpointerexceptionsafety\"><i class=\"fa fa-link\" style=\"font-size: 0.8em;\"></i></a>",
+      "zh_html": "<a name=\"smartpointerexceptionsafety\"></a>深入了解异常安全问题 <a href=\"#smartpointerexceptionsafety\"><i class=\"fa fa-link\" style=\"font-size: 0.8em;\"></i></a>"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 18,
+      "en_text": "For those wondering what the “exception safety issue” mentioned above is, here’s a description of the issue.",
+      "en_html": "For those wondering what the “exception safety issue” mentioned above is, here’s a description of the issue.",
+      "zh_html": "对于想知道上面提到的“异常安全问题”究竟是什么的读者，以下是该问题的详细说明。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Consider an expression like this one:",
+      "en_html": "Consider an expression like this one:",
+      "zh_html": "考虑下面这样一个表达式："
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 70,
+      "en_text": "The compiler is given a lot of flexibility in terms of how it handles this call.  It could create a new T, then call function_that_can_throw_exception(), then create the std::unique_ptr that manages the dynamically allocated T.  If function_that_can_throw_exception() throws an exception, then the T that was allocated will not be deallocated, because the smart pointer to do the deallocation hasn’t been created yet.  This leads to T being leaked.",
+      "en_html": "The compiler is given a lot of flexibility in terms of how it handles this call.  It could create a new T, then call function_that_can_throw_exception(), then create the std::unique_ptr that manages the dynamically allocated T.  If function_that_can_throw_exception() throws an exception, then the T that was allocated will not be deallocated, because the smart pointer to do the deallocation hasn’t been created yet.  This leads to T being leaked.",
+      "zh_html": "编译器在处理这个调用时拥有很大的灵活性。它可能先创建一个新的 T，接着调用 function_that_can_throw_exception()，然后再创建用于管理该动态分配 T 的 std::unique_ptr。如果 function_that_can_throw_exception() 抛出了异常，那么刚刚分配的 T 将不会被释放，因为负责执行释放的智能指针此时还没有被创建出来。这就会导致 T 发生内存泄漏。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 37,
+      "en_text": "std::make_unique() doesn’t suffer from this problem because the creation of the object T and the creation of the std::unique_ptr happen inside the std::make_unique() function, where there’s no ambiguity about order of execution.",
+      "en_html": "std::make_unique() doesn’t suffer from this problem because the creation of the object T and the creation of the std::unique_ptr happen inside the std::make_unique() function, where there’s no ambiguity about order of execution.",
+      "zh_html": "std::make_unique() 不会遭遇这个问题，因为对象 T 的创建和 std::unique_ptr 的创建都发生在 std::make_unique() 函数内部，不存在执行顺序上的歧义。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 17,
+      "en_text": "This issue was fixed in C++17, as evaluation of function arguments can no longer be interleaved.",
+      "en_html": "This issue was fixed in C++17, as evaluation of function arguments can no longer be interleaved.",
+      "zh_html": "这个问题在 C++17 中得到了修复，因为函数实参的求值不再允许交错进行。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Returning std::unique_ptr from a function",
+      "en_html": "Returning std::unique_ptr from a function",
+      "zh_html": "从函数返回 std::unique_ptr"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 11,
+      "en_text": "std::unique_ptr can be safely returned from a function by value:",
+      "en_html": "std::unique_ptr can be safely returned from a function by value:",
+      "zh_html": "std::unique_ptr 可以安全地从函数中按值返回："
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 96,
+      "en_text": "In the above code, createResource() returns a std::unique_ptr by value.  If this value is not assigned to anything, the temporary return value will go out of scope and the Resource will be cleaned up.  If it is assigned (as shown in main()), in C++14 or earlier, move semantics will be employed to transfer the Resource from the return value to the object assigned to (in the above example, ptr), and in C++17 or newer, the return will be elided.  This makes returning a resource by std::unique_ptr much safer than returning raw pointers!",
+      "en_html": "In the above code, createResource() returns a std::unique_ptr by value.  If this value is not assigned to anything, the temporary return value will go out of scope and the Resource will be cleaned up.  If it is assigned (as shown in main()), in C++14 or earlier, move semantics will be employed to transfer the Resource from the return value to the object assigned to (in the above example, ptr), and in C++17 or newer, the return will be elided.  This makes returning a resource by std::unique_ptr much safer than returning raw pointers!",
+      "zh_html": "在上面的代码中，createResource() 按值返回一个 std::unique_ptr。如果该返回值没有赋值给任何变量，临时返回值就会离开作用域，Resource 也会被清理。如果它被赋值了（如 main() 中所示），在 C++14 及更早版本中，会使用移动语义将 Resource 从返回值转移到被赋值的对象（上例中的 ptr）；而在 C++17 及更新版本中，该返回会被直接省略拷贝（elided）。这使得通过 std::unique_ptr 返回资源比返回原始指针安全得多！"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 21,
+      "en_text": "In general, you should not return std::unique_ptr by pointer (ever) or reference (unless you have a specific compelling reason to).",
+      "en_html": "In general, you should not return std::unique_ptr by pointer (ever) or reference (unless you have a specific compelling reason to).",
+      "zh_html": "一般来说，你不应该通过指针（永远不要）或引用（除非你有特别充分的理由）来返回 std::unique_ptr。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Passing std::unique_ptr to a function",
+      "en_html": "Passing std::unique_ptr to a function",
+      "zh_html": "将 std::unique_ptr 传递给函数"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 41,
+      "en_text": "If you want the function to take ownership of the contents of the pointer, pass the std::unique_ptr by value.  Note that because copy semantics have been disabled, you’ll need to use std::move to actually pass the variable in.",
+      "en_html": "If you want the function to take ownership of the contents of the pointer, pass the std::unique_ptr by value.  Note that because copy semantics have been disabled, you’ll need to use std::move to actually pass the variable in.",
+      "zh_html": "如果你希望函数接管指针所指向内容的所有权，请按值传递 std::unique_ptr。注意，因为拷贝语义已被禁用，你需要使用 std::move 才能把变量传进去。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The above program prints:",
+      "en_html": "The above program prints:",
+      "zh_html": "上述程序输出："
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Note that in this case, ownership of the Resource was transferred to takeOwnership(), so the Resource was destroyed at the end of takeOwnership() rather than the end of main().",
+      "en_html": "Note that in this case, ownership of the Resource was transferred to takeOwnership(), so the Resource was destroyed at the end of takeOwnership() rather than the end of main().",
+      "zh_html": "请注意，在这种情况下，Resource 的所有权被转移给了 takeOwnership()，因此 Resource 是在 takeOwnership() 结束时被销毁的，而不是在 main() 结束时。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 17,
+      "en_text": "However, most of the time, you won’t want the function to take ownership of the resource.",
+      "en_html": "However, most of the time, you won’t want the function to take ownership of the resource.",
+      "zh_html": "然而，大多数时候，你并不希望函数接管资源的所有权。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Although you can pass a std::unique_ptr by const reference (which will allow the function to use the object without assuming ownership), it’s better to just pass the resource itself (by pointer or reference, depending on whether null is a valid argument).  This allows the function to remain agnostic of how the caller is managing its resources.",
+      "en_html": "Although you can pass a std::unique_ptr by const reference (which will allow the function to use the object without assuming ownership), it’s better to just pass the resource itself (by pointer or reference, depending on whether null is a valid argument).  This allows the function to remain agnostic of how the caller is managing its resources.",
+      "zh_html": "虽然你可以按 const 引用传递 std::unique_ptr（这允许函数使用该对象而不接管所有权），但更好的做法是直接传递资源本身（按指针或按引用，取决于 null 是否为有效实参）。这使得函数无需关心调用者是如何管理其资源的。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 16,
+      "en_text": "To get a raw pointer from a std::unique_ptr, you can use the get() member function:",
+      "en_html": "To get a raw pointer from a std::unique_ptr, you can use the get() member function:",
+      "zh_html": "要从 std::unique_ptr 获取原始指针，可以使用 get() 成员函数："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The above program prints:",
+      "en_html": "The above program prints:",
+      "zh_html": "上述程序输出："
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 4,
+      "en_text": "std::unique_ptr and classes",
+      "en_html": "std::unique_ptr and classes",
+      "zh_html": "std::unique_ptr 与类"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 45,
+      "en_text": "You can, of course, use std::unique_ptr as a composition member of your class.  This way, you don’t have to worry about ensuring your class destructor deletes the dynamic memory, as the std::unique_ptr will be automatically destroyed when the class object is destroyed.",
+      "en_html": "You can, of course, use std::unique_ptr as a composition member of your class.  This way, you don’t have to worry about ensuring your class destructor deletes the dynamic memory, as the std::unique_ptr will be automatically destroyed when the class object is destroyed.",
+      "zh_html": "当然，你也可以将 std::unique_ptr 用作类的组合（composition）成员。这样一来，你就不必担心如何确保类的析构函数释放动态内存，因为当类对象被销毁时，std::unique_ptr 会被自动销毁。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 42,
+      "en_text": "However, if the class object is not destroyed properly (e.g. it is dynamically allocated and not deallocated properly), then the std::unique_ptr member will not be destroyed either, and the object being managed by the std::unique_ptr will not be deallocated.",
+      "en_html": "However, if the class object is not destroyed properly (e.g. it is dynamically allocated and not deallocated properly), then the std::unique_ptr member will not be destroyed either, and the object being managed by the std::unique_ptr will not be deallocated.",
+      "zh_html": "不过，如果类对象本身没有被正确销毁（例如它是动态分配的且没有被正确释放），那么其中的 std::unique_ptr 成员也不会被销毁，由该 std::unique_ptr 管理的对象也就不会被释放。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Misusing std::unique_ptr",
+      "en_html": "Misusing std::unique_ptr",
+      "zh_html": "误用 std::unique_ptr"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 27,
+      "en_text": "There are two easy ways to misuse std::unique_ptrs, both of which are easily avoided.  First, don’t let multiple objects manage the same resource.  For example:",
+      "en_html": "There are two easy ways to misuse std::unique_ptrs, both of which are easily avoided.  First, don’t let multiple objects manage the same resource.  For example:",
+      "zh_html": "有两种很容易误用 std::unique_ptr 的方式，且都很容易避免。第一，不要让多个对象管理同一个资源。例如："
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 27,
+      "en_text": "While this is legal syntactically, the end result will be that both res1 and res2 will try to delete the Resource, which will lead to undefined behavior.",
+      "en_html": "While this is legal syntactically, the end result will be that both res1 and res2 will try to delete the Resource, which will lead to undefined behavior.",
+      "zh_html": "虽然这在语法上是合法的，但最终结果将是 res1 和 res2 都试图删除同一个 Resource，从而导致未定义行为（undefined behavior）。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Second, don’t manually delete the resource out from underneath the std::unique_ptr.",
+      "en_html": "Second, don’t manually delete the resource out from underneath the std::unique_ptr.",
+      "zh_html": "第二，不要在 std::unique_ptr 背后手动删除它所管理的资源。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 19,
+      "en_text": "If you do, the std::unique_ptr will try to delete an already deleted resource, again leading to undefined behavior.",
+      "en_html": "If you do, the std::unique_ptr will try to delete an already deleted resource, again leading to undefined behavior.",
+      "zh_html": "如果你这样做了，std::unique_ptr 会试图再次删除一个已经被删除的资源，同样会导致未定义行为。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Note that std::make_unique() prevents both of the above cases from happening inadvertently.",
+      "en_html": "Note that std::make_unique() prevents both of the above cases from happening inadvertently.",
+      "zh_html": "请注意，使用 std::make_unique() 可以防止上述两种情况无意中发生。"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 #1"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Convert the following program from using a normal pointer to using std::unique_ptr where appropriate:",
+      "en_html": "\nConvert the following program from using a normal pointer to using std::unique_ptr where appropriate:",
+      "zh_html": "\n将以下程序从使用普通指针改写为在适当的地方使用 std::unique_ptr："
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b60",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b61",
+      "tag": "div",
+      "words": 4,
+      "en_text": "22.6 std::shared_ptr",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">22.6</span>std::shared_ptr\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">22.6</span>std::shared_ptr\n      "
+    },
+    {
+      "id": "b62",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b63",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b64",
+      "tag": "div",
+      "words": 4,
+      "en_text": "22.4 std::move",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">22.4</span>std::move\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">22.4</span>std::move\n      "
+    }
+  ]
+}

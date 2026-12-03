@@ -1,0 +1,434 @@
+{
+  "filename": "cpp-tutorial__the-override-and-final-specifiers-and-covariant-return-types.html",
+  "title": "25.3 — The override and final specifiers, and covariant return types",
+  "word_count": 1455,
+  "block_count": 53,
+  "translated_blocks": 53,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 11,
+      "en_text": "25.3 — The override and final specifiers, and covariant return types",
+      "en_html": "25.3 — The override and final specifiers, and covariant return types",
+      "zh_html": "25.3 — override、final 说明符与协变返回类型"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 53,
+      "en_text": "To address some common challenges with inheritance, C++ has two inheritance-related identifiers: override and final .  Note that these identifiers are not keywords -- they are normal words that have special meaning only when used in certain contexts.  The C++ standard calls them “identifiers with special meaning”, but they are often referred to as “specifiers”.",
+      "en_html": "To address some common challenges with inheritance, C++ has two inheritance-related identifiers: <code>override</code> and <code>final</code>.  Note that these identifiers are not keywords -- they are normal words that have special meaning only when used in certain contexts.  The C++ standard calls them “identifiers with special meaning”, but they are often referred to as “specifiers”.",
+      "zh_html": "为解决继承的一些常见问题，C++ 提供两个与继承相关的 identifier：<code>override</code> 和 <code>final</code>。注意，它们不是关键字，而是只在特定上下文中具有特殊含义的普通单词。C++ 标准称它们为“具有特殊含义的 identifier”，但通常也称为 “specifier”。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 43,
+      "en_text": "Although final isn’t used very much, override is a fantastic addition that you should use regularly.  In this lesson, we’ll take a look at both, as well as one exception to the rule that virtual function override return types must match.",
+      "en_html": "Although final isn’t used very much, override is a fantastic addition that you should use regularly.  In this lesson, we’ll take a look at both, as well as one exception to the rule that virtual function override return types must match.",
+      "zh_html": "虽然 final 不太常用，override 却是非常好的补充，应经常使用。本节将介绍二者，以及虚函数 override 返回类型必须匹配这一规则的一个例外。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The override specifier",
+      "en_html": "The override specifier",
+      "zh_html": "Override specifier"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 44,
+      "en_text": "As we mentioned in the previous lesson, a derived class virtual function is only considered an override if its signature and return types match exactly.  That can lead to inadvertent issues, where a function that was intended to be an override actually isn’t.",
+      "en_html": "As we mentioned in the previous lesson, a derived class virtual function is only considered an override if its signature and return types match exactly.  That can lead to inadvertent issues, where a function that was intended to be an override actually isn’t.",
+      "zh_html": "如上一节所述，只有 signature 和返回类型完全匹配时，派生类虚函数才被视为 override。这可能导致无意间出现问题：原本想作为 override 的函数实际上并不是。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Consider the following example:",
+      "en_html": "Consider the following example:",
+      "zh_html": "考虑下面的例子："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 70,
+      "en_text": "Because rBase is an A reference to a B object, the intention here is to use virtual functions to access B::getName1() and B::getName2().  However, because B::getName1() takes a different parameter (a short instead of an int), it’s not considered an override of A::getName1().  More insidiously, because B::getName2() is const and A::getName2() isn’t, B::getName2() isn’t considered an override of A::getName2().",
+      "en_html": "Because rBase is an A reference to a B object, the intention here is to use virtual functions to access B::getName1() and B::getName2().  However, because B::getName1() takes a different parameter (a short instead of an int), it’s not considered an override of A::getName1().  More insidiously, because B::getName2() is const and A::getName2() isn’t, B::getName2() isn’t considered an override of A::getName2().",
+      "zh_html": "由于 rBase 是引用 B 对象的 A 引用，这里的意图是使用虚函数访问 B::getName1() 和 B::getName2()。但由于 B::getName1() 的参数不同，使用 short 而不是 int，它不被视为 A::getName1() 的 override。更隐蔽的是，B::getName2() 是 const 而 A::getName2() 不是，因此 B::getName2() 也不被视为 A::getName2() 的 override。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Consequently, this program prints:",
+      "en_html": "Consequently, this program prints:",
+      "zh_html": "因此，程序打印："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 59,
+      "en_text": "In this particular case, because A and B just print their names, it’s fairly easy to see that we messed up our overrides, and that the wrong virtual function is being called.  However, in a more complicated program, where the functions have behaviors or return values that aren’t printed, such issues can be very difficult to debug.",
+      "en_html": "In this particular case, because A and B just print their names, it’s fairly easy to see that we messed up our overrides, and that the wrong virtual function is being called.  However, in a more complicated program, where the functions have behaviors or return values that aren’t printed, such issues can be very difficult to debug.",
+      "zh_html": "在这个特定例子中，A 和 B 只是打印名称，因此比较容易看出 override 出错，调用了错误的虚函数。但在更复杂的程序中，函数的行为或返回值没有打印出来，这类问题可能非常难以调试。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 75,
+      "en_text": "To help address the issue of functions that are meant to be overrides but aren’t, the override specifier can be applied to any virtual function to tell the compiler to enforce that the function is an override.  The override specifier is placed at the end of a member function declaration (in the same place where a function-level const goes).  If a member function is const and an override, the const must come before override .",
+      "en_html": "To help address the issue of functions that are meant to be overrides but aren’t, the <code>override</code> specifier can be applied to any virtual function to tell the compiler to enforce that the function is an override.  The <code>override</code> specifier is placed at the end of a member function declaration (in the same place where a function-level <code>const</code> goes).  If a member function is <code>const</code> and an override, the <code>const</code> must come before <code>override</code>.",
+      "zh_html": "为帮助处理本意是 override 却实际不是的函数，可以将 <code>override</code> specifier 应用于任何虚函数，告诉编译器强制检查该函数确实是 override。<code>override</code> specifier 放在成员函数声明的末尾，与函数级 <code>const</code> 的位置相同。如果成员函数同时是 <code>const</code> 和 override，则 <code>const</code> 必须位于 <code>override</code> 之前。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 29,
+      "en_text": "If a function marked as override does not override a base class function (or is applied to a non-virtual function), the compiler will flag the function as an error.",
+      "en_html": "If a function marked as <code>override</code> does not override a base class function (or is applied to a non-virtual function), the compiler will flag the function as an error.",
+      "zh_html": "如果标记为 <code>override</code> 的函数没有覆盖基类函数，或将其用于 non-虚函数，编译器会将该函数标记为错误。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 36,
+      "en_text": "The above program produces two compile errors: one for B::getName1(), and one for B::getName2(), because neither override a prior function.  B::getName3() does override A::getName3(), so no error is produced for that line.",
+      "en_html": "The above program produces two compile errors: one for B::getName1(), and one for B::getName2(), because neither override a prior function.  B::getName3() does override A::getName3(), so no error is produced for that line.",
+      "zh_html": "上面的程序产生两个编译错误：B::getName1() 一个，B::getName2() 一个，因为它们都没有覆盖之前的函数。B::getName3() 覆盖了 A::getName3()，因此该行没有错误。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Because there is no performance penalty for using the override specifier and it helps ensure you’ve actually overridden the function you think you have, all virtual override functions should be tagged using the override specifier.  Additionally, because the override specifier implies virtual, there’s no need to tag functions using the override specifier with the virtual keyword.",
+      "en_html": "Because there is no performance penalty for using the override specifier and it helps ensure you’ve actually overridden the function you think you have, all virtual override functions should be tagged using the override specifier.  Additionally, because the override specifier implies virtual, there’s no need to tag functions using the override specifier with the virtual keyword.",
+      "zh_html": "由于使用 override specifier 没有性能损失，并有助于确保确实覆盖了预期函数，所有 virtual override 函数都应使用 override specifier 标记。此外，由于 override specifier 已隐含 virtual，无需再使用 virtual 关键字标记使用 override specifier 的函数。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Use the virtual keyword on virtual functions in a base class.",
+      "en_html": "Use the virtual keyword on virtual functions in a base class.",
+      "zh_html": "基类中的虚函数使用 virtual 关键字。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Use the override specifier (but not the virtual keyword) on override functions in derived classes.  This includes virtual destructors.",
+      "en_html": "Use the override specifier (but not the virtual keyword) on override functions in derived classes.  This includes virtual destructors.\n",
+      "zh_html": "派生类中的 override 函数使用 override specifier，而不使用 virtual 关键字。这也包括 virtual 析构函数。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Rule",
+      "en_html": "Rule",
+      "zh_html": "规则"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 24,
+      "en_text": "If a member function is both const and an override , the const must be listed first. const override is correct, override const is not.",
+      "en_html": "If a member function is both <code>const</code> and an <code>override</code>, the <code>const</code> must be listed first.  <code>const override</code> is correct, <code>override const</code> is not.\n",
+      "zh_html": "如果成员函数同时是 <code>const</code> 和 <code>override</code>，必须先写 <code>const</code>。<code>const override</code> 正确，<code>override const</code> 不正确。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The final specifier",
+      "en_html": "The final specifier",
+      "zh_html": "Final specifier"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 62,
+      "en_text": "There may be cases where you don’t want someone to be able to override a virtual function, or inherit from a class.  The final specifier can be used to tell the compiler to enforce this.  If the user tries to override a function or inherit from a class that has been specified as final, the compiler will give a compile error.",
+      "en_html": "There may be cases where you don’t want someone to be able to override a virtual function, or inherit from a class.  The final specifier can be used to tell the compiler to enforce this.  If the user tries to override a function or inherit from a class that has been specified as final, the compiler will give a compile error.",
+      "zh_html": "有时你可能不希望别人覆盖虚函数，或从某个 class 继承。可以使用 final specifier 告诉编译器强制执行这一限制。如果使用者尝试覆盖标记为 final 的函数或继承标记为 final 的 class，编译器会报编译错误。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 29,
+      "en_text": "In the case where we want to restrict the user from overriding a function, the final specifier is used in the same place the override specifier is, like so:",
+      "en_html": "In the case where we want to restrict the user from overriding a function, the <strong>final specifier</strong> is used in the same place the override specifier is, like so:",
+      "zh_html": "希望限制使用者覆盖函数时，<strong>final specifier</strong> 放在与 override specifier 相同的位置，如下所示："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 64,
+      "en_text": "In the above code, B::getName() overrides A::getName(), which is fine.  But B::getName() has the final specifier, which means that any further overrides of that function should be considered an error.  And indeed, C::getName() tries to override B::getName() (the override specifier here isn’t relevant, it’s just there for good practice), so the compiler will give a compile error.",
+      "en_html": "In the above code, B::getName() overrides A::getName(), which is fine.  But B::getName() has the final specifier, which means that any further overrides of that function should be considered an error.  And indeed, C::getName() tries to override B::getName() (the override specifier here isn’t relevant, it’s just there for good practice), so the compiler will give a compile error.",
+      "zh_html": "在上述代码中，B::getName() 覆盖 A::getName()，这没有问题。但 B::getName() 使用了 final specifier，意味着继续覆盖该函数应被视为错误。C::getName() 确实尝试覆盖 B::getName()；这里的 override specifier 与此无关，只是出于良好实践而添加。因此编译器会报错。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 21,
+      "en_text": "In the case where we want to prevent inheriting from a class, the final specifier is applied after the class name:",
+      "en_html": "In the case where we want to prevent inheriting from a class, the final specifier is applied after the class name:",
+      "zh_html": "希望阻止从某个 class 继承时，将 final specifier 放在 class 名称之后："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 24,
+      "en_text": "In the above example, class B is declared final.  Thus, when C tries to inherit from B, the compiler will give a compile error.",
+      "en_html": "In the above example, class B is declared final.  Thus, when C tries to inherit from B, the compiler will give a compile error.",
+      "zh_html": "在上例中，class B 被声明为 final。因此 C 尝试继承 B 时，编译器会报编译错误。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Covariant return types",
+      "en_html": "Covariant return types",
+      "zh_html": "Covariant return type"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 70,
+      "en_text": "There is one special case in which a derived class virtual function override can have a different return type than the base class and still be considered a matching override.  If the return type of a virtual function is a pointer or a reference to some class, override functions can return a pointer or a reference to a derived class.  These are called covariant return types .  Here is an example:",
+      "en_html": "There is one special case in which a derived class virtual function override can have a different return type than the base class and still be considered a matching override.  If the return type of a virtual function is a pointer or a reference to some class, override functions can return a pointer or a reference to a derived class.  These are called <strong>covariant return types</strong>.  Here is an example:",
+      "zh_html": "有一种特殊情况：派生类虚函数 override 的返回类型可以不同于基类，仍被视为匹配的 override。如果虚函数的返回类型是指向某个 class 的指针或引用，override 函数可以返回指向其派生类的指针或引用。这称为 <strong>covariant return type</strong>（协变返回类型）。下面是一个例子："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "输出如下："
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 30,
+      "en_text": "One interesting note about covariant return types: C++ can’t dynamically select types, so you’ll always get the type that matches the actual version of the function being called.",
+      "en_html": "One interesting note about covariant return types: C++ can’t dynamically select types, so you’ll always get the type that matches the actual version of the function being called.",
+      "zh_html": "关于 covariant return type 的一个有趣说明：C++ 无法动态选择类型，因此总会得到与实际调用的函数版本相匹配的类型。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 33,
+      "en_text": "In the above example, we first call d.getThis().  Since d is a Derived, this calls Derived::getThis(), which returns a Derived* .  This Derived* is then used to call non-virtual function Derived::printType().",
+      "en_html": "In the above example, we first call d.getThis().  Since d is a Derived, this calls Derived::getThis(), which returns a <code>Derived*</code>.  This <code>Derived*</code> is then used to call non-virtual function Derived::printType().",
+      "zh_html": "在上例中，首先调用 d.getThis()。由于 d 是 Derived，这会调用 Derived::getThis() 并返回 <code>Derived*</code>，随后使用这个 <code>Derived*</code> 调用 non-虚函数 Derived::printType()。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 62,
+      "en_text": "Now the interesting case.  We then call b->getThis().  Variable b is a Base pointer to a Derived object.  Base::getThis() is a virtual function, so this calls Derived::getThis().  Although Derived::getThis() returns a Derived* , because Base version of the function returns a Base* , the returned Derived* is upcast to a Base* .  Because Base::printType() is non-virtual, Base::printType() is called.",
+      "en_html": "Now the interesting case.  We then call b->getThis().  Variable b is a Base pointer to a Derived object.  Base::getThis() is a virtual function, so this calls Derived::getThis().  Although Derived::getThis() returns a <code>Derived*</code>, because Base version of the function returns a <code>Base*</code>, the returned Derived* is upcast to a <code>Base*</code>.  Because Base::printType() is non-virtual, Base::printType() is called.",
+      "zh_html": "接下来是有趣的情况：调用 b->getThis()。变量 b 是指向 Derived 对象的 Base 指针。Base::getThis() 是虚函数，因此这里调用 Derived::getThis()。虽然 Derived::getThis() 返回 <code>Derived*</code>，但由于该函数的 Base 版本返回 <code>Base*</code>，返回的 Derived* 会向上转换为 <code>Base*</code>。由于 Base::printType() 是 non-virtual，最终调用 Base::printType()。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 30,
+      "en_text": "In other words, in the above example, you only get a Derived* if you call getThis() with an object that is typed as a Derived object in the first place.",
+      "en_html": "In other words, in the above example, you only get a <code>Derived*</code> if you call getThis() with an object that is typed as a Derived object in the first place.",
+      "zh_html": "换句话说，在上例中，只有一开始就在静态类型为 Derived 的对象上调用 getThis()，才会得到 <code>Derived*</code>。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Note that if printType() were virtual instead of non-virtual, the result of b->getThis() (an object of type Base* ) would have undergone virtual function resolution, and Derived::printType() would have been called.",
+      "en_html": "Note that if printType() were virtual instead of non-virtual, the result of b->getThis() (an object of type <code>Base*</code>) would have undergone virtual function resolution, and Derived::printType() would have been called.",
+      "zh_html": "注意，如果 printType() 是 virtual 而不是 non-virtual，b->getThis() 的结果（<code>Base*</code> 类型的对象）会经过虚函数 resolution，并调用 Derived::printType()。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 74,
+      "en_text": "Covariant return types are often used in cases where a virtual member function returns a pointer or reference to the class containing the member function (e.g. Base::getThis() returns a Base* , and Derived::getThis() returns a Derived* ).  However, this isn’t strictly necessary.  Covariant return types can be used in any case where the return type of the override member function is derived from the return type of the base virtual member function.",
+      "en_html": "Covariant return types are often used in cases where a virtual member function returns a pointer or reference to the class containing the member function (e.g. Base::getThis() returns a <code>Base*</code>, and Derived::getThis() returns a <code>Derived*</code>).  However, this isn’t strictly necessary.  Covariant return types can be used in any case where the return type of the override member function is derived from the return type of the base virtual member function.",
+      "zh_html": "Covariant return type 常用于 virtual 成员函数返回指向包含该成员函数的 class 的指针或引用，例如 Base::getThis() 返回 <code>Base*</code>，Derived::getThis() 返回 <code>Derived*</code>。但这并非严格要求：只要 override 成员函数的返回类型派生自 base virtual 成员函数的返回类型，就可以使用 covariant return type。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 1"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 6,
+      "en_text": "What does the following program output?",
+      "en_html": "What does the following program output?",
+      "zh_html": "下面的程序输出什么？"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 29,
+      "en_text": "In all cases, because get() has a covariant return type, the return type of get() will be the return type of the get() member function of the implicit object.",
+      "en_html": "In all cases, because <code>get()</code> has a covariant return type, the return type of <code>get()</code> will be the return type of the <code>get()</code> member function of the implicit object.",
+      "zh_html": "在所有情况下，由于 <code>get()</code> 具有 covariant return type，<code>get()</code> 的返回类型将是隐式对象的 <code>get()</code> 成员函数的返回类型。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 53,
+      "en_text": "Case 1 is straightforward.  In both statements, d.get() calls D::get() , which returns m_b .  Because get() is being called on d , which is of type D , the return type of D::get() is used, which is type B& .  The calls to print() and vprint() resolve to B::print() and B::vprint() respectively.",
+      "en_html": "Case 1 is straightforward.  In both statements, <code>d.get()</code> calls <code>D::get()</code>, which returns <code>m_b</code>.  Because <code>get()</code> is being called on <code>d</code>, which is of type <code>D</code>, the return type of <code>D::get()</code> is used, which is type <code>B&amp;</code>.  The calls to <code>print()</code> and <code>vprint()</code> resolve to <code>B::print()</code> and <code>B::vprint()</code> respectively.",
+      "zh_html": "情况 1 很直接。两个语句中，<code>d.get()</code> 都调用 <code>D::get()</code>，返回 <code>m_b</code>。由于在类型为 <code>D</code> 的 <code>d</code> 上调用 <code>get()</code>，使用 <code>D::get()</code> 的返回类型，即 <code>B&amp;</code>。对 <code>print()</code> 和 <code>vprint()</code> 的调用分别解析为 <code>B::print()</code> 和 <code>B::vprint()</code>。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Case 2 is also straightforward.  In both statements, c.get() calls C::get() , which returns m_a .  Because get() is being called on c , which is of type C , the return type of C::get() is used, which is type A& .  The calls to print() and vprint() resolve to A::print() and A::vprint() respectively.",
+      "en_html": "Case 2 is also straightforward.  In both statements, <code>c.get()</code> calls <code>C::get()</code>, which returns <code>m_a</code>.  Because <code>get()</code> is being called on <code>c</code>, which is of type <code>C</code>, the return type of <code>C::get()</code> is used, which is type <code>A&amp;</code>.  The calls to <code>print()</code> and <code>vprint()</code> resolve to <code>A::print()</code> and <code>A::vprint()</code> respectively.",
+      "zh_html": "情况 2 也很直接。两个语句中，<code>c.get()</code> 都调用 <code>C::get()</code>，返回 <code>m_a</code>。由于在类型为 <code>C</code> 的 <code>c</code> 上调用 <code>get()</code>，使用 <code>C::get()</code> 的返回类型，即 <code>A&amp;</code>。对 <code>print()</code> 和 <code>vprint()</code> 的调用分别解析为 <code>A::print()</code> 和 <code>A::vprint()</code>。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 87,
+      "en_text": "Case 3 is the interesting one. ref is a C& referencing a D . ref.get() is a virtual function, so ref.get() virtually resolves to D::get() , which returns m_b .  However, get() has a covariant return type, so the return type of get() is determined by the type of the implicit object that get() is called on.  Since ref is a C& , the return type of C::get() is used, which means the return type of ref.get() is A& (referencing object m_b , which is a B ).",
+      "en_html": "Case 3 is the interesting one.  <code>ref</code> is a <code>C&amp;</code> referencing a <code>D</code>.  <code>ref.get()</code> is a virtual function, so <code>ref.get()</code> virtually resolves to <code>D::get()</code>, which returns <code>m_b</code>.  However, <code>get()</code> has a covariant return type, so the return type of <code>get()</code> is determined by the type of the implicit object that <code>get()</code> is called on.  Since <code>ref</code> is a <code>C&amp;</code>, the return type of <code>C::get()</code> is used, which means the return type of <code>ref.get()</code> is <code>A&amp;</code> (referencing object <code>m_b</code>, which is a <code>B</code>).",
+      "zh_html": "情况 3 比较有趣。<code>ref</code> 是引用 <code>D</code> 的 <code>C&amp;</code>。<code>ref.get()</code> 是虚函数，因此 <code>ref.get()</code> 通过虚拟解析到 <code>D::get()</code>，返回 <code>m_b</code>。但是 <code>get()</code> 具有 covariant return type，因此 <code>get()</code> 的返回类型由调用 <code>get()</code> 时隐式对象的类型决定。由于 <code>ref</code> 是 <code>C&amp;</code>，使用 <code>C::get()</code> 的返回类型，也就是说 <code>ref.get()</code> 的返回类型是 <code>A&amp;</code>，它引用的是 <code>m_b</code> 对象，后者是 <code>B</code>。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Because the return type of ref.get() is an A& , non-virtual function call ref.get().print() resolves to A::print() .",
+      "en_html": "Because the return type of <code>ref.get()</code> is an <code>A&amp;</code>, non-virtual function call <code>ref.get().print()</code> resolves to <code>A::print()</code>.",
+      "zh_html": "由于 <code>ref.get()</code> 的返回类型为 <code>A&amp;</code>，non-虚函数调用 <code>ref.get().print()</code> 解析为 <code>A::print()</code>。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 36,
+      "en_text": "When virtual function ref.get().vprint() is called, virtual function resolution is used.  Although the return type of ref.get() is an A& , the object being reference is actually a B .  Therefore, B::vprint() is called.",
+      "en_html": "When virtual function <code>ref.get().vprint()</code> is called, virtual function resolution is used.  Although the return type of <code>ref.get()</code> is an <code>A&amp;</code>, the object being reference is actually a <code>B</code>.  Therefore, <code>B::vprint()</code> is called.\n",
+      "zh_html": "调用虚函数 <code>ref.get().vprint()</code> 时使用虚函数 resolution。虽然 <code>ref.get()</code> 的返回类型为 <code>A&amp;</code>，实际引用的对象是 <code>B</code>，因此会调用 <code>B::vprint()</code>。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #2",
+      "en_html": "Question #2",
+      "zh_html": "问题 2"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 9,
+      "en_text": "When would we use function overloading vs function overriding?",
+      "en_html": "When would we use function overloading vs function overriding?",
+      "zh_html": "何时使用函数重载，何时使用函数 overriding？"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Function overloading is used when we need a member or non-member function to behave differently when passed parameters of different types.",
+      "en_html": "Function overloading is used when we need a member or non-member function to behave differently when passed parameters of different types.",
+      "zh_html": "需要 member 或 non-成员函数在传入不同类型参数时表现不同时，使用函数重载。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Function overriding is used when we need a member function to behave differently when the implicit object is a derived class.",
+      "en_html": "Function overriding is used when we need a member function to behave differently when the implicit object is a derived class.\n",
+      "zh_html": "需要成员函数在隐式对象是派生类时表现不同时，使用函数 overriding。"
+    },
+    {
+      "id": "b48",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b49",
+      "tag": "div",
+      "words": 9,
+      "en_text": "25.4 Virtual destructors, virtual assignment, and overriding virtualization",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">25.4</span>Virtual destructors, virtual assignment, and overriding virtualization\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">25.4</span>Virtual 析构函数、virtual 赋值与覆盖虚拟行为"
+    },
+    {
+      "id": "b50",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b51",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b52",
+      "tag": "div",
+      "words": 6,
+      "en_text": "25.2 Virtual functions and polymorphism",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">25.2</span>Virtual functions and polymorphism\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">25.2</span>虚函数与 polymorphism"
+    }
+  ]
+}

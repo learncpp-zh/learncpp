@@ -1,0 +1,267 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">10.6 — Explicit type conversion (casting) and static_cast</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__implicit-type-conversion.html">10.1 -- Implicit type conversion</a>, we discussed that the compiler can use implicit type conversion to convert a value from one data type to another.  When you want to numerically promote a value from one data type to a wider data type, using implicit type conversion is fine.</p>
+<p data-tx-id="b2">Many new C++ programmers try something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d = 10 / 4; // does integer division, initializes d with value 2.0</code></pre>
+<p data-tx-id="b3">Because <code>10</code> and <code>4</code> are both of type <code>int</code>, integer division is performed, and the expression evaluates to <code>int</code> value <code>2</code>.  This value then undergoes numeric conversion to <code>double</code> value <code>2.0</code> before being used to initialize variable <code>d</code>.  Most likely, this isn’t what was intended.</p>
+<p data-tx-id="b4">In the case where you are using literal operands, replacing one or both of the integer literals with double literals will cause floating point division to happen instead:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d = 10.0 / 4.0; // does floating point division, initializes d with value 2.5</code></pre>
+<p data-tx-id="b5">But what if you are using variables instead of literals?  Consider this case:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 10 };
+int y { 4 };
+double d = x / y; // does integer division, initializes d with value 2.0</code></pre>
+<p data-tx-id="b6">Because integer division is used here, variable <code>d</code> will end up with the value of <code>2.0</code>.  How do we tell the compiler that we want to use floating point division instead of integer division in this case?  Literal suffixes can’t be used with variables.  We need some way to convert one (or both) of the variable operands to a floating point type, so that floating point division will be used instead.</p>
+<p data-tx-id="b7">Fortunately, C++ comes with a number of different <strong>type casting operators</strong> (more commonly called <strong>casts</strong>) that can be used by the programmer to have the compiler perform type conversion.  Because casts are explicit requests by the programmer, this form of type conversion is often called an <strong>explicit type conversion</strong> (as opposed to implicit type conversion, where the compiler performs a type conversion automatically).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" style="clear: both">Type casting</p>
+<p data-tx-id="b9">C++ supports 5 different types of casts: <code>static_cast</code>, <code>dynamic_cast</code>, <code>const_cast</code>, <code>reinterpret_cast</code>, and C-style casts.  The first four are sometimes referred to as <strong>named casts</strong>.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b10">For advanced readers</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b11"> Cast </th>
+<th data-tx-id="b12"> Description </th>
+<th data-tx-id="b13"> Safe? </th>
+</tr>
+<tr>
+<td data-tx-id="b14"> static_cast </td>
+<td data-tx-id="b15"> Performs compile-time type conversions between related types. </td>
+<td data-tx-id="b16"> Yes </td>
+</tr>
+<tr>
+<td data-tx-id="b17"> dynamic_cast </td>
+<td data-tx-id="b18"> Performs runtime type conversions on pointers or references in an polymorphic (inheritance) hierarchy </td>
+<td data-tx-id="b19"> Yes </td>
+</tr>
+<tr>
+<td data-tx-id="b20"> const_cast </td>
+<td data-tx-id="b21"> Adds or removes const. </td>
+<td data-tx-id="b22"> Only for adding const </td>
+</tr>
+<tr>
+<td data-tx-id="b23"> reinterpret_cast </td>
+<td data-tx-id="b24"> Reinterprets the bit-level representation of one type as if it were another type </td>
+<td data-tx-id="b25"> No </td>
+</tr>
+<tr>
+<td data-tx-id="b26"> C-style casts </td>
+<td data-tx-id="b27"> Performs some combination of <code>static_cast</code>, <code>const_cast</code>, or <code>reinterpret_cast</code>. </td>
+<td data-tx-id="b28"> No </td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<p data-tx-id="b29">Each cast works the same way.  As input, the cast takes an expression (that evaluates to a value or an object), and a target type.  As output, the cast returns the result of the conversion.</p>
+<p data-tx-id="b30">Because they are the most commonly used casts, we’ll cover C-style casts and <code>static_cast</code> in this lesson.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b31">Related content</p>
+<p data-tx-id="b32">We discuss <code>dynamic_cast</code> in lesson <a href="cpp-tutorial__dynamic-casting.html">25.10 -- Dynamic casting</a>, after we’ve covered other prerequisite topics.
+</p></div>
+<p data-tx-id="b33"><code>const_cast</code> and <code>reinterpret_cast</code> should generally be avoided because they are only useful in rare cases and can be harmful if used incorrectly.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">Warning</p>
+<p data-tx-id="b35">Avoid <code>const_cast</code> and <code>reinterpret_cast</code> unless you have a very good reason to use them.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b36" style="clear: both">C-style cast</p>
+<p data-tx-id="b37">In standard C programming, casting is done via <code>operator()</code>, with the name of the type to convert to placed inside the parentheses, and the value to convert to placed immediately to the right of the closing parenthesis.  In C++, this type of cast is called a <strong>C-style cast</strong>.  You may still see these used in code that has been converted from C.</p>
+<p data-tx-id="b38">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 10 };
+    int y { 4 };
+
+    std::cout &lt;&lt; (double)x / y &lt;&lt; '\n'; // C-style cast of x to double
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b39">In the above program, we use a C-style cast to tell the compiler to convert <code>x</code> to a <code>double</code>.  Because the left operand of <code>operator/</code> now evaluates to a floating point value, the right operand will be converted to a floating point value as well, and the division will be done using floating point division instead of integer division.</p>
+<p data-tx-id="b40">C++ also provides an alternative form of C-style cast known as a <strong>function-style cast</strong>, which resembles a function call:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; double(x) / y &lt;&lt; '\n'; //  // function-style cast of x to double</code></pre>
+<p data-tx-id="b41">The function-style cast makes it a bit easier to tell what is being converted (as it looks like a standard function argument).</p>
+<p data-tx-id="b42">There are a couple of significant reasons that C-style casts are generally avoided in modern C++.</p>
+<p data-tx-id="b43">First, although a C-style cast appears to be a single cast, it can actually perform a variety of different conversions depending on how it is used.  This can include a static cast, a const cast, or a reinterpret cast (the latter two of which we mentioned above you should avoid).  A C-style cast does not make it clear which cast(s) will actual be performed, which not only makes your code that much harder to understand, but also opens the door for inadvertent misuse (where you think you’re implementing a simple cast and you end up doing something dangerous instead).  Often this will end up producing an error that isn’t discovered until runtime.</p>
+<p data-tx-id="b44">Also, because C-style casts are just a type name, parenthesis, and variable or value, they are both difficult to identify (making your code harder to read) and even more difficult to search for.</p>
+<p data-tx-id="b45">In contrast, the named casts are easy to spot and search for, make it clear what they are doing, are limited in their abilities, and will produce a compilation error if you try to misuse them.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b46">Best practice</p>
+<p data-tx-id="b47">Avoid using C-style casts.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">For advanced readers</p>
+<p data-tx-id="b49">A C-style cast tries to perform the following C++ casts, in order:</p>
+<ul>
+<li data-tx-id="b50"><code>const_cast</code>
+</li>
+<li data-tx-id="b51"><code>static_cast</code>
+</li>
+<li data-tx-id="b52"><code>static_cast</code>, followed by <code>const_cast</code>
+</li>
+<li data-tx-id="b53"><code>reinterpret_cast</code>
+</li>
+<li data-tx-id="b54"><code>reinterpret_cast</code>, followed by <code>const_cast</code>
+</li>
+</ul>
+<p data-tx-id="b55">There is one thing you can do with a C-style cast that you can’t do with C++ casts: C-style casts can convert a derived object to a base class that is inaccessible (e.g. because it was privately inherited).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b56" style="clear: both"><code>static_cast</code> should be used to cast most values</p>
+<p data-tx-id="b57">By far the most used cast in C++ is the <strong>static cast</strong> operator, which is accessed via the <code>static_cast</code> keyword.  <code>static_cast</code> is used when we want to explicitly convert a value of one type into a value of another type.</p>
+<p data-tx-id="b58">You’ve previously seen <code>static_cast</code> used to convert a <code>char</code> into an <code>int</code> so that <code>std::cout</code> prints it as an integer instead of a character:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    char c { 'a' };
+    std::cout &lt;&lt; static_cast&lt;int&gt;(c) &lt;&lt; '\n'; // prints 97 rather than a
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b59">To perform a static cast, we start with the <code>static_cast</code> keyword, and then place the type to convert to inside angled brackets.  Then inside parenthesis, we place the expression whose value will be converted.  Note how much the syntax looks like a function call to a function named <code>static_cast&lt;type&gt;()</code> with the expression whose value will be converted provided as an argument!  Static casting a value to another type of value returns a temporary object that has been direct-initialized with the converted value.</p>
+<p data-tx-id="b60">Here’s how we’d use <code>static_cast</code> to solve the problem we introduced in the introduction of this lesson:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 10 };
+    int y { 4 };
+
+    // static cast x to a double so we get floating point division
+    std::cout &lt;&lt; static_cast&lt;double&gt;(x) / y &lt;&lt; '\n'; // prints 2.5
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b61"><code>static_cast&lt;double&gt;(x)</code> returns a temporary <code>double</code> object containing the converted value <code>10.0</code>.  This temporary is then used as the left-operand of the floating point division.</p>
+<p data-tx-id="b62">There are two important properties of <code>static_cast</code>.</p>
+<p data-tx-id="b63">First, <code>static_cast</code> provides compile-time type checking.  If we try to convert a value to a type and the compiler doesn’t know how to perform that conversion, we will get a compilation error.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // a C-style string literal can't be converted to an int, so the following is an invalid conversion
+    int x { static_cast&lt;int&gt;("Hello") }; // invalid: will produce compilation error</code></pre>
+<p data-tx-id="b64">Second, <code>static_cast</code> is (intentionally) less powerful than a C-style cast, as it will prevent certain kinds of dangerous conversions (such as those that require reinterpretation or discarding const).</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b65">Best practice</p>
+<p data-tx-id="b66">Favor <code>static_cast</code> when you need to convert a value from one type to another type.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b67">For advanced readers</p>
+<p data-tx-id="b68">Since static_cast uses direct initialization, any explicit constructors of the target class type will be considered when initializing the temporary object to be returned.  We discuss explicit constructors in lesson <a href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">14.16 -- Converting constructors and the explicit keyword</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b69" style="clear: both">Using <code>static_cast</code> to make narrowing conversions explicit</p>
+<p data-tx-id="b70">Compilers will often issue warnings when a potentially unsafe (narrowing) implicit type conversion is performed.  For example, consider the following snippet:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int i { 48 };
+char ch = i; // implicit narrowing conversion</code></pre>
+<p data-tx-id="b71">Casting an <code>int</code> (2 or 4 bytes) to a <code>char</code> (1 byte) is potentially unsafe (as the compiler can’t tell whether the integer value will overflow the range of the <code>char</code> or not), and so the compiler will typically print a warning.  If we used list initialization, the compiler would yield an error.</p>
+<p data-tx-id="b72">To get around this, we can use a static cast to explicitly convert our integer to a <code>char</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int i { 48 };
+
+// explicit conversion from int to char, so that a char is assigned to variable ch
+char ch { static_cast&lt;char&gt;(i) };</code></pre>
+<p data-tx-id="b73">When we do this, we’re explicitly telling the compiler that this conversion is intended, and we accept responsibility for the consequences (e.g. overflowing the range of a <code>char</code> if that happens).  Since the output of this static cast is of type <code>char</code>, the initialization of variable <code>ch</code> doesn’t generate any type mismatches, and hence no warnings or errors.</p>
+<p data-tx-id="b74">Here’s another example where the compiler will typically complain that converting a <code>double</code> to an <code>int</code> may result in loss of data:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int i { 100 };
+i = i / 2.5;</code></pre>
+<p data-tx-id="b75">To tell the compiler that we explicitly mean to do this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int i { 100 };
+i = static_cast&lt;int&gt;(i / 2.5);</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b76">Related content</p>
+<p data-tx-id="b77">We discuss more uses of static_cast in relation to class types in lesson <a href="cpp-tutorial__temporary-class-objects.html">14.13 -- Temporary class objects</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b78" style="clear: both">Casting vs initializing a temporary object</p>
+<p data-tx-id="b79">Let’s say we have some variable <code>x</code> that we need to convert to an <code>int</code>.  There are two conventional ways we can do this:</p>
+<ol start="1">
+<li data-tx-id="b80"><code>static_cast&lt;int&gt;(x)</code>, which returns a temporary <code>int</code> object <em>direct-initialized</em> with <code>x</code>.
+</li>
+<li data-tx-id="b81"><code>int { x }</code>, which creates a temporary <code>int</code> object <em>direct-list-initialized</em> with <code>x</code>.
+</li>
+</ol>
+<p data-tx-id="b82">We should avoid <code>int ( x )</code>, which is a C-style cast.  This will return a temporary <code>int</code> direct-initialized with the value of <code>x</code> (like we’d expect from the syntax), but it also has the other downsides mentioned in the C-style cast section (like allowing the possibility of performing a dangerous conversion).</p>
+<p data-tx-id="b83">There are (at least) three notable differences between the <code>static_cast</code> and the direct-list-initialized temporary:</p>
+<ol start="1">
+<li data-tx-id="b84"><code>int { x }</code> uses list initialization, which disallows narrowing conversions.  This is great when initializing a variable, because we rarely intend to lose data in such cases.  But when using a cast, it is presumed we know what we’re doing, and if we want to do a cast that might lose some data, we should be able to do that.  The narrowing conversion restriction can be an impediment in this case.
+</li>
+</ol>
+<p data-tx-id="b85">Let’s show an example of this, including how it can lead to platform-specific issues:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 10 };
+    int y { 4 };
+
+    // We want to do floating point division, so one of the operands needs to be a floating point type
+    std::cout &lt;&lt; double{x} / y &lt;&lt; '\n'; // okay if int is 32-bit, narrowing if x is 64-bit
+}</code></pre>
+<p data-tx-id="b86">In this example, we have decided to convert <code>x</code> to a <code>double</code> so we can do floating-point division rather than integer division.  On a 32-bit architecture, this will work fine (because a <code>double</code> can represent all the values that can be stored in a 32-bit <code>int</code>, so it isn’t a narrowing conversion).  But on a 64-bit architecture, this is not the case, so converting a 64-bit <code>int</code> to a <code>double</code> is a narrowing conversion.  And since list initialization disallows narrowing conversions, this won’t compile on architectures where <code>int</code> is 64-bits.</p>
+<ol start="2">
+<li data-tx-id="b87"><code>static_cast</code> makes it clearer that we are intending to perform a conversion.  Although the <code>static_cast</code> is more verbose than the direct-list-initialized alternative, in this case, that’s a good thing, as it makes the conversion easier to spot and search for.  That ultimately makes your code safer and easier to understand.
+</li>
+<li data-tx-id="b88">Direct-list-initializion of a temporary only allows single-word type names.  Due to a weird syntax quirk, there are several places within C++ where only single-word type names are allowed (the C++ standard calls these names “simple type specifiers”).  So while <code>int { x }</code> is a valid conversion syntax, <code>unsigned int { x }</code> is not.
+</li>
+</ol>
+<p data-tx-id="b89">You can see this for yourself in the following example, which produces a compile error:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    unsigned char c { 'a' };
+    std::cout &lt;&lt; unsigned int { c } &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b90">There are simple ways to work around this, the easiest of which is to use a single-word type alias:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    unsigned char c { 'a' };
+    using uint = unsigned int;
+    std::cout &lt;&lt; uint { c } &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b91">But why go to the trouble when you can just <code>static_cast</code>?</p>
+<p data-tx-id="b92">For all these reasons, we generally prefer <code>static_cast</code> over direct-list-initialization of a temporary.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b93">Best practice</p>
+<p data-tx-id="b94">Prefer <code>static_cast</code> over initializing a temporary object when a conversion is desired.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b95" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b96" style="clear: both">Question #1</p>
+<p data-tx-id="b97">What’s the difference between implicit and explicit type conversion?</p>
+<p data-tx-id="b98"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b99">Implicit type conversion is automatically performed whenever one data type is expected, but a different data type is supplied.<br/>
+Explicit type conversion happens when the programmer uses a type cast to explicitly convert a value from one type to another type.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__typedefs-and-type-aliases.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b100">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b101">
+<span class="nav-button-lesson-number">10.7</span>Typedefs and type aliases
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b102">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__arithmetic-conversions.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b103">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b104">
+<span class="nav-button-lesson-number">10.5</span>Arithmetic conversions
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

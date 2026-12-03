@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>25.x — 第 25 章总结与测验 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/chapter-25-summary-and-quiz/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">25.x — 第 25 章总结与测验</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">至此，我们探索 C++ 继承和虚函数的旅程告一段落。亲爱的读者，不必担心，接下来还有许多 C++ 领域等待探索。</p>
+<p data-tx-id="b2"><strong>本章总结</strong></p>
+<p data-tx-id="b3">C++ 允许将基类指针和引用指向 derived 对象。当希望编写能处理从基类派生的任何类型对象的函数或 array 时，这很有用。</p>
+<p data-tx-id="b4">没有虚函数时，指向派生类的基类指针和引用只能访问基类成员变量和函数的基类版本。</p>
+<p data-tx-id="b5">虚函数是一种特殊函数，它会解析为 base 和派生类之间存在的最派生函数版本，称为 override。要被视为 override，派生类函数必须具有与 virtual 基类函数相同的 signature 和返回类型。唯一的例外是 covariant return type：如果基类函数返回指向基类的指针或引用，override 可以返回指向派生类的指针或引用。</p>
+<p data-tx-id="b6">本意是 override 的函数应使用 override specifier，确保它确实是 override。</p>
+<p data-tx-id="b7">Final specifier 可用于防止覆盖函数或继承 class。</p>
+<p data-tx-id="b8">如果打算使用继承，应将析构函数设为 virtual，以便删除指向基类的指针时调用正确的析构函数。</p>
+<p data-tx-id="b9">可以使用作用域 resolution operator 直接指定希望调用哪个 class 的函数版本，从而忽略虚拟解析，例如 <code>base.Base::getName()</code>。</p>
+<p data-tx-id="b10">编译器遇到直接函数调用时发生 early binding，编译器或 linker 可以直接解析这些调用。调用函数指针时发生 late binding，此时直到运行时才能确定调用哪个函数。虚函数使用 late binding 和 virtual table 来决定调用函数的哪个版本。</p>
+<p data-tx-id="b11">使用虚函数有代价：调用虚函数花费更长时间，而且 virtual table 的需求会使包含虚函数的每个对象增加一个指针的大小。</p>
+<p data-tx-id="b12">在虚函数原型末尾添加 “= 0” 可将其设为 pure virtual／abstract。包含 pure 虚函数的 class 称为 abstract class，不能实例化。继承 pure 虚函数的 class 必须具体定义它们，否则也会被视为 abstract。Pure 虚函数可以有函数体，但仍被视为 abstract。</p>
+<p data-tx-id="b13">Interface class 没有成员变量，且所有函数都是 pure virtual。这类 class 的名称通常以大写 I 开头。</p>
+<p data-tx-id="b14">Virtual 基类是只包含一次的基类，无论对象继承它多少次。</p>
+<p data-tx-id="b15">将派生类赋值给基类对象时，基类只获得派生类的 base 部分的副本，这称为对象 slicing。</p>
+<p data-tx-id="b16">Dynamic casting 可以将指向基类对象的指针转换为指向派生类对象的指针，这称为 downcasting。转换失败会返回空指针。</p>
+<p data-tx-id="b17">为继承的 class 重载 operator&lt;&lt; 最简单的方法，是为最基础的 class 编写重载的 operator&lt;&lt;，然后调用 virtual 成员函数执行打印。</p>
+<p data-tx-id="b18"><strong>测验时间</strong></p>
+<ol start="1">
+<li data-tx-id="b19">以下每个程序都有某种缺陷。通过阅读而不是编译来检查每个程序，并判断问题所在。每个程序的输出本应为 “Derived”。</li>
+</ol>
+<p data-tx-id="b20">1a)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+protected:
+	int m_value;
+
+public:
+	Base(int value)
+		: m_value{ value }
+	{
+	}
+
+	const char* getName() const { return "Base"; }
+};
+
+class Derived : public Base
+{
+public:
+	Derived(int value)
+		: Base{ value }
+	{
+	}
+
+	const char* getName() const { return "Derived"; }
+};
+
+int main()
+{
+	Derived d{ 5 };
+	Base&amp; b{ d };
+	std::cout &lt;&lt; b.getName() &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b21"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none"><p data-tx-id="b22">Base::getName() 未设为 virtual，因此 b.getName() 不会解析为 Derived::getName()。</p></div>
+<p data-tx-id="b23">1b)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+protected:
+	int m_value;
+
+public:
+	Base(int value)
+		: m_value{ value }
+	{
+	}
+
+	virtual const char* getName() { return "Base"; }
+};
+
+class Derived : public Base
+{
+public:
+	Derived(int value)
+		: Base{ value }
+	{
+	}
+
+	virtual const char* getName() const { return "Derived"; }
+};
+
+int main()
+{
+	Derived d{ 5 };
+	Base&amp; b{ d };
+	std::cout &lt;&lt; b.getName() &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b24"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none"><p data-tx-id="b25">Base::getName() 是 non-const，而 Derived::getName() 是 const，因此 Derived::getName() 不被视为 override。</p></div>
+<p data-tx-id="b26">1c)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+protected:
+	int m_value;
+
+public:
+	Base(int value)
+		: m_value{ value }
+	{
+	}
+
+	virtual const char* getName() { return "Base"; }
+};
+
+class Derived : public Base
+{
+public:
+	Derived(int value)
+		: Base{ value }
+	{
+	}
+
+	const char* getName() override { return "Derived"; }
+};
+
+int main()
+{
+	Derived d{ 5 };
+	Base b{ d };
+	std::cout &lt;&lt; b.getName() &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b27"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none"><p data-tx-id="b28">d 按值赋给 b，导致 d 被 slicing。</p></div>
+<p data-tx-id="b29">1d)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base final
+{
+protected:
+	int m_value;
+
+public:
+	Base(int value)
+		: m_value{ value }
+	{
+	}
+
+	virtual const char* getName() { return "Base"; }
+};
+
+class Derived : public Base
+{
+public:
+	Derived(int value)
+		: Base{ value }
+	{
+	}
+
+	const char* getName() override { return "Derived"; }
+};
+
+int main()
+{
+	Derived d{ 5 };
+	Base&amp; b{ d };
+	std::cout &lt;&lt; b.getName() &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b30"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none"><p data-tx-id="b31">Base 被声明为 final，因此 Derived 不能从它派生。这会导致编译错误。</p></div>
+<p data-tx-id="b32">1e)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+protected:
+	int m_value;
+
+public:
+	Base(int value)
+		: m_value{ value }
+	{
+	}
+
+	virtual const char* getName() { return "Base"; }
+};
+
+class Derived : public Base
+{
+public:
+	Derived(int value)
+		: Base{ value }
+	{
+	}
+
+	virtual const char* getName() = 0;
+};
+
+const char* Derived::getName()
+{
+	return "Derived";
+}
+
+int main()
+{
+	Derived d{ 5 };
+	Base&amp; b{ d };
+	std::cout &lt;&lt; b.getName() &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b33"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none"><p data-tx-id="b34">Derived::getName() 是带函数体的 pure 虚函数，因此 Derived 是无法实例化的 abstract class。</p></div>
+<p data-tx-id="b35">1f)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Base
+{
+protected:
+	int m_value;
+
+public:
+	Base(int value)
+		: m_value{ value }
+	{
+	}
+
+	virtual const char* getName() { return "Base"; }
+};
+
+class Derived : public Base
+{
+public:
+	Derived(int value)
+		: Base{ value }
+	{
+	}
+
+	virtual const char* getName() { return "Derived"; }
+};
+
+int main()
+{
+	auto* d{ new Derived(5) };
+	Base* b{ d };
+	std::cout &lt;&lt; b-&gt;getName() &lt;&lt; '\n';
+	delete b;
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b36"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none"><p data-tx-id="b37">这个程序实际上产生了正确输出，但存在另一个问题：我们删除了 Base 指针 b，却没有为基类添加 virtual 析构函数。因此，程序只删除 Derived 对象的 Base 部分，Derived 部分的内存泄漏。</p></div>
+<p data-tx-id="b38">2a) 创建名为 Shape 的 abstract class。它应有三个函数：接收并返回 std::ostream&amp; 的 pure virtual print 函数、重载的 operator&lt;&lt; 和一个空的 virtual 析构函数。</p>
+<p data-tx-id="b39"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_6" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Shape
+{
+public:
+	virtual std::ostream&amp; print(std::ostream&amp; out) const = 0;
+
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Shape&amp; p)
+	{
+		return p.print(out);
+	}
+	virtual ~Shape() = default;
+};</code></pre>
+</div>
+<p data-tx-id="b40">2b) 从 Shape 派生两个 class：Triangle 和 Circle。Triangle 应有 3 个 Point member；Circle 应有一个中心 Point 和一个整数半径。覆盖 print() 函数，使以下程序能运行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    Circle c{ Point{ 1, 2 }, 7 };
+    std::cout &lt;&lt; c &lt;&lt; '\n';
+
+    Triangle t{Point{ 1, 2 }, Point{ 3, 4 }, Point{ 5, 6 }};
+    std::cout &lt;&lt; t &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b41">它应打印：</p>
+<pre>Circle(Point(1, 2), radius 7)
+Triangle(Point(1, 2), Point(3, 4), Point(5, 6))
+</pre>
+<p data-tx-id="b42">下面是可以使用的 Point class：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Point
+{
+private:
+	int m_x{};
+	int m_y{};
+
+public:
+	Point(int x, int y)
+		: m_x{ x }, m_y{ y }
+	{
+
+	}
+
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Point&amp; p)
+	{
+		return out &lt;&lt; "Point(" &lt;&lt; p.m_x &lt;&lt; ", " &lt;&lt; p.m_y &lt;&lt; ')';
+	}
+};</code></pre>
+<p data-tx-id="b43"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_7'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_7" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Point
+{
+private:
+	int m_x{};
+	int m_y{};
+
+public:
+	Point(int x, int y)
+		: m_x{ x }, m_y{ y }
+	{
+
+	}
+
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Point&amp; p)
+	{
+		return out &lt;&lt; "Point(" &lt;&lt; p.m_x &lt;&lt; ", " &lt;&lt; p.m_y &lt;&lt; ')';
+	}
+};
+
+class Shape
+{
+public:
+	virtual std::ostream&amp; print(std::ostream&amp; out) const = 0;
+
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Shape&amp; p)
+	{
+		return p.print(out);
+	}
+	virtual ~Shape() = default;
+};
+
+class Triangle : public Shape
+{
+private:
+	Point m_p1;
+	Point m_p2;
+	Point m_p3;
+
+public:
+	Triangle(const Point&amp; p1, const Point&amp; p2, const Point&amp; p3)
+		: m_p1{ p1 }, m_p2{ p2 }, m_p3{ p3 }
+	{
+	}
+
+	std::ostream&amp; print(std::ostream&amp; out) const override
+	{
+		return out &lt;&lt; "Triangle(" &lt;&lt; m_p1 &lt;&lt; ", " &lt;&lt; m_p2 &lt;&lt; ", " &lt;&lt; m_p3 &lt;&lt; ')';
+	}
+};
+
+class Circle : public Shape
+{
+private:
+	Point m_center;
+	int m_radius;
+
+public:
+	Circle(const Point&amp; center, int radius)
+		: m_center{ center }, m_radius{ radius }
+	{
+	}
+
+	std::ostream&amp; print(std::ostream&amp; out) const override
+	{
+		return out &lt;&lt; "Circle(" &lt;&lt; m_center &lt;&lt; ", radius " &lt;&lt; m_radius &lt;&lt; ')';
+	}
+};
+
+int main()
+{
+	Circle c{ Point{ 1, 2 }, 7 };
+	std::cout &lt;&lt; c &lt;&lt; '\n';
+
+	Triangle t{ Point{ 1, 2 }, Point{ 3, 4 }, Point{ 5, 6 } };
+	std::cout &lt;&lt; t &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+</div>
+<p data-tx-id="b44">2c) 给定上述 class（Point、Shape、Circle 和 Triangle），完成以下程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+	std::vector&lt;Shape*&gt; v{
+	  new Circle{Point{ 1, 2 }, 7},
+	  new Triangle{Point{ 1, 2 }, Point{ 3, 4 }, Point{ 5, 6 }},
+	  new Circle{Point{ 7, 8 }, 3}
+	};
+
+	// print each shape in vector v on its own line here
+
+	std::cout &lt;&lt; "The largest radius is: " &lt;&lt; getLargestRadius(v) &lt;&lt; '\n'; // write this function
+
+	// delete each element in the vector here
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b45">程序应打印：</p>
+<pre>Circle(Point(1, 2), radius 7)
+Triangle(Point(1, 2), Point(3, 4), Point(5, 6))
+Circle(Point(7, 8), radius 3)
+The largest radius is: 7
+</pre>
+<p data-tx-id="b46">提示：需要向 Circle 添加 getRadius() 函数，并将 Shape* downcast 为 Circle* 才能访问它。</p>
+<p data-tx-id="b47"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_8'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_8" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt; // for std::max
+
+class Point
+{
+private:
+	int m_x{};
+	int m_y{};
+
+public:
+	Point(int x, int y)
+		: m_x{ x }, m_y{ y }
+	{
+
+	}
+
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Point&amp; p)
+	{
+		return out &lt;&lt; "Point(" &lt;&lt; p.m_x &lt;&lt; ", " &lt;&lt; p.m_y &lt;&lt; ')';
+	}
+};
+
+class Shape
+{
+public:
+	virtual std::ostream&amp; print(std::ostream&amp; out) const = 0;
+
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Shape&amp; p)
+	{
+		return p.print(out);
+	}
+	virtual ~Shape() = default;
+};
+
+class Triangle : public Shape
+{
+private:
+	Point m_p1;
+	Point m_p2;
+	Point m_p3;
+
+public:
+	Triangle(const Point&amp; p1, const Point&amp; p2, const Point&amp; p3)
+		: m_p1{ p1 }, m_p2{ p2 }, m_p3{ p3 }
+	{
+	}
+
+	std::ostream&amp; print(std::ostream&amp; out) const override
+	{
+		return out &lt;&lt; "Triangle(" &lt;&lt; m_p1 &lt;&lt; ", " &lt;&lt; m_p2 &lt;&lt; ", " &lt;&lt; m_p3 &lt;&lt; ')';
+	}
+};
+
+
+class Circle : public Shape
+{
+private:
+	Point m_center;
+	int m_radius{};
+
+public:
+	Circle(const Point&amp; center, int radius)
+		: m_center{ center }, m_radius{ radius }
+	{
+	}
+
+	std::ostream&amp; print(std::ostream&amp; out) const override
+	{
+		out &lt;&lt; "Circle(" &lt;&lt; m_center &lt;&lt; ", radius " &lt;&lt; m_radius &lt;&lt; ')';
+		return out;
+	}
+
+	int getRadius() const { return m_radius; }
+};
+
+// h/t to reader Olivier for this updated solution
+// assumes radiuses are &gt;= 0
+int getLargestRadius(const std::vector&lt;Shape*&gt;&amp; v)
+{
+	int largestRadius{ 0 };
+
+	// Loop through all the shapes in the vector
+	for (const auto* element : v)
+	{
+		// // Ensure the dynamic cast succeeds by checking for a null pointer result
+		if (auto* c { dynamic_cast&lt;const Circle*&gt;(element) })
+		{
+			largestRadius = std::max(largestRadius, c-&gt;getRadius());
+		}
+	}
+
+	return largestRadius;
+}
+int main()
+{
+	std::vector&lt;Shape*&gt; v{
+		  new Circle{Point{ 1, 2 }, 7},
+		  new Triangle{Point{ 1, 2 }, Point{ 3, 4 }, Point{ 5, 6 }},
+		  new Circle{Point{ 7, 8 }, 3}
+	};
+
+	for (const auto* element : v) // element will be a Shape*
+		std::cout &lt;&lt; *element &lt;&lt; '\n';
+
+	std::cout &lt;&lt; "The largest radius is: " &lt;&lt; getLargestRadius(v) &lt;&lt; '\n';
+
+	for (const auto* element : v)
+		delete element;
+
+	return 0;
+}</code></pre>
+</div>
+<p data-tx-id="b48">2d) 附加题：更新上一题解答，使用 <code>std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt;</code>。记住，<code>std::unique_ptr</code> 不可复制。</p>
+<p data-tx-id="b49">感谢读者 surrealcereal 提出这个想法。</p>
+<p data-tx-id="b50"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, 'Show Hint', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b51">提示：不能使用 std::initializer_list 初始化 vector，因为这要求复制元素。</p></div>
+<p data-tx-id="b52"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_1'), this, 'Show Hint', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_1" style="display:none; margin-bottom: 1em"><p data-tx-id="b53">提示：std::unique_ptr::get() 返回指向所管理元素的指针。</p></div>
+<p data-tx-id="b54"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_9'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_9" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
+#include &lt;iostream&gt;
+#include &lt;algorithm&gt; // for std::max
+#include &lt;memory&gt;
+
+class Point
+{
+private:
+	int m_x{};
+	int m_y{};
+
+public:
+	Point(int x, int y)
+		: m_x{ x }, m_y{ y }
+	{
+
+	}
+
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Point&amp; p)
+	{
+		return out &lt;&lt; "Point(" &lt;&lt; p.m_x &lt;&lt; ", " &lt;&lt; p.m_y &lt;&lt; ')';
+	}
+};
+
+class Shape
+{
+public:
+	virtual std::ostream&amp; print(std::ostream&amp; out) const = 0;
+
+	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Shape&amp; p)
+	{
+		return p.print(out);
+	}
+	virtual ~Shape() = default;
+};
+
+class Triangle : public Shape
+{
+private:
+	Point m_p1;
+	Point m_p2;
+	Point m_p3;
+
+public:
+	Triangle(const Point&amp; p1, const Point&amp; p2, const Point&amp; p3)
+		: m_p1{ p1 }, m_p2{ p2 }, m_p3{ p3 }
+	{
+	}
+
+	std::ostream&amp; print(std::ostream&amp; out) const override
+	{
+		return out &lt;&lt; "Triangle(" &lt;&lt; m_p1 &lt;&lt; ", " &lt;&lt; m_p2 &lt;&lt; ", " &lt;&lt; m_p3 &lt;&lt; ')';
+	}
+};
+
+
+class Circle : public Shape
+{
+private:
+	Point m_center;
+	int m_radius{};
+
+public:
+	Circle(const Point&amp; center, int radius)
+		: m_center{ center }, m_radius{ radius }
+	{
+	}
+
+	std::ostream&amp; print(std::ostream&amp; out) const override
+	{
+		out &lt;&lt; "Circle(" &lt;&lt; m_center &lt;&lt; ", radius " &lt;&lt; m_radius &lt;&lt; ')';
+		return out;
+	}
+
+	int getRadius() const { return m_radius; }
+};
+
+int getLargestRadius(const std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt;&amp; v)
+{
+	int largestRadius{ 0 };
+
+	// Loop through all the shapes in the vector
+	for (const auto&amp; element : v)
+	{
+		// // Ensure the dynamic cast succeeds by checking for a null pointer result
+		if (auto *c { dynamic_cast&lt;const Circle*&gt;(element.get()) })
+		{
+			largestRadius = std::max(largestRadius, c-&gt;getRadius());
+		}
+	}
+
+	return largestRadius;
+}
+int main()
+{
+	std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt; v;
+	v.reserve(3);
+	v.push_back(std::make_unique&lt;Circle&gt;(Point{1, 2}, 7));
+	v.push_back(std::make_unique&lt;Triangle&gt;(Point{1, 2}, Point{3, 4}, Point{5, 6}));
+	v.push_back(std::make_unique&lt;Circle&gt;(Point{7, 8}, 3));
+
+	for (const auto&amp; element : v) std::cout &lt;&lt; *element &lt;&lt; '\n';
+    
+	std::cout &lt;&lt; "The largest radius is: " &lt;&lt; getLargestRadius(v) &lt;&lt; '\n';
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__template-classes.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b55">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b56"><span class="nav-button-lesson-number">26.1</span>Template class</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__printing-inherited-classes-using-operator.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b58">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b59"><span class="nav-button-lesson-number">25.11</span>使用 operator&lt;&lt; 打印继承的 class</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

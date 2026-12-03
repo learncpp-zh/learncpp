@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>O.1 — 位标志与通过 std::bitset 进行位操作 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/bit-flags-and-bit-manipulation-via-stdbitset/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">O.1 — 位标志与通过 std::bitset 进行位操作</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在现代计算机架构上，内存的最小可寻址单位是字节（byte）。由于所有对象都需要拥有唯一的内存地址，这意味着对象的大小至少必须为一字节。对于大多数变量类型来说，这没什么问题。然而，对于布尔值（Boolean）来说，这就“有点”浪费了（这里双关 bit 一词，译注：a bit 既指“有点”也指“一个比特”）。布尔类型只有两种状态：true（1）或 false（0），这种状态集合只需要 1 个比特（bit）就能存储。但如果一个变量至少必须占 1 字节，而 1 字节等于 8 比特，那就意味着一个布尔变量只用了 1 个比特，而把另外 7 个比特闲置了。</p>
+<p data-tx-id="b2">在绝大多数情况下，这并无大碍——我们通常不至于内存紧张到需要计较浪费的 7 个比特（把精力花在优化代码的可读性和可维护性上更划算）。不过，在一些对存储极其敏感的场景下，为了节省存储空间，将 8 个独立的布尔值“打包”进单个字节中会非常有用。</p>
+<p data-tx-id="b3">要做到这些，我们需要能够在比特级别上操纵对象。幸运的是，C++ 为我们提供了精确实现这一点的工具。修改对象中单个比特的操作称为<strong>位操作（bit manipulation）</strong>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b4">作者注</p>
+<p data-tx-id="b5">位操作在某些编程领域（例如图形学、加密、压缩、性能优化）中用得很多，但在常规编程中并不那么常用。</p>
+<p data-tx-id="b6">正因如此，整个第 O 章都是选读内容。你可以放心跳过或略读，以后有需要再回来看。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">位标志（Bit flags）</p>
+<p data-tx-id="b8">到目前为止，我们一直用变量来保存单一的值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int foo { 5 }; // assign foo the value 5 (probably uses 32 bits of storage)
+std::cout &lt;&lt; foo; // print the value 5</code></pre>
+<p data-tx-id="b9">然而，与其将对象视为只保存单一的值，我们还可以把对象中的每一个比特都当作一个独立的布尔值。当对象中的单个比特被用作布尔值时，这些比特就称为<strong>位标志（bit flags）</strong>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b10">术语说明（Nomenclature）</p>
+<p data-tx-id="b11">值为 <code>0</code> 的位被称为“false”、“关闭（off）”或“未置位（not set）”。<br/>
+值为 <code>1</code> 的位被称为“true”、“开启（on）”或“已置位（set）”。<br/>
+当一个位从 <code>0</code> 变为 <code>1</code>，或从 <code>1</code> 变为 <code>0</code> 时，我们称它被“翻转（flipped）”或“取反（inverted）”了。
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b12">顺带一提……</p>
+<p data-tx-id="b13">在计算机科学中，<strong>标志（flag）</strong>是一个用于指示程序中某种状态是否存在的数值。对于位标志而言，值为 <code>true</code> 意味着该状态存在。</p>
+<p data-tx-id="b14">打个比方，在美国，许多信箱侧面都装有一个小巧的实体旗子（通常是红色的）。当有待寄信件等待邮递员取走时，人们就会把小旗子竖起来，以示有信件待取。
+</p></div>
+<p data-tx-id="b15">要定义一组位标志，我们通常会使用合适大小的无符号整数（8 位、16 位、32 位等，具体取决于我们需要多少个标志），或者使用 <code>std::bitset</code>。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt; // for std::bitset
+
+std::bitset&lt;8&gt; mybitset {}; // 8 bits in size means room for 8 flags</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b16">最佳实践（Best practice）</p>
+<p data-tx-id="b17">位操作是少数几个你应该明确使用无符号整数（或 <code>std::bitset</code>）的场景之一。
+</p></div>
+<p data-tx-id="b18">在本课中，我们将展示如何通过 <code>std::bitset</code> 以简单的方式进行位操作。在接下来的几节课中，我们将探索更难但也更通用的方法。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-1" style="clear: both">位编号与位位置</p>
+<p data-tx-id="b20">给定一个比特序列，我们通常从右到左对各个比特进行编号，从 0 开始（而不是从 1 开始）。每个编号表示一个<strong>位位置（bit position）</strong>。</p>
+<pre>76543210  Bit position
+00000101  Bit sequence
+</pre>
+<p data-tx-id="b21">对于比特序列 0000 0101，位于位置 0 和位置 2 的比特值为 1，其余比特的值为 0。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-2" style="clear: both">通过 <code>std::bitset</code> 操作比特</p>
+<p data-tx-id="b23">在课程 <a href="cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html">5.3 -- 进位制（十进制、二进制、十六进制与八进制）</a> 中，我们已经展示了如何使用 <code>std::bitset</code> 以二进制形式打印数值。不过，这并不是 <code>std::bitset</code> 唯一有用的功能。</p>
+<p data-tx-id="b24"><code>std::bitset</code> 提供了 4 个对位操作非常关键的成员函数：</p>
+<ul>
+<li data-tx-id="b25">test() 允许我们查询某个位是 0 还是 1。
+</li>
+<li data-tx-id="b26">set() 允许我们将某个位开启（置 1；如果该位已经开启，则什么也不做）。
+</li>
+<li data-tx-id="b27">reset() 允许我们将某个位关闭（置 0；如果该位已经关闭，则什么也不做）。
+</li>
+<li data-tx-id="b28">flip() 允许我们将某个位的值从 0 翻转为 1，或从 1 翻转为 0。
+</li>
+</ul>
+<p data-tx-id="b29">这些函数都只接受一个实参，即我们想要操作的位的位置。</p>
+<p data-tx-id="b30">下面是一个示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::bitset&lt;8&gt; bits{ 0b0000'0101 }; // we need 8 bits, start with bit pattern 0000 0101
+    bits.set(3);   // set bit position 3 to 1 (now we have 0000 1101)
+    bits.flip(4);  // flip bit 4 (now we have 0001 1101)
+    bits.reset(4); // set bit 4 back to 0 (now we have 0000 1101)
+
+    std::cout &lt;&lt; "All the bits: " &lt;&lt; bits&lt;&lt; '\n';
+    std::cout &lt;&lt; "Bit 3 has value: " &lt;&lt; bits.test(3) &lt;&lt; '\n';
+    std::cout &lt;&lt; "Bit 4 has value: " &lt;&lt; bits.test(4) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">这将打印：</p>
+<pre>All the bits: 00001101
+Bit 3 has value: 1
+Bit 4 has value: 0
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b32">温馨提示</p>
+<p data-tx-id="b33">我们在课程 <a href="cpp-tutorial__introduction-to-stdstring.html">5.7 -- std::string 简介</a> 中介绍了成员函数。对于普通函数，我们这样调用：<code>function(object)</code>；而对于成员函数，我们这样调用：<code>object.function()</code>。</p>
+<p data-tx-id="b34">我们在课程 <a href="cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html">5.3 -- 进位制（十进制、二进制、十六进制与八进制）</a> 中介绍了二进制字面量前缀 <code>0b</code> 和数字分隔符 <code>'</code>。
+</p></div>
+<p data-tx-id="b35">给我们的位起名字有助于让代码更易读：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    [[maybe_unused]] constexpr int  isHungry   { 0 };
+    [[maybe_unused]] constexpr int  isSad      { 1 };
+    [[maybe_unused]] constexpr int  isMad      { 2 };
+    [[maybe_unused]] constexpr int  isHappy    { 3 };
+    [[maybe_unused]] constexpr int  isLaughing { 4 };
+    [[maybe_unused]] constexpr int  isAsleep   { 5 };
+    [[maybe_unused]] constexpr int  isDead     { 6 };
+    [[maybe_unused]] constexpr int  isCrying   { 7 };
+
+    std::bitset&lt;8&gt; me{ 0b0000'0101 }; // we need 8 bits, start with bit pattern 0000 0101
+    me.set(isHappy);      // set bit position 3 to 1 (now we have 0000 1101)
+    me.flip(isLaughing);  // flip bit 4 (now we have 0001 1101)
+    me.reset(isLaughing); // set bit 4 back to 0 (now we have 0000 1101)
+
+    std::cout &lt;&lt; "All the bits: " &lt;&lt; me &lt;&lt; '\n';
+    std::cout &lt;&lt; "I am happy: " &lt;&lt; me.test(isHappy) &lt;&lt; '\n';
+    std::cout &lt;&lt; "I am laughing: " &lt;&lt; me.test(isLaughing) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">相关内容</p>
+<p data-tx-id="b37">我们在课程 <a href="cpp-tutorial__variable-assignment-and-initialization.html">1.4 -- 变量赋值与初始化</a> 中介绍了 <code>[maybe_unused]</code>。</p>
+<p data-tx-id="b38">在课程 <a href="cpp-tutorial__unscoped-enumerations.html">13.2 -- 无作用域枚举</a> 中，我们将展示枚举量（enumerators）如何能构成更好的一组命名位。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-3" style="clear: both">如果我们想一次获取或设置多个位怎么办？</p>
+<p data-tx-id="b40"><code>std::bitset</code> 对此并不太方便。为了做到这一点，或者如果你想使用无符号整数位标志而不是 <code>std::bitset</code>，我们就需要转向更传统的方法。我们会在接下来的几节课中介绍这些方法。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b41" id="sec-4" style="clear: both"><code>std::bitset</code> 的大小</p>
+<p data-tx-id="b42">一个可能会让你意外的事实是：<code>std::bitset</code> 是针对速度而非节省内存进行优化的。一个 <code>std::bitset</code> 的大小通常是容纳这些比特所需的字节数，并<em>向上</em>取整到最接近的 <code>sizeof(size_t)</code> 的倍数——在 32 位机器上是 4 字节，在 64 位机器上是 8 字节。</p>
+<p data-tx-id="b43">因此，<code>std::bitset&lt;8&gt;</code> 通常会占用 4 或 8 字节的内存，尽管从技术上讲它只需要 1 字节就能存储 8 个比特。所以，<code>std::bitset</code> 最适合在我们追求便捷性而非节省内存时使用。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b44" id="sec-5" style="clear: both">查询 <code>std::bitset</code></p>
+<p data-tx-id="b45">还有几个其他成员函数也经常用到：</p>
+<ul>
+<li data-tx-id="b46">size() 返回 bitset 中比特的总数。
+</li>
+<li data-tx-id="b47">count() 返回 bitset 中被设置为 <code>true</code> 的比特数。
+</li>
+<li data-tx-id="b48">all() 返回一个布尔值，指示是否所有比特都设置为 <code>true</code>。
+</li>
+<li data-tx-id="b49">any() 返回一个布尔值，指示是否有任意一个比特设置为 <code>true</code>。
+</li>
+<li data-tx-id="b50">none() 返回一个布尔值，指示是否没有任何比特设置为 <code>true</code>。
+</li>
+</ul>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;bitset&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::bitset&lt;8&gt; bits{ 0b0000'1101 };
+    std::cout &lt;&lt; bits.size() &lt;&lt; " bits are in the bitset\n";
+    std::cout &lt;&lt; bits.count() &lt;&lt; " bits are set to true\n";
+
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; "All bits are true: " &lt;&lt; bits.all() &lt;&lt; '\n';
+    std::cout &lt;&lt; "Some bits are true: " &lt;&lt; bits.any() &lt;&lt; '\n';
+    std::cout &lt;&lt; "No bits are true: " &lt;&lt; bits.none() &lt;&lt; '\n';
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b51">这将打印：</p>
+<pre>8 bits are in the bitset
+3 bits are set to true
+All bits are true: false
+Some bits are true: true
+No bits are true: false
+</pre>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__bitwise-operators.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b52">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b53"><span class="nav-button-lesson-number">O.2</span>按位运算符
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__chapter-6-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b55">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b56"><span class="nav-button-lesson-number">6.x</span>第 6 章总结与测验
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

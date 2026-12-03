@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8.6 — Switch 贯穿与作用域 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/switch-fallthrough-and-scoping/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">8.6 — Switch 贯穿与作用域</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">本课继续我们在上一课 <a href="cpp-tutorial__switch-statement-basics.html">8.5 -- Switch 语句基础</a> 中开始的 switch 语句探索。在上一课中，我们提到每个标签下方的那组语句都应该以 <code>break statement</code> 或 <code>return statement</code> 结尾。</p>
+<p data-tx-id="b2">在本课中，我们将探讨为什么会这样，并讨论一些有时会让新手程序员绊倒的 switch 作用域问题。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">贯穿（Fallthrough）</p>
+<p data-tx-id="b4">当 switch 表达式匹配到一个 case 标签或可选的 default 标签时，执行流从匹配标签后面的第一条语句开始。然后，执行流将按顺序继续执行，直到发生以下终止条件之一：</p>
+<ul>
+<li data-tx-id="b5">到达 switch 语句块的末尾。
+</li>
+<li data-tx-id="b6">另一条控制流语句（通常是 <code>break</code> 或 <code>return</code>）导致退出 switch 语句块或函数。
+</li>
+<li data-tx-id="b7">其他情况中断了程序的正常流程（例如操作系统关闭了程序、宇宙坍缩了等等）
+</li>
+</ul>
+<p data-tx-id="b8">注意，另一个 case 标签的存在<em>并</em>不是这些终止条件之一——因此，如果没有 <code>break</code> 或 <code>return</code>，执行流就会溢出（流入）到后续的 case 中。</p>
+<p data-tx-id="b9">下面是一个展示这种行为的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    switch (2)
+    {
+    case 1: // Does not match
+        std::cout &lt;&lt; 1 &lt;&lt; '\n'; // Skipped
+    case 2: // Match!
+        std::cout &lt;&lt; 2 &lt;&lt; '\n'; // Execution begins here
+    case 3:
+        std::cout &lt;&lt; 3 &lt;&lt; '\n'; // This is also executed
+    case 4:
+        std::cout &lt;&lt; 4 &lt;&lt; '\n'; // This is also executed
+    default:
+        std::cout &lt;&lt; 5 &lt;&lt; '\n'; // This is also executed
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b10">该程序输出如下：</p>
+<pre>2
+3
+4
+5
+</pre>
+<p data-tx-id="b11">这很可能不是我们想要的！当执行流从一个标签下方的语句流入到后续标签下方的语句时，这被称为<strong>贯穿（fallthrough）</strong>。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b12">注意（Warning）</p>
+<p data-tx-id="b13">一旦 case 或 default 标签下方的语句开始执行，它们就会溢出（贯穿）到后续的 case 中。通常使用 break 或 return 语句来防止这种情况。
+</p></div>
+<p data-tx-id="b14">由于贯穿很少是人们期望或有意为之的，许多编译器和代码分析工具会将贯穿标记为警告。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both">[[fallthrough]] 属性</p>
+<p data-tx-id="b16">通过注释标明有意贯穿是一种常见惯例，用来告诉其他开发者此处的贯穿是有意为之的。虽然这对其他开发者有效，但编译器和代码分析工具不知道如何解析注释，因此注释无法消除编译器警告。</p>
+<p data-tx-id="b17">为了帮助解决这个问题，C++17 新增了一个名为 <code>[[fallthrough]]</code> 的属性。</p>
+<p data-tx-id="b18"><strong>属性（Attributes）</strong>是现代 C++ 的一项特性，允许程序员向编译器提供关于代码的额外信息。要指定一个属性，需将属性名称放在双方括号之间。属性不是语句——相反，它们几乎可以用于任何上下文相关的地方。</p>
+<p data-tx-id="b19"><code>[[fallthrough]]</code> 属性修饰一条 <code>null statement</code>（空语句），以表明贯穿是有意为之的（不应触发任何警告）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    switch (2)
+    {
+    case 1:
+        std::cout &lt;&lt; 1 &lt;&lt; '\n';
+        break;
+    case 2:
+        std::cout &lt;&lt; 2 &lt;&lt; '\n'; // Execution begins here
+        [[fallthrough]]; // intentional fallthrough -- note the semicolon to indicate the null statement
+    case 3:
+        std::cout &lt;&lt; 3 &lt;&lt; '\n'; // This is also executed
+        break;
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b20">该程序会打印：</p>
+<pre>2
+3
+</pre>
+<p data-tx-id="b21">并且它不会生成任何关于贯穿的警告。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b22">最佳实践（Best practice）</p>
+<p data-tx-id="b23">使用 <code>[[fallthrough]]</code> 属性（连同一条空语句）来表明有意的贯穿。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-2" style="clear: both">连续的 case 标签</p>
+<p data-tx-id="b25">你可以使用逻辑或运算符将多个测试组合成单条语句：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool isVowel(char c)
+{
+    return (c=='a' || c=='e' || c=='i' || c=='o' || c=='u' ||
+        c=='A' || c=='E' || c=='I' || c=='O' || c=='U');
+}</code></pre>
+<p data-tx-id="b26">这存在我们在 switch 语句简介中提到的相同问题：<code>c</code> 会被多次求值，且读者必须每次都确认被求值的是 <code>c</code>。</p>
+<p data-tx-id="b27">你可以通过按顺序连续放置多个 case 标签，在 switch 语句中实现类似的效果：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool isVowel(char c)
+{
+    switch (c)
+    {
+    case 'a': // if c is 'a'
+    case 'e': // or if c is 'e'
+    case 'i': // or if c is 'i'
+    case 'o': // or if c is 'o'
+    case 'u': // or if c is 'u'
+    case 'A': // or if c is 'A'
+    case 'E': // or if c is 'E'
+    case 'I': // or if c is 'I'
+    case 'O': // or if c is 'O'
+    case 'U': // or if c is 'U'
+        return true;
+    default:
+        return false;
+    }
+}</code></pre>
+<p data-tx-id="b28">记住，执行流从匹配的 case 标签后的第一条语句开始。case 标签本身不是语句（它们只是标签），因此不算在内。</p>
+<p data-tx-id="b29">在上面程序中，<em>所有</em> case 标签之后的第一条语句是 <code>return true</code>，因此只要任何一个 case 标签匹配，函数就会返回 <code>true</code>。</p>
+<p data-tx-id="b30">因此，我们可以“堆叠” case 标签，使所有这些 case 标签共享后面同一组语句。这不被视为贯穿行为，因此这里不需要使用注释或 <code>[[fallthrough]]</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-3" style="clear: both">标签不会定义新的作用域</p>
+<p data-tx-id="b32">对于 <code>if statements</code>，if 条件后面只能有单条语句，并且该语句被视为隐式位于一个语句块内部：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (x &gt; 10)
+    std::cout &lt;&lt; x &lt;&lt; " is greater than 10\n"; // this line implicitly considered to be inside a block</code></pre>
+<p data-tx-id="b33">然而，对于 switch 语句，标签后面的所有语句的作用域都是整个 switch 语句块。不会创建隐式语句块。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">switch (1)
+{
+case 1: // does not create an implicit block
+    foo(); // this is part of the switch scope, not an implicit block to case 1
+    break; // this is part of the switch scope, not an implicit block to case 1
+default:
+    std::cout &lt;&lt; "default case\n";
+    break;
+}</code></pre>
+<p data-tx-id="b34">在上面的例子中，<code>case 1</code> 和 default 标签之间的 2 条语句的作用域是作为 switch 语句块的一部分，而不是隐式属于 <code>case 1</code> 的语句块。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-4" style="clear: both">case 语句内部的变量声明与初始化</p>
+<p data-tx-id="b36">你可以在 switch 内部（无论是在 case 标签之前还是之后）声明或定义（但不能初始化）变量：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">switch (1)
+{
+    int a; // okay: definition is allowed before the case labels
+    int b{ 5 }; // illegal: initialization is not allowed before the case labels
+
+case 1:
+    int y; // okay but bad practice: definition is allowed within a case
+    y = 4; // okay: assignment is allowed
+    break;
+
+case 2:
+    int z{ 4 }; // illegal: initialization is not allowed if subsequent cases exist
+    y = 5; // okay: y was declared above, so we can use it here too
+    break;
+
+case 3:
+    break;
+}</code></pre>
+<p data-tx-id="b37">尽管变量 <code>y</code> 是在 <code>case 1</code> 中定义的，但它在 <code>case 2</code> 中也被使用了。switch 内部的所有语句都被视为同一个作用域的一部分。因此，在一个 case 中声明或定义的变量可以在后面的 case 中使用，即使定义该变量的那个 case 从未被执行（因为 switch 跳过了它）！</p>
+<p data-tx-id="b38">然而，变量的初始化<em>确实</em>要求定义语句必须被执行。在任何非最后一个 case 中都不允许初始化变量（因为如果后面还定义了其他 case，switch 可能会跳过初始化器，此时变量将是未定义的，访问它会导致 未定义行为（undefined behavior））。在第一个 case 之前也不允许进行初始化，因为那些语句永远不会被执行，switch 无法到达它们。</p>
+<p data-tx-id="b39">如果某个 case 需要定义和/或初始化一个新变量，最佳实践是在该 case 语句下方的一个显式语句块内进行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">switch (1)
+{
+case 1:
+{ // note addition of explicit block here
+    int x{ 4 }; // okay, variables can be initialized inside a block inside a case
+    std::cout &lt;&lt; x;
+    break;
+}
+
+default:
+    std::cout &lt;&lt; "default case\n";
+    break;
+}</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b40">最佳实践（Best practice）</p>
+<p data-tx-id="b41">如果要在 case 语句中定义使用的变量，请在 case 内部的一个语句块中进行。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-5" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b43" style="clear: both">问题 #1</p>
+<p data-tx-id="b44">编写一个名为 calculate() 的函数，该函数接受两个整数和一个 char（代表以下数学运算符之一：+、-、*、/ 或 % 取余）。使用 switch 语句对这两个整数执行相应的数学运算，并返回结果。如果向函数传入了无效的运算符，函数应打印一条错误消息。对于除法运算符，请执行整数除法，并且不用担心除以零的情况。</p>
+<p data-tx-id="b45">提示：“operator”是一个关键字，变量不能命名为“operator”。</p>
+<p data-tx-id="b46"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int calculate(int x, int y, char op)
+{
+    switch (op)
+    {
+    case '+':
+        return x + y;
+    case '-':
+        return x - y;
+    case '*':
+        return x * y;
+    case '/':
+        return x / y;
+    case '%':
+        return x % y;
+    default:
+        std::cout &lt;&lt; "calculate(): Unhandled case\n";
+        return 0;
+    }
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+    int x{};
+    std::cin &gt;&gt; x;
+
+    std::cout &lt;&lt; "Enter another integer: ";
+    int y{};
+    std::cin &gt;&gt; y;
+
+    std::cout &lt;&lt; "Enter a mathematical operator (+, -, *, /, or %): ";
+    char op{};
+    std::cin &gt;&gt; op;
+
+    // We'll call calculate first so an invalid operator prints an error message on its own line
+    int result{ calculate(x, y, op) };
+    std::cout &lt;&lt; x &lt;&lt; ' ' &lt;&lt; op &lt;&lt; ' ' &lt;&lt; y &lt;&lt; " is " &lt;&lt; result &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__goto-statements.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b47">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b48"><span class="nav-button-lesson-number">8.7</span>Goto 语句
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__switch-statement-basics.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b50">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b51"><span class="nav-button-lesson-number">8.5</span>Switch 语句基础
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

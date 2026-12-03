@@ -1,0 +1,522 @@
+{
+  "filename": "cpp-tutorial__class-templates.html",
+  "title": "13.13 — Class templates",
+  "word_count": 1639,
+  "block_count": 64,
+  "translated_blocks": 64,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "13.13 — Class templates",
+      "en_html": "13.13 — Class templates",
+      "zh_html": "13.13 — 类模板"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 29,
+      "en_text": "In lesson 11.6 -- Function templates , we introduced the challenge of having to create a separate (overloaded) function for each different set of types we want to work with:",
+      "en_html": "In lesson <a href=\"cpp-tutorial__function-templates.html\">11.6 -- Function templates</a>, we introduced the challenge of having to create a separate (overloaded) function for each different set of types we want to work with:",
+      "zh_html": "在 <a href=\"cpp-tutorial__function-templates.html\">11.6 -- 函数模板</a> 一课中，我们介绍了需要为想要处理的每一组不同类型分别创建（重载）函数的难题："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 26,
+      "en_text": "The solution to this was to create a function template that the compiler can use to instantiate normal functions for whichever set of types we need:",
+      "en_html": "The solution to this was to create a function template that the compiler can use to instantiate normal functions for whichever set of types we need:",
+      "zh_html": "针对这个问题的解决方案是创建一个函数模板（function template），让编译器能根据需要为我们实例化出任意类型组合的普通函数："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 14,
+      "en_text": "We cover how function template instantiation works in lesson 11.7 -- Function template instantiation .",
+      "en_html": "We cover how function template instantiation works in lesson <a href=\"cpp-tutorial__function-template-instantiation.html\">11.7 -- Function template instantiation</a>.\n",
+      "zh_html": "我们在 <a href=\"cpp-tutorial__function-template-instantiation.html\">11.7 -- 函数模板实例化</a> 一课中讲解函数模板实例化的工作原理。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Aggregate types have similar challenges",
+      "en_html": "Aggregate types have similar challenges",
+      "zh_html": "聚合类型也有类似的难题"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 14,
+      "en_text": "We run into similar challenges with aggregate types (both structs/classes/unions and arrays).",
+      "en_html": "We run into similar challenges with aggregate types (both structs/classes/unions and arrays).",
+      "zh_html": "我们在使用聚合类型（包括 struct/class/union 以及数组）时也会遇到类似的难题。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 38,
+      "en_text": "For example, let’s say we’re writing a program where we need to work with pairs of int values, and need to determine which of the two numbers is larger.  We might write a program like this:",
+      "en_html": "For example, let’s say we’re writing a program where we need to work with pairs of <code>int</code> values, and need to determine which of the two numbers is larger.  We might write a program like this:",
+      "zh_html": "例如，假设我们正在编写一个程序，需要处理成对的 <code>int</code> 值，并判断两个数中哪一个更大。我们可能会写出下面这样的程序："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Later, we discover that we also need pairs of double values.  So we update our program to the following:",
+      "en_html": "Later, we discover that we also need pairs of <code>double</code> values.  So we update our program to the following:",
+      "zh_html": "后来，我们发现还需要处理成对的 <code>double</code> 值。于是我们把程序更新为如下内容："
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 17,
+      "en_text": "Unfortunately, this program won’t compile, and has a number of problems that need to be addressed.",
+      "en_html": "Unfortunately, this program won’t compile, and has a number of problems that need to be addressed.",
+      "zh_html": "遗憾的是，这段程序无法通过编译，而且存在若干需要解决的问题。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 84,
+      "en_text": "First, unlike functions, type definitions can’t be overloaded.  The compiler will treat double second definition of Pair as an erroneous redeclaration of the first definition of Pair .  Second, although functions can be overloaded, our max(Pair) functions only differ by return type, and overloaded functions can’t be differentiated solely by return type.  Third, there is a lot of redundancy here.  Each Pair struct is identical (except for the data type) and same with our max(Pair) functions (except for the return type).",
+      "en_html": "First, unlike functions, type definitions can’t be overloaded.  The compiler will treat double second definition of <code>Pair</code> as an erroneous redeclaration of the first definition of <code>Pair</code>.  Second, although functions can be overloaded, our <code>max(Pair)</code> functions only differ by return type, and overloaded functions can’t be differentiated solely by return type.  Third, there is a lot of redundancy here.  Each <code>Pair</code> struct is identical (except for the data type) and same with our <code>max(Pair)</code> functions (except for the return type).",
+      "zh_html": "首先，与函数不同，类型定义无法重载。编译器会把第二个 <code>Pair</code> 定义视为对第一个 <code>Pair</code> 定义的错误重声明。其次，虽然函数可以重载，但我们的 <code>max(Pair)</code> 函数仅仅返回类型不同，而重载函数不能仅靠返回类型来区分。第三，这里存在大量冗余代码：每个 <code>Pair</code> 结构体除了数据类型之外完全相同，我们的 <code>max(Pair)</code> 函数除了返回类型之外也完全相同。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 50,
+      "en_text": "We could solve the first two issues by giving our Pair structs different names (e.g. PairInt and PairDouble ).  But then we both have to remember our naming scheme, and essentially clone a bunch of code for each additional pair type we want, which doesn’t solve the redundancy problem.",
+      "en_html": "We could solve the first two issues by giving our <code>Pair</code> structs different names (e.g. <code>PairInt</code> and <code>PairDouble</code>).  But then we both have to remember our naming scheme, and essentially clone a bunch of code for each additional pair type we want, which doesn’t solve the redundancy problem.",
+      "zh_html": "我们可以通过给 <code>Pair</code> 结构体起不同的名字（例如 <code>PairInt</code> 和 <code>PairDouble</code>）来解决前两个问题。但这样一来，我们既要记住这套命名规则，又得为每新增一种配对类型克隆一大堆代码，这并没有解决代码冗余的问题。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Fortunately, we can do better.",
+      "en_html": "Fortunately, we can do better.",
+      "zh_html": "幸运的是，我们可以做得更好。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Before proceeding, please review lessons 11.6 -- Function templates and 11.7 -- Function template instantiation if you’re hazy on how function templates, template types, or function template instantiation works.",
+      "en_html": "Before proceeding, please review lessons <a href=\"cpp-tutorial__function-templates.html\">11.6 -- Function templates</a> and <a href=\"cpp-tutorial__function-template-instantiation.html\">11.7 -- Function template instantiation</a> if you’re hazy on how function templates, template types, or function template instantiation works.\n",
+      "zh_html": "在继续之前，如果你对函数模板、模板类型或函数模板实例化的工作原理还不太清晰，请先回顾 <a href=\"cpp-tutorial__function-templates.html\">11.6 -- 函数模板</a> 和 <a href=\"cpp-tutorial__function-template-instantiation.html\">11.7 -- 函数模板实例化</a>。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Class templates",
+      "en_html": "Class templates",
+      "zh_html": "类模板（Class templates）"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Much like a function template is a template definition for instantiating functions, a class template is a template definition for instantiating class types.",
+      "en_html": "Much like a function template is a template definition for instantiating functions, a <strong>class template</strong> is a template definition for instantiating class types.",
+      "zh_html": "就像函数模板是用于实例化函数的模板定义一样，<strong>类模板（class template）</strong>是用于实例化类类型的模板定义。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 2,
+      "en_text": "A reminder",
+      "en_html": "A reminder",
+      "zh_html": "提醒"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 28,
+      "en_text": "A “class type” is a struct, class, or union type.  Although we’ll be demonstrating “class templates” on structs for simplicity, everything here applies equally well to classes.",
+      "en_html": "A “class type” is a struct, class, or union type.  Although we’ll be demonstrating “class templates” on structs for simplicity, everything here applies equally well to classes.\n",
+      "zh_html": "“类类型（class type）”是指 struct、class 或 union 类型。虽然为了简单起见我们将用 struct 来演示“类模板”，但这里的所有内容同样完全适用于 class。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 10,
+      "en_text": "As a reminder, here’s our int pair struct definition:",
+      "en_html": "As a reminder, here’s our <code>int</code> pair struct definition:",
+      "zh_html": "提醒一下，这是我们的 <code>int</code> 配对结构体定义："
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Let’s rewrite our pair class as a class template:",
+      "en_html": "Let’s rewrite our pair class as a class template:",
+      "zh_html": "现在让我们将这个配对类改写为类模板："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 86,
+      "en_text": "Just like with function templates, we start a class template definition with a template parameter declaration.  We begin with the template keyword.  Next, we specify all of the template types that our class template will use inside angled brackets (<>). For each template type that we need, we use the keyword typename (preferred) or class (not preferred), followed by the name of the template type (e.g. T ).  In this case, since both of our members will be the same type, we only need one template type.",
+      "en_html": "Just like with function templates, we start a class template definition with a template parameter declaration.  We begin with the <code>template</code> keyword.  Next, we specify all of the template types that our class template will use inside angled brackets (<>). For each template type that we need, we use the keyword <code>typename</code> (preferred) or <code>class</code> (not preferred), followed by the name of the template type (e.g. <code>T</code>).  In this case, since both of our members will be the same type, we only need one template type.",
+      "zh_html": "与函数模板一样，我们以模板形参声明（template parameter declaration）开始类模板定义。首先写出 <code>template</code> 关键字，然后在尖括号（&lt;&gt;）内指定类模板将使用的所有模板类型。对于我们需要的每个模板类型，使用关键字 <code>typename</code>（推荐）或 <code>class</code>（不推荐），后跟模板类型的名称（例如 <code>T</code>）。在本例中，由于两个成员的类型相同，我们只需要一个模板类型。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Next, we define our struct like usual, except we can use our template type ( T ) wherever we want a templated type that will be replaced with a real type later.  That’s it!  We’re done with the class template definition.",
+      "en_html": "Next, we define our struct like usual, except we can use our template type (<code>T</code>) wherever we want a templated type that will be replaced with a real type later.  That’s it!  We’re done with the class template definition.",
+      "zh_html": "接着，像往常一样定义结构体，只不过在需要用真实类型替换的地方使用我们的模板类型（<code>T</code>）。就是这样！类模板定义完成了。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 59,
+      "en_text": "Inside main, we can instantiate Pair objects using whatever types we desire.  First, we instantiate an object of type Pair<int> .  Because a type definition for Pair<int> doesn’t exist yet, the compiler uses the class template to instantiate a struct type definition named Pair<int> , where all occurrences of template type T are replaced by type int .",
+      "en_html": "Inside main, we can instantiate <code>Pair</code> objects using whatever types we desire.  First, we instantiate an object of type <code>Pair&lt;int&gt;</code>.  Because a type definition for <code>Pair&lt;int&gt;</code> doesn’t exist yet, the compiler uses the class template to instantiate a struct type definition named <code>Pair&lt;int&gt;</code>, where all occurrences of template type <code>T</code> are replaced by type <code>int</code>.",
+      "zh_html": "在 main 中，我们可以使用任意想要的类型来实例化 <code>Pair</code> 对象。首先，我们实例化一个 <code>Pair&lt;int&gt;</code> 类型的对象。由于 <code>Pair&lt;int&gt;</code> 的类型定义尚不存在，编译器会使用类模板实例化出一个名为 <code>Pair&lt;int&gt;</code> 的结构体类型定义，其中所有出现模板类型 <code>T</code> 的地方都被替换为类型 <code>int</code>。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Next, we instantiate an object of type Pair<double> , which instantiates a struct type definition named Pair<double> where T is replaced by double .  For p3 , Pair<double> has already been instantiated, so the compiler will use the prior type definition.",
+      "en_html": "Next, we instantiate an object of type <code>Pair&lt;double&gt;</code>, which instantiates a struct type definition named <code>Pair&lt;double&gt;</code> where <code>T</code> is replaced by <code>double</code>.  For <code>p3</code>, <code>Pair&lt;double&gt;</code> has already been instantiated, so the compiler will use the prior type definition.",
+      "zh_html": "接着，我们实例化一个 <code>Pair&lt;double&gt;</code> 类型的对象，这会实例化出一个名为 <code>Pair&lt;double&gt;</code> 的结构体类型定义，其中 <code>T</code> 被替换为 <code>double</code>。对于 <code>p3</code>，由于 <code>Pair&lt;double&gt;</code> 已经被实例化过了，编译器会直接复用先前的类型定义。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Here’s the same example as above, showing what the compiler actually compiles after all template instantiations are done:",
+      "en_html": "Here’s the same example as above, showing what the compiler actually compiles after all template instantiations are done:",
+      "zh_html": "下面展示的是与上面相同的例子在所有模板实例化完成之后编译器实际编译的代码："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 13,
+      "en_text": "You can compile this example directly and see that it works as expected!",
+      "en_html": "You can compile this example directly and see that it works as expected!",
+      "zh_html": "你可以直接编译这个例子，看看它是否按预期工作！"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 33,
+      "en_text": "The above example makes use of a feature called class template specialization (covered in future lesson 26.4 -- Class template specialization ).  Knowledge of how this feature works is not required at this point.",
+      "en_html": "The above example makes use of a feature called class template specialization (covered in future lesson <a href=\"cpp-tutorial__class-template-specialization.html\">26.4 -- Class template specialization</a>).  Knowledge of how this feature works is not required at this point.\n",
+      "zh_html": "上面的例子用到了称为类模板特化（class template specialization）的特性（在后续 <a href=\"cpp-tutorial__class-template-specialization.html\">26.4 -- 类模板特化</a> 一课中讲解）。现阶段并不要求理解该特性的工作原理。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Using our class template in a function",
+      "en_html": "Using our class template in a function",
+      "zh_html": "在函数中使用我们的类模板"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 39,
+      "en_text": "Now let’s return to the challenge of making our max() function work with different types.  Because the compiler treats Pair<int> and Pair<double> as separate types, we could use overloaded functions that are differentiated by parameter type:",
+      "en_html": "Now let’s return to the challenge of making our <code>max()</code> function work with different types.  Because the compiler treats <code>Pair&lt;int&gt;</code> and <code>Pair&lt;double&gt;</code> as separate types, we could use overloaded functions that are differentiated by parameter type:",
+      "zh_html": "现在回到让 <code>max()</code> 函数支持不同类型的问题。由于编译器将 <code>Pair&lt;int&gt;</code> 和 <code>Pair&lt;double&gt;</code> 视为不同的类型，我们可以按形参类型区分来编写重载函数："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 58,
+      "en_text": "While this compiles, it doesn’t solve the redundancy problem.  What we really want is a function that can take a pair of any type.  In other words, we want a function that takes a parameter of type Pair<T> , where T is a template type parameter.  And that means we need a function template for this job!",
+      "en_html": "While this compiles, it doesn’t solve the redundancy problem.  What we really want is a function that can take a pair of any type.  In other words, we want a function that takes a parameter of type <code>Pair&lt;T&gt;</code>, where T is a template type parameter.  And that means we need a function template for this job!",
+      "zh_html": "虽然这能通过编译，但并没有解决冗余问题。我们真正想要的是一个能接收任意类型配对的函数——换句话说，我们想要一个接收 <code>Pair&lt;T&gt;</code> 类型形参的函数，其中 T 是一个类型模板形参。这意味着我们需要为此编写一个函数模板！"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Here’s a full example, with max() being implemented as a function template:",
+      "en_html": "Here’s a full example, with <code>max()</code> being implemented as a function template:",
+      "zh_html": "下面是一个完整示例，其中 <code>max()</code> 被实现为函数模板："
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 60,
+      "en_text": "The max() function template is pretty straightforward.  Because we want to pass in a Pair<T> , we need the compiler to understand what T is.  Therefore, we need to start our function with a template parameter declaration that defines template type T.  We can then use T as both our return type, and as the template type for Pair<T> .",
+      "en_html": "The <code>max()</code> function template is pretty straightforward.  Because we want to pass in a <code>Pair&lt;T&gt;</code>, we need the compiler to understand what <code>T</code> is.  Therefore, we need to start our function with a template parameter declaration that defines template type T.  We can then use <code>T</code> as both our return type, and as the template type for <code>Pair&lt;T&gt;</code>.",
+      "zh_html": "<code>max()</code> 函数模板非常直观。由于我们要传入一个 <code>Pair&lt;T&gt;</code>，我们需要让编译器知道 <code>T</code> 是什么。因此，我们需要在函数开头写一个模板形参声明来定义模板类型 T。然后我们就可以同时将 <code>T</code> 用作返回类型以及 <code>Pair&lt;T&gt;</code> 的模板类型。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 47,
+      "en_text": "When the max() function is called with a Pair<int> argument, the compiler will instantiate the function int max<int>(Pair<int>) from the function template, where template type T is replaced with int .  The following snippet shows what the compiler actually instantiates in such a case:",
+      "en_html": "When the <code>max()</code> function is called with a <code>Pair&lt;int&gt;</code> argument, the compiler will instantiate the function <code>int max&lt;int&gt;(Pair&lt;int&gt;)</code> from the function template, where template type <code>T</code> is replaced with <code>int</code>.  The following snippet shows what the compiler actually instantiates in such a case:",
+      "zh_html": "当用 <code>Pair&lt;int&gt;</code> 实参调用 <code>max()</code> 函数时，编译器会根据函数模板实例化出函数 <code>int max&lt;int&gt;(Pair&lt;int&gt;)</code>，其中模板类型 <code>T</code> 被替换为 <code>int</code>。下面的代码片段展示了编译器在这种情况下实际实例化的结果："
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 49,
+      "en_text": "As with all calls to a function template, we can either be explicit about the template type argument (e.g. max<int>(p1) ) or we can be implicit (e.g. max(p2) ) and let the compiler use template argument deduction to determine what the template type argument should be.",
+      "en_html": "As with all calls to a function template, we can either be explicit about the template type argument (e.g. <code>max&lt;int&gt;(p1)</code>) or we can be implicit (e.g. <code>max(p2)</code>) and let the compiler use template argument deduction to determine what the template type argument should be.",
+      "zh_html": "与所有函数模板调用一样，我们既可以显式指定模板类型实参（例如 <code>max&lt;int&gt;(p1)</code>），也可以隐式调用（例如 <code>max(p2)</code>），让编译器使用模板实参推导来确定模板类型实参。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Class templates with template type and non-template type members",
+      "en_html": "Class templates with template type and non-template type members",
+      "zh_html": "同时包含模板类型成员和非模板类型成员的类模板"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Class templates can have some members using a template type and other members using a normal (non-template) type.  For example:",
+      "en_html": "Class templates can have some members using a template type and other members using a normal (non-template) type.  For example:",
+      "zh_html": "类模板可以一部分成员使用模板类型，另一部分成员使用普通（非模板）类型。例如："
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 23,
+      "en_text": "This works exactly like you’d expect: first will be whatever the template type T is, and second will always be an int .",
+      "en_html": "This works exactly like you’d expect: <code>first</code> will be whatever the template type <code>T</code> is, and <code>second</code> will always be an <code>int</code>.",
+      "zh_html": "这完全符合你的预期：<code>first</code> 将是模板类型 <code>T</code> 所代表的任意类型，而 <code>second</code> 始终是 <code>int</code>。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Class templates with multiple template types",
+      "en_html": "Class templates with multiple template types",
+      "zh_html": "拥有多个模板类型的类模板"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Class templates can also have multiple template types.  For example, if we wanted the two members of our Pair class to be able to have different types, we can define our Pair class template with two template types:",
+      "en_html": "Class templates can also have multiple template types.  For example, if we wanted the two members of our <code>Pair</code> class to be able to have different types, we can define our <code>Pair</code> class template with two template types:",
+      "zh_html": "类模板也可以拥有多个模板类型。例如，如果我们希望 <code>Pair</code> 类的两个成员能够拥有不同的类型，可以用两个模板类型来定义 <code>Pair</code> 类模板："
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 68,
+      "en_text": "To define multiple template types, in our template parameter declaration, we separate each of our desired template types with a comma.  In the above example we define two different template types, one named T , and one named U .  The actual template type arguments for T and U can be different (as in the case of p1 and p2 above) or the same (as in the case of p3 ).",
+      "en_html": "To define multiple template types, in our template parameter declaration, we separate each of our desired template types with a comma.  In the above example we define two different template types, one named <code>T</code>, and one named <code>U</code>.  The actual template type arguments for <code>T</code> and <code>U</code> can be different (as in the case of <code>p1</code> and <code>p2</code> above) or the same (as in the case of <code>p3</code>).",
+      "zh_html": "要定义多个模板类型，只需在模板形参声明中用逗号分隔每个所需的模板类型即可。在上面的例子中，我们定义了两个不同的模板类型，一个名为 <code>T</code>，另一个名为 <code>U</code>。<code>T</code> 和 <code>U</code> 的实际模板类型实参可以不同（如上面 <code>p1</code> 和 <code>p2</code> 的情况），也可以相同（如 <code>p3</code> 的情况）。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Making a function template work with more than one class type",
+      "en_html": "Making a function template work with more than one class type",
+      "zh_html": "让函数模板适用于多种类类型"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Consider the print() function template from the above example:",
+      "en_html": "Consider the <code>print()</code> function template from the above example:",
+      "zh_html": "考虑上面例子中的 <code>print()</code> 函数模板："
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 53,
+      "en_text": "Because we’ve explicitly defined the function parameter as a Pair<T, U> , only arguments of type Pair<T, U> (or those that can be converted to a Pair<T, U> ) will match.  This is ideal if we only want to be able to call our function with a Pair<T, U> argument.",
+      "en_html": "Because we’ve explicitly defined the function parameter as a <code>Pair&lt;T, U&gt;</code>, only arguments of type <code>Pair&lt;T, U&gt;</code> (or those that can be converted to a <code>Pair&lt;T, U&gt;</code>) will match.  This is ideal if we only want to be able to call our function with a <code>Pair&lt;T, U&gt;</code> argument.",
+      "zh_html": "由于我们将函数形参显式定义为 <code>Pair&lt;T, U&gt;</code>，因此只有类型为 <code>Pair&lt;T, U&gt;</code>（或能转换为 <code>Pair&lt;T, U&gt;</code>）的实参才能匹配。如果我们只希望函数能用 <code>Pair&lt;T, U&gt;</code> 实参调用，这就非常理想。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 35,
+      "en_text": "In some cases, we may write function templates that we want to use with any type that will successfully compile.  To do that, we simply use a type template parameter as the function parameter instead.",
+      "en_html": "In some cases, we may write function templates that we want to use with any type that will successfully compile.  To do that, we simply use a type template parameter as the function parameter instead.",
+      "zh_html": "但在某些情况下，我们可能希望编写一个能用于任何能够成功编译的类型的函数模板。为此，我们只需改用类型模板形参作为函数形参即可。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 66,
+      "en_text": "In the above example, we’ve rewritten print() so that it has only a single type template parameter ( T ), which will match any type.  The body of the function will compile successfully for any class type that has a first and second member.  We demonstrate this by calling print() with an object of type Pair<double, int> , and then again with an object of type Point .",
+      "en_html": "In the above example, we’ve rewritten <code>print()</code> so that it has only a single type template parameter (<code>T</code>), which will match any type.  The body of the function will compile successfully for any class type that has a <code>first</code> and <code>second</code> member.  We demonstrate this by calling <code>print()</code> with an object of type <code>Pair&lt;double, int&gt;</code>, and then again with an object of type <code>Point</code>.",
+      "zh_html": "在上面的例子中，我们重写了 <code>print()</code>，使其仅有一个类型模板形参（<code>T</code>），这将匹配任何类型。只要某个类类型拥有 <code>first</code> 和 <code>second</code> 成员，该函数体就能成功编译。我们分别用 <code>Pair&lt;double, int&gt;</code> 类型的对象和 <code>Point</code> 类型的对象调用 <code>print()</code> 演示了这一点。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 14,
+      "en_text": "There is one case that can be misleading.  Consider the following version of print() :",
+      "en_html": "There is one case that can be misleading.  Consider the following version of <code>print()</code>:",
+      "zh_html": "有一种情况可能会造成误导。考虑下面这个版本的 <code>print()</code>："
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 110,
+      "en_text": "You might expect that this function will only match when called with a Pair class type argument.  But this version of print() is functionally identically to the prior version where the template parameter was named T , and will match with any type.  The issue here is that when we define Pair as a type template parameter, it shadows other uses of the name Pair within the global scope.  So within the function template, Pair refers to the template parameter Pair , not the class type Pair .  And since a type template parameter will match to any type, this Pair matches to any argument type, not just those of class type Pair !",
+      "en_html": "You might expect that this function will only match when called with a <code>Pair</code> class type argument.  But this version of <code>print()</code> is functionally identically to the prior version where the template parameter was named <code>T</code>, and will match with <em>any</em> type.  The issue here is that when we define <code>Pair</code> as a type template parameter, it shadows other uses of the name <code>Pair</code> within the global scope.  So within the function template, <code>Pair </code> refers to the template parameter <code>Pair</code>, not the class type <code>Pair</code>.  And since a type template parameter will match to any type, this <code>Pair</code> matches to any argument type, not just those of class type <code>Pair</code>!",
+      "zh_html": "你可能会以为这个函数只有在传入 <code>Pair</code> 类类型实参时才会匹配。但实际上，这个版本的 <code>print()</code> 在功能上与前面模板形参名为 <code>T</code> 的版本完全相同，它会匹配<em>任何</em>类型！问题在于，当我们将 <code>Pair</code> 定义为类型模板形参时，它会遮蔽全局作用域中对 <code>Pair</code> 名称的其他使用。因此在函数模板内部，<code>Pair </code> 指代的是模板形参 <code>Pair</code>，而不是类类型 <code>Pair</code>。而由于类型模板形参会匹配任意类型，这个 <code>Pair</code> 就会匹配任意实参类型，而不仅仅是类类型 <code>Pair</code>！"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 28,
+      "en_text": "This is a good reason to stick to simple template parameter names, such a T , U , N , as they are less likely to shadow a class type name.",
+      "en_html": "This is a good reason to stick to simple template parameter names, such a <code>T</code>, <code>U</code>, <code>N</code>, as they are less likely to shadow a class type name.",
+      "zh_html": "这正是一个很好的理由，说明我们应当坚持使用简单的模板形参名称，如 <code>T</code>、<code>U</code>、<code>N</code>，因为它们不太可能遮蔽类类型名。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 2,
+      "en_text": "std::pair",
+      "en_html": "std::pair",
+      "zh_html": "std::pair"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Because working with pairs of data is common, the C++ standard library contains a class template named std::pair (in the <utility> header) that is defined identically to the Pair class template with multiple template types in the preceding section.  In fact, we can swap out the pair struct we developed for std::pair :",
+      "en_html": "Because working with pairs of data is common, the C++ standard library contains a class template named <code>std::pair</code> (in the <code>&lt;utility&gt;</code> header) that is defined identically to the <code>Pair</code> class template with multiple template types in the preceding section.  In fact, we can swap out the <code>pair</code> struct we developed for <code>std::pair</code>:",
+      "zh_html": "由于处理成对的数据非常常见，C++ 标准库在 <code>&lt;utility&gt;</code> 头文件中提供了一个名为 <code>std::pair</code> 的类模板，其定义与上一节中带有多个模板类型的 <code>Pair</code> 类模板完全一致。事实上，我们可以直接用 <code>std::pair</code> 替换掉我们自己写的 <code>pair</code> 结构体："
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 27,
+      "en_text": "We developed our own Pair class in this lesson to show how things work, but in real code, you should favor std::pair over writing your own.",
+      "en_html": "We developed our own <code>Pair</code> class in this lesson to show how things work, but in real code, you should favor <code>std::pair</code> over writing your own.",
+      "zh_html": "我们在本课中自己开发 <code>Pair</code> 类是为了演示其工作原理，但在实际代码中，你应当优先使用 <code>std::pair</code>，而不是自己重复造轮子。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Using class templates in multiple files",
+      "en_html": "Using class templates in multiple files",
+      "zh_html": "在多个文件中使用类模板"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Just like function templates, class templates are typically defined in header files so they can be included into any code file that needs them.  Both template definitions and type definitions are exempt from the one-definition rule, so this won’t cause problems:",
+      "en_html": "Just like function templates, class templates are typically defined in header files so they can be included into any code file that needs them.  Both template definitions and type definitions are exempt from the one-definition rule, so this won’t cause problems:",
+      "zh_html": "就像函数模板一样，类模板通常定义在头文件中，以便被任何需要它的代码文件包含。模板定义和类型定义都豁免于单一定义规则（ODR），因此这不会引发问题："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 2,
+      "en_text": "pair.h:",
+      "en_html": "pair.h:",
+      "zh_html": "pair.h："
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 2,
+      "en_text": "foo.cpp:",
+      "en_html": "foo.cpp:",
+      "zh_html": "foo.cpp："
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b59",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b60",
+      "tag": "div",
+      "words": 10,
+      "en_text": "13.14 Class template argument deduction (CTAD) and deduction guides",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">13.14</span>Class template argument deduction (CTAD) and deduction guides\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">13.14</span>类模板实参推导（CTAD）与推导指引\n      "
+    },
+    {
+      "id": "b61",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b62",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b63",
+      "tag": "div",
+      "words": 8,
+      "en_text": "13.12 Member selection with pointers and references",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">13.12</span>Member selection with pointers and references\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">13.12</span>使用指针与引用的成员选择\n      "
+    }
+  ]
+}

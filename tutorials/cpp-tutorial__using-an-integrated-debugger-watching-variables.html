@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3.8 — 使用集成调试器：监视变量 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/using-an-integrated-debugger-watching-variables/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">3.8 — 使用集成调试器：监视变量</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在前面的课程（<a href="cpp-tutorial__using-an-integrated-debugger-stepping.html">3.6 节——使用集成调试器：单步执行</a>和<a href="cpp-tutorial__using-an-integrated-debugger-running-and-breakpoints.html">3.7 节——使用集成调试器：运行和断点</a>）中，你学习了如何使用调试器观察程序的执行路径。然而，单步执行程序只是调试器有用之处的一半。调试器还允许你在单步执行代码时检查变量的值，而且完全不需要修改代码。</p>
+<p data-tx-id="b2">与前面的课程一样，这里的示例使用 Visual Studio。如果你使用其他 IDE 或调试器，命令名称可能略有不同，或者位于不同位置。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b3">注意（Warning）</p>
+<p data-tx-id="b4">如果你是返回继续学习，请确保项目使用 debug 构建配置编译，详情参见 <a href="cpp-tutorial__configuring-your-compiler-build-configurations.html">0.9 节——配置编译器：构建配置</a>。如果使用 release 配置编译项目，调试器功能可能无法正常工作。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">监视变量</p>
+<p data-tx-id="b6"><strong>监视变量（watching a variable）</strong>是在程序以调试模式执行时检查变量值的过程。大多数调试器提供几种方法来完成此操作。</p>
+<p data-tx-id="b7">让我们看一个示例程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	int x{ 1 };
+	std::cout &lt;&lt; x &lt;&lt; ' ';
+
+	x = x + 2;
+	std::cout &lt;&lt; x &lt;&lt; ' ';
+
+	x = x + 3;
+	std::cout &lt;&lt; x &lt;&lt; ' ';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b8">这是一个相当简单的示例程序，它打印数字 1、3 和 6。</p>
+<p data-tx-id="b9">首先使用 <em>run to cursor</em> 运行到第 6 行。</p>
+<p data-tx-id="b10">此时变量 x 已经创建，并以值 1 初始化，因此检查 x 的值时，应该看到 1。</p>
+<p data-tx-id="b11">检查像 x 这样简单的变量的值，最容易的方法是将鼠标悬停在变量 x 上。一些现代调试器支持这种检查简单变量的方法，也是最直接的方法。</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b12">Code::Blocks 用户</p>
+<p data-tx-id="b13">如果使用 Code::Blocks，这个选项默认关闭，原因令人费解。让我们启用它。首先进入 <em>Settings menu &gt; Debugger…</em>，然后在 <em>GDB/CDB debugger node</em> 下选择 <em>Default</em> 配置，最后勾选标有 <em>Evaluate 表达式 under cursor</em> 的复选框。</p>
+</div>
+<p data-tx-id="b14">将鼠标指针悬停在第 6 行的变量 x 上，应该能看到类似下面的内容：</p>
+<p data-tx-id="b15">注意，你可以悬停在任何一个变量 x 上，不只是当前行上的那个。例如，如果悬停在第 12 行的 x 上，也会看到相同的值：</p>
+<p data-tx-id="b16">如果使用 Visual Studio，还可以使用 QuickWatch。用鼠标选中变量名称 x，然后从右键菜单选择“QuickWatch”。</p>
+<p data-tx-id="b17">这会打开一个包含变量当前值的子窗口：</p>
+<p data-tx-id="b18">如果打开了 QuickWatch，现在可以关闭它。</p>
+<p data-tx-id="b19">现在让我们在单步执行程序时观察这个变量的变化。选择两次 <em>step over</em>，或者使用 <em>run to cursor</em> 运行到第 9 行。变量 x 的值现在应该是 <em>3</em>。检查一下，确保确实如此！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-1" style="clear: both">监视窗口</p>
+<p data-tx-id="b21">如果想知道变量在某个时刻的值，使用鼠标悬停或 QuickWatch 方法检查是可以的，但它们不太适合观察运行代码时变量值的变化，因为你必须不断重新悬停或重新选择该变量。</p>
+<p data-tx-id="b22">为了解决这个问题，所有现代集成调试器都提供另一项功能，称为监视窗口。<strong>监视窗口（watch window）</strong>允许你添加想要持续检查的变量，在单步执行程序时，这些变量的值会更新。进入调试模式时监视窗口可能已经出现在屏幕上；如果没有，可以通过 IDE 的窗口命令打开，通常位于 View 或 Debug 菜单中。</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">Visual Studio 用户</p>
+<p data-tx-id="b24">在 Visual Studio 中，可以通过 <em>Debug menu &gt; Windows &gt; Watch &gt; Watch 1</em> 找到监视窗口。请注意，必须处于调试模式才能启用此选项，因此请先对程序使用 <em>step into</em>。</p>
+<p data-tx-id="b25">此窗口的位置可能不同，可以停靠在左侧、右侧或底部。通过将 <em>Watch 1</em> 选项卡拖到应用窗口的另一侧，可以改变其停靠位置。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b26">Code::Blocks 用户</p>
+<p data-tx-id="b27">在 Code::Blocks 中，可以通过 <em>Debug menu &gt; Debugging windows &gt; Watches</em> 找到监视窗口。它很可能以独立窗口显示，你可以拖动它将其停靠到主窗口中。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b28">VS Code 用户</p>
+<p data-tx-id="b29">在 VS Code 中，监视窗口会在调试模式下出现，停靠在左侧调用栈的上方。</p></div>
+<p data-tx-id="b30">现在你应该能看到类似下面的内容：</p>
+<p data-tx-id="b31">监视窗口可能已经有内容，也可能没有。</p>
+<p data-tx-id="b32">通常有两种不同的方法可以将变量添加到监视窗口：</p>
+<ol>
+<li data-tx-id="b33">打开监视窗口，在窗口最左侧一列输入想要监视的变量的名称。</li>
+<li data-tx-id="b34">在代码窗口中，右键单击想要监视的变量，然后选择 <em>Add Watch</em>（Visual Studio）或 <em>Watch x</em>（Code::Blocks，其中 x 替换为 variable 的名称）。</li>
+</ol>
+<p data-tx-id="b35">如果你尚未处于调试会话中，且程序的执行标记不在第 9 行，请启动新的调试会话，并使用 <em>run to cursor</em> 运行到第 9 行。</p>
+<p data-tx-id="b36">现在将变量“x”添加到监视列表中。你应该会看到：</p>
+<p data-tx-id="b37">现在选择两次 <em>step over</em>，或使用 <em>run to cursor</em> 运行到第 12 行，应该能看到 <em>x</em> 的值从 <em>3</em> 变为 <em>6</em>。</p>
+<p data-tx-id="b38">超出作用域的变量（例如已返回调用者的函数中的局部 variable）会保留在监视窗口中，但通常会被标记为“not available”，也可能显示最后一次已知值并以灰色呈现。如果该变量重新进入作用域（例如再次调用函数），它的值就会重新显示。因此，即使变量已超出作用域，也可以将其留在监视窗口中。</p>
+<p data-tx-id="b39">在单步执行程序时，使用监视是观察变量值随时间变化的最佳方法。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b40" id="sec-2" style="clear: both">在监视的变量上设置断点</p>
+<p data-tx-id="b41">一些调试器允许你在监视的变量上设置断点，而不是在代码行上设置。这样，每当该变量的值发生变化时，程序就会停止执行。</p>
+<p data-tx-id="b42">例如，在上面程序的变量 <code>x</code> 上设置这种断点，会使调试器在执行第 8 行和第 11 行后停止，因为这两行改变了 <code>x</code> 的值。</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b43">Visual Studio 用户</p>
+<p data-tx-id="b44">在 Visual Studio 中，确保正在监视该变量。接下来对程序使用 <em>step into</em> 并转到监视窗口。右键单击该变量，选择“Break when value changes”。</p>
+<p data-tx-id="b45">每次启动调试会话时，都需要重新启用“Break when value changes”。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-3" style="clear: both">监视窗口也可以对表达式求值</p>
+<p data-tx-id="b47">监视窗口还允许你对简单的表达式求值。如果尚未运行到第 12 行，请使用 <em>run to cursor</em> 到达该行。然后尝试在监视窗口输入 <em>x + 2</em>，看看会发生什么；求值结果应该是 8。</p>
+<p data-tx-id="b48">你还可以选中代码中的表达式，然后通过悬停检查其值，或使用右键上下文菜单将其添加到监视窗口。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">注意（Warning）</p>
+<p data-tx-id="b50">被监视的表达式中的 identifier 会使用其当前值求值。如果想知道代码中某个表达式的实际求值结果，请先使用 <em>run to cursor</em> 到达该处，确保所有 identifier 都具有正确的值。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b51" id="sec-4" style="clear: both">局部变量监视</p>
+<p data-tx-id="b52">调试时经常需要检查函数内部局部变量的值，因此许多调试器提供了某种方式，快速监视作用域内<em>所有</em>局部变量的值。</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b53">Visual Studio 用户</p>
+<p data-tx-id="b54">在 Visual Studio 中，可以在 <em>Locals</em> 窗口查看所有局部变量的值。该窗口位于 <em>Debug menu &gt; Windows &gt; Locals</em>。注意，必须处于调试会话中才能激活此窗口。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b55">Code::Blocks 用户</p>
+<p data-tx-id="b56">在 Code::Blocks 中，这项功能集成在 <em>Watch</em> 窗口的 <em>Locals</em> 节点下。如果没有看到任何内容，可能是确实没有局部变量，也可能需要展开该节点。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b57">VS Code 用户</p>
+<p data-tx-id="b58">在 VS Code 中，可以在调试模式下停靠在左侧的 <em>变量</em> 区域找到局部变量的值。你可能需要展开 <em>Locals</em> 节点。</p></div>
+<p data-tx-id="b59">如果只是想监视局部变量的值，请先检查 <em>locals</em> 窗口，它应该已经在那里。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__using-an-integrated-debugger-the-call-stack.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b60">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b61"><span class="nav-button-lesson-number">3.9</span>使用集成调试器：调用栈</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__using-an-integrated-debugger-running-and-breakpoints.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b63">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b64"><span class="nav-button-lesson-number">3.7</span>使用集成调试器：运行和断点</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

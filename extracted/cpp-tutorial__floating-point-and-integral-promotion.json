@@ -1,0 +1,346 @@
+{
+  "filename": "cpp-tutorial__floating-point-and-integral-promotion.html",
+  "title": "10.2 — Floating-point and integral promotion",
+  "word_count": 1027,
+  "block_count": 42,
+  "translated_blocks": 42,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 6,
+      "en_text": "10.2 — Floating-point and integral promotion",
+      "en_html": "10.2 — Floating-point and integral promotion",
+      "zh_html": "10.2 — 浮点数与整数提升"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 39,
+      "en_text": "In lesson 4.3 -- Object sizes and the sizeof operator , we noted that C++ has minimum size guarantees for each of the fundamental types.  However, the actual size of these types can vary based on the compiler and architecture.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__object-sizes-and-the-sizeof-operator.html\">4.3 -- Object sizes and the sizeof operator</a>, we noted that C++ has minimum size guarantees for each of the fundamental types.  However, the actual size of these types can vary based on the compiler and architecture.",
+      "zh_html": "在第 <a href=\"cpp-tutorial__object-sizes-and-the-sizeof-operator.html\">4.3 课——对象大小和 sizeof 运算符</a> 中，我们提到 C++ 对每种基础类型的最小大小都有保证。但这些类型的实际大小可能因编译器和架构而异。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 77,
+      "en_text": "This variability was allowed so that the int and double data types could be set to the size that maximizes performance on a given architecture.  For example, a 32-bit computer will typically be able to process 32-bits of data at a time.  In such cases, an int would likely be set to a width of 32-bits, since this is the “natural” size of the data that the CPU operates on (and likely to be the most performant).",
+      "en_html": "This variability was allowed so that the <code>int</code> and <code>double</code> data types could be set to the size that maximizes performance on a given architecture.  For example, a 32-bit computer will typically be able to process 32-bits of data at a time.  In such cases, an <code>int</code> would likely be set to a width of 32-bits, since this is the “natural” size of the data that the CPU operates on (and likely to be the most performant).",
+      "zh_html": "允许这种差异，是为了让 <code>int</code> 和 <code>double</code> 数据类型的大小能够设置为在给定架构上性能最佳的大小。例如，32 位计算机通常一次能够处理 32 bit 数据。在这种情况下，<code>int</code> 很可能被设置为 32 bit 宽，因为这是 CPU 操作的数据的“自然”大小（也很可能有最佳性能）。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 2,
+      "en_text": "A reminder",
+      "en_html": "A reminder",
+      "zh_html": "提醒"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 33,
+      "en_text": "The number of bits a data type uses is called its width.  A wider data type is one that uses more bits, and a narrower data type is one that uses less bits.",
+      "en_html": "The number of bits a data type uses is called its width.  A wider data type is one that uses more bits, and a narrower data type is one that uses less bits.\n",
+      "zh_html": "数据类型使用的 bit 数称为其宽度。较宽的数据类型使用更多 bit，较窄的数据类型使用更少 bit。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 70,
+      "en_text": "But what happens when we want our 32-bit CPU to modify an 8-bit value (such as a char ) or a 16-bit value?  Some 32-bit processors (such as 32-bit x86 CPUs) can manipulate 8-bit or 16-bit values directly.  However, doing so is often slower than manipulating 32-bit values!  Other 32-bit CPUs (like 32-bit PowerPC CPUs), can only operate on 32-bit values, and additional tricks must be employed to manipulate narrower values.",
+      "en_html": "But what happens when we want our 32-bit CPU to modify an 8-bit value (such as a <code>char</code>) or a 16-bit value?  Some 32-bit processors (such as 32-bit x86 CPUs) can manipulate 8-bit or 16-bit values directly.  However, doing so is often slower than manipulating 32-bit values!  Other 32-bit CPUs (like 32-bit PowerPC CPUs), can only operate on 32-bit values, and additional tricks must be employed to manipulate narrower values.",
+      "zh_html": "但如果希望 32 位 CPU 修改一个 8 bit 值（例如 <code>char</code>）或 16 bit 值，会发生什么？某些 32 位处理器（如 32 位 x86 CPU）可以直接操作 8 bit 或 16 bit 值，但这样做往往比操作 32 bit 值慢！其他 32 位 CPU（如 32 位 PowerPC CPU）只能操作 32 bit 值，必须使用额外技巧才能操作更窄的值。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Numeric promotion",
+      "en_html": "Numeric promotion",
+      "zh_html": "数值提升"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 44,
+      "en_text": "Because C++ is designed to be portable and performant across a wide range of architectures, the language designers did not want to assume a given CPU would be able to efficiently manipulate values that were narrower than the natural data size for that CPU.",
+      "en_html": "Because C++ is designed to be portable and performant across a wide range of architectures, the language designers did not want to assume a given CPU would be able to efficiently manipulate values that were narrower than the natural data size for that CPU.",
+      "zh_html": "由于 C++ 被设计为能在广泛的架构上兼顾可移植性和性能，语言设计者不希望假设某个 CPU 能够高效操作比其自然数据大小更窄的值。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 47,
+      "en_text": "To help address this challenge, C++ defines a category of type conversions informally called the numeric promotions .  A numeric promotion is the type conversion of certain narrower numeric types (such as a char ) to certain wider numeric types (typically int or double ) that can be processed efficiently.",
+      "en_html": "To help address this challenge, C++ defines a category of type conversions informally called the <code>numeric promotions</code>.  A <strong>numeric promotion</strong> is the type conversion of certain narrower numeric types (such as a <code>char</code>) to certain wider numeric types (typically <code>int</code> or <code>double</code>) that can be processed efficiently.",
+      "zh_html": "为帮助应对这一挑战，C++ 定义了一类非正式地称为 <code>numeric promotions</code> 的类型转换。<strong>数值提升（numeric promotion）</strong>是将某些较窄的数值类型（如 <code>char</code>）转换为某些可以高效处理的较宽数值类型（通常是 <code>int</code> 或 <code>double</code>）。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 31,
+      "en_text": "All numeric promotions are value-preserving.  A value-preserving conversion (also called a safe conversion ) is one where every possible source value can be converted into an equal value of the destination type.",
+      "en_html": "All numeric promotions are value-preserving.  A <strong>value-preserving conversion</strong> (also called a <strong>safe conversion</strong>) is one where every possible source value can be converted into an equal value of the destination type.",
+      "zh_html": "所有 numeric promotion 都保留值。<strong>保值转换（value-preserving conversion）</strong>（也称为 <strong>safe 转换</strong>）是指每个可能的源值都能转换为目标类型中相等的值。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Because promotions are safe, the compiler will freely use numeric promotion as needed, and will not issue a warning when doing so.",
+      "en_html": "Because promotions are safe, the compiler will freely use numeric promotion as needed, and will not issue a warning when doing so.",
+      "zh_html": "由于 promotion 是安全的，编译器会根据需要自由使用 numeric promotion，且不会因此发出警告。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Numeric promotion reduces redundancy",
+      "en_html": "Numeric promotion reduces redundancy",
+      "zh_html": "数值提升减少重复代码"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Numeric promotion solves another problem as well.  Consider the case where you wanted to write a function to print a value of type int :",
+      "en_html": "Numeric promotion solves another problem as well.  Consider the case where you wanted to write a function to print a value of type <code>int</code>:",
+      "zh_html": "numeric promotion 还解决了另一个问题。假设你想编写一个函数来打印 <code>int</code> 类型的值："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 71,
+      "en_text": "While this is straightforward, what happens if we want to also be able to print a value of type short , or type char ?  If type conversions did not exist, we’d have to write a different print function for short and another one for char .  And don’t forget another version for unsigned char , signed char , unsigned short , wchar_t , char8_t , char16_t , and char32_t !  You can see how this quickly becomes unmanageable.",
+      "en_html": "While this is straightforward, what happens if we want to also be able to print a value of type <code>short</code>, or type <code>char</code>?  If type conversions did not exist, we’d have to write a different print function for <code>short</code> and another one for <code>char</code>.  And don’t forget another version for <code>unsigned char</code>, <code>signed char</code>, <code>unsigned short</code>, <code>wchar_t</code>, <code>char8_t</code>, <code>char16_t</code>, and <code>char32_t</code>!  You can see how this quickly becomes unmanageable.",
+      "zh_html": "虽然这很直接，但如果我们还希望能够打印 <code>short</code> 或 <code>char</code> 类型的值呢？如果不存在类型转换，就必须分别为 <code>short</code> 和 <code>char</code> 编写不同的打印函数。别忘了还需要为 <code>unsigned char</code>、<code>signed char</code>、<code>unsigned short</code>、<code>wchar_t</code>、<code>char8_t</code>、<code>char16_t</code> 和 <code>char32_t</code> 各编写一个版本！可见事情很快就会变得难以管理。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 48,
+      "en_text": "Numeric promotion comes to the rescue here: we can write functions that have int and/or double parameters (such as the printInt() function above).  That same code can then be called with arguments of types that can be numerically promoted to match the types of the function parameters.",
+      "en_html": "Numeric promotion comes to the rescue here: we can write functions that have <code>int</code> and/or <code>double</code> parameters (such as the <code>printInt()</code> function above).  That same code can then be called with arguments of types that can be numerically promoted to match the types of the function parameters.",
+      "zh_html": "numeric promotion 在这里发挥了作用：我们可以编写接受 <code>int</code> 和（或）<code>double</code> 参数的函数（如上面的 <code>printInt()</code> 函数）。随后，可以使用能够通过 numeric promotion 匹配函数参数类型的实参来调用同一段代码。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Numeric promotion categories",
+      "en_html": "Numeric promotion categories",
+      "zh_html": "数值提升的类别"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 28,
+      "en_text": "The numeric promotion rules are divided into two subcategories: integral promotions and floating point promotions .  Only the conversions listed in these categories are considered to be numeric promotions.",
+      "en_html": "The numeric promotion rules are divided into two subcategories: <code>integral promotions</code> and <code>floating point promotions</code>.  Only the conversions listed in these categories are considered to be numeric promotions.",
+      "zh_html": "numeric promotion 规则分为两个子类：<code>integral promotions</code> 和 <code>floating point promotions</code>。只有列在这两个类别中的转换才被视为 numeric promotion。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Floating point promotions",
+      "en_html": "Floating point promotions",
+      "zh_html": "浮点提升"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 7,
+      "en_text": "We’ll start with the easier one.",
+      "en_html": "We’ll start with the easier one.",
+      "zh_html": "先从较简单的一类开始。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Using the floating point promotion rules, a value of type float can be converted to a value of type double .",
+      "en_html": "Using the <strong>floating point promotion</strong> rules, a value of type <code>float</code> can be converted to a value of type <code>double</code>.",
+      "zh_html": "根据 <strong>浮点 promotion</strong> 规则，<code>float</code> 类型的值可以转换为 <code>double</code> 类型的值。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 23,
+      "en_text": "This means we can write a function that takes a double and then call it with either a double or a float value:",
+      "en_html": "This means we can write a function that takes a <code>double</code> and then call it with either a <code>double</code> or a <code>float</code> value:",
+      "zh_html": "这意味着我们可以编写一个接受 <code>double</code> 的函数，然后使用 <code>double</code> 或 <code>float</code> 值调用它："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 29,
+      "en_text": "In the second call to printDouble() , the float literal 4.0f is promoted into a double , so that the type of argument matches the type of the function parameter.",
+      "en_html": "In the second call to <code>printDouble()</code>, the <code>float</code> literal <code>4.0f</code> is promoted into a <code>double</code>, so that the type of argument matches the type of the function parameter.",
+      "zh_html": "在第二次调用 <code>printDouble()</code> 时，<code>float</code> 字面量 <code>4.0f</code> 被提升为 <code>double</code>，使实参类型与函数参数类型匹配。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Integral promotions",
+      "en_html": "Integral promotions",
+      "zh_html": "整数提升"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 7,
+      "en_text": "The integral promotion rules are more complicated.",
+      "en_html": "The integral promotion rules are more complicated.",
+      "zh_html": "integral promotion 的规则更复杂。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Using the integral promotion rules, the following conversions can be made:",
+      "en_html": "Using the <strong>integral promotion</strong> rules, the following conversions can be made:",
+      "zh_html": "根据 <strong>integral promotion</strong> 规则，可以进行以下转换："
+    },
+    {
+      "id": "b25",
+      "tag": "li",
+      "words": 10,
+      "en_text": "signed char or signed short can be converted to int.",
+      "en_html": "signed char or signed short can be converted to int.",
+      "zh_html": "signed char 或 signed short 可以转换为 int。"
+    },
+    {
+      "id": "b26",
+      "tag": "li",
+      "words": 25,
+      "en_text": "unsigned char, char8_t, and unsigned short can be converted to int if int can hold the entire range of the type, or unsigned int otherwise.",
+      "en_html": "unsigned char, char8_t, and unsigned short can be converted to int if int can hold the entire range of the type, or unsigned int otherwise.",
+      "zh_html": "如果 int 能表示该类型的整个范围，unsigned char、char8_t 和 unsigned short 可以转换为 int；否则转换为 unsigned int。"
+    },
+    {
+      "id": "b27",
+      "tag": "li",
+      "words": 28,
+      "en_text": "If char is signed by default, it follows the signed char conversion rules above.  If it is unsigned by default, it follows the unsigned char conversion rules above.",
+      "en_html": "If char is signed by default, it follows the signed char conversion rules above.  If it is unsigned by default, it follows the unsigned char conversion rules above.",
+      "zh_html": "如果 char 默认是 signed，则遵循上述 signed char 的转换规则。如果默认是 unsigned，则遵循上述 unsigned char 的转换规则。"
+    },
+    {
+      "id": "b28",
+      "tag": "li",
+      "words": 14,
+      "en_text": "bool can be converted to int, with false becoming 0 and true becoming 1.",
+      "en_html": "bool can be converted to int, with false becoming 0 and true becoming 1.",
+      "zh_html": "bool 可以转换为 int，其中 false 变为 0，true 变为 1。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Assuming an 8 bit byte and an int size of 4 bytes or larger (which is typical these days), the above basically means that bool , char , signed char , unsigned char , signed short , and unsigned short all get promoted to int .",
+      "en_html": "Assuming an 8 bit byte and an <code>int</code> size of 4 bytes or larger (which is typical these days), the above basically means that <code>bool</code>, <code>char</code>, <code>signed char</code>, <code>unsigned char</code>, <code>signed short</code>, and <code>unsigned short</code> all get promoted to <code>int</code>.",
+      "zh_html": "假设一个字节为 8 bit，且 <code>int</code> 大小为 4 字节或更大（如今通常如此），上述规则基本意味着 <code>bool</code>、<code>char</code>、<code>signed char</code>、<code>unsigned char</code>、<code>signed short</code> 和 <code>unsigned short</code> 都会被提升为 <code>int</code>。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 27,
+      "en_text": "There are a few other integral promotion rules that are used less often.  These can be found at https://en.cppreference.com/w/cpp/language/implicit_conversion#Integral_promotion .",
+      "en_html": "There are a few other integral promotion rules that are used less often.  These can be found at <a href=\"https://en.cppreference.com/w/cpp/language/implicit_conversion#Integral_promotion\">https://en.cppreference.com/w/cpp/language/implicit_conversion#Integral_promotion</a>.",
+      "zh_html": "还有一些使用较少的 integral promotion 规则，可以在 <a href=\"https://en.cppreference.com/w/cpp/language/implicit_conversion#Integral_promotion\">https://en.cppreference.com/w/cpp/language/implicit_conversion#Integral_promotion</a> 查阅。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 27,
+      "en_text": "In most cases, this lets us write a function taking an int parameter, and then use it with a wide variety of other integral types.  For example:",
+      "en_html": "In most cases, this lets us write a function taking an <code>int</code> parameter, and then use it with a wide variety of other integral types.  For example:",
+      "zh_html": "多数情况下，这让我们可以编写一个接受 <code>int</code> 参数的函数，然后用多种其他整数类型调用它。例如："
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 36,
+      "en_text": "There are two things worth noting here.  First, on some architectures (e.g. with 2 byte ints) it is possible for some of the unsigned integral types to be promoted to unsigned int rather than int .",
+      "en_html": "There are two things worth noting here.  First, on some architectures (e.g. with 2 byte ints) it is possible for some of the unsigned integral types to be promoted to <code>unsigned int</code> rather than <code>int</code>.  ",
+      "zh_html": "这里有两点值得注意。首先，在某些架构上（例如 int 为 2 字节），某些 unsigned 整数类型可能提升为 <code>unsigned int</code> 而不是 <code>int</code>。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 37,
+      "en_text": "Second, some narrower unsigned types (such as unsigned char ) may be promoted to larger signed types (such as int ).  So while integral promotion is value-preserving, it does not necessarily preserve the signedness (signed/unsigned) of the type.",
+      "en_html": "Second, some narrower unsigned types (such as <code>unsigned char</code>) may be promoted to larger signed types (such as <code>int</code>).  So while integral promotion is value-preserving, it does not necessarily preserve the signedness (signed/unsigned) of the type.",
+      "zh_html": "其次，某些较窄的 unsigned 类型（如 <code>unsigned char</code>）可能提升为较大的 signed 类型（如 <code>int</code>）。因此，integral promotion 虽然保留值，但不一定保留类型的有符号性（signed/unsigned）。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Not all widening conversions are numeric promotions",
+      "en_html": "Not all widening conversions are numeric promotions",
+      "zh_html": "并非所有拓宽转换都是 numeric promotion"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 61,
+      "en_text": "Some widening type conversions (such as char to short , or int to long ) are not considered to be numeric promotions in C++ (they are numeric conversions , which we’ll cover shortly in lesson 10.3 -- Numeric conversions ).  This is because such conversions do not assist in the goal of converting smaller types to larger types that can be processed more efficiently.",
+      "en_html": "Some widening type conversions (such as <code>char</code> to <code>short</code>, or <code>int</code> to <code>long</code>) are not considered to be numeric promotions in C++ (they are <code>numeric conversions</code>, which we’ll cover shortly in lesson <a href=\"cpp-tutorial__numeric-conversions.html\">10.3 -- Numeric conversions</a>).  This is because such conversions do not assist in the goal of converting smaller types to larger types that can be processed more efficiently.",
+      "zh_html": "在 C++ 中，某些拓宽类型转换（如 <code>char</code> 到 <code>short</code> 或 <code>int</code> 到 <code>long</code>）不被视为 numeric promotion（它们属于 <code>numeric conversions</code>，我们将在接下来的第 <a href=\"cpp-tutorial__numeric-conversions.html\">10.3 课——数值转换</a> 中介绍）。这是因为这些转换无助于实现将较小类型转换为能更高效处理的较大类型这一目标。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 44,
+      "en_text": "The distinction is mostly academic.  However, in certain cases, the compiler will favor numeric promotions over numeric conversions.  We’ll see examples where this makes a difference when we cover function overload resolution (in upcoming lesson 11.3 -- Function overload resolution and ambiguous matches ).",
+      "en_html": "The distinction is mostly academic.  However, in certain cases, the compiler will favor numeric promotions over numeric conversions.  We’ll see examples where this makes a difference when we cover function overload resolution (in upcoming lesson <a href=\"cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html\">11.3 -- Function overload resolution and ambiguous matches</a>).",
+      "zh_html": "这一区别大多属于学术层面。但在某些情况下，编译器会优先选择 numeric promotion 而不是 numeric 转换。我们在后面的第 <a href=\"cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html\">11.3 课——函数重载决议与有歧义的匹配</a> 中介绍函数重载决议时，会看到这一点产生影响的例子。"
+    },
+    {
+      "id": "b37",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b38",
+      "tag": "div",
+      "words": 4,
+      "en_text": "10.3 Numeric conversions",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">10.3</span>Numeric conversions\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">10.3</span>数值转换"
+    },
+    {
+      "id": "b39",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b40",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b41",
+      "tag": "div",
+      "words": 5,
+      "en_text": "10.1 Implicit type conversion",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">10.1</span>Implicit type conversion\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">10.1</span>隐式类型转换"
+    }
+  ]
+}

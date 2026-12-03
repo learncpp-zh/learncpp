@@ -1,0 +1,562 @@
+{
+  "filename": "cpp-tutorial__detecting-and-handling-errors.html",
+  "title": "9.4 — Detecting and handling errors",
+  "word_count": 1954,
+  "block_count": 69,
+  "translated_blocks": 69,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 6,
+      "en_text": "9.4 — Detecting and handling errors",
+      "en_html": "9.4 — Detecting and handling errors",
+      "zh_html": "9.4 — 错误的检测与处理"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 47,
+      "en_text": "In lesson 9.3 -- Common semantic errors in C++ , we covered many types of common C++ semantic errors that new C++ programmers run into with the language.  If an error is the result of a misused language feature or logic error, the error can simply be corrected.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__common-semantic-errors-in-c.html\">9.3 -- Common semantic errors in C++</a>, we covered many types of common C++ semantic errors that new C++ programmers run into with the language.  If an error is the result of a misused language feature or logic error, the error can simply be corrected.",
+      "zh_html": "在第 <a href=\"cpp-tutorial__common-semantic-errors-in-c.html\">9.3 课——C++ 中常见的语义错误</a> 中，我们介绍了 C++ 初学者使用该语言时会遇到的许多常见语义错误。如果错误源于误用语言特性或逻辑错误，只需修正错误即可。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 38,
+      "en_text": "But most errors in a program don’t occur as the result of inadvertently misusing language features -- rather, most errors occur due to faulty assumptions made by the programmer and/or a lack of proper error detection/handling.",
+      "en_html": "But most errors in a program don’t occur as the result of inadvertently misusing language features -- rather, most errors occur due to faulty assumptions made by the programmer and/or a lack of proper error detection/handling.",
+      "zh_html": "但程序中的大多数错误并不是由于无意中误用语言特性而发生的，而是由于程序员作出了错误的假设和（或）缺少适当的错误检测与处理。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 18,
+      "en_text": "For example, in a function designed to look up a grade for a student, you might have assumed:",
+      "en_html": "For example, in a function designed to look up a grade for a student, you might have assumed:",
+      "zh_html": "例如，在一个用于查询学生成绩的函数中，你可能假设："
+    },
+    {
+      "id": "b4",
+      "tag": "li",
+      "words": 7,
+      "en_text": "The student being looked up will exist.",
+      "en_html": "The student being looked up will exist.",
+      "zh_html": "被查询的学生一定存在。"
+    },
+    {
+      "id": "b5",
+      "tag": "li",
+      "words": 6,
+      "en_text": "All student names will be unique.",
+      "en_html": "All student names will be unique.",
+      "zh_html": "所有学生的名字都是唯一的。"
+    },
+    {
+      "id": "b6",
+      "tag": "li",
+      "words": 9,
+      "en_text": "The class uses letter grading (instead of pass/fail).",
+      "en_html": "The class uses letter grading (instead of pass/fail).",
+      "zh_html": "班级使用字母评分（而不是通过／不通过）。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 42,
+      "en_text": "What if any of these assumptions aren’t true?  If the programmer didn’t anticipate these cases, the program will likely malfunction or crash when such cases arise (usually at some point in the future, well after the function has been written).",
+      "en_html": "What if any of these assumptions aren’t true?  If the programmer didn’t anticipate these cases, the program will likely malfunction or crash when such cases arise (usually at some point in the future, well after the function has been written).",
+      "zh_html": "如果这些假设中有任何一项不成立，会发生什么？如果程序员没有预想到这些情况，程序在遇到它们时很可能出现故障或崩溃（通常发生在函数写完很久之后的某个时间）。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 10,
+      "en_text": "There are three key places where assumption errors typically occur:",
+      "en_html": "There are three key places where assumption errors typically occur:",
+      "zh_html": "假设错误通常发生在以下三个关键位置："
+    },
+    {
+      "id": "b9",
+      "tag": "li",
+      "words": 18,
+      "en_text": "When a function returns, the programmer may have assumed the called function was successful when it was not.",
+      "en_html": "When a function returns, the programmer may have assumed the called function was successful when it was not.",
+      "zh_html": "函数返回时，程序员可能假设被调用的函数执行成功了，实际上却没有。"
+    },
+    {
+      "id": "b10",
+      "tag": "li",
+      "words": 31,
+      "en_text": "When a program receives input (either from the user, or a file), the programmer may have assumed the input was in the correct format and semantically valid when it was not.",
+      "en_html": "When a program receives input (either from the user, or a file), the programmer may have assumed the input was in the correct format and semantically valid when it was not.",
+      "zh_html": "程序接收输入时（来自用户或文件），程序员可能假设输入格式正确且语义有效，实际上却不是。"
+    },
+    {
+      "id": "b11",
+      "tag": "li",
+      "words": 21,
+      "en_text": "When a function has been called, the programmer may have assumed the arguments would be semantically valid when they were not.",
+      "en_html": "When a function has been called, the programmer may have assumed the arguments would be semantically valid when they were not.",
+      "zh_html": "函数被调用时，程序员可能假设实参在语义上有效，实际上却不是。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 96,
+      "en_text": "Many new programmers write code and then only test the happy path : only the cases where there are no errors.  But you should also be planning for and testing your sad paths , where things can and will go wrong.  In lesson 3.10 -- Finding issues before they become problems , we defined defensive programming as the practice of trying to anticipate all of the ways software can be misused, either by end-users, or by developers (either the programmer themselves, or others).  Once you’ve anticipated (or discovered) some misuse, the next thing to do is handle it.",
+      "en_html": "Many new programmers write code and then only test the <strong>happy path</strong>: only the cases where there are no errors.  But you should also be planning for and testing your <strong>sad paths</strong>, where things can and will go wrong.  In lesson <a href=\"cpp-tutorial__finding-issues-before-they-become-problems.html\">3.10 -- Finding issues before they become problems</a>, we defined <strong>defensive programming</strong> as the practice of trying to anticipate all of the ways software can be misused, either by end-users, or by developers (either the programmer themselves, or others).  Once you’ve anticipated (or discovered) some misuse, the next thing to do is handle it.",
+      "zh_html": "许多新程序员编写代码后只测试 <strong>happy path</strong>：也就是没有错误的情况。但你也应该为可能出现问题的 <strong>sad path</strong> 制定计划并进行测试。在第 <a href=\"cpp-tutorial__finding-issues-before-they-become-problems.html\">3.10 课——在问题发生前发现隐患</a> 中，我们将 <strong>defensive programming</strong> 定义为尝试预见软件可能被最终用户或开发人员（程序员本人或其他人）误用的所有方式。一旦预见（或发现）某种误用，接下来就要处理它。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 43,
+      "en_text": "In this lesson, we’ll talk about error handling strategies (what to do when things go wrong) inside a function.  In the subsequent lessons, we’ll talk about validating user input, and then introduce a useful tool to help document and validate assumptions.",
+      "en_html": "In this lesson, we’ll talk about error handling strategies (what to do when things go wrong) inside a function.  In the subsequent lessons, we’ll talk about validating user input, and then introduce a useful tool to help document and validate assumptions.",
+      "zh_html": "本课将讨论函数内部的错误处理策略（即发生问题时该怎么做）。在后续课程中，我们会讨论如何验证用户输入，然后介绍一个有用的工具，帮助记录并验证假设。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Handling errors in functions",
+      "en_html": "Handling errors in functions",
+      "zh_html": "处理函数中的错误"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 48,
+      "en_text": "Functions may fail for any number of reasons -- the caller may have passed in an argument with an invalid value, or something may fail within the body of the function.  For example, a function that opens a file for reading might fail if the file cannot be found.",
+      "en_html": "Functions may fail for any number of reasons -- the caller may have passed in an argument with an invalid value, or something may fail within the body of the function.  For example, a function that opens a file for reading might fail if the file cannot be found.",
+      "zh_html": "函数可能因各种原因失败：调用方可能传入无效值作为实参，或函数体内部可能发生错误。例如，如果找不到文件，用于打开文件以供读取的函数就可能失败。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 39,
+      "en_text": "When this happens, you have quite a few options at your disposal.  There is no best way to handle an error -- it really depends on the nature of the problem and whether the problem can be fixed or not.",
+      "en_html": "When this happens, you have quite a few options at your disposal.  There is no best way to handle an error -- it really depends on the nature of the problem and whether the problem can be fixed or not.",
+      "zh_html": "发生这种情况时，你有不少选择。没有一种处理错误的最佳方法——具体取决于问题的性质，以及问题是否可以修复。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 9,
+      "en_text": "There are 4 general strategies that can be used:",
+      "en_html": "There are 4 general strategies that can be used:",
+      "zh_html": "一般来说有 4 种策略："
+    },
+    {
+      "id": "b18",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Handle the error within the function",
+      "en_html": "Handle the error within the function",
+      "zh_html": "在函数内部处理错误"
+    },
+    {
+      "id": "b19",
+      "tag": "li",
+      "words": 10,
+      "en_text": "Pass the error back to the caller to deal with",
+      "en_html": "Pass the error back to the caller to deal with",
+      "zh_html": "将错误传回调用方处理"
+    },
+    {
+      "id": "b20",
+      "tag": "li",
+      "words": 3,
+      "en_text": "Halt the program",
+      "en_html": "Halt the program",
+      "zh_html": "终止程序"
+    },
+    {
+      "id": "b21",
+      "tag": "li",
+      "words": 3,
+      "en_text": "Throw an exception",
+      "en_html": "Throw an exception",
+      "zh_html": "抛出异常"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Handling the error within the function",
+      "en_html": "Handling the error within the function",
+      "zh_html": "在函数内部处理错误"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 50,
+      "en_text": "If possible, the best strategy is to recover from the error in the same function in which the error occurred, so that the error can be contained and corrected without impacting any code outside the function.  There are two options here: retry until successful, or cancel the operation being executed.",
+      "en_html": "If possible, the best strategy is to recover from the error in the same function in which the error occurred, so that the error can be contained and corrected without impacting any code outside the function.  There are two options here: retry until successful, or cancel the operation being executed.",
+      "zh_html": "如果可能，最好的策略是在发生错误的同一个函数中恢复，以便在不影响函数外部代码的情况下限制并纠正错误。这里有两个选择：重试直到成功，或取消正在执行的操作。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 111,
+      "en_text": "If the error has occurred due to something outside of the program’s control, the program can retry until success is achieved.  For example, if the program requires an internet connection, and the user has lost their connection, the program may be able to display a warning and then use a loop to periodically recheck for internet connectivity.  Alternatively, if the user has entered invalid input, the program can ask the user to try again, and loop until the user is successful at entering valid input.  We’ll show examples of handling invalid input and using loops to retry in the next lesson ( 9.5 -- std::cin and handling invalid input ).",
+      "en_html": "If the error has occurred due to something outside of the program’s control, the program can retry until success is achieved.  For example, if the program requires an internet connection, and the user has lost their connection, the program may be able to display a warning and then use a loop to periodically recheck for internet connectivity.  Alternatively, if the user has entered invalid input, the program can ask the user to try again, and loop until the user is successful at entering valid input.  We’ll show examples of handling invalid input and using loops to retry in the next lesson (<a href=\"cpp-tutorial__stdcin-and-handling-invalid-input.html\">9.5 -- std::cin and handling invalid input</a>).",
+      "zh_html": "如果错误是由于程序无法控制的因素造成的，程序可以重试直到成功。例如，如果程序需要互联网连接，而用户断开了连接，程序可以显示警告，然后用循环定期重新检查网络连接。又如，如果用户输入无效，程序可以要求用户重试，并循环直到用户成功输入有效内容。下一课（<a href=\"cpp-tutorial__stdcin-and-handling-invalid-input.html\">9.5 — std::cin 与无效输入的处理</a>）会展示处理无效输入和使用循环重试的例子。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 16,
+      "en_text": "An alternate strategy is just to ignore the error and/or cancel the operation.  For example:",
+      "en_html": "An alternate strategy is just to ignore the error and/or cancel the operation.  For example:",
+      "zh_html": "另一种策略是直接忽略错误和（或）取消操作。例如："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 58,
+      "en_text": "In the above example, if the user passed in an invalid value for y , we just ignore the request to print the result of the division operation.  The primary challenge with doing this is that the caller or user have no way to identify that something went wrong.  In such case, printing an error message can be helpful:",
+      "en_html": "In the above example, if the user passed in an invalid value for <code>y</code>, we just ignore the request to print the result of the division operation.  The primary challenge with doing this is that the caller or user have no way to identify that something went wrong.  In such case, printing an error message can be helpful:",
+      "zh_html": "在上面的例子中，如果用户为 <code>y</code> 传入了无效值，我们就直接忽略打印除法结果的请求。这样做的主要问题是调用方或用户无法知道发生了错误。此时，打印错误信息可能会有帮助："
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 29,
+      "en_text": "However, if the calling function is expecting the called function to produce a return value or some useful side-effect, then just ignoring the error may not be an option.",
+      "en_html": "However, if the calling function is expecting the called function to produce a return value or some useful side-effect, then just ignoring the error may not be an option.",
+      "zh_html": "但如果调用函数期望被调用函数产生返回值或某种有用的副作用，那么直接忽略错误可能就不可行。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Passing errors back to the caller",
+      "en_html": "Passing errors back to the caller",
+      "zh_html": "将错误传回调用方"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 23,
+      "en_text": "In many cases, the error can’t reasonably be handled in the function that detects the error.  For example, consider the following function:",
+      "en_html": "In many cases, the error can’t reasonably be handled in the function that detects the error.  For example, consider the following function:",
+      "zh_html": "很多情况下，在检测到错误的函数中处理错误并不合理。例如，考虑以下函数："
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 61,
+      "en_text": "If y is 0 , what should we do?  We can’t just skip the program logic, because the function needs to return some value.  We shouldn’t ask the user to enter a new value for y because this is a calculation function, and introducing input routines into it may or may not be appropriate for the program calling this function.",
+      "en_html": "If <code>y</code> is <code>0</code>, what should we do?  We can’t just skip the program logic, because the function needs to return some value.  We shouldn’t ask the user to enter a new value for <code>y</code> because this is a calculation function, and introducing input routines into it may or may not be appropriate for the program calling this function.",
+      "zh_html": "如果 <code>y</code> 是 <code>0</code>，我们该怎么办？不能直接跳过程序逻辑，因为函数需要返回一个值。也不应要求用户为 <code>y</code> 输入新值，因为这是一个计算函数，而在其中引入输入例程不一定适合调用该函数的程序。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 28,
+      "en_text": "In such cases, the best option can be to pass the error back to the caller in hopes that the caller will be able to deal with it.",
+      "en_html": "In such cases, the best option can be to pass the error back to the caller in hopes that the caller will be able to deal with it.",
+      "zh_html": "在这种情况下，最好的选择可能是将错误传回调用方，希望调用方能够处理它。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 5,
+      "en_text": "How might we do that?",
+      "en_html": "How might we do that?",
+      "zh_html": "我们该怎么做呢？"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 25,
+      "en_text": "If the function has a void return type, it can be changed to return a bool that indicates success or failure.  For example, instead of:",
+      "en_html": "If the function has a <code>void</code> return type, it can be changed to return a <code>bool</code> that indicates success or failure.  For example, instead of:",
+      "zh_html": "如果函数的返回类型是 <code>void</code>，可以将其改为返回 <code>bool</code>，以表示成功或失败。例如，原来是："
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 4,
+      "en_text": "We can do this:",
+      "en_html": "We can do this:",
+      "zh_html": "可以改为："
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 18,
+      "en_text": "That way, the caller can check the return value to see if the function failed for some reason.",
+      "en_html": "That way, the caller can check the return value to see if the function failed for some reason.",
+      "zh_html": "这样，调用方就可以检查返回值，判断函数是否因某种原因失败。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 53,
+      "en_text": "If the function returns a normal value, things are a little more complicated.  In some cases, the full range of return values isn’t used.  In such cases, we can use a return value that wouldn’t otherwise be possible to occur normally to indicate an error.  For example, consider the following function:",
+      "en_html": "If the function returns a normal value, things are a little more complicated.  In some cases, the full range of return values isn’t used.  In such cases, we can use a return value that wouldn’t otherwise be possible to occur normally to indicate an error.  For example, consider the following function:",
+      "zh_html": "如果函数返回普通值，情况就稍微复杂一些。在某些情况下，返回值的完整范围并未被用到。此时可以用正常情况下不可能出现的返回值表示错误。例如，考虑以下函数："
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 20,
+      "en_text": "The reciprocal of some number x is defined as 1/x , and a number multiplied by its reciprocal equals 1.",
+      "en_html": "The reciprocal of some number <code>x</code> is defined as <code>1/x</code>, and a number multiplied by its reciprocal equals 1.",
+      "zh_html": "某个数 <code>x</code> 的倒数定义为 <code>1/x</code>，一个数乘以其倒数等于 1。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 72,
+      "en_text": "However, what happens if the user calls this function as reciprocal(0.0) ?  We get a divide by zero error and a program crash, so clearly we should protect against this case.  But this function must return a double value, so what value should we return?  It turns out that this function will never produce 0.0 as a legitimate result, so we can return 0.0 to indicate an error case.",
+      "en_html": "However, what happens if the user calls this function as <code>reciprocal(0.0)</code>?  We get a <code>divide by zero</code> error and a program crash, so clearly we should protect against this case.  But this function must return a double value, so what value should we return?  It turns out that this function will never produce <code>0.0</code> as a legitimate result, so we can return <code>0.0</code> to indicate an error case.",
+      "zh_html": "但是，如果用户以 <code>reciprocal(0.0)</code> 调用该函数，会发生什么？我们会遇到 <code>divide by zero</code> 错误并导致程序崩溃，因此显然应该防范这种情况。但函数必须返回一个 double 值，那么应该返回什么？事实证明，该函数永远不会将 <code>0.0</code> 作为合法结果，所以我们可以返回 <code>0.0</code> 来表示错误。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 79,
+      "en_text": "A sentinel value is a value that has some special meaning in the context of a function or algorithm.  In our reciprocal() function above, 0.0 is a sentinel value indicating that the function failed.  The caller can test the return value to see if it matches the sentinel value -- if so, then the caller knows the function failed.  While functions often return the sentinel value directly, returning a constant that describes the sentinel value can add additional readability.",
+      "en_html": "A <strong>sentinel value</strong> is a value that has some special meaning in the context of a function or algorithm.  In our <code>reciprocal()</code> function above, <code>0.0</code> is a sentinel value indicating that the function failed.  The caller can test the return value to see if it matches the sentinel value -- if so, then the caller knows the function failed.  While functions often return the sentinel value directly, returning a constant that describes the sentinel value can add additional readability.",
+      "zh_html": "<strong>sentinel value</strong>（哨兵值）是在函数或算法的上下文中具有某种特殊含义的值。在上面的 <code>reciprocal()</code> 函数中，<code>0.0</code> 是表示函数失败的 sentinel value。调用方可以检查返回值是否与该值匹配；如果匹配，就知道函数失败了。虽然函数通常直接返回 sentinel value，但返回一个描述该值的常量可以提高可读性。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 46,
+      "en_text": "However, if the full range of return values can be produced by the function, then using a sentinel value to indicate an error is problematic (because the caller would not be able to tell whether the return value is a valid value or an error value).",
+      "en_html": "However, if the full range of return values can be produced by the function, then using a sentinel value to indicate an error is problematic (because the caller would not be able to tell whether the return value is a valid value or an error value).",
+      "zh_html": "但是，如果函数可能产生完整范围内的所有返回值，那么使用 sentinel value 表示错误就有问题（因为调用方无法区分返回值是有效值还是错误值）。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 26,
+      "en_text": "In such a case, returning a std::optional (or std::expected ) would be a better choice.  We cover std::optional in lesson 12.15 -- std::optional .",
+      "en_html": "In such a case, returning a <code>std::optional</code> (or <code>std::expected</code>) would be a better choice.  We cover <code>std::optional</code> in lesson <a href=\"cpp-tutorial__stdoptional.html\">12.15 -- std::optional</a>.\n",
+      "zh_html": "此时，返回 <code>std::optional</code>（或 <code>std::expected</code>）是更好的选择。我们会在第 <a href=\"cpp-tutorial__stdoptional.html\">12.15 课——std::optional</a> 中介绍 <code>std::optional</code>。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Fatal errors",
+      "en_html": "Fatal errors",
+      "zh_html": "致命错误"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 104,
+      "en_text": "If the error is so bad that the program can not continue to operate properly, this is called a non-recoverable error (also called a fatal error ).  In such cases, the best thing to do is terminate the program.  If your code is in main() or a function called directly from main() , the best thing to do is let main() return a non-zero status code.  However, if you’re deep in some nested subfunction, it may not be convenient or possible to propagate the error all the way back to main() .  In such a case, a halt statement (such as std::exit() ) can be used.",
+      "en_html": "If the error is so bad that the program can not continue to operate properly, this is called a <strong>non-recoverable</strong> error (also called a <strong>fatal error</strong>).  In such cases, the best thing to do is terminate the program.  If your code is in <code>main()</code> or a function called directly from <code>main()</code>, the best thing to do is let <code>main()</code> return a non-zero status code.  However, if you’re deep in some nested subfunction, it may not be convenient or possible to propagate the error all the way back to <code>main()</code>.  In such a case, a <code>halt statement</code> (such as <code>std::exit()</code>) can be used.",
+      "zh_html": "如果错误严重到程序无法继续正常运行，则称为<strong>不可恢复错误（non-recoverable error）</strong>（也称为 <strong>fatal error</strong>，即致命错误）。此时最好的做法是终止程序。如果代码位于 <code>main()</code> 或由 <code>main()</code> 直接调用的函数中，最好的做法是让 <code>main()</code> 返回非零状态码。但如果代码位于多层嵌套的子函数深处，将错误一直传回 <code>main()</code> 可能不方便或不可能。此时可以使用 <code>halt statement</code>（如 <code>std::exit()</code>）。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Exceptions",
+      "en_html": "Exceptions",
+      "zh_html": "异常"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 43,
+      "en_text": "Because returning an error from a function back to the caller is complicated (and the many different ways to do so leads to inconsistency, and inconsistency leads to mistakes), C++ offers an entirely separate way to pass errors back to the caller: exceptions .",
+      "en_html": "Because returning an error from a function back to the caller is complicated (and the many different ways to do so leads to inconsistency, and inconsistency leads to mistakes), C++ offers an entirely separate way to pass errors back to the caller: <code>exceptions</code>.",
+      "zh_html": "由于将错误从函数返回给调用方比较复杂（而多种不同的做法会导致不一致，不一致又会导致错误），C++ 提供了一种完全独立的方式来将错误传回调用方：<code>exceptions</code>。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 93,
+      "en_text": "The basic idea is that when an error occurs, an exception is “thrown”. If the current function does not “catch” the error, the caller of the function has a chance to catch the error. If the caller does not catch the error, the caller’s caller has a chance to catch the error. The error progressively moves up the call stack until it is either caught and handled (at which point execution continues normally), or until main() fails to handle the error (at which point the program is terminated with an exception error).",
+      "en_html": "The basic idea is that when an error occurs, an exception is “thrown”. If the current function does not “catch” the error, the caller of the function has a chance to catch the error. If the caller does not catch the error, the caller’s caller has a chance to catch the error. The error progressively moves up the call stack until it is either caught and handled (at which point execution continues normally), or until main() fails to handle the error (at which point the program is terminated with an exception error).",
+      "zh_html": "基本思路是，发生错误时会“抛出”一个异常。如果当前函数没有“捕获”该错误，函数的调用方就有机会捕获它。如果调用方也没有捕获，调用方的调用方又有机会捕获。错误沿调用栈逐层向上传递，直到被捕获并处理（此时执行正常继续），或者直到 main() 未能处理该错误（此时程序因 exception 错误而终止）。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 11,
+      "en_text": "We cover exception handling in chapter 27 of this tutorial series.",
+      "en_html": "We cover exception handling in <a href=\"../index.html\">chapter 27</a> of this tutorial series.",
+      "zh_html": "我们在本教程系列的 <a href=\"../index.html\">第 27 章</a> 中介绍异常处理。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 10,
+      "en_text": "When to use std::cout vs std::cerr vs logging",
+      "en_html": "When to use <code>std::cout</code> vs <code>std::cerr</code> vs logging",
+      "zh_html": "何时使用 <code>std::cout</code>、<code>std::cerr</code> 或日志"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 33,
+      "en_text": "In lesson 3.4 -- Basic debugging tactics , we introduced std::cerr .  You may be wondering when (or whether) you should be using std::cerr vs std::cout vs logging to a text file.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__basic-debugging-tactics.html\">3.4 -- Basic debugging tactics</a>, we introduced <code>std::cerr</code>.  You may be wondering when (or whether) you should be using <code>std::cerr</code> vs <code>std::cout</code> vs logging to a text file.",
+      "zh_html": "在第 <a href=\"cpp-tutorial__basic-debugging-tactics.html\">3.4 课——基本调试技巧</a> 中，我们介绍了 <code>std::cerr</code>。你可能想知道何时应该（或是否应该）使用 <code>std::cerr</code>、<code>std::cout</code> 或将日志写入文本文件。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 38,
+      "en_text": "By default, both std::cout and std::cerr print text to the console.  However, modern OSes provide a way to redirect output streams to files, so that the output can be captured for review or automated processing later.",
+      "en_html": "By default, both <code>std::cout</code> and <code>std::cerr</code> print text to the console.  However, modern OSes provide a way to redirect output streams to files, so that the output can be captured for review or automated processing later.",
+      "zh_html": "默认情况下，<code>std::cout</code> 和 <code>std::cerr</code> 都会向控制台打印文本。但现代操作系统提供了将输出流重定向到文件的方法，以便捕获输出，供以后查看或自动处理。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 12,
+      "en_text": "For this discussion, it is useful to differentiate two types of applications:",
+      "en_html": "For this discussion, it is useful to differentiate two types of applications:",
+      "zh_html": "为了便于讨论，区分两种应用程序很有用："
+    },
+    {
+      "id": "b54",
+      "tag": "li",
+      "words": 24,
+      "en_text": "Interactive applications are those that the user will interact with after running.  Most standalone applications, like games and music apps, fall into this category.",
+      "en_html": "<strong>Interactive applications</strong> are those that the user will interact with after running.  Most standalone applications, like games and music apps, fall into this category.\n",
+      "zh_html": "<strong>交互式应用程序</strong>是用户运行后会与之交互的应用程序。大多数独立应用程序，如游戏和音乐应用，都属于这一类。"
+    },
+    {
+      "id": "b55",
+      "tag": "li",
+      "words": 25,
+      "en_text": "Non-interactive applications are applications that do not require user interaction to operate.  The output of these programs may be used as input for another application",
+      "en_html": "<strong>Non-interactive applications</strong> are applications that do not require user interaction to operate.  The output of these programs may be used as input for another application\n",
+      "zh_html": "<strong>非交互式应用程序</strong>运行时不需要用户交互。这些程序的输出可能用作另一个应用程序的输入。"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Within non-interactive applications, there are two types:",
+      "en_html": "Within non-interactive applications, there are two types:",
+      "zh_html": "非交互式应用程序又有两种："
+    },
+    {
+      "id": "b57",
+      "tag": "li",
+      "words": 45,
+      "en_text": "Tools are non-interactive applications that are typically launched in order to produce some immediate result, and then terminate after producing such a result.  An example of this is Unix’s grep command, which is a utility that searches text for lines that match some pattern.",
+      "en_html": "<strong>Tools</strong> are non-interactive applications that are typically launched in order to produce some immediate result, and then terminate after producing such a result.  An example of this is Unix’s grep command, which is a utility that searches text for lines that match some pattern.\n",
+      "zh_html": "<strong>工具</strong>是非交互式应用程序，通常为立即产生某个结果而启动，并在产生结果后终止。例如 Unix 的 grep 命令，这是一个在文本中搜索匹配特定模式的行的工具。"
+    },
+    {
+      "id": "b58",
+      "tag": "li",
+      "words": 25,
+      "en_text": "Services are non-interactive applications that typically run silently in the background to perform some ongoing function.  An example of this would be a virus scanner.",
+      "en_html": "<strong>Services</strong> are non-interactive applications that typically run silently in the background to perform some ongoing function.  An example of this would be a virus scanner.\n",
+      "zh_html": "<strong>服务</strong>是通常在后台静默运行、执行持续性功能的非交互式应用程序。例如病毒扫描程序。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Here’s some rules of thumb:",
+      "en_html": "Here’s some rules of thumb:",
+      "zh_html": "以下是一些经验法则："
+    },
+    {
+      "id": "b60",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Use std::cout for all conventional, user-facing text.",
+      "en_html": "Use <code>std::cout</code> for all conventional, user-facing text.\n",
+      "zh_html": "对所有面向用户的常规文本使用 <code>std::cout</code>。"
+    },
+    {
+      "id": "b61",
+      "tag": "li",
+      "words": 84,
+      "en_text": "For an interactive program, use std::cout for normal user-facing error messages (e.g. “Your input was invalid”).  Use std::cerr or a logfile for status and diagnostic information that may be helpful for diagnosing issues but probably isn’t interesting for normal users.  This can include technical warnings and errors (e.g. bad input to function x), status updates (e.g. successfully opened file x, failed to connect to internet service x), percentage completion of long tasks (e.g. encoding 50% complete), etc…",
+      "en_html": "For an interactive program, use <code>std::cout</code> for normal user-facing error messages (e.g. “Your input was invalid”).  Use <code>std::cerr</code> or a logfile for status and diagnostic information that may be helpful for diagnosing issues but probably isn’t interesting for normal users.  This can include technical warnings and errors (e.g. bad input to function x), status updates (e.g. successfully opened file x, failed to connect to internet service x), percentage completion of long tasks (e.g. encoding 50% complete), etc…\n",
+      "zh_html": "对于交互式程序，使用 <code>std::cout</code> 输出面向用户的普通错误消息（例如“输入无效”）。使用 <code>std::cerr</code> 或日志文件记录有助于诊断问题、但普通用户可能不感兴趣的状态和诊断信息。这可以包括技术性警告和错误（例如函数 x 收到了错误输入）、状态更新（例如成功打开文件 x、连接互联网服务 x 失败）、长时间任务的完成百分比（例如编码完成 50%）等。"
+    },
+    {
+      "id": "b62",
+      "tag": "li",
+      "words": 33,
+      "en_text": "For a non-interactive program (tool or service), use std::cerr for error output only (e.g. could not open file x).  This allows errors to be displayed or parsed separately from normal output.",
+      "en_html": "For a non-interactive program (tool or service), use <code>std::cerr</code> for error output only (e.g. could not open file x).  This allows errors to be displayed or parsed separately from normal output.\n",
+      "zh_html": "对于非交互式程序（工具或服务），<code>std::cerr</code> 仅用于错误输出（例如无法打开文件 x）。这样可以将错误与正常输出分开显示或解析。"
+    },
+    {
+      "id": "b63",
+      "tag": "li",
+      "words": 72,
+      "en_text": "For any application type that is transactional in nature (e.g. one that processes specific events, such as an interactive web browser or non-interactive web server), use a logfile to produce a transactional log of events that can be reviewed later.  This can include outputting to the logfile which file is being processed, updates on the percentage complete, timestamps of when it started certain stages of computing, warning and error messages, etc…",
+      "en_html": "For any application type that is transactional in nature (e.g. one that processes specific events, such as an interactive web browser or non-interactive web server), use a logfile to produce a transactional log of events that can be reviewed later.  This can include outputting to the logfile which file is being processed, updates on the percentage complete, timestamps of when it started certain stages of computing, warning and error messages, etc…\n",
+      "zh_html": "对于任何具有事务性质的应用程序（例如处理特定事件的交互式网页浏览器或非交互式 Web 服务器），使用日志文件记录事件的事务日志，供以后查看。日志可以包括正在处理的文件、完成百分比更新、开始某些计算阶段时的时间戳、警告和错误消息等。"
+    },
+    {
+      "id": "b64",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b65",
+      "tag": "div",
+      "words": 8,
+      "en_text": "9.5 std::cin and handling invalid input",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">9.5</span>std::cin and handling invalid input\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">9.5</span>std::cin 与无效输入的处理"
+    },
+    {
+      "id": "b66",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b67",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b68",
+      "tag": "div",
+      "words": 7,
+      "en_text": "9.3 Common semantic errors in C++",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">9.3</span>Common semantic errors in C++\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">9.3</span>C++ 中常见的语义错误"
+    }
+  ]
+}

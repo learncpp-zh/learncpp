@@ -1,0 +1,576 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">6.8 — Logical operators</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">While relational (comparison) operators can be used to test whether a particular condition is true or false, they can only test one condition at a time.  Often we need to know whether multiple conditions are true simultaneously.  For example, to check whether we’ve won the lottery, we have to compare whether all of the multiple numbers we picked match the winning numbers.  In a lottery with 6 numbers, this would involve 6 comparisons, <em>all</em> of which have to be true.  In other cases, we need to know whether any one of multiple conditions is true.  For example, we may decide to skip work today if we’re sick, or if we’re too tired, or if we won the lottery in our previous example.  This would involve checking whether <em>any</em> of 3 comparisons is true.</p>
+<p data-tx-id="b2">Logical operators provide us with the capability to test multiple conditions.</p>
+<p style="clear: both"></p> <!-- break around image -->
+<p data-tx-id="b3">C++ has 3 logical operators:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b4">Operator</th>
+<th data-tx-id="b5">Symbol</th>
+<th data-tx-id="b6">Example Usage</th>
+<th data-tx-id="b7">Operation</th>
+</tr>
+<tr>
+<td data-tx-id="b8">Logical NOT</td>
+<td data-tx-id="b9">!</td>
+<td data-tx-id="b10">!x</td>
+<td data-tx-id="b11">true if x is false, or false if x is true</td>
+</tr>
+<tr>
+<td data-tx-id="b12">Logical AND</td>
+<td data-tx-id="b13">&amp;&amp;</td>
+<td data-tx-id="b14">x &amp;&amp; y</td>
+<td data-tx-id="b15">true if x and y are both true, false otherwise</td>
+</tr>
+<tr>
+<td data-tx-id="b16">Logical OR</td>
+<td data-tx-id="b17">||</td>
+<td data-tx-id="b18">x || y</td>
+<td data-tx-id="b19">true if either (or both) x or y are true, false otherwise</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b20"><strong>Logical NOT</strong></p>
+<p data-tx-id="b21">You have already run across the logical NOT unary operator in lesson <a href="cpp-tutorial__boolean-values.html">4.9 -- Boolean values</a>.  We can summarize the effects of logical NOT like so:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th colspan="2" data-tx-id="b22">Logical NOT (operator !)</th>
+</tr>
+<tr>
+<th data-tx-id="b23">Operand</th>
+<th data-tx-id="b24">Result</th>
+</tr>
+<tr>
+<td data-tx-id="b25">true</td>
+<td data-tx-id="b26">false</td>
+</tr>
+<tr>
+<td data-tx-id="b27">false</td>
+<td data-tx-id="b28">true</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b29">If <em>logical NOT’s</em> operand evaluates to true, <em>logical NOT</em> evaluates to false.  If <em>logical NOT’s</em> operand evaluates to false, <em>logical NOT</em> evaluates to true.  In other words, <em>logical NOT</em> flips a Boolean value from true to false, and vice-versa.</p>
+<p data-tx-id="b30">Logical NOT is often used in conditionals:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool tooLarge { x &gt; 100 }; // tooLarge is true if x &gt; 100
+if (!tooLarge)
+    // do something with x
+else
+    // print an error</code></pre>
+<p data-tx-id="b31">One thing to be wary of is that <em>logical NOT</em> has a very high level of precedence.  New programmers often make the following mistake:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x{ 5 };
+    int y{ 7 };
+
+    if (!x &gt; y)
+        std::cout &lt;&lt; x &lt;&lt; " is not greater than " &lt;&lt; y &lt;&lt; '\n';
+    else
+        std::cout &lt;&lt; x &lt;&lt; " is greater than " &lt;&lt; y &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b32">This program prints:</p>
+<pre>5 is greater than 7
+</pre>
+<p data-tx-id="b33">But <em>x</em> is not greater than <em>y</em>, so how is this possible?  The answer is that because the <em>logical NOT</em> operator has higher precedence than the <em>greater than</em> operator, the expression <code>! x &gt; y</code> actually evaluates as <code>(!x) &gt; y</code>.  Since <em>x</em> is 5, !x evaluates to <em>0</em>, and <code>0 &gt; y</code> is false, so the <em>else</em> statement executes!</p>
+<p data-tx-id="b34">The correct way to write the above snippet is:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x{ 5 };
+    int y{ 7 };
+
+    if (!(x &gt; y))
+        std::cout &lt;&lt; x &lt;&lt; " is not greater than " &lt;&lt; y &lt;&lt; '\n';
+    else
+        std::cout &lt;&lt; x &lt;&lt; " is greater than " &lt;&lt; y &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b35">This way, <code>x &gt; y</code> will be evaluated first, and then logical NOT will flip the Boolean result.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">Best practice</p>
+<p data-tx-id="b37">If <em>logical NOT</em> is intended to operate on the result of other operators, the other operators and their operands need to be enclosed in parentheses.
+</p></div>
+<p data-tx-id="b38">Simple uses of <em>logical NOT</em>, such as <code>if (!value)</code> do not need parentheses because precedence does not come into play.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b39" style="clear: both">Logical OR</p>
+<p data-tx-id="b40">The <em>logical OR</em> operator is used to test whether either of two conditions is true.  If the left operand evaluates to true, or the right operand evaluates to true, or both are true, then the <em>logical OR</em> operator returns true.  Otherwise it will return false.</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th colspan="3" data-tx-id="b41">Logical OR (operator ||)</th>
+</tr>
+<tr>
+<th data-tx-id="b42">Left operand</th>
+<th data-tx-id="b43">Right operand</th>
+<th data-tx-id="b44">Result</th>
+</tr>
+<tr>
+<td data-tx-id="b45">false</td>
+<td data-tx-id="b46">false</td>
+<td data-tx-id="b47">false</td>
+</tr>
+<tr>
+<td data-tx-id="b48">false</td>
+<td data-tx-id="b49">true</td>
+<td data-tx-id="b50">true</td>
+</tr>
+<tr>
+<td data-tx-id="b51">true</td>
+<td data-tx-id="b52">false</td>
+<td data-tx-id="b53">true</td>
+</tr>
+<tr>
+<td data-tx-id="b54">true</td>
+<td data-tx-id="b55">true</td>
+<td data-tx-id="b56">true</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b57">For example, consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a number: ";
+    int value {};
+    std::cin &gt;&gt; value;
+
+    if (value == 0 || value == 1)
+        std::cout &lt;&lt; "You picked 0 or 1\n";
+    else
+        std::cout &lt;&lt; "You did not pick 0 or 1\n";
+    return 0;
+}</code></pre>
+<p data-tx-id="b58">In this case, we use the logical OR operator to test whether either the left condition (value == 0) or the right condition (value == 1) is true.  If either (or both) are true, the <em>logical OR</em> operator evaluates to true, which means the <em>if statement</em> executes.  If neither are true, the <em>logical OR</em> operator evaluates to false, which means the <em>else statement</em> executes.</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b59">Warning</p>
+<p data-tx-id="b60">New programmers sometimes try this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    if (value == 0 || 1) // incorrect: if value is 0, or if 1</code></pre>
+<p data-tx-id="b61">When <code>1</code> is evaluated, it will implicitly convert to <code>bool</code> <code>true</code>.  Thus this conditional will always evaluate to <code>true</code>.</p>
+<p data-tx-id="b62">If you want to compare a variable against multiple values, you need to compare the variable multiple times:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    if (value == 0 || value == 1) // correct: if value is 0, or if value is 1</code></pre>
+</div>
+<p data-tx-id="b63">You can string together many <em>logical OR</em> statements:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (value == 0 || value == 1 || value == 2 || value == 3)
+     std::cout &lt;&lt; "You picked 0, 1, 2, or 3\n";</code></pre>
+<p data-tx-id="b64">New programmers sometimes confuse the <em>logical OR</em> operator (||) with the <em>bitwise OR</em> operator (|) (covered in lesson <a href="cpp-tutorial__bitwise-operators.html">O.2 -- Bitwise operators</a>).  Even though they both have <em>OR</em> in the name, they perform different functions.  Mixing them up will probably lead to incorrect results.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b65" style="clear: both">Logical AND</p>
+<p data-tx-id="b66">The <em>logical AND</em> operator is used to test whether both operands are true.  If both operands are true, <em>logical AND</em> returns true.  Otherwise, it returns false.</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th colspan="3" data-tx-id="b67">Logical AND (operator &amp;&amp;)</th>
+</tr>
+<tr>
+<th data-tx-id="b68">Left operand</th>
+<th data-tx-id="b69">Right operand</th>
+<th data-tx-id="b70">Result</th>
+</tr>
+<tr>
+<td data-tx-id="b71">false</td>
+<td data-tx-id="b72">false</td>
+<td data-tx-id="b73">false</td>
+</tr>
+<tr>
+<td data-tx-id="b74">false</td>
+<td data-tx-id="b75">true</td>
+<td data-tx-id="b76">false</td>
+</tr>
+<tr>
+<td data-tx-id="b77">true</td>
+<td data-tx-id="b78">false</td>
+<td data-tx-id="b79">false</td>
+</tr>
+<tr>
+<td data-tx-id="b80">true</td>
+<td data-tx-id="b81">true</td>
+<td data-tx-id="b82">true</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b83">For example, we might want to know if the value of variable <em>x</em> is between <em>10</em> and <em>20</em>.  This is actually two conditions: we need to know if <em>x</em> is greater than <em>10</em>, and also whether <em>x</em> is less than <em>20</em>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a number: ";
+    int value {};
+    std::cin &gt;&gt; value;
+
+    if (value &gt; 10 &amp;&amp; value &lt; 20)
+        std::cout &lt;&lt; "Your value is between 10 and 20\n";
+    else
+        std::cout &lt;&lt; "Your value is not between 10 and 20\n";
+    return 0;
+}</code></pre>
+<p data-tx-id="b84">In this case, we use the <em>logical AND</em> operator to test whether the left condition (value &gt; 10) AND the right condition (value &lt; 20) are both true.  If both are true, the <em>logical AND</em> operator evaluates to true, and the <em>if statement</em> executes.  If neither are true, or only one is true, the <em>logical AND</em> operator evaluates to false, and the <em>else statement</em> executes.</p>
+<p data-tx-id="b85">As with <em>logical OR</em>, you can string together many <em>logical AND</em> statements:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (value &gt; 10 &amp;&amp; value &lt; 20 &amp;&amp; value != 16)
+    // do something
+else
+    // do something else</code></pre>
+<p data-tx-id="b86">If all of these conditions are true, the <em>if statement</em> will execute.  If any of these conditions are false, the <em>else statement</em> will execute.</p>
+<p data-tx-id="b87">As with logical and bitwise OR, new programmers sometimes confuse the <em>logical AND</em> operator (&amp;&amp;) with the <em>bitwise AND</em> operator (&amp;).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b88" style="clear: both">Short circuit evaluation</p>
+<p data-tx-id="b89">In order for <em>logical AND</em> to return true, both operands must evaluate to true.  If the left operand evaluates to false, <em>logical AND</em> knows it must return false regardless of whether the right operand evaluates to true or false.  In this case, the <em>logical AND</em> operator will go ahead and return false immediately without even evaluating the right operand!  This is known as <strong>short circuit evaluation</strong>, and it is done primarily for optimization purposes.</p>
+<p data-tx-id="b90">Similarly, if the left operand for <em>logical OR</em> is true, then the entire OR condition has to evaluate to true, and the right operand won’t be evaluated.</p>
+<p data-tx-id="b91">Short circuit evaluation presents another opportunity to show why operators that cause side effects should not be used in compound expressions.  Consider the following snippet:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (x == 1 &amp;&amp; ++y == 2)
+    // do something</code></pre>
+<p data-tx-id="b92">if <em>x</em> does not equal <em>1</em>, the whole condition must be false, so ++y never gets evaluated!  Thus, <em>y</em> will only be incremented if <em>x</em> evaluates to 1, which is probably not what the programmer intended!</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b93">Warning</p>
+<p data-tx-id="b94">Short circuit evaluation may cause <em>Logical OR</em> and <em>Logical AND</em> to not evaluate the right operand.  Avoid using expressions with side effects in conjunction with these operators.
+</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b95">Key insight</p>
+<p data-tx-id="b96">The Logical OR and logical AND operators are an exception to the rule that the operands may evaluate in any order, as the standard explicitly states that the left operand must evaluate first.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b97">For advanced readers</p>
+<p data-tx-id="b98">Only the built-in versions of these operators perform short-circuit evaluation.  If you overload these operators to make them work with your own types, those overloaded operators will not perform short-circuit evaluation.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b99" style="clear: both">Mixing ANDs and ORs</p>
+<p data-tx-id="b100">Mixing <em>logical AND</em> and <em>logical OR</em> operators in the same expression often can not be avoided, but it is an area full of potential dangers.</p>
+<p data-tx-id="b101">Because <em>logical AND</em> and <em>logical OR</em> seem like a pair, many programmers assume they have the same precedence (just like addition/subtraction and multiplication/division).  However, <em>logical AND</em> has higher precedence than <em>logical OR</em>, thus <em>logical AND</em> operators will be evaluated ahead of <em>logical OR</em> operators (unless they have been parenthesized).</p>
+<p data-tx-id="b102">New programmers will often write expressions such as <code>value1 || value2 &amp;&amp; value3</code>.  Because <em>logical AND</em> has higher precedence, this evaluates as <code>value1 || (value2 &amp;&amp; value3)</code>, not <code>(value1 || value2) &amp;&amp; value3</code>.  Hopefully that’s what the programmer wanted!  If the programmer was assuming left to right association (as happens with addition/subtraction, or multiplication/division), the programmer will get a result he or she was not expecting!</p>
+<p data-tx-id="b103">When mixing <em>logical AND</em> and <em>logical OR</em> in the same expression, it is a good idea to explicitly parenthesize each operator and its operands.  This helps prevent precedence mistakes, makes your code easier to read, and clearly defines how you intended the expression to evaluate.  For example, rather than writing <code>value1 &amp;&amp; value2 || value3 &amp;&amp; value4</code>, it is better to write <code>(value1 &amp;&amp; value2) || (value3 &amp;&amp; value4)</code>.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b104">Best practice</p>
+<p data-tx-id="b105">When mixing <em>logical AND</em> and <em>logical OR</em> in a single expression, explicitly parenthesize each operation to ensure they evaluate how you intend.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b106" style="clear: both">De Morgan’s laws</p>
+<p data-tx-id="b107">Many programmers also make the mistake of thinking that <code>!(x &amp;&amp; y)</code> is the same thing as <code>!x &amp;&amp; !y</code>.  Unfortunately, you can not “distribute” the <em>logical NOT</em> in that manner.</p>
+<p data-tx-id="b108"><a href="https://en.wikipedia.org/wiki/De_Morgan%27s_laws">De Morgan’s laws</a> tell us how the <em>logical NOT</em> should be distributed in these cases:</p>
+<p data-tx-id="b109"><code>!(x &amp;&amp; y)</code> is equivalent to <code>!x || !y</code><br/>
+<code>!(x || y)</code> is equivalent to <code>!x &amp;&amp; !y</code></p>
+<p data-tx-id="b110">In other words, when you distribute the <em>logical NOT</em>, you also need to flip <em>logical AND</em> to <em>logical OR</em>, and vice-versa!</p>
+<p data-tx-id="b111">This can sometimes be useful when trying to make complex expressions easier to read.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b112">For advanced readers</p>
+<p data-tx-id="b113">We can show that the first part of De Morgan’s Laws is correct by proving that <code>!(x &amp;&amp; y)</code> equals <code>!x || !y</code> for every possible value of <code>x</code> and <code>y</code>.  To do so, we’ll use a mathematical concept called a truth table:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b114">x</th>
+<th data-tx-id="b115">y</th>
+<th data-tx-id="b116">!x</th>
+<th data-tx-id="b117">!y</th>
+<th data-tx-id="b118">!(x &amp;&amp; y)</th>
+<th data-tx-id="b119">!x || !y</th>
+</tr>
+<tr>
+<td data-tx-id="b120">false</td>
+<td data-tx-id="b121">false</td>
+<td data-tx-id="b122">true</td>
+<td data-tx-id="b123">true</td>
+<td data-tx-id="b124">true</td>
+<td data-tx-id="b125">true</td>
+</tr>
+<tr>
+<td data-tx-id="b126">false</td>
+<td data-tx-id="b127">true</td>
+<td data-tx-id="b128">true</td>
+<td data-tx-id="b129">false</td>
+<td data-tx-id="b130">true</td>
+<td data-tx-id="b131">true</td>
+</tr>
+<tr>
+<td data-tx-id="b132">true</td>
+<td data-tx-id="b133">false</td>
+<td data-tx-id="b134">false</td>
+<td data-tx-id="b135">true</td>
+<td data-tx-id="b136">true</td>
+<td data-tx-id="b137">true</td>
+</tr>
+<tr>
+<td data-tx-id="b138">true</td>
+<td data-tx-id="b139">true</td>
+<td data-tx-id="b140">false</td>
+<td data-tx-id="b141">false</td>
+<td data-tx-id="b142">false</td>
+<td data-tx-id="b143">false</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b144">In this table, the first and second columns represent our <code>x</code> and <code>y</code> variables.  Each row in the table shows one permutation of possible values for <code>x</code> and <code>y</code>.  Because <code>x</code> and <code>y</code> are Boolean values, we only need 4 rows to cover every combination of possible values that <code>x</code> and <code>y</code> can hold.</p>
+<p data-tx-id="b145">The rest of the columns in the table represent expressions that we want to evaluate based on the initial values of <code>x</code> and <code>y</code>.  The third and fourth columns calculate the values of <code>!x</code> and <code>!y</code> respectively.  The fifth column calculates the value of <code>!(x &amp;&amp; y)</code>.  Finally, the sixth column calculates the value of <code>!x || !y</code>.</p>
+<p data-tx-id="b146">You’ll notice for each row, the value in the fifth column matches the value in the sixth column.  This means for every possible value of <code>x</code> and <code>y</code>, the value of <code>!(x &amp;&amp; y)</code> equals <code>!x || !y</code>, which is what we were trying to prove!</p>
+<p data-tx-id="b147">We can do the same for the second part of De Morgan’s Laws:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b148">x</th>
+<th data-tx-id="b149">y</th>
+<th data-tx-id="b150">!x</th>
+<th data-tx-id="b151">!y</th>
+<th data-tx-id="b152">!(x || y)</th>
+<th data-tx-id="b153">!x &amp;&amp; !y</th>
+</tr>
+<tr>
+<td data-tx-id="b154">false</td>
+<td data-tx-id="b155">false</td>
+<td data-tx-id="b156">true</td>
+<td data-tx-id="b157">true</td>
+<td data-tx-id="b158">true</td>
+<td data-tx-id="b159">true</td>
+</tr>
+<tr>
+<td data-tx-id="b160">false</td>
+<td data-tx-id="b161">true</td>
+<td data-tx-id="b162">true</td>
+<td data-tx-id="b163">false</td>
+<td data-tx-id="b164">false</td>
+<td data-tx-id="b165">false</td>
+</tr>
+<tr>
+<td data-tx-id="b166">true</td>
+<td data-tx-id="b167">false</td>
+<td data-tx-id="b168">false</td>
+<td data-tx-id="b169">true</td>
+<td data-tx-id="b170">false</td>
+<td data-tx-id="b171">false</td>
+</tr>
+<tr>
+<td data-tx-id="b172">true</td>
+<td data-tx-id="b173">true</td>
+<td data-tx-id="b174">false</td>
+<td data-tx-id="b175">false</td>
+<td data-tx-id="b176">false</td>
+<td data-tx-id="b177">false</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b178">Similarly, for every possible value of <code>x</code> and <code>y</code>, we can see that the value of <code>!(x || y)</code> equals the value of <code>!x &amp;&amp; !y</code>.  Thus, they are equivalent.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b179" style="clear: both">Where’s the logical exclusive or (XOR) operator?</p>
+<p data-tx-id="b180"><em>Logical XOR</em> is a logical operator provided in some languages that is used to test whether an odd number of conditions is true:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th colspan="3" data-tx-id="b181">Logical XOR</th>
+</tr>
+<tr>
+<th data-tx-id="b182">Left operand</th>
+<th data-tx-id="b183">Right operand</th>
+<th data-tx-id="b184">Result</th>
+</tr>
+<tr>
+<td data-tx-id="b185">false</td>
+<td data-tx-id="b186">false</td>
+<td data-tx-id="b187">false</td>
+</tr>
+<tr>
+<td data-tx-id="b188">false</td>
+<td data-tx-id="b189">true</td>
+<td data-tx-id="b190">true</td>
+</tr>
+<tr>
+<td data-tx-id="b191">true</td>
+<td data-tx-id="b192">false</td>
+<td data-tx-id="b193">true</td>
+</tr>
+<tr>
+<td data-tx-id="b194">true</td>
+<td data-tx-id="b195">true</td>
+<td data-tx-id="b196">false</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b197">C++ doesn’t provide an explicit <em>logical XOR</em> operator (<code>operator^</code> is a bitwise XOR, not a logical XOR).  Unlike <em>logical OR</em> or <em>logical AND</em>, <em>logical XOR</em> cannot be short circuit evaluated.  Because of this, making a <em>logical XOR</em> operator out of <em>logical OR</em> and <em>logical AND</em> operators is challenging.</p>
+<p data-tx-id="b198">However, <code>operator!=</code> produces the same result as a logical XOR when given <code>bool</code> operands:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b199">Left operand</th>
+<th data-tx-id="b200">Right operand</th>
+<th data-tx-id="b201">logical XOR</th>
+<th data-tx-id="b202">operator!=</th>
+</tr>
+<tr>
+<td data-tx-id="b203">false</td>
+<td data-tx-id="b204">false</td>
+<td data-tx-id="b205">false</td>
+<td data-tx-id="b206">false</td>
+</tr>
+<tr>
+<td data-tx-id="b207">false</td>
+<td data-tx-id="b208">true</td>
+<td data-tx-id="b209">true</td>
+<td data-tx-id="b210">true</td>
+</tr>
+<tr>
+<td data-tx-id="b211">true</td>
+<td data-tx-id="b212">false</td>
+<td data-tx-id="b213">true</td>
+<td data-tx-id="b214">true</td>
+</tr>
+<tr>
+<td data-tx-id="b215">true</td>
+<td data-tx-id="b216">true</td>
+<td data-tx-id="b217">false</td>
+<td data-tx-id="b218">false</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b219">Therefore, a logical XOR can be implemented as follows:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (a != b) ... // a XOR b, assuming a and b are bool</code></pre>
+<p data-tx-id="b220">This can be extended to multiple operands as follows:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (a != b != c) ... // a XOR b XOR c, assuming a, b, and c are bool</code></pre>
+<p data-tx-id="b221">This evaluates to <code>true</code> if an odd number of the operands (<code>a</code>, <code>b</code>, and <code>c</code>) evaluate to <code>true</code>.</p>
+<p data-tx-id="b222">If the operands are not of type <code>bool</code>, using <code>operator!=</code> to implement a logical XOR will not work as expected.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b223">For advanced readers</p>
+<p data-tx-id="b224">If you need a form of <em>logical XOR</em> that works with non-Boolean operands, you can static_cast your operands to bool:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (static_cast&lt;bool&gt;(a) != static_cast&lt;bool&gt;(b) != static_cast&lt;bool&gt;(c)) ... // a XOR b XOR c, for any type that can be converted to bool</code></pre>
+<p data-tx-id="b225">However, this is a bit verbose.  The following trick also works and is a bit more concise:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (!!a != !!b != !!c) // a XOR b XOR c, for any type that can be converted to bool</code></pre>
+<p data-tx-id="b226">This makes use of the fact that <code>operator!</code> (the logical NOT operator) implicitly converts its operand to <code>bool</code>.  However, <code>operator!</code> also inverts the <code>bool</code> from <code>true</code> to <code>false</code> or vice-versa.  Therefore, we need to apply <code>operator!</code> twice.  The first time does the implicit conversion to <code>bool</code> and inverts the bool.  The second time inverts the <code>bool</code> back to its original value.  This double-inversion is necessary in cases where a multiple-operand XOR has an odd number of operands, otherwise the XOR will produce an inverted result.</p>
+<p data-tx-id="b227">Neither of these are very intuitive, so document them well if you use them.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b228" style="clear: both">Alternative operator representations</p>
+<p data-tx-id="b229">Many operators in C++ (such as operator ||) have names that are just symbols.  Historically, not all keyboards and language standards have supported all of the symbols needed to type these operators.  As such, C++ supports an alternative set of keywords for the operators that use words instead of symbols.  For example, instead of <code>||</code>, you can use the keyword <code>or</code>.</p>
+<p data-tx-id="b230">The full list can be found <a href="https://en.cppreference.com/w/cpp/language/operator_alternative">here</a>.  Of particular note are the following three:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b231">Operator name</th>
+<th data-tx-id="b232">Keyword alternate name</th>
+</tr>
+<tr>
+<td data-tx-id="b233">&amp;&amp;</td>
+<td data-tx-id="b234">and</td>
+</tr>
+<tr>
+<td data-tx-id="b235">||</td>
+<td data-tx-id="b236">or</td>
+</tr>
+<tr>
+<td data-tx-id="b237">!</td>
+<td data-tx-id="b238">not</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b239">This means the following are identical:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; !a &amp;&amp; (b || c);
+std::cout &lt;&lt; not a and (b or c);</code></pre>
+<p data-tx-id="b240">While these alternative names might seem easier to understand right now, most experienced C++ developers prefer using the symbolic names over the keyword names.  As such, we recommend learning and using the symbolic names, as this is what you will commonly find in existing code.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b241" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b242" style="clear: both">Question #1</p>
+<p data-tx-id="b243">Evaluate the following expressions.</p>
+<p data-tx-id="b244">Note: in the following answers, we “explain our work” by showing you the steps taken to get to the final answer.  The steps are separated by a <em>=&gt;</em> symbol.  Expressions that were ignored due to the short circuit rules are placed in square brackets. For example<br/>
+(1 &lt; 2 || 3 != 3) =&gt;<br/>
+(true || [3 != 3]) =&gt;<br/>
+(true) =&gt;<br/>
+true<br/>
+means we evaluated (1 &lt; 2 || 3 != 3) to arrive at (true || [3 != 3]) and evaluated that to arrive at “true”. The 3 != 3 was never executed due to short circuiting.</p>
+<p data-tx-id="b245">a) (true &amp;&amp; true) || false</p>
+<p data-tx-id="b246"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b247">(true &amp;&amp; true) || false =&gt;<br/>
+true || [false] =&gt;<br/>
+true
+</p></div>
+<p data-tx-id="b248">b) (false &amp;&amp; true) || true</p>
+<p data-tx-id="b249"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b250">(false &amp;&amp; [true]) || true =&gt;<br/>
+false || true =&gt;<br/>
+true</p>
+<p data-tx-id="b251">Short circuiting only takes place if the first operand of <code>||</code> is <code>true</code>.
+</p></div>
+<p data-tx-id="b252">c) (false &amp;&amp; true) || false || true</p>
+<p data-tx-id="b253"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b254">(false &amp;&amp; [true]) || false || true =&gt;<br/>
+false || false || true =&gt;<br/>
+false || true =&gt;<br/>
+true
+</p></div>
+<p data-tx-id="b255">d) (5 &gt; 6 || 4 &gt; 3) &amp;&amp; (7 &gt; 8)</p>
+<p data-tx-id="b256"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<p data-tx-id="b257">(5 &gt; 6 || 4 &gt; 3) &amp;&amp; (7 &gt; 8) =&gt;<br/>
+(false || 4 &gt; 3) &amp;&amp; (7 &gt; 8) =&gt;<br/>
+(false || true) &amp;&amp; (7 &gt; 8) =&gt;<br/>
+true &amp;&amp; (7 &gt; 8) =&gt;<br/>
+true &amp;&amp; false =&gt;<br/>
+false
+</p></div>
+<p data-tx-id="b258">e) !(7 &gt; 6 || 3 &gt; 4)</p>
+<p data-tx-id="b259"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none"><p data-tx-id="b260">
+ !(7 &gt; 6 || 3 &gt; 4) =&gt;<br/>
+!(true || [3 &gt; 4]) =&gt;<br/>
+!true =&gt;<br/>
+false
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b261" style="clear: both">Question #2</p>
+<p data-tx-id="b262">In lesson <a href="cpp-tutorial__remainder-and-exponentiation.html">6.3 -- Remainder and Exponentiation</a>, we wrote a function to determine whether a number is even that looked like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+bool isEven(int x)
+{
+    // if x % 2 == 0, 2 divides evenly into our number, which means it must be an even number
+    return (x % 2) == 0;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+    int x{};
+    std::cin &gt;&gt; x;
+
+    if (isEven(x))
+        std::cout &lt;&lt; x &lt;&lt; " is even\n";
+    else
+        std::cout &lt;&lt; x &lt;&lt; " is odd\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b263">Rewrite this function using <code>operator!</code> instead of <code>operator==</code>.</p>
+<p data-tx-id="b264"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+bool isEven(int x)
+{
+    return !(x % 2);
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Enter an integer: ";
+    int x{};
+    std::cin &gt;&gt; x;
+
+    if (isEven(x))
+        std::cout &lt;&lt; x &lt;&lt; " is even\n";
+    else
+        std::cout &lt;&lt; x &lt;&lt; " is odd\n";
+
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-6-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b265">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b266">
+<span class="nav-button-lesson-number">6.x</span>Chapter 6 summary and quiz
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b267">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__relational-operators-and-floating-point-comparisons.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b268">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b269">
+<span class="nav-button-lesson-number">6.7</span>Relational operators and floating point comparisons
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

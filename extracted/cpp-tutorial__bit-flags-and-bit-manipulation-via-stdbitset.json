@@ -1,0 +1,466 @@
+{
+  "filename": "cpp-tutorial__bit-flags-and-bit-manipulation-via-stdbitset.html",
+  "title": "O.1 — Bit flags and bit manipulation via std::bitset",
+  "word_count": 1059,
+  "block_count": 57,
+  "translated_blocks": 57,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 10,
+      "en_text": "O.1 — Bit flags and bit manipulation via std::bitset",
+      "en_html": "O.1 — Bit flags and bit manipulation via std::bitset",
+      "zh_html": "O.1 — 位标志与通过 std::bitset 进行位操作"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 102,
+      "en_text": "On modern computer architectures, the smallest addressable unit of memory is a byte.   Since all objects need to have unique memory addresses, this means objects must be at least one byte in size.  For most variable types, this is fine.  However, for Boolean values, this is a bit wasteful (pun intended).  Boolean types only have two states: true (1), or false (0).  This set of states only requires one bit to store.  However, if a variable must be at least a byte, and a byte is 8 bits, that means a Boolean is using 1 bit and leaving the other 7 unused.",
+      "en_html": "On modern computer architectures, the smallest addressable unit of memory is a byte.   Since all objects need to have unique memory addresses, this means objects must be at least one byte in size.  For most variable types, this is fine.  However, for Boolean values, this is a bit wasteful (pun intended).  Boolean types only have two states: true (1), or false (0).  This set of states only requires one bit to store.  However, if a variable must be at least a byte, and a byte is 8 bits, that means a Boolean is using 1 bit and leaving the other 7 unused.",
+      "zh_html": "在现代计算机架构上，内存的最小可寻址单位是字节（byte）。由于所有对象都需要拥有唯一的内存地址，这意味着对象的大小至少必须为一字节。对于大多数变量类型来说，这没什么问题。然而，对于布尔值（Boolean）来说，这就“有点”浪费了（这里双关 bit 一词，译注：a bit 既指“有点”也指“一个比特”）。布尔类型只有两种状态：true（1）或 false（0），这种状态集合只需要 1 个比特（bit）就能存储。但如果一个变量至少必须占 1 字节，而 1 字节等于 8 比特，那就意味着一个布尔变量只用了 1 个比特，而把另外 7 个比特闲置了。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 57,
+      "en_text": "In the majority of cases, this is fine -- we’re usually not so hard-up for memory that we need to care about 7 wasted bits (we’re better off optimizing for understandability and maintainability).  However, in some storage-intensive cases, it can be useful to “pack” 8 individual Boolean values into a single byte for storage efficiency purposes.",
+      "en_html": "In the majority of cases, this is fine -- we’re usually not so hard-up for memory that we need to care about 7 wasted bits (we’re better off optimizing for understandability and maintainability).  However, in some storage-intensive cases, it can be useful to “pack” 8 individual Boolean values into a single byte for storage efficiency purposes.",
+      "zh_html": "在绝大多数情况下，这并无大碍——我们通常不至于内存紧张到需要计较浪费的 7 个比特（把精力花在优化代码的可读性和可维护性上更划算）。不过，在一些对存储极其敏感的场景下，为了节省存储空间，将 8 个独立的布尔值“打包”进单个字节中会非常有用。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Doing these things requires that we can manipulate objects at the bit level.  Fortunately, C++ gives us tools to do precisely this.  Modifying individual bits within an object is called bit manipulation .",
+      "en_html": "Doing these things requires that we can manipulate objects at the bit level.  Fortunately, C++ gives us tools to do precisely this.  Modifying individual bits within an object is called <strong>bit manipulation</strong>.",
+      "zh_html": "要做到这些，我们需要能够在比特级别上操纵对象。幸运的是，C++ 为我们提供了精确实现这一点的工具。修改对象中单个比特的操作称为<strong>位操作（bit manipulation）</strong>。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Bit manipulation is used a lot in certain programming contexts (e.g. graphics, encryption, compression, optimization), but not as much in general programming.",
+      "en_html": "Bit manipulation is used a lot in certain programming contexts (e.g. graphics, encryption, compression, optimization), but not as much in general programming.",
+      "zh_html": "位操作在某些编程领域（例如图形学、加密、压缩、性能优化）中用得很多，但在常规编程中并不那么常用。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Because of that, this entire chapter is optional reading.  Feel free to skip or skim it and come back later.",
+      "en_html": "Because of that, this entire chapter is optional reading.  Feel free to skip or skim it and come back later.\n",
+      "zh_html": "正因如此，整个第 O 章都是选读内容。你可以放心跳过或略读，以后有需要再回来看。\n"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Bit flags",
+      "en_html": "Bit flags",
+      "zh_html": "位标志（Bit flags）"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Up to this point, we’ve used variables to hold single values:",
+      "en_html": "Up to this point, we’ve used variables to hold single values:",
+      "zh_html": "到目前为止，我们一直用变量来保存单一的值："
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 41,
+      "en_text": "However, instead of viewing objects as holding a single value, we can instead treat each bit in the object as an independent Boolean value.  When individual bits of an object are used as Boolean values, the bits are called bit flags .",
+      "en_html": "However, instead of viewing objects as holding a single value, we can instead treat each bit in the object as an independent Boolean value.  When individual bits of an object are used as Boolean values, the bits are called <strong>bit flags</strong>.",
+      "zh_html": "然而，与其将对象视为只保存单一的值，我们还可以把对象中的每一个比特都当作一个独立的布尔值。当对象中的单个比特被用作布尔值时，这些比特就称为<strong>位标志（bit flags）</strong>。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Nomenclature",
+      "en_html": "Nomenclature",
+      "zh_html": "术语说明（Nomenclature）"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 54,
+      "en_text": "A bit holding a 0 value is said to be “false”, “off”, or “not set”. A bit holding a 1 value is said to be “true”, “on”, or “set”. When a bit is changed from a 0 to a 1 or a 1 to a 0 , we say it has been “flipped” or “inverted”.",
+      "en_html": "A bit holding a <code>0</code> value is said to be “false”, “off”, or “not set”.<br/>\nA bit holding a <code>1</code> value is said to be “true”, “on”, or “set”.<br/>\nWhen a bit is changed from a <code>0</code> to a <code>1</code> or a <code>1</code> to a <code>0</code>, we say it has been “flipped” or “inverted”.\n",
+      "zh_html": "值为 <code>0</code> 的位被称为“false”、“关闭（off）”或“未置位（not set）”。<br/>\n值为 <code>1</code> 的位被称为“true”、“开启（on）”或“已置位（set）”。<br/>\n当一个位从 <code>0</code> 变为 <code>1</code>，或从 <code>1</code> 变为 <code>0</code> 时，我们称它被“翻转（flipped）”或“取反（inverted）”了。\n"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 28,
+      "en_text": "In computing, a flag is a value that signals when some condition exists in a program.  With a bit flag, a value of true means the condition exists.",
+      "en_html": "In computing, a <strong>flag</strong> is a value that signals when some condition exists in a program.  With a bit flag, a value of <code>true</code> means the condition exists.",
+      "zh_html": "在计算机科学中，<strong>标志（flag）</strong>是一个用于指示程序中某种状态是否存在的数值。对于位标志而言，值为 <code>true</code> 意味着该状态存在。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Analogously, in the United States, many mailboxes have small (usually red) physical flags attached to the side.  When outgoing mail is waiting to be picked up by the carrier, the flag is raised to signal that there is outgoing mail.",
+      "en_html": "Analogously, in the United States, many mailboxes have small (usually red) physical flags attached to the side.  When outgoing mail is waiting to be picked up by the carrier, the flag is raised to signal that there is outgoing mail.\n",
+      "zh_html": "打个比方，在美国，许多信箱侧面都装有一个小巧的实体旗子（通常是红色的）。当有待寄信件等待邮递员取走时，人们就会把小旗子竖起来，以示有信件待取。\n"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 35,
+      "en_text": "To define a set of bit flags, we’ll typically use an unsigned integer of the appropriate size (8 bits, 16 bits, 32 bits, etc… depending on how many flags we have), or std::bitset .",
+      "en_html": "To define a set of bit flags, we’ll typically use an unsigned integer of the appropriate size (8 bits, 16 bits, 32 bits, etc… depending on how many flags we have), or <code>std::bitset</code>.",
+      "zh_html": "要定义一组位标志，我们通常会使用合适大小的无符号整数（8 位、16 位、32 位等，具体取决于我们需要多少个标志），或者使用 <code>std::bitset</code>。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Bit manipulation is one of the few times when you should unambiguously use unsigned integers (or std::bitset ).",
+      "en_html": "Bit manipulation is one of the few times when you should unambiguously use unsigned integers (or <code>std::bitset</code>).\n",
+      "zh_html": "位操作是少数几个你应该明确使用无符号整数（或 <code>std::bitset</code>）的场景之一。\n"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 36,
+      "en_text": "In this lesson, we’ll show how to do bit manipulation the easy way, via std::bitset .  In the next set of lessons, we’ll explore how to do it the more difficult but versatile way.",
+      "en_html": "In this lesson, we’ll show how to do bit manipulation the easy way, via <code>std::bitset</code>.  In the next set of lessons, we’ll explore how to do it the more difficult but versatile way.",
+      "zh_html": "在本课中，我们将展示如何通过 <code>std::bitset</code> 以简单的方式进行位操作。在接下来的几节课中，我们将探索更难但也更通用的方法。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Bit numbering and bit positions",
+      "en_html": "Bit numbering and bit positions",
+      "zh_html": "位编号与位位置"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Given a sequence of bits, we typically number the bits from right to left, starting with 0 (not 1).  Each number denotes a bit position .",
+      "en_html": "Given a sequence of bits, we typically number the bits from right to left, starting with 0 (not 1).  Each number denotes a <strong>bit position</strong>.",
+      "zh_html": "给定一个比特序列，我们通常从右到左对各个比特进行编号，从 0 开始（而不是从 1 开始）。每个编号表示一个<strong>位位置（bit position）</strong>。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Given the bit sequence 0000 0101, the bits that are in position 0 and 2 have value 1, and the other bits have value 0.",
+      "en_html": "Given the bit sequence 0000 0101, the bits that are in position 0 and 2 have value 1, and the other bits have value 0.  ",
+      "zh_html": "对于比特序列 0000 0101，位于位置 0 和位置 2 的比特值为 1，其余比特的值为 0。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Manipulating bits via std::bitset",
+      "en_html": "Manipulating bits via <code>std::bitset</code>",
+      "zh_html": "通过 <code>std::bitset</code> 操作比特"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 37,
+      "en_text": "In lesson 5.3 -- Numeral systems (decimal, binary, hexadecimal, and octal) we already showed how to use a std::bitset to print values in binary.  However, this isn’t the only useful thing std::bitset can do.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html\">5.3 -- Numeral systems (decimal, binary, hexadecimal, and octal)</a> we already showed how to use a <code>std::bitset</code> to print values in binary.  However, this isn’t the only useful thing <code>std::bitset</code> can do.",
+      "zh_html": "在课程 <a href=\"cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html\">5.3 -- 进位制（十进制、二进制、十六进制与八进制）</a> 中，我们已经展示了如何使用 <code>std::bitset</code> 以二进制形式打印数值。不过，这并不是 <code>std::bitset</code> 唯一有用的功能。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 14,
+      "en_text": "std::bitset provides 4 key member functions that are useful for doing bit manipulation:",
+      "en_html": "<code>std::bitset</code> provides 4 key member functions that are useful for doing bit manipulation:",
+      "zh_html": "<code>std::bitset</code> 提供了 4 个对位操作非常关键的成员函数："
+    },
+    {
+      "id": "b25",
+      "tag": "li",
+      "words": 13,
+      "en_text": "test() allows us to query whether a bit is a 0 or 1.",
+      "en_html": "test() allows us to query whether a bit is a 0 or 1.\n",
+      "zh_html": "test() 允许我们查询某个位是 0 还是 1。\n"
+    },
+    {
+      "id": "b26",
+      "tag": "li",
+      "words": 18,
+      "en_text": "set() allows us to turn a bit on (this will do nothing if the bit is already on).",
+      "en_html": "set() allows us to turn a bit on (this will do nothing if the bit is already on).\n",
+      "zh_html": "set() 允许我们将某个位开启（置 1；如果该位已经开启，则什么也不做）。\n"
+    },
+    {
+      "id": "b27",
+      "tag": "li",
+      "words": 18,
+      "en_text": "reset() allows us to turn a bit off (this will do nothing if the bit is already off).",
+      "en_html": "reset() allows us to turn a bit off (this will do nothing if the bit is already off).\n",
+      "zh_html": "reset() 允许我们将某个位关闭（置 0；如果该位已经关闭，则什么也不做）。\n"
+    },
+    {
+      "id": "b28",
+      "tag": "li",
+      "words": 17,
+      "en_text": "flip() allows us to flip a bit value from a 0 to a 1 or vice versa.",
+      "en_html": "flip() allows us to flip a bit value from a 0 to a 1 or vice versa.\n",
+      "zh_html": "flip() 允许我们将某个位的值从 0 翻转为 1，或从 1 翻转为 0。\n"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Each of these functions takes the position of the bit we want to operate on as their only argument.",
+      "en_html": "Each of these functions takes the position of the bit we want to operate on as their only argument.  ",
+      "zh_html": "这些函数都只接受一个实参，即我们想要操作的位的位置。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Here’s an example:",
+      "en_html": "Here’s an example:",
+      "zh_html": "下面是一个示例："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "这将打印："
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 2,
+      "en_text": "A reminder",
+      "en_html": "A reminder",
+      "zh_html": "温馨提示"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 26,
+      "en_text": "We introduced member functions in lesson 5.7 -- Introduction to std::string .  With normal functions, we call function(object) . With member functions, we call object.function() .",
+      "en_html": "We introduced member functions in lesson <a href=\"cpp-tutorial__introduction-to-stdstring.html\">5.7 -- Introduction to std::string</a>.  With normal functions, we call <code>function(object)</code>. With member functions, we call <code>object.function()</code>.",
+      "zh_html": "我们在课程 <a href=\"cpp-tutorial__introduction-to-stdstring.html\">5.7 -- std::string 简介</a> 中介绍了成员函数。对于普通函数，我们这样调用：<code>function(object)</code>；而对于成员函数，我们这样调用：<code>object.function()</code>。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 22,
+      "en_text": "We covered the 0b binary literal prefix and the ' digit separator in lesson 5.3 -- Numeral systems (decimal, binary, hexadecimal, and octal) .",
+      "en_html": "We covered the <code>0b</code> binary literal prefix and the <code>'</code> digit separator in lesson <a href=\"cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html\">5.3 -- Numeral systems (decimal, binary, hexadecimal, and octal)</a>.\n",
+      "zh_html": "我们在课程 <a href=\"cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html\">5.3 -- 进位制（十进制、二进制、十六进制与八进制）</a> 中介绍了二进制字面量前缀 <code>0b</code> 和数字分隔符 <code>'</code>。\n"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Giving our bits names can help make our code more readable:",
+      "en_html": "Giving our bits names can help make our code more readable:",
+      "zh_html": "给我们的位起名字有助于让代码更易读："
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 11,
+      "en_text": "We cover [maybe_unused] in lesson 1.4 -- Variable assignment and initialization .",
+      "en_html": "We cover <code>[maybe_unused]</code> in lesson <a href=\"cpp-tutorial__variable-assignment-and-initialization.html\">1.4 -- Variable assignment and initialization</a>.",
+      "zh_html": "我们在课程 <a href=\"cpp-tutorial__variable-assignment-and-initialization.html\">1.4 -- 变量赋值与初始化</a> 中介绍了 <code>[maybe_unused]</code>。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 18,
+      "en_text": "In lesson 13.2 -- Unscoped enumerations , we show how enumerators make an even better collection of named bits.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__unscoped-enumerations.html\">13.2 -- Unscoped enumerations</a>, we show how enumerators make an even better collection of named bits.\n",
+      "zh_html": "在课程 <a href=\"cpp-tutorial__unscoped-enumerations.html\">13.2 -- 无作用域枚举</a> 中，我们将展示枚举量（enumerators）如何能构成更好的一组命名位。\n"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 12,
+      "en_text": "What if we want to get or set multiple bits at once",
+      "en_html": "What if we want to get or set multiple bits at once",
+      "zh_html": "如果我们想一次获取或设置多个位怎么办？"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 44,
+      "en_text": "std::bitset doesn’t make this easy.  In order to do this, or if we want to use unsigned integer bit flags instead of std::bitset , we need to turn to more traditional methods.  We’ll cover these in the next couple of lessons.",
+      "en_html": "<code>std::bitset</code> doesn’t make this easy.  In order to do this, or if we want to use unsigned integer bit flags instead of <code>std::bitset</code>, we need to turn to more traditional methods.  We’ll cover these in the next couple of lessons.",
+      "zh_html": "<code>std::bitset</code> 对此并不太方便。为了做到这一点，或者如果你想使用无符号整数位标志而不是 <code>std::bitset</code>，我们就需要转向更传统的方法。我们会在接下来的几节课中介绍这些方法。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 5,
+      "en_text": "The size of std::bitset",
+      "en_html": "The size of <code>std::bitset</code>",
+      "zh_html": "<code>std::bitset</code> 的大小"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 50,
+      "en_text": "One potential surprise is that std::bitset is optimized for speed, not memory savings.  The size of a std::bitset is typically the number of bytes needed to hold the bits, rounded up to the nearest sizeof(size_t) , which is 4 bytes on 32-bit machines, and 8-bytes on 64-bit machines.",
+      "en_html": "One potential surprise is that <code>std::bitset</code> is optimized for speed, not memory savings.  The size of a <code>std::bitset</code> is typically the number of bytes needed to hold the bits, rounded <em>up</em> to the nearest <code>sizeof(size_t)</code>, which is 4 bytes on 32-bit machines, and 8-bytes on 64-bit machines.",
+      "zh_html": "一个可能会让你意外的事实是：<code>std::bitset</code> 是针对速度而非节省内存进行优化的。一个 <code>std::bitset</code> 的大小通常是容纳这些比特所需的字节数，并<em>向上</em>取整到最接近的 <code>sizeof(size_t)</code> 的倍数——在 32 位机器上是 4 字节，在 64 位机器上是 8 字节。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Thus, a std::bitset<8> will typically use either 4 or 8 bytes of memory, even though it technically only needs 1 byte to store 8 bits.  Thus, std::bitset is most useful when we desire convenience, not memory savings.",
+      "en_html": "Thus, a <code>std::bitset&lt;8&gt;</code> will typically use either 4 or 8 bytes of memory, even though it technically only needs 1 byte to store 8 bits.  Thus, <code>std::bitset</code> is most useful when we desire convenience, not memory savings.",
+      "zh_html": "因此，<code>std::bitset&lt;8&gt;</code> 通常会占用 4 或 8 字节的内存，尽管从技术上讲它只需要 1 字节就能存储 8 个比特。所以，<code>std::bitset</code> 最适合在我们追求便捷性而非节省内存时使用。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Querying std::bitset",
+      "en_html": "Querying <code>std::bitset</code>",
+      "zh_html": "查询 <code>std::bitset</code>"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 11,
+      "en_text": "There are a few other member functions that are often useful:",
+      "en_html": "There are a few other member functions that are often useful:",
+      "zh_html": "还有几个其他成员函数也经常用到："
+    },
+    {
+      "id": "b46",
+      "tag": "li",
+      "words": 9,
+      "en_text": "size() returns the number of bits in the bitset.",
+      "en_html": "size() returns the number of bits in the bitset.\n",
+      "zh_html": "size() 返回 bitset 中比特的总数。\n"
+    },
+    {
+      "id": "b47",
+      "tag": "li",
+      "words": 14,
+      "en_text": "count() returns the number of bits in the bitset that are set to true .",
+      "en_html": "count() returns the number of bits in the bitset that are set to <code>true</code>.\n",
+      "zh_html": "count() 返回 bitset 中被设置为 <code>true</code> 的比特数。\n"
+    },
+    {
+      "id": "b48",
+      "tag": "li",
+      "words": 12,
+      "en_text": "all() returns a Boolean indicating whether all bits are set to true .",
+      "en_html": "all() returns a Boolean indicating whether all bits are set to <code>true</code>.\n",
+      "zh_html": "all() 返回一个布尔值，指示是否所有比特都设置为 <code>true</code>。\n"
+    },
+    {
+      "id": "b49",
+      "tag": "li",
+      "words": 12,
+      "en_text": "any() returns a Boolean indicating whether any bits are set to true .",
+      "en_html": "any() returns a Boolean indicating whether any bits are set to <code>true</code>.\n",
+      "zh_html": "any() 返回一个布尔值，指示是否有任意一个比特设置为 <code>true</code>。\n"
+    },
+    {
+      "id": "b50",
+      "tag": "li",
+      "words": 12,
+      "en_text": "none() returns a Boolean indicating whether no bits are set to true .",
+      "en_html": "none() returns a Boolean indicating whether no bits are set to <code>true</code>.\n",
+      "zh_html": "none() 返回一个布尔值，指示是否没有任何比特设置为 <code>true</code>。\n"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "这将打印："
+    },
+    {
+      "id": "b52",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b53",
+      "tag": "div",
+      "words": 4,
+      "en_text": "O.2 Bitwise operators",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">O.2</span>Bitwise operators\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">O.2</span>按位运算符\n      "
+    },
+    {
+      "id": "b54",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b55",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b56",
+      "tag": "div",
+      "words": 7,
+      "en_text": "6.x Chapter 6 summary and quiz",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">6.x</span>Chapter 6 summary and quiz\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">6.x</span>第 6 章总结与测验\n      "
+    }
+  ]
+}

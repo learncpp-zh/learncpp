@@ -1,0 +1,274 @@
+{
+  "filename": "cpp-tutorial__using-function-templates-in-multiple-files.html",
+  "title": "11.10 — Using function templates in multiple files",
+  "word_count": 678,
+  "block_count": 33,
+  "translated_blocks": 33,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 8,
+      "en_text": "11.10 — Using function templates in multiple files",
+      "en_html": "11.10 — Using function templates in multiple files",
+      "zh_html": "11.10 — 在多个文件中使用函数模板"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Consider the following program, which doesn’t work correctly:",
+      "en_html": "Consider the following program, which doesn’t work correctly:",
+      "zh_html": "考虑以下无法正确工作的程序："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 2,
+      "en_text": "add.cpp:",
+      "en_html": "add.cpp:",
+      "zh_html": "add.cpp："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 44,
+      "en_text": "If addOne were a non-template function, this program would work fine: In main.cpp , the compiler would be satisfied with the forward declaration of addOne , and the linker would connect the call to addOne() in main.cpp to the function definition in add.cpp .",
+      "en_html": "If <code>addOne</code> were a non-template function, this program would work fine: In <em>main.cpp</em>, the compiler would be satisfied with the forward declaration of <code>addOne</code>, and the linker would connect the call to <code>addOne()</code> in <em>main.cpp</em> to the function definition in <em>add.cpp</em>.",
+      "zh_html": "如果 <code>addOne</code> 是非 template 函数，该程序就能正常工作：在 <em>main.cpp</em> 中，<code>addOne</code> 的前向声明足以满足编译器；链接器会将 <em>main.cpp</em> 中对 <code>addOne()</code> 的调用连接到 <em>add.cpp</em> 中的函数定义。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 17,
+      "en_text": "But because addOne is a template, this program doesn’t work, and we get a linker error:",
+      "en_html": "But because <code>addOne</code> is a template, this program doesn’t work, and we get a linker error:",
+      "zh_html": "但由于 <code>addOne</code> 是 template，该程序无法工作，我们会得到链接错误："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 54,
+      "en_text": "In main.cpp , we call addOne<int> and addOne<double> .  However, since the compiler can’t see the definition for function template addOne , it can’t instantiate those functions inside main.cpp .  It does see the forward declaration for addOne though, and will assume those functions exist elsewhere and will be linked in later.",
+      "en_html": "In <em>main.cpp</em>, we call <code>addOne&lt;int&gt;</code> and <code>addOne&lt;double&gt;</code>.  However, since the compiler can’t see the definition for function template <code>addOne</code>, it can’t instantiate those functions inside <em>main.cpp</em>.  It does see the forward declaration for <code>addOne</code> though, and will assume those functions exist elsewhere and will be linked in later.",
+      "zh_html": "在 <em>main.cpp</em> 中，我们调用 <code>addOne&lt;int&gt;</code> 和 <code>addOne&lt;double&gt;</code>。但由于编译器看不到函数模板 <code>addOne</code> 的定义，无法在 <em>main.cpp</em> 中实例化这些函数。它确实能看到 <code>addOne</code> 的前向声明，因此会假定这些函数存在于其他地方，之后会被链接进来。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 67,
+      "en_text": "When the compiler goes to compile add.cpp , it will see the definition for function template addOne .  However, there are no uses of this template in add.cpp , so the compiler will not instantiate anything.  The end result is that the linker is unable to connect the calls to addOne<int> and addOne<double> in main.cpp to the actual functions, because those functions were never instantiated.",
+      "en_html": "When the compiler goes to compile <em>add.cpp</em>, it will see the definition for function template <code>addOne</code>.  However, there are no uses of this template in <em>add.cpp</em>, so the compiler will not instantiate anything.  The end result is that the linker is unable to connect the calls to <code>addOne&lt;int&gt;</code> and <code>addOne&lt;double&gt;</code> in <em>main.cpp</em> to the actual functions, because those functions were never instantiated.",
+      "zh_html": "编译器编译 <em>add.cpp</em> 时，会看到函数模板 <code>addOne</code> 的定义。但由于 <em>add.cpp</em> 中没有使用此 template，编译器不会实例化任何内容。最终链接器无法将 <em>main.cpp</em> 中对 <code>addOne&lt;int&gt;</code> 和 <code>addOne&lt;double&gt;</code> 的调用连接到实际函数，因为这些函数从未被实例化。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 75,
+      "en_text": "If add.cpp had instantiated those functions, the program would have compiled and linked just fine.  But such solutions are fragile and should be avoided: if the code in add.cpp was later changed so those functions are no longer instantiated, the program would again fail to link.  Or if main.cpp called a different version of addOne (such as addOne<float> ) that was not instantiated in add.cpp , we run into the same problem.",
+      "en_html": "If <em>add.cpp</em> had instantiated those functions, the program would have compiled and linked just fine.  But such solutions are fragile and should be avoided: if the code in <em>add.cpp</em> was later changed so those functions are no longer instantiated, the program would again fail to link.  Or if <em>main.cpp</em> called a different version of <code>addOne</code> (such as <code>addOne&lt;float&gt;</code>) that was not instantiated in <em>add.cpp</em>, we run into the same problem.\n",
+      "zh_html": "如果 <em>add.cpp</em> 实例化了这些函数，程序就能正常编译和链接。但这样的解决方案很脆弱，应当避免：如果以后修改 <em>add.cpp</em> 中的代码，使这些函数不再被实例化，程序又会链接失败。或者，如果 <em>main.cpp</em> 调用了 <code>addOne</code> 的另一个版本（例如 <code>addOne&lt;float&gt;</code>），而该版本没有在 <em>add.cpp</em> 中实例化，我们就会遇到同样的问题。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 26,
+      "en_text": "The most conventional way to address this issue is to put all your template code in a header (.h) file instead of a source (.cpp) file:",
+      "en_html": "The most conventional way to address this issue is to put all your template code in a header (.h) file instead of a source (.cpp) file:",
+      "zh_html": "解决这个问题最常见的方法是将所有 template 代码放在头文件（.h）中，而不是源文件（.cpp）中："
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 2,
+      "en_text": "add.h:",
+      "en_html": "add.h:",
+      "zh_html": "add.h："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 42,
+      "en_text": "That way, any files that need access to the template can #include the relevant header, and the template definition will be copied by the preprocessor into the source file.  The compiler will then be able to instantiate any functions that are needed.",
+      "en_html": "That way, any files that need access to the template can #include the relevant header, and the template definition will be copied by the preprocessor into the source file.  The compiler will then be able to instantiate any functions that are needed.",
+      "zh_html": "这样，任何需要访问 template 的文件都可以使用 #include 包含相关头文件，预处理器会将 template 定义复制到源文件中。编译器随后就能实例化任何需要的函数。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 57,
+      "en_text": "You may be wondering why this doesn’t cause a violation of the one-definition rule (ODR).  The ODR says that types, templates, inline functions, and inline variables are allowed to have identical definitions in different files.  So there is no problem if the template definition is copied into multiple files (as long as each definition is identical).",
+      "en_html": "You may be wondering why this doesn’t cause a violation of the one-definition rule (ODR).  The ODR says that types, templates, inline functions, and inline variables are allowed to have identical definitions in different files.  So there is no problem if the template definition is copied into multiple files (as long as each definition is identical).",
+      "zh_html": "你可能想知道为什么这不会违反单一定义规则（ODR）。ODR 允许类型、template、inline 函数和 inline 变量在不同文件中具有相同的定义。因此，只要每个定义都相同，将 template 定义复制到多个文件中就没有问题。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 12,
+      "en_text": "We covered the ODR in lesson 2.7 -- Forward declarations and definitions .",
+      "en_html": "We covered the ODR in lesson <a href=\"cpp-tutorial__forward-declarations.html#ODR\">2.7 -- Forward declarations and definitions</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__forward-declarations.html#ODR\">2.7 课——前向声明和定义</a> 中介绍了 ODR。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 58,
+      "en_text": "But what about the instantiated functions themselves?  If a function is instantiated in multiple files, how does that not cause a violation of the ODR?  The answer is that functions implicitly instantiated from templates are implicitly inline.  And as you know, inline functions can be defined in multiple files, so long as the definition is identical in each.",
+      "en_html": "But what about the instantiated functions themselves?  If a function is instantiated in multiple files, how does that not cause a violation of the ODR?  The answer is that functions implicitly instantiated from templates are implicitly inline.  And as you know, inline functions can be defined in multiple files, so long as the definition is identical in each.",
+      "zh_html": "但实例化函数本身呢？如果一个函数在多个文件中实例化，为什么不会违反 ODR？答案是，从 template 隐式实例化的函数隐式具有 inline 属性。正如你所知，只要每个文件中的定义相同，inline 函数可以在多个文件中定义。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 60,
+      "en_text": "Template definitions are exempt from the part of the one-definition rule that requires only one definition per program, so it is not a problem to have the same template definition #included into multiple source files.  And functions implicitly instantiated from function templates are implicitly inline, so they can be defined in multiple files, so long as each definition is identical.",
+      "en_html": "Template definitions are exempt from the part of the one-definition rule that requires only one definition per program, so it is not a problem to have the same template definition #included into multiple source files.  And functions implicitly instantiated from function templates are implicitly inline, so they can be defined in multiple files, so long as each definition is identical.",
+      "zh_html": "template 定义不受单一定义规则中每个程序只允许一个定义的部分限制，因此通过 #include 将同一个 template 定义包含进多个源文件没有问题。从函数模板隐式实例化的函数也隐式具有 inline 属性，因此只要各个定义相同，就可以在多个文件中定义。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 17,
+      "en_text": "The templates themselves are not inline, as the concept of inline only applies to variables and functions.",
+      "en_html": "The templates themselves are not inline, as the concept of inline only applies to variables and functions.\n",
+      "zh_html": "template 本身不是 inline，因为 inline 的概念只适用于变量和函数。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Here’s another example of a function template being placed in a header file, so it can be included into multiple source files:",
+      "en_html": "Here’s another example of a function template being placed in a header file, so it can be included into multiple source files:",
+      "zh_html": "下面是另一个将函数模板放在头文件中，以便包含到多个源文件的例子："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 2,
+      "en_text": "max.h:",
+      "en_html": "max.h:",
+      "zh_html": "max.h："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 2,
+      "en_text": "foo.cpp:",
+      "en_html": "foo.cpp:",
+      "zh_html": "foo.cpp："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 2,
+      "en_text": "main.cpp:",
+      "en_html": "main.cpp:",
+      "zh_html": "main.cpp："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 30,
+      "en_text": "In the above example, both main.cpp and foo.cpp #include \"max.h\" so the code in both files can make use of the max<T>(T, T) function template.",
+      "en_html": "In the above example, both main.cpp and foo.cpp <code>#include \"max.h\"</code> so the code in both files can make use of the <code>max&lt;T&gt;(T, T)</code> function template.",
+      "zh_html": "在上面的例子中，main.cpp 和 foo.cpp 都使用 <code>#include \"max.h\"</code>，因此两个文件中的代码都可以使用 <code>max&lt;T&gt;(T, T)</code> 函数模板。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 35,
+      "en_text": "Templates that are needed in multiple files should be defined in a header file, and then #included wherever needed.  This allows the compiler to see the full template definition and instantiate the template when needed.",
+      "en_html": "Templates that are needed in multiple files should be defined in a header file, and then #included wherever needed.  This allows the compiler to see the full template definition and instantiate the template when needed.\n",
+      "zh_html": "多个文件需要使用的 template 应定义在头文件中，然后在需要的地方通过 #include 包含。这使编译器能够看到完整的 template 定义，并在需要时实例化 template。"
+    },
+    {
+      "id": "b28",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b29",
+      "tag": "div",
+      "words": 7,
+      "en_text": "11.x Chapter 11 summary and quiz",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">11.x</span>Chapter 11 summary and quiz\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">11.x</span>第 11 章总结与测验"
+    },
+    {
+      "id": "b30",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b31",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b32",
+      "tag": "div",
+      "words": 5,
+      "en_text": "11.9 Non-type template parameters",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">11.9</span>Non-type template parameters\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">11.9</span>non-type 模板参数"
+    }
+  ]
+}

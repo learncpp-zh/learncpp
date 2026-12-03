@@ -1,0 +1,385 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">2.7 — Forward declarations and definitions</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Take a look at this seemingly innocent sample program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "The sum of 3 and 4 is: " &lt;&lt; add(3, 4) &lt;&lt; '\n';
+    return 0;
+}
+
+int add(int x, int y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b2">You would expect this program to produce the result:</p>
+<pre>The sum of 3 and 4 is: 7
+</pre>
+<p data-tx-id="b3">But in fact, it doesn’t compile at all!  Visual Studio produces the following compile error:</p>
+<pre>add.cpp(5) : error C3861: 'add': identifier not found
+</pre>
+<p data-tx-id="b4">The reason this program doesn’t compile is because the compiler compiles the contents of code files sequentially.  When the compiler reaches the function call <em>add()</em> on line 5 of <em>main</em>, it doesn’t know what <em>add</em> is, because we haven’t defined <em>add</em> until line 9!  That produces the error, <em>identifier not found</em>.</p>
+<p data-tx-id="b5">Older versions of Visual Studio would produce an additional error:</p>
+<pre>add.cpp(9) : error C2365: 'add'; : redefinition; previous definition was 'formerly unknown identifier'
+</pre>
+<p data-tx-id="b6">This is somewhat misleading, given that <em>add</em> wasn’t ever defined in the first place.  Despite this, it’s useful to generally note that it is fairly common for a single error to produce many redundant or related errors or warnings.  It can sometimes be hard to tell whether any error or warning beyond the first is a consequence of the first issue, or whether it is an independent issue that needs to be resolved separately.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">Best practice</p>
+<p data-tx-id="b8">When addressing compilation errors or warnings in your programs, resolve the first issue listed and then compile again.
+</p></div>
+<p data-tx-id="b9">To fix this problem, we need to address the fact that the compiler doesn’t know what add is.  There are two common ways to address the issue.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" style="clear: both">Option 1: Reorder the function definitions</p>
+<p data-tx-id="b11">One way to address the issue is to reorder the function definitions so <em>add</em> is defined before <em>main</em>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y)
+{
+    return x + y;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "The sum of 3 and 4 is: " &lt;&lt; add(3, 4) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">That way, by the time <em>main</em> calls <em>add</em>, the compiler will already know what <em>add</em> is.  Because this is such a simple program, this change is relatively easy to do.  However, in a larger program, it can be tedious trying to figure out which functions call which other functions (and in what order) so they can be declared sequentially.</p>
+<p data-tx-id="b13">Furthermore, this option is not always possible.  Let’s say we’re writing a program that has two functions <em>A</em> and <em>B</em>.  If function <em>A</em> calls function <em>B</em>, and function <em>B</em> calls function <em>A</em>, then there’s no way to order the functions in a way that will make the compiler happy.  If you define <em>A</em> first, the compiler will complain it doesn’t know what <em>B</em> is.  If you define <em>B</em> first, the compiler will complain that it doesn’t know what <em>A</em> is.  </p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" style="clear: both">Option 2: Use a forward declaration</p>
+<p data-tx-id="b15">We can also fix this by using a forward declaration.</p>
+<p data-tx-id="b16">A <strong>forward declaration</strong> allows us to tell the compiler about the existence of an identifier <em>before</em> actually defining the identifier.</p>
+<p data-tx-id="b17">In the case of functions, this allows us to tell the compiler about the existence of a function before we define the function’s body.  This way, when the compiler encounters a call to the function, it’ll understand that we’re making a function call, and can check to ensure we’re calling the function correctly, even if it doesn’t yet know how or where the function is defined.</p>
+<p data-tx-id="b18">To write a forward declaration for a function, we use a <strong>function declaration</strong> statement (also called a <strong>function prototype</strong>).  The function declaration consists of the function’s return type, name, and parameter types, terminated with a semicolon.  The names of the parameters can be optionally included.  The function body is not included in the declaration.</p>
+<p data-tx-id="b19">Here’s a function declaration for the <em>add</em> function:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y); // function declaration includes return type, name, parameters, and semicolon.  No function body!</code></pre>
+<p data-tx-id="b20">Now, here’s our original program that didn’t compile, using a function declaration as a forward declaration for function <em>add</em>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y); // forward declaration of add() (using a function declaration)
+
+int main()
+{
+    std::cout &lt;&lt; "The sum of 3 and 4 is: " &lt;&lt; add(3, 4) &lt;&lt; '\n'; // this works because we forward declared add() above
+    return 0;
+}
+
+int add(int x, int y) // even though the body of add() isn't defined until here
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b21">Now when the compiler reaches the call to <em>add</em> in main, it will know what <em>add</em> looks like (a function that takes two integer parameters and returns an integer), and it won’t complain.</p>
+<p data-tx-id="b22">It is worth noting that function declarations do not need to specify the names of the parameters (as they are not considered to be part of the function declaration).  In the above code, you can also forward declare your function like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int, int); // valid function declaration</code></pre>
+<p data-tx-id="b23">However, we prefer to name our parameters (using the same names as the actual function).  This allows you to understand what the function parameters are just by looking at the declaration.  For example, if you were to see the declaration <code>void doSomething(int, int, int)</code>, you may think you remember what each of the parameters represent, but you may also get it wrong.</p>
+<p data-tx-id="b24">Also many automated documentation generation tools will generate documentation from the content of header files, which is where declarations are often placed.  We discuss header files and declarations in lesson <a href="cpp-tutorial__header-files.html">2.11 -- Header files</a>.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b25">Best practice</p>
+<p data-tx-id="b26">Keep the parameter names in your function declarations.
+</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">Tip</p>
+<p data-tx-id="b28">You can easily create function declarations by copy/pasting your function’s header and adding a semicolon.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b29" style="clear: both">Why forward declarations?</p>
+<p data-tx-id="b30">You may be wondering why we would use a forward declaration if we could just reorder the functions to make our programs work.  </p>
+<p data-tx-id="b31">Most often, forward declarations are used to tell the compiler about the existence of some function that has been defined in a different code file.  Reordering isn’t possible in this scenario because the caller and the callee are in completely different files!  We’ll discuss this in more detail in the next lesson (<a href="cpp-tutorial__programs-with-multiple-code-files.html">2.8 -- Programs with multiple code files</a>).</p>
+<p data-tx-id="b32">Forward declarations can also be used to define our functions in an order-agnostic manner.  This allows us to define functions in whatever order maximizes organization (e.g. by clustering related functions together) or reader understanding.</p>
+<p data-tx-id="b33">Less often, there are times when we have two functions that call each other.  Reordering isn’t possible in this case either, as there is no way to reorder the functions such that each is before the other.  Forward declarations give us a way to resolve such circular dependencies.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b34" style="clear: both">Forgetting the function body</p>
+<p data-tx-id="b35">New programmers often wonder what happens if they forward declare a function but do not define it.</p>
+<p data-tx-id="b36">The answer is: it depends.  If a forward declaration is made, but the function is never called, the program will compile and run fine.  However, if a forward declaration is made and the function is called, but the program never defines the function, the program will compile okay, but the linker will complain that it can’t resolve the function call.</p>
+<p data-tx-id="b37">Consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y); // forward declaration of add()
+
+int main()
+{
+    std::cout &lt;&lt; "The sum of 3 and 4 is: " &lt;&lt; add(3, 4) &lt;&lt; '\n';
+    return 0;
+}
+
+// note: No definition for function add</code></pre>
+<p data-tx-id="b38">In this program, we forward declare <em>add</em>, and we call <em>add</em>, but we never define <em>add</em> anywhere.  When we try and compile this program, Visual Studio produces the following message:</p>
+<pre>Compiling...
+add.cpp
+Linking...
+add.obj : error LNK2001: unresolved external symbol "int __cdecl add(int,int)" (?add@@YAHHH@Z)
+add.exe : fatal error LNK1120: 1 unresolved externals
+</pre>
+<p data-tx-id="b39">As you can see, the program compiled okay, but it failed at the link stage because <em>int add(int, int)</em> was never defined.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b40" style="clear: both">Other types of forward declarations</p>
+<p data-tx-id="b41">Forward declarations are most often used with functions.  However, forward declarations can also be used with other identifiers in C++, such as variables and types.  Variables and types have a different syntax for forward declaration, so we’ll cover these in future lessons.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b42" style="clear: both">Declarations vs. definitions</p>
+<p data-tx-id="b43">In C++, you’ll frequently hear the words “declaration” and “definition” used, and often interchangeably.  What do they mean?  You now have enough fundamental knowledge to understand the difference between the two.</p>
+<p data-tx-id="b44">A <strong>declaration</strong> tells the <em>compiler</em> about the <em>existence</em> of an identifier and its associated type information.  Here are some examples of declarations:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y); // tells the compiler about a function named "add" that takes two int parameters and returns an int.  No body!
+int x;                 // tells the compiler about an integer variable named x</code></pre>
+<p data-tx-id="b45">A <strong>definition</strong> is a declaration that actually implements (for functions and types) or instantiates (for variables) the identifier.</p>
+<p data-tx-id="b46">Here are some examples of definitions:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// because this function has a body, it is an implementation of function add()
+int add(int x, int y)
+{
+    int z{ x + y };   // instantiates variable z
+
+    return z;
+}
+
+int x;                // instantiates variable x</code></pre>
+<p data-tx-id="b47">In C++, all definitions are declarations.  Therefore <code>int x;</code> is both a definition and a declaration.</p>
+<p data-tx-id="b48">Conversely, not all declarations are definitions.  Declarations that aren’t definitions are called <strong>pure declarations</strong>.  Types of pure declarations include forward declarations for function, variables, and types.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">Nomenclature</p>
+<p data-tx-id="b50">In common language, the term “declaration” is typically used to mean “a pure declaration”, and “definition” is used to mean “a definition that also serves as a declaration”.  Thus, we’d typically call <code>int x;</code> a definition, even though it is both a definition and a declaration.
+</p></div>
+<p data-tx-id="b51">When the compiler encounters an identifier, it will check to ensure use of that identifier is valid (e.g. that the identifier is in scope, that it is used in a syntactically valid manner, etc…).</p>
+<p data-tx-id="b52">In most cases, a declaration is sufficient to allow the compiler to ensure an identifier is being used properly.  For example, when the compiler encounters function call <code>add(5, 6)</code>, if it has already seen the declaration for <code>add(int, int)</code>, then it can validate that <code>add</code> is actually a function that takes two <code>int</code> parameters.  It does not need to have actually seen the definition for function <code>add</code> (which may exist in some other file).</p>
+<p data-tx-id="b53">However, there are a few cases where the compiler must be able to see a full definition in order to use an identifier (such as for template definitions and type definitions, both of which we will discuss in future lessons).</p>
+<p data-tx-id="b54">Here’s a summary table:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b55"> Term </th>
+<th data-tx-id="b56"> Technical Meaning </th>
+<th data-tx-id="b57"> Examples </th>
+</tr>
+<tr>
+<td data-tx-id="b58"> Declaration </td>
+<td data-tx-id="b59"> Tells compiler about an identifier and its associated type information. </td>
+<td data-tx-id="b60"> void foo(); // function forward declaration (no body)<br/>void goo() {}; // function definition (has body)<br/>int x; // variable definition </td>
+</tr>
+<tr>
+<td data-tx-id="b61"> Definition </td>
+<td data-tx-id="b62"> Implements a function or instantiates a variable.<br/>Definitions are also declarations. </td>
+<td data-tx-id="b63"> void foo() { } // function definition (has body)<br/>int x; // variable definition </td>
+</tr>
+<tr>
+<td data-tx-id="b64"> Pure declaration </td>
+<td data-tx-id="b65"> A declaration that isn’t a definition. </td>
+<td data-tx-id="b66"> void foo(); // function forward declaration (no body) </td>
+</tr>
+<tr>
+<td data-tx-id="b67"> Initialization </td>
+<td data-tx-id="b68"> Provides an initial value for a defined object. </td>
+<td data-tx-id="b69"> int x { 2 }; // x is initialized to value 2 </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b70">The term “declaration” is commonly used to mean “pure declaration”, and the term “definition” used for anything that is both a definition and a declaration.  We use this common nomenclature in the example column comments.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b71" style="clear: both"><a name="ODR"></a>The one definition rule (ODR) <a href="#ODR"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b72">The <strong>one definition rule</strong> (or ODR for short) is a well-known rule in C++.  The ODR has three parts:</p>
+<ol start="1">
+<li data-tx-id="b73">Within a <em>file</em>, each function, variable, type, or template in a given scope can only have one definition.  Definitions occurring in different scopes (e.g. local variables defined inside different functions, or functions defined inside different namespaces) do not violate this rule.
+</li>
+<li data-tx-id="b74">Within a <em>program</em>, each function or variable in a given scope can only have one definition.  This rule exists because programs can have more than one file (we’ll cover this in the next lesson).  Functions and variables not visible to the linker are excluded from this rule (discussed further in lesson <a href="cpp-tutorial__internal-linkage.html">7.6 -- Internal linkage</a>).
+</li>
+<li data-tx-id="b75">Types, templates, inline functions, and inline variables are allowed to have duplicate definitions in different files, so long as each definition is identical.  We haven’t covered what most of these things are yet, so don’t worry about this for now -- we’ll bring it back up when it’s relevant.
+</li>
+</ol>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b76">Related content</p>
+<p data-tx-id="b77">We discuss ODR part 3 exemptions further in the following lessons:</p>
+<ul>
+<li data-tx-id="b78">Types (<a href="cpp-tutorial__introduction-to-program-defined-user-defined-types.html">13.1 -- Introduction to program-defined (user-defined) types</a>).
+</li>
+<li data-tx-id="b79">Function templates (<a href="cpp-tutorial__function-templates.html">11.6 -- Function templates</a> and <a href="cpp-tutorial__function-template-instantiation.html">11.7 -- Function template instantiation</a>).
+</li>
+<li data-tx-id="b80">Inline functions and variables (<a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- Inline functions and variables</a>).
+</li>
+</ul>
+</div>
+<p data-tx-id="b81">Violating part 1 of the ODR will cause the compiler to issue a redefinition error.  Violating ODR part 2 will cause the linker to issue a redefinition error.  Violating ODR part 3 will cause undefined behavior.</p>
+<p data-tx-id="b82">Here’s an example of a violation of part 1:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y)
+{
+     return x + y;
+}
+
+int add(int x, int y) // violation of ODR, we've already defined function add(int, int)
+{
+     return x + y;
+}
+
+int main()
+{
+    int x{};
+    int x{ 5 }; // violation of ODR, we've already defined x
+}</code></pre>
+<p data-tx-id="b83">In this example, function <code>add(int, int)</code> is defined twice (in the global scope), and local variable <code>int x</code> is defined twice (in the scope of <code>main()</code>).  The Visual Studio compiler thus issues the following compile errors:</p>
+<pre>project3.cpp(9): error C2084: function 'int add(int,int)' already has a body
+project3.cpp(3): note: see previous definition of 'add'
+project3.cpp(16): error C2086: 'int x': redefinition
+project3.cpp(15): note: see declaration of 'x'
+</pre>
+<p data-tx-id="b84">However, it is not a violation of ODR part 1 for <code>main()</code> to have a local variable defined as <code>int x</code> and <code>add()</code> to also have a function parameter defined as <code>int x</code>.  These definitions occur in different scopes (in the scope of each respective function), so they are considered to be separate definitions for two distinct objects, not a definition and redefinition of the same object.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b85">For advanced readers</p>
+<p data-tx-id="b86">Functions that share an identifier but have different sets of parameters are also considered to be distinct functions, so such definitions do not violate the ODR.  We discuss this further in lesson <a href="cpp-tutorial__introduction-to-function-overloading.html">11.1 -- Introduction to function overloading</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b87" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b88" style="clear: both">Question #1</p>
+<p data-tx-id="b89">What is a function prototype?</p>
+<p data-tx-id="b90"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b91">A function prototype is a declaration statement that includes a function’s name, return type, parameter types, and optionally the parameter names.  It does not include the function body.  It tells the compiler about the existence of a function before it is defined.
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b92" style="clear: both">Question #2</p>
+<p data-tx-id="b93">What is a forward declaration?</p>
+<p data-tx-id="b94"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b95">A forward declaration tells the compiler that an identifier exists before it is actually defined.
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b96" style="clear: both">Question #3</p>
+<p data-tx-id="b97">How do we declare a forward declaration for functions?</p>
+<p data-tx-id="b98"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b99">For functions, a function declaration/prototype serves as a forward declaration.
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b100" style="clear: both">Question #4</p>
+<p data-tx-id="b101">Write the function declaration for this function (use the preferred form with names):</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int doMath(int first, int second, int third, int fourth)
+{
+     return first + second * third / fourth;
+}</code></pre>
+<p data-tx-id="b102"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Do not forget the semicolon at the end, since these are statements.
+int doMath(int first, int second, int third, int fourth);</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b103" style="clear: both">Question #5</p>
+<p data-tx-id="b104">For each of the following programs, state whether they fail to compile, fail to link, or compile and link successfully.  If you are not sure, try compiling them!</p>
+<p data-tx-id="b105">a)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+int add(int x, int y);
+
+int main()
+{
+    std::cout &lt;&lt; "3 + 4 + 5 = " &lt;&lt; add(3, 4, 5) &lt;&lt; '\n';
+    return 0;
+}
+
+int add(int x, int y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b106"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none"><p data-tx-id="b107">
+Doesn’t compile.  The compiler will complain that it can’t find a matching <code>add()</code> function that takes 3 arguments.  The forward declaration of <code>add()</code> only has two parameters.</p></div>
+<p data-tx-id="b108">b)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+int add(int x, int y);
+
+int main()
+{
+    std::cout &lt;&lt; "3 + 4 + 5 = " &lt;&lt; add(3, 4, 5) &lt;&lt; '\n';
+    return 0;
+}
+
+int add(int x, int y, int z)
+{
+    return x + y + z;
+}</code></pre>
+<p data-tx-id="b109"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none"><p data-tx-id="b110">
+Doesn’t compile.  The compiler will complain that it can’t find a matching <code>add()</code> function that takes 3 arguments.  The forward declaration of <code>add()</code> only has two parameters, and the definition of function <code>add()</code> that has 3 parameters hasn’t been seen yet.</p></div>
+<p data-tx-id="b111">c)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+int add(int x, int y);
+
+int main()
+{
+    std::cout &lt;&lt; "3 + 4 = " &lt;&lt; add(3, 4) &lt;&lt; '\n';
+    return 0;
+}
+
+int add(int x, int y, int z)
+{
+    return x + y + z;
+}</code></pre>
+<p data-tx-id="b112"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_6" style="display:none"><p data-tx-id="b113">
+Doesn’t link.  The compiler will match the forward declaration of add to the function call to add() in main().  However, no add() function that takes two parameters was ever implemented (we only implemented one that took 3 parameters), so the linker will complain.</p></div>
+<p data-tx-id="b114">d)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+int add(int x, int y, int z);
+
+int main()
+{
+    std::cout &lt;&lt; "3 + 4 + 5 = " &lt;&lt; add(3, 4, 5) &lt;&lt; '\n';
+    return 0;
+}
+
+int add(int z, int y, int x) // names don't match the declaration
+{
+    return x + y + z;
+}</code></pre>
+<p data-tx-id="b115"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_7'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_7" style="display:none"><p data-tx-id="b116">
+Compiles and links.  The types in the function call to add() matches the forward declaration, and the definition of add() also matches.  The fact that the names don’t match the declaration doesn’t matter, as the names in a declaration are optional (and if provided, ignored by the compiler).</p></div>
+<p data-tx-id="b117">e)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+int add(int, int, int); // no parameter names
+
+int main()
+{
+    std::cout &lt;&lt; "3 + 4 + 5 = " &lt;&lt; add(3, 4, 5) &lt;&lt; '\n';
+    return 0;
+}
+
+int add(int x, int y, int z)
+{
+    return x + y + z;
+}</code></pre>
+<p data-tx-id="b118"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_8'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_8" style="display:none"><p data-tx-id="b119">
+Compiles and links.  This is the same as the prior case.  Function declarations do not need to specify the names of the parameters (even though we generally prefer to include them).</p></div>
+<p data-tx-id="b120">f)</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y);
+
+int add(int x, int y, int z)
+{
+    return x + y + z;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "3 + 4 + 5 = " &lt;&lt; add(3, 4, 5) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b121"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_9'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_9" style="display:none"><p data-tx-id="b122">
+Compiles and links.  The forward declaration of add() with two parameters is not used.</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__programs-with-multiple-code-files.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b123">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b124">
+<span class="nav-button-lesson-number">2.8</span>Programs with multiple code files
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b125">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__why-functions-are-useful-and-how-to-use-them-effectively.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b126">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b127">
+<span class="nav-button-lesson-number">2.6</span>Why functions are useful, and how to use them effectively
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

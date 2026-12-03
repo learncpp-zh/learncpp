@@ -1,0 +1,125 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">11.1 — Introduction to function overloading</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Consider the following function:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b2">This trivial function adds two integers and returns an integer result.  However, what if we also want a function that can add two floating point numbers?  This <code>add()</code> function is not suitable, as any floating point parameters would be converted to integers, causing the floating point arguments to lose their fractional values.</p>
+<p data-tx-id="b3">One way to work around this issue is to define multiple functions with slightly different names:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int addInteger(int x, int y)
+{
+    return x + y;
+}
+
+double addDouble(double x, double y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b4">However, for best effect, this requires that you define a consistent function naming standard for similar functions that have parameters of different types, remember the names of these functions, and actually call the correct one.</p>
+<p data-tx-id="b5">And then what happens when we want to have a similar function that adds 3 integers instead of 2?  Managing unique names for each function quickly becomes burdensome.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" style="clear: both">Introduction to function overloading</p>
+<p data-tx-id="b7">Fortunately, C++ has an elegant solution to handle such cases.  <strong>Function overloading</strong> allows us to create multiple functions with the same name, so long as each identically named function has different parameter types (or the functions can be otherwise differentiated).  Each function sharing a name (in the same scope) is called an <strong>overloaded function</strong> (sometimes called an <strong>overload</strong> for short).</p>
+<p data-tx-id="b8">To overload our <code>add()</code> function, we can simply declare another <code>add()</code> function that takes double parameters:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double add(double x, double y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b9">We now have two versions of <code>add()</code> in the same scope:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y) // integer version
+{
+    return x + y;
+}
+
+double add(double x, double y) // floating point version
+{
+    return x + y;
+}
+
+int main()
+{
+    return 0;
+}</code></pre>
+<p data-tx-id="b10">The above program will compile.  Although you might expect these functions to result in a naming conflict, that is not the case here.  Because the parameter types of these functions differ, the compiler is able to differentiate these functions, and will treat them as separate functions that just happen to share a name.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">Key insight</p>
+<p data-tx-id="b12">Functions can be overloaded so long as each overloaded function can be differentiated by the compiler.  If an overloaded function can not be differentiated, a compile error will result.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">Related content</p>
+<p data-tx-id="b14">Operators can also be overloaded in a similar manner.  We’ll discuss operator overloading in <a href="cpp-tutorial__introduction-to-operator-overloading.html">21.1 -- Introduction to operator overloading</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b15" style="clear: both">Introduction to overload resolution</p>
+<p data-tx-id="b16">Additionally, when a function call is made to a function that has been overloaded, the compiler will try to match the function call to the appropriate overload based on the arguments used in the function call.  This is called <strong>overload resolution</strong>.</p>
+<p data-tx-id="b17">Here’s a simple example demonstrating this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y)
+{
+    return x + y;
+}
+
+double add(double x, double y)
+{
+    return x + y;
+}
+
+int main()
+{
+    std::cout &lt;&lt; add(1, 2); // calls add(int, int)
+    std::cout &lt;&lt; '\n';
+    std::cout &lt;&lt; add(1.2, 3.4); // calls add(double, double)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">The above program compiles and produces the result:</p>
+<pre>3
+4.6
+</pre>
+<p data-tx-id="b19">When we provide integer arguments in the call to <code>add(1, 2)</code>, the compiler will determine that we’re trying to call <code>add(int, int)</code>.  And when we provide floating point arguments in the call to <code>add(1.2, 3.4)</code>, the compiler will determine that we’re trying to call <code>add(double, double)</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" style="clear: both">Making it compile</p>
+<p data-tx-id="b21">In order for a program using overloaded functions to compile, two things have to be true:</p>
+<ol>
+<li data-tx-id="b22">Each overloaded function has to be differentiated from the others.  We discuss how functions can be differentiated in lesson <a href="cpp-tutorial__function-overload-differentiation.html">11.2 -- Function overload differentiation</a>.</li>
+<li data-tx-id="b23">Each call to an overloaded function has to resolve to an overloaded function.  We discuss how the compiler matches function calls to overloaded functions in lesson <a href="cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html">11.3 -- Function overload resolution and ambiguous matches</a>.</li>
+</ol>
+<p data-tx-id="b24">If an overloaded function is not differentiated, or if a function call to an overloaded function can not be resolved to an overloaded function, then a compile error will result.</p>
+<p data-tx-id="b25">In the next lesson, we’ll explore how overloaded functions can be differentiated from each other.  Then, in the following lesson, we’ll explore how the compiler resolves function calls to overloaded functions.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b26" style="clear: both">Conclusion</p>
+<p data-tx-id="b27">Function overloading provides a great way to reduce the complexity of your program by reducing the number of function names you need to remember.  It can and should be used liberally.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b28">Best practice</p>
+<p data-tx-id="b29">Use function overloading to make your program simpler.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__function-overload-differentiation.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b30">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b31">
+<span class="nav-button-lesson-number">11.2</span>Function overload differentiation
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b32">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__chapter-10-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b33">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b34">
+<span class="nav-button-lesson-number">10.x</span>Chapter 10 summary and quiz
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

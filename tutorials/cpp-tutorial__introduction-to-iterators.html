@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18.2 — 迭代器简介 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-iterators/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">18.2 — 迭代器简介</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">遍历数组（或其他数据结构）中的数据是编程中非常常见的操作。到目前为止，我们已经介绍过几种不同的遍历方式：使用带有索引的循环（<code>for-loops</code> 和 <code>while loops</code>）、使用指针与指针算术（pointer arithmetic），以及使用 <code>range-based for-loops</code>（基于范围的 for 循环）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    // In C++17, the type of variable arr is deduced to std::array&lt;int, 7&gt;
+    // If you get an error compiling this example, see the warning below
+    std::array arr{ 0, 1, 2, 3, 4, 5, 6 };
+    std::size_t length{ std::size(arr) };
+
+    // while-loop with explicit index
+    std::size_t index{ 0 };
+    while (index &lt; length)
+    {
+        std::cout &lt;&lt; arr[index] &lt;&lt; ' ';
+        ++index;
+    }
+    std::cout &lt;&lt; '\n';
+
+    // for-loop with explicit index
+    for (index = 0; index &lt; length; ++index)
+    {
+        std::cout &lt;&lt; arr[index] &lt;&lt; ' ';
+    }
+    std::cout &lt;&lt; '\n';
+
+    // for-loop with pointer (Note: ptr can't be const, because we increment it)
+    for (auto ptr{ &amp;arr[0] }; ptr != (&amp;arr[0] + length); ++ptr)
+    {
+        std::cout &lt;&lt; *ptr &lt;&lt; ' ';
+    }
+    std::cout &lt;&lt; '\n';
+
+    // range-based for loop
+    for (int i : arr)
+    {
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    }
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b2">注意（Warning）</p>
+<p data-tx-id="b3">本课中的示例使用了名为 <code>class template argument deduction</code>（类模板实参推导，CTAD）的 C++17 特性，根据模板变量的初始化器来推导其模板实参。在上面的示例中，当编译器看到 <code>std::array arr{ 0, 1, 2, 3, 4, 5, 6 };</code> 时，它会推导出我们需要的是 <code>std::array&lt;int, 7&gt; arr { 0, 1, 2, 3, 4, 5, 6 };</code>。</p>
+<p data-tx-id="b4">如果你的编译器未启用 C++17，你会遇到类似“missing template arguments before ‘arr’”的错误。在这种情况下，最好的做法是按照第 <a href="cpp-tutorial__configuring-your-compiler-choosing-a-language-standard.html">0.12 -- 配置编译器：选择语言标准</a> 课的方法启用 C++17。如果无法启用，你可以将使用了类模板实参推导的代码行替换为显式指定模板实参的代码行（例如将 <code>std::array arr{ 0, 1, 2, 3, 4, 5, 6 };</code> 替换为 <code>std::array&lt;int, 7&gt; arr { 0, 1, 2, 3, 4, 5, 6 };</code>）。
+</p></div>
+<p data-tx-id="b5">如果仅仅为了访问元素而使用索引循环，代码会显得有些繁琐。而且这种方式仅适用于支持直接访问元素的容器（例如数组支持，但链表等其他容器不支持）。</p>
+<p data-tx-id="b6">使用指针和指针算术进行循环不仅代码冗长，还容易让不熟悉指针算术规则的读者感到困惑。此外，指针算术仅在元素于内存中连续存储时才有效（数组满足这一点，但链表、树、映射等容器并不满足）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">进阶阅读</p>
+<p data-tx-id="b8">指针（不使用指针算术）也可以用来遍历某些非连续结构。例如在链表（linked list）中，每个元素通过指针与前一个元素相连，我们可以顺着指针链遍历整个链表。
+</p></div>
+<p data-tx-id="b9">基于范围的 for 循环（range-based for-loop）则更有趣一些，它隐藏了遍历容器的具体机制——但同时又能适用于各种不同的数据结构（数组、链表、树、映射等）。它是如何做到的呢？答案就是它使用了迭代器（iterator）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-0" style="clear: both">迭代器（Iterator）</p>
+<p data-tx-id="b11"><strong>迭代器（iterator）</strong>是一种专门用于遍历容器（例如数组中的值或字符串中的字符）的对象，在遍历过程中提供对每个元素的访问。</p>
+<p data-tx-id="b12">一个容器可以提供多种不同类型的迭代器。例如，数组容器可能提供一个正向迭代器（forwards iterator）用于从前往后遍历数组，以及一个反向迭代器（reverse iterator）用于从后往前遍历数组。</p>
+<p data-tx-id="b13">一旦创建了合适类型的迭代器，程序员就可以使用迭代器提供的接口来遍历和访问元素，而无需关心底层是如何遍历的，也无需关心数据在容器中是如何存储的。由于 C++ 迭代器通常使用统一的接口进行遍历（用 operator++ 移动到下一个元素）和访问（用 operator* 访问当前元素），因此我们可以用一致的方法遍历各种不同类型的容器。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-1" style="clear: both">将指针用作迭代器</p>
+<p data-tx-id="b15">最简单的一种迭代器就是指针，它（配合指针算术）适用于在内存中连续存储的数据。让我们再回顾一下使用指针和指针算术进行的简单数组遍历：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::array arr{ 0, 1, 2, 3, 4, 5, 6 };
+
+    auto begin{ &amp;arr[0] };
+    // note that this points to one spot beyond the last element
+    auto end{ begin + std::size(arr) };
+
+    // for-loop with pointer
+    for (auto ptr{ begin }; ptr != end; ++ptr) // ++ to move to next element
+    {
+        std::cout &lt;&lt; *ptr &lt;&lt; ' '; // Indirection to get value of current element
+    }
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b16">输出：</p>
+<pre>0 1 2 3 4 5 6
+</pre>
+<p data-tx-id="b17">在上面的代码中，我们定义了两个变量：<code>begin</code>（指向容器的起始位置）和 <code>end</code>（标记结束位置）。对于数组而言，结束标记通常是指“如果容器再多包含一个元素时，最后一个元素所在的内存位置”（即尾后位置）。</p>
+<p data-tx-id="b18">随后指针在 <code>begin</code> 和 <code>end</code> 之间迭代，通过对指针解引用即可访问当前元素。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">注意（Warning）</p>
+<p data-tx-id="b20">你可能会想使用取地址运算符和数组下标语法来计算结束标记，像这样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* end{ &amp;arr[std::size(arr)] };</code></pre>
+<p data-tx-id="b21">但这会导致未定义行为（undefined behavior），因为 <code>arr[std::size(arr)]</code> 会隐式解引用一个超出数组末尾的元素。</p>
+<p data-tx-id="b22">相反，应该使用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* end{ arr.data() + std::size(arr) }; // data() returns a pointer to the first element</code></pre>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b23" id="sec-2" style="clear: both">标准库迭代器</p>
+<p data-tx-id="b24">遍历容器是非常常见的操作，因此所有标准库容器都直接提供了对迭代的支持。我们无需手动计算起始和结束位置，只需通过容器提供的成员函数 <code>begin()</code> 和 <code>end()</code> 获取即可：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::array array{ 1, 2, 3 };
+
+    // Ask our array for the begin and end points (via the begin and end member functions).
+    auto begin{ array.begin() };
+    auto end{ array.end() };
+
+    for (auto p{ begin }; p != end; ++p) // ++ to move to next element.
+    {
+        std::cout &lt;&lt; *p &lt;&lt; ' '; // Indirection to get value of current element.
+    }
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b25">该程序的输出为：</p>
+<pre>1 2 3
+</pre>
+<p data-tx-id="b26"><code>iterator</code> 头文件还包含两个通用函数（<code>std::begin</code> 和 <code>std::end</code>）可供使用。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b27">小贴士（Tip）</p>
+<p data-tx-id="b28">针对 C 风格数组的 <code>std::begin</code> 和 <code>std::end</code> 定义在 &lt;迭代器&gt; 头文件中。</p>
+<p data-tx-id="b29">针对支持迭代器的容器的 <code>std::begin</code> 和 <code>std::end</code> 则定义在各自容器的头文件中（例如 &lt;array&gt;、&lt;vector&gt;）。
+</p></div>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;    // includes &lt;iterator&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::array array{ 1, 2, 3 };
+
+    // Use std::begin and std::end to get the begin and end points.
+    auto begin{ std::begin(array) };
+    auto end{ std::end(array) };
+
+    for (auto p{ begin }; p != end; ++p) // ++ to move to next element
+    {
+        std::cout &lt;&lt; *p &lt;&lt; ' '; // Indirection to get value of current element
+    }
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b30">这同样会输出：</p>
+<pre>1 2 3
+</pre>
+<p data-tx-id="b31">现在暂时不用担心迭代器的具体类型，我们会在后续章节中再次深入探讨。重要的是，迭代器帮我们处理了遍历容器的细节。我们只需要关心四件事：起始位置、结束位置、用于将迭代器移动到下一个元素（或末尾）的 operator++，以及用于获取当前元素值的 operator*。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b32" id="sec-3" style="clear: both">迭代器的 <code>operator&lt;</code> 与 <code>operator!=</code></p>
+<p data-tx-id="b33">在第 <a href="cpp-tutorial__for-statements.html">8.10 -- for 语句</a> 课中，我们曾提到在循环条件中进行数值比较时，使用 <code>operator&lt;</code> 比使用 <code>operator!=</code> 更受推荐：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    for (index = 0; index &lt; length; ++index)</code></pre>
+<p data-tx-id="b34">但对于迭代器而言，习惯上使用 <code>operator!=</code> 来测试迭代器是否已经到达末尾元素：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    for (auto p{ begin }; p != end; ++p)</code></pre>
+<p data-tx-id="b35">这是因为某些迭代器类型不支持大小关系比较，而 <code>operator!=</code> 适用于所有迭代器类型。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b36" id="sec-4" style="clear: both">回到基于范围的 for 循环</p>
+<p data-tx-id="b37">所有同时拥有 <code>begin()</code> 和 <code>end()</code> 成员函数，或者可以配合 <code>std::begin()</code> 和 <code>std::end()</code> 使用的类型，都可以用于基于范围的 for 循环（range-based for-loop）。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::array array{ 1, 2, 3 };
+
+    // This does exactly the same as the loop we used before.
+    for (int i : array)
+    {
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    }
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b38">在幕后，基于范围的 for 循环会调用该类型的 <code>begin()</code> 和 <code>end()</code> 来进行遍历。<code>std::array</code> 拥有 <code>begin</code> 和 <code>end</code> 成员函数，因此可以在基于范围的循环中使用。C 风格固定长度数组可以配合 <code>std::begin</code> 和 <code>std::end</code> 函数使用，因此也可以用基于范围的循环来遍历。但动态分配的 C 风格数组（或退化后的 C 风格数组）则不行，因为它们没有对应的 <code>std::end</code> 函数（类型信息中不包含数组长度）。</p>
+<p data-tx-id="b39">你将在后续学习如何为自己的类型添加这些函数，使其也能支持基于范围的 for 循环。</p>
+<p data-tx-id="b40">基于范围的 for 循环并不是唯一使用迭代器的地方。<code>std::sort</code> 和其他算法也都在使用迭代器。既然你已经了解了它们是什么，接下来就会发现它们在标准库中被广泛使用。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b41" id="sec-5" style="clear: both">迭代器失效（悬垂迭代器）</p>
+<p data-tx-id="b42">与指针和引用非常相似，如果正在遍历的元素改变了内存地址或被销毁，迭代器就会变成“悬垂”状态。当这种情况发生时，我们称迭代器已经<strong>失效（invalidated）</strong>。访问失效的迭代器会产生未定义行为（undefined behavior）。</p>
+<p data-tx-id="b43">某些修改容器的操作（例如向 <code>std::vector</code> 添加元素）可能会产生副作用，导致容器中的元素发生内存地址变更。当这种情况发生时，指向这些元素的现有迭代器都会失效。一份优秀的 C++ 参考文档应该会注明哪些容器操作可能或一定会使迭代器失效。例如，可以参阅 cppreference 上 <a href="https://en.cppreference.com/w/cpp/container/vector#Iterator_invalidation"><code>std::vector</code> 的“迭代器失效（Iterator invalidation）”章节</a>。</p>
+<p data-tx-id="b44">由于基于范围的 for 循环在幕后也使用了迭代器，我们必须小心不要在遍历容器的过程中执行任何会使其迭代器失效的操作：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;vector&gt;
+
+int main()
+{
+    std::vector v { 0, 1, 2, 3 };
+
+    for (auto num : v) // implicitly iterates over v
+    {
+        if (num % 2 == 0)
+            v.push_back(num + 1); // when this invalidates the iterators of v, undefined behavior will result
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b45">下面是另一个迭代器失效的示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+	std::vector v{ 1, 2, 3, 4, 5, 6, 7 };
+
+	auto it{ v.begin() };
+
+	++it; // move to second element
+	std::cout &lt;&lt; *it &lt;&lt; '\n'; // ok: prints 2
+
+	v.erase(it); // erase the element currently being iterated over
+
+	// erase() invalidates iterators to the erased element (and subsequent elements)
+	// so iterator "it" is now invalidated
+
+	++it; // undefined behavior
+	std::cout &lt;&lt; *it &lt;&lt; '\n'; // undefined behavior
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b46">可以通过向失效的迭代器重新赋予一个有效的迭代器（例如 <code>begin()</code>、<code>end()</code>，或其他返回迭代器的函数的返回值）来使其重新有效（revalidate）。</p>
+<p data-tx-id="b47"><code>erase()</code> 函数会返回一个指向被删除元素之后那个元素的迭代器（如果删除的是最后一个元素，则返回 <code>end()</code>）。因此，我们可以像下面这样修复上述代码：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+	std::vector v{ 1, 2, 3, 4, 5, 6, 7 };
+
+	auto it{ v.begin() };
+
+	++it; // move to second element
+	std::cout &lt;&lt; *it &lt;&lt; '\n';
+
+	it = v.erase(it); // erase the element currently being iterated over, set `it` to next element
+
+	std::cout &lt;&lt; *it &lt;&lt; '\n'; // now ok, prints 3
+
+	return 0;
+}</code></pre>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-standard-library-algorithms.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b48">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b49"><span class="nav-button-lesson-number">18.3</span>标准库算法简介
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__sorting-an-array-using-selection-sort.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b51">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b52"><span class="nav-button-lesson-number">18.1</span>使用选择排序对数组进行排序
+      </div>
+</div>
+</div></a>
+</div></div>
+<p data-tx-id="b53">（感谢 nascardriver 对本课作出的重要贡献）</p>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

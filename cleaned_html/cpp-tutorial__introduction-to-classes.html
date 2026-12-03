@@ -1,0 +1,206 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.2 — Introduction to classes</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In the previous chapter, we covered structs (<a href="cpp-tutorial__introduction-to-structs-members-and-member-selection.html">13.7 -- Introduction to structs, members, and member selection</a>), and discussed how they are great for bundling multiple member variables into a single object that can be initialized and passed around as a unit.  In other words, structs provide a convenient package for storing and moving related data values.</p>
+<p data-tx-id="b2">Consider the following struct:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Date
+{
+    int day{};
+    int month{};
+    int year{};
+};
+
+void printDate(const Date&amp; date)
+{
+    std::cout &lt;&lt; date.day &lt;&lt; '/' &lt;&lt; date.month &lt;&lt; '/' &lt;&lt; date.year; // assume DMY format
+}
+
+int main()
+{
+    Date date{ 4, 10, 21 }; // initialize using aggregate initialization
+    printDate(date);        // can pass entire struct to function
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">In the above example, we create a <code>Date</code> object and then pass it to a function that prints the date.  This program prints:</p>
+<pre>4/10/21
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b4">A reminder</p>
+<p data-tx-id="b5">In these tutorials, all of our structs are aggregates.  We discuss aggregates in lesson <a href="cpp-tutorial__struct-aggregate-initialization.html">13.8 -- Struct aggregate initialization</a>.
+</p></div>
+<p data-tx-id="b6">As useful as structs are, structs have a number of deficiencies that can present challenges when trying to build large, complex programs (especially those worked on by multiple developers).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" style="clear: both">The class invariant problem</p>
+<p data-tx-id="b8">Perhaps the biggest difficulty with structs is that they do not provide an effective way to document and enforce class invariants.  In lesson <a href="cpp-tutorial__assert-and-static_assert.html">9.6 -- Assert and static_assert</a>, we defined an invariant as, “a condition that must be true while some component is executing”.</p>
+<p data-tx-id="b9">In the context of class types (which include structs, classes, and unions), a <strong>class invariant</strong> is a condition that must be true throughout the lifetime of an object in order for the object to remain in a valid state.  An object that has a violated class invariant is said to be in an <strong>invalid state</strong>, and unexpected or undefined behavior may result from further use of that object.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b10">Key insight</p>
+<p data-tx-id="b11">Using an object whose class invariant has been violated may result in unexpected or undefined behavior.
+</p></div>
+<p data-tx-id="b12">First, consider the following struct:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Pair
+{
+    int first {};
+    int second {};
+};</code></pre>
+<p data-tx-id="b13">The <code>first</code> and <code>second</code> members can be independently set to any value, so <code>Pair</code> struct has no invariant.</p>
+<p data-tx-id="b14">Now consider the following almost-identical struct:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Fraction
+{
+    int numerator { 0 };
+    int denominator { 1 };
+};</code></pre>
+<p data-tx-id="b15">We know from mathematics that a fraction with a denominator of <code>0</code> is mathematically undefined (because the value of a fraction is its numerator divided by its denominator -- and division by <code>0</code> is mathematically undefined).  Therefore, we want to ensure the <code>denominator</code> member of a Fraction object is never set to <code>0</code>.  If it is, then that Fraction object is in an invalid state, and undefined behavior may result from further use of that object.</p>
+<p data-tx-id="b16">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+struct Fraction
+{
+    int numerator { 0 };
+    int denominator { 1 }; // class invariant: should never be 0
+};
+
+void printFractionValue(const Fraction&amp; f)
+{
+     std::cout &lt;&lt; f.numerator / f.denominator &lt;&lt; '\n';
+}
+
+int main()
+{
+    Fraction f { 5, 0 };   // create a Fraction with a zero denominator
+    printFractionValue(f); // cause divide by zero error
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">In the above example, we use a comment to document the invariant of Fraction.  We also provide a default member initializer to ensure that denominator is set to <code>1</code> if the user does not provide an initialization value.  This ensures our Fraction object will be valid if the user decides to value initialize a Fraction object.  That’s an okay start.</p>
+<p data-tx-id="b18">But nothing prevents us from explicitly violating this class invariant: When we create <code>Fraction f</code>, we use aggregate initialization to explicitly initialize the denominator to <code>0</code>.  While this does not cause an immediate issue, our object is now in an invalid state, and further use of the object may cause unexpected or undefined behavior.</p>
+<p data-tx-id="b19">And that is exactly what we see later, when we call <code>printFractionValue(f)</code>: the program terminates due to a divide-by-zero error.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">As an aside…</p>
+<p data-tx-id="b21">A small improvement would be to <code>assert(f.denominator != 0);</code> at the top of the body of <code>printFractionValue</code>.  This adds documentation value to the code, and makes it more obvious what precondition is being violated.  However, behaviorally, this doesn’t really change anything.  We really want to catch these problems at the source of the problem (when the member is initialized or assigned a bad value), not somewhere downstream (when the bad value is used).
+</p></div>
+<p data-tx-id="b22">Given the relative simplicitly of the Fraction example, it shouldn’t be too difficult to simply avoid creating invalid Fraction objects.  However, in a more complex code base that uses many structs, structs with many members, or structs whose members have complex relationships, understanding what combination of values might violate some class invariant may not be so obvious.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b23" style="clear: both">A more complex class invariant</p>
+<p data-tx-id="b24">The class invariant for Fraction is a simple one -- the <code>denominator</code> member cannot be <code>0</code>.  That’s conceptually easy to understand and not overly difficult to avoid.</p>
+<p data-tx-id="b25">Class invariants become more of a challenge when the members of a struct must have correlated values.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+
+struct Employee
+{
+    std::string name { };
+    char firstInitial { }; // should always hold first character of `name` (or `0`)
+};</code></pre>
+<p data-tx-id="b26">In the above (poorly designed) struct, the character value stored in member <code>firstInitial</code> should always match the first character of <code>name</code>.</p>
+<p data-tx-id="b27">When an <code>Employee</code> object is initialized, the user is responsible for making sure the class invariant is maintained.  And if <code>name</code> is ever assigned a new value, the user is also responsible for ensuring <code>firstInitial</code> is updated as well.  This correlation may not be obvious to a developer using an Employee object, and even if it is, they may forget to do it.</p>
+<p data-tx-id="b28">Even if we write functions to help us create and update Employee objects (ensuring that <code>firstInitial</code> is always set from the first character of <code>name</code>), we’re still relying on the user to be aware of and use these functions.</p>
+<p data-tx-id="b29">In short, relying on the user of an object to maintain class invariants is likely to result in problematic code.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b30">Key insight</p>
+<p data-tx-id="b31">Relying on the user of an object to maintain class invariants is likely to result in problems.
+</p></div>
+<p data-tx-id="b32">Ideally, we’d love to bulletproof our class types so that an object either can’t be put into an invalid state, or can signal immediately if it is (rather than letting undefined behavior occur at some random point in the future).</p>
+<p data-tx-id="b33">Structs (as aggregates) just don’t have the mechanics required to solve this problem in an elegant way.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b34" style="clear: both">Introduction to classes</p>
+<p data-tx-id="b35">When developing C++, Bjarne Stroustrup wanted to introduce capabilities that would allow developers to create program-defined types that could be used more intuitively.  He was also interested in finding elegant solutions to some of the frequent pitfalls and maintenance challenges that plague large, complex programs (such as the previously mentioned class invariant issue).</p>
+<p data-tx-id="b36">Drawing upon his experience with other programming languages (particularly Simula, the first object-oriented programming language), Bjarne was convinced that it was possible to develop a program-defined type that was general and powerful enough to be used for almost anything.  In a nod to Simula, he called this type a <em>class</em>.</p>
+<p data-tx-id="b37">Just like structs, a <strong>class</strong> is a program-defined compound type that can have many member variables with different types.  </p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b38">Key insight</p>
+<p data-tx-id="b39">From a technical standpoint, structs and classes are almost identical -- therefore, any example that is implemented using a struct could be implemented using a class, or vice-versa.  However, from a practical standpoint, we use structs and classes differently.</p>
+<p data-tx-id="b40">We cover both the technical and practical differences between structs and classes in lesson <a href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">14.5 -- Public and private members and access specifiers</a>
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">Related content</p>
+<p data-tx-id="b42">We cover how classes solve the invariant problem in lesson <a href="cpp-tutorial__the-benefits-of-data-hiding-encapsulation.html">14.8 -- The benefits of data hiding (encapsulation)</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b43" style="clear: both">Defining a class</p>
+<p data-tx-id="b44">Because a class is a program-defined data type, it must be defined before it can be used.  Classes are defined similarly to structs, except we use the <code>class</code> keyword instead of <code>struct</code>.  For example, here is a definition for a simple employee class:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Employee
+{
+    int m_id {};
+    int m_age {};
+    double m_wage {};
+};</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b45">Related content</p>
+<p data-tx-id="b46">We discuss why member variables of a class are often prefixed with an “m_” in upcoming lesson <a href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">14.5 -- Public and private members and access specifiers</a>
+</p></div>
+<p data-tx-id="b47">To demonstrate how similar classes and structs can be, the following program is equivalent to the one we presented at the top of the lesson, but <code>Date</code> is now a class instead of a struct:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Date       // we changed struct to class
+{
+public:          // and added this line, which is called an access specifier
+    int m_day{}; // and added "m_" prefixes to each of the member names
+    int m_month{};
+    int m_year{};
+};
+
+void printDate(const Date&amp; date)
+{
+    std::cout &lt;&lt; date.m_day &lt;&lt; '/' &lt;&lt; date.m_month &lt;&lt; '/' &lt;&lt; date.m_year;
+}
+
+int main()
+{
+    Date date{ 4, 10, 21 };
+    printDate(date);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b48">This prints:</p>
+<pre>4/10/21
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">Related content</p>
+<p data-tx-id="b50">We cover what an access specifier is in upcoming lesson <a href="cpp-tutorial__public-and-private-members-and-access-specifiers.html">14.5 -- Public and private members and access specifiers</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b51" style="clear: both">Most of the C++ standard library is classes</p>
+<p data-tx-id="b52">You have already been using class objects, perhaps without knowing it.  Both <code>std::string</code> and <code>std::string_view</code> are defined as classes.  In fact, most of the non-aliased types in the standard library are defined as classes!</p>
+<p data-tx-id="b53">Classes are really the heart and soul of C++ -- they are so foundational that C++ was originally named “C with classes”!  Once you are familiar with classes, much of your time in C++ will be spent writing, testing, and using them.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b54" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b55" style="clear: both">Question #1</p>
+<p data-tx-id="b56">Given some set of values (ages, address numbers, etc…), we might want to know what the minimum and maximum values are in that set.  Since the minimum and maximum values are related, we can organize them in a struct, like so:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct minMax
+{
+    int min; // holds the minimum value seen so far
+    int max; // holds the maximum value seen so far
+};</code></pre>
+<p data-tx-id="b57">However, as written, this struct has an unspecified class invariant.  What is the invariant?</p>
+<p data-tx-id="b58"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b59">The invariant is that <code>min &lt;= max</code>.  If <code>min</code> is ever greater than <code>max</code>, any code that uses this struct may malfunction.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__member-functions.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b60">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b61">
+<span class="nav-button-lesson-number">14.3</span>Member functions
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b62">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__introduction-to-object-oriented-programming.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b63">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b64">
+<span class="nav-button-lesson-number">14.1</span>Introduction to object-oriented programming
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

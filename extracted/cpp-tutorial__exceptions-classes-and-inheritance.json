@@ -1,0 +1,578 @@
+{
+  "filename": "cpp-tutorial__exceptions-classes-and-inheritance.html",
+  "title": "27.5 — Exceptions, classes, and inheritance",
+  "word_count": 2199,
+  "block_count": 71,
+  "translated_blocks": 71,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 6,
+      "en_text": "27.5 — Exceptions, classes, and inheritance",
+      "en_html": "27.5 — Exceptions, classes, and inheritance",
+      "zh_html": "27.5 — 异常、类与继承"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Exceptions and member functions",
+      "en_html": "<strong>Exceptions and member functions</strong>",
+      "zh_html": "<strong>异常与成员函数</strong>"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 44,
+      "en_text": "Up to this point in the tutorial, you’ve only seen exceptions used in non-member functions.  However, exceptions are equally useful in member functions, and even more so in overloaded operators.  Consider the following overloaded [] operator as part of a simple integer array class:",
+      "en_html": "Up to this point in the tutorial, you’ve only seen exceptions used in non-member functions.  However, exceptions are equally useful in member functions, and even more so in overloaded operators.  Consider the following overloaded [] operator as part of a simple integer array class:",
+      "zh_html": "到目前为止，本教程只在非成员函数中使用过异常。但异常在成员函数中同样有用，在重载运算符中甚至更有用。考虑作为简单整数数组 class 一部分的以下重载 [] 运算符："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 37,
+      "en_text": "Although this function will work great as long as index is a valid array index, this function is sorely lacking in some good error checking.  We could add an assert statement to ensure the index is valid:",
+      "en_html": "Although this function will work great as long as index is a valid array index, this function is sorely lacking in some good error checking.  We could add an assert statement to ensure the index is valid:",
+      "zh_html": "只要 index 是有效的数组索引，该函数就能很好地工作，但它非常缺乏良好的错误检查。我们可以添加 assert 语句，确保索引有效："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 77,
+      "en_text": "Now if the user passes in an invalid index, the program will cause an assertion error.  Unfortunately, because overloaded operators have specific requirements as to the number and type of parameter(s) they can take and return, there is no flexibility for passing back error codes or Boolean values to the caller to handle.  However, since exceptions do not change the signature of a function, they can be put to great use here.  Here’s an example:",
+      "en_html": "Now if the user passes in an invalid index, the program will cause an assertion error.  Unfortunately, because overloaded operators have specific requirements as to the number and type of parameter(s) they can take and return, there is no flexibility for passing back error codes or Boolean values to the caller to handle.  However, since exceptions do not change the signature of a function, they can be put to great use here.  Here’s an example:",
+      "zh_html": "现在，如果用户传入无效索引，程序会产生断言错误。遗憾的是，由于重载运算符对接受和返回的参数数量及类型有特定要求，无法灵活地向调用方传回错误码或布尔值供其处理。但异常不会改变函数 signature，因此在这里大有用武之地。下面是一个例子："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Now, if the user passes in an invalid index, operator[] will throw an int exception.",
+      "en_html": "Now, if the user passes in an invalid index, operator[] will throw an int exception.",
+      "zh_html": "现在，如果用户传入无效索引，operator[] 会抛出 int 异常。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 3,
+      "en_text": "When constructors fail",
+      "en_html": "When constructors fail",
+      "zh_html": "构造函数失败时"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 74,
+      "en_text": "Constructors are another area of classes in which exceptions can be very useful.  If a constructor must fail for some reason (e.g. the user passed in invalid input), simply throw an exception to indicate the object failed to create.  In such a case, the object’s construction is aborted, and all class members (which have already been created and initialized prior to the body of the constructor executing) are destructed as per usual.",
+      "en_html": "Constructors are another area of classes in which exceptions can be very useful.  If a constructor must fail for some reason (e.g. the user passed in invalid input), simply throw an exception to indicate the object failed to create.  In such a case, the object’s construction is aborted, and all class members (which have already been created and initialized prior to the body of the constructor executing) are destructed as per usual.",
+      "zh_html": "构造函数是 class 中异常特别有用的另一个领域。如果构造函数因某种原因必须失败（例如用户传入无效输入），只需抛出异常，表示对象创建失败。此时对象的构造被中止，所有 class 成员（在 constructor 函数体执行前已创建并初始化）照常析构。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 36,
+      "en_text": "However, the class’s destructor is never called (because the object never finished construction).  Because the destructor never executes, you can’t rely on said destructor to clean up any resources that have already been allocated.",
+      "en_html": "However, the class’s destructor is never called (because the object never finished construction).  Because the destructor never executes, you can’t rely on said destructor to clean up any resources that have already been allocated.",
+      "zh_html": "但该 class 的析构函数不会被调用，因为对象从未完成构造。由于析构函数不会执行，不能依赖它清理已经分配的资源。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 109,
+      "en_text": "This leads to the question of what we should do if we’ve allocated resources in our constructor and then an exception occurs prior to the constructor finishing.  How do we ensure the resources that we’ve already allocated get cleaned up properly?  One way would be to wrap any code that can fail in a try block, use a corresponding catch block to catch the exception and do any necessary cleanup, and then rethrow the exception (a topic we’ll discuss in lesson 27.6 -- Rethrowing exceptions ).  However, this adds a lot of clutter, and it’s easy to get wrong, particularly if your class allocates multiple resources.",
+      "en_html": "This leads to the question of what we should do if we’ve allocated resources in our constructor and then an exception occurs prior to the constructor finishing.  How do we ensure the resources that we’ve already allocated get cleaned up properly?  One way would be to wrap any code that can fail in a try block, use a corresponding catch block to catch the exception and do any necessary cleanup, and then rethrow the exception (a topic we’ll discuss in lesson <a href=\"cpp-tutorial__rethrowing-exceptions.html\">27.6 -- Rethrowing exceptions</a>).  However, this adds a lot of clutter, and it’s easy to get wrong, particularly if your class allocates multiple resources.",
+      "zh_html": "这引出了一个问题：如果在构造函数中分配了资源，然后在构造函数完成之前发生异常，该怎么办？如何确保已分配的资源得到正确清理？一种方法是将可能失败的代码包在 try block 中，用相应的 catch block 捕获异常、进行必要的清理，然后重新抛出异常（我们将在第 <a href=\"cpp-tutorial__rethrowing-exceptions.html\">27.6 课——重新抛出异常</a> 中讨论）。但这会增加大量杂乱代码，也容易出错，尤其是当 class 分配多个资源时。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 51,
+      "en_text": "Fortunately, there is a better way.  Taking advantage of the fact that class members are destructed even if the constructor fails, if you do the resource allocations inside the members of the class (rather than in the constructor itself), then those members can clean up after themselves when they are destructed.",
+      "en_html": "Fortunately, there is a better way.  Taking advantage of the fact that class members are destructed even if the constructor fails, if you do the resource allocations inside the members of the class (rather than in the constructor itself), then those members can clean up after themselves when they are destructed.",
+      "zh_html": "幸运的是，有更好的方法。利用即使构造函数失败 class 成员也会析构这一事实，如果在 class 成员内部而不是构造函数本身中分配资源，这些成员就可以在析构时自行清理。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Here’s an example:",
+      "en_html": "Here’s an example:",
+      "zh_html": "下面是一个例子："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "打印结果："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 34,
+      "en_text": "In the above program, when class A throws an exception, all of the members of A are destructed.  m_member’s destructor is called, providing an opportunity to clean up any resources that it allocated.",
+      "en_html": "In the above program, when class A throws an exception, all of the members of A are destructed.  m_member’s destructor is called, providing an opportunity to clean up any resources that it allocated.",
+      "zh_html": "在上面的程序中，当 class A 抛出异常时，A 的所有成员都会被析构。m_member 的析构函数会被调用，从而有机会清理它分配的任何资源。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 33,
+      "en_text": "This is part of the reason that RAII (covered in lesson 19.3 -- Destructors ) is advocated so highly -- even in exceptional circumstances, classes that implement RAII are able to clean up after themselves.",
+      "en_html": "This is part of the reason that RAII (covered in lesson <a href=\"cpp-tutorial__destructors.html\">19.3 -- Destructors</a>) is advocated so highly -- even in exceptional circumstances, classes that implement RAII are able to clean up after themselves.",
+      "zh_html": "这也是高度推荐 RAII（在第 <a href=\"cpp-tutorial__destructors.html\">19.3 课——析构函数</a> 中介绍）的部分原因：即使在异常情况下，实现 RAII 的 class 也能够自行清理。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 64,
+      "en_text": "However, creating a custom class like Member to manage a resource allocation isn’t efficient.  Fortunately, the C++ standard library comes with RAII-compliant classes to manage common resource types, such as files (std::fstream, covered in lesson 28.6 -- Basic file I/O ) and dynamic memory (std::unique_ptr and the other smart pointers, covered in 22.1 -- Introduction to smart pointers and move semantics ).",
+      "en_html": "However, creating a custom class like Member to manage a resource allocation isn’t efficient.  Fortunately, the C++ standard library comes with RAII-compliant classes to manage common resource types, such as files (std::fstream, covered in lesson <a href=\"cpp-tutorial__basic-file-io.html\">28.6 -- Basic file I/O</a>) and dynamic memory (std::unique_ptr and the other smart pointers, covered in <a href=\"cpp-tutorial__introduction-to-smart-pointers-move-semantics.html\">22.1 -- Introduction to smart pointers and move semantics</a>).",
+      "zh_html": "但创建像 Member 这样的自定义 class 来管理资源分配并不高效。幸运的是，C++ 标准库提供符合 RAII 的 class 来管理常见资源类型，例如文件（std::fstream，在第 <a href=\"cpp-tutorial__basic-file-io.html\">28.6 课——基本文件 I/O</a> 中介绍）和动态内存（std::unique_ptr 及其他智能指针，在 <a href=\"cpp-tutorial__introduction-to-smart-pointers-move-semantics.html\">22.1 — 智能指针和移动语义简介</a> 中介绍）。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 5,
+      "en_text": "For example, instead of this:",
+      "en_html": "For example, instead of this:",
+      "zh_html": "例如，不要这样做："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Do this:",
+      "en_html": "Do this:",
+      "zh_html": "而应这样做："
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 75,
+      "en_text": "In the former case, if Foo’s constructor were to fail after ptr had allocated its dynamic memory, Foo would be responsible for cleanup, which can be challenging.  In the latter case, if Foo’s constructor were to fail after ptr has allocated its dynamic memory, ptr’s destructor would execute and return that memory to the system.  Foo doesn’t have to do any explicit cleanup when resource handling is delegated to RAII-compliant members!",
+      "en_html": "In the former case, if Foo’s constructor were to fail after ptr had allocated its dynamic memory, Foo would be responsible for cleanup, which can be challenging.  In the latter case, if Foo’s constructor were to fail after ptr has allocated its dynamic memory, ptr’s destructor would execute and return that memory to the system.  Foo doesn’t have to do any explicit cleanup when resource handling is delegated to RAII-compliant members!",
+      "zh_html": "前一种情况中，如果 Foo 的构造函数在 ptr 分配动态内存后失败，Foo 需要负责清理，这可能很有挑战。后一种情况中，如果 Foo 的构造函数在 ptr 分配动态内存后失败，ptr 的析构函数会执行并将内存归还系统。将资源处理委托给符合 RAII 的成员时，Foo 不需要进行任何显式清理！"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Exception classes",
+      "en_html": "Exception classes",
+      "zh_html": "异常 class"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 45,
+      "en_text": "One of the major problems with using basic data types (such as int) as exception types is that they are inherently vague.  An even bigger problem is disambiguation of what an exception means when there are multiple statements or function calls within a try block.",
+      "en_html": "One of the major problems with using basic data types (such as int) as exception types is that they are inherently vague.  An even bigger problem is disambiguation of what an exception means when there are multiple statements or function calls within a try block.",
+      "zh_html": "使用基本数据类型（如 int）作为异常类型的一个主要问题是它们本身含义模糊。更大的问题是，当 try block 中有多个语句或函数调用时，难以区分异常的含义。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 84,
+      "en_text": "In this example, if we were to catch an int exception, what does that really tell us?  Was one of the array indexes out of bounds?  Did operator+ cause integer overflow?  Did operator new fail because it ran out of memory?  Unfortunately, in this case, there’s just no easy way to disambiguate.  While we can throw const char* exceptions to solve the problem of identifying WHAT went wrong, this still does not provide us the ability to handle exceptions from various sources differently.",
+      "en_html": "In this example, if we were to catch an int exception, what does that really tell us?  Was one of the array indexes out of bounds?  Did operator+ cause integer overflow?  Did operator new fail because it ran out of memory?  Unfortunately, in this case, there’s just no easy way to disambiguate.  While we can throw const char* exceptions to solve the problem of identifying WHAT went wrong, this still does not provide us the ability to handle exceptions from various sources differently.",
+      "zh_html": "在这个例子中，如果捕获了 int 异常，究竟能知道什么？是某个数组索引越界了？operator+ 导致了整数溢出？还是 operator new 因内存不足而失败？遗憾的是，此时没有简单的方法区分。虽然可以抛出 const char* 异常来解决识别出错内容的问题，但仍无法据此区别处理来自不同来源的异常。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 43,
+      "en_text": "One way to solve this problem is to use exception classes.  An exception class is just a normal class that is designed specifically to be thrown as an exception.  Let’s design a simple exception class to be used with our IntArray class:",
+      "en_html": "One way to solve this problem is to use exception classes.  An <strong>exception class</strong> is just a normal class that is designed specifically to be thrown as an exception.  Let’s design a simple exception class to be used with our IntArray class:",
+      "zh_html": "解决这个问题的一种方法是使用异常 class。<strong>异常 class</strong> 是专门设计用于作为异常抛出的普通 class。让我们设计一个简单的异常 class，供 IntArray class 使用："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Here’s a full program using this class:",
+      "en_html": "Here’s a full program using this class:",
+      "zh_html": "下面是使用此 class 的完整程序："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 52,
+      "en_text": "Using such a class, we can have the exception return a description of the problem that occurred, which provides context for what went wrong.  And since ArrayException is its own unique type, we can specifically catch exceptions thrown by the array class and treat them differently from other exceptions if we wish.",
+      "en_html": "Using such a class, we can have the exception return a description of the problem that occurred, which provides context for what went wrong.  And since ArrayException is its own unique type, we can specifically catch exceptions thrown by the array class and treat them differently from other exceptions if we wish.",
+      "zh_html": "使用这样的 class，我们可以让异常返回所发生问题的描述，从而提供出错的上下文。由于 ArrayException 是独立的类型，还可以专门捕获数组 class 抛出的异常，并根据需要区别于其他异常处理。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 79,
+      "en_text": "Note that exception handlers should catch class exception objects by reference instead of by value.  This prevents the compiler from making a copy of the exception at the point where it is caught, which can be expensive when the exception is a class object, and prevents object slicing when dealing with derived exception classes (which we’ll talk about in a moment).  Catching exceptions by pointer should generally be avoided unless you have a specific reason to do so.",
+      "en_html": "Note that exception handlers should catch class exception objects by reference instead of by value.  This prevents the compiler from making a copy of the exception at the point where it is caught, which can be expensive when the exception is a class object, and prevents object slicing when dealing with derived exception classes (which we’ll talk about in a moment).  Catching exceptions by pointer should generally be avoided unless you have a specific reason to do so.",
+      "zh_html": "注意，异常 handler 应按引用而不是按值捕获 class 异常对象。这可以防止编译器在捕获时复制异常（当 exception 是 class 对象时复制可能很昂贵），也可以防止处理派生异常 class 时的对象切片（稍后讨论）。除非有特定理由，通常应避免按指针捕获异常。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Exceptions of a fundamental type can be caught by value since they are cheap to copy. Exceptions of a class type should be caught by (const) reference to prevent expensive copying and slicing.",
+      "en_html": "Exceptions of a fundamental type can be caught by value since they are cheap to copy.<br/>\nExceptions of a class type should be caught by (const) reference to prevent expensive copying and slicing.\n",
+      "zh_html": "基础类型的异常可以按值捕获，因为复制成本低。<br/>class 类型的异常应按（const）引用捕获，以防止昂贵的复制和切片。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Exceptions and inheritance",
+      "en_html": "Exceptions and inheritance",
+      "zh_html": "异常与继承"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 61,
+      "en_text": "Since it’s possible to throw classes as exceptions, and classes can be derived from other classes, we need to consider what happens when we use inherited classes as exceptions.  As it turns out, exception handlers will not only match classes of a specific type, they’ll also match classes derived from that specific type as well!  Consider the following example:",
+      "en_html": "Since it’s possible to throw classes as exceptions, and classes can be derived from other classes, we need to consider what happens when we use inherited classes as exceptions.  As it turns out, exception handlers will not only match classes of a specific type, they’ll also match classes derived from that specific type as well!  Consider the following example:",
+      "zh_html": "既然可以把 class 作为异常抛出，而 class 又可以从其他 class 派生，我们需要考虑将继承的 class 用作异常时会发生什么。事实证明，异常 handler 不仅匹配特定类型的 class，也会匹配从该特定类型派生的 class！考虑以下示例："
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 18,
+      "en_text": "In the above example we throw an exception of type Derived.  However, the output of this program is:",
+      "en_html": "In the above example we throw an exception of type Derived.  However, the output of this program is:",
+      "zh_html": "上例中我们抛出 Derived 类型的异常，但该程序的输出是："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 2,
+      "en_text": "What happened?",
+      "en_html": "What happened?",
+      "zh_html": "发生了什么？"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 93,
+      "en_text": "First, as mentioned above, derived classes will be caught by handlers for the base type.  Because Derived is derived from Base, Derived is-a Base (they have an is-a relationship).  Second, when C++ is attempting to find a handler for a raised exception, it does so sequentially.  Consequently, the first thing C++ does is check whether the exception handler for Base matches the Derived exception.  Because Derived is-a Base, the answer is yes, and it executes the catch block for type Base!  The catch block for Derived is never even tested in this case.",
+      "en_html": "First, as mentioned above, derived classes will be caught by handlers for the base type.  Because Derived is derived from Base, Derived is-a Base (they have an is-a relationship).  Second, when C++ is attempting to find a handler for a raised exception, it does so sequentially.  Consequently, the first thing C++ does is check whether the exception handler for Base matches the Derived exception.  Because Derived is-a Base, the answer is yes, and it executes the catch block for type Base!  The catch block for Derived is never even tested in this case.",
+      "zh_html": "首先，如上所述，派生类会被基类类型的 handler 捕获。由于 Derived 派生自 Base，Derived is-a Base，即它们具有 is-a 关系。其次，C++ 尝试查找已引发异常的 handler 时会按顺序进行。因此，C++ 首先检查 Base 的异常 handler 是否匹配 Derived 异常。由于 Derived is-a Base，答案是匹配，于是执行 Base 类型的 catch block！此时甚至不会测试 Derived 的 catch block。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 19,
+      "en_text": "In order to make this example work as expected, we need to flip the order of the catch blocks:",
+      "en_html": "In order to make this example work as expected, we need to flip the order of the catch blocks:",
+      "zh_html": "要让这个例子按预期工作，需要交换 catch block 的顺序："
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 49,
+      "en_text": "This way, the Derived handler will get first shot at catching objects of type Derived (before the handler for Base can).  Objects of type Base will not match the Derived handler (Derived is-a Base, but Base is not a Derived), and thus will “fall through” to the Base handler.",
+      "en_html": "This way, the Derived handler will get first shot at catching objects of type Derived (before the handler for Base can).  Objects of type Base will not match the Derived handler (Derived is-a Base, but Base is not a Derived), and thus will “fall through” to the Base handler.",
+      "zh_html": "这样，Derived handler 会先于 Base handler 获得捕获 Derived 类型对象的机会。Base 类型对象不会匹配 Derived handler（Derived is-a Base，但 Base 不是 Derived），因此会继续落到 Base handler。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Rule",
+      "en_html": "Rule",
+      "zh_html": "规则"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Handlers for derived exception classes should be listed before those for base classes.",
+      "en_html": "Handlers for derived exception classes should be listed before those for base classes.\n",
+      "zh_html": "派生异常 class 的 handler 应列在基类 handler 之前。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 25,
+      "en_text": "The ability to use a handler to catch exceptions of derived types using a handler for the base class turns out to be exceedingly useful.",
+      "en_html": "The ability to use a handler to catch exceptions of derived types using a handler for the base class turns out to be exceedingly useful.",
+      "zh_html": "使用基类 handler 捕获派生类型异常的能力实际上非常有用。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 2,
+      "en_text": "std::exception",
+      "en_html": "std::exception",
+      "zh_html": "std::exception"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 64,
+      "en_text": "Many of the classes and operators in the standard library throw exception classes on failure.  For example, operator new can throw std::bad_alloc if it is unable to allocate enough memory.  A failed dynamic_cast will throw std::bad_cast.  And so on.  As of C++20, there are 28 different exception classes that can be thrown, with more being added in each subsequent language standard.",
+      "en_html": "Many of the classes and operators in the standard library throw exception classes on failure.  For example, operator new can throw std::bad_alloc if it is unable to allocate enough memory.  A failed dynamic_cast will throw std::bad_cast.  And so on.  As of C++20, there are 28 different exception classes that can be thrown, with more being added in each subsequent language standard.",
+      "zh_html": "标准库中的许多 class 和运算符在失败时会抛出异常 class。例如，如果无法分配足够内存，operator new 可以抛出 std::bad_alloc；失败的 dynamic_cast 会抛出 std::bad_cast，等等。截至 C++20，有 28 种不同的可抛出异常 class，后续每个语言标准还在添加更多。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 47,
+      "en_text": "The good news is that all of these exception classes are derived from a single class called std::exception (defined in the <exception> header).  std::exception is a small interface class designed to serve as a base class to any exception thrown by the C++ standard library.",
+      "en_html": "The good news is that all of these exception classes are derived from a single class called <strong>std::exception</strong> (defined in the <exception> header).  std::exception is a small interface class designed to serve as a base class to any exception thrown by the C++ standard library.",
+      "zh_html": "好消息是，所有这些异常 class 都派生自名为 <strong>std::exception</strong> 的同一个 class，定义在 <异常> 头文件中。std::exception 是一个小型接口 class，旨在作为 C++ 标准库抛出的任何异常的基类。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 80,
+      "en_text": "Much of the time, when an exception is thrown by the standard library, we won’t care whether it’s a bad allocation, a bad cast, or something else.  We just care that something catastrophic went wrong and now our program is exploding.  Thanks to std::exception, we can set up an exception handler to catch exceptions of type std::exception, and we’ll end up catching std::exception and all of the derived exceptions together in one place.  Easy!",
+      "en_html": "Much of the time, when an exception is thrown by the standard library, we won’t care whether it’s a bad allocation, a bad cast, or something else.  We just care that something catastrophic went wrong and now our program is exploding.  Thanks to std::exception, we can set up an exception handler to catch exceptions of type std::exception, and we’ll end up catching std::exception and all of the derived exceptions together in one place.  Easy!",
+      "zh_html": "很多时候，标准库抛出异常时，我们并不关心它是分配失败、转换失败还是其他问题。我们只关心发生了严重错误，程序正在崩溃。借助 std::exception，可以设置一个捕获 std::exception 类型的异常 handler，从而在同一处同时捕获 std::exception 及其所有派生异常。很简单！"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 9,
+      "en_text": "On the author’s machine, the above program prints:",
+      "en_html": "On the author’s machine, the above program prints:",
+      "zh_html": "在作者的机器上，上述程序打印："
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 73,
+      "en_text": "The above example should be pretty straightforward.  The one thing worth noting is that std::exception has a virtual member function named what() that returns a C-style string description of the exception.  Most derived classes override the what() function to change the message.  Note that this string is meant to be used for descriptive text only -- do not use it for comparisons, as it is not guaranteed to be the same across compilers.",
+      "en_html": "The above example should be pretty straightforward.  The one thing worth noting is that std::exception has a virtual member function named <strong>what()</strong> that returns a C-style string description of the exception.  Most derived classes override the what() function to change the message.  Note that this string is meant to be used for descriptive text only -- do not use it for comparisons, as it is not guaranteed to be the same across compilers.",
+      "zh_html": "上面的例子应该相当直接。值得注意的是，std::exception 有一个名为 <strong>what()</strong> 的 virtual 成员函数，它返回描述异常的 C 风格字符串。大多数派生类会 override what() 函数以更改消息。注意，此字符串仅用于描述文本，不要用它进行比较，因为不能保证它在不同编译器上相同。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 36,
+      "en_text": "Sometimes we’ll want to handle a specific type of exception differently.  In this case, we can add a handler for that specific type, and let all the others “fall through” to the base handler.  Consider:",
+      "en_html": "Sometimes we’ll want to handle a specific type of exception differently.  In this case, we can add a handler for that specific type, and let all the others “fall through” to the base handler.  Consider:",
+      "zh_html": "有时我们希望区别处理某种特定类型的异常。此时可以为该类型添加 handler，让其他所有类型继续落到基类 handler。考虑："
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 37,
+      "en_text": "In this example, exceptions of type std::length_error will be caught by the first handler and handled there.  Exceptions of type std::exception and all of the other derived classes will be caught by the second handler.",
+      "en_html": "In this example, exceptions of type std::length_error will be caught by the first handler and handled there.  Exceptions of type std::exception and all of the other derived classes will be caught by the second handler.",
+      "zh_html": "在这个例子中，std::length_error 类型的异常会被第一个 handler 捕获并处理。std::exception 类型及其他所有派生类的异常会被第二个 handler 捕获。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 63,
+      "en_text": "Such inheritance hierarchies allow us to use specific handlers to target specific derived exception classes, or to use base class handlers to catch the whole hierarchy of exceptions.  This allows us a fine degree of control over what kind of exceptions we want to handle while ensuring we don’t have to do too much work to catch “everything else” in a hierarchy.",
+      "en_html": "Such inheritance hierarchies allow us to use specific handlers to target specific derived exception classes, or to use base class handlers to catch the whole hierarchy of exceptions.  This allows us a fine degree of control over what kind of exceptions we want to handle while ensuring we don’t have to do too much work to catch “everything else” in a hierarchy.",
+      "zh_html": "这样的继承层次结构让我们可以使用特定 handler 针对特定派生异常 class，也可以使用基类 handler 捕获整个异常层次。这样既能精细控制希望处理哪类异常，也无需付出过多工作来捕获层次中的“所有其他内容”。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Using the standard exceptions directly",
+      "en_html": "Using the standard exceptions directly",
+      "zh_html": "直接使用标准异常"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 44,
+      "en_text": "Nothing throws a std::exception directly, and neither should you.  However, you should feel free to throw the other standard exception classes in the standard library if they adequately represent your needs.  You can find a list of all the standard exceptions on cppreference .",
+      "en_html": "Nothing throws a std::exception directly, and neither should you.  However, you should feel free to throw the other standard exception classes in the standard library if they adequately represent your needs.  You can find a list of all the standard exceptions on <a href=\"http://en.cppreference.com/w/cpp/error/exception\">cppreference</a>.",
+      "zh_html": "没有任何内容直接抛出 std::exception，你也不应这样做。但如果标准库中的其他标准异常 class 能充分表达你的需求，可以放心抛出它们。所有标准异常的列表可在 <a href=\"http://en.cppreference.com/w/cpp/error/exception\">cppreference</a> 找到。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 26,
+      "en_text": "std::runtime_error (included as part of the stdexcept header) is a popular choice, because it has a generic name, and its constructor takes a customizable message:",
+      "en_html": "std::runtime_error (included as part of the stdexcept header) is a popular choice, because it has a generic name, and its constructor takes a customizable message:",
+      "zh_html": "std::runtime_error（包含在 stdexcept 头文件中）是常见选择，因为它名称通用，其构造函数接受自定义消息："
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "打印结果："
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Deriving your own classes from std::exception or std::runtime_error",
+      "en_html": "Deriving your own classes from std::exception or std::runtime_error",
+      "zh_html": "从 std::exception 或 std::runtime_error 派生自己的 class"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 32,
+      "en_text": "You can, of course, derive your own classes from std::exception, and override the virtual what() const member function.  Here’s the same program as above, with ArrayException derived from std::exception:",
+      "en_html": "You can, of course, derive your own classes from std::exception, and override the virtual what() const member function.  Here’s the same program as above, with ArrayException derived from std::exception:",
+      "zh_html": "当然，你可以从 std::exception 派生自己的 class，并 override virtual 成员函数 what() const。下面是与上面相同的程序，但 ArrayException 派生自 std::exception："
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Note that virtual function what() has specifier noexcept (which means the function promises not to throw exceptions itself).  Therefore, our override should also have specifier noexcept.",
+      "en_html": "Note that virtual function what() has specifier noexcept (which means the function promises not to throw exceptions itself).  Therefore, our override should also have specifier noexcept.",
+      "zh_html": "注意虚函数 what() 带有 noexcept 说明符，意味着函数承诺自身不抛出异常。因此，我们的 override 也应带有 noexcept 说明符。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Because std::runtime_error already has string handling capabilities, it’s also a popular base class for derived exception classes.  std::runtime_error can take a C-style string parameter, or a const std::string& parameter.",
+      "en_html": "Because std::runtime_error already has string handling capabilities, it’s also a popular base class for derived exception classes.  std::runtime_error can take a C-style string parameter, or a <code>const std::string&amp;</code> parameter.",
+      "zh_html": "由于 std::runtime_error 已具有字符串处理能力，它也是派生异常 class 常用的基类。std::runtime_error 可以接受 C 风格字符串参数，或 <code>const std::string&amp;</code> 参数。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Here’s the same example derived from std::runtime_error instead:",
+      "en_html": "Here’s the same example derived from std::runtime_error instead:",
+      "zh_html": "下面是改为从 std::runtime_error 派生的相同例子："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 39,
+      "en_text": "It’s up to you whether you want create your own standalone exception classes, use the standard exception classes, or derive your own exception classes from std::exception or std::runtime_error.  All are valid approaches depending on your aims.",
+      "en_html": "It’s up to you whether you want create your own standalone exception classes, use the standard exception classes, or derive your own exception classes from std::exception or std::runtime_error.  All are valid approaches depending on your aims.",
+      "zh_html": "是否创建自己的独立异常 class、使用标准异常 class，或从 std::exception 或 std::runtime_error 派生自己的异常 class，由你决定。根据目标不同，这些都是有效方法。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The lifetime of exceptions",
+      "en_html": "The lifetime of exceptions",
+      "zh_html": "异常的生命周期"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 54,
+      "en_text": "When an exception is thrown, the object being thrown is typically a temporary or local variable that has been allocated on the stack.  However, the process of exception handling may unwind the function, causing all variables local to the function to be destroyed.  So how does the exception object being thrown survive stack unwinding?",
+      "en_html": "When an exception is thrown, the object being thrown is typically a temporary or local variable that has been allocated on the stack.  However, the process of exception handling may unwind the function, causing all variables local to the function to be destroyed.  So how does the exception object being thrown survive stack unwinding?",
+      "zh_html": "抛出异常时，被抛出的对象通常是分配在栈上的临时变量或局部变量。但异常处理过程可能展开函数，使该函数的所有局部变量被销毁。那么被抛出的异常对象如何在栈展开后存活？"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 59,
+      "en_text": "When an exception is thrown, the compiler makes a copy of the exception object to some piece of unspecified memory (outside of the call stack) reserved for handling exceptions.  That way, the exception object is persisted regardless of whether or how many times the stack is unwound.  The exception is guaranteed to exist until the exception has been handled.",
+      "en_html": "When an exception is thrown, the compiler makes a copy of the exception object to some piece of unspecified memory (outside of the call stack) reserved for handling exceptions.  That way, the exception object is persisted regardless of whether or how many times the stack is unwound.  The exception is guaranteed to exist until the exception has been handled.",
+      "zh_html": "抛出异常时，编译器会将异常对象复制到为处理异常保留的某块未指定内存中，位于调用栈之外。这样，无论栈是否展开或展开多少次，异常对象都会持续存在。标准保证该异常在处理完成之前存在。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 38,
+      "en_text": "This means that the objects being thrown generally need to be copyable (even if the stack is not actually unwound).  Smart compilers may be able to perform a move instead, or elide the copy altogether in specific circumstances.",
+      "en_html": "This means that the objects being thrown generally need to be copyable (even if the stack is not actually unwound).  Smart compilers may be able to perform a move instead, or elide the copy altogether in specific circumstances.",
+      "zh_html": "这意味着被抛出的对象通常需要可复制，即使栈实际上没有展开。智能的编译器在特定情况下可能改为执行移动，或者完全省略复制。"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Exception objects need to be copyable.",
+      "en_html": "Exception objects need to be copyable.\n",
+      "zh_html": "异常对象需要可复制。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Here’s an example showing what happens when we try to throw a Derived object that is not copyable:",
+      "en_html": "Here’s an example showing what happens when we try to throw a Derived object that is not copyable:",
+      "zh_html": "下面的示例展示尝试抛出不可复制的 Derived 对象时会发生什么："
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 20,
+      "en_text": "When this program is compiled, the compiler will complain that the Derived copy constructor is not available, and halt compilation.",
+      "en_html": "When this program is compiled, the compiler will complain that the Derived copy constructor is not available, and halt compilation.",
+      "zh_html": "编译该程序时，编译器会报 Derived 拷贝构造函数不可用，并停止编译。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Exception objects should not keep pointers or references to stack-allocated objects.  If a thrown exception results in stack unwinding (causing the destruction of stack-allocated objects), these pointers or references may be left dangling.",
+      "en_html": "Exception objects should not keep pointers or references to stack-allocated objects.  If a thrown exception results in stack unwinding (causing the destruction of stack-allocated objects), these pointers or references may be left dangling.",
+      "zh_html": "异常对象不应持有指向栈分配对象的指针或引用。如果抛出的异常导致栈展开，从而销毁栈分配的对象，这些指针或引用可能变成悬垂引用。"
+    },
+    {
+      "id": "b66",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b67",
+      "tag": "div",
+      "words": 4,
+      "en_text": "27.6 Rethrowing exceptions",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.6</span>Rethrowing exceptions\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.6</span>重新抛出异常"
+    },
+    {
+      "id": "b68",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b69",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b70",
+      "tag": "div",
+      "words": 7,
+      "en_text": "27.4 Uncaught exceptions and catch-all handlers",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">27.4</span>Uncaught exceptions and catch-all handlers\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">27.4</span>未捕获的异常和 catch-all handler"
+    }
+  ]
+}

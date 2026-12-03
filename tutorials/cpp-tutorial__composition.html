@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>23.2 — 组合（Composition） - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/composition/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">23.2 — 组合（Composition）</h1><div class="entry-content" itemprop="articleBody">
+<p class="cpp-section" data-tx-id="b1" id="sec-0">对象组合（Object composition）</p>
+<p data-tx-id="b2">在现实生活中，复杂的对象往往是由更小、更简单的对象构建而成的。例如，一辆汽车是由金属车架、发动机、轮胎、变速箱、方向盘以及大量其他零件构建而成的；一台个人电脑是由 CPU、主板、内存等构建而成的；甚至你我也是由更小的部分构成的：你有头、身体、腿、手臂等等。这种由更简单的对象构建复杂对象的过程称为<strong>对象组合（object composition）</strong>。</p>
+<p data-tx-id="b3">广义上讲，对象组合建模了两个对象之间的“拥有（has-a）”关系。汽车“拥有”变速箱；你的电脑“拥有”CPU；你“拥有”一颗心脏。复杂的对象有时被称为整体（whole）或父对象（parent），而更简单的对象常被称为部分（part）、子对象（child）或组件（component）。</p>
+<p data-tx-id="b4">在 C++ 中，你已经见过结构体和类可以拥有各种类型的数据成员（例如基本类型或其他类）。当我们用数据成员构建类时，本质上就是在用更简单的部分构造一个复杂的对象，这就是对象组合。正因如此，结构体和类有时被称为<strong>复合类型（composite types）</strong>。</p>
+<p data-tx-id="b5">对象组合在 C++ 中非常有用，因为它允许我们通过结合更简单、更易于管理的部分来创建复杂的类。这降低了复杂度，并使我们能够更快速、更少出错地编写代码，因为我们可以复用那些已经编写、测试并验证过能正常工作的代码。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-1" style="clear: both">对象组合的类型</p>
+<p data-tx-id="b7">对象组合有两种基本子类型：组合（composition）和聚合（aggregation）。我们将在本课中探讨组合，在下一课中探讨聚合。</p>
+<p data-tx-id="b8">关于术语的说明：在许多地方，“composition”一词常被用来泛指组合与聚合两者，而不仅仅指组合这一子类型。在本教程中，当我们泛指两者时将使用“对象组合（object composition）”，而当特指组合这一子类型时则使用“组合（composition）”。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-2" style="clear: both">组合（Composition）</p>
+<p data-tx-id="b10">要符合<strong>组合（composition）</strong>的定义，整体对象与其部分之间必须满足以下关系：</p>
+<ul>
+<li data-tx-id="b11">部分（成员）是整体对象（类）的一部分</li>
+<li data-tx-id="b12">部分（成员）在同一时间只能属于一个整体对象（类）</li>
+<li data-tx-id="b13">部分（成员）的生命周期由整体对象（类）管理</li>
+<li data-tx-id="b14">部分（成员）不知道整体对象（类）的存在</li>
+</ul>
+<p data-tx-id="b15">现实生活中组合的一个绝佳例子是人的身体与心脏之间的关系。让我们更详细地审视这些条件。</p>
+<p data-tx-id="b16">组合关系是一种部分-整体（part-whole）关系，其中部分必须构成整体对象的一部分。例如，心脏是人身体的一部分。组合中的部分在同一时间只能属于一个对象——属于某个人身体的心脏不能同时属于另一个人的身体。</p>
+<p data-tx-id="b17">在组合关系中，整体对象负责部分的存在。大多数情况下，这意味着部分在整体对象创建时被创建，并在整体对象销毁时被销毁。但更广泛地说，这意味着整体对象以一种不需要对象使用者介入的方式来管理部分的生命周期。例如，当身体被创建时，心脏也随之创建；当人的身体被销毁时，心脏也随之销毁。正因如此，组合有时被称为“生死与共的关系（death relationship）”。</p>
+<p data-tx-id="b18">最后，部分不知道整体的存在。你的心脏愉快地跳动着，完全不知道自己是一个更大结构的一部分。我们称这种关系为<strong>单向的（unidirectional）</strong>，因为身体知道心脏的存在，但反过来则不然。</p>
+<p data-tx-id="b19">请注意，组合并不限制部分是否可以转移。心脏可以从一个身体移植到另一个身体。然而，即使在移植之后，它依然满足组合的要求（心脏现在归接收者所有，除非再次移植，否则只能是接收者对象的一部分）。</p>
+<p data-tx-id="b20">我们无处不在的 Fraction 类就是组合的一个绝佳例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Fraction
+{
+private:
+	int m_numerator;
+	int m_denominator;
+ 
+public:
+	Fraction(int numerator=0, int denominator=1)
+		: m_numerator{ numerator }, m_denominator{ denominator }
+	{
+	}
+};</code></pre>
+<p data-tx-id="b21">这个类有两个数据成员：分子和分母。分子和分母是 Fraction 的一部分（包含在其中）。它们同一时间不能属于超过一个 Fraction。分子和分母并不知道自己是一个 Fraction 的一部分，它们只是保存着整数。当一个 Fraction 实例被创建时，分子和分母被创建；当该 Fraction 实例被销毁时，分子和分母也随之被销毁。</p>
+<p data-tx-id="b22">虽然对象组合建模的是 has-a 类型的关系（身体有心脏，分数有分母），但我们可以更精确地说，组合建模的是“……的一部分（part-of）”关系（心脏是身体的一部分，分子是分数的一部分）。组合常用于建模物理包含关系，即一个对象在物理上包含在另一个对象内部。</p>
+<p data-tx-id="b23">对象组合中的部分可以是单个的，也可以是多个的——例如，心脏是身体的单个部分，而身体包含 10 根手指（这可以建模为一个数组）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-3" style="clear: both">实现组合</p>
+<p data-tx-id="b25">组合是 C++ 中最容易实现的关系类型之一。它们通常被创建为带有普通数据成员的结构体或类。因为这些数据成员直接作为结构体/类的一部分存在，它们的生命周期与类实例本身的生命周期绑定在一起。</p>
+<p data-tx-id="b26">需要执行动态内存分配或释放的组合可以使用指针数据成员来实现。在这种情况下，组合类自身应当负责完成所有必要的内存管理（而不是交给类的使用者）。</p>
+<p data-tx-id="b27">一般来说，如果你<em>能够</em>使用组合来设计一个类，就<em>应该</em>使用组合来设计。使用组合设计的类直观、灵活且健壮（因为它们能很好地自行清理）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-4" style="clear: both">更多示例</p>
+<p data-tx-id="b29">许多游戏和模拟程序都有在棋盘、地图或屏幕上移动的生物或物体。所有这些生物/物体都有一个共同点：它们都有一个位置。在这个示例中，我们将创建一个生物（Creature）类，它使用一个点（Point）类来保存生物的位置。</p>
+<p data-tx-id="b30">首先，让我们设计 Point 类。我们的生物生活在一个二维世界中，因此 Point 类将有 2 个维度：X 和 Y。我们假设世界由离散的方格组成，因此这些维度始终是整数。</p>
+<p data-tx-id="b31">Point2D.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef POINT2D_H
+#define POINT2D_H
+
+#include &lt;iostream&gt;
+
+class Point2D
+{
+private:
+    int m_x;
+    int m_y;
+
+public:
+    // A default constructor
+    Point2D()
+        : m_x{ 0 }, m_y{ 0 }
+    {
+    }
+
+    // A specific constructor
+    Point2D(int x, int y)
+        : m_x{ x }, m_y{ y }
+    {
+    }
+
+    // An overloaded output operator
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Point2D&amp; point)
+    {
+        out &lt;&lt; '(' &lt;&lt; point.m_x &lt;&lt; ", " &lt;&lt; point.m_y &lt;&lt; ')';
+        return out;
+    }
+
+    // Access functions
+    void setPoint(int x, int y)
+    {
+        m_x = x;
+        m_y = y;
+    }
+
+};
+
+#endif</code></pre>
+<p data-tx-id="b32">请注意，因为我们把所有函数都实现在了头文件中（为了保持示例简洁），所以没有 Point2D.cpp。</p>
+<p data-tx-id="b33">这个 Point2D 类是其各个部分的组合：位置值 x 和 y 是 Point2D 的一部分，它们的生命周期与给定 Point2D 实例的生命周期绑定在一起。</p>
+<p data-tx-id="b34">现在让我们设计我们的 Creature。我们的 Creature 将有几个属性：一个名字（字符串）和一个位置（我们的 Point2D 类）。</p>
+<p data-tx-id="b35">Creature.h：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef CREATURE_H
+#define CREATURE_H
+
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+#include "Point2D.h"
+
+class Creature
+{
+private:
+    std::string m_name;
+    Point2D m_location;
+
+public:
+    Creature(std::string_view name, const Point2D&amp; location)
+        : m_name{ name }, m_location{ location }
+    {
+    }
+
+    friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Creature&amp; creature)
+    {
+        out &lt;&lt; creature.m_name &lt;&lt; " is at " &lt;&lt; creature.m_location;
+        return out;
+    }
+
+    void moveTo(int x, int y)
+    {
+        m_location.setPoint(x, y);
+    }
+};
+#endif</code></pre>
+<p data-tx-id="b36">这个 Creature 同样是其各个部分的组合。生物的名字和位置只有一个父对象，且它们的生命周期与所属 Creature 的生命周期绑定在一起。</p>
+<p data-tx-id="b37">最后是 main.cpp：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+#include &lt;iostream&gt;
+#include "Creature.h"
+#include "Point2D.h"
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a name for your creature: ";
+    std::string name;
+    std::cin &gt;&gt; name;
+    Creature creature{ name, { 4, 7 } };
+	
+    while (true)
+    {
+        // print the creature's name and location
+        std::cout &lt;&lt; creature &lt;&lt; '\n';
+
+        std::cout &lt;&lt; "Enter new X location for creature (-1 to quit): ";
+        int x{ 0 };
+        std::cin &gt;&gt; x;
+        if (x == -1)
+            break;
+
+        std::cout &lt;&lt; "Enter new Y location for creature (-1 to quit): ";
+        int y{ 0 };
+        std::cin &gt;&gt; y;
+        if (y == -1)
+            break;
+		
+        creature.moveTo(x, y);
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b38">以下是运行该代码的输出记录：</p>
+<pre>Enter a name for your creature: Marvin
+Marvin is at (4, 7)
+Enter new X location for creature (-1 to quit): 6
+Enter new Y location for creature (-1 to quit): 12
+Marvin is at (6, 12)
+Enter new X location for creature (-1 to quit): 3
+Enter new Y location for creature (-1 to quit): 2
+Marvin is at (3, 2)
+Enter new X location for creature (-1 to quit): -1
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-5" style="clear: both">组合主题的变体</p>
+<p data-tx-id="b40">虽然大多数组合在创建组合时直接创建其部分，并在销毁组合时直接销毁其部分，但也存在一些稍微放宽这些规则的组合变体。</p>
+<p data-tx-id="b41">例如：</p>
+<ul>
+<li data-tx-id="b42">组合可以推迟部分成员的创建，直到真正需要它们时才创建。例如，字符串类可能直到用户给它赋入数据时才创建动态字符数组。</li>
+<li data-tx-id="b43">组合可以选择使用作为输入传给它的部分，而不是自己创建该部分。</li>
+<li data-tx-id="b44">组合可以将其部分的销毁委托给其他对象（例如交给垃圾回收例程）。</li>
+</ul>
+<p data-tx-id="b45">这里的关键在于，组合应当自行管理其部分，而不需要组合的使用者去管理任何事情。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-6" style="clear: both">组合与类成员</p>
+<p data-tx-id="b47">新手程序员在面对对象组合时经常会问一个问题：“我什么时候应该使用类成员，而不是直接实现该功能？”例如，与其使用 Point2D 类来实现 Creature 的位置，我们本来也可以直接在 Creature 类中添加 2 个整数并在 Creature 类中编写代码来处理定位。然而，将 Point2D 做成独立的类（并作为 Creature 的成员）有诸多好处：</p>
+<ol>
+<li data-tx-id="b48">每个独立的类都可以保持相对简单直接，专注于做好一件事。这使得这些类更易于编写，也更容易理解，因为它们职责更单一。例如，Point2D 只关心与点相关的事情，这有助于保持其简洁。
+</li><li data-tx-id="b49">每个类都是自包含的，这使得它们可以复用。例如，我们可以在一个完全不同的应用程序中复用 Point2D 类。或者，如果我们的生物以后需要另一个点（例如它试图前往的目的地），我们只需再添加一个 Point2D 成员变量即可。
+</li><li data-tx-id="b50">外层类可以让类成员承担大部分繁重的工作，自己则专注于协调成员之间的数据流。这有助于降低外层类的整体复杂度，因为它可以将任务委托给已经知道如何完成这些任务的成员。例如，当我们移动 Creature 时，它将该任务委托给已经知道如何设置坐标的 Point 类。因此，Creature 类无需关心这些事情具体是如何实现的。
+</li></ol>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b51">小贴士（Tip）</p>
+<p data-tx-id="b52">一条很好的经验法则是：每个类都应该为完成单一任务而构建。该任务要么是存储和操纵某种数据（例如 Point2D、std::string），要么是协调其成员（例如 Creature）。理想情况下不要两者兼顾。
+</p></div>
+<p data-tx-id="b53">在我们的示例中，Creature 不必关心 Point 是如何实现的，也不必关心名字是如何存储的，这非常合理。Creature 的职责不是去了解这些内部细节；Creature 的职责是协调数据流，并确保每个类成员都知道自己<i>应该做什么</i>。至于它们<i>如何去做</i>，则交由各自的类自己负责。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__aggregation.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b54">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b55"><span class="nav-button-lesson-number">23.3</span>聚合（Aggregation）
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__object-relationships.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b57">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b58"><span class="nav-button-lesson-number">23.1</span>对象关系
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

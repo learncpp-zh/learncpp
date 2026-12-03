@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18.4 — 为代码计时 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/timing-your-code/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">18.4 — 为代码计时</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在编写代码时，有时你会遇到不确定哪种方法性能更好的情况。那么该如何判断呢？</p>
+<p data-tx-id="b2">一种简单的方法是为代码计时，看看它运行需要多长时间。C++11 在 chrono 库中提供了一些用于计时的功能。不过，直接使用 chrono 库稍微有些晦涩。好消息是，我们可以轻松地将所需的计时功能封装到一个类中，然后在自己的程序中直接使用。</p>
+<p data-tx-id="b3">以下是这个类的实现：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;chrono&gt; // for std::chrono functions
+
+class Timer
+{
+private:
+	// Type aliases to make accessing nested type easier
+	using Clock = std::chrono::steady_clock;
+	using Second = std::chrono::duration&lt;double, std::ratio&lt;1&gt; &gt;;
+	
+	std::chrono::time_point&lt;Clock&gt; m_beg { Clock::now() };
+
+public:
+	void reset()
+	{
+		m_beg = Clock::now();
+	}
+	
+	double elapsed() const
+	{
+		return std::chrono::duration_cast&lt;Second&gt;(Clock::now() - m_beg).count();
+	}
+};</code></pre>
+<p data-tx-id="b4">就是这样！使用时，我们在 main 函数顶部（或任何想开始计时的地方）实例化一个 Timer 对象，然后在想知道程序运行到当前位置耗时多久时调用 elapsed() 成员函数即可。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    Timer t;
+
+    // Code to time goes here
+
+    std::cout &lt;&lt; "Time elapsed: " &lt;&lt; t.elapsed() &lt;&lt; " seconds\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b5">现在，让我们在一个实际示例中使用它：对一个包含 10000 个元素的数组进行排序。首先，使用我们在前面章节中编写的选择排序算法：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;chrono&gt; // for std::chrono functions
+#include &lt;cstddef&gt; // for std::size_t
+#include &lt;iostream&gt;
+#include &lt;numeric&gt; // for std::iota
+
+const int g_arrayElements { 10000 };
+
+class Timer
+{
+private:
+    // Type aliases to make accessing nested type easier
+    using Clock = std::chrono::steady_clock;
+    using Second = std::chrono::duration&lt;double, std::ratio&lt;1&gt; &gt;;
+
+    std::chrono::time_point&lt;Clock&gt; m_beg{ Clock::now() };
+
+public:
+
+    void reset()
+    {
+        m_beg = Clock::now();
+    }
+
+    double elapsed() const
+    {
+        return std::chrono::duration_cast&lt;Second&gt;(Clock::now() - m_beg).count();
+    }
+};
+
+void sortArray(std::array&lt;int, g_arrayElements&gt;&amp; array)
+{
+
+    // Step through each element of the array
+    // (except the last one, which will already be sorted by the time we get there)
+    for (std::size_t startIndex{ 0 }; startIndex &lt; (g_arrayElements - 1); ++startIndex)
+    {
+        // smallestIndex is the index of the smallest element we’ve encountered this iteration
+        // Start by assuming the smallest element is the first element of this iteration
+        std::size_t smallestIndex{ startIndex };
+
+        // Then look for a smaller element in the rest of the array
+        for (std::size_t currentIndex{ startIndex + 1 }; currentIndex &lt; g_arrayElements; ++currentIndex)
+        {
+            // If we've found an element that is smaller than our previously found smallest
+            if (array[currentIndex] &lt; array[smallestIndex])
+            {
+                // then keep track of it
+                smallestIndex = currentIndex;
+            }
+        }
+
+        // smallestIndex is now the smallest element in the remaining array
+        // swap our start element with our smallest element (this sorts it into the correct place)
+        std::swap(array[startIndex], array[smallestIndex]);
+    }
+}
+
+int main()
+{
+    std::array&lt;int, g_arrayElements&gt; array;
+    std::iota(array.rbegin(), array.rend(), 1); // fill the array with values 10000 to 1
+
+    Timer t;
+
+    sortArray(array);
+
+    std::cout &lt;&lt; "Time taken: " &lt;&lt; t.elapsed() &lt;&lt; " seconds\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">在作者的机器上，三次运行得到的耗时分别为 0.0507、0.0506 和 0.0498 秒。因此大约在 0.05 秒左右。</p>
+<p data-tx-id="b7">现在，让我们使用标准库中的 std::sort 进行相同的测试。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::sort
+#include &lt;array&gt;
+#include &lt;chrono&gt; // for std::chrono functions
+#include &lt;cstddef&gt; // for std::size_t
+#include &lt;iostream&gt;
+#include &lt;numeric&gt; // for std::iota
+
+const int g_arrayElements { 10000 };
+
+class Timer
+{
+private:
+    // Type aliases to make accessing nested type easier
+    using Clock = std::chrono::steady_clock;
+    using Second = std::chrono::duration&lt;double, std::ratio&lt;1&gt; &gt;;
+
+    std::chrono::time_point&lt;Clock&gt; m_beg{ Clock::now() };
+
+public:
+
+    void reset()
+    {
+        m_beg = Clock::now();
+    }
+
+    double elapsed() const
+    {
+        return std::chrono::duration_cast&lt;Second&gt;(Clock::now() - m_beg).count();
+    }
+};
+
+int main()
+{
+    std::array&lt;int, g_arrayElements&gt; array;
+    std::iota(array.rbegin(), array.rend(), 1); // fill the array with values 10000 to 1
+
+    Timer t;
+
+    std::ranges::sort(array); // Since C++20
+    // If your compiler isn't C++20-capable
+    // std::sort(array.begin(), array.end());
+
+    std::cout &lt;&lt; "Time taken: " &lt;&lt; t.elapsed() &lt;&lt; " seconds\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">在作者的机器上，这产生了如下结果：0.000693、0.000692 和 0.000699 秒。基本就在 0.0007 秒左右。</p>
+<p data-tx-id="b9">换句话说，在这个例子中，std::sort 比我们自己编写的选择排序快了 100 倍！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-0" style="clear: both">可能影响程序性能的因素</p>
+<p data-tx-id="b11">为程序的一次运行计时相当简单，但你的测量结果可能会受到多种因素的显著影响。了解如何正确测量以及哪些因素会影响计时非常重要。</p>
+<p data-tx-id="b12">首先，请确保你使用的是 release 构建目标（release build target），而不是 debug 构建目标。Debug 构建目标通常会关闭编译器优化，而优化对运行结果的影响非常巨大。例如，在作者的机器上使用 debug 构建目标运行上面的 std::sort 示例耗时 0.0235 秒——足足慢了 33 倍！</p>
+<p data-tx-id="b13">其次，计时结果可能会受到系统后台运行的其他任务的影响。请确保系统没有在进行任何高 CPU、高内存或高磁盘负载的操作（例如玩游戏、搜索文件、运行杀毒软件扫描或在后台安装更新）。即使看起来无害的程序，比如空闲的网页浏览器，当当前标签页轮换新的广告横幅并解析一堆 JavaScript 时，也可能短暂地把 CPU 占用率拉满到 100%。在测量前关闭的应用程序越多，测量结果的波动就越可能减小。</p>
+<p data-tx-id="b14">第三，如果你的程序使用了随机数生成器，生成的特定随机数序列也可能会影响计时。例如，如果你正在对填充了随机数的数组进行排序，每次运行的结果很可能会有所不同，因为每次运行中排序所需的交换次数都不一样。为了在多次运行程序时获得更一致的结果，你可以暂时用一个字面量值（而不是 std::random_device 或系统时钟）作为随机数生成器的种子，这样每次运行都会生成相同的数字序列。不过，如果你的程序性能高度依赖于所生成的特定随机序列，这种做法也可能导致整体结果产生误导。</p>
+<p data-tx-id="b15">第四，确保不要把等待用户输入的时间算进计时中，因为用户输入花了多长时间不应属于性能计时的考量范围。如果确实需要用户输入，可以考虑增加一种无需等待用户即可提供输入的方式（例如通过命令行参数、从文件读取，或者设置一条绕过输入的代码路径）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">测量性能</p>
+<p data-tx-id="b17">测量程序性能时，至少收集 3 组结果。如果这些结果都很相近，它们很可能就代表了程序在该机器上的真实性能。否则，请继续测量，直到你获得一组相近的聚类结果（并弄清楚其他哪些结果属于异常值）。由于系统在某些运行期间后台可能正在执行某些任务，出现一两个异常值并不罕见。</p>
+<p data-tx-id="b18">如果你的结果方差很大（无法很好地聚集在一起），你的程序很可能是受到了系统上其他运行任务的显著影响，或者是受到了应用程序内部随机性的影响。</p>
+<p data-tx-id="b19">由于性能测量受到太多因素的影响（尤其是硬件速度，还有操作系统、正在运行的应用等），绝对性能测量结果（例如“程序在 10 秒内运行完毕”）通常没有太大参考价值，除非只是为了了解程序在你关心的某一台特定机器上的运行表现。在另一台机器上，同一个程序可能运行 1 秒、10 秒或 1 分钟。如果不实际跨越一系列不同硬件进行测量，很难提前预知。</p>
+<p data-tx-id="b20">然而，在同一台机器上，相对性能测量是非常有用的。我们可以收集一个程序几个不同变体的性能结果，以确定哪个变体性能最佳。例如，如果变体 1 运行需要 10 秒，而变体 2 运行需要 8 秒，那么无论机器的绝对速度如何，变体 2 在所有类似的机器上都很可能更快。</p>
+<p data-tx-id="b21">在测量完第二个变体之后，一个很好的合理性检查（sanity check）是再次测量第一个变体。如果第一个变体的结果与你最初测得的结果一致，那么两个变体的结果就具有合理的可比性。例如，如果变体 1 运行 10 秒，变体 2 运行 8 秒，然后再次测量变体 1 依然得到 10 秒，我们就可以合理地得出结论：两个变体的测量是公平的，且变体 2 确实更快。</p>
+<p data-tx-id="b22">但是，如果第一个变体的结果不再与最初的测量一致，那就说明机器上发生了某些变化并正在影响性能，此时很难判断测量差异是源于代码变体本身还是机器状态的变化。在这种情况下，最好丢弃现有结果并重新测量。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__dynamic-memory-allocation-with-new-and-delete.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b23">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b24"><span class="nav-button-lesson-number">19.1</span>使用 new 和 delete 进行动态内存分配
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-standard-library-algorithms.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b26">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b27"><span class="nav-button-lesson-number">18.3</span>标准库算法简介
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

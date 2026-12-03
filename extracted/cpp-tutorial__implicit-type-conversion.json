@@ -1,0 +1,962 @@
+{
+  "filename": "cpp-tutorial__implicit-type-conversion.html",
+  "title": "10.1 — Implicit type conversion",
+  "word_count": 1372,
+  "block_count": 119,
+  "translated_blocks": 119,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 5,
+      "en_text": "10.1 — Implicit type conversion",
+      "en_html": "10.1 — Implicit type conversion",
+      "zh_html": "10.1 — 隐式类型转换"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 23,
+      "en_text": "We introduced type conversion in lesson 4.12 -- Introduction to type conversion and static_cast .  To recap the most important points from that lesson:",
+      "en_html": "We introduced type conversion in lesson <a href=\"cpp-tutorial__introduction-to-type-conversion-and-static_cast.html\">4.12 -- Introduction to type conversion and static_cast</a>.  To recap the most important points from that lesson:",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__introduction-to-type-conversion-and-static_cast.html\">4.12 课——类型转换和 static_cast 简介</a> 中介绍了类型转换。先回顾该课最重要的几点："
+    },
+    {
+      "id": "b2",
+      "tag": "li",
+      "words": 15,
+      "en_text": "The process of converting data from one type to another type is called “type conversion”.",
+      "en_html": "The process of converting data from one type to another type is called “type conversion”.\n",
+      "zh_html": "将数据从一种类型转换为另一种类型的过程称为“类型转换（type conversion）”。"
+    },
+    {
+      "id": "b3",
+      "tag": "li",
+      "words": 22,
+      "en_text": "Implicit type conversion is performed automatically by the compiler when one data type is required, but a different data type is supplied.",
+      "en_html": "Implicit type conversion is performed automatically by the compiler when one data type is required, but a different data type is supplied.\n",
+      "zh_html": "当需要一种数据类型但提供的是另一种数据类型时，编译器会自动执行隐式类型转换（implicit type conversion）。"
+    },
+    {
+      "id": "b4",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Explicit type conversion is requested by using a cast operator, such as static_cast .",
+      "en_html": "Explicit type conversion is requested by using a cast operator, such as <code>static_cast</code>.\n",
+      "zh_html": "显式类型转换（explicit type conversion）通过使用 cast 运算符（例如 <code>static_cast</code>）请求。"
+    },
+    {
+      "id": "b5",
+      "tag": "li",
+      "words": 22,
+      "en_text": "Conversions do not change the data being converted.   Instead, the conversion process uses that data as input, and produces the converted result.",
+      "en_html": "Conversions do not change the data being converted.   Instead, the conversion process uses that data as input, and produces the converted result.\n",
+      "zh_html": "转换不会改变被转换的数据。转换过程以该数据作为输入，并产生转换后的结果。"
+    },
+    {
+      "id": "b6",
+      "tag": "li",
+      "words": 27,
+      "en_text": "When converting a value to another type of value, the conversion process produces a temporary object of the target type that holds the result of the conversion.",
+      "en_html": "When converting a value to another type of value, the conversion process produces a temporary object of the target type that holds the result of the conversion.\n",
+      "zh_html": "将一个值转换为另一类型的值时，转换过程会产生一个目标类型的临时对象，用于保存转换结果。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 93,
+      "en_text": "In the first half of this chapter, we’re going to dig a bit deeper into how type conversion works.  We’ll start with implicit conversions in this lesson, and explicit type conversions (casting) in upcoming lesson 10.6 -- Explicit type conversion (casting) and static_cast .  Since type conversion is used all over the place, having some understanding of what’s happening under the hood when a conversion is needed is important.  This knowledge is also relevant when for understanding how overloaded functions (functions that can have the same name as other functions) work.",
+      "en_html": "In the first half of this chapter, we’re going to dig a bit deeper into how type conversion works.  We’ll start with implicit conversions in this lesson, and explicit type conversions (casting) in upcoming lesson <a href=\"cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html\">10.6 -- Explicit type conversion (casting) and static_cast</a>.  Since type conversion is used all over the place, having some understanding of what’s happening under the hood when a conversion is needed is important.  This knowledge is also relevant when for understanding how overloaded functions (functions that can have the same name as other functions) work.",
+      "zh_html": "在本章前半部分，我们将进一步深入了解类型转换的工作方式。本课从隐式转换开始，后面的第 <a href=\"cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html\">10.6 课——显式类型转换（casting）和 static_cast</a> 会介绍 explicit type 转换。类型转换无处不在，因此理解需要转换时底层发生了什么很重要。这些知识也有助于理解重载函数（可以与其他函数同名的函数）的工作方式。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 35,
+      "en_text": "In this chapter, we’ll focus on the conversion of values to other types of values.  We’ll cover other types of conversions once we introduce the prerequisite topics (such as pointers, references, inheritance, etc…).",
+      "en_html": "In this chapter, we’ll focus on the conversion of values to other types of values.  We’ll cover other types of conversions once we introduce the prerequisite topics (such as pointers, references, inheritance, etc…).\n",
+      "zh_html": "本章重点介绍将一种类型的值转换为其他类型的值。等介绍了相关前置主题（如 pointer、reference、inheritance 等）之后，我们再讨论其他类型的转换。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Why conversions are needed",
+      "en_html": "Why conversions are needed",
+      "zh_html": "为什么需要转换"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 77,
+      "en_text": "The value of an object is stored as a sequence of bits, and the data type of the object tells the compiler how to interpret those bits into meaningful values.  Different data types may represent the “same” value differently.  For example, the integer value 3 might be stored as binary 0000 0000 0000 0000 0000 0000 0000 0011 , whereas floating point value 3.0 might be stored as binary 0100 0000 0100 0000 0000 0000 0000 0000 .",
+      "en_html": "The value of an object is stored as a sequence of bits, and the data type of the object tells the compiler how to interpret those bits into meaningful values.  Different data types may represent the “same” value differently.  For example, the integer value <code>3</code> might be stored as binary <code>0000 0000 0000 0000 0000 0000 0000 0011</code>, whereas floating point value <code>3.0</code> might be stored as binary <code>0100 0000 0100 0000 0000 0000 0000 0000</code>.",
+      "zh_html": "对象的值以一系列 bit 的形式存储，对象的数据类型告诉编译器如何将这些 bit 解释为有意义的值。不同数据类型可能以不同方式表示“相同”的值。例如，整数值 <code>3</code> 可能存储为二进制 <code>0000 0000 0000 0000 0000 0000 0000 0011</code>，而浮点值 <code>3.0</code> 可能存储为二进制 <code>0100 0000 0100 0000 0000 0000 0000 0000</code>。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 9,
+      "en_text": "So what happens when we do something like this?",
+      "en_html": "So what happens when we do something like this?",
+      "zh_html": "那么，执行下面这样的操作时会发生什么？"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 64,
+      "en_text": "In such a case, the compiler can’t just copy the bits used to represent int value 3 into the memory allocated for float variable f .  If it were to do so, then when f (which has type float ) was evaluated, those bits would be interpreted as a float rather than an int , and who knows what float value we’d end up with!",
+      "en_html": "In such a case, the compiler can’t just copy the bits used to represent <code>int</code> value <code>3</code> into the memory allocated for <code>float</code> variable <code>f</code>.  If it were to do so, then when <code>f</code> (which has type <code>float</code>) was evaluated, those bits would be interpreted as a <code>float</code> rather than an <code>int</code>, and who knows what <code>float</code> value we’d end up with!",
+      "zh_html": "在这种情况下，编译器不能直接将表示 <code>int</code> 值 <code>3</code> 的 bit 复制到为 <code>float</code> 变量 <code>f</code> 分配的内存中。如果这样做，那么对 <code>f</code>（类型为 <code>float</code>）求值时，这些 bit 会被解释为 <code>float</code> 而不是 <code>int</code>，谁知道最终会得到什么 <code>float</code> 值！"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 14,
+      "en_text": "The following program actually prints int value 3 as if it were a float :",
+      "en_html": "The following program actually prints <code>int</code> value <code>3</code> as if it were a <code>float</code>:",
+      "zh_html": "下面的程序实际上将 <code>int</code> 值 <code>3</code> 作为 <code>float</code> 打印："
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 5,
+      "en_text": "This produces the following result:",
+      "en_html": "This produces the following result:",
+      "zh_html": "结果如下："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 37,
+      "en_text": "Instead, the integer value 3 needs to be converted into the equivalent floating point value 3.0 , which can then be stored in the memory allocated for f (using the bit representation for float value 3.0 ) .",
+      "en_html": "Instead, the integer value <code>3</code> needs to be converted into the equivalent floating point value <code>3.0</code>, which can then be stored in the memory allocated for <code>f</code> (using the bit representation for <code>float</code> value <code>3.0</code>) .",
+      "zh_html": "正确的做法是将整数值 <code>3</code> 转换为等价的浮点值 <code>3.0</code>，然后才能使用 <code>float</code> 值 <code>3.0</code> 的 bit 表示，将它存储到为 <code>f</code> 分配的内存中。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 5,
+      "en_text": "When implicit type conversion happens",
+      "en_html": "When implicit type conversion happens",
+      "zh_html": "何时发生隐式类型转换"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 57,
+      "en_text": "Implicit type conversion (also called automatic type conversion or coercion ) is performed automatically by the compiler when an expression of some type is supplied in a context where some other type is expected.  The vast majority of type conversions in C++ are implicit type conversions.  For example, implicit type conversion happens in all of the following cases:",
+      "en_html": "<strong>Implicit type conversion</strong> (also called <strong>automatic type conversion</strong> or <strong>coercion</strong>) is performed automatically by the compiler when an expression of some type is supplied in a context where some other type is expected.  The vast majority of type conversions in C++ are implicit type conversions.  For example, implicit type conversion happens in all of the following cases:",
+      "zh_html": "当某种类型的表达式出现在期望其他类型的上下文中时，编译器会自动执行<strong>隐式类型转换（implicit type conversion）</strong>（也称 <strong>automatic type 转换</strong> 或 <strong>coercion</strong>）。C++ 中绝大多数类型转换都是隐式类型转换。例如，以下情况都会发生隐式类型转换："
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 17,
+      "en_text": "When initializing (or assigning a value to) a variable with a value of a different data type:",
+      "en_html": "When initializing (or assigning a value to) a variable with a value of a different data type:",
+      "zh_html": "使用不同数据类型的值初始化变量（或向变量赋值）时："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 16,
+      "en_text": "When the type of a return value is different from the function’s declared return type:",
+      "en_html": "When the type of a return value is different from the function’s declared return type:",
+      "zh_html": "返回值的类型与函数声明的返回类型不同时："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 10,
+      "en_text": "When using certain binary operators with operands of different types:",
+      "en_html": "When using certain binary operators with operands of different types:",
+      "zh_html": "对不同类型的操作数使用某些二元运算符时："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 8,
+      "en_text": "When using a non-Boolean value in an if-statement:",
+      "en_html": "When using a non-Boolean value in an if-statement:",
+      "zh_html": "在 if 语句中使用非布尔值时："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 15,
+      "en_text": "When an argument passed to a function is a different type than the function parameter:",
+      "en_html": "When an argument passed to a function is a different type than the function parameter:",
+      "zh_html": "传给函数的实参类型与函数参数不同时："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 16,
+      "en_text": "So how does the compiler know how to convert a value to a different type anyway?",
+      "en_html": "So how does the compiler know how to convert a value to a different type anyway?",
+      "zh_html": "那么，编译器究竟如何知道怎样将值转换为不同类型呢？"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The standard conversions",
+      "en_html": "The standard conversions",
+      "zh_html": "标准转换"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 46,
+      "en_text": "As part of the core language, the C++ standard defines a collection of conversion rules known as the “standard conversions”.  The standard conversions specify how various fundamental types (and certain compound types, including arrays, references, pointers, and enumerations) convert to other types within that same group.",
+      "en_html": "As part of the core language, the C++ standard defines a collection of conversion rules known as the “standard conversions”.  The <strong>standard conversions</strong> specify how various fundamental types (and certain compound types, including arrays, references, pointers, and enumerations) convert to other types within that same group.",
+      "zh_html": "作为核心语言的一部分，C++ 标准定义了一组称为“标准转换（standard conversions）”的转换规则。<strong>标准转换</strong>规定各种基础类型（以及包括数组、reference、pointer 和 enumeration 在内的某些 compound type）如何转换为同组中的其他类型。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 19,
+      "en_text": "As of C++23, there are 14 different standard conversions.  These can be roughly grouped into 5 general categories:",
+      "en_html": "As of C++23, there are 14 different standard conversions.  These can be roughly grouped into 5 general categories:",
+      "zh_html": "截至 C++23，共有 14 种不同的标准转换，大致可以分为以下 5 类："
+    },
+    {
+      "id": "b29",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Category",
+      "en_html": " Category ",
+      "zh_html": "类别"
+    },
+    {
+      "id": "b30",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Meaning",
+      "en_html": " Meaning ",
+      "zh_html": "含义"
+    },
+    {
+      "id": "b31",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Link",
+      "en_html": " Link ",
+      "zh_html": "链接"
+    },
+    {
+      "id": "b32",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Numeric promotions",
+      "en_html": " Numeric promotions ",
+      "zh_html": "数值提升（numeric promotions）"
+    },
+    {
+      "id": "b33",
+      "tag": "td",
+      "words": 15,
+      "en_text": "Conversions of small integral types to int or unsigned int , and of float to double .",
+      "en_html": " Conversions of small integral types to <code>int</code> or <code>unsigned int</code>, and of <code>float</code> to <code>double</code>. ",
+      "zh_html": "将较小的整数类型转换为 <code>int</code> 或 <code>unsigned int</code>，以及将 <code>float</code> 转换为 <code>double</code>。"
+    },
+    {
+      "id": "b34",
+      "tag": "td",
+      "words": 6,
+      "en_text": "10.2 -- Floating-point and integral promotion",
+      "en_html": " <a href=\"cpp-tutorial__floating-point-and-integral-promotion.html\">10.2 -- Floating-point and integral promotion</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__floating-point-and-integral-promotion.html\">10.2 — 浮点和整数的提升</a>"
+    },
+    {
+      "id": "b35",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Numeric conversions",
+      "en_html": " Numeric conversions ",
+      "zh_html": "数值转换（numeric conversions）"
+    },
+    {
+      "id": "b36",
+      "tag": "td",
+      "words": 10,
+      "en_text": "Other integral and floating point conversions that aren’t promotions.",
+      "en_html": " Other integral and floating point conversions that aren’t promotions. ",
+      "zh_html": "其他不属于 promotion 的整数和浮点转换。"
+    },
+    {
+      "id": "b37",
+      "tag": "td",
+      "words": 4,
+      "en_text": "10.3 -- Numeric conversions",
+      "en_html": " <a href=\"cpp-tutorial__numeric-conversions.html\">10.3 -- Numeric conversions</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__numeric-conversions.html\">10.3 — 数值转换</a>"
+    },
+    {
+      "id": "b38",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Qualification conversions",
+      "en_html": " Qualification conversions ",
+      "zh_html": "限定转换（qualification conversions）"
+    },
+    {
+      "id": "b39",
+      "tag": "td",
+      "words": 8,
+      "en_text": "Conversions that add or remove const or volatile .",
+      "en_html": " Conversions that add or remove <code>const</code> or <code>volatile</code>. ",
+      "zh_html": "添加或移除 <code>const</code> 或 <code>volatile</code> 的转换。"
+    },
+    {
+      "id": "b40",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Value transformations",
+      "en_html": " Value transformations ",
+      "zh_html": "值变换（value transformations）"
+    },
+    {
+      "id": "b41",
+      "tag": "td",
+      "words": 9,
+      "en_text": "Conversions that change the value category of an expression",
+      "en_html": " Conversions that change the value category of an expression ",
+      "zh_html": "改变表达式的 value category 的转换"
+    },
+    {
+      "id": "b42",
+      "tag": "td",
+      "words": 7,
+      "en_text": "12.2 -- Value categories (lvalues and rvalues)",
+      "en_html": " <a href=\"cpp-tutorial__value-categories-lvalues-and-rvalues.html\">12.2 -- Value categories (lvalues and rvalues)</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__value-categories-lvalues-and-rvalues.html\">12.2 — value category（lvalue 和 rvalue）</a>"
+    },
+    {
+      "id": "b43",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Pointer conversions",
+      "en_html": " Pointer conversions ",
+      "zh_html": "指针转换"
+    },
+    {
+      "id": "b44",
+      "tag": "td",
+      "words": 14,
+      "en_text": "Conversions from std::nullptr to pointer types, or pointer types to other pointer types",
+      "en_html": " Conversions from <code>std::nullptr</code> to pointer types, or pointer types to other pointer types ",
+      "zh_html": "从 <code>std::nullptr</code> 到指针类型，或从指针类型到其他指针类型的转换"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 36,
+      "en_text": "For example, converting an int value to a float value falls under the numeric conversions category, so the compiler to perform such a conversion, the compiler simply need apply the int to float numeric conversion rules.",
+      "en_html": "For example, converting an <code>int</code> value to a <code>float</code> value falls under the numeric conversions category, so the compiler to perform such a conversion, the compiler simply need apply the <code>int</code> to <code>float</code> numeric conversion rules.",
+      "zh_html": "例如，将 <code>int</code> 值转换为 <code>float</code> 值属于 numeric 转换，因此编译器只需应用 <code>int</code> 到 <code>float</code> 的数值转换规则即可完成转换。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 24,
+      "en_text": "The numeric conversions and numeric promotions are the most important of these categories, and we’ll cover them in more detail in upcoming lessons.",
+      "en_html": "The numeric conversions and numeric promotions are the most important of these categories, and we’ll cover them in more detail in upcoming lessons.",
+      "zh_html": "numeric 转换和 numeric promotions 是这些类别中最重要的，我们将在后续课程中更详细地介绍。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Here is the full list of standard conversions:",
+      "en_html": "Here is the full list of standard conversions:",
+      "zh_html": "以下是标准转换的完整列表："
+    },
+    {
+      "id": "b49",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Category",
+      "en_html": " Category ",
+      "zh_html": "类别"
+    },
+    {
+      "id": "b50",
+      "tag": "th",
+      "words": 2,
+      "en_text": "Standard Conversion",
+      "en_html": " Standard Conversion ",
+      "zh_html": "标准转换"
+    },
+    {
+      "id": "b51",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Description",
+      "en_html": " Description ",
+      "zh_html": "说明"
+    },
+    {
+      "id": "b52",
+      "tag": "th",
+      "words": 2,
+      "en_text": "Also See",
+      "en_html": " Also See ",
+      "zh_html": "另请参阅"
+    },
+    {
+      "id": "b53",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Value transformation",
+      "en_html": " Value transformation ",
+      "zh_html": "值变换"
+    },
+    {
+      "id": "b54",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Lvalue-to-rvalue",
+      "en_html": " Lvalue-to-rvalue ",
+      "zh_html": "lvalue 到 rvalue"
+    },
+    {
+      "id": "b55",
+      "tag": "td",
+      "words": 6,
+      "en_text": "Converts lvalue expression to rvalue expression",
+      "en_html": " Converts lvalue expression to rvalue expression ",
+      "zh_html": "将 lvalue 表达式转换为 rvalue 表达式"
+    },
+    {
+      "id": "b56",
+      "tag": "td",
+      "words": 7,
+      "en_text": "12.2 -- Value categories (lvalues and rvalues)",
+      "en_html": " <a href=\"cpp-tutorial__value-categories-lvalues-and-rvalues.html\">12.2 -- Value categories (lvalues and rvalues)</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__value-categories-lvalues-and-rvalues.html\">12.2 — value category（lvalue 和 rvalue）</a>"
+    },
+    {
+      "id": "b57",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Value transformation",
+      "en_html": " Value transformation ",
+      "zh_html": "值变换"
+    },
+    {
+      "id": "b58",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Array-to-pointer",
+      "en_html": " Array-to-pointer ",
+      "zh_html": "数组到指针"
+    },
+    {
+      "id": "b59",
+      "tag": "td",
+      "words": 14,
+      "en_text": "Converts C-style array to pointer to first array element (a.k.a. array decay)",
+      "en_html": " Converts C-style array to pointer to first array element (a.k.a. array decay) ",
+      "zh_html": "将 C 风格数组转换为指向其首元素的指针（也称为 array decay）"
+    },
+    {
+      "id": "b60",
+      "tag": "td",
+      "words": 5,
+      "en_text": "17.8 -- C-style array decay",
+      "en_html": " <a href=\"cpp-tutorial__c-style-array-decay.html\">17.8 -- C-style array decay</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__c-style-array-decay.html\">17.8 — C 风格数组退化</a>"
+    },
+    {
+      "id": "b61",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Value transformation",
+      "en_html": " Value transformation ",
+      "zh_html": "值变换"
+    },
+    {
+      "id": "b62",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Function-to-pointer",
+      "en_html": " Function-to-pointer ",
+      "zh_html": "函数到指针"
+    },
+    {
+      "id": "b63",
+      "tag": "td",
+      "words": 5,
+      "en_text": "Converts function to function pointer",
+      "en_html": " Converts function to function pointer ",
+      "zh_html": "将函数转换为函数指针"
+    },
+    {
+      "id": "b64",
+      "tag": "td",
+      "words": 4,
+      "en_text": "20.1 -- Function Pointers",
+      "en_html": " <a href=\"cpp-tutorial__function-pointers.html\">20.1 -- Function Pointers</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__function-pointers.html\">20.1 — 函数指针</a>"
+    },
+    {
+      "id": "b65",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Value transformation",
+      "en_html": " Value transformation ",
+      "zh_html": "值变换"
+    },
+    {
+      "id": "b66",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Temporary materialization",
+      "en_html": " Temporary materialization ",
+      "zh_html": "临时对象实体化（temporary materialization）"
+    },
+    {
+      "id": "b67",
+      "tag": "td",
+      "words": 5,
+      "en_text": "Converts value to temporary object",
+      "en_html": " Converts value to temporary object ",
+      "zh_html": "将值转换为临时对象"
+    },
+    {
+      "id": "b68",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Qualification conversion",
+      "en_html": " Qualification conversion ",
+      "zh_html": "限定转换"
+    },
+    {
+      "id": "b69",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Qualification conversion",
+      "en_html": " Qualification conversion ",
+      "zh_html": "限定转换"
+    },
+    {
+      "id": "b70",
+      "tag": "td",
+      "words": 8,
+      "en_text": "Adds or removes const or volatile from types",
+      "en_html": " Adds or removes <code>const</code> or <code>volatile</code> from types ",
+      "zh_html": "为类型添加或移除 <code>const</code> 或 <code>volatile</code>"
+    },
+    {
+      "id": "b71",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Numeric promotions",
+      "en_html": " Numeric promotions ",
+      "zh_html": "数值提升"
+    },
+    {
+      "id": "b72",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Integral promotions",
+      "en_html": " Integral promotions ",
+      "zh_html": "整数提升（integral promotions）"
+    },
+    {
+      "id": "b73",
+      "tag": "td",
+      "words": 9,
+      "en_text": "Converts smaller integral types to int or unsigned int",
+      "en_html": " Converts smaller integral types to <code>int</code> or <code>unsigned int</code> ",
+      "zh_html": "将较小的整数类型转换为 <code>int</code> 或 <code>unsigned int</code>"
+    },
+    {
+      "id": "b74",
+      "tag": "td",
+      "words": 6,
+      "en_text": "10.2 -- Floating-point and integral promotion",
+      "en_html": " <a href=\"cpp-tutorial__floating-point-and-integral-promotion.html\">10.2 -- Floating-point and integral promotion</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__floating-point-and-integral-promotion.html\">10.2 — 浮点和整数的提升</a>"
+    },
+    {
+      "id": "b75",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Numeric promotions",
+      "en_html": " Numeric promotions ",
+      "zh_html": "数值提升"
+    },
+    {
+      "id": "b76",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Floating point promotions",
+      "en_html": " Floating point promotions ",
+      "zh_html": "浮点提升"
+    },
+    {
+      "id": "b77",
+      "tag": "td",
+      "words": 4,
+      "en_text": "Converts float to double",
+      "en_html": " Converts <code>float</code> to <code>double</code> ",
+      "zh_html": "将 <code>float</code> 转换为 <code>double</code>"
+    },
+    {
+      "id": "b78",
+      "tag": "td",
+      "words": 6,
+      "en_text": "10.2 -- Floating-point and integral promotion",
+      "en_html": " <a href=\"cpp-tutorial__floating-point-and-integral-promotion.html\">10.2 -- Floating-point and integral promotion</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__floating-point-and-integral-promotion.html\">10.2 — 浮点和整数的提升</a>"
+    },
+    {
+      "id": "b79",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Numeric conversions",
+      "en_html": " Numeric conversions ",
+      "zh_html": "数值转换"
+    },
+    {
+      "id": "b80",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Integral conversions",
+      "en_html": " Integral conversions ",
+      "zh_html": "整数转换"
+    },
+    {
+      "id": "b81",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Integral conversions that aren’t integral promotions",
+      "en_html": " Integral conversions that aren’t integral promotions ",
+      "zh_html": "不属于整数提升的整数转换"
+    },
+    {
+      "id": "b82",
+      "tag": "td",
+      "words": 4,
+      "en_text": "10.3 -- Numeric conversions",
+      "en_html": " <a href=\"cpp-tutorial__numeric-conversions.html\">10.3 -- Numeric conversions</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__numeric-conversions.html\">10.3 — 数值转换</a>"
+    },
+    {
+      "id": "b83",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Numeric conversions",
+      "en_html": " Numeric conversions ",
+      "zh_html": "数值转换"
+    },
+    {
+      "id": "b84",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Floating point conversions",
+      "en_html": " Floating point conversions ",
+      "zh_html": "浮点转换"
+    },
+    {
+      "id": "b85",
+      "tag": "td",
+      "words": 9,
+      "en_text": "Floating point conversions that aren’t floating point promotions",
+      "en_html": " Floating point conversions that aren’t floating point promotions ",
+      "zh_html": "不属于浮点提升的浮点转换"
+    },
+    {
+      "id": "b86",
+      "tag": "td",
+      "words": 4,
+      "en_text": "10.3 -- Numeric conversions",
+      "en_html": " <a href=\"cpp-tutorial__numeric-conversions.html\">10.3 -- Numeric conversions</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__numeric-conversions.html\">10.3 — 数值转换</a>"
+    },
+    {
+      "id": "b87",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Numeric conversions",
+      "en_html": " Numeric conversions ",
+      "zh_html": "数值转换"
+    },
+    {
+      "id": "b88",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Integral-floating conversions",
+      "en_html": " Integral-floating conversions ",
+      "zh_html": "整数与浮点之间的转换"
+    },
+    {
+      "id": "b89",
+      "tag": "td",
+      "words": 6,
+      "en_text": "Converts integral and floating point types",
+      "en_html": " Converts integral and floating point types ",
+      "zh_html": "转换整数和浮点类型"
+    },
+    {
+      "id": "b90",
+      "tag": "td",
+      "words": 4,
+      "en_text": "10.3 -- Numeric conversions",
+      "en_html": " <a href=\"cpp-tutorial__numeric-conversions.html\">10.3 -- Numeric conversions</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__numeric-conversions.html\">10.3 — 数值转换</a>"
+    },
+    {
+      "id": "b91",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Numeric conversions",
+      "en_html": " Numeric conversions ",
+      "zh_html": "数值转换"
+    },
+    {
+      "id": "b92",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Boolean conversions",
+      "en_html": " Boolean conversions ",
+      "zh_html": "布尔转换"
+    },
+    {
+      "id": "b93",
+      "tag": "td",
+      "words": 9,
+      "en_text": "Converts integral, unscoped enumeration, pointer, or pointer-to-memver to bool",
+      "en_html": " Converts integral, unscoped enumeration, pointer, or pointer-to-memver to bool ",
+      "zh_html": "将整数、unscoped enumeration、指针或成员指针转换为 bool"
+    },
+    {
+      "id": "b94",
+      "tag": "td",
+      "words": 6,
+      "en_text": "4.10 -- Introduction to if statements",
+      "en_html": " <a href=\"cpp-tutorial__introduction-to-if-statements.html\">4.10 -- Introduction to if statements</a> ",
+      "zh_html": "<a href=\"cpp-tutorial__introduction-to-if-statements.html\">4.10 — if 语句简介</a>"
+    },
+    {
+      "id": "b95",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Pointer conversions",
+      "en_html": " Pointer conversions ",
+      "zh_html": "指针转换"
+    },
+    {
+      "id": "b96",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Pointer conversions",
+      "en_html": " Pointer conversions ",
+      "zh_html": "指针转换"
+    },
+    {
+      "id": "b97",
+      "tag": "td",
+      "words": 13,
+      "en_text": "Converts std::nullptr to pointer, or pointer to void pointer or base class",
+      "en_html": " Converts <code>std::nullptr</code> to pointer, or pointer to void pointer or base class ",
+      "zh_html": "将 <code>std::nullptr</code> 转换为指针，或将指针转换为 void 指针或基类指针"
+    },
+    {
+      "id": "b98",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Pointer conversions",
+      "en_html": " Pointer conversions ",
+      "zh_html": "指针转换"
+    },
+    {
+      "id": "b99",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Pointer-to-member conversions",
+      "en_html": " Pointer-to-member conversions ",
+      "zh_html": "成员指针转换"
+    },
+    {
+      "id": "b100",
+      "tag": "td",
+      "words": 15,
+      "en_text": "Converts std::nullptr to pointer-to-member or pointer-to-member of base class to pointer-to-member of derived class",
+      "en_html": " Converts <code>std::nullptr</code> to pointer-to-member<br/>or pointer-to-member of base class to pointer-to-member of derived class ",
+      "zh_html": "将 <code>std::nullptr</code> 转换为成员指针<br/>或将基类的成员指针转换为派生类的成员指针"
+    },
+    {
+      "id": "b101",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Pointer conversions",
+      "en_html": " Pointer conversions ",
+      "zh_html": "指针转换"
+    },
+    {
+      "id": "b102",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Function pointer conversions",
+      "en_html": " Function pointer conversions ",
+      "zh_html": "函数指针转换"
+    },
+    {
+      "id": "b103",
+      "tag": "td",
+      "words": 4,
+      "en_text": "Converts pointer-to-noexcept-function to pointer-to-function",
+      "en_html": " Converts pointer-to-noexcept-function to pointer-to-function ",
+      "zh_html": "将指向 noexcept 函数的指针转换为函数指针"
+    },
+    {
+      "id": "b104",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Type conversion can fail",
+      "en_html": "Type conversion can fail",
+      "zh_html": "类型转换可能失败"
+    },
+    {
+      "id": "b105",
+      "tag": "p",
+      "words": 47,
+      "en_text": "When a type conversion is invoked (whether implicitly or explicitly), the compiler will determine whether it can convert the value from the current type to the desired type. If a valid conversion can be found, then the compiler will produce a new value of the desired type.",
+      "en_html": "When a type conversion is invoked (whether implicitly or explicitly), the compiler will determine whether it can convert the value from the current type to the desired type. If a valid conversion can be found, then the compiler will produce a new value of the desired type.",
+      "zh_html": "执行类型转换时（无论是隐式还是显式），编译器都会判断是否能够将值从当前类型转换为所需类型。如果可以找到有效的转换，编译器就会产生所需类型的新值。"
+    },
+    {
+      "id": "b106",
+      "tag": "p",
+      "words": 47,
+      "en_text": "If the compiler can’t find an acceptable conversion, then the compilation will fail with a compile error.   Type conversions can fail for any number of reasons. For example, the compiler might not know how to convert a value between the original type and the desired type.",
+      "en_html": "If the compiler can’t find an acceptable conversion, then the compilation will fail with a compile error.   Type conversions can fail for any number of reasons. For example, the compiler might not know how to convert a value between the original type and the desired type.",
+      "zh_html": "如果编译器找不到可接受的转换，编译就会失败并出现编译错误。类型转换可能因各种原因失败。例如，编译器可能不知道如何在原始类型和所需类型之间转换值。"
+    },
+    {
+      "id": "b107",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b108",
+      "tag": "p",
+      "words": 40,
+      "en_text": "The because there isn’t a standard conversion from the string literal “14” to int , the compiler will produce an error.  For example, GCC produces the error: prog.cc:3:13: error: invalid conversion from 'const char*' to 'int' [-fpermissive] .",
+      "en_html": "The because there isn’t a standard conversion from the string literal “14” to <code>int</code>, the compiler will produce an error.  For example, GCC produces the error: <code>prog.cc:3:13: error: invalid conversion from 'const char*' to 'int' [-fpermissive]</code>.",
+      "zh_html": "由于不存在从 string 字面量 “14” 到 <code>int</code> 的标准转换，编译器会产生错误。例如，GCC 产生的错误为：<code>prog.cc:3:13: error: invalid conversion from 'const char*' to 'int' [-fpermissive]</code>。"
+    },
+    {
+      "id": "b109",
+      "tag": "p",
+      "words": 13,
+      "en_text": "In other cases, specific features may disallow some categories of conversions. For example:",
+      "en_html": "In other cases, specific features may disallow some categories of conversions. For example:",
+      "zh_html": "在其他情况下，特定语言特性可能禁止某些类别的转换。例如："
+    },
+    {
+      "id": "b110",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Even though the compiler knows how to convert a double value to an int value, narrowing conversions are disallowed when using brace-initialization.",
+      "en_html": "Even though the compiler knows how to convert a <code>double</code> value to an <code>int</code> value, narrowing conversions are disallowed when using brace-initialization.",
+      "zh_html": "尽管编译器知道如何将 <code>double</code> 值转换为 <code>int</code> 值，使用花括号初始化时仍禁止窄化转换。"
+    },
+    {
+      "id": "b111",
+      "tag": "p",
+      "words": 42,
+      "en_text": "There are also cases where the compiler may not be able to figure out which of several possible type conversions is the best one to use.  We’ll see examples of this in lesson 11.3 -- Function overload resolution and ambiguous matches .",
+      "en_html": "There are also cases where the compiler may not be able to figure out which of several possible type conversions is the best one to use.  We’ll see examples of this in lesson <a href=\"cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html\">11.3 -- Function overload resolution and ambiguous matches</a>.",
+      "zh_html": "还有一些情况，编译器可能无法确定多个可用类型转换中哪一个最合适。我们将在第 <a href=\"cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html\">11.3 课——函数重载决议与有歧义的匹配</a> 中看到相关例子。"
+    },
+    {
+      "id": "b112",
+      "tag": "p",
+      "words": 66,
+      "en_text": "The full set of rules describing how type conversions work is both lengthy and complicated, and for the most part, type conversion “just works”.  In the next set of lessons, we’ll cover the most important things you need to know about the standard conversions.  If finer detail is required for some uncommon case, the full rules are detailed in technical reference documentation for implicit conversions .",
+      "en_html": "The full set of rules describing how type conversions work is both lengthy and complicated, and for the most part, type conversion “just works”.  In the next set of lessons, we’ll cover the most important things you need to know about the standard conversions.  If finer detail is required for some uncommon case, the full rules are detailed in <a href=\"https://en.cppreference.com/w/cpp/language/implicit_conversion\">technical reference documentation for implicit conversions</a>.",
+      "zh_html": "描述类型转换工作方式的完整规则既冗长又复杂，而大多数时候类型转换“自然就能工作”。在接下来的几课中，我们会介绍有关标准转换最重要的知识。如果某些不常见情况需要更精细的细节，可以参阅<a href=\"https://en.cppreference.com/w/cpp/language/implicit_conversion\">隐式转换技术参考文档</a>中的完整规则。"
+    },
+    {
+      "id": "b113",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Let’s get to it!",
+      "en_html": "Let’s get to it!",
+      "zh_html": "开始吧！"
+    },
+    {
+      "id": "b114",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b115",
+      "tag": "div",
+      "words": 6,
+      "en_text": "10.2 Floating-point and integral promotion",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">10.2</span>Floating-point and integral promotion\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">10.2</span>浮点和整数的提升"
+    },
+    {
+      "id": "b116",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b117",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b118",
+      "tag": "div",
+      "words": 7,
+      "en_text": "9.x Chapter 9 summary and quiz",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">9.x</span>Chapter 9 summary and quiz\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">9.x</span>第 9 章总结与测验"
+    }
+  ]
+}

@@ -1,0 +1,562 @@
+{
+  "filename": "cpp-tutorial__stdstring-and-stdwstring.html",
+  "title": "22.1 — std::string and std::wstring",
+  "word_count": 1207,
+  "block_count": 69,
+  "translated_blocks": 69,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "22.1 — std::string and std::wstring",
+      "en_html": "22.1 — std::string and std::wstring",
+      "zh_html": "22.1 — std::string 和 std::wstring"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 46,
+      "en_text": "The standard library contains many useful classes -- but perhaps the most useful is std::string.  std::string (and std::wstring) is a string class that provides many operations to assign, compare, and modify strings.  In this chapter, we’ll look into these string classes in depth.",
+      "en_html": "The standard library contains many useful classes -- but perhaps the most useful is std::string.  std::string (and std::wstring) is a string class that provides many operations to assign, compare, and modify strings.  In this chapter, we’ll look into these string classes in depth.",
+      "zh_html": "标准库包含许多有用的 class，但或许最有用的是 std::string。std::string（和 std::wstring）是提供许多操作来赋值、比较和修改 string 的 string class。本章将深入研究这些 string class。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Note: C-style strings will be referred to as “C-style strings”, whereas std::string (and std::wstring) will be referred to simply as “strings”.",
+      "en_html": "Note: C-style strings will be referred to as “C-style strings”, whereas std::string (and std::wstring) will be referred to simply as “strings”.",
+      "zh_html": "注意：C 风格 string 将称为“C 风格 string”，而 std::string（和 std::wstring）将简称为“string”。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 40,
+      "en_text": "This chapter is somewhat outdated and will likely be condensed in a future update.  Feel free to scan the material for ideas and useful examples, but technical reference sites (e.g. cppreference ) should be preferred for the most up-to-date information.",
+      "en_html": "This chapter is somewhat outdated and will likely be condensed in a future update.  Feel free to scan the material for ideas and useful examples, but technical reference sites (e.g. <a href=\"https://en.cppreference.com/w/cpp/string/basic_string\">cppreference</a>) should be preferred for the most up-to-date information.\n",
+      "zh_html": "本章部分内容已过时，很可能在未来更新中精简。欢迎浏览材料以获取思路和有用的例子，但要获得最新信息，应优先参考技术文档网站，例如 <a href=\"https://en.cppreference.com/w/cpp/string/basic_string\">cppreference</a>。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Motivation for a string class",
+      "en_html": "<strong>Motivation for a string class</strong>",
+      "zh_html": "<strong>使用 string class 的动机</strong>"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 52,
+      "en_text": "In a previous lesson, we covered C-style strings , which uses char arrays to store a string of characters.  If you’ve tried to do anything with C-style strings, you’ll very quickly come to the conclusion that they are a pain to work with, easy to mess up, and hard to debug.",
+      "en_html": "In a previous lesson, we covered  <a href=\"https://www.learncpp.com/cpp-tutorial/66-c-style-strings/\">C-style strings</a>, which uses char arrays to store a string of characters.  If you’ve tried to do anything with C-style strings, you’ll very quickly come to the conclusion that they are a pain to work with, easy to mess up, and hard to debug.",
+      "zh_html": "在之前的课程中，我们介绍了使用 char 数组存储字符序列的 <a href=\"https://www.learncpp.com/cpp-tutorial/66-c-style-strings/\">C 风格 string</a>。如果你尝试用 C 风格 string 做任何事情，很快就会发现它们难以使用、容易出错且难以调试。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 45,
+      "en_text": "C-style strings have many shortcomings, primarily revolving around the fact that you have to do all the memory management yourself.  For example, if you want to assign the string “hello!” into a buffer, you have to first dynamically allocate a buffer of the correct length:",
+      "en_html": "C-style strings have many shortcomings, primarily revolving around the fact that you have to do all the memory management yourself.  For example, if you want to assign the string “hello!” into a buffer, you have to first dynamically allocate a buffer of the correct length:",
+      "zh_html": "C 风格 string 有许多缺点，主要围绕着必须自己完成所有内存管理这一事实。例如，如果要将 string“hello!”赋给缓冲区，首先必须动态分配一个长度正确的缓冲区："
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Don’t forget to account for an extra character for the null terminator!",
+      "en_html": "Don’t forget to account for an extra character for the null terminator!",
+      "zh_html": "别忘了为 null terminator 多留一个字符的位置！"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Then you have to actually copy the value in:",
+      "en_html": "Then you have to actually copy the value in:",
+      "zh_html": "然后必须实际复制值："
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Hopefully you made your buffer large enough so there’s no buffer overflow!",
+      "en_html": "Hopefully you made your buffer large enough so there’s no buffer overflow!",
+      "zh_html": "希望你分配的缓冲区足够大，不会发生缓冲区溢出！"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 23,
+      "en_text": "And of course, because the string is dynamically allocated, you have to remember to deallocate it properly when you’re done with it:",
+      "en_html": "And of course, because the string is dynamically allocated, you have to remember to deallocate it properly when you’re done with it:",
+      "zh_html": "当然，由于 string 是动态分配的，用完后还必须记得正确释放它："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Don’t forget to use array delete instead of normal delete!",
+      "en_html": "Don’t forget to use array delete instead of normal delete!",
+      "zh_html": "别忘了使用数组 delete，而不是普通 delete！"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 100,
+      "en_text": "Furthermore, many of the intuitive operators that C provides to work with numbers, such as assignment and comparisons, simply don’t work with C-style strings.  Sometimes these will appear to work but actually produce incorrect results -- for example, comparing two C-style strings using == will actually do a pointer comparison, not a string comparison.  Assigning one C-style string to another using operator= will appear to work at first, but is actually doing a pointer copy (shallow copy), which is not generally what you want.  These kinds of things can lead to program crashes that are very hard to find and debug!",
+      "en_html": "Furthermore, many of the intuitive operators that C provides to work with numbers, such as assignment and comparisons, simply don’t work with C-style strings.  Sometimes these will appear to work but actually produce incorrect results -- for example, comparing two C-style strings using == will actually do a pointer comparison, not a string comparison.  Assigning one C-style string to another using operator= will appear to work at first, but is actually doing a pointer copy (shallow copy), which is not generally what you want.  These kinds of things can lead to program crashes that are very hard to find and debug!",
+      "zh_html": "此外，C 提供的许多处理数字的直观 operator，例如 赋值和比较，无法直接用于 C 风格 string。有时它们看似有效，实际却产生错误结果：例如，使用 == 比较两个 C 风格 string，实际比较的是指针，而不是 string。使用 operator= 将一个 C 风格 string 赋给另一个，起初似乎有效，实际却进行了指针复制（浅复制），这通常不是想要的结果。这类问题可能导致很难查找和调试的程序崩溃！"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 46,
+      "en_text": "The bottom line is that working with C-style strings requires remembering a lot of nit-picky rules about what is safe/unsafe, memorizing a bunch of functions that have funny names like strcat() and strcmp() instead of using intuitive operators, and doing lots of manual memory management.",
+      "en_html": "The bottom line is that working with C-style strings requires remembering a lot of nit-picky rules about what is safe/unsafe, memorizing a bunch of functions that have funny names like strcat() and strcmp() instead of using intuitive operators, and doing lots of manual memory management.",
+      "zh_html": "使用 C 风格 string 需要记住大量关于安全与不安全操作的繁琐规则，记住 strcat() 和 strcmp() 之类名称古怪的函数，而不是使用直观的 operator，并进行大量手动内存管理。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 66,
+      "en_text": "Fortunately, C++ and the standard library provide a much better way to deal with strings: the std::string and std::wstring classes.  By making use of C++ concepts such as constructors, destructors, and operator overloading, std::string allows you to create and manipulate strings in an intuitive and safe manner!  No more memory management, no more weird function names, and a much reduced potential for disaster.",
+      "en_html": "Fortunately, C++ and the standard library provide a much better way to deal with strings: the std::string and std::wstring classes.  By making use of C++ concepts such as constructors, destructors, and operator overloading, std::string allows you to create and manipulate strings in an intuitive and safe manner!  No more memory management, no more weird function names, and a much reduced potential for disaster.",
+      "zh_html": "幸运的是，C++ 和标准库提供了更好的处理 string 的方式：std::string 和 std::wstring class。利用构造函数、析构函数和 operator overloading 等 C++ 概念，std::string 让你能够以直观且安全的方式创建和操作 string！不再需要管理内存，不再有奇怪的函数名，出大问题的可能性也大大降低。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Sign me up!",
+      "en_html": "Sign me up!",
+      "zh_html": "算我一个！"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 2,
+      "en_text": "String overview",
+      "en_html": "<strong>String overview</strong>",
+      "zh_html": "<strong>String 概览</strong>"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 20,
+      "en_text": "All string functionality in the standard library lives in the header file.  To use it, simply include the string header:",
+      "en_html": "All string functionality in the standard library lives in the <string> header file.  To use it, simply include the string header:</string>",
+      "zh_html": "标准库中所有 string 功能都位于 <string> 头文件中。要使用它，只需包含 string header："
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 20,
+      "en_text": "There are actually 3 different string classes in the string header.  The first is a templated base class named basic_string<>:",
+      "en_html": "There are actually 3 different string classes in the string header.  The first is a templated base class named basic_string<>:",
+      "zh_html": "string header 中实际上有 3 个不同的 string class。第一个是名为 basic_string&lt;&gt; 的模板化基类："
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 34,
+      "en_text": "You won’t be working with this class directly, so don’t worry about what traits or an Allocator is for the time being.  The default values will suffice in almost every imaginable case.",
+      "en_html": "You won’t be working with this class directly, so don’t worry about what traits or an Allocator is for the time being.  The default values will suffice in almost every imaginable case.",
+      "zh_html": "你不会直接使用这个 class，因此暂时不必担心 traits 或 Allocator 的作用。默认值足以应对几乎所有可以想象的情况。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 11,
+      "en_text": "There are two flavors of basic_string<> provided by the standard library:",
+      "en_html": "There are two flavors of basic_string<> provided by the standard library:",
+      "zh_html": "标准库提供两种 basic_string&lt;&gt; 形式："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 52,
+      "en_text": "These are the two classes that you will actually use.  std::string is used for standard ascii and utf-8 strings.  std::wstring is used for wide-character/unicode (utf-16) strings.  There is no built-in class for utf-32 strings (though you should be able to extend your own from basic_string<> if you need one).",
+      "en_html": "These are the two classes that you will actually use.  std::string is used for standard ascii and utf-8 strings.  std::wstring is used for wide-character/unicode (utf-16) strings.  There is no built-in class for utf-32 strings (though you should be able to extend your own from basic_string<> if you need one).",
+      "zh_html": "这两个 class 是你实际会使用的。std::string 用于标准 ASCII 和 UTF-8 string，std::wstring 用于宽字符 / Unicode（UTF-16）string。没有内置的 UTF-32 string class，不过如果需要，你应该可以自行从 basic_string&lt;&gt; 扩展。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 92,
+      "en_text": "Although you will directly use std::string and std::wstring, all of the string functionality is implemented in the basic_string<> class.  String and wstring are able to access that functionality directly by virtue of being templated.  Consequently, all of the functions presented will work for both string and wstring.  However, because basic_string is a templated class, it also means the compiler will produce horrible looking template errors when you do something syntactically incorrect with a string or wstring.  Don’t be intimidated by these errors; they look far worse than they are!",
+      "en_html": "Although you will directly use std::string and std::wstring, all of the string functionality is implemented in the basic_string<> class.  String and wstring are able to access that functionality directly by virtue of being templated.  Consequently, all of the functions presented will work for both string and wstring.  However, because basic_string is a templated class, it also means the compiler will produce horrible looking template errors when you do something syntactically incorrect with a string or wstring.  Don’t be intimidated by these errors; they look far worse than they are!",
+      "zh_html": "虽然你会直接使用 std::string 和 std::wstring，但所有 string 功能都在 basic_string&lt;&gt; class 中实现。String 和 wstring 通过 template 机制直接访问这些功能。因此，介绍的所有函数都适用于 string 和 wstring。但由于 basic_string 是模板化 class，如果对 string 或 wstring 编写了语法错误的代码，编译器也会产生看起来很可怕的 template 错误。不要被它们吓到；它们看起来比实际更糟！"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 36,
+      "en_text": "Here’s a list of all the functions in the string class.  Most of these functions have multiple flavors to handle different types of inputs, which we will cover in more depth in the next lessons.",
+      "en_html": "Here’s a list of all the functions in the string class.  Most of these functions have multiple flavors to handle different types of inputs, which we will cover in more depth in the next lessons.",
+      "zh_html": "下面列出 string class 中的所有函数。其中大多数函数有多个版本以处理不同类型的输入，我们将在后续课程中深入介绍。"
+    },
+    {
+      "id": "b25",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Function",
+      "en_html": "Function",
+      "zh_html": "函数"
+    },
+    {
+      "id": "b26",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Effect",
+      "en_html": "Effect",
+      "zh_html": "作用"
+    },
+    {
+      "id": "b27",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Creation and destruction",
+      "en_html": "<center><b>Creation and destruction</b></center>",
+      "zh_html": "<center><b>创建与销毁</b></center>"
+    },
+    {
+      "id": "b28",
+      "tag": "td",
+      "words": 2,
+      "en_text": "(constructor) (destructor)",
+      "en_html": "\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-2-ststring-construction-and-destruction/\">(constructor)</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-2-ststring-construction-and-destruction/\">(destructor)</a>\n",
+      "zh_html": "\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-2-ststring-construction-and-destruction/\">(constructor)</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-2-ststring-construction-and-destruction/\">(destructor)</a>\n"
+    },
+    {
+      "id": "b29",
+      "tag": "td",
+      "words": 8,
+      "en_text": "Create or copy a string Destroy a string",
+      "en_html": "\n         Create or copy a string<br/>\n         Destroy a string\n    ",
+      "zh_html": "创建或复制 string<br/>销毁 string"
+    },
+    {
+      "id": "b30",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Size and capacity",
+      "en_html": "<center><b>Size and capacity</b></center>",
+      "zh_html": "<center><b>大小和容量</b></center>"
+    },
+    {
+      "id": "b31",
+      "tag": "td",
+      "words": 6,
+      "en_text": "capacity() empty() length(), size() max_size() reserve()",
+      "en_html": "\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">capacity()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">empty()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">length(), size()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">max_size()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">reserve()</a>\n",
+      "zh_html": "\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">capacity()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">empty()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">length(), size()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">max_size()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-3-stdstring-length-and-capacity/\">reserve()</a>\n"
+    },
+    {
+      "id": "b32",
+      "tag": "td",
+      "words": 44,
+      "en_text": "Returns the number of characters that can be held without reallocation Returns a boolean indicating whether the string is empty Returns the number of characters in string Returns the maximum string size that can be allocated Expand or shrink the capacity of the string",
+      "en_html": "\n        Returns the number of characters that can be held without reallocation<br/>\n        Returns a boolean indicating whether the string is empty<br/>\n        Returns the number of characters in string<br/>\n        Returns the maximum string size that can be allocated<br/>\n        Expand or shrink the capacity of the string\n    ",
+      "zh_html": "返回无需重新分配即可容纳的字符数<br/>返回表示 string 是否为空的 Boolean 值<br/>返回 string 中的字符数<br/>返回可分配的最大 string 大小<br/>扩大或缩小 string 的容量"
+    },
+    {
+      "id": "b33",
+      "tag": "td",
+      "words": 2,
+      "en_text": "Element access",
+      "en_html": "<center><b>Element access</b></center>",
+      "zh_html": "<center><b>元素访问</b></center>"
+    },
+    {
+      "id": "b34",
+      "tag": "td",
+      "words": 1,
+      "en_text": "[], at()",
+      "en_html": "\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/\">[], at()</a>\n",
+      "zh_html": "\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/\">[], at()</a>\n"
+    },
+    {
+      "id": "b35",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Accesses the character at a particular index",
+      "en_html": "\n        Accesses the character at a particular index\n    ",
+      "zh_html": "访问特定索引处的字符"
+    },
+    {
+      "id": "b36",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Modification",
+      "en_html": "<center><b>Modification</b></center>",
+      "zh_html": "<center><b>修改</b></center>"
+    },
+    {
+      "id": "b37",
+      "tag": "td",
+      "words": 9,
+      "en_text": "=, assign() +=, append(), push_back() insert() clear() erase() replace() resize() swap()",
+      "en_html": "\n<a href=\"https://www.learncpp.com/cpp-programming/17-5-stdstring-assignment-and-swapping/\">=, assign()</a><br/>\n<a href=\"https://www.learncpp.com/uncategorized/17-6-stdstring-appending/\">+=, append(), push_back()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-7-stdstring-inserting/\">insert()</a><br/>\n        clear()<br/>\n        erase()<br/>\n        replace()<br/>\n        resize()<br/>\n<a href=\"https://www.learncpp.com/cpp-programming/17-5-stdstring-assignment-and-swapping/\">swap()</a>\n",
+      "zh_html": "\n<a href=\"https://www.learncpp.com/cpp-programming/17-5-stdstring-assignment-and-swapping/\">=, assign()</a><br/>\n<a href=\"https://www.learncpp.com/uncategorized/17-6-stdstring-appending/\">+=, append(), push_back()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-7-stdstring-inserting/\">insert()</a><br/>\n        clear()<br/>\n        erase()<br/>\n        replace()<br/>\n        resize()<br/>\n<a href=\"https://www.learncpp.com/cpp-programming/17-5-stdstring-assignment-and-swapping/\">swap()</a>\n"
+    },
+    {
+      "id": "b38",
+      "tag": "td",
+      "words": 64,
+      "en_text": "Assigns a new value to the string Concatenates characters to end of the string Inserts characters at an arbitrary index in string Delete all characters in the string Erase characters at an arbitrary index in string Replace characters at an arbitrary index with other characters Expand or shrink the string (truncates or adds characters at end of string) Swaps the value of two strings",
+      "en_html": "\n        Assigns a new value to the string<br/>\n        Concatenates characters to end of the string<br/>\n        Inserts characters at an arbitrary index in string<br/>\n        Delete all characters in the string<br/>\n        Erase characters at an arbitrary index in string<br/>\n        Replace characters at an arbitrary index with other characters<br/>\n        Expand or shrink the string (truncates or adds characters at end of string)<br/>\n        Swaps the value of two strings\n    ",
+      "zh_html": "给 string 赋予新值<br/>在 string 末尾追加字符<br/>在 string 的任意索引处插入字符<br/>删除 string 中的所有字符<br/>删除 string 中任意索引处的字符<br/>将任意索引处的字符替换为其他字符<br/>扩大或缩小 string（在末尾截断或添加字符）<br/>交换两个 string 的值"
+    },
+    {
+      "id": "b39",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Input and Output",
+      "en_html": "<center><b>Input and Output</b></center>",
+      "zh_html": "<center><b>输入和输出</b></center>"
+    },
+    {
+      "id": "b40",
+      "tag": "td",
+      "words": 4,
+      "en_text": ">>, getline() << c_str() copy() data()",
+      "en_html": "\n        >>, getline()<br/>\n        <<<br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/\">c_str()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/\">copy()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/\">data()</a>\n",
+      "zh_html": "\n        >>, getline()<br/>\n        <<<br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/\">c_str()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/\">copy()</a><br/>\n<a href=\"https://www.learncpp.com/cpp-tutorial/17-4-stdstring-character-access-and-conversion-to-c-style-arrays/\">data()</a>\n"
+    },
+    {
+      "id": "b41",
+      "tag": "td",
+      "words": 47,
+      "en_text": "Reads values from the input stream into the string Writes string value to the output stream Returns the contents of the string as a NULL-terminated C-style string Copies contents (not NULL-terminated) to a character array Same as c_str(). The non-const overload allows writing to the returned string.",
+      "en_html": "\n        Reads values from the input stream into the string<br/>\n        Writes string value to the output stream<br/>\n        Returns the contents of the string as a NULL-terminated C-style string<br/>\n        Copies contents (not NULL-terminated) to a character array<br/>\n        Same as c_str(). The non-const overload allows writing to the returned string.\n    ",
+      "zh_html": "从输入流读取值到 string<br/>将 string 值写入输出流<br/>以 NULL 终止的 C 风格 string 形式返回 string 的内容<br/>将内容复制到字符数组（不以 NULL 终止）<br/>与 c_str() 相同。非 const 重载允许写入返回的 string。"
+    },
+    {
+      "id": "b42",
+      "tag": "td",
+      "words": 2,
+      "en_text": "String comparison",
+      "en_html": "<center><b>String comparison</b></center>",
+      "zh_html": "<center><b>String 比较</b></center>"
+    },
+    {
+      "id": "b43",
+      "tag": "td",
+      "words": 1,
+      "en_text": "==, != <, <=, > >= compare()",
+      "en_html": "\n        ==, !=<br/>\n        <, <=, > >=<br/>\n        compare()\n    ",
+      "zh_html": "\n        ==, !=<br/>\n        <, <=, > >=<br/>\n        compare()\n    "
+    },
+    {
+      "id": "b44",
+      "tag": "td",
+      "words": 34,
+      "en_text": "Compares whether two strings are equal/unequal (returns bool) Compares whether two strings are less than / greater than each other (returns bool) Compares whether two strings are equal/unequal (returns -1, 0, or 1)",
+      "en_html": "\n        Compares whether two strings are equal/unequal (returns bool)<br/>\n        Compares whether two strings are less than / greater than each other (returns bool)<br/>\n        Compares whether two strings are equal/unequal (returns -1, 0, or 1)\n    ",
+      "zh_html": "比较两个 string 是否相等或不等（返回 bool）<br/>比较两个 string 是否小于或大于彼此（返回 bool）<br/>比较两个 string 是否相等或不等（返回 -1、0 或 1）"
+    },
+    {
+      "id": "b45",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Substrings and concatenation",
+      "en_html": "<center><b>Substrings and concatenation</b></center>",
+      "zh_html": "<center><b>子串和拼接</b></center>"
+    },
+    {
+      "id": "b46",
+      "tag": "td",
+      "words": 1,
+      "en_text": "+ substr()",
+      "en_html": "\n        +<br/>\n        substr()\n    ",
+      "zh_html": "\n        +<br/>\n        substr()\n    "
+    },
+    {
+      "id": "b47",
+      "tag": "td",
+      "words": 6,
+      "en_text": "Concatenates two strings Returns a substring",
+      "en_html": "\n        Concatenates two strings<br/>\n        Returns a substring\n    ",
+      "zh_html": "拼接两个 string<br/>返回 substring"
+    },
+    {
+      "id": "b48",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Searching",
+      "en_html": "<center><b>Searching</b></center>",
+      "zh_html": "<center><b>搜索</b></center>"
+    },
+    {
+      "id": "b49",
+      "tag": "td",
+      "words": 6,
+      "en_text": "find() find_first_of() find_first_not_of() find_last_of() find_last_not_of() rfind()",
+      "en_html": "\n        find()<br/>\n        find_first_of()<br/>\n        find_first_not_of()<br/>\n        find_last_of()<br/>\n        find_last_not_of()<br/>\n        rfind()\n    ",
+      "zh_html": "\n        find()<br/>\n        find_first_of()<br/>\n        find_first_not_of()<br/>\n        find_last_of()<br/>\n        find_last_not_of()<br/>\n        rfind()\n    "
+    },
+    {
+      "id": "b50",
+      "tag": "td",
+      "words": 4,
+      "en_text": "Iterator and allocator support",
+      "en_html": "<center><b>Iterator and allocator support</b></center>",
+      "zh_html": "<center><b>迭代器和 allocator 支持</b></center>"
+    },
+    {
+      "id": "b51",
+      "tag": "td",
+      "words": 5,
+      "en_text": "begin(), end() get_allocator() rbegin(), rend()",
+      "en_html": "\n        begin(), end()<br/>\n        get_allocator()<br/>\n        rbegin(), rend()\n    ",
+      "zh_html": "\n        begin(), end()<br/>\n        get_allocator()<br/>\n        rbegin(), rend()\n    "
+    },
+    {
+      "id": "b52",
+      "tag": "td",
+      "words": 19,
+      "en_text": "Forward-direction iterator support for beginning/end of string Returns the allocator Reverse-direction iterator support for beginning/end of string",
+      "en_html": "\n        Forward-direction iterator support for beginning/end of string<br/>\n        Returns the allocator<br/>\n        Reverse-direction iterator support for beginning/end of string\n    ",
+      "zh_html": "支持正向迭代器访问 string 的开头和末尾<br/>返回 allocator<br/>支持反向迭代器访问 string 的开头和末尾"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 17,
+      "en_text": "While the standard library string classes provide a lot of functionality, there are a few notable omissions:",
+      "en_html": "While the standard library string classes provide a lot of functionality, there are a few notable omissions:",
+      "zh_html": "虽然标准库 string class 提供了大量功能，但也有一些值得注意的缺项："
+    },
+    {
+      "id": "b54",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Constructors for creating strings from numbers",
+      "en_html": "Constructors for creating strings from numbers\n",
+      "zh_html": "从数字创建 string 的构造函数"
+    },
+    {
+      "id": "b55",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Capitalization / upper case / lower case functions",
+      "en_html": "Capitalization / upper case / lower case functions\n",
+      "zh_html": "首字母大写 / 大写 / 小写函数"
+    },
+    {
+      "id": "b56",
+      "tag": "li",
+      "words": 2,
+      "en_text": "Case-insensitive comparisons",
+      "en_html": "Case-insensitive comparisons\n",
+      "zh_html": "不区分大小写的比较"
+    },
+    {
+      "id": "b57",
+      "tag": "li",
+      "words": 5,
+      "en_text": "Tokenization / splitting string into array",
+      "en_html": "Tokenization / splitting string into array\n",
+      "zh_html": "将 string 分词或拆分为数组"
+    },
+    {
+      "id": "b58",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Easy functions for getting the left or right hand portion of string",
+      "en_html": "Easy functions for getting the left or right hand portion of string\n",
+      "zh_html": "轻松获取 string 左侧或右侧部分的函数"
+    },
+    {
+      "id": "b59",
+      "tag": "li",
+      "words": 2,
+      "en_text": "Whitespace trimming",
+      "en_html": "Whitespace trimming\n",
+      "zh_html": "去除空白字符"
+    },
+    {
+      "id": "b60",
+      "tag": "li",
+      "words": 5,
+      "en_text": "Formatting a string sprintf style",
+      "en_html": "Formatting a string sprintf style\n",
+      "zh_html": "以 sprintf 风格格式化 string"
+    },
+    {
+      "id": "b61",
+      "tag": "li",
+      "words": 7,
+      "en_text": "Conversion from utf-8 to utf-16 or vice-versa",
+      "en_html": "Conversion from utf-8 to utf-16 or vice-versa\n",
+      "zh_html": "UTF-8 与 UTF-16 之间的相互转换"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 32,
+      "en_text": "For most of these, you will have to either write your own functions, or convert your string to a C-style string (using c_str()) and use the C functions that offer this functionality.",
+      "en_html": "For most of these, you will have to either write your own functions, or convert your string to a C-style string (using c_str()) and use the C functions that offer this functionality.",
+      "zh_html": "对于其中大多数功能，你必须自己编写函数，或使用 c_str() 将 string 转换为 C 风格 string，并使用提供这些功能的 C 函数。"
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 32,
+      "en_text": "In the next lessons, we will look at the various functions of the string class in more depth.  Although we will use string for our examples, everything is equally applicable to wstring.",
+      "en_html": "In the next lessons, we will look at the various functions of the string class in more depth.  Although we will use string for our examples, everything is equally applicable to wstring.",
+      "zh_html": "在接下来的课程中，我们将进一步深入研究 string class 的各种函数。虽然示例使用 string，但所有内容同样适用于 wstring。"
+    },
+    {
+      "id": "b64",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b65",
+      "tag": "div",
+      "words": 7,
+      "en_text": "22.2 std::string construction and destruction",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">22.2</span>std::string construction and destruction\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">22.2</span>std::string 的构造和销毁"
+    },
+    {
+      "id": "b66",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b67",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b68",
+      "tag": "div",
+      "words": 5,
+      "en_text": "21.4 STL algorithms overview",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">21.4</span>STL algorithms overview\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">21.4</span>STL 算法概览"
+    }
+  ]
+}

@@ -1,0 +1,442 @@
+{
+  "filename": "cpp-tutorial__introduction-to-iterators.html",
+  "title": "18.2 — Introduction to iterators",
+  "word_count": 1358,
+  "block_count": 54,
+  "translated_blocks": 54,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 5,
+      "en_text": "18.2 — Introduction to iterators",
+      "en_html": "18.2 — Introduction to iterators",
+      "zh_html": "18.2 — 迭代器简介"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 48,
+      "en_text": "Iterating through an array (or other structure) of data is quite a common thing to do in programming.  And so far, we’ve covered many different ways to do so: with loops and an index ( for-loops and while loops ), with pointers and pointer arithmetic, and with range-based for-loops :",
+      "en_html": "Iterating through an array (or other structure) of data is quite a common thing to do in programming.  And so far, we’ve covered many different ways to do so: with loops and an index (<code>for-loops</code> and <code>while loops</code>), with pointers and pointer arithmetic, and with <code>range-based for-loops</code>:",
+      "zh_html": "遍历数组（或其他数据结构）中的数据是编程中非常常见的操作。到目前为止，我们已经介绍过几种不同的遍历方式：使用带有索引的循环（<code>for-loops</code> 和 <code>while loops</code>）、使用指针与指针算术（pointer arithmetic），以及使用 <code>range-based for-loops</code>（基于范围的 for 循环）："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 63,
+      "en_text": "The examples in this lesson use a C++17 feature called class template argument deduction to deduce the template arguments for a template variable from its initializer.  In the example above, when the compiler sees std::array arr{ 0, 1, 2, 3, 4, 5, 6 }; , it will deduce that we want std::array<int, 7> arr { 0, 1, 2, 3, 4, 5, 6 }; .",
+      "en_html": "The examples in this lesson use a C++17 feature called <code>class template argument deduction</code> to deduce the template arguments for a template variable from its initializer.  In the example above, when the compiler sees <code>std::array arr{ 0, 1, 2, 3, 4, 5, 6 };</code>, it will deduce that we want <code>std::array&lt;int, 7&gt; arr { 0, 1, 2, 3, 4, 5, 6 };</code>.",
+      "zh_html": "本课中的示例使用了名为 <code>class template argument deduction</code>（类模板实参推导，CTAD）的 C++17 特性，根据模板变量的初始化器来推导其模板实参。在上面的示例中，当编译器看到 <code>std::array arr{ 0, 1, 2, 3, 4, 5, 6 };</code> 时，它会推导出我们需要的是 <code>std::array&lt;int, 7&gt; arr { 0, 1, 2, 3, 4, 5, 6 };</code>。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 93,
+      "en_text": "If your compiler is not C++17 enabled, you’ll get an error that says something like, “missing template arguments before ‘arr’”.  In that case, your best bet is to enable C++17, as per lesson 0.12 -- Configuring your compiler: Choosing a language standard .  If you can not, you can replace the lines that use class template argument deduction with lines that have explicit template arguments (e.g. replace std::array arr{ 0, 1, 2, 3, 4, 5, 6 }; with std::array<int, 7> arr { 0, 1, 2, 3, 4, 5, 6 };",
+      "en_html": "If your compiler is not C++17 enabled, you’ll get an error that says something like, “missing template arguments before ‘arr’”.  In that case, your best bet is to enable C++17, as per lesson <a href=\"cpp-tutorial__configuring-your-compiler-choosing-a-language-standard.html\">0.12 -- Configuring your compiler: Choosing a language standard</a>.  If you can not, you can replace the lines that use class template argument deduction with lines that have explicit template arguments (e.g. replace <code>std::array arr{ 0, 1, 2, 3, 4, 5, 6 };</code> with <code>std::array&lt;int, 7&gt; arr { 0, 1, 2, 3, 4, 5, 6 };</code>\n",
+      "zh_html": "如果你的编译器未启用 C++17，你会遇到类似“missing template arguments before ‘arr’”的错误。在这种情况下，最好的做法是按照第 <a href=\"cpp-tutorial__configuring-your-compiler-choosing-a-language-standard.html\">0.12 -- 配置编译器：选择语言标准</a> 课的方法启用 C++17。如果无法启用，你可以将使用了类模板实参推导的代码行替换为显式指定模板实参的代码行（例如将 <code>std::array arr{ 0, 1, 2, 3, 4, 5, 6 };</code> 替换为 <code>std::array&lt;int, 7&gt; arr { 0, 1, 2, 3, 4, 5, 6 };</code>）。\n"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 47,
+      "en_text": "Looping using indexes is more typing than needed if we only use the index to access elements.  It also only works if the container (e.g. the array) provides direct access to elements (which arrays do, but some other types of containers, such as lists, do not).",
+      "en_html": "Looping using indexes is more typing than needed if we only use the index to access elements.  It also only works if the container (e.g. the array) provides direct access to elements (which arrays do, but some other types of containers, such as lists, do not).",
+      "zh_html": "如果仅仅为了访问元素而使用索引循环，代码会显得有些繁琐。而且这种方式仅适用于支持直接访问元素的容器（例如数组支持，但链表等其他容器不支持）。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 53,
+      "en_text": "Looping with pointers and pointer arithmetic is verbose, and can be confusing to readers who don’t know the rules of pointer arithmetic.  Pointer arithmetic also only works if elements are consecutive in memory (which is true for arrays, but not true for other types of containers, such as lists, trees, and maps).",
+      "en_html": "Looping with pointers and pointer arithmetic is verbose, and can be confusing to readers who don’t know the rules of pointer arithmetic.  Pointer arithmetic also only works if elements are consecutive in memory (which is true for arrays, but not true for other types of containers, such as lists, trees, and maps).",
+      "zh_html": "使用指针和指针算术进行循环不仅代码冗长，还容易让不熟悉指针算术规则的读者感到困惑。此外，指针算术仅在元素于内存中连续存储时才有效（数组满足这一点，但链表、树、映射等容器并不满足）。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Pointers (without pointer arithmetic) can also be used to iterate through some non-sequential structures.  In a linked list, each element is connected to the prior element by a pointer.  We can iterate through the list by following the chain of pointers.",
+      "en_html": "Pointers (without pointer arithmetic) can also be used to iterate through some non-sequential structures.  In a linked list, each element is connected to the prior element by a pointer.  We can iterate through the list by following the chain of pointers.\n",
+      "zh_html": "指针（不使用指针算术）也可以用来遍历某些非连续结构。例如在链表（linked list）中，每个元素通过指针与前一个元素相连，我们可以顺着指针链遍历整个链表。\n"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Range-based for-loops are a little more interesting, as the mechanism for iterating through our container is hidden -- and yet, they still work for all kinds of different structures (arrays, lists, trees, maps, etc…).  How do these work?  They use iterators.",
+      "en_html": "Range-based for-loops are a little more interesting, as the mechanism for iterating through our container is hidden -- and yet, they still work for all kinds of different structures (arrays, lists, trees, maps, etc…).  How do these work?  They use iterators.",
+      "zh_html": "基于范围的 for 循环（range-based for-loop）则更有趣一些，它隐藏了遍历容器的具体机制——但同时又能适用于各种不同的数据结构（数组、链表、树、映射等）。它是如何做到的呢？答案就是它使用了迭代器（iterator）。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Iterators",
+      "en_html": "Iterators",
+      "zh_html": "迭代器（Iterator）"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 32,
+      "en_text": "An iterator is an object designed to traverse through a container (e.g. the values in an array, or the characters in a string), providing access to each element along the way.",
+      "en_html": "An <strong>iterator</strong> is an object designed to traverse through a container (e.g. the values in an array, or the characters in a string), providing access to each element along the way.",
+      "zh_html": "<strong>迭代器（iterator）</strong>是一种专门用于遍历容器（例如数组中的值或字符串中的字符）的对象，在遍历过程中提供对每个元素的访问。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 38,
+      "en_text": "A container may provide different kinds of iterators.  For example, an array container might offer a forwards iterator that walks through the array in forward order, and a reverse iterator that walks through the array in reverse order.",
+      "en_html": "A container may provide different kinds of iterators.  For example, an array container might offer a forwards iterator that walks through the array in forward order, and a reverse iterator that walks through the array in reverse order.",
+      "zh_html": "一个容器可以提供多种不同类型的迭代器。例如，数组容器可能提供一个正向迭代器（forwards iterator）用于从前往后遍历数组，以及一个反向迭代器（reverse iterator）用于从后往前遍历数组。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 87,
+      "en_text": "Once the appropriate type of iterator is created, the programmer can then use the interface provided by the iterator to traverse and access elements without having to worry about what kind of traversal is being done or how the data is being stored in the container.  And because C++ iterators typically use the same interface for traversal (operator++ to move to the next element) and access (operator* to access the current element), we can iterate through a wide variety of different container types using a consistent method.",
+      "en_html": "Once the appropriate type of iterator is created, the programmer can then use the interface provided by the iterator to traverse and access elements without having to worry about what kind of traversal is being done or how the data is being stored in the container.  And because C++ iterators typically use the same interface for traversal (operator++ to move to the next element) and access (operator* to access the current element), we can iterate through a wide variety of different container types using a consistent method.",
+      "zh_html": "一旦创建了合适类型的迭代器，程序员就可以使用迭代器提供的接口来遍历和访问元素，而无需关心底层是如何遍历的，也无需关心数据在容器中是如何存储的。由于 C++ 迭代器通常使用统一的接口进行遍历（用 operator++ 移动到下一个元素）和访问（用 operator* 访问当前元素），因此我们可以用一致的方法遍历各种不同类型的容器。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Pointers as an iterator",
+      "en_html": "Pointers as an iterator",
+      "zh_html": "将指针用作迭代器"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 32,
+      "en_text": "The simplest kind of iterator is a pointer, which (using pointer arithmetic) works for data stored sequentially in memory.  Let’s revisit a simple array traversal using a pointer and pointer arithmetic:",
+      "en_html": "The simplest kind of iterator is a pointer, which (using pointer arithmetic) works for data stored sequentially in memory.  Let’s revisit a simple array traversal using a pointer and pointer arithmetic:",
+      "zh_html": "最简单的一种迭代器就是指针，它（配合指针算术）适用于在内存中连续存储的数据。让我们再回顾一下使用指针和指针算术进行的简单数组遍历："
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Output:",
+      "en_html": "Output:",
+      "zh_html": "输出："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 47,
+      "en_text": "In the above, we defined two variables: begin (which points to the beginning of our container), and end (which marks an end point).  For arrays, the end marker is typically the place in memory where the last element would be if the container contained one more element.",
+      "en_html": "In the above, we defined two variables: <code>begin</code> (which points to the beginning of our container), and <code>end</code> (which marks an end point).  For arrays, the end marker is typically the place in memory where the last element would be if the container contained one more element.",
+      "zh_html": "在上面的代码中，我们定义了两个变量：<code>begin</code>（指向容器的起始位置）和 <code>end</code>（标记结束位置）。对于数组而言，结束标记通常是指“如果容器再多包含一个元素时，最后一个元素所在的内存位置”（即尾后位置）。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 19,
+      "en_text": "The pointer then iterates between begin and end , and the current element can be accessed by dereferencing the pointer.",
+      "en_html": "The pointer then iterates between <code>begin</code> and <code>end</code>, and the current element can be accessed by dereferencing the pointer.",
+      "zh_html": "随后指针在 <code>begin</code> 和 <code>end</code> 之间迭代，通过对指针解引用即可访问当前元素。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 18,
+      "en_text": "You might be tempted to calculate the end marker using the address-of operator and array syntax like so:",
+      "en_html": "You might be tempted to calculate the end marker using the address-of operator and array syntax like so:",
+      "zh_html": "你可能会想使用取地址运算符和数组下标语法来计算结束标记，像这样："
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 22,
+      "en_text": "But this causes undefined behavior, because arr[std::size(arr)] implicitly dereferences an element that is off the end of the array.",
+      "en_html": "But this causes undefined behavior, because <code>arr[std::size(arr)]</code> implicitly dereferences an element that is off the end of the array.",
+      "zh_html": "但这会导致未定义行为（undefined behavior），因为 <code>arr[std::size(arr)]</code> 会隐式解引用一个超出数组末尾的元素。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Instead, use:",
+      "en_html": "Instead, use:",
+      "zh_html": "相反，应该使用："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Standard library iterators",
+      "en_html": "Standard library iterators",
+      "zh_html": "标准库迭代器"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Iterating is such a common operation that all standard library containers offer direct support for iteration.  Instead of calculating our own begin and end points, we can simply ask the container for the begin and end points via member functions conveniently named begin() and end() :",
+      "en_html": "Iterating is such a common operation that all standard library containers offer direct support for iteration.  Instead of calculating our own begin and end points, we can simply ask the container for the begin and end points via member functions conveniently named <code>begin()</code> and <code>end()</code>:",
+      "zh_html": "遍历容器是非常常见的操作，因此所有标准库容器都直接提供了对迭代的支持。我们无需手动计算起始和结束位置，只需通过容器提供的成员函数 <code>begin()</code> 和 <code>end()</code> 获取即可："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "该程序的输出为："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 17,
+      "en_text": "The iterator header also contains two generic functions ( std::begin and std::end ) that can be used.",
+      "en_html": "The <code>iterator</code> header also contains two generic functions (<code>std::begin</code> and <code>std::end</code>) that can be used.",
+      "zh_html": "<code>iterator</code> 头文件还包含两个通用函数（<code>std::begin</code> 和 <code>std::end</code>）可供使用。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 14,
+      "en_text": "std::begin and std::end for C-style arrays are defined in the <iterator> header.",
+      "en_html": "<code>std::begin</code> and <code>std::end</code> for C-style arrays are defined in the <iterator> header.",
+      "zh_html": "针对 C 风格数组的 <code>std::begin</code> 和 <code>std::end</code> 定义在 <迭代器> 头文件中。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 23,
+      "en_text": "std::begin and std::end for containers that support iterators are defined in the header files for those containers (e.g. <array>, <vector>).",
+      "en_html": "<code>std::begin</code> and <code>std::end</code> for containers that support iterators are defined in the header files for those containers (e.g. <array>, <vector>).\n",
+      "zh_html": "针对支持迭代器的容器的 <code>std::begin</code> 和 <code>std::end</code> 则定义在各自容器的头文件中（例如 &lt;array&gt;、&lt;vector&gt;）。\n"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This also prints:",
+      "en_html": "This also prints:",
+      "zh_html": "这同样会输出："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 70,
+      "en_text": "Don’t worry about the types of the iterators for now, we’ll re-visit iterators in a later chapter.  The important thing is that the iterator takes care of the details of iterating through the container.  All we need are four things: the begin point, the end point, operator++ to move the iterator to the next element (or the end), and operator* to get the value of the current element.",
+      "en_html": "Don’t worry about the types of the iterators for now, we’ll re-visit iterators in a later chapter.  The important thing is that the iterator takes care of the details of iterating through the container.  All we need are four things: the begin point, the end point, operator++ to move the iterator to the next element (or the end), and operator* to get the value of the current element.",
+      "zh_html": "现在暂时不用担心迭代器的具体类型，我们会在后续章节中再次深入探讨。重要的是，迭代器帮我们处理了遍历容器的细节。我们只需要关心四件事：起始位置、结束位置、用于将迭代器移动到下一个元素（或末尾）的 operator++，以及用于获取当前元素值的 operator*。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 5,
+      "en_text": "operator< vs operator!= for iterators",
+      "en_html": "<code>operator&lt;</code> vs <code>operator!=</code> for iterators",
+      "zh_html": "迭代器的 <code>operator&lt;</code> 与 <code>operator!=</code>"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 23,
+      "en_text": "In lesson 8.10 -- For statements , we noted that using operator< was preferred over operator!= when doing numeric comparisons in the loop condition:",
+      "en_html": "In lesson <a href=\"cpp-tutorial__for-statements.html\">8.10 -- For statements</a>, we noted that using <code>operator&lt;</code> was preferred over <code>operator!=</code> when doing numeric comparisons in the loop condition:",
+      "zh_html": "在第 <a href=\"cpp-tutorial__for-statements.html\">8.10 -- for 语句</a> 课中，我们曾提到在循环条件中进行数值比较时，使用 <code>operator&lt;</code> 比使用 <code>operator!=</code> 更受推荐："
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 18,
+      "en_text": "With iterators, it is conventional to use operator!= to test whether the iterator has reached the end element:",
+      "en_html": "With iterators, it is conventional to use <code>operator!=</code> to test whether the iterator has reached the end element:",
+      "zh_html": "但对于迭代器而言，习惯上使用 <code>operator!=</code> 来测试迭代器是否已经到达末尾元素："
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 16,
+      "en_text": "This is because some iterator types are not relationally comparable. operator!= works with all iterator types.",
+      "en_html": "This is because some iterator types are not relationally comparable.  <code>operator!=</code> works with all iterator types.",
+      "zh_html": "这是因为某些迭代器类型不支持大小关系比较，而 <code>operator!=</code> 适用于所有迭代器类型。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Back to range-based for loops",
+      "en_html": "Back to range-based for loops",
+      "zh_html": "回到基于范围的 for 循环"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 26,
+      "en_text": "All types that have both begin() and end() member functions, or that can be used with std::begin() and std::end() , are usable in range-based for-loops.",
+      "en_html": "All types that have both <code>begin()</code> and <code>end()</code> member functions, or that can be used with <code>std::begin()</code> and <code>std::end()</code>, are usable in range-based for-loops.",
+      "zh_html": "所有同时拥有 <code>begin()</code> 和 <code>end()</code> 成员函数，或者可以配合 <code>std::begin()</code> 和 <code>std::end()</code> 使用的类型，都可以用于基于范围的 for 循环（range-based for-loop）。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 89,
+      "en_text": "Behind the scenes, the range-based for-loop calls begin() and end() of the type to iterate over. std::array has begin and end member functions, so we can use it in a range-based loop. C-style fixed arrays can be used with std::begin and std::end functions, so we can loop through them with a range-based loop as well. Dynamic C-style arrays (or decayed C-style arrays) don’t work though, because there is no std::end function for them (because the type information doesn’t contain the array’s length).",
+      "en_html": "Behind the scenes, the range-based for-loop calls <code>begin()</code> and <code>end()</code> of the type to iterate over. <code>std::array</code> has <code>begin</code> and <code>end</code> member functions, so we can use it in a range-based loop. C-style fixed arrays can be used with <code>std::begin</code> and <code>std::end</code> functions, so we can loop through them with a range-based loop as well. Dynamic C-style arrays (or decayed C-style arrays) don’t work though, because there is no <code>std::end</code> function for them (because the type information doesn’t contain the array’s length).",
+      "zh_html": "在幕后，基于范围的 for 循环会调用该类型的 <code>begin()</code> 和 <code>end()</code> 来进行遍历。<code>std::array</code> 拥有 <code>begin</code> 和 <code>end</code> 成员函数，因此可以在基于范围的循环中使用。C 风格固定长度数组可以配合 <code>std::begin</code> 和 <code>std::end</code> 函数使用，因此也可以用基于范围的循环来遍历。但动态分配的 C 风格数组（或退化后的 C 风格数组）则不行，因为它们没有对应的 <code>std::end</code> 函数（类型信息中不包含数组长度）。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 22,
+      "en_text": "You’ll learn how to add these functions to your types later, so that they can be used with range-based for-loops too.",
+      "en_html": "You’ll learn how to add these functions to your types later, so that they can be used with range-based for-loops too.",
+      "zh_html": "你将在后续学习如何为自己的类型添加这些函数，使其也能支持基于范围的 for 循环。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Range-based for-loops aren’t the only thing that makes use of iterators.  They’re also used in std::sort and other algorithms.  Now that you know what they are, you’ll notice they’re used quite a bit in the standard library.",
+      "en_html": "Range-based for-loops aren’t the only thing that makes use of iterators.  They’re also used in <code>std::sort</code> and other algorithms.  Now that you know what they are, you’ll notice they’re used quite a bit in the standard library.",
+      "zh_html": "基于范围的 for 循环并不是唯一使用迭代器的地方。<code>std::sort</code> 和其他算法也都在使用迭代器。既然你已经了解了它们是什么，接下来就会发现它们在标准库中被广泛使用。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Iterator invalidation (dangling iterators)",
+      "en_html": "Iterator invalidation (dangling iterators)",
+      "zh_html": "迭代器失效（悬垂迭代器）"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Much like pointers and references, iterators can be left “dangling” if the elements being iterated over change address or are destroyed.  When this happens, we say the iterator has been invalidated .  Accessing an invalidated iterator produces undefined behavior.",
+      "en_html": "Much like pointers and references, iterators can be left “dangling” if the elements being iterated over change address or are destroyed.  When this happens, we say the iterator has been <strong>invalidated</strong>.  Accessing an invalidated iterator produces undefined behavior.",
+      "zh_html": "与指针和引用非常相似，如果正在遍历的元素改变了内存地址或被销毁，迭代器就会变成“悬垂”状态。当这种情况发生时，我们称迭代器已经<strong>失效（invalidated）</strong>。访问失效的迭代器会产生未定义行为（undefined behavior）。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 67,
+      "en_text": "Some operations that modify containers (such as adding an element to a std::vector ) can have the side effect of causing the elements in the container to change addresses.  When this happens, existing iterators to those elements will be invalidated. Good C++ reference documentation should note which container operations may or will invalidate iterators.  As an example, see the “Iterator invalidation” section of std::vector on cppreference .",
+      "en_html": "Some operations that modify containers (such as adding an element to a <code>std::vector</code>) can have the side effect of causing the elements in the container to change addresses.  When this happens, existing iterators to those elements will be invalidated. Good C++ reference documentation should note which container operations may or will invalidate iterators.  As an example, see the <a href=\"https://en.cppreference.com/w/cpp/container/vector#Iterator_invalidation\">“Iterator invalidation” section of <code>std::vector</code> on cppreference</a>.",
+      "zh_html": "某些修改容器的操作（例如向 <code>std::vector</code> 添加元素）可能会产生副作用，导致容器中的元素发生内存地址变更。当这种情况发生时，指向这些元素的现有迭代器都会失效。一份优秀的 C++ 参考文档应该会注明哪些容器操作可能或一定会使迭代器失效。例如，可以参阅 cppreference 上 <a href=\"https://en.cppreference.com/w/cpp/container/vector#Iterator_invalidation\"><code>std::vector</code> 的“迭代器失效（Iterator invalidation）”章节</a>。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Since range-based for-loops use iterators behind the scenes, we must be careful not to do anything that invalidates the iterators of the container we are actively traversing:",
+      "en_html": "Since range-based for-loops use iterators behind the scenes, we must be careful not to do anything that invalidates the iterators of the container we are actively traversing:",
+      "zh_html": "由于基于范围的 for 循环在幕后也使用了迭代器，我们必须小心不要在遍历容器的过程中执行任何会使其迭代器失效的操作："
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Here’s another example of iterator invalidation:",
+      "en_html": "Here’s another example of iterator invalidation:",
+      "zh_html": "下面是另一个迭代器失效的示例："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Invalidated iterators can be revalidated by assigning a valid iterator to them (e.g. begin() , end() , or the return value of some other function that returns an iterator).",
+      "en_html": "Invalidated iterators can be revalidated by assigning a valid iterator to them (e.g. <code>begin()</code>, <code>end()</code>, or the return value of some other function that returns an iterator).",
+      "zh_html": "可以通过向失效的迭代器重新赋予一个有效的迭代器（例如 <code>begin()</code>、<code>end()</code>，或其他返回迭代器的函数的返回值）来使其重新有效（revalidate）。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 31,
+      "en_text": "The erase() function returns an iterator to the element one past the erased element (or end() if the last element was removed).  Therefore, we can fix the above code like this:",
+      "en_html": "The <code>erase()</code> function returns an iterator to the element one past the erased element (or <code>end()</code> if the last element was removed).  Therefore, we can fix the above code like this:",
+      "zh_html": "<code>erase()</code> 函数会返回一个指向被删除元素之后那个元素的迭代器（如果删除的是最后一个元素，则返回 <code>end()</code>）。因此，我们可以像下面这样修复上述代码："
+    },
+    {
+      "id": "b48",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b49",
+      "tag": "div",
+      "words": 7,
+      "en_text": "18.3 Introduction to standard library algorithms",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">18.3</span>Introduction to standard library algorithms\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">18.3</span>标准库算法简介\n      "
+    },
+    {
+      "id": "b50",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b51",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b52",
+      "tag": "div",
+      "words": 8,
+      "en_text": "18.1 Sorting an array using selection sort",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">18.1</span>Sorting an array using selection sort\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">18.1</span>使用选择排序对数组进行排序\n      "
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 10,
+      "en_text": "(h/t to nascardriver for significant contributions to this lesson)",
+      "en_html": "(h/t to nascardriver for significant contributions to this lesson)",
+      "zh_html": "（感谢 nascardriver 对本课作出的重要贡献）"
+    }
+  ]
+}

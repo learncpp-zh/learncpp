@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>28.7 — 随机文件 I/O - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/random-file-io/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">28.7 — 随机文件 I/O</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1"><strong>文件指针</strong></p>
+<p data-tx-id="b2">每个文件流类都包含一个文件指针，用于跟踪文件中当前的读取或写入位置。从文件读取或向文件写入内容时，操作发生在文件指针的当前位置。默认情况下，以读取或写入方式打开文件时，文件指针位于文件开头。但如果以追加模式打开文件，文件指针会移到文件末尾，以便写入时不覆盖文件现有内容。</p>
+<p data-tx-id="b3"><strong>使用 seekg() 和 seekp() 随机访问文件</strong></p>
+<p data-tx-id="b4">到目前为止，我们进行的文件访问都是顺序访问，即按顺序读取或写入文件内容。不过，也可以随机访问文件，也就是跳到文件中的不同位置读取内容。当文件包含大量记录，而你想获取某条特定记录时，这很有用。你不必读取所有记录直到找到所需记录，可以直接跳到要获取的记录。</p>
+<p data-tx-id="b5">随机文件访问通过 seekg() 函数（用于输入）或 seekp() 函数（用于输出）操作文件指针实现。如果你好奇，g 代表“get”，p 代表“put”。对于某些类型的流，seekg()（改变读取位置）和 seekp()（改变写入位置）相互独立；但对于文件流，读取位置和写入位置始终相同，因此 seekg 和 seekp 可以互换使用。</p>
+<p data-tx-id="b6">seekg() 和 seekp() 函数接受两个参数。第一个参数是偏移量，决定文件指针移动多少字节；第二个参数是 ios 标志，指定偏移量的参照位置。</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b7">ios 定位标志</th>
+<th data-tx-id="b8">含义</th>
+</tr>
+<tr>
+<td data-tx-id="b9">beg</td>
+<td data-tx-id="b10">偏移量相对于文件开头（默认）。</td>
+</tr>
+<tr>
+<td data-tx-id="b11">cur</td>
+<td data-tx-id="b12">偏移量相对于文件指针的当前位置。</td>
+</tr>
+<tr>
+<td data-tx-id="b13">end</td>
+<td data-tx-id="b14">偏移量相对于文件末尾。</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b15">正偏移量表示将文件指针向文件末尾移动，负偏移量表示将文件指针向文件开头移动。</p>
+<p data-tx-id="b16">下面是一些例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">inf.seekg(14, std::ios::cur); // move forward 14 bytes
+inf.seekg(-18, std::ios::cur); // move backwards 18 bytes
+inf.seekg(22, std::ios::beg); // move to 22nd byte in file
+inf.seekg(24); // move to 24th byte in file
+inf.seekg(-28, std::ios::end); // move to the 28th byte before end of the file</code></pre>
+<p data-tx-id="b17">移动到文件开头或末尾很容易：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">inf.seekg(0, std::ios::beg); // move to beginning of file
+inf.seekg(0, std::ios::end); // move to end of file</code></pre>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b18">注意（Warning）</p>
+<p data-tx-id="b19">在文本文件中，定位到文件开头以外的位置可能产生意外行为。</p>
+<p data-tx-id="b20">在编程中，换行符（‘\n’）实际上是一种抽象。</p>
+<ul>
+<li data-tx-id="b21">在 Windows 上，换行符表示为依次排列的回车（CR）和换行（LF）字符（因此占用 2 字节存储空间）。</li>
+<li data-tx-id="b22">在 Unix 上，换行符表示为一个换行（LF）字符（因此占用 1 字节存储空间）。</li>
+</ul>
+<p data-tx-id="b23">无论向哪个方向越过换行符定位，所跨过的字节数都取决于文件的编码方式，这意味着结果会随所用编码而变化。</p>
+<p data-tx-id="b24">此外，在某些操作系统上，文件末尾可能填充了零字节（值为 0 的字节）。对于这样的文件，定位到文件末尾（或相对于末尾的偏移位置）会产生不同的结果。</p></div>
+<p data-tx-id="b25">为了让你了解这些函数的工作方式，我们使用 seekg() 和上一课创建的输入文件做一个例子。该输入文件如下：</p>
+<pre>This is line 1
+This is line 2
+This is line 3
+This is line 4
+</pre>
+<p data-tx-id="b26">示例如下：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::ifstream inf{ "Sample.txt" };
+
+    // If we couldn't open the input file stream for reading
+    if (!inf)
+    {
+        // Print an error and exit
+        std::cerr &lt;&lt; "Uh oh, Sample.txt could not be opened for reading!\n";
+        return 1;
+    }
+
+    std::string strData;
+
+    inf.seekg(5); // move to 5th character
+    // Get the rest of the line and print it, moving to line 2
+    std::getline(inf, strData);
+    std::cout &lt;&lt; strData &lt;&lt; '\n';
+
+    inf.seekg(8, std::ios::cur); // move 8 more bytes into file
+    // Get rest of the line and print it
+    std::getline(inf, strData);
+    std::cout &lt;&lt; strData &lt;&lt; '\n';
+
+    inf.seekg(-14, std::ios::end); // move 14 bytes before end of file
+    // Get rest of the line and print it
+    std::getline(inf, strData); // undefined behavior
+    std::cout &lt;&lt; strData &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b27">产生的结果：</p>
+<pre>is line 1
+line 2
+This is line 4
+</pre>
+<p data-tx-id="b28">第三行的结果可能不同，取决于文件的编码方式。</p>
+<p data-tx-id="b29">seekg() 和 seekp() 更适合用于二进制文件。可以通过以下方式以二进制模式打开上述文件：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::ifstream inf {"Sample.txt", std::ifstream::binary};</code></pre>
+<p data-tx-id="b30">另外两个有用的函数是 tellg() 和 tellp()，它们返回文件指针的绝对位置。这可以用来确定文件大小：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::ifstream inf {"Sample.txt"};
+inf.seekg(0, std::ios::end); // move to end of file
+std::cout &lt;&lt; inf.tellg();</code></pre>
+<p data-tx-id="b31">在作者的机器上，输出为：</p>
+<pre>64
+</pre>
+<p data-tx-id="b32">这就是 sample.txt 的字节长度（假设最后一行之后有一个换行符）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">作者注</p>
+<p data-tx-id="b34">前一个例子中的 <code>64</code> 是在 Windows 上得到的结果。如果在 Unix 上运行该示例，由于换行符占用空间更小，你会得到 <code>60</code>。如果文件末尾填充了零字节，得到的结果还可能不同。</p></div>
+<p data-tx-id="b35"><strong>使用 fstream 同时读取和写入文件</strong></p>
+<p data-tx-id="b36">fstream 类可以同时读取和写入文件——差不多是这样！这里有一个重要限制：不能任意在读取和写入之间切换。发生读取或写入后，切换到另一种操作的唯一方法是执行一个修改文件位置的操作（例如 seek）。如果你实际上不想移动文件指针（因为它已经在所需位置），可以始终定位到当前位置：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// assume iofile is an object of type fstream
+iofile.seekg(iofile.tellg(), std::ios::beg); // seek to current file position</code></pre>
+<p data-tx-id="b37">如果不这样做，可能发生各种奇怪和出人意料的事情。</p>
+<p data-tx-id="b38">（注意：虽然 <code>iofile.seekg(0, std::ios::cur)</code> 看起来也可以使用，但某些编译器似乎可能将它优化掉。）</p>
+<p data-tx-id="b39">还有一个需要注意的细节：对于 ifstream，我们可以使用 <code>while (inf)</code> 判断是否还有内容可读；但这对 fstream 不适用。</p>
+<p data-tx-id="b40">下面用 fstream 做一个文件 I/O 例子。我们要编写一个程序，打开文件、读取内容，并将找到的所有元音字母改为“#”符号。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    // Note we have to specify both in and out because we're using fstream
+    std::fstream iofile{ "Sample.txt", std::ios::in | std::ios::out };
+
+    // If we couldn't open iofile, print an error
+    if (!iofile)
+    {
+        // Print an error and exit
+        std::cerr &lt;&lt; "Uh oh, Sample.txt could not be opened!\n";
+        return 1;
+    }
+
+    char chChar{}; // we're going to do this character by character
+
+    // While there's still data to process
+    while (iofile.get(chChar))
+    {
+        switch (chChar)
+        {
+            // If we find a vowel
+            case 'a':
+            case 'e':
+            case 'i':
+            case 'o':
+            case 'u':
+            case 'A':
+            case 'E':
+            case 'I':
+            case 'O':
+            case 'U':
+
+                // Back up one character
+                iofile.seekg(-1, std::ios::cur);
+
+                // Because we did a seek, we can now safely do a write, so
+                // let's write a # over the vowel
+                iofile &lt;&lt; '#';
+
+                // Now we want to go back to read mode so the next call
+                // to get() will perform correctly.  We'll seekg() to the current
+                // location because we don't want to move the file pointer.
+                iofile.seekg(iofile.tellg(), std::ios::beg);
+
+                break;
+        }
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b41">运行上述程序后，Sample.txt 文件会变成这样：</p>
+<pre>Th#s #s l#n# 1
+Th#s #s l#n# 2
+Th#s #s l#n# 3
+Th#s #s l#n# 4
+</pre>
+<p data-tx-id="b42"><strong>其他有用的文件函数</strong></p>
+<p data-tx-id="b43">要删除文件，只需使用 remove() 函数。</p>
+<p data-tx-id="b44">此外，如果流当前处于打开状态，is_open() 函数返回 true，否则返回 false。</p>
+<p data-tx-id="b45"><strong>关于将指针写入磁盘的警告</strong></p>
+<p data-tx-id="b46">虽然通过流将变量写入文件很容易，但处理指针时情况就复杂了。记住，指针只保存它指向的变量的地址。虽然可以从磁盘读取地址或将地址写入磁盘，但这样做极其危险，因为变量的地址在不同次执行中可能不同。因此，将地址写入磁盘时，变量可能位于 0x0012FF7C，但当你再次读取该地址时，变量可能已经不在那个位置！</p>
+<p data-tx-id="b47">例如，假设有一个名为 nValue 的整数，位于地址 0x0012FF7C。你将 nValue 赋值为 5，还声明了一个名为 *pnValue 的指针指向 nValue。pnValue 保存着 nValue 的地址 0x0012FF7C。为了以后使用，你将值 5 和地址 0x0012FF7C 写入磁盘。</p>
+<p data-tx-id="b48">几周后，你再次运行程序并从磁盘读回这些值。你将值 5 读入另一个名为 nValue 的变量，该变量位于地址 0x0012FF78；又将地址 0x0012FF7C 读入一个新的指针 *pnValue。由于 pnValue 现在指向 0x0012FF7C，而 nValue 位于 0x0012FF78，pnValue 不再指向 nValue，尝试通过 pnValue 访问会导致问题。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">注意（Warning）</p>
+<p data-tx-id="b50">不要将内存地址写入文件。当你从磁盘读回值时，原来位于这些地址的变量可能位于不同的地址，这些地址将不再有效。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__a1-static-and-dynamic-libraries.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b51">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b52"><span class="nav-button-lesson-number">A.1</span>静态库与动态库</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__basic-file-io.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b54">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b55"><span class="nav-button-lesson-number">28.6</span>基本文件 I/O</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

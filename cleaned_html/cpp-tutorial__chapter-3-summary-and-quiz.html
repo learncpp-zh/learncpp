@@ -1,0 +1,255 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">3.x — Chapter 3 summary and quiz</h1><div class="entry-content" itemprop="articleBody">
+
+<p class="cpp-section" data-tx-id="b1">Chapter Review</p>
+<p data-tx-id="b2">A <strong>syntax error</strong> is an error that occurs when you write a statement that is not valid according to the grammar of the C++ language.  The compiler will catch these.</p>
+<p data-tx-id="b3">A <strong>semantic error</strong> occurs when a statement is syntactically valid, but does not do what the programmer intended.</p>
+<p data-tx-id="b4">The process of finding and removing errors from a program is called <strong>debugging</strong>.</p>
+<p data-tx-id="b5">We can use a five step process to approach debugging:</p>
+<ol>
+<li data-tx-id="b6">Find the root cause.</li>
+<li data-tx-id="b7">Understand the problem.</li>
+<li data-tx-id="b8">Determine a fix.</li>
+<li data-tx-id="b9">Repair the issue.</li>
+<li data-tx-id="b10">Retest.</li>
+</ol>
+<p data-tx-id="b11">Finding an error is usually the hardest part of debugging.</p>
+<p data-tx-id="b12"><strong>Static analysis tools</strong> are tools that analyze your code and look for semantic issues that may indicate problems with your code.</p>
+<p data-tx-id="b13">Being able to reliably reproduce an issue is the first and most important step in debugging.</p>
+<p data-tx-id="b14">There are a number of tactics we can use to help find issues:</p>
+<ul>
+<li data-tx-id="b15">Commenting out code.</li>
+<li data-tx-id="b16">Using output statements to validate your code flow.</li>
+<li data-tx-id="b17">Printing values.</li>
+</ul>
+<p data-tx-id="b18">When using print statements to debug, use <em>std::cerr</em> instead of <em>std::cout</em>.  But even better, avoid debugging via print statements.</p>
+<p data-tx-id="b19">A <strong>log file</strong> is a file that records events that occur in a program.  The process of writing information to a log file is called <strong>logging</strong>.</p>
+<p data-tx-id="b20">The process of restructuring your code without changing how it behaves is called <strong>refactoring</strong>.  This is typically done to make your program more organized, modular, or performant.</p>
+<p data-tx-id="b21"><strong>Unit testing</strong> is a software testing method by which small units of source code are tested to determine whether they are correct.</p>
+<p data-tx-id="b22"><strong>Defensive programming</strong> is a technique whereby the programmer tries to anticipate all of the ways the software could be misused.  These misuses can often be detected and mitigated.</p>
+<p data-tx-id="b23">All of the information tracked in a program (variable values, which functions have been called, the current point of execution) is part of the <strong>program state</strong>.</p>
+<p data-tx-id="b24">A <strong>debugger</strong> is a tool that allows the programmer to control how a program executes and examine the program state while the program is running.  An <strong>integrated debugger</strong> is a debugger that integrates into the code editor.</p>
+<p data-tx-id="b25"><strong>Stepping</strong> is the name for a set of related debugging features that allow you to step through your code statement by statement.</p>
+<p data-tx-id="b26"><strong>Step into</strong> executes the next statement in the normal execution path of the program, and then pauses execution.  If the statement contains a function call, <em>step into</em> causes the program to jump to the top of the function being called.</p>
+<p data-tx-id="b27"><strong>Step over</strong> executes the next statement in the normal execution path of the program, and then pauses execution.  If the statement contains a function call, <em>step over</em> executes the function and returns control to you after the function has been executed.</p>
+<p data-tx-id="b28"><strong>Step out</strong> executes all remaining code in the function currently being executed and then returns control to you when the function has returned.</p>
+<p data-tx-id="b29"><strong>Run to cursor</strong> executes the program until execution reaches the statement selected by your mouse cursor.</p>
+<p data-tx-id="b30"><strong>Continue</strong> runs the program, until the program terminates or a breakpoint is hit.  <strong>Start</strong> is the same as continue, just from the beginning of the program.</p>
+<p data-tx-id="b31">A <strong>breakpoint</strong> is a special marker that tells the debugger to stop execution of the program when the breakpoint is reached.</p>
+<p data-tx-id="b32">The <strong>set next statement</strong> command allows us to change the point of execution to some other statement (sometimes informally called jumping). This can be used to jump the point of execution forwards and skip some code that would otherwise execute, or backwards and have something that already executed run again.</p>
+<p data-tx-id="b33"><strong>Watching a variable</strong> allows you to inspect the value of a variable while the program is executing in debug mode.  The <strong>watch window</strong> allows you to examine the value of variables or expressions.</p>
+<p data-tx-id="b34">The <strong>call stack</strong> is a list of all the active functions that have been executed to get to the current point of execution.  The <strong>call stack window</strong> is a debugger window that shows the call stack.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b35" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b36" style="clear: both">Question #1</p>
+<p data-tx-id="b37">The following program is supposed to add two numbers, but doesn’t work correctly.</p>
+<p data-tx-id="b38">Use the integrated debugger to step through this program and watch the value of x.  Based on the information you learn, fix the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int readNumber(int x)
+{
+	std::cout &lt;&lt; "Please enter a number: ";
+	std::cin &gt;&gt; x;
+	return x;
+}
+
+void writeAnswer(int x)
+{
+	std::cout &lt;&lt; "The sum is: " &lt;&lt; x &lt;&lt; '\n';
+}
+
+int main()
+{
+	int x {};
+	readNumber(x);
+	x = x + readNumber(x);
+	writeAnswer(x);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b39"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b40">The major issue here is in the second line of function <em>main</em> -- the return value of readNumber isn’t assigned to anything, so it is discarded.  A minor issue is that <em>readNumber</em> is taking an argument when it should have a local variable instead.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int readNumber()
+{
+	std::cout &lt;&lt; "Please enter a number: ";
+	int x {};
+	std::cin &gt;&gt; x;
+	return x;
+}
+
+void writeAnswer(int x)
+{
+	std::cout &lt;&lt; "The sum is: " &lt;&lt; x &lt;&lt; '\n';
+}
+
+int main()
+{
+	int x { readNumber() };
+	x = x + readNumber();
+	writeAnswer(x);
+
+	return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b41" style="clear: both">Question #2</p>
+<p data-tx-id="b42">The following program is supposed to divide two numbers, but doesn’t work correctly.</p>
+<p data-tx-id="b43">Use the integrated debugger to step through this program.  For inputs, enter 8 and 4.  Based on the information you learn, fix the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int readNumber()
+{
+	std::cout &lt;&lt; "Please enter a number: ";
+	int x {};
+	std::cin &gt;&gt; x;
+	return x;
+}
+
+void writeAnswer(int x)
+{
+	std::cout &lt;&lt; "The quotient is: " &lt;&lt; x &lt;&lt; '\n';
+}
+
+int main()
+{
+	int x{ };
+	int y{ };
+	x = readNumber();
+	x = readNumber();
+	writeAnswer(x/y);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b44"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b45">The issue here is that the second call to <em>readNumber</em> accidentally assigns its value to x instead of y, resulting in a division by 0, which causes undefined behavior.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int readNumber()
+{
+	std::cout &lt;&lt; "Please enter a number: ";
+	int x {};
+	std::cin &gt;&gt; x;
+	return x;
+}
+
+void writeAnswer(int x)
+{
+	std::cout &lt;&lt; "The quotient is: " &lt;&lt; x &lt;&lt; '\n';
+}
+
+int main()
+{
+	int x{ readNumber() };
+	int y{ readNumber() };
+	writeAnswer(x/y);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b46">You may notice that when the second input doesn’t divide evenly into the first, this program appears to produce an incorrect answer.  When doing division with integers, C++ will drop any fractional parts of the quotient.  We’ll discuss this in more detail in lesson <a href="cpp-tutorial__arithmetic-operators.html">6.2 -- Arithmetic operators</a>.
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b47" style="clear: both">Question #3</p>
+<p data-tx-id="b48">What does the call stack look like in the following program when the point of execution is on line 4?  Only the function names are needed for this exercise, not the line numbers indicating the point of return.</p>
+<p data-tx-id="b49">We talk about the call stack in lesson <a href="cpp-tutorial__using-an-integrated-debugger-the-call-stack.html">3.9 -- Using an integrated debugger: The call stack</a>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void d()
+{ // here
+}
+
+void c()
+{
+}
+
+void b()
+{
+	c();
+	d();
+}
+
+void a()
+{
+	b();
+}
+
+int main()
+{
+	a();
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b50"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b51">d<br/>
+b<br/>
+a<br/>
+main
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b52" style="clear: both">Question #4</p>
+<p data-tx-id="b53">Extra credit: The following program is supposed to add two numbers, but doesn’t work correctly.</p>
+<p data-tx-id="b54">Use the integrated debugger to step through this program.  For inputs, enter 8 and 4.  Based on the information you learn, fix the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int readNumber()
+{
+    std::cout &lt;&lt; "Please enter a number: ";
+    char x{};
+    std::cin &gt;&gt; x;
+    
+    return x;
+}
+
+void writeAnswer(int x)
+{
+    std::cout &lt;&lt; "The sum is: " &lt;&lt; x &lt;&lt; '\n';
+}
+
+int main()
+{
+    int x { readNumber() };
+    int y { readNumber() };
+    writeAnswer(x + y);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b55"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<p data-tx-id="b56">The issue is the <code>char</code> data type on line 6.  When we enter numeric value 8, it is not stored as the value <code>8</code>, it is stored as <code>56</code> instead.  When we enter numeric value 4, it is not stored as the value <code>4</code>, it is stored as <code>52</code> instead.  The <code>readNumber()</code> function thus returns <code>56</code> and <code>52</code> instead of <code>8</code> and <code>4</code> as expected.</p>
+<p data-tx-id="b57">The solution is to change the data type on line 6 from <code>char</code> to <code>int</code>.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">Author’s note</p>
+<p data-tx-id="b59">It’s hard to find good examples of simple programs that have non-obvious issues to debug, given the limited material covered so far.  Any readers have any suggestions?
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-fundamental-data-types.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b60">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b61">
+<span class="nav-button-lesson-number">4.1</span>Introduction to fundamental data types
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b62">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__finding-issues-before-they-become-problems.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b63">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b64">
+<span class="nav-button-lesson-number">3.10</span>Finding issues before they become problems
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

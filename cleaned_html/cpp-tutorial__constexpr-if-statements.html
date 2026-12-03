@@ -1,0 +1,86 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">8.4 — Constexpr if statements</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Normally, the conditional of an if-statement is evaluated at runtime.</p>
+<p data-tx-id="b2">However, consider the case where the conditional is a constant expression, such as in the following example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	constexpr double gravity{ 9.8 };
+
+	// reminder: low-precision floating point literals of the same type can be tested for equality
+	if (gravity == 9.8) // constant expression, always true
+		std::cout &lt;&lt; "Gravity is normal.\n";   // will always be executed
+	else
+		std::cout &lt;&lt; "We are not on Earth.\n"; // will never be executed
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b3">Because <code>gravity</code> is constexpr and initialized with value <code>9.8</code>, the conditional <code>gravity == 9.8</code> must evaluate to <code>true</code>.  As a result, the else-statement will never be executed.</p>
+<p data-tx-id="b4">Evaluating a constexpr conditional at runtime is wasteful (since the result will never vary).  It is also wasteful to compile code into the executable that can never be executed.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b5" style="clear: both">Constexpr if statements <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
+<p data-tx-id="b6">C++17 introduces the <strong>constexpr if statement</strong>, which requires the conditional to be a constant expression.  The conditional of a constexpr-if-statement will be evaluated at compile-time.</p>
+<p data-tx-id="b7">If the constexpr conditional evaluates to <code>true</code>, the entire if-else will be replaced by the true-statement.  If the constexpr conditional evaluates to <code>false</code>, the entire if-else will be replaced by the false-statement (if it exists) or nothing (if there is no else).</p>
+<p data-tx-id="b8">To use a constexpr-if-statement, we add the <code>constexpr</code> keyword after the <code>if</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	constexpr double gravity{ 9.8 };
+
+	if constexpr (gravity == 9.8) // now using constexpr if
+		std::cout &lt;&lt; "Gravity is normal.\n";
+	else
+		std::cout &lt;&lt; "We are not on Earth.\n";
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b9">When the above code is compiled, the compiler will evaluate the conditional at compile time, see that it is always <code>true</code>, and keep only the single statement <code>std::cout &lt;&lt; "Gravity is normal.\n";</code>.</p>
+<p data-tx-id="b10">In other words, it will compile this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+	constexpr double gravity{ 9.8 };
+
+	std::cout &lt;&lt; "Gravity is normal.\n";
+
+	return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">Best practice</p>
+<p data-tx-id="b12">Favor constexpr if statements over non-constexpr if statements when the conditional is a constant expression.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b13" style="clear: both">Modern compilers and if statements with constexpr conditionals <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
+<p data-tx-id="b14">For optimization purposes, modern compilers will generally treat non-constexpr if-statements that have constexpr conditionals as if they were constexpr-if-statements.  However, they are not required to do so.</p>
+<p data-tx-id="b15">A compiler that encounters a non-constexpr if-statement with a constexpr conditional may issue a warning advising you to use <code>if constexpr</code> instead.  This will ensure that compile-time evaluation will occur (even if optimizations are disabled).</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__switch-statement-basics.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b16">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b17">
+<span class="nav-button-lesson-number">8.5</span>Switch statement basics
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b18">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__common-if-statement-problems.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b19">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b20">
+<span class="nav-button-lesson-number">8.3</span>Common if statement problems
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

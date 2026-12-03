@@ -1,0 +1,394 @@
+{
+  "filename": "cpp-tutorial__class-initialization-and-copy-elision.html",
+  "title": "14.15 — Class initialization and copy elision",
+  "word_count": 1089,
+  "block_count": 48,
+  "translated_blocks": 48,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "14.15 — Class initialization and copy elision",
+      "en_html": "14.15 — Class initialization and copy elision",
+      "zh_html": "14.15 — 类初始化与拷贝消除"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Way back in lesson 1.4 -- Variable assignment and initialization , we discuss 6 basic types of initialization for objects with fundamental types:",
+      "en_html": "Way back in lesson <a href=\"cpp-tutorial__variable-assignment-and-initialization.html\">1.4 -- Variable assignment and initialization</a>, we discuss 6 basic types of initialization for objects with fundamental types:",
+      "zh_html": "早在 <a href=\"cpp-tutorial__variable-assignment-and-initialization.html\">1.4 -- 变量赋值与初始化</a> 一课中，我们讨论过基本类型对象的 6 种基本初始化方式："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 12,
+      "en_text": "All of these initialization types are valid for object with class types:",
+      "en_html": "All of these initialization types are valid for object with class types:",
+      "zh_html": "所有这些初始化方式对于类类型的对象同样有效："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 19,
+      "en_text": "In modern C++, copy initialization, direct initialization, and list initialization essentially do the same thing -- they initialize an object.",
+      "en_html": "In modern C++, copy initialization, direct initialization, and list initialization essentially do the same thing -- they initialize an object.",
+      "zh_html": "在现代 C++ 中，拷贝初始化、直接初始化和列表初始化本质上做的是同一件事——它们都用于初始化对象。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 5,
+      "en_text": "For all types of initialization:",
+      "en_html": "For all types of initialization:",
+      "zh_html": "对于所有类型的初始化："
+    },
+    {
+      "id": "b5",
+      "tag": "li",
+      "words": 32,
+      "en_text": "When initializing a class type, the set of constructors for that class are examined, and overload resolution is used to determine the best matching constructor.  This may involve implicit conversion of arguments.",
+      "en_html": "When initializing a class type, the set of constructors for that class are examined, and overload resolution is used to determine the best matching constructor.  This may involve implicit conversion of arguments.\n",
+      "zh_html": "初始化类类型时，编译器会检查该类的构造函数集合，并使用重载决议来确定最佳匹配的构造函数。这其中可能涉及实参的隐式转换。"
+    },
+    {
+      "id": "b6",
+      "tag": "li",
+      "words": 18,
+      "en_text": "When initializing a non-class type, the implicit conversion rules are used to determine whether an implicit conversion exists.",
+      "en_html": "When initializing a non-class type, the implicit conversion rules are used to determine whether an implicit conversion exists.\n",
+      "zh_html": "初始化非类类型时，使用隐式转换规则来判断是否存在可用的隐式转换。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 9,
+      "en_text": "There are three key differences between the initialization forms:",
+      "en_html": "There are three key differences between the initialization forms:",
+      "zh_html": "这几种初始化形式之间有三个关键区别："
+    },
+    {
+      "id": "b9",
+      "tag": "li",
+      "words": 5,
+      "en_text": "List initialization disallows narrowing conversions.",
+      "en_html": "List initialization disallows narrowing conversions.\n",
+      "zh_html": "列表初始化禁止窄化转换。"
+    },
+    {
+      "id": "b10",
+      "tag": "li",
+      "words": 22,
+      "en_text": "Copy initialization only considers non-explicit constructors/conversion functions.  We’ll cover this in lesson 14.16 -- Converting constructors and the explicit keyword .",
+      "en_html": "Copy initialization only considers non-explicit constructors/conversion functions.  We’ll cover this in lesson <a href=\"cpp-tutorial__converting-constructors-and-the-explicit-keyword.html\">14.16 -- Converting constructors and the explicit keyword</a>.\n",
+      "zh_html": "拷贝初始化只考虑非 explicit 的构造函数/转换函数。我们将在 <a href=\"cpp-tutorial__converting-constructors-and-the-explicit-keyword.html\">14.16 -- 转换构造函数与 explicit 关键字</a> 一课中讲解这一点。"
+    },
+    {
+      "id": "b11",
+      "tag": "li",
+      "words": 25,
+      "en_text": "List initialization prioritizes matching list constructors over other matching constructors.  We’ll cover this in lesson 16.2 -- Introduction to std::vector and list constructors .",
+      "en_html": "List initialization prioritizes matching list constructors over other matching constructors.  We’ll cover this in lesson <a href=\"cpp-tutorial__introduction-to-stdvector-and-list-constructors.html\">16.2 -- Introduction to std::vector and list constructors</a>.\n",
+      "zh_html": "列表初始化会优先匹配列表构造函数（list constructors），而不是其他匹配的构造函数。我们将在 <a href=\"cpp-tutorial__introduction-to-stdvector-and-list-constructors.html\">16.2 -- std::vector 与列表构造函数简介</a> 一课中讲解这一点。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 34,
+      "en_text": "It is also worth noting that in some circumstances, certain forms of initialization are disallowed (e.g. in a constructor member initializer list, we can only use direct forms of initialization, not copy initialization).",
+      "en_html": "It is also worth noting that in some circumstances, certain forms of initialization are disallowed (e.g. in a constructor member initializer list, we can only use direct forms of initialization, not copy initialization).",
+      "zh_html": "同样值得注意的是，在某些情况下，特定的初始化形式是被禁止的（例如，在构造函数成员初始化列表中，我们只能使用直接初始化形式，不能使用拷贝初始化）。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Unnecessary copies",
+      "en_html": "Unnecessary copies",
+      "zh_html": "不必要的拷贝"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Consider this simple program:",
+      "en_html": "Consider this simple program:",
+      "zh_html": "考虑下面这个简单的程序："
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 76,
+      "en_text": "In the initialization of variable s above, we first construct a temporary Something , initialized with value 5 (which uses the Something(int) constructor).  This temporary is then used to initialize s .  Because the temporary and s have the same type (they are both Something objects), the Something(const Something&) copy constructor would normally be called here to copy the values in the temporary into s .  The end result is that s is initialized with value 5 .",
+      "en_html": "In the initialization of variable <code>s</code> above, we first construct a temporary <code>Something</code>, initialized with value <code>5</code> (which uses the <code>Something(int)</code> constructor).  This temporary is then used to initialize <code>s</code>.  Because the temporary and <code>s</code> have the same type (they are both <code>Something</code> objects), the <code>Something(const Something&amp;)</code> copy constructor would normally be called here to copy the values in the temporary into <code>s</code>.  The end result is that <code>s</code> is initialized with value <code>5</code>.",
+      "zh_html": "在上面变量 <code>s</code> 的初始化中，我们首先构造了一个用值 <code>5</code> 初始化的临时 <code>Something</code>（使用了 <code>Something(int)</code> 构造函数）。随后用这个临时对象来初始化 <code>s</code>。由于临时对象和 <code>s</code> 类型相同（都是 <code>Something</code> 对象），正常情况下这里会调用 <code>Something(const Something&amp;)</code> 拷贝构造函数将临时对象中的值拷贝到 <code>s</code> 中。最终结果是 <code>s</code> 被初始化为值 <code>5</code>。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Without any optimizations, the above program would print:",
+      "en_html": "Without any optimizations, the above program would print:",
+      "zh_html": "如果不做任何优化，上述程序会输出："
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 44,
+      "en_text": "However, this program is needlessly inefficient, as we’ve had to make two constructor calls: one to Something(int) , and one to Something(const Something&) .  Note that the end result of the above is the same as if we had written the following instead:",
+      "en_html": "However, this program is needlessly inefficient, as we’ve had to make two constructor calls: one to <code>Something(int)</code>, and one to <code>Something(const Something&amp;)</code>.  Note that the end result of the above is the same as if we had written the following instead:",
+      "zh_html": "然而，这个程序毫无必要地低效，因为我们不得不调用了两次构造函数：一次 <code>Something(int)</code>，一次 <code>Something(const Something&amp;)</code>。注意，上述代码的最终结果与我们直接写成下面这样完全一样："
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 24,
+      "en_text": "This version produces the same result, but is more efficient, as it only makes a call to Something(int) (no copy constructor is needed).",
+      "en_html": "This version produces the same result, but is more efficient, as it only makes a call to <code>Something(int)</code> (no copy constructor is needed).",
+      "zh_html": "这个版本产生相同的结果，但更高效，因为它只调用了一次 <code>Something(int)</code>（不需要拷贝构造函数）。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Copy elision",
+      "en_html": "Copy elision",
+      "zh_html": "拷贝消除（Copy elision）"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 41,
+      "en_text": "Since the compiler is free to rewrite statements to optimize them, one might wonder if the compiler can optimize away the unnecessary copy and treat Something s { Something{5} }; as if we had written Something s { 5 } in the first place.",
+      "en_html": "Since the compiler is free to rewrite statements to optimize them, one might wonder if the compiler can optimize away the unnecessary copy and treat <code>Something s { Something{5} };</code> as if we had written <code>Something s { 5 }</code> in the first place.",
+      "zh_html": "既然编译器可以自由重写语句以进行优化，人们自然会问：编译器能否把这次不必要的拷贝优化掉，把 <code>Something s { Something{5} };</code> 当作我们一开始就写了 <code>Something s { 5 }</code> 来处理呢？"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 80,
+      "en_text": "The answer is yes, and the process of doing so is called copy elision . Copy elision is a compiler optimization technique that allows the compiler to remove unnecessary copying of objects.  In other words, in cases where the compiler would normally call a copy constructor, the compiler is free to rewrite the code to avoid the call to the copy constructor altogether.  When the compiler optimizes away a call to the copy constructor, we say the constructor has been elided .",
+      "en_html": "The answer is yes, and the process of doing so is called <em>copy elision</em>.  <strong>Copy elision</strong> is a compiler optimization technique that allows the compiler to remove unnecessary copying of objects.  In other words, in cases where the compiler would normally call a copy constructor, the compiler is free to rewrite the code to avoid the call to the copy constructor altogether.  When the compiler optimizes away a call to the copy constructor, we say the constructor has been <strong>elided</strong>.",
+      "zh_html": "答案是肯定的，这个过程称为 <em>拷贝消除（copy elision）</em>。<strong>拷贝消除（Copy elision）</strong>是一种编译器优化技术，允许编译器移除不必要的对象拷贝。换句话说，在编译器原本通常会调用拷贝构造函数的场合，编译器可以自由地重写代码，从而完全避免调用拷贝构造函数。当编译器把对拷贝构造函数的调用优化掉时，我们称该构造函数被 <strong>消除了（elided）</strong>。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 77,
+      "en_text": "Unlike other types of optimization, copy elision is exempt from the “as-if” rule.  That is, copy elision is allowed to elide the copy constructor even if the copy constructor has side effects (such as printing text to the console)!  This is why copy constructors should not have side effects other than copying -- if the compiler elides the call to the copy constructor, the side effects won’t execute, and the observable behavior of the program will change!",
+      "en_html": "Unlike other types of optimization, copy elision is exempt from the “as-if” rule.  That is, copy elision is allowed to elide the copy constructor even if the copy constructor has side effects (such as printing text to the console)!  This is why copy constructors should not have side effects other than copying -- if the compiler elides the call to the copy constructor, the side effects won’t execute, and the observable behavior of the program will change!",
+      "zh_html": "与其他类型的优化不同，拷贝消除豁免于 “as-if” 规则。也就是说，即使拷贝构造函数具有副作用（例如向控制台打印文本），拷贝消除也被允许把该拷贝构造函数消除掉！这正是拷贝构造函数不应带有除拷贝以外副作用的原因——如果编译器消除了对拷贝构造函数的调用，这些副作用就不会执行，程序的可观察行为就会随之改变！"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 15,
+      "en_text": "We discussed the as-if rule in lesson 5.4 -- The as-if rule and compile-time optimization .",
+      "en_html": "We discussed the as-if rule in lesson <a href=\"cpp-tutorial__the-as-if-rule-and-compile-time-optimization.html\">5.4 -- The as-if rule and compile-time optimization</a>.\n",
+      "zh_html": "我们在 <a href=\"cpp-tutorial__the-as-if-rule-and-compile-time-optimization.html\">5.4 -- as-if 规则与编译期优化</a> 一课中讨论过 as-if 规则。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 24,
+      "en_text": "We can see this in the above example.  If you run the program on a C++17 compiler, it will produce the following result:",
+      "en_html": "We can see this in the above example.  If you run the program on a C++17 compiler, it will produce the following result:",
+      "zh_html": "在上面的例子中我们可以亲眼看到这一点。如果你在 C++17 编译器上运行该程序，它将产生如下结果："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 36,
+      "en_text": "The compiler has elided the copy constructor to avoid an unnecessary copy, and as a result, the statement that prints “Copy constructor” does not execute!  Our program’s observable behavior has changed due to copy elision!",
+      "en_html": "The compiler has elided the copy constructor to avoid an unnecessary copy, and as a result, the statement that prints “Copy constructor” does not execute!  Our program’s observable behavior has changed due to copy elision!",
+      "zh_html": "编译器为了避免不必要的拷贝而消除了拷贝构造函数，结果导致打印 “Copy constructor” 的语句没有执行！我们程序的可观察行为因为拷贝消除而发生了变化！"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Copy elision in pass by value and return by value",
+      "en_html": "Copy elision in pass by value and return by value",
+      "zh_html": "按值传递与按值返回中的拷贝消除"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 43,
+      "en_text": "The copy constructor is normally called when an argument of the same type as the parameter is passed by value or return by value is used.  However, in certain cases, these copies may be elided.  The following program demonstrates some of these cases:",
+      "en_html": "The copy constructor is normally called when an argument of the same type as the parameter is passed by value or return by value is used.  However, in certain cases, these copies may be elided.  The following program demonstrates some of these cases:",
+      "zh_html": "当与形参同类型的实参按值传递或使用按值返回时，通常会调用拷贝构造函数。然而，在某些情况下，这些拷贝也可能被消除。下面的程序演示了其中几种情况："
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 19,
+      "en_text": "In C++14 or older, with copy elision disabled, the above program would call the copy constructor 4 times:",
+      "en_html": "In C++14 or older, with copy elision disabled, the above program would call the copy constructor 4 times:",
+      "zh_html": "在 C++14 或更早版本中，若禁用拷贝消除，上述程序会调用 4 次拷贝构造函数："
+    },
+    {
+      "id": "b30",
+      "tag": "li",
+      "words": 7,
+      "en_text": "Once when rvo returns Something to main .",
+      "en_html": "Once when <code>rvo</code> returns <code>Something</code> to <code>main</code>.\n",
+      "zh_html": "当 <code>rvo</code> 将 <code>Something</code> 返回给 <code>main</code> 时调用一次。"
+    },
+    {
+      "id": "b31",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Once when the return value of rvo() is used to initialize s1 .",
+      "en_html": "Once when the return value of <code>rvo()</code> is used to initialize <code>s1</code>.\n",
+      "zh_html": "当用 <code>rvo()</code> 的返回值初始化 <code>s1</code> 时调用一次。"
+    },
+    {
+      "id": "b32",
+      "tag": "li",
+      "words": 7,
+      "en_text": "Once when nrvo returns s to main .",
+      "en_html": "Once when <code>nrvo</code> returns <code>s</code> to <code>main</code>.\n",
+      "zh_html": "当 <code>nrvo</code> 将 <code>s</code> 返回给 <code>main</code> 时调用一次。"
+    },
+    {
+      "id": "b33",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Once when the return value of nrvo() is used to initialize s2 .",
+      "en_html": "Once when the return value of <code>nrvo()</code> is used to initialize <code>s2</code>.\n",
+      "zh_html": "当用 <code>nrvo()</code> 的返回值初始化 <code>s2</code> 时调用一次。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 43,
+      "en_text": "However, due to copy elision, it’s likely that your compiler will elide most or all of these copy constructor calls.  Visual Studio 2022 elides 3 cases (it doesn’t elide the case where nrvo() returns by value), and GCC elides all 4.",
+      "en_html": "However, due to copy elision, it’s likely that your compiler will elide most or all of these copy constructor calls.  Visual Studio 2022 elides 3 cases (it doesn’t elide the case where <code>nrvo()</code> returns by value), and GCC elides all 4.",
+      "zh_html": "然而，由于拷贝消除的存在，你的编译器很可能会消除其中大部分甚至全部拷贝构造函数调用。Visual Studio 2022 会消除其中 3 处（不消除 <code>nrvo()</code> 按值返回的那一处），而 GCC 则会消除全部 4 处。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 48,
+      "en_text": "It’s not important to memorize when the compiler does / doesn’t do copy elision.  Just know that it is an optimization that your compiler will perform if it can.  If you expect to see your copy constructor called and it isn’t, copy elision is probably why.",
+      "en_html": "It’s not important to memorize when the compiler does / doesn’t do copy elision.  Just know that it is an optimization that your compiler will perform if it can.  If you expect to see your copy constructor called and it isn’t, copy elision is probably why.",
+      "zh_html": "死记硬背编译器什么时候会/不会执行拷贝消除并不重要。只需知道这是编译器在力所能及的情况下会执行的优化即可。如果你原本预期拷贝构造函数会被调用但实际却没有，原因很可能就是拷贝消除。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Mandatory copy elision in C++17 C++17",
+      "en_html": "Mandatory copy elision in C++17 <span class=\"cpp-section-pill cpp-section-standard\">C++17</span>",
+      "zh_html": "C++17 中的强制拷贝消除 <span class=\"cpp-section-pill cpp-section-standard\">C++17</span>"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Prior to C++17, copy elision was strictly an optional optimization that compilers could make.  In C++17, copy elision became mandatory in some cases.  In these cases, copy elision will be performed automatically (even if you tell your compiler not to perform copy elision).",
+      "en_html": "Prior to C++17, copy elision was strictly an optional optimization that compilers could make.  In C++17, copy elision became mandatory in some cases.  In these cases, copy elision will be performed automatically (even if you tell your compiler not to perform copy elision).",
+      "zh_html": "在 C++17 之前，拷贝消除严格来说只是编译器可以选择执行的可选优化。到了 C++17，拷贝消除在某些情况下成为了强制要求（mandatory）。在这些情况下，拷贝消除会自动执行（哪怕你明确告诉编译器不要执行拷贝消除）。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 70,
+      "en_text": "Running the same example as above in C++17 or newer, the copy constructor calls that would otherwise occur when rvo() returns and when s1 is initialized with that value are required to be elided.  The initialization of s2 with nvro() is not a mandatory elision case, and thus the 2 copy constructor calls that occur here may or may not be elided depending on your compiler and optimization settings.",
+      "en_html": "Running the same example as above in C++17 or newer, the copy constructor calls that would otherwise occur when <code>rvo()</code> returns and when <code>s1</code> is initialized with that value are required to be elided.  The initialization of <code>s2</code> with <code>nvro()</code> is not a mandatory elision case, and thus the 2 copy constructor calls that occur here may or may not be elided depending on your compiler and optimization settings.",
+      "zh_html": "在 C++17 或更新版本中运行上面同一个例子时，<code>rvo()</code> 返回时以及用该返回值初始化 <code>s1</code> 时原本会发生的拷贝构造函数调用被要求必须消除。而用 <code>nvro()</code> 初始化 <code>s2</code> 并不属于强制消除的情况，因此这里发生的 2 次拷贝构造函数调用是否被消除，取决于你的编译器和优化设置。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 26,
+      "en_text": "In optional elision cases, an accessible copy constructor must be available (e.g. not deleted), even if the actual call to the copy constructor is elided.",
+      "en_html": "In optional elision cases, an accessible copy constructor must be available (e.g. not deleted), even if the actual call to the copy constructor is elided.",
+      "zh_html": "在可选拷贝消除的情况下，即使对拷贝构造函数的实际调用被消除了，也必须存在一个可访问的拷贝构造函数（例如未被 deleted）。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 26,
+      "en_text": "In mandatory elision cases, an accessible copy constructor need not be available (in other words, mandatory elision can happen even if the copy constructor is deleted).",
+      "en_html": "In mandatory elision cases, an accessible copy constructor need not be available (in other words, mandatory elision can happen even if the copy constructor is deleted).",
+      "zh_html": "在强制拷贝消除的情况下，则不需要存在可访问的拷贝构造函数（换句话说，即使拷贝构造函数已被删除，强制拷贝消除依然可以发生）。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 39,
+      "en_text": "In cases where optional copy elision isn’t performed, move semantics may still allow an object to be moved instead of copied.  We introduce move semantics in lesson 16.5 -- Returning std::vector, and an introduction to move semantics .",
+      "en_html": "In cases where optional copy elision isn’t performed, move semantics may still allow an object to be moved instead of copied.  We introduce move semantics in lesson <a href=\"cpp-tutorial__returning-stdvector-and-an-introduction-to-move-semantics.html\">16.5 -- Returning std::vector, and an introduction to move semantics</a>.\n",
+      "zh_html": "在未执行可选拷贝消除的情况下，移动语义（move semantics）仍然可能允许对象被移动而非拷贝。我们在 <a href=\"cpp-tutorial__returning-stdvector-and-an-introduction-to-move-semantics.html\">16.5 -- 返回 std::vector 与移动语义简介</a> 一课中介绍移动语义。"
+    },
+    {
+      "id": "b43",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b44",
+      "tag": "div",
+      "words": 8,
+      "en_text": "14.16 Converting constructors and the explicit keyword",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">14.16</span>Converting constructors and the explicit keyword\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">14.16</span>转换构造函数与 explicit 关键字\n      "
+    },
+    {
+      "id": "b45",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b46",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b47",
+      "tag": "div",
+      "words": 7,
+      "en_text": "14.14 Introduction to the copy constructor",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">14.14</span>Introduction to the copy constructor\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">14.14</span>拷贝构造函数简介\n      "
+    }
+  ]
+}

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>21.11 — 重载类型转换 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/overloading-typecasts/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.11 — 重载类型转换</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在第 <a href="cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html">10.6 -- 显式类型转换与 static_cast</a> 课中，你学到过 C++ 允许你将一种数据类型转换为另一种数据类型。下面的示例展示了将 int 转换为 double：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int n{ 5 };
+auto d{ static_cast&lt;double&gt;(n) }; // int cast to a double</code></pre>
+<p data-tx-id="b2">C++ 已经知道如何在内置数据类型之间进行转换。然而，默认情况下，C++ 并不知道如何转换我们自己定义的任何程序自定义类。</p>
+<p data-tx-id="b3">在第 <a href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">14.16 -- 转换构造函数与 explicit 关键字</a> 课中，我们展示了如何使用转换构造函数（converting constructor）从另一种类型的对象创建类类型对象。但这仅在目标类型是一个可修改的类类型（可以添加此类构造函数）时才有效。如果不是这种情况呢？</p>
+<p data-tx-id="b4">请看下面这个类：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Cents
+{
+private:
+    int m_cents{};
+public:
+    Cents(int cents=0)
+        : m_cents{ cents }
+    {
+    }
+
+    int getCents() const { return m_cents; }
+    void setCents(int cents) { m_cents = cents; }
+};</code></pre>
+<p data-tx-id="b5">这个类相当简单：它用一个整数保存美分（cents）的数量，并提供获取和设置美分数量的访问函数。它还提供了一个将 <code>int</code> 转换为 <code>Cents</code> 的构造函数。</p>
+<p data-tx-id="b6">既然我们可以通过构造函数将 <code>int</code> 转换为 <code>Cents</code>，那么我们可能也希望提供一种将 <code>Cents</code> 转换回 <code>int</code> 的方式。在某些情况下这也许不可取，但在这里这么做确实很合理。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">作者注</p>
+<p data-tx-id="b8">一首小诗：</p>
+<p data-tx-id="b9">把整数变成美分（Cents），<br/>
+用个构造函数就能顺理成章；<br/>
+当然美分转回整数也合情合理，<br/>
+可编译器却偏要报错阻挡。</p>
+<p data-tx-id="b10">为了让这样的转换顺利发生，<br/>
+我们得给编译器点个头、开个窗；<br/>
+然后再明确定义好规则，<br/>
+该如何把这类内容转换妥当。</p>
+<p data-tx-id="b11">那么究竟是什么样的语法，<br/>
+能绕过编译器的静态类型防线？<br/>
+我们很快就会揭晓细节，<br/>
+让你不再心存悬念。
+</p></div>
+<p data-tx-id="b12">一种不太理想的方式是使用转换函数。在这个例子中，我们使用成员函数 <code>getCents()</code> 将我们的 <code>Cents</code> 变量“转换”回 <code>int</code>，以便用 <code>printInt()</code> 打印它：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printInt(int value)
+{
+    std::cout &lt;&lt; value;
+}
+
+int main()
+{
+    Cents cents{ 7 };
+    printInt(cents.getCents()); // print 7
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">虽然这个函数能产生我们想要的结果，但它并不是真正意义上的类型转换，因为编译器不会理解它应该在强制转换或隐式转换时使用这个函数。这也意味着，如果我们大量进行 <code>Cents</code> 到 <code>int</code> 的转换，代码里就会充斥着对 getCents() 的调用，显得十分杂乱。</p>
+<p data-tx-id="b14">还有什么更好的办法吗？</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-0" style="clear: both">重载类型转换运算符</p>
+<p data-tx-id="b16">这就轮到重载类型转换运算符（typecast operator）登场了。这种类型转换既可以显式使用（通过强制转换），也可以由编译器在需要时隐式调用以完成转换。</p>
+<p data-tx-id="b17">让我们展示如何重载类型转换来定义从 <code>Cents</code> 到 <code>int</code> 的转换：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Cents
+{
+private:
+    int m_cents{};
+public:
+    Cents(int cents=0)
+        : m_cents{ cents }
+    {
+    }
+
+    // Overloaded int cast
+    operator int() const { return m_cents; }
+
+    int getCents() const { return m_cents; }
+    void setCents(int cents) { m_cents = cents; }
+};</code></pre>
+<p data-tx-id="b18">为此，我们编写了一个名为 <code>operator int()</code> 的新重载运算符。请注意，关键字 operator 与我们要转换的目标类型之间有一个空格。</p>
+<p data-tx-id="b19">这里有几点值得注意：</p>
+<ul>
+<li data-tx-id="b20">重载的类型转换必须是非静态成员函数，并且应当声明为 <code>const</code>，以便能够用于 const 对象。
+</li>
+<li data-tx-id="b21">重载的类型转换没有显式形参，因为无法向它们传递显式实参。不过它们依然拥有一个隐藏的 <code>*this</code> 形参，指向隐式对象（即被转换的对象）。
+</li>
+<li data-tx-id="b22">重载的类型转换不声明返回类型。要转换的目标类型名（例如 int）本身就用作返回类型，因为这是唯一允许的返回类型。这样可以避免声明中的冗余。
+</li>
+</ul>
+<p data-tx-id="b23">现在在我们的示例中，我们可以像这样调用 <code>printInt()</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    Cents cents{ 7 };
+    printInt(cents); // print 7
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b24">编译器首先会注意到函数 <code>printInt()</code> 接受一个 <code>int</code> 形参；接着它会注意到变量 <code>cents</code> 并不是 <code>int</code>；最后，它会查找我们是否提供了将 <code>Cents</code> 转换为 <code>int</code> 的方法。既然我们提供了，它就会调用我们的 <code>operator int()</code> 函数返回一个 <code>int</code>，并将返回的 <code>int</code> 传递给 <code>printInt()</code>。</p>
+<p data-tx-id="b25">这种类型转换也可以通过 <code>static_cast</code> 显式调用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; static_cast&lt;int&gt;(cents);</code></pre>
+<p data-tx-id="b26">你可以为任何希望的数据类型提供重载的类型转换，包括你自己的程序自定义数据类型！</p>
+<p data-tx-id="b27">下面是一个名为 <code>Dollars</code> 的新类，它提供了重载的 <code>Cents</code> 转换：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Dollars
+{
+private:
+    int m_dollars{};
+public:
+    Dollars(int dollars=0)
+        : m_dollars{ dollars }
+    {
+    }
+
+     // Allow us to convert Dollars into Cents
+     operator Cents() const { return Cents{ m_dollars * 100 }; }
+};</code></pre>
+<p data-tx-id="b28">这使我们能够将 <code>Dollars</code> 对象直接转换为 <code>Cents</code> 对象！你可以像下面这样使用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Cents
+{
+private:
+    int m_cents{};
+public:
+    Cents(int cents=0)
+        : m_cents{ cents }
+    {
+    }
+
+    // Overloaded int cast
+    operator int() const { return m_cents; }
+
+    int getCents() const { return m_cents; }
+    void setCents(int cents) { m_cents = cents; }
+};
+
+class Dollars
+{
+private:
+    int m_dollars{};
+public:
+    Dollars(int dollars=0)
+        : m_dollars{ dollars }
+    {
+    }
+
+    // Allow us to convert Dollars into Cents
+    operator Cents() const { return Cents { m_dollars * 100 }; }
+};
+
+void printCents(Cents cents)
+{
+    std::cout &lt;&lt; cents; // cents will be implicitly cast to an int here
+}
+
+int main()
+{
+    Dollars dollars{ 9 };
+    printCents(dollars); // dollars will be implicitly cast to a Cents here
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b29">因此，该程序将打印值：</p>
+<pre>900
+</pre>
+<p data-tx-id="b30">这完全合乎情理，因为 9 美元就是 900 美分！</p>
+<p data-tx-id="b31">虽然这证明了这种做法是可行的，但在这个例子中，向 <code>Dollars</code> 添加一个转换构造函数（接受 <code>Cents</code> 类型的形参）实际上更为可取。我们将在下面讨论原因。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b32" id="sec-1" style="clear: both">显式类型转换（Explicit typecasts）</p>
+<p data-tx-id="b33">就像我们可以将构造函数标记为 <code>explicit</code> 以防止其被用于隐式转换一样，出于同样的原因，我们也可以将重载的类型转换标记为 <code>explicit</code>。显式类型转换只能通过强制类型转换（例如 <code>static_cast</code>）或某种形式的直接初始化（圆括号或花括号）来调用。在进行拷贝初始化（copy-initialization）时，编译器不会考虑它们。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Cents
+{
+private:
+    int m_cents{};
+public:
+    Cents(int cents=0)
+        : m_cents{ cents }
+    {
+    }
+
+    explicit operator int() const { return m_cents; } // now marked as explicit
+
+    int getCents() const { return m_cents; }
+    void setCents(int cents) { m_cents = cents; }
+};
+
+class Dollars
+{
+private:
+    int m_dollars{};
+public:
+    Dollars(int dollars=0)
+        : m_dollars{ dollars }
+    {
+    }
+
+    operator Cents() const { return Cents { m_dollars * 100 }; }
+};
+
+void printCents(Cents cents)
+{
+//  std::cout &lt;&lt; cents;                   // no longer works because cents won't implicit convert to an int
+    std::cout &lt;&lt; static_cast&lt;int&gt;(cents); // we can use an explicit cast instead
+}
+
+int main()
+{
+    Dollars dollars{ 9 };
+    printCents(dollars); // implicit conversion from Dollars to Cents okay because its not marked as explicit
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b34">类型转换通常应当被标记为 explicit。在“转换代价极低且目标类型是一个相似的用户自定义类型”的情况下可以破例。我们的 <code>Dollars::operator Cents()</code> 类型转换就没有标记为 explicit，因为没有理由不让 <code>Dollars</code> 对象在任何需要 <code>Cents</code> 的地方使用。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b35">最佳实践（Best practice）</p>
+<p data-tx-id="b36">就像单参数转换构造函数应当被标记为 explicit 一样，类型转换也应当被标记为 explicit，除非要转换成的目标类型本质上与源类型同义。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-2" style="clear: both">何时使用转换构造函数 vs 重载类型转换</p>
+<p data-tx-id="b38">重载类型转换和转换构造函数执行着相似的功能：</p>
+<ul>
+<li data-tx-id="b39">转换构造函数是类类型 B 的成员函数，它定义了如何从 A 创建 B。
+</li>
+<li data-tx-id="b40">重载类型转换是类类型 A 的成员函数，它定义了如何将 A 转换为 B。
+</li>
+</ul>
+<p data-tx-id="b41">在这两种情况下，我们都是从 A 开始，最终得到 B。两者的主要区别在于，究竟由 A 还是 B 拥有“转换如何发生”的控制权。</p>
+<p data-tx-id="b42">由于这两种方式都需要定义成员函数，因此它们只能用于可修改的类类型。如果 A 不是一个可修改的类类型，你就无法使用重载类型转换；如果 B 不是一个可修改的类类型，你就无法使用转换构造函数。如果两者都不是可修改的类类型，那么你就需要改用非成员转换函数。</p>
+<p data-tx-id="b43">在 A 和 B 都是可修改的类类型的情况下，两者皆可使用。但既然只需要其中一种，我们应该优先选择哪一种呢？</p>
+<p data-tx-id="b44">一般来说，转换构造函数应当优先于重载类型转换。在其他条件相同的情况下，让一个类类型自己掌控自身的构造，比依赖另一个类来创建和初始化它要清晰得多。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b45">最佳实践（Best practice）</p>
+<p data-tx-id="b46">在可能的情况下，优先使用转换构造函数，避免使用重载类型转换。
+</p></div>
+<p data-tx-id="b47">在少数情况下，应当改用重载类型转换：</p>
+<ul>
+<li data-tx-id="b48">当提供向基本类型的转换时（因为你无法为基本类型定义构造函数）。最常见的做法是提供向 <code>bool</code> 的转换，以便在条件语句中合理地使用该对象。
+</li>
+<li data-tx-id="b49">当转换需要返回引用或 const 引用时。
+</li>
+<li data-tx-id="b50">当提供向你无法为其添加成员的类型的转换时（例如向 <code>std::vector</code> 的转换，因为你同样无法为这些类型定义构造函数）。
+</li>
+<li data-tx-id="b51">当你不希望被构造的类型知晓源类型时。这有助于避免头文件之间的循环依赖。
+</li>
+</ul>
+<p data-tx-id="b52">举个关于最后一点的例子：<code>std::string</code> 有一个从 <code>std::string_view</code> 创建 <code>std::string</code> 的构造函数。这意味着 <code>&lt;string&gt;</code> 必须包含 <code>&lt;string_view&gt;</code>。如果 <code>std::string_view</code> 也有一个从 <code>std::string</code> 创建 <code>std::string_view</code> 的构造函数，那么 <code>&lt;string_view&gt;</code> 就需要包含 <code>&lt;string&gt;</code>，这会导致头文件之间产生循环依赖。</p>
+<p data-tx-id="b53">相反，<code>std::string</code> 拥有一个处理从 <code>std::string</code> 到 <code>std::string_view</code> 转换的重载类型转换（这完全没问题，因为它本来就已经包含了 <code>&lt;string_view&gt;</code>）。这样一来，<code>std::string_view</code> 完全不需要知道 <code>std::string</code> 的存在，也无需包含 <code>&lt;string&gt;</code>，从而成功避免了循环依赖。</p>
+<p data-tx-id="b54">当针对同一种转换同时定义了转换构造函数和重载类型转换时，重载决议期间两者都会被纳入考虑。根据重载类型转换是否为 const、被转换对象是否为 const，以及使用的是哪种强制转换或初始化方式（拷贝初始化 vs 直接初始化），可能会选中其中某一个函数（甚至可能导致类型转换被优先于转换构造函数选中），或者导致结果产生二义性（引发编译错误）。因此，你应当避免同时定义能够完成同一种转换的重载类型转换和转换构造函数。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b55">最佳实践（Best practice）</p>
+<p data-tx-id="b56">当你需要定义如何将类型 A 转换为类型 B 时：</p>
+<ul>
+<li data-tx-id="b57">如果 B 是你可以修改的类类型，优先使用转换构造函数从 A 创建 B。
+</li>
+<li data-tx-id="b58">否则，如果 A 是你可以修改的类类型，使用重载类型转换将 A 转换为 B。
+</li>
+<li data-tx-id="b59">否则，使用非成员函数将 A 转换为 B。
+</li>
+</ul>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__overloading-the-assignment-operator.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b60">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b61"><span class="nav-button-lesson-number">21.12</span>重载赋值运算符
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__overloading-the-parenthesis-operator.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b63">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b64"><span class="nav-button-lesson-number">21.10</span>重载圆括号运算符
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

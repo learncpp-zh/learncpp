@@ -1,0 +1,236 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.10 — Sharing global constants across multiple files (using inline variables)</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In some applications, certain symbolic constants may need to be used throughout your code (not just in one location).  These can include physics or mathematical constants that don’t change (e.g. pi or Avogadro’s number), or application-specific “tuning” values (e.g. friction or gravity coefficients).  Instead of redefining these constants in every file that needs them (a violation of the “Don’t Repeat Yourself” rule), it’s better to declare them once in a central location and use them wherever needed.  That way, if you ever need to change them, you only need to change them in one place, and those changes can be propagated out.</p>
+<p data-tx-id="b2">This lesson discusses the most common ways to do this.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" style="clear: both">Global constants as internal variables</p>
+<p data-tx-id="b4">Prior to C++17, the following is the easiest and most common solution:</p>
+<ol start="1">
+<li data-tx-id="b5">Create a header file to hold these constants
+</li>
+<li data-tx-id="b6">Inside this header file, define a namespace (discussed in lesson <a href="cpp-tutorial__user-defined-namespaces-and-the-scope-resolution-operator.html">7.2 -- User-defined namespaces and the scope resolution operator</a>)
+</li>
+<li data-tx-id="b7">Add all your constants inside the namespace (make sure they’re <em>constexpr</em>)
+</li>
+<li data-tx-id="b8">#include the header file wherever you need it
+</li>
+</ol>
+<p data-tx-id="b9">For example:</p>
+<p data-tx-id="b10">constants.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef CONSTANTS_H
+#define CONSTANTS_H
+
+// Define your own namespace to hold constants
+namespace constants
+{
+    // Global constants have internal linkage by default
+    constexpr double pi { 3.14159 };
+    constexpr double avogadro { 6.0221413e23 };
+    constexpr double myGravity { 9.2 }; // m/s^2 -- gravity is light on this planet
+    // ... other related constants
+}
+#endif</code></pre>
+<p data-tx-id="b11">Then use the scope resolution operator (::) with the namespace name to the left, and your variable name to the right in order to access your constants in .cpp files:</p>
+<p data-tx-id="b12">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h" // include a copy of each constant in this file
+
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a radius: ";
+    double radius{};
+    std::cin &gt;&gt; radius;
+
+    std::cout &lt;&lt; "The circumference is: " &lt;&lt; 2 * radius * constants::pi &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">When this header gets #included into a .cpp file, each of these variables defined in the header will be copied into that code file at the point of inclusion.  Because these variables live outside of a function, they’re treated as global variables within the file they are included into, which is why you can use them anywhere in that file.</p>
+<p data-tx-id="b14">Because const globals have internal linkage, each .cpp file gets an independent version of the global variable that the linker can’t see.  In most cases, because these are constexpr, the compiler will simply optimize the variables away.</p>
+<p data-tx-id="b15">While this is simple (and fine for smaller programs), every time <em>constants.h</em> gets #included into a different code file, each of these variables is copied into the including code file.  Therefore, if constants.h gets included into 20 different code files, each of these variables is duplicated 20 times.  Header guards won’t stop this from happening, as they only prevent a header from being included more than once into a single including file, not from being included one time into multiple different code files.  This introduces two challenges:</p>
+<ol start="1">
+<li data-tx-id="b16">Changing a single constant value would require recompiling every file that includes the constants header, which can lead to lengthy rebuild times for larger projects.
+</li>
+<li data-tx-id="b17">If the constants are large in size and can’t be optimized away, this can use a lot of memory.
+</li>
+</ol>
+<p data-tx-id="b18">Advantages:</p>
+<ul>
+<li data-tx-id="b19">Works prior to C++17.
+</li>
+<li data-tx-id="b20">Can be used in constant expressions in any translation unit that includes them.
+</li>
+</ul>
+<p data-tx-id="b21">Downsides:</p>
+<ul>
+<li data-tx-id="b22">Changing anything in the header file requires recompiling files including the header.
+</li>
+<li data-tx-id="b23">Each translation unit including the header gets its own copy of the variable.
+</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b24" style="clear: both">Global constants as external variables</p>
+<p data-tx-id="b25">If you’re actively changing values or adding new constants, the prior solution might be problematic, at least until things settle.</p>
+<p data-tx-id="b26">One way to avoid these problems is by turning these constants into external variables, since we can then have a single variable (initialized once) that is shared across all files.  In this method, we’ll define the constants in a .cpp file (to ensure the definitions only exist in one place), and put forward declarations in the header (which will be included by other files).</p>
+<p data-tx-id="b27">constants.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h"
+
+namespace constants
+{
+    // We use extern to ensure these have external linkage
+    extern constexpr double pi { 3.14159 };
+    extern constexpr double avogadro { 6.0221413e23 };
+    extern constexpr double myGravity { 9.2 }; // m/s^2 -- gravity is light on this planet
+}</code></pre>
+<p data-tx-id="b28">constants.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef CONSTANTS_H
+#define CONSTANTS_H
+
+namespace constants
+{
+    // Since the actual variables are inside a namespace, the forward declarations need to be inside a namespace as well
+    // We can't forward declare variables as constexpr, but we can forward declare them as (runtime) const
+    extern const double pi;
+    extern const double avogadro;
+    extern const double myGravity;
+}
+
+#endif</code></pre>
+<p data-tx-id="b29">Use in the code file stays the same:</p>
+<p data-tx-id="b30">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h" // include all the forward declarations
+
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a radius: ";
+    double radius{};
+    std::cin &gt;&gt; radius;
+
+    std::cout &lt;&lt; "The circumference is: " &lt;&lt; 2 * radius * constants::pi &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">Now the symbolic constants will get instantiated only once (in <em>constants.cpp</em>) instead of in each code file where <em>constants.h</em> is #included, and all uses of these constants will be linked to the version instantiated in <em>constants.cpp</em>.  Any changes made to <em>constants.cpp</em> will require recompiling only <em>constants.cpp</em>.</p>
+<p data-tx-id="b32">However, there are a couple of downsides to this method.  First, because only the variable definitions are constexpr (the forward declarations aren’t, and can’t be), these constants are constant expressions only within the file they are actually defined in (<em>constants.cpp</em>).  In other files, the compiler will only see the forward declaration, which doesn’t define a constexpr value (and must be resolved by the linker).  This means outside of the file where they are defined, these variables can’t be used in a constant expression.  Second, because constant expressions can typically be optimized more than runtime expressions, the compiler may not be able to optimize these as much.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">Key insight</p>
+<p data-tx-id="b34">In order for variables to be usable in compile-time contexts, such as array sizes, the compiler has to see the variable’s definition (not just a forward declaration).
+</p></div>
+<p data-tx-id="b35">Because the compiler compiles each source file individually, it can only see variable definitions that appear in the source file being compiled (which includes any included headers). For example, variable definitions in <em>constants.cpp</em> are not visible when the compiler compiles <em>main.cpp</em>. For this reason, constexpr variables cannot be separated into header and source file, they have to be defined in the header file.</p>
+<p data-tx-id="b36">Given the above downsides, prefer defining your constants in a header file (either per the prior section, or per the next section).  If you find that the values for your constants are changing a lot (e.g. because you are tuning the program) and this is leading to long compilation times, you can temporarily move just the offending constants into a .cpp file (using this method) as needed.</p>
+<p data-tx-id="b37">Advantages:</p>
+<ul>
+<li data-tx-id="b38">Works prior to C++17.
+</li>
+<li data-tx-id="b39">Only one copy of each variable is required.
+</li>
+<li data-tx-id="b40">Only requires recompilation of one file if the value of a constant changes.
+</li>
+</ul>
+<p data-tx-id="b41">Disadvantages:</p>
+<ul>
+<li data-tx-id="b42">Forward declarations and variable definitions are in separate files, and must be kept in sync.
+</li>
+<li data-tx-id="b43">Variables not usable in constant expressions outside of the file in which they are defined.
+</li>
+</ul>
+<p class="cpp-section cpp-topline" data-tx-id="b44" style="clear: both">Global constants as inline variables <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
+<p data-tx-id="b45">In lesson <a href="cpp-tutorial__inline-functions-and-variables.html">7.9 -- Inline functions and variables</a>, we covered inline variables, which are variables that can have more than one definition, so long as those definitions are identical.  By making our constexpr variables inline, we can define them in a header file and then #include them into any .cpp file that requires them.  This avoids both ODR violations and the downside of duplicated variables.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b46">A reminder</p>
+<p data-tx-id="b47">Constexpr functions are implicitly inline, but constexpr variables are not implicitly inline.  If you want an inline constexpr variable, you must explicitly mark it as <code>inline</code>.
+</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">Key insight</p>
+<p data-tx-id="b49">Inline variables have external linkage by default, so that they are visible to the linker.  This is necessary so the linker can de-duplicate the definitions.</p>
+<p data-tx-id="b50">Non-inline constexpr variables have internal linkage.  If included into multiple translation units, each translation unit will get its own copy of the variable.  This is not an ODR violation because they are not exposed to the linker.
+</p></div>
+<p data-tx-id="b51">constants.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef CONSTANTS_H
+#define CONSTANTS_H
+
+// define your own namespace to hold constants
+namespace constants
+{
+    inline constexpr double pi { 3.14159 }; // note: now inline constexpr
+    inline constexpr double avogadro { 6.0221413e23 };
+    inline constexpr double myGravity { 9.2 }; // m/s^2 -- gravity is light on this planet
+    // ... other related constants
+}
+#endif</code></pre>
+<p data-tx-id="b52">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "constants.h"
+
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a radius: ";
+    double radius{};
+    std::cin &gt;&gt; radius;
+
+    std::cout &lt;&lt; "The circumference is: " &lt;&lt; 2 * radius * constants::pi &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b53">We can include <code>constants.h</code> into as many code files as we want, but these variables will only be instantiated once and shared across all code files.</p>
+<p data-tx-id="b54">This method does retain the downside of requiring every file that includes the constants header be recompiled if any constant value is changed.</p>
+<p data-tx-id="b55">Advantages:</p>
+<ul>
+<li data-tx-id="b56">Can be used in constant expressions in any translation unit that includes them.
+</li>
+<li data-tx-id="b57">Only one copy of each variable is required.
+</li>
+</ul>
+<p data-tx-id="b58">Downsides:</p>
+<ul>
+<li data-tx-id="b59">Only works in C++17 onward.
+</li>
+<li data-tx-id="b60">Changing anything in the header file requires recompiling files including the header.
+</li>
+</ul>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b61">Best practice</p>
+<p data-tx-id="b62">If you need global constants and your compiler is C++17 capable, prefer defining inline constexpr global variables in a header file.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b63">A reminder</p>
+<p data-tx-id="b64">Use <code>std::string_view</code> for <code>constexpr</code> strings.  We cover this in lesson <a href="cpp-tutorial__introduction-to-stdstring_view.html">5.8 -- Introduction to std::string_view</a>.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b65">Related content</p>
+<p data-tx-id="b66">We summarize the scope, duration, and linkage of various kinds of variables in lesson <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- Scope, duration, and linkage summary</a>.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__static-local-variables.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b67">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b68">
+<span class="nav-button-lesson-number">7.11</span>Static local variables
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b69">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__inline-functions-and-variables.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b70">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b71">
+<span class="nav-button-lesson-number">7.9</span>Inline functions and variables
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5.6 — constexpr 变量 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/constexpr-variables/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">5.6 — constexpr 变量</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在上一节 <a href="cpp-tutorial__constant-expressions.html#whywecare">5.5 节——常量表达式</a>中，我们定义了常量表达式，讨论了它为什么有用，并以常量表达式实际何时在编译期求值作为结束。</p>
+<p data-tx-id="b2">本节将更仔细地看看如何在现代 C++ 中创建能够用于常量表达式的变量。我们还将探索第一种确保代码实际在编译期执行的方法。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">编译期 <code>const</code> 的挑战</p>
+<p data-tx-id="b4">上一节提到，创建可用于常量表达式的变量的一种方法是使用 <code>const</code> 关键字。具有 integral type 和常量表达式初始化器的 <code>const</code> 变量可以用于常量表达式。其他所有 <code>const</code> 变量都不能用于常量表达式。</p>
+<p data-tx-id="b5">不过，使用 <code>const</code> 创建可用于常量表达式的变量存在一些挑战。</p>
+<p data-tx-id="b6">首先，使用 <code>const</code> 不能立即看出变量是否可用于常量表达式。在某些情况下，我们可以比较容易地判断：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int a { 5 };       // not const at all
+const int b { a }; // clearly not a constant expression (since initializer is non-const)
+const int c { 5 }; // clearly a constant expression (since initializer is a constant expression)</code></pre>
+<p data-tx-id="b7">在其他情况下，判断可能相当困难：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int d { someVar };    // not obvious whether d is usable in a constant expression or not
+const int e { getValue() }; // not obvious whether e is usable in a constant expression or not</code></pre>
+<p data-tx-id="b8">在上面的例子中，变量 <code>d</code> 和 <code>e</code> 是否可用于常量表达式，取决于 <code>someVar</code> 和 <code>getValue()</code> 的定义。这意味着我们必须检查这些初始化器的定义并推断属于哪种情况。这样甚至可能仍然不够：如果 <code>someVar</code> 是 const，并且使用变量或函数调用初始化，我们还必须检查其初始化器的定义！</p>
+<p data-tx-id="b9">其次，使用 <code>const</code> 无法告诉编译器我们要求一个可用于常量表达式的变量，并要求在不满足时停止编译。相反，它只会静默地创建一个只能用于运行时表达式的变量。</p>
+<p data-tx-id="b10">第三，使用 <code>const</code> 创建编译期常量变量的方法不适用于非 integral 变量。而在许多情况下，我们也希望非 integral 变量是编译期常量。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b11" id="sec-1" style="clear: both"><code>constexpr</code> 关键字</p>
+<p data-tx-id="b12">幸运的是，我们可以借助编译器确保在需要时得到编译期常量变量。为此，在变量的声明中使用 <code>constexpr</code> 关键字（“constant expression”的缩写）代替 <code>const</code>。<strong>constexpr</strong> 变量始终是编译期常量。因此，constexpr 变量必须使用常量表达式初始化，否则会产生编译错误。</p>
+<p data-tx-id="b13">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// The return value of a non-constexpr function is not constexpr
+int five()
+{
+    return 5;
+}
+
+int main()
+{
+    constexpr double gravity { 9.8 }; // ok: 9.8 is a constant expression
+    constexpr int sum { 4 + 5 };      // ok: 4 + 5 is a constant expression
+    constexpr int something { sum };  // ok: sum is a constant expression
+
+    std::cout &lt;&lt; "Enter your age: ";
+    int age{};
+    std::cin &gt;&gt; age;
+
+    constexpr int myAge { age };      // compile error: age is not a constant expression
+    constexpr int f { five() };       // compile error: return value of five() is not constexpr
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b14">由于函数通常在运行时执行，函数的返回值不是 constexpr，即使 return 表达式是常量表达式也是如此。这就是 <code>five()</code> 不能作为 <code>constexpr int f</code> 合法初始化值的原因。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">相关内容</p>
+<p data-tx-id="b16">我们在 <a href="cpp-tutorial__constexpr-functions.html">F.1 节——Constexpr 函数</a>讨论返回值可以用于常量表达式的函数。</p></div>
+<p data-tx-id="b17">此外，<code>constexpr</code> 适用于非 integral type 的变量：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr double d { 1.2 }; // d can be used in constant expressions!</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-2" style="clear: both">const 与 constexpr 对变量的含义</p>
+<p data-tx-id="b19">对于变量：</p>
+<ul>
+<li data-tx-id="b20"><code>const</code> 表示对象的值在初始化后不能改变。初始化器的值可以在编译期或运行时已知。const 对象可以在运行时求值。</li>
+<li data-tx-id="b21"><code>constexpr</code> 表示对象可以用于常量表达式。初始化器的值必须在编译期已知。constexpr 对象可以在运行时或编译期求值。</li>
+</ul>
+<p data-tx-id="b22">Constexpr 变量隐式为 const。const 变量不会隐式成为 constexpr，具有常量表达式初始化器的 const integral 变量除外。虽然变量可以同时定义为 <code>constexpr</code> 和 <code>const</code>，但大多数情况下这是多余的，只需要使用 <code>const</code> 或 <code>constexpr</code> 之一。</p>
+<p data-tx-id="b23">与 <code>const</code> 不同，<code>constexpr</code> 不是对象类型的一部分。因此，定义为 <code>constexpr int</code> 的变量实际类型是 <code>const int</code>，因为 <code>constexpr</code> 为对象提供了隐式 <code>const</code>。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b24">最佳实践（Best practice）</p>
+<p data-tx-id="b25">初始化器为常量表达式的任何常量变量都应声明为 <code>constexpr</code>。</p>
+<p data-tx-id="b26">初始化器不是常量表达式、因此属于运行时常量的任何常量变量都应声明为 <code>const</code>。</p>
+<p data-tx-id="b27">注意：以后我们会讨论一些与 <code>constexpr</code> 不完全兼容的类型，包括 <code>std::string</code>、<code>std::vector</code> 和其他使用动态内存分配的类型。对于这些类型的常量对象，可以使用 <code>const</code> 代替 <code>constexpr</code>，或者选择与 constexpr 兼容的其他类型，例如 <code>std::string_view</code> 或 <code>std::array</code>。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b28">术语说明（Nomenclature）</p>
+<p data-tx-id="b29"><code>constexpr</code> 是“constant expression”拼合而成的词。选择这个名称是因为 constexpr 对象和函数可以用于常量表达式。</p>
+<p data-tx-id="b30">形式上，<code>constexpr</code> 关键字只适用于对象和函数。按照惯例，<code>constexpr</code> 一词也被用作任何常量表达式的简称，例如 <code>1 + 2</code>。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b31">作者注</p>
+<p data-tx-id="b32">本站的一些例子编写于建议使用 <code>constexpr</code> 这一最佳实践之前，因此你会发现某些例子没有遵循上述最佳实践。我们目前正在遇到不符合要求的例子时逐步更新它们。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">进阶阅读</p>
+<p data-tx-id="b34">在 C 和 C++ 中，声明数组对象（能保存多个值的 object）时，要求数组的长度，即它能保存的值的数量，在编译期已知，以便编译器确保为数组对象分配正确数量的内存。</p>
+<p data-tx-id="b35">由于字面量在编译期已知，它们可以用作数组长度：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int arr[5]; // an array of 5 int values, length of 5 is known at compile-time</code></pre>
+<p data-tx-id="b36">在许多情况下，使用符号常量作为数组长度更好，例如为了避免魔数，并在多个地方使用数组长度时使其更容易更改。在 C 中，可以通过预处理器宏或枚举项实现，但不能使用 const 变量，不考虑有其他缺点的 VLA。C++ 希望改善这种情况，允许使用 const 变量代替宏。但变量的值通常被假定为仅在运行时已知，因此不适合用作数组长度。</p>
+<p data-tx-id="b37">为解决这个问题，C++ 语言标准添加了一项例外，使具有常量表达式初始化器的 const integral type 被视为编译期已知的值，从而可以用作数组长度：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int arrLen = 5;
+int arr[arrLen]; // ok: array of 5 ints</code></pre>
+<p data-tx-id="b38">当 C++11 引入常量表达式时，将具有常量表达式初始化器的 const int 沿用进该定义是合理的。委员会讨论过是否也应包含其他类型，但最终决定不这样做。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-3" style="clear: both">Const 和 constexpr 函数参数</p>
+<p data-tx-id="b40">普通函数调用在运行时求值，提供的实参用于初始化函数的参数。由于函数参数的初始化发生在运行时，这带来两个后果：</p>
+<ol start="1">
+<li data-tx-id="b41"><code>const</code> 函数参数被视为运行时常量，即使提供的实参是编译期常量也是如此。</li>
+<li data-tx-id="b42">函数参数不能声明为 <code>constexpr</code>，因为其初始化值直到运行时才确定。</li>
+</ol>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b43">相关内容</p>
+<p data-tx-id="b44">下文会讨论可以在编译期求值、因此可以用于常量表达式的函数。</p>
+<p data-tx-id="b45">C++ 还支持向函数传递编译期常量的方式。我们在 <a href="cpp-tutorial__non-type-template-parameters.html">11.9 节——非类型模板参数</a>讨论这些方式。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-4" style="clear: both">术语回顾</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b47">术语</th>
+<th data-tx-id="b48">定义</th>
+</tr>
+<tr>
+<td data-tx-id="b49">编译期常量</td>
+<td data-tx-id="b50">值必须在编译期已知的值或不可修改对象，例如字面量和 constexpr 变量。</td>
+</tr>
+<tr>
+<td data-tx-id="b51">Constexpr</td>
+<td data-tx-id="b52">将对象声明为编译期常量、将函数声明为可在编译期求值的关键字。非正式地，它是“constant expression”的简称。</td>
+</tr>
+<tr>
+<td data-tx-id="b53">常量表达式</td>
+<td data-tx-id="b54">只包含编译期常量及支持编译期求值的 operator/函数的表达式。</td>
+</tr>
+<tr>
+<td data-tx-id="b55">运行时表达式</td>
+<td data-tx-id="b56">不是常量表达式的表达式。</td>
+</tr>
+<tr>
+<td data-tx-id="b57">运行时常量</td>
+<td data-tx-id="b58">不是编译期常量的值或不可修改对象。</td>
+</tr>
+</tbody></table>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b59" id="sec-5" style="clear: both">Constexpr 函数简介</p>
+<p data-tx-id="b60"><strong>constexpr 函数</strong> 是可以在常量表达式中调用的函数。当 constexpr 函数所在的常量表达式必须在编译期求值时，例如在 constexpr 变量的初始化器中，该函数也必须在编译期求值。否则，constexpr 函数可以在编译期（如果符合条件）或运行时求值。为了符合编译期执行的条件，所有实参都必须是常量表达式。</p>
+<p data-tx-id="b61">创建 constexpr 函数时，在函数声明的返回类型之前放置 <code>constexpr</code> 关键字：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int max(int x, int y) // this is a non-constexpr function
+{
+    if (x &gt; y)
+        return x;
+    else
+        return y;
+}
+
+constexpr int cmax(int x, int y) // this is a constexpr function
+{
+    if (x &gt; y)
+        return x;
+    else
+        return y;
+}
+
+int main()
+{
+    int m1 { max(5, 6) };            // ok
+    const int m2 { max(5, 6) };      // ok
+    constexpr int m3 { max(5, 6) };  // compile error: max(5, 6) not a constant expression
+
+    int m4 { cmax(5, 6) };           // ok: may evaluate at compile-time or runtime
+    const int m5 { cmax(5, 6) };     // ok: may evaluate at compile-time or runtime
+    constexpr int m6 { cmax(5, 6) }; // okay: must evaluate at compile-time
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b62">作者注</p>
+<p data-tx-id="b63">我们过去在本章详细讨论 constexpr 函数，但读者反馈表明，在教程系列如此靠前的阶段介绍这个主题过于冗长且细节复杂。因此，我们已将完整讨论移回 <a href="cpp-tutorial__constexpr-functions.html">F.1 节——Constexpr 函数</a>。</p>
+<p data-tx-id="b64">本简介需要记住的关键点是，constexpr 函数可以在常量表达式中调用。</p>
+<p data-tx-id="b65">你会在后续一些例子中看到适当使用 constexpr 函数，但在正式介绍这个主题之前，我们不会要求你进一步理解它们或自己编写 constexpr 函数。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-stdstring.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b66">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b67"><span class="nav-button-lesson-number">5.7</span>std::string 简介</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__constant-expressions.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b69">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b70"><span class="nav-button-lesson-number">5.5</span>常量表达式</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

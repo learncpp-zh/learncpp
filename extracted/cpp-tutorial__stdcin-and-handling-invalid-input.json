@@ -1,0 +1,1018 @@
+{
+  "filename": "cpp-tutorial__stdcin-and-handling-invalid-input.html",
+  "title": "9.5 — std::cin and handling invalid input",
+  "word_count": 3112,
+  "block_count": 126,
+  "translated_blocks": 126,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 8,
+      "en_text": "9.5 — std::cin and handling invalid input",
+      "en_html": "9.5 — std::cin and handling invalid input",
+      "zh_html": "9.5 — std::cin 与无效输入的处理"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 62,
+      "en_text": "Most programs that have a user interface of some kind need to handle user input.  In the programs that you have been writing, you have been using std::cin to ask the user to enter text input.  Because text input is so free-form (the user can enter anything), it’s very easy for the user to enter input that is not expected.",
+      "en_html": "Most programs that have a user interface of some kind need to handle user input.  In the programs that you have been writing, you have been using std::cin to ask the user to enter text input.  Because text input is so free-form (the user can enter anything), it’s very easy for the user to enter input that is not expected.",
+      "zh_html": "大多数具有某种用户界面的程序都需要处理用户输入。在你一直编写的程序中，你使用 std::cin 请求用户输入文本。由于文本输入非常自由（用户可以输入任何内容），用户很容易输入意料之外的内容。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 56,
+      "en_text": "As you write programs, you should always consider how users will (unintentionally or otherwise) misuse your programs.  A well-written program will anticipate how users will misuse it, and either handle those cases gracefully or prevent them from happening in the first place (if possible).  A program that handles error cases well is said to be robust .",
+      "en_html": "As you write programs, you should always consider how users will (unintentionally or otherwise) misuse your programs.  A well-written program will anticipate how users will misuse it, and either handle those cases gracefully or prevent them from happening in the first place (if possible).  A program that handles error cases well is said to be <strong>robust</strong>.",
+      "zh_html": "编写程序时，始终应考虑用户会如何（无意或有意地）误用程序。一个编写良好的程序会预见用户可能的误用，并妥善处理这些情况，或者尽可能从一开始就防止它们发生。能很好地处理错误情况的程序被称为<strong>健壮的（robust）</strong>。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 31,
+      "en_text": "In this lesson, we’ll take a look specifically at ways the user can enter invalid text input via std::cin, and show you some different ways to handle those cases.",
+      "en_html": "In this lesson, we’ll take a look specifically at ways the user can enter invalid text input via std::cin, and show you some different ways to handle those cases.",
+      "zh_html": "本课将专门探讨用户通过 std::cin 输入无效文本的方式，并展示几种不同的处理方法。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Before we discuss how std::cin and operator>> can fail, let’s recap how they work.  We discussed this material in lesson 1.5 -- Introduction to iostream: cout, cin, and endl .",
+      "en_html": "Before we discuss how <code>std::cin</code> and <code>operator&gt;&gt;</code> can fail, let’s recap how they work.  We discussed this material in lesson <a href=\"cpp-tutorial__introduction-to-iostream-cout-cin-and-endl.html#extraction\">1.5 -- Introduction to iostream: cout, cin, and endl</a>.",
+      "zh_html": "在讨论 <code>std::cin</code> 和 <code>operator&gt;&gt;</code> 可能如何失败之前，先回顾一下它们的工作方式。我们在第 <a href=\"cpp-tutorial__introduction-to-iostream-cout-cin-and-endl.html#extraction\">1.5 课——iostream 简介：cout、cin 和 endl</a> 中讨论过这些内容。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Here’s a simplified view of how operator>> works for input:",
+      "en_html": "Here’s a simplified view of how <code>operator&gt;&gt;</code> works for input:",
+      "zh_html": "以下是 <code>operator&gt;&gt;</code> 处理输入时的简化过程："
+    },
+    {
+      "id": "b6",
+      "tag": "li",
+      "words": 33,
+      "en_text": "First, leading whitespace (spaces, tabs, and newlines at the front of the buffer) is discarded from the input buffer.  This will discard any unextracted newline character remaining from a prior line of input.",
+      "en_html": "First, leading whitespace (spaces, tabs, and newlines at the front of the buffer) is discarded from the input buffer.  This will discard any unextracted newline character remaining from a prior line of input.\n",
+      "zh_html": "首先从输入缓冲区丢弃前导空白字符（缓冲区开头的空格、制表符和换行符）。这会丢弃前一行输入中剩余的、尚未提取的换行符。"
+    },
+    {
+      "id": "b7",
+      "tag": "li",
+      "words": 22,
+      "en_text": "If the input buffer is now empty, operator>> will wait for the user to enter more data.  Leading whitespace is again discarded.",
+      "en_html": "If the input buffer is now empty, <code>operator&gt;&gt;</code> will wait for the user to enter more data.  Leading whitespace is again discarded.\n",
+      "zh_html": "如果此时输入缓冲区为空，<code>operator&gt;&gt;</code> 会等待用户输入更多数据，然后再次丢弃前导空白字符。"
+    },
+    {
+      "id": "b8",
+      "tag": "li",
+      "words": 38,
+      "en_text": "operator>> then extracts as many consecutive characters as it can, until it encounters either a newline character (representing the end of the line of input) or a character that is not valid for the variable being extracted to.",
+      "en_html": "<code>operator&gt;&gt;</code> then extracts as many consecutive characters as it can, until it encounters either a newline character (representing the end of the line of input) or a character that is not valid for the variable being extracted to.\n",
+      "zh_html": "接着，<code>operator&gt;&gt;</code> 尽可能多地提取连续字符，直到遇到换行符（表示输入行结束）或对于目标变量无效的字符。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 8,
+      "en_text": "The result of the extraction is as follows:",
+      "en_html": "The result of the extraction is as follows:",
+      "zh_html": "提取结果如下："
+    },
+    {
+      "id": "b10",
+      "tag": "li",
+      "words": 28,
+      "en_text": "If any characters were extracted in step 3 above, extraction is a success.  The extracted characters are converted into a value that is then assigned to the variable.",
+      "en_html": "If any characters were extracted in step 3 above, extraction is a success.  The extracted characters are converted into a value that is then assigned to the variable.\n",
+      "zh_html": "如果在上面的第 3 步中提取了任何字符，则提取成功。提取的字符会转换为一个值，然后赋给变量。"
+    },
+    {
+      "id": "b11",
+      "tag": "li",
+      "words": 39,
+      "en_text": "If no characters could be extracted in step 3 above, extraction has failed.  The object being extracted to is assigned the value 0 (as of C++11), and any future extractions will immediately fail (until std::cin is cleared).",
+      "en_html": "If no characters could be extracted in step 3 above, extraction has failed.  The object being extracted to is assigned the value <code>0</code> (as of C++11), and any future extractions will immediately fail (until <code>std::cin</code> is cleared).\n",
+      "zh_html": "如果在上面的第 3 步中无法提取任何字符，则提取失败。目标对象会被赋值为 <code>0</code>（从 C++11 开始），后续所有提取操作都会立即失败，直到清除 <code>std::cin</code> 的状态。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Validating input",
+      "en_html": "Validating input",
+      "zh_html": "输入验证"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 18,
+      "en_text": "The process of checking whether user input conforms to what the program is expecting is called input validation .",
+      "en_html": "The process of checking whether user input conforms to what the program is expecting is called <strong>input validation</strong>.",
+      "zh_html": "检查用户输入是否符合程序预期的过程称为<strong>输入验证（input validation）</strong>。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 9,
+      "en_text": "There are three basic ways to do input validation:",
+      "en_html": "There are three basic ways to do input validation:",
+      "zh_html": "输入验证有三种基本方式："
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Inline (as the user types):",
+      "en_html": "Inline (as the user types):",
+      "zh_html": "输入时验证（用户键入时）："
+    },
+    {
+      "id": "b16",
+      "tag": "li",
+      "words": 11,
+      "en_text": "Prevent the user from typing invalid input in the first place.",
+      "en_html": "Prevent the user from typing invalid input in the first place.\n",
+      "zh_html": "从一开始就阻止用户键入无效输入。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Post-entry (after the user types):",
+      "en_html": "Post-entry (after the user types):",
+      "zh_html": "输入后验证（用户键入之后）："
+    },
+    {
+      "id": "b18",
+      "tag": "li",
+      "words": 28,
+      "en_text": "Let the user enter whatever they want into a string, then validate whether the string is correct, and if so, convert the string to the final variable format.",
+      "en_html": "Let the user enter whatever they want into a string, then validate whether the string is correct, and if so, convert the string to the final variable format.\n",
+      "zh_html": "允许用户将任意内容输入到字符串中，然后验证字符串是否正确；如果正确，再将其转换为最终变量的格式。"
+    },
+    {
+      "id": "b19",
+      "tag": "li",
+      "words": 21,
+      "en_text": "Let the user enter whatever they want, let std::cin and operator>> try to extract it, and handle the error cases.",
+      "en_html": "Let the user enter whatever they want, let std::cin and operator>> try to extract it, and handle the error cases.\n",
+      "zh_html": "允许用户输入任意内容，让 std::cin 和 operator>> 尝试提取，然后处理错误情况。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 131,
+      "en_text": "Some graphical user interfaces and advanced text interfaces will let you validate input as the user enters it (character by character).  Generally speaking, the programmer provides a validation function that accepts the input the user has entered so far, and returns true if the input is valid, and false otherwise.  This function is called every time the user presses a key.  If the validation function returns true, the key the user just pressed is accepted.  If the validation function returns false, the character the user just input is discarded (and not shown on the screen).  Using this method, you can ensure that any input the user enters is guaranteed to be valid, because any invalid keystrokes are discovered and discarded immediately.  Unfortunately, std::cin does not support this style of validation.",
+      "en_html": "Some graphical user interfaces and advanced text interfaces will let you validate input as the user enters it (character by character).  Generally speaking, the programmer provides a validation function that accepts the input the user has entered so far, and returns true if the input is valid, and false otherwise.  This function is called every time the user presses a key.  If the validation function returns true, the key the user just pressed is accepted.  If the validation function returns false, the character the user just input is discarded (and not shown on the screen).  Using this method, you can ensure that any input the user enters is guaranteed to be valid, because any invalid keystrokes are discovered and discarded immediately.  Unfortunately, std::cin does not support this style of validation.",
+      "zh_html": "某些图形用户界面和高级文本界面允许在用户输入时逐字符验证。通常，程序员会提供一个验证函数，接收用户目前已输入的内容；输入有效则返回 true，否则返回 false。用户每按一次键，就会调用该函数。如果验证函数返回 true，刚按下的键就会被接受；如果返回 false，用户刚输入的字符就会被丢弃（不会显示在屏幕上）。使用这种方法可以确保用户输入的内容始终有效，因为任何无效按键都会立即被发现并丢弃。不幸的是，std::cin 不支持这种验证方式。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 75,
+      "en_text": "Since strings do not have any restrictions on what characters can be entered, extraction is guaranteed to succeed (though remember that std::cin stops extracting at the first non-leading whitespace character).  Once a string is entered, the program can then parse the string to see if it is valid or not.  However, parsing strings and converting string input to other types (e.g. numbers) can be challenging, so this is only done in rare cases.",
+      "en_html": "Since strings do not have any restrictions on what characters can be entered, extraction is guaranteed to succeed (though remember that std::cin stops extracting at the first non-leading whitespace character).  Once a string is entered, the program can then parse the string to see if it is valid or not.  However, parsing strings and converting string input to other types (e.g. numbers) can be challenging, so this is only done in rare cases.",
+      "zh_html": "由于字符串对可输入的字符没有限制，提取必定会成功（不过要记住，std::cin 遇到第一个非前导空白字符时会停止提取）。输入字符串后，程序可以解析它，判断是否有效。但解析字符串并将输入转换为其他类型（例如数字）可能比较困难，因此很少使用这种方法。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 56,
+      "en_text": "Most often, we let std::cin and the extraction operator do the hard work.  Under this method, we let the user enter whatever they want, have std::cin and operator>> try to extract it, and deal with the fallout if it fails.  This is the easiest method, and the one we’ll talk more about below.",
+      "en_html": "Most often, we let std::cin and the extraction operator do the hard work.  Under this method, we let the user enter whatever they want, have std::cin and operator>> try to extract it, and deal with the fallout if it fails.  This is the easiest method, and the one we’ll talk more about below.",
+      "zh_html": "最常见的做法是让 std::cin 和提取运算符完成困难的工作。使用这种方法时，我们允许用户输入任意内容，让 std::cin 和 operator>> 尝试提取，并在失败时处理后果。这是最简单的方法，也是下面要进一步讨论的方法。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 3,
+      "en_text": "A sample program",
+      "en_html": "A sample program",
+      "zh_html": "示例程序"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Consider the following calculator program that has no error handling:",
+      "en_html": "Consider the following calculator program that has no error handling:",
+      "zh_html": "考虑下面这个没有错误处理的计算器程序："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 14,
+      "en_text": "This simple program asks the user to enter two numbers and a mathematical operator.",
+      "en_html": "This simple program asks the user to enter two numbers and a mathematical operator.",
+      "zh_html": "这个简单的程序要求用户输入两个数字和一个数学运算符。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Now, consider where invalid user input might break this program.",
+      "en_html": "Now, consider where invalid user input might break this program.",
+      "zh_html": "现在考虑无效的用户输入可能在哪些地方破坏这个程序。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 27,
+      "en_text": "First, we ask the user to enter some numbers.  What if they enter something other than a number (e.g. ‘q’)?  In this case, extraction will fail.",
+      "en_html": "First, we ask the user to enter some numbers.  What if they enter something other than a number (e.g. ‘q’)?  In this case, extraction will fail.",
+      "zh_html": "首先，我们要求用户输入数字。如果用户输入的不是数字（例如 ‘q’）呢？这种情况下提取会失败。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 44,
+      "en_text": "Second, we ask the user to enter one of four possible symbols.  What if they enter a character other than one of the symbols we’re expecting?  We’ll be able to extract the input, but we don’t currently handle what happens afterward.",
+      "en_html": "Second, we ask the user to enter one of four possible symbols.  What if they enter a character other than one of the symbols we’re expecting?  We’ll be able to extract the input, but we don’t currently handle what happens afterward.",
+      "zh_html": "其次，我们要求用户输入四个可能的符号之一。如果用户输入的字符不是我们预期的符号之一呢？我们可以提取该输入，但目前没有处理之后会发生什么。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Third, what if we ask the user to enter a symbol and they enter a string like \"*q hello\" .  Although we can extract the '*' character we need, there’s additional input left in the buffer that could cause problems down the road.",
+      "en_html": "Third, what if we ask the user to enter a symbol and they enter a string like <code>\"*q hello\"</code>.  Although we can extract the <code>'*'</code> character we need, there’s additional input left in the buffer that could cause problems down the road.",
+      "zh_html": "第三，如果我们要求用户输入一个符号，而用户输入 <code>\"*q hello\"</code> 这样的字符串呢？虽然可以提取所需的 <code>'*'</code> 字符，但缓冲区中会留下额外的输入，可能在后续造成问题。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Types of invalid text input",
+      "en_html": "Types of invalid text input",
+      "zh_html": "无效文本输入的类型"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 10,
+      "en_text": "We can generally separate input text errors into four types:",
+      "en_html": "We can generally separate input text errors into four types:",
+      "zh_html": "一般来说，可以将文本输入错误分为四种类型："
+    },
+    {
+      "id": "b32",
+      "tag": "li",
+      "words": 19,
+      "en_text": "Input extraction succeeds but the input is meaningless to the program (e.g. entering ‘k’ as your mathematical operator).",
+      "en_html": "Input extraction succeeds but the input is meaningless to the program (e.g. entering ‘k’ as your mathematical operator).",
+      "zh_html": "输入提取成功，但输入对程序没有意义（例如将 ‘k’ 作为数学运算符输入）。"
+    },
+    {
+      "id": "b33",
+      "tag": "li",
+      "words": 18,
+      "en_text": "Input extraction succeeds but the user enters additional input (e.g. entering ‘*q hello’ as your mathematical operator).",
+      "en_html": "Input extraction succeeds but the user enters additional input (e.g. entering ‘*q hello’ as your mathematical operator).",
+      "zh_html": "输入提取成功，但用户输入了额外内容（例如将 ‘*q hello’ 作为数学运算符输入）。"
+    },
+    {
+      "id": "b34",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Input extraction fails (e.g. trying to enter ‘q’ into a numeric input).",
+      "en_html": "Input extraction fails (e.g. trying to enter ‘q’ into a numeric input).",
+      "zh_html": "输入提取失败（例如尝试在数字输入中输入 ‘q’）。"
+    },
+    {
+      "id": "b35",
+      "tag": "li",
+      "words": 10,
+      "en_text": "Input extraction succeeds but the user overflows a numeric value.",
+      "en_html": "Input extraction succeeds but the user overflows a numeric value.",
+      "zh_html": "输入提取成功，但用户输入的数值发生溢出。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 34,
+      "en_text": "Thus, to make our programs robust, whenever we ask the user for input, we ideally should determine whether each of the above can possibly occur, and if so, write code to handle those cases.",
+      "en_html": "Thus, to make our programs robust, whenever we ask the user for input, we ideally should determine whether each of the above can possibly occur, and if so, write code to handle those cases.",
+      "zh_html": "因此，为了让程序健壮，每次要求用户输入时，理想情况下都应判断上述各种情况是否可能发生；如果可能，就编写代码处理。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Let’s dig into each of these cases, and how to handle them using std::cin.",
+      "en_html": "Let’s dig into each of these cases, and how to handle them using std::cin.",
+      "zh_html": "下面分别深入了解这些情况，以及如何使用 std::cin 处理它们。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Error case 1: Extraction succeeds but input is meaningless",
+      "en_html": "Error case 1: Extraction succeeds but input is meaningless",
+      "zh_html": "错误情况 1：提取成功，但输入没有意义"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 13,
+      "en_text": "This is the simplest case.  Consider the following execution of the above program:",
+      "en_html": "This is the simplest case.  Consider the following execution of the above program:",
+      "zh_html": "这是最简单的情况。考虑上面程序的以下运行过程："
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 61,
+      "en_text": "In this case, we asked the user to enter one of four symbols, but they entered ‘k’ instead.  ‘k’ is a valid character, so std::cin happily extracts it to variable op , and this gets returned to main .  But our program wasn’t expecting this to happen, so it doesn’t properly deal with this case.  As a result, it outputs:",
+      "en_html": "In this case, we asked the user to enter one of four symbols, but they entered ‘k’ instead.  ‘k’ is a valid character, so <code>std::cin</code> happily extracts it to variable <code>op</code>, and this gets returned to <code>main</code>.  But our program wasn’t expecting this to happen, so it doesn’t properly deal with this case.  As a result, it outputs:",
+      "zh_html": "在这种情况下，我们要求用户输入四个符号之一，但用户输入了 ‘k’。‘k’ 是有效字符，因此 <code>std::cin</code> 顺利地将其提取到变量 <code>op</code>，然后该值被返回给 <code>main</code>。但程序没有预料到这种情况，因此没有正确处理。结果它输出："
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 14,
+      "en_text": "The solution here is simple: do input validation.  This usually consists of 3 steps:",
+      "en_html": "The solution here is simple: do input validation.  This usually consists of 3 steps:",
+      "zh_html": "解决办法很简单：进行输入验证。这通常包含 3 个步骤："
+    },
+    {
+      "id": "b42",
+      "tag": "li",
+      "words": 11,
+      "en_text": "Check whether the user’s input was what you were expecting.",
+      "en_html": "Check whether the user’s input was what you were expecting.\n",
+      "zh_html": "检查用户输入是否符合预期。"
+    },
+    {
+      "id": "b43",
+      "tag": "li",
+      "words": 8,
+      "en_text": "If so, return the value to the caller.",
+      "en_html": "If so, return the value to the caller.\n",
+      "zh_html": "如果符合，将该值返回给调用方。"
+    },
+    {
+      "id": "b44",
+      "tag": "li",
+      "words": 13,
+      "en_text": "If not, tell the user something went wrong and have them try again.",
+      "en_html": "If not, tell the user something went wrong and have them try again.\n",
+      "zh_html": "如果不符合，告诉用户出了问题并让其重试。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Here’s an updated getOperator() function that does input validation.",
+      "en_html": "Here’s an updated getOperator() function that does input validation.",
+      "zh_html": "以下是更新后的 getOperator() 函数，它会验证输入。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 43,
+      "en_text": "As you can see, we’re using a while loop to continuously loop until the user provides valid input.  If they don’t, we ask them to try again until they either give us valid input, shutdown the program, or destroy their computer.",
+      "en_html": "As you can see, we’re using a while loop to continuously loop until the user provides valid input.  If they don’t, we ask them to try again until they either give us valid input, shutdown the program, or destroy their computer.",
+      "zh_html": "如你所见，我们使用 while 循环持续执行，直到用户提供有效输入。如果输入无效，我们就要求用户重试，直到用户提供有效输入、关闭程序，或者砸掉电脑。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Error case 2: Extraction succeeds but with extraneous input",
+      "en_html": "Error case 2: Extraction succeeds but with extraneous input",
+      "zh_html": "错误情况 2：提取成功，但有多余输入"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Consider the following execution of the above program:",
+      "en_html": "Consider the following execution of the above program:",
+      "zh_html": "考虑上面程序的以下运行过程："
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 6,
+      "en_text": "What do you think happens next?",
+      "en_html": "What do you think happens next?",
+      "zh_html": "你认为接下来会发生什么？"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 21,
+      "en_text": "The program prints the right answer, but the formatting is all messed up.  Let’s take a closer look at why.",
+      "en_html": "The program prints the right answer, but the formatting is all messed up.  Let’s take a closer look at why.",
+      "zh_html": "程序打印出了正确答案，但格式完全乱了。让我们仔细看看原因。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 79,
+      "en_text": "When the user enters 5*7 as input, that input goes into the buffer.  Then operator>> extracts the 5 to variable x, leaving *7\\n in the buffer.  Next, the program prints “Enter one of the following: +, -, *, or /:”.  However, when the extraction operator was called, it sees *7\\n waiting in the buffer to be extracted, so it uses that instead of asking the user for more input.  Consequently, it extracts the ‘*’ character, leaving 7\\n in the buffer.",
+      "en_html": "When the user enters <code>5*7</code> as input, that input goes into the buffer.  Then <code>operator&gt;&gt;</code> extracts the 5 to variable x, leaving <code>*7\\n</code> in the buffer.  Next, the program prints “Enter one of the following: +, -, *, or /:”.  However, when the extraction operator was called, it sees <code>*7\\n</code> waiting in the buffer to be extracted, so it uses that instead of asking the user for more input.  Consequently, it extracts the ‘*’ character, leaving <code>7\\n</code> in the buffer.",
+      "zh_html": "用户输入 <code>5*7</code> 时，该输入进入缓冲区。然后 <code>operator&gt;&gt;</code> 将 5 提取到变量 x 中，缓冲区中留下 <code>*7\\n</code>。接着程序打印“Enter one of the following: +, -, *, or /:”。但调用提取运算符时，它看到缓冲区中已有 <code>*7\\n</code> 等待提取，因此直接使用这些内容，而不是要求用户继续输入。于是它提取字符 ‘*’，缓冲区中留下 <code>7\\n</code>。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 47,
+      "en_text": "After asking the user to enter another decimal number, the 7 in the buffer gets extracted without asking the user.  Since the user never had an opportunity to enter additional data and hit enter (causing a newline), the output prompts all run together on the same line.",
+      "en_html": "After asking the user to enter another decimal number, the <code>7</code> in the buffer gets extracted without asking the user.  Since the user never had an opportunity to enter additional data and hit enter (causing a newline), the output prompts all run together on the same line.",
+      "zh_html": "程序提示用户输入另一个十进制数后，缓冲区中的 <code>7</code> 就被提取了，而没有等待用户输入。由于用户从未有机会输入更多数据并按下回车（产生换行符），所有输出提示都挤在同一行上。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Although the above program works, the execution is messy.  It would be better if any extraneous characters entered were simply ignored.  Fortunately, it’s easy to ignore characters:",
+      "en_html": "Although the above program works, the execution is messy.  It would be better if any extraneous characters entered were simply ignored.  Fortunately, it’s easy to ignore characters:",
+      "zh_html": "虽然上面的程序能够运行，但执行过程很混乱。如果直接忽略输入的多余字符会更好。幸运的是，忽略字符很容易："
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 78,
+      "en_text": "This call would remove up to 100 characters, but if the user entered more than 100 characters we’ll get messy output again. To ignore all characters up to the next ‘\\n’, we can pass std::numeric_limits<std::streamsize>::max() to >std::cin.ignore() . std::numeric_limits<std::streamsize>::max() returns the largest value that can be stored in a variable of type std::streamsize . Passing this value to std::cin.ignore() causes it to disable the count check.",
+      "en_html": "This call would remove up to 100 characters, but if the user entered more than 100 characters we’ll get messy output again. To ignore all characters up to the next ‘\\n’, we can pass <code>std::numeric_limits&lt;std::streamsize&gt;::max()</code> to <code>&gt;std::cin.ignore()</code>. <code>std::numeric_limits&lt;std::streamsize&gt;::max()</code> returns the largest value that can be stored in a variable of type <code>std::streamsize</code>. Passing this value to <code>std::cin.ignore()</code> causes it to disable the count check.",
+      "zh_html": "这次调用最多会移除 100 个字符，但如果用户输入超过 100 个字符，输出仍会混乱。要忽略直到下一个 ‘\\n’ 的所有字符，可以将 <code>std::numeric_limits&lt;std::streamsize&gt;::max()</code> 传给 <code>&gt;std::cin.ignore()</code>。<code>std::numeric_limits&lt;std::streamsize&gt;::max()</code> 返回 <code>std::streamsize</code> 类型变量能存储的最大值。将该值传给 <code>std::cin.ignore()</code> 会使其禁用数量检查。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 13,
+      "en_text": "To ignore everything up to and including the next ‘\\n’ character, we call",
+      "en_html": "To ignore everything up to and including the next ‘\\n’ character, we call",
+      "zh_html": "要忽略直到下一个 ‘\\n’ 字符（包括该字符）为止的所有内容，可以调用："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Because this line is quite long for what it does, it’s handy to wrap it in a function which can be called in place of std::cin.ignore() .",
+      "en_html": "Because this line is quite long for what it does, it’s handy to wrap it in a function which can be called in place of <code>std::cin.ignore()</code>.",
+      "zh_html": "由于这行代码对于其功能而言相当长，将其封装在函数中会很方便，以便调用该函数代替 <code>std::cin.ignore()</code>。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Since the last character the user entered is typically a ‘\\n’, we can tell std::cin to ignore buffered characters until it finds a newline character (which is removed as well).",
+      "en_html": "Since the last character the user entered is typically a ‘\\n’, we can tell <code>std::cin</code> to ignore buffered characters until it finds a newline character (which is removed as well).",
+      "zh_html": "由于用户输入的最后一个字符通常是 ‘\\n’，我们可以让 <code>std::cin</code> 忽略缓冲区中的字符，直到找到换行符为止（换行符也会被移除）。"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Let’s update our getDouble() function to ignore any extraneous input:",
+      "en_html": "Let’s update our getDouble() function to ignore any extraneous input:",
+      "zh_html": "让我们更新 getDouble() 函数，忽略所有多余输入："
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Now our program will work as expected, even if we enter 5*7 for the first input -- the 5 will be extracted, and the rest of the characters will be removed from the input buffer.  Since the input buffer is now empty, the user will be properly asked for input the next time an extraction operation is performed!",
+      "en_html": "Now our program will work as expected, even if we enter <code>5*7</code> for the first input -- the 5 will be extracted, and the rest of the characters will be removed from the input buffer.  Since the input buffer is now empty, the user will be properly asked for input the next time an extraction operation is performed!",
+      "zh_html": "现在，即使第一次输入 <code>5*7</code>，程序也会按预期工作：5 会被提取，其余字符则从输入缓冲区中移除。由于输入缓冲区现在为空，下次执行提取操作时会正常提示用户输入！"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 30,
+      "en_text": "In certain cases, it may be better to treat extraneous input as a failure case (rather than just ignoring it).  We can then ask the user to re-enter their input.",
+      "en_html": "In certain cases, it may be better to treat extraneous input as a failure case (rather than just ignoring it).  We can then ask the user to re-enter their input.",
+      "zh_html": "在某些情况下，将多余输入视为失败可能更好（而不是直接忽略它）。然后我们可以要求用户重新输入。"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Here’s a variation of getDouble() that asks the user to re-enter their input if there is any extraneous input entered:",
+      "en_html": "Here’s a variation of <code>getDouble()</code> that asks the user to re-enter their input if there is any extraneous input entered:",
+      "zh_html": "下面是 <code>getDouble()</code> 的一个变体：如果用户输入了任何多余内容，就要求重新输入："
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 13,
+      "en_text": "The above snippet makes use of two functions we haven’t seen before:",
+      "en_html": "The above snippet makes use of two functions we haven’t seen before:",
+      "zh_html": "上面的代码片段使用了两个我们之前没见过的函数："
+    },
+    {
+      "id": "b64",
+      "tag": "li",
+      "words": 26,
+      "en_text": "The std::cin.eof() function returns true if the last input operation (in this case the extraction to x ) reached the end of the input stream.",
+      "en_html": "The <code>std::cin.eof()</code> function returns <code>true</code> if the last input operation (in this case the extraction to <code>x</code>) reached the end of the input stream.\n",
+      "zh_html": "如果上一次输入操作（此处为向 <code>x</code> 提取）到达了输入流的末尾，<code>std::cin.eof()</code> 函数就返回 <code>true</code>。"
+    },
+    {
+      "id": "b65",
+      "tag": "li",
+      "words": 20,
+      "en_text": "The std::cin.peek() function allows us to peek at the next character in the input stream without extracting it.",
+      "en_html": "The <code>std::cin.peek()</code> function allows us to peek at the next character in the input stream without extracting it.\n",
+      "zh_html": "<code>std::cin.peek()</code> 函数允许我们查看输入流中的下一个字符，而不提取它。"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Here’s how this function works.  After the user’s input has been extracted to x , there may or may not be additional (unextracted) characters left in std::cin .",
+      "en_html": "Here’s how this function works.  After the user’s input has been extracted to <code>x</code>, there may or may not be additional (unextracted) characters left in <code>std::cin</code>.  ",
+      "zh_html": "该函数的工作方式如下：用户输入被提取到 <code>x</code> 后，<code>std::cin</code> 中可能有，也可能没有剩余的未提取字符。"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 34,
+      "en_text": "First, we call std::cin.eof() to see if the extraction to x reached the end of the input stream.  If so, then we know all characters were extracted, which is a success case.",
+      "en_html": "First, we call <code>std::cin.eof()</code> to see if the extraction to <code>x</code> reached the end of the input stream.  If so, then we know all characters were extracted, which is a success case.",
+      "zh_html": "首先调用 <code>std::cin.eof()</code>，查看向 <code>x</code> 的提取是否到达输入流末尾。如果是，我们就知道所有字符都已提取，这是成功情况。"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 66,
+      "en_text": "Otherwise, there must be additional characters still inside std::cin waiting to be extracted.  In that case, we call std::cin.peek() to peek at the next character waiting to be extracted without actually extracting it.  If that next character is a '\\n' , that means we’ve already extracted all of the characters on this line of input to x .  This is also a success case.",
+      "en_html": "Otherwise, there must be additional characters still inside <code>std::cin</code> waiting to be extracted.  In that case, we call <code>std::cin.peek()</code> to peek at the next character waiting to be extracted without actually extracting it.  If that next character is a <code>'\\n'</code>, that means we’ve already extracted all of the characters on this line of input to <code>x</code>.  This is also a success case.",
+      "zh_html": "否则，<code>std::cin</code> 中必然还有字符等待提取。此时调用 <code>std::cin.peek()</code> 查看下一个等待提取的字符，但不实际提取它。如果该字符是 <code>'\\n'</code>，说明这一行输入的所有字符都已提取到 <code>x</code>。这也是成功情况。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 49,
+      "en_text": "However, if the next character is something other than '\\n' , then the user must have entered extraneous input that wasn’t extracted to x .  That’s our failure case.  We clear out all of that extraneous input, and continue back to the top of the loop to try again.",
+      "en_html": "However, if the next character is something other than <code>'\\n'</code>, then the user must have entered extraneous input that wasn’t extracted to <code>x</code>.  That’s our failure case.  We clear out all of that extraneous input, and <code>continue</code> back to the top of the loop to try again.",
+      "zh_html": "但如果下一个字符不是 <code>'\\n'</code>，说明用户输入了未被提取到 <code>x</code> 的多余内容，这就是失败情况。我们清除所有多余输入，并使用 <code>continue</code> 返回循环顶部重试。"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 93,
+      "en_text": "If you’re having trouble deciphering how the boolean expression in hasUnextractedInput() evaluates, that’s not surprising -- boolean expressions with negations can be difficult to understand.  In such cases, using de Morgan’s law can help.  An equivalent statement is return !(std::cin.eof() || std::cin.peek() == '\\n'); .  This makes it clearer that we are testing for EOF or a newline.  If either are true, then we’ve extracted all the input.  We then apply operator! to tell us whether we haven’t extracted all the input, meaning there is still unextracted input.",
+      "en_html": "If you’re having trouble deciphering how the boolean expression in <code>hasUnextractedInput()</code> evaluates, that’s not surprising -- boolean expressions with negations can be difficult to understand.  In such cases, using de Morgan’s law can help.  An equivalent statement is <code>return !(std::cin.eof() || std::cin.peek() == '\\n');</code>.  This makes it clearer that we are testing for EOF or a newline.  If either are true, then we’ve extracted all the input.  We then apply <code>operator!</code> to tell us whether we haven’t extracted all the input, meaning there is still unextracted input.\n",
+      "zh_html": "如果你觉得难以理解 <code>hasUnextractedInput()</code> 中布尔表达式的求值过程，这并不奇怪——带否定的布尔表达式可能很难理解。在这种情况下，可以使用德摩根定律。等价的语句是 <code>return !(std::cin.eof() || std::cin.peek() == '\\n');</code>。这样更清楚地表明我们正在检查 EOF 或换行符。如果其中任意一个为真，就说明我们已提取全部输入。然后应用 <code>operator!</code> 判断是否没有提取全部输入，也就是是否仍有未提取的输入。"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Error case 3: Extraction fails",
+      "en_html": "Error case 3: Extraction fails",
+      "zh_html": "错误情况 3：提取失败"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Extraction fails when no input can be extracted to the specified variable.",
+      "en_html": "Extraction fails when no input can be extracted to the specified variable.",
+      "zh_html": "当无法将任何输入提取到指定变量时，提取就会失败。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Now consider the following execution of our updated calculator program:",
+      "en_html": "Now consider the following execution of our updated calculator program:",
+      "zh_html": "现在考虑更新后的计算器程序的以下运行过程："
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 19,
+      "en_text": "You shouldn’t be surprised that the program doesn’t perform as expected, but how it fails is interesting:",
+      "en_html": "You shouldn’t be surprised that the program doesn’t perform as expected, but how it fails is interesting:",
+      "zh_html": "程序没有按预期工作不应该让你感到意外，但它失败的方式很有意思："
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 11,
+      "en_text": "and that last line keeps printing until the program is closed.",
+      "en_html": "and that last line keeps printing until the program is closed.",
+      "zh_html": "最后一行会一直打印，直到程序关闭。"
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 21,
+      "en_text": "This looks pretty similar to the extraneous input case, but it’s a little different.  Let’s take a closer look.",
+      "en_html": "This looks pretty similar to the extraneous input case, but it’s a little different.  Let’s take a closer look.",
+      "zh_html": "这看起来与多余输入的情况很相似，但又有些不同。让我们仔细看看。"
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 60,
+      "en_text": "When the user enters ‘a’, that character is placed in the buffer.  Then operator>> tries to extract ‘a’ to variable x, which is of type double.  Since ‘a’ can’t be converted to a double, operator>> can’t do the extraction.  Two things happen at this point: ‘a’ is left in the buffer, and std::cin goes into “failure mode”.",
+      "en_html": "When the user enters ‘a’, that character is placed in the buffer.  Then operator>> tries to extract ‘a’ to variable x, which is of type double.  Since ‘a’ can’t be converted to a double, <code>operator&gt;&gt;</code> can’t do the extraction.  Two things happen at this point: ‘a’ is left in the buffer, and std::cin goes into “failure mode”.",
+      "zh_html": "用户输入 ‘a’ 时，该字符被放入缓冲区。然后 operator>> 尝试将 ‘a’ 提取到 double 类型的变量 x 中。由于 ‘a’ 无法转换为 double，<code>operator&gt;&gt;</code> 无法完成提取。此时发生了两件事：‘a’ 留在缓冲区中，std::cin 进入“失败模式”。"
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 66,
+      "en_text": "Once in “failure mode”, future requests for input extraction will silently fail.  Thus in our calculator program, the output prompts still print, but any requests for further extraction are ignored.  This means that instead waiting for us to enter an operation, the input prompt is skipped, and we get stuck in an infinite loop because there is no way to reach one of the valid cases.",
+      "en_html": "Once in “failure mode”, future requests for input extraction will silently fail.  Thus in our calculator program, the output prompts still print, but any requests for further extraction are ignored.  This means that instead waiting for us to enter an operation, the input prompt is skipped, and we get stuck in an infinite loop because there is no way to reach one of the valid cases.",
+      "zh_html": "进入“失败模式”后，后续的输入提取请求都会静默失败。因此，在计算器程序中，输出提示仍会打印，但所有进一步的提取请求都被忽略。这意味着输入提示被跳过，而不是等待我们输入运算符；由于无法进入任何有效情况，程序会陷入无限循环。"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 16,
+      "en_text": "In order to get std::cin working properly again, we typically need to do three things:",
+      "en_html": "In order to get <code>std::cin</code> working properly again, we typically need to do three things:",
+      "zh_html": "为了让 <code>std::cin</code> 再次正常工作，通常需要做三件事："
+    },
+    {
+      "id": "b80",
+      "tag": "li",
+      "words": 7,
+      "en_text": "Detect that a prior extraction has failed.",
+      "en_html": "Detect that a prior extraction has failed.\n",
+      "zh_html": "检测之前的提取是否失败。"
+    },
+    {
+      "id": "b81",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Put std::cin back in normal operation mode.",
+      "en_html": "Put <code>std::cin</code> back in normal operation mode.\n",
+      "zh_html": "让 <code>std::cin</code> 返回正常工作模式。"
+    },
+    {
+      "id": "b82",
+      "tag": "li",
+      "words": 19,
+      "en_text": "Remove the input that caused the failure (so the next extraction request doesn’t fail in an identical manner).",
+      "en_html": "Remove the input that caused the failure (so the next extraction request doesn’t fail in an identical manner).\n",
+      "zh_html": "移除导致失败的输入（使下一次提取请求不会以相同方式失败）。"
+    },
+    {
+      "id": "b83",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Here’s what that looks like:",
+      "en_html": "Here’s what that looks like:",
+      "zh_html": "具体做法如下："
+    },
+    {
+      "id": "b84",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Because std::cin has a Boolean conversion indicating whether the last input succeeded, it’s more idiomatic to write the above as following:",
+      "en_html": "Because <code>std::cin</code> has a Boolean conversion indicating whether the last input succeeded, it’s more idiomatic to write the above as following:",
+      "zh_html": "由于 <code>std::cin</code> 具有表示上次输入是否成功的布尔转换，更符合习惯的写法是："
+    },
+    {
+      "id": "b85",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 39,
+      "en_text": "Once an extraction has failed, future requests for input extraction (including calls to ignore() ) will silently fail until the clear() function is called.  Thus, after detecting a failed extraction, calling clear() is usually the first thing you should do.",
+      "en_html": "Once an extraction has failed, future requests for input extraction (including calls to <code>ignore()</code>) will silently fail until the <code>clear()</code> function is called.  Thus, after detecting a failed extraction, calling <code>clear()</code> is usually the first thing you should do.\n",
+      "zh_html": "一旦提取失败，后续所有输入提取请求（包括对 <code>ignore()</code> 的调用）都会静默失败，直到调用 <code>clear()</code>。因此，检测到提取失败后，通常首先应调用 <code>clear()</code>。"
+    },
+    {
+      "id": "b87",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Let’s integrate that into our getDouble() function:",
+      "en_html": "Let’s integrate that into our getDouble() function:",
+      "zh_html": "让我们将它整合到 getDouble() 函数中："
+    },
+    {
+      "id": "b88",
+      "tag": "p",
+      "words": 31,
+      "en_text": "For fundamental types, a failed extraction due to invalid input will cause the variable to be assigned the value 0 (or whatever value 0 converts to in the variable’s type).",
+      "en_html": "For fundamental types, a failed extraction due to invalid input will cause the variable to be assigned the value <code>0</code> (or whatever value <code>0</code> converts to in the variable’s type).",
+      "zh_html": "对于基础类型，由无效输入导致的提取失败会使变量被赋值为 <code>0</code>（或 <code>0</code> 转换为该变量类型后得到的值）。"
+    },
+    {
+      "id": "b89",
+      "tag": "p",
+      "words": 40,
+      "en_text": "It is fine to call clear() even when extraction hasn’t failed -- it won’t do anything.  In cases where we are going to call ignoreLine() regardless of whether we succeeded or failed, we can essentially combine the two cases:",
+      "en_html": "It is fine to call <code>clear()</code> even when extraction hasn’t failed -- it won’t do anything.  In cases where we are going to call <code>ignoreLine()</code> regardless of whether we succeeded or failed, we can essentially combine the two cases:",
+      "zh_html": "即使提取没有失败，调用 <code>clear()</code> 也没有问题——它不会产生影响。如果无论成功还是失败都要调用 <code>ignoreLine()</code>，基本上可以将这两种情况合并："
+    },
+    {
+      "id": "b90",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Checking for EOF",
+      "en_html": "Checking for EOF",
+      "zh_html": "检查 EOF"
+    },
+    {
+      "id": "b91",
+      "tag": "p",
+      "words": 9,
+      "en_text": "There’s another case that we need to address.",
+      "en_html": "There’s another case that we need to address.",
+      "zh_html": "还有一种情况需要处理。"
+    },
+    {
+      "id": "b92",
+      "tag": "p",
+      "words": 93,
+      "en_text": "An end-of-file (EOF) is a special error state that means “No more data available”.  This is normally generated after an input operation fails due to no data being available.  For example, if you were reading the contents of a file on disk, and then try to read in more data after you’ve already reached the end of the file, an EOF will be generated to tell you that no more data is available.  In the case of file input, this is no problem -- we can just close the file and move on.",
+      "en_html": "An end-of-file (EOF) is a special error state that means “No more data available”.  This is normally generated <strong>after</strong> an input operation fails due to no data being available.  For example, if you were reading the contents of a file on disk, and then try to read in more data after you’ve already reached the end of the file, an EOF will be generated to tell you that no more data is available.  In the case of file input, this is no problem -- we can just close the file and move on.",
+      "zh_html": "文件结束（EOF）是一种特殊错误状态，表示“没有更多可用数据”。它通常在输入操作因没有可用数据而失败<strong>之后</strong>产生。例如，如果正在读取磁盘文件的内容，在已经到达文件末尾后又尝试读取更多数据，就会产生 EOF，告知你没有更多可用数据。对于文件输入，这没有问题——关闭文件并继续即可。"
+    },
+    {
+      "id": "b93",
+      "tag": "p",
+      "words": 76,
+      "en_text": "Now consider std::cin .  If we try to extract input from std::cin and there is none, by design it won’t generate an EOF -- it will just wait for the user to enter more input.  However, std::cin can generate an EOF in certain cases -- most commonly when the user enters a special key combination for their OS.  Both Unix (via ctrl-D) and Windows (via ctrl-Z + ENTER) support entering an “EOF character” from the keyboard.",
+      "en_html": "Now consider <code>std::cin</code>.  If we try to extract input from <code>std::cin</code> and there is none, by design it won’t generate an EOF -- it will just wait for the user to enter more input.  However, <code>std::cin</code> can generate an EOF in certain cases -- most commonly when the user enters a special key combination for their OS.  Both Unix (via ctrl-D) and Windows (via ctrl-Z + ENTER) support entering an “EOF character” from the keyboard.",
+      "zh_html": "现在考虑 <code>std::cin</code>。如果尝试从 <code>std::cin</code> 提取输入但没有输入，根据设计它不会产生 EOF，而是等待用户输入更多内容。但 <code>std::cin</code> 在某些情况下可能产生 EOF，最常见的是用户输入了其操作系统的特定组合键。Unix（通过 ctrl-D）和 Windows（通过 ctrl-Z + ENTER）都支持从键盘输入“EOF 字符”。"
+    },
+    {
+      "id": "b94",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b95",
+      "tag": "p",
+      "words": 30,
+      "en_text": "In C++, EOF is an error state, not a character.  Different OSes have special character combinations that are treated as a “user-entered EOF request”.  These are sometimes called “EOF characters”.",
+      "en_html": "In C++, EOF is an error state, not a character.  Different OSes have special character combinations that are treated as a “user-entered EOF request”.  These are sometimes called “EOF characters”.\n",
+      "zh_html": "在 C++ 中，EOF 是一种错误状态，而不是字符。不同操作系统有特殊的字符组合，会被视为“用户输入的 EOF 请求”，有时称为“EOF 字符”。"
+    },
+    {
+      "id": "b96",
+      "tag": "p",
+      "words": 22,
+      "en_text": "When extracting data to std::cin and the user enters an EOF character, the behavior is OS-specific.  Here’s what typically happens:",
+      "en_html": "When extracting data to <code>std::cin</code> and the user enters an EOF character, the behavior is OS-specific.  Here’s what typically happens:",
+      "zh_html": "向 <code>std::cin</code> 提取数据时，如果用户输入 EOF 字符，具体行为取决于操作系统。通常会发生以下情况："
+    },
+    {
+      "id": "b97",
+      "tag": "li",
+      "words": 39,
+      "en_text": "If the EOF is not the first character of input: All input prior to the EOF will be flushed, and the EOF character is ignored.  On Windows, any characters entered after the EOF are ignored, except for the newline.",
+      "en_html": "If the EOF is not the first character of input: All input prior to the EOF will be flushed, and the EOF character is ignored.  On Windows, any characters entered after the EOF are ignored, except for the newline.\n",
+      "zh_html": "如果 EOF 不是输入的第一个字符：EOF 之前的所有输入都会被刷新，EOF 字符被忽略。在 Windows 上，EOF 之后输入的所有字符都会被忽略，换行符除外。"
+    },
+    {
+      "id": "b98",
+      "tag": "li",
+      "words": 23,
+      "en_text": "If the EOF is the first character entered: The EOF error will be set.  The input stream may (or may not) be disconnected.",
+      "en_html": "If the EOF is the first character entered: The EOF error will be set.  The input stream may (or may not) be disconnected.\n",
+      "zh_html": "如果 EOF 是输入的第一个字符：会设置 EOF 错误。输入流可能断开，也可能不断开。"
+    },
+    {
+      "id": "b99",
+      "tag": "p",
+      "words": 48,
+      "en_text": "Although std::cin.clear() will clear an EOF error, if the input stream is disconnected, the next input request will generate another EOF error.  This is problematic when our input is inside a while(true) loop, as we will get stuck in an infinite loop of EOF errors.",
+      "en_html": "Although <code>std::cin.clear()</code> will clear an EOF error, if the input stream is disconnected, the next input request will generate another EOF error.  This is problematic when our input is inside a <code>while(true)</code> loop, as we will get stuck in an infinite loop of EOF errors.",
+      "zh_html": "虽然 <code>std::cin.clear()</code> 会清除 EOF 错误，但如果输入流已断开，下一个输入请求又会产生 EOF 错误。当输入位于 <code>while(true)</code> 循环中时，这会导致问题：程序将陷入不断产生 EOF 错误的无限循环。"
+    },
+    {
+      "id": "b100",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Since the intent of an keyboard-entered EOF character is to terminate the input stream, the best thing to do is detect the EOF (via std::cin.eof() ) and then terminate the program.",
+      "en_html": "Since the intent of an keyboard-entered <code>EOF</code> character is to terminate the input stream, the best thing to do is detect the EOF (via <code>std::cin.eof()</code>) and then terminate the program.",
+      "zh_html": "由于从键盘输入 <code>EOF</code> 字符的意图是终止输入流，最好的做法是通过 <code>std::cin.eof()</code> 检测 EOF，然后终止程序。"
+    },
+    {
+      "id": "b101",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Because clearing a failed input stream is something we’re likely to be checking for a lot, this is a good candidate for a reusable function:",
+      "en_html": "Because clearing a failed input stream is something we’re likely to be checking for a lot, this is a good candidate for a reusable function:",
+      "zh_html": "由于我们很可能经常需要检查并清除处于失败状态的输入流，这很适合封装为可复用函数："
+    },
+    {
+      "id": "b102",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Error case 4: Extraction succeeds but the user overflows a numeric value",
+      "en_html": "Error case 4: Extraction succeeds but the user overflows a numeric value",
+      "zh_html": "错误情况 4：提取成功，但用户输入的数值溢出"
+    },
+    {
+      "id": "b103",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Consider the following simple example:",
+      "en_html": "Consider the following simple example:",
+      "zh_html": "考虑下面的简单例子："
+    },
+    {
+      "id": "b104",
+      "tag": "p",
+      "words": 15,
+      "en_text": "What happens if the user enters a number that is too large (e.g. 40000)?",
+      "en_html": "What happens if the user enters a number that is too large (e.g. 40000)?",
+      "zh_html": "如果用户输入一个过大的数字（例如 40000），会发生什么？"
+    },
+    {
+      "id": "b105",
+      "tag": "p",
+      "words": 84,
+      "en_text": "In the above case, std::cin goes immediately into “failure mode”, but also assigns the closest in-range value to the variable.  When the entered value is larger than the largest possible value for the type, the closest in-range value is the largest possible value for the type.  Consequently, x is left with the assigned value of 32767 .  Additional inputs are skipped, leaving y with the initialized value of 0 .  We can handle this kind of error in the same way as a failed extraction.",
+      "en_html": "In the above case, <code>std::cin</code> goes immediately into “failure mode”, but also assigns the closest in-range value to the variable.  When the entered value is larger than the largest possible value for the type, the closest in-range value is the largest possible value for the type.  Consequently, <code>x</code> is left with the assigned value of <code>32767</code>.  Additional inputs are skipped, leaving <code>y</code> with the initialized value of <code>0</code>.  We can handle this kind of error in the same way as a failed extraction.",
+      "zh_html": "在上述情况下，<code>std::cin</code> 会立即进入“失败模式”，但也会将范围内最接近的值赋给变量。当输入值大于该类型可能的最大值时，范围内最接近的值就是该类型的最大值。因此，<code>x</code> 被赋值为 <code>32767</code>。后续输入被跳过，<code>y</code> 保持其初始化值 <code>0</code>。我们可以用处理提取失败的相同方式处理这类错误。"
+    },
+    {
+      "id": "b106",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Putting it all together",
+      "en_html": "Putting it all together",
+      "zh_html": "综合起来"
+    },
+    {
+      "id": "b107",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Here’s our example calculator, updated with a few additional bits of error checking:",
+      "en_html": "Here’s our example calculator, updated with a few additional bits of error checking:",
+      "zh_html": "以下是示例计算器，增加了一些错误检查："
+    },
+    {
+      "id": "b108",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Conclusion",
+      "en_html": "Conclusion",
+      "zh_html": "总结"
+    },
+    {
+      "id": "b109",
+      "tag": "p",
+      "words": 23,
+      "en_text": "As you write your programs, consider how users will misuse your program, especially around text input.  For each point of text input, consider:",
+      "en_html": "As you write your programs, consider how users will misuse your program, especially around text input.  For each point of text input, consider:",
+      "zh_html": "编写程序时，考虑用户会如何误用程序，尤其是文本输入方面。对于每个文本输入点，考虑："
+    },
+    {
+      "id": "b110",
+      "tag": "li",
+      "words": 3,
+      "en_text": "Could extraction fail?",
+      "en_html": "Could extraction fail?\n",
+      "zh_html": "提取是否可能失败？"
+    },
+    {
+      "id": "b111",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Could the user enter more input than expected?",
+      "en_html": "Could the user enter more input than expected?\n",
+      "zh_html": "用户是否可能输入超出预期的内容？"
+    },
+    {
+      "id": "b112",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Could the user enter meaningless input?",
+      "en_html": "Could the user enter meaningless input?\n",
+      "zh_html": "用户是否可能输入没有意义的内容？"
+    },
+    {
+      "id": "b113",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Could the user overflow an input?",
+      "en_html": "Could the user overflow an input?\n",
+      "zh_html": "用户输入的数值是否可能溢出？"
+    },
+    {
+      "id": "b114",
+      "tag": "p",
+      "words": 16,
+      "en_text": "You can use if statements and boolean logic to test whether input is expected and meaningful.",
+      "en_html": "You can use if statements and boolean logic to test whether input is expected and meaningful.",
+      "zh_html": "可以使用 if 语句和布尔逻辑来检查输入是否符合预期且有意义。"
+    },
+    {
+      "id": "b115",
+      "tag": "p",
+      "words": 8,
+      "en_text": "The following code will clear any extraneous input:",
+      "en_html": "The following code will clear any extraneous input:",
+      "zh_html": "以下代码会清除所有多余输入："
+    },
+    {
+      "id": "b116",
+      "tag": "p",
+      "words": 16,
+      "en_text": "The following code will test for and fix failed extractions or overflow (and remove extraneous input):",
+      "en_html": "The following code will test for and fix failed extractions or overflow (and remove extraneous input):",
+      "zh_html": "以下代码会检查并修复提取失败或溢出（并移除多余输入）："
+    },
+    {
+      "id": "b117",
+      "tag": "p",
+      "words": 17,
+      "en_text": "We can test to see if there is an unextracted input (other than a newline) as follows:",
+      "en_html": "We can test to see if there is an unextracted input (other than a newline) as follows:",
+      "zh_html": "可以按如下方式检查是否存在未提取的输入（换行符除外）："
+    },
+    {
+      "id": "b118",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Finally, use loops to ask the user to re-enter input if the original input was invalid.",
+      "en_html": "Finally, use loops to ask the user to re-enter input if the original input was invalid.",
+      "zh_html": "最后，如果原始输入无效，使用循环要求用户重新输入。"
+    },
+    {
+      "id": "b119",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b120",
+      "tag": "p",
+      "words": 44,
+      "en_text": "Input validation is important and useful, but it also tends to make examples more complicated and harder to follow.  Accordingly, in future lessons, we will generally not do any kind of input validation unless it’s relevant to something we’re trying to teach.",
+      "en_html": "Input validation is important and useful, but it also tends to make examples more complicated and harder to follow.  Accordingly, in future lessons, we will generally not do any kind of input validation unless it’s relevant to something we’re trying to teach.\n",
+      "zh_html": "输入验证很重要且有用，但它也往往使示例更复杂、更难理解。因此，在后续课程中，除非与我们要讲解的内容相关，否则一般不会进行任何输入验证。"
+    },
+    {
+      "id": "b121",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b122",
+      "tag": "div",
+      "words": 5,
+      "en_text": "9.6 Assert and static_assert",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">9.6</span>Assert and static_assert\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">9.6</span>assert 与 static_assert"
+    },
+    {
+      "id": "b123",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b124",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b125",
+      "tag": "div",
+      "words": 6,
+      "en_text": "9.4 Detecting and handling errors",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">9.4</span>Detecting and handling errors\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">9.4</span>错误的检测与处理"
+    }
+  ]
+}

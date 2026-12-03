@@ -1,0 +1,76 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">A PHP script to unzip files with file overwriting</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Many web hosts use CPanel, as it offers a fairly intuitive way for people to manage their accounts.  CPanel comes with a file manager that is functional, but somewhat clunky.  Although CPanel offers a mechanism for extracting archives (.zip and .gz), this mechanism has one major downside: when extracting .zip files, currently existing files will not be overwritten.  This makes upgrading software that is distributed in .zip packages very difficult.</p>
+<p data-tx-id="b2">To work around this limitation, I wrote a PHP script that allows users to extract .zip files and overwrite current files.  It presents the user with a list of all the .zip files in the directory, and allows him/her to submit one for extraction.  The whole process is quite intuitive.  Here is what the interface looks like:</p>
+<blockquote><p data-tx-id="b3">
+Please choose a file to unzip: <br/></p><form action="" method=""><input name="file" type="radio" value="test.zip"/> test.zip<br/><input name="file" type="radio" value="test2.zip"/> test2.zip<p></p>
+<p data-tx-id="b4">Warning: Existing files will be overwritten.</p>
+<p><input type="button" value="Unzip!"/></p></form>
+<p></p></blockquote>
+<p data-tx-id="b5">The selected file is then unzipped.</p>
+<p data-tx-id="b6">To use the script, simply follow this procedure:</p>
+<ol start="1">
+<li data-tx-id="b7">Upload this script via FTP (or paste the script into a new file) in the directory that contains the .zip file to unzip.
+</li>
+<li data-tx-id="b8">Run your web browser, and point it at the script
+</li>
+<li data-tx-id="b9">Select the file to unzip, and hit the “Unzip” button.
+</li>
+</ol>
+<p data-tx-id="b10">That’s it!</p>
+<p data-tx-id="b11"><strong>Make sure you delete the script after running it, as leaving it on the machine could result in a security issue.</strong></p>
+<p data-tx-id="b12">unzip.php:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">&amp;lt;?php
+    // The unzip script
+    // Created by Alex at http://www.learncpp.com
+    //
+    // This script lists all of the .zip files in a directory
+    // and allows you to select one to unzip.  Unlike CPanel's file
+    // manager, it _will_ overwrite existing files.
+    //
+    // To use this script, FTP or paste this script into a file in the directory
+    // with the .zip you want to unzip.  Then point your web browser at this
+    // script and choose which file to unzip.
+
+    // See if there's a file parameter in the URL string
+    $file = $_GET['file'];
+
+    if (isset($file))
+    {
+       echo &amp;quot;Unzipping &amp;quot; . $file . &amp;quot;&amp;lt;br&amp;gt;&amp;quot;;
+       system('unzip -o ' . $file);
+       exit;
+    }
+
+    // create a handler to read the directory contents
+    $handler = opendir(&amp;quot;.&amp;quot;);
+
+    echo &amp;quot;Please choose a file to unzip: &amp;quot; . &amp;quot;&amp;lt;br&amp;gt;&amp;quot;;
+
+    // A blank action field posts the form to itself
+    echo '&amp;lt;FORM action=&amp;quot;&amp;quot; method=&amp;quot;get&amp;quot;&amp;gt;';
+
+    $found = FALSE; // Used to see if there were any valid files
+
+    // keep going until all files in directory have been read
+    while ($file = readdir($handler))
+    {
+        if (preg_match (&amp;quot;/.zip$/i&amp;quot;, $file))
+        {
+            echo '&amp;lt;input type=&amp;quot;radio&amp;quot; name=&amp;quot;file&amp;quot; value=' . $file . '&amp;gt; ' . $file . '&amp;lt;br&amp;gt;';
+            $found = true;
+        }
+    }
+
+    closedir($handler);
+
+    if ($found == FALSE)
+        echo &amp;quot;No files ending in .zip found&amp;lt;br&amp;gt;&amp;quot;;
+    else
+        echo '&amp;lt;br&amp;gt;Warning: Existing files will be overwritten.&amp;lt;br&amp;gt;&amp;lt;br&amp;gt;&amp;lt;INPUT type=&amp;quot;submit&amp;quot; value=&amp;quot;Unzip!&amp;quot;&amp;gt;';
+
+    echo &amp;quot;&amp;lt;/FORM&amp;gt;&amp;quot;;
+?&amp;gt;</code></pre>
+
+<!-- CONTENT END 1 -->
+</div></article>

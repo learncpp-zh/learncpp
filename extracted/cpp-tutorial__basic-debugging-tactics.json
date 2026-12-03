@@ -1,0 +1,618 @@
+{
+  "filename": "cpp-tutorial__basic-debugging-tactics.html",
+  "title": "3.4 — Basic debugging tactics",
+  "word_count": 1560,
+  "block_count": 76,
+  "translated_blocks": 76,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 5,
+      "en_text": "3.4 — Basic debugging tactics",
+      "en_html": "3.4 — Basic debugging tactics",
+      "zh_html": "3.4 — 基本调试技巧"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 47,
+      "en_text": "In the previous lesson, we explored a strategy for finding issues by running our programs and using guesswork to home in on where the problem is.  In this lesson, we’ll explore some basic tactics for actually making those guesses and collecting information to help find issues.",
+      "en_html": "In the previous lesson, we explored a strategy for finding issues by running our programs and using guesswork to home in on where the problem is.  In this lesson, we’ll explore some basic tactics for actually making those guesses and collecting information to help find issues.",
+      "zh_html": "上一节介绍了一种查找问题的策略：运行程序，通过猜测逐步缩小问题所在范围。本节将介绍一些基本技巧，帮助我们实际进行这些猜测并收集信息，从而找到问题。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Debugging tactic #1: Commenting out your code",
+      "en_html": "Debugging tactic #1: Commenting out your code",
+      "zh_html": "调试技巧 1：注释掉部分代码"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 52,
+      "en_text": "Let’s start with an easy one.  If your program is exhibiting erroneous behavior, one way to reduce the amount of code you have to search through is to comment some code out and see if the issue persists.  If the issue remains unchanged, the commented out code probably wasn’t responsible.",
+      "en_html": "Let’s start with an easy one.  If your program is exhibiting erroneous behavior, one way to reduce the amount of code you have to search through is to comment some code out and see if the issue persists.  If the issue remains unchanged, the commented out code probably wasn’t responsible.",
+      "zh_html": "先从一个简单的方法开始。如果程序表现出错误行为，一种减少待检查代码量的方法是注释掉部分代码，看看问题是否仍然存在。如果问题没有变化，被注释的代码很可能不是原因。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Consider the following code:",
+      "en_html": "Consider the following code:",
+      "zh_html": "考虑下面的代码："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 70,
+      "en_text": "Let’s say this program is supposed to print the names the user enters in alphabetical order, but its printing them in reverse alphabetical order.  Where’s the problem?  Is getNames entering the names incorrectly?  Is sortNames sorting them backwards?  Is printNames printing them backwards?  It could be any of those things.  But we might suspect doMaintenance() has nothing to do with the problem, so let’s comment it out.",
+      "en_html": "Let’s say this program is supposed to print the names the user enters in alphabetical order, but its printing them in reverse alphabetical order.  Where’s the problem?  Is <em>getNames</em> entering the names incorrectly?  Is <em>sortNames</em> sorting them backwards?  Is <em>printNames</em> printing them backwards?  It could be any of those things.  But we might suspect doMaintenance() has nothing to do with the problem, so let’s comment it out.",
+      "zh_html": "假设这个程序本应按字母顺序打印用户输入的姓名，却按字母逆序打印。问题在哪里？是 <em>getNames</em> 错误地录入了姓名？还是 <em>sortNames</em> 按逆序排序？又或者 <em>printNames</em> 按逆序打印？这些都有可能。不过我们可能怀疑 doMaintenance() 与问题无关，因此先把它注释掉。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 5,
+      "en_text": "There are three likely outcomes:",
+      "en_html": "There are three likely outcomes:",
+      "zh_html": "可能出现三种结果："
+    },
+    {
+      "id": "b7",
+      "tag": "li",
+      "words": 19,
+      "en_text": "If the problem goes away, then doMaintenance must be causing the problem, and we should focus our attention there.",
+      "en_html": "If the problem goes away, then <em>doMaintenance</em> must be causing the problem, and we should focus our attention there.\n",
+      "zh_html": "如果问题消失了，说明 <em>doMaintenance</em> 一定导致了问题，我们应该重点检查它。"
+    },
+    {
+      "id": "b8",
+      "tag": "li",
+      "words": 63,
+      "en_text": "If the problem is unchanged (which is more likely), then we can reasonably assume that doMaintenance wasn’t at fault, and we can exclude the entire function from our search for now.  This doesn’t help us understand whether the actual problem is before or after the call to doMaintenance , but it reduces the amount of code we have to subsequently look through.",
+      "en_html": "If the problem is unchanged (which is more likely), then we can reasonably assume that <em>doMaintenance</em> wasn’t at fault, and we can exclude the entire function from our search for now.  This doesn’t help us understand whether the actual problem is before or after the call to <em>doMaintenance</em>, but it reduces the amount of code we have to subsequently look through.\n",
+      "zh_html": "如果问题没有变化（这种情况更可能出现），我们就可以合理地认为 <em>doMaintenance</em> 没有问题，暂时将整个函数排除在检查范围之外。这不能帮助我们判断实际问题发生在调用 <em>doMaintenance</em> 之前还是之后，但减少了后续需要检查的代码量。"
+    },
+    {
+      "id": "b9",
+      "tag": "li",
+      "words": 64,
+      "en_text": "If commenting out doMaintenance causes the problem to morph into some other related problem (e.g. the program stops printing names), then it’s likely that doMaintenance is doing something useful that some other code is dependent on.  In this case, we probably can’t tell whether the issue is in doMaintenance or elsewhere, so we can uncomment doMaintenance and try some other approach.",
+      "en_html": "If commenting out <em>doMaintenance</em> causes the problem to morph into some other related problem (e.g. the program stops printing names), then it’s likely that <em>doMaintenance</em> is doing something useful that some other code is dependent on.  In this case, we probably can’t tell whether the issue is in <em>doMaintenance</em> or elsewhere, so we can uncomment <em>doMaintenance</em> and try some other approach.\n",
+      "zh_html": "如果注释掉 <em>doMaintenance</em> 导致问题变成另一个相关问题（例如程序不再打印姓名），那么 <em>doMaintenance</em> 很可能执行了其他代码所依赖的有用操作。此时，我们可能无法判断问题出在 <em>doMaintenance</em> 还是别处，因此可以取消对 <em>doMaintenance</em> 的注释，并尝试其他方法。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Don’t forget which functions you’ve commented out so you can uncomment them later!",
+      "en_html": "Don’t forget which functions you’ve commented out so you can uncomment them later!",
+      "zh_html": "记住哪些函数被你注释掉了，以便之后取消注释！"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 28,
+      "en_text": "After making many debugging-related changes, it’s very easy to miss undoing one or two.  If that happens, you’ll end up fixing one bug but introducing others!",
+      "en_html": "After making many debugging-related changes, it’s very easy to miss undoing one or two.  If that happens, you’ll end up fixing one bug but introducing others!",
+      "zh_html": "进行大量与调试有关的修改后，很容易忘记撤销其中一两处。如果发生这种情况，你可能修复了一个 bug，却引入了其他 bug！"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Having a good version control system is extremely useful here, as you can diff your code against the main branch to see all the debugging-related changes you’ve made (and ensure that they are reverted before you commit your change).",
+      "en_html": "Having a good version control system is extremely useful here, as you can diff your code against the main branch to see all the debugging-related changes you’ve made (and ensure that they are reverted before you commit your change).\n",
+      "zh_html": "良好的版本控制系统在这里非常有用：你可以将代码与主分支进行 diff，查看所有与调试有关的修改，并确保在提交修改前将它们还原。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 57,
+      "en_text": "An alternate approach to repeatedly adding/removing or uncommenting/commenting debug statements is to use a 3rd party library that will let you leave debug statements in your code but compile them out in release mode via a preprocessor macro. dbg is one such header-only library that exists to help facilitate this (via the DBG_MACRO_DISABLE preprocessor macro).",
+      "en_html": "An alternate approach to repeatedly adding/removing or uncommenting/commenting debug statements is to use a 3rd party library that will let you leave debug statements in your code but compile them out in release mode via a preprocessor macro.  <a href=\"https://github.com/sharkdp/dbg-macro/blob/master/dbg.h\">dbg</a> is one such header-only library that exists to help facilitate this (via the <code>DBG_MACRO_DISABLE</code> preprocessor macro).",
+      "zh_html": "反复添加、删除调试语句或对其进行注释、取消注释的另一种方法是使用第三方库：它允许你把调试语句留在代码中，并通过预处理器宏在 release 模式下不将其编译进程序。<a href=\"https://github.com/sharkdp/dbg-macro/blob/master/dbg.h\">dbg</a> 就是一个用于实现这一目的的 header-only 库，它使用 <code>DBG_MACRO_DISABLE</code> 预处理器宏。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 12,
+      "en_text": "We discuss header-only libraries in lesson 7.9 -- Inline functions and variables .",
+      "en_html": "We discuss header-only libraries in lesson <a href=\"cpp-tutorial__inline-functions-and-variables.html\">7.9 -- Inline functions and variables</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__inline-functions-and-variables.html\">7.9 节——Inline 函数和变量</a>中讨论 header-only 库。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Debugging tactic #2: Validating your code flow",
+      "en_html": "Debugging tactic #2: Validating your code flow",
+      "zh_html": "调试技巧 2：验证代码流程"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Another problem common in more complex programs is that the program is calling a function too many or too few times (including not at all).",
+      "en_html": "Another problem common in more complex programs is that the program is calling a function too many or too few times (including not at all).",
+      "zh_html": "在较复杂的程序中，另一个常见问题是调用某个函数的次数过多或过少，包括一次也没有调用。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 36,
+      "en_text": "In such cases, it can be helpful to place statements at the top of your functions to print the function’s name.  That way, when the program runs, you can see which functions are getting called.",
+      "en_html": "In such cases, it can be helpful to place statements at the top of your functions to print the function’s name.  That way, when the program runs, you can see which functions are getting called.",
+      "zh_html": "在这种情况下，在函数顶部添加打印函数名的语句可能会有帮助。这样程序运行时，你就能看到哪些函数被调用了。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 122,
+      "en_text": "When printing information for debugging purposes, use std::cerr instead of std::cout .  One reason for this is that std::cout may be buffered, which means a bit of time may pass between when you ask std::cout to output text and when it actually does.  If you output using std::cout and then your program crashes immediately afterward, std::cout may or may not have actually output yet.  This can mislead you about where the issue is.  On the other hand, std::cerr is unbuffered, which means anything you send to it will output immediately.  This helps ensure all debug output appears as soon as possible (at the cost of some performance, which we usually don’t care about when debugging).",
+      "en_html": "When printing information for debugging purposes, use <code>std::cerr</code> instead of <code>std::cout</code>.  One reason for this is that <code>std::cout</code> may be buffered, which means a bit of time may pass between when you ask <code>std::cout</code> to output text and when it actually does.  If you output using <code>std::cout</code> and then your program crashes immediately afterward, <code>std::cout</code> may or may not have actually output yet.  This can mislead you about where the issue is.  On the other hand, <code>std::cerr</code> is unbuffered, which means anything you send to it will output immediately.  This helps ensure all debug output appears as soon as possible (at the cost of some performance, which we usually don’t care about when debugging).",
+      "zh_html": "为了调试而打印信息时，请使用 <code>std::cerr</code>，而不是 <code>std::cout</code>。原因之一是 <code>std::cout</code> 可能使用缓冲，也就是说，从你要求 <code>std::cout</code> 输出文本到它实际输出之间可能存在一段延迟。如果你使用 <code>std::cout</code> 输出后程序立即崩溃，<code>std::cout</code> 可能已经输出，也可能尚未输出。这可能让你误判问题的位置。相比之下，<code>std::cerr</code> 不使用缓冲，发给它的内容会立即输出。这有助于确保所有调试输出尽快出现，代价是牺牲一些性能，但调试时通常不必在意。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Using std::cerr also helps make clear that the information being output is for an error case rather than a normal case.",
+      "en_html": "Using <code>std::cerr</code> also helps make clear that the information being output is for an error case rather than a normal case.",
+      "zh_html": "使用 <code>std::cerr</code> 也有助于表明输出的信息用于错误情况，而不是正常情况。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 19,
+      "en_text": "We discuss when to use std::cout vs std::cerr further in lesson 9.4 -- Detecting and handling errors .",
+      "en_html": "We discuss when to use <code>std::cout</code> vs <code>std::cerr</code> further in lesson <a href=\"cpp-tutorial__detecting-and-handling-errors.html\">9.4 -- Detecting and handling errors</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__detecting-and-handling-errors.html\">9.4 节——检测和处理错误</a>进一步讨论何时使用 <code>std::cout</code> 或 <code>std::cerr</code>。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Consider the following simple program that doesn’t work correctly:",
+      "en_html": "Consider the following simple program that doesn’t work correctly:",
+      "zh_html": "考虑下面这个不能正常工作的简单程序："
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 14,
+      "en_text": "You may need to disable “Treat warnings as errors” for the above to compile.",
+      "en_html": "You may need to disable “Treat warnings as errors” for the above to compile.",
+      "zh_html": "你可能需要关闭“将警告视为错误”选项，才能编译上述代码。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Although we expect this program to print the value 4 , it should print the value:",
+      "en_html": "Although we expect this program to print the value <em>4</em>, it should print the value:",
+      "zh_html": "虽然我们期望程序打印值 <em>4</em>，但它应该会打印："
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 14,
+      "en_text": "On Visual Studio (and possibly some other compilers), it may print the following instead:",
+      "en_html": "On Visual Studio (and possibly some other compilers), it may print the following instead:",
+      "zh_html": "在 Visual Studio 上（以及可能的其他一些编译器上），它可能打印："
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 33,
+      "en_text": "We discuss why some compilers print 1 vs an address (and what to do if your compiler prints 1 but you want it to print an address) in lesson 20.1 -- Function Pointers .",
+      "en_html": "We discuss why some compilers print <code>1</code> vs an address (and what to do if your compiler prints <code>1</code> but you want it to print an address) in lesson <a href=\"cpp-tutorial__function-pointers.html\">20.1 -- Function Pointers</a>.\n",
+      "zh_html": "我们在第 <a href=\"cpp-tutorial__function-pointers.html\">20.1 节——函数指针</a>讨论为什么有些编译器打印 <code>1</code> 而不是地址，以及如果编译器打印 <code>1</code> 而你希望它打印地址，该怎么做。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Let’s add some debugging statements to these functions:",
+      "en_html": "Let’s add some debugging statements to these functions:",
+      "zh_html": "让我们给这些函数添加一些调试语句："
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 22,
+      "en_text": "When adding temporary debug statements, it can be helpful to not indent them.  This makes them easier to find for removal later.",
+      "en_html": "When adding temporary debug statements, it can be helpful to not indent them.  This makes them easier to find for removal later.",
+      "zh_html": "添加临时调试语句时，不对其进行缩进可能有帮助。这样稍后更容易找到并删除它们。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 24,
+      "en_text": "If you are using clang-format to format your code, it will try to auto-indent these lines.  You can suppress the automatic formatting like this:",
+      "en_html": "If you are using clang-format to format your code, it will try to auto-indent these lines.  You can suppress the automatic formatting like this:",
+      "zh_html": "如果使用 clang-format 格式化代码，它会尝试自动缩进这些行。你可以这样禁止自动格式化："
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Now when these functions execute, they’ll output their names, indicating that they were called:",
+      "en_html": "Now when these functions execute, they’ll output their names, indicating that they were called:",
+      "zh_html": "现在这些函数执行时会输出各自的名称，表明它们被调用了："
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Now we can see that function getValue was never called.  There must be some problem with the code that calls the function.  Let’s take a closer look at that line:",
+      "en_html": "Now we can see that function <em>getValue</em> was never called.  There must be some problem with the code that calls the function.  Let’s take a closer look at that line:",
+      "zh_html": "现在可以看到函数 <em>getValue</em> 从未被调用。调用该函数的代码一定有问题，让我们仔细看看那一行："
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Oh, look, we forgot the parenthesis on the function call.  It should be:",
+      "en_html": "Oh, look, we forgot the parenthesis on the function call.  It should be:",
+      "zh_html": "看，我们忘了在函数调用后加括号。它应该是："
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 7,
+      "en_text": "This will now produce the correct output",
+      "en_html": "This will now produce the correct output",
+      "zh_html": "现在将产生正确的输出。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 8,
+      "en_text": "And we can remove the temporary debugging statements.",
+      "en_html": "And we can remove the temporary debugging statements.",
+      "zh_html": "然后我们可以删除临时调试语句。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Debugging tactic #3: Printing values",
+      "en_html": "Debugging tactic #3: Printing values",
+      "zh_html": "调试技巧 3：打印值"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 15,
+      "en_text": "With some types of bugs, the program may be calculating or passing the wrong value.",
+      "en_html": "With some types of bugs, the program may be calculating or passing the wrong value.",
+      "zh_html": "对于某些 bug，程序可能计算出或传递了错误的值。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 18,
+      "en_text": "We can also output the value of variables (including parameters) or expressions to ensure that they are correct.",
+      "en_html": "We can also output the value of variables (including parameters) or expressions to ensure that they are correct.",
+      "zh_html": "我们也可以输出变量（包括 parameter）或表达式的值，以确保它们正确。"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Consider the following program that is supposed to add two numbers but doesn’t work correctly:",
+      "en_html": "Consider the following program that is supposed to add two numbers but doesn’t work correctly:",
+      "zh_html": "考虑下面这个本应将两个数相加、却不能正常工作的程序："
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Here’s some output from this program:",
+      "en_html": "Here’s some output from this program:",
+      "zh_html": "下面是这个程序的一次输出："
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 29,
+      "en_text": "That’s not right.  Do you see the error?  Even in this short program, it can be hard to spot.  Let’s add some code to debug our values:",
+      "en_html": "That’s not right.  Do you see the error?  Even in this short program, it can be hard to spot.  Let’s add some code to debug our values:",
+      "zh_html": "这不对。你看到错误了吗？即使在这个简短的程序中，也可能很难发现。让我们添加一些代码来调试这些值："
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Here’s the above output:",
+      "en_html": "Here’s the above output:",
+      "zh_html": "上面代码的输出如下："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Variables x and y are getting the right values, but variable z isn’t.  The issue must be between those two points, which makes function add a key suspect.",
+      "en_html": "Variables <em>x</em> and <em>y</em> are getting the right values, but variable <em>z</em> isn’t.  The issue must be between those two points, which makes function <em>add</em> a key suspect.",
+      "zh_html": "变量 <em>x</em> 和 <em>y</em> 得到了正确的值，但变量 <em>z</em> 没有。问题一定出在这两个位置之间，因此函数 <em>add</em> 成了重点怀疑对象。"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Let’s modify function add:",
+      "en_html": "Let’s modify function add:",
+      "zh_html": "让我们修改函数 add："
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Now we’ll get the output:",
+      "en_html": "Now we’ll get the output:",
+      "zh_html": "现在得到的输出是："
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Variable y had value 3, but somehow our function add got the value 5 for parameter y .  We must have passed the wrong argument.  Sure enough:",
+      "en_html": "Variable <em>y</em> had value 3, but somehow our function <em>add</em> got the value 5 for parameter <em>y</em>.  We must have passed the wrong argument.  Sure enough:",
+      "zh_html": "变量 <em>y</em> 的值是 3，但函数 <em>add</em> 的参数 <em>y</em> 不知为何得到了值 5。我们一定传入了错误的实参。果然："
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 31,
+      "en_text": "There it is.  We passed the literal 5 instead of the value of variable y as an argument.  That’s an easy fix, and then we can remove the debug statements.",
+      "en_html": "There it is.  We passed the literal <em>5</em> instead of the value of variable <em>y</em> as an argument.  That’s an easy fix, and then we can remove the debug statements.",
+      "zh_html": "问题就在这里。我们传入了字面量 <em>5</em>，而不是变量 <em>y</em> 的值作为实参。这很容易修复，然后我们可以删除调试语句。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 3,
+      "en_text": "One more example",
+      "en_html": "One more example",
+      "zh_html": "再看一个例子"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 17,
+      "en_text": "This program is very similar to the prior one, but also doesn’t work like it should:",
+      "en_html": "This program is very similar to the prior one, but also doesn’t work like it should:",
+      "zh_html": "这个程序与前一个非常相似，但也没有按预期工作："
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 9,
+      "en_text": "If we run this code and see the following:",
+      "en_html": "If we run this code and see the following:",
+      "zh_html": "运行代码后，我们看到如下输出："
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Hmmm, something is wrong.  But where?",
+      "en_html": "Hmmm, something is wrong.  But where?",
+      "zh_html": "嗯，出了点问题。可是问题在哪里？"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Let’s instrument this code with some debugging:",
+      "en_html": "Let’s instrument this code with some debugging:",
+      "zh_html": "让我们给这段代码加入一些调试信息："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Now let’s run the program again with the same inputs:",
+      "en_html": "Now let’s run the program again with the same inputs:",
+      "zh_html": "现在用相同的输入再次运行程序："
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 68,
+      "en_text": "Now we can immediately see something going wrong: The user is entering the value 4 , but main’s x is getting value 3 .  Something must be going wrong between where the user enters input and where that value is assigned to main’s variable x .  Let’s make sure that the program is getting the correct value from the user by adding some debug code to function getUserInput :",
+      "en_html": "Now we can immediately see something going wrong: The user is entering the value <em>4</em>, but main’s <em>x</em> is getting value <em>3</em>.  Something must be going wrong between where the user enters input and where that value is assigned to main’s variable <em>x</em>.  Let’s make sure that the program is getting the correct value from the user by adding some debug code to function <em>getUserInput</em>:",
+      "zh_html": "现在我们可以立即看到不对劲的地方：用户输入的是 <em>4</em>，但 main 中的 <em>x</em> 得到的值却是 <em>3</em>。从用户输入到该值赋给 main 的变量 <em>x</em> 之间一定出了问题。让我们给函数 <em>getUserInput</em> 添加一些调试代码，确认程序从用户处获得了正确的值："
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 3,
+      "en_text": "And the output:",
+      "en_html": "And the output:",
+      "zh_html": "输出如下："
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 60,
+      "en_text": "With this additional line of debugging, we can see that the user input is received correctly into getUserInput’s variable x .  And yet somehow main’s variable x is getting the wrong value.  The problem must be between those two points.  The only culprit left is the return value from function getUserInput .  Let’s look at that line more closely.",
+      "en_html": "With this additional line of debugging, we can see that the user input is received correctly into getUserInput’s variable <em>x</em>.  And yet somehow main’s variable <em>x</em> is getting the wrong value.  The problem must be between those two points.  The only culprit left is the return value from function <em>getUserInput</em>.  Let’s look at that line more closely.",
+      "zh_html": "有了这一额外的调试输出，我们可以看到用户输入已被正确地存入 getUserInput 的变量 <em>x</em>。但 main 的变量 <em>x</em> 不知为何得到了错误的值。问题一定出在这两点之间。唯一剩下的嫌疑是函数 <em>getUserInput</em> 的返回值。让我们仔细看看那一行。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 65,
+      "en_text": "Hmmm, that’s odd.  What’s that -- symbol before x?  We haven’t covered that yet in these tutorials, so don’t worry if you don’t know what it means.  But even without knowing what it means, through your debugging efforts, you can be reasonably sure that this particular line is at fault -- and thus, it’s likely this -- symbol is causing the problem.",
+      "en_html": "Hmmm, that’s odd.  What’s that <code>--</code> symbol before x?  We haven’t covered that yet in these tutorials, so don’t worry if you don’t know what it means.  But even without knowing what it means, through your debugging efforts, you can be reasonably sure that this particular line is at fault -- and thus, it’s likely this <code>--</code> symbol is causing the problem.",
+      "zh_html": "嗯，真奇怪。x 前面的 <code>--</code> 符号是什么？本教程还没有介绍它，所以如果你不知道它的含义也不必担心。但即使不知道它的含义，通过调试，你也可以相当确定这一行有问题，因此 <code>--</code> 符号很可能就是问题的原因。"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Since we really want getUserInput to return just the value of x , let’s remove the -- and see what happens:",
+      "en_html": "Since we really want <em>getUserInput</em> to return just the value of <em>x</em>, let’s remove the <code>--</code> and see what happens:",
+      "zh_html": "既然我们希望 <em>getUserInput</em> 只返回 <em>x</em> 的值，就移除 <code>--</code> 看看会发生什么："
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 4,
+      "en_text": "And now the output:",
+      "en_html": "And now the output:",
+      "zh_html": "现在的输出是："
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 30,
+      "en_text": "The program is now working correctly.  Even without understanding what -- was doing, we were able to identify the specific line of code causing the issue, and then fix the issue.",
+      "en_html": "The program is now working correctly.  Even without understanding what <code>--</code> was doing, we were able to identify the specific line of code causing the issue, and then fix the issue.",
+      "zh_html": "程序现在正常工作了。即便不理解 <code>--</code> 的作用，我们仍然找出了导致问题的具体代码行，并修复了问题。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Why using printing statements to debug isn’t great",
+      "en_html": "Why using printing statements to debug isn’t great",
+      "zh_html": "为什么使用打印语句调试并不理想"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 38,
+      "en_text": "While adding debug statements to programs for diagnostic purposes is a common rudimentary technique, and a functional one (especially when a debugger is not available for some reason), it’s not that great for a number of reasons:",
+      "en_html": "While adding debug statements to programs for diagnostic purposes is a common rudimentary technique, and a functional one (especially when a debugger is not available for some reason), it’s not that great for a number of reasons:",
+      "zh_html": "虽然为了诊断而在程序中添加调试语句是一种常见、基本且有效的技术，尤其是在由于某种原因无法使用调试器时，但它并不理想，原因有以下几点："
+    },
+    {
+      "id": "b66",
+      "tag": "li",
+      "words": 5,
+      "en_text": "Debug statements clutter your code.",
+      "en_html": "Debug statements clutter your code.",
+      "zh_html": "调试语句会让代码显得杂乱。"
+    },
+    {
+      "id": "b67",
+      "tag": "li",
+      "words": 8,
+      "en_text": "Debug statements clutter the output of your program.",
+      "en_html": "Debug statements clutter the output of your program.",
+      "zh_html": "调试语句会让程序输出显得杂乱。"
+    },
+    {
+      "id": "b68",
+      "tag": "li",
+      "words": 18,
+      "en_text": "Debug statements require modification of your code to both add and to remove, which can introduce new bugs.",
+      "en_html": "Debug statements require modification of your code to both add and to remove, which can introduce new bugs.",
+      "zh_html": "添加和删除调试语句都需要修改代码，可能引入新的 bug。"
+    },
+    {
+      "id": "b69",
+      "tag": "li",
+      "words": 15,
+      "en_text": "Debug statements must be removed after you’re done with them, which makes them non-reusable.",
+      "en_html": "Debug statements must be removed after you’re done with them, which makes them non-reusable.",
+      "zh_html": "用完调试语句后必须将其删除，因此无法复用。"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 11,
+      "en_text": "We can do better.  We’ll explore how in future lessons.",
+      "en_html": "We can do better.  We’ll explore how in future lessons.",
+      "zh_html": "我们可以做得更好。后续课程将介绍具体方法。"
+    },
+    {
+      "id": "b71",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b72",
+      "tag": "div",
+      "words": 5,
+      "en_text": "3.5 More debugging tactics",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">3.5</span>More debugging tactics\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">3.5</span>更多调试技巧"
+    },
+    {
+      "id": "b73",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b74",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b75",
+      "tag": "div",
+      "words": 6,
+      "en_text": "3.3 A strategy for debugging",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">3.3</span>A strategy for debugging\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">3.3</span>调试策略"
+    }
+  ]
+}

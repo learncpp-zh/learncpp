@@ -1,0 +1,484 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">23.7 — std::initializer_list</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Consider a fixed array of integers in C++:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int array[5];</code></pre>
+<p data-tx-id="b2">If we want to initialize this array with values, we can do so directly via the initializer list syntax:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	int array[] { 5, 4, 3, 2, 1 }; // initializer list
+	for (auto i : array)
+		std::cout &lt;&lt; i &lt;&lt; ' ';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b3">This prints:</p>
+<pre>5 4 3 2 1
+</pre>
+<p data-tx-id="b4">This also works for dynamically allocated arrays:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	auto* array{ new int[5]{ 5, 4, 3, 2, 1 } }; // initializer list
+	for (int count{ 0 }; count &lt; 5; ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+	delete[] array;
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b5">In the previous lesson, we introduced the concept of container classes, and showed an example of an IntArray class that holds an array of integers:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // for assert()
+#include &lt;iostream&gt;
+ 
+class IntArray
+{
+private:
+    int m_length{};
+    int* m_data{};
+ 
+public:
+    IntArray() = default;
+ 
+    IntArray(int length)
+        : m_length{ length }
+	, m_data{ new int[static_cast&lt;std::size_t&gt;(length)] {} }
+    {
+    }
+ 
+    ~IntArray()
+    {
+        delete[] m_data;
+        // we don't need to set m_data to null or m_length to 0 here, since the object will be destroyed immediately after this function anyway
+    }
+ 
+    int&amp; operator[](int index)
+    {
+        assert(index &gt;= 0 &amp;&amp; index &lt; m_length);
+        return m_data[index];
+    }
+ 
+    int getLength() const { return m_length; }
+};
+
+int main()
+{
+	// What happens if we try to use an initializer list with this container class?
+	IntArray array { 5, 4, 3, 2, 1 }; // this line doesn't compile
+	for (int count{ 0 }; count &lt; 5; ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b6">This code won’t compile, because the IntArray class doesn’t have a constructor that knows what to do with an initializer list.  As a result, we’re left initializing our array elements individually:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+	IntArray array(5);
+	array[0] = 5;
+	array[1] = 4;
+	array[2] = 3;
+	array[3] = 2;
+	array[4] = 1;
+
+	for (int count{ 0 }; count &lt; 5; ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b7">That’s not so great.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" style="clear: both">Class initialization using std::initializer_list</p>
+<p data-tx-id="b9">When a compiler sees an initializer list, it automatically converts it into an object of type std::initializer_list.  Therefore, if we create a constructor that takes a std::initializer_list parameter, we can create objects using the initializer list as an input.</p>
+<p data-tx-id="b10">std::initializer_list lives in the <code>&lt;initializer_list&gt;</code> header.</p>
+<p data-tx-id="b11">There are a few things to know about std::initializer_list.  Much like std::array or std::vector, you have to tell std::initializer_list what type of data the list holds using angled brackets, unless you initialize the std::initializer_list right away.  Therefore, you’ll almost never see a plain std::initializer_list.  Instead, you’ll see something like <code>std::initializer_list&lt;int&gt;</code> or <code>std::initializer_list&lt;std::string&gt;</code>.</p>
+<p data-tx-id="b12">Second, std::initializer_list has a (misnamed) size() function which returns the number of elements in the list.  This is useful when we need to know the length of the list passed in.</p>
+<p data-tx-id="b13">Third, std::initializer_list is often passed by value.  Much like std::string_view, std::initializer_list is a view.  Copying a std::initializer_list does not copy the elements in the list.</p>
+<p data-tx-id="b14">Let’s take a look at updating our IntArray class with a constructor that takes a std::initializer_list.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::copy
+#include &lt;cassert&gt; // for assert()
+#include &lt;initializer_list&gt; // for std::initializer_list
+#include &lt;iostream&gt;
+
+class IntArray
+{
+private:
+	int m_length {};
+	int* m_data{};
+
+public:
+	IntArray() = default;
+
+	IntArray(int length)
+		: m_length{ length }
+		, m_data{ new int[static_cast&lt;std::size_t&gt;(length)] {} }
+	{
+
+	}
+
+	IntArray(std::initializer_list&lt;int&gt; list) // allow IntArray to be initialized via list initialization
+		: IntArray(static_cast&lt;int&gt;(list.size())) // use delegating constructor to set up initial array
+	{
+		// Now initialize our array from the list
+		std::copy(list.begin(), list.end(), m_data);
+	}
+
+	~IntArray()
+	{
+		delete[] m_data;
+		// we don't need to set m_data to null or m_length to 0 here, since the object will be destroyed immediately after this function anyway
+	}
+
+	IntArray(const IntArray&amp;) = delete; // to avoid shallow copies
+	IntArray&amp; operator=(const IntArray&amp; list) = delete; // to avoid shallow copies
+
+	int&amp; operator[](int index)
+	{
+		assert(index &gt;= 0 &amp;&amp; index &lt; m_length);
+		return m_data[index];
+	}
+
+	int getLength() const { return m_length; }
+};
+
+int main()
+{
+	IntArray array{ 5, 4, 3, 2, 1 }; // initializer list
+	for (int count{ 0 }; count &lt; array.getLength(); ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b15">This produces the expected result:</p>
+<pre>5 4 3 2 1
+</pre>
+<p data-tx-id="b16">It works!  Now, let’s explore this in more detail.</p>
+<p data-tx-id="b17">Here’s our IntArray constructor that takes a <code>std::initializer_list&lt;int&gt;</code>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	IntArray(std::initializer_list&lt;int&gt; list) // allow IntArray to be initialized via list initialization
+		: IntArray(static_cast&lt;int&gt;(list.size())) // use delegating constructor to set up initial array
+	{
+		// Now initialize our array from the list
+		std::copy(list.begin(), list.end(), m_data);
+	}</code></pre>
+<p data-tx-id="b18">On line 1: As noted above, we have to use angled brackets to denote what type of element we expect inside the list.  In this case, because this is an IntArray, we’d expect the list to be filled with int.  Note that we don’t pass the list by const reference. Much like std::string_view, std::initializer_list is very lightweight and copies tend to be cheaper than an indirection.</p>
+<p data-tx-id="b19">On line 2: We delegate allocating memory for the IntArray to the other constructor via a delegating constructor (to reduce redundant code).  This other constructor needs to know the length of the array, so we pass it list.size(), which contains the number of elements in the list.  Note that list.size() returns a size_t (which is unsigned) so we need to cast to a signed int here.</p>
+<p data-tx-id="b20">The body of the constructor is reserved for copying the elements from the list into our IntArray class.  The easiest way to do this is to use <code>std::copy()</code>, which lives in the &lt;algorithm&gt; header.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b21" style="clear: both">Accessing elements of a std::initializer_list</p>
+<p data-tx-id="b22">In some cases, you may want access to each element of the std:initializer_list before copying that element into the internal array (e.g. to sanity check values, or modify those values somehow).</p>
+<p data-tx-id="b23">For some inexplicable reason, std::initializer_list does not provide access to the elements of the list via subscripting (operator[]).  The omission has been noted many times to the standards committee and never addressed.</p>
+<p data-tx-id="b24">However, there are a number of easy workarounds:</p>
+<ol start="1">
+<li data-tx-id="b25">You can use a range-based for loop to iterate over the elements of the list.
+</li>
+<li data-tx-id="b26">Another way is to use the <code>begin()</code> member function to get an iterator to the <code>std::initializer_list</code>.  Because this iterator is a random-access iterator, the iterators can be indexed:
+</li>
+</ol>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	IntArray(std::initializer_list&lt;int&gt; list) // allow IntArray to be initialized via list initialization
+		: IntArray(static_cast&lt;int&gt;(list.size())) // use delegating constructor to set up initial array
+	{
+		// Now initialize our array from the list
+		for (std::size_t count{}; count &lt; list.size(); ++count)
+		{
+			m_data[count] = list.begin()[count];
+		}
+	}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b27" style="clear: both">List initialization prefers list constructors over non-list constructors</p>
+<p data-tx-id="b28">Non-empty initializer lists will always favor a matching initializer_list constructor over other potentially matching constructors.  Consider:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">IntArray a1(5);   // uses IntArray(int), allocates an array of size 5
+IntArray a2{ 5 }; // uses IntArray&lt;std::initializer_list&lt;int&gt;, allocates array of size 1</code></pre>
+<p data-tx-id="b29">The <code>a1</code> case uses direct initialization (which doesn’t consider list constructors), so this definition will call <code>IntArray(int)</code>, allocating an array of size 5.</p>
+<p data-tx-id="b30">The <code>a2</code> case uses list initialization (which favors list constructors).  Both <code>IntArray(int)</code> and <code>IntArray(std::initializer_list&lt;int&gt;)</code> are possible matches here, but since list constructors are favored, <code>IntArray(std::initializer_list&lt;int&gt;)</code> will be called, allocating an array of size 1 (with that element having value 5)</p>
+<p data-tx-id="b31">This is why our delegating constructor above uses direct initialization when delegating:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	IntArray(std::initializer_list&lt;int&gt; list)
+		: IntArray(static_cast&lt;int&gt;(list.size())) // uses direct init</code></pre>
+<p data-tx-id="b32">That ensures we delegate to the <code>IntArray(int)</code> version.  If we had delegated using list initialization instead, the constructor would try to delegate to itself, which will cause a compile error.</p>
+<p data-tx-id="b33">The same happens to std::vector and other container classes that have both a list constructor and a constructor with a similar type of parameter</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector&lt;int&gt; array(5); // Calls std::vector::vector(std::vector::size_type), 5 value-initialized elements: 0 0 0 0 0
+std::vector&lt;int&gt; array{ 5 }; // Calls std::vector::vector(std::initializer_list&lt;int&gt;), 1 element: 5</code></pre>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">Key insight</p>
+<p data-tx-id="b35">List initialization favors matching list constructors over matching non-list constructors.
+</p></div>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">Best practice</p>
+<p data-tx-id="b37">When initializing a container that has a list constructor:</p>
+<ul>
+<li data-tx-id="b38">Use brace initialization when intending to call the list constructor (e.g. because your initializers are element values)
+</li>
+<li data-tx-id="b39">Use direct initialization when intending to call a non-list constructor (e.g. because your initializers are not element values).
+</li>
+</ul>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b40" style="clear: both">Adding list constructors to an existing class is dangerous</p>
+<p data-tx-id="b41">Because list initialization favors list constructors, adding a list constructor to an existing class that did not previously have one can cause existing programs to silently change behavior.</p>
+<p data-tx-id="b42">Consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;initializer_list&gt; // for std::initializer_list
+#include &lt;iostream&gt;
+
+class Foo
+{
+public:
+	Foo(int, int)
+	{
+		std::cout &lt;&lt; "Foo(int, int)" &lt;&lt; '\n';
+	}
+};
+
+int main()
+{
+	Foo f1{ 1, 2 }; // calls Foo(int, int)
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b43">This prints:</p>
+<pre>Foo(int, int)
+</pre>
+<p data-tx-id="b44">Now let’s add a list constructor to this class:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;initializer_list&gt; // for std::initializer_list
+#include &lt;iostream&gt;
+
+class Foo
+{
+public:
+	Foo(int, int)
+	{
+		std::cout &lt;&lt; "Foo(int, int)" &lt;&lt; '\n';
+	}
+
+	// We've added a list constructor
+	Foo(std::initializer_list&lt;int&gt;)
+	{
+		std::cout &lt;&lt; "Foo(std::initializer_list&lt;int&gt;)" &lt;&lt; '\n';
+	}
+
+};
+
+int main()
+{
+	// note that the following statement has not changed
+	Foo f1{ 1, 2 }; // now calls Foo(std::initializer_list&lt;int&gt;)
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b45">Although we’ve made no other changes to the program, this program now prints:</p>
+<pre>Foo(std::initializer_list&lt;int&gt;)
+</pre>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b46">Warning</p>
+<p data-tx-id="b47">Adding a list constructor to an existing class that did not have one may break existing programs.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b48" style="clear: both">Class assignment using std::initializer_list</p>
+<p data-tx-id="b49">You can also use std::initializer_list to assign new values to a class by overloading the assignment operator to take a std::initializer_list parameter.  This works analogously to the above.  We’ll show an example of how to do this in the quiz solution below.</p>
+<p data-tx-id="b50">Note that if you implement a constructor that takes a std::initializer_list, you should ensure you do at least one of the following:</p>
+<ol>
+<li data-tx-id="b51">Provide an overloaded list assignment operator</li>
+<li data-tx-id="b52">Provide a proper deep-copying copy assignment operator</li>
+<li data-tx-id="b53">Delete the copy assignment operator</li>
+</ol>
+<p data-tx-id="b54">Here’s why: consider the following class (which doesn’t have any of these things), along with a list assignment statement:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::copy()
+#include &lt;cassert&gt;   // for assert()
+#include &lt;initializer_list&gt; // for std::initializer_list
+#include &lt;iostream&gt;
+
+class IntArray
+{
+private:
+	int m_length{};
+	int* m_data{};
+
+public:
+	IntArray() = default;
+
+	IntArray(int length)
+		: m_length{ length }
+		, m_data{ new int[static_cast&lt;std::size_t&gt;(length)] {} }
+	{
+
+	}
+
+	IntArray(std::initializer_list&lt;int&gt; list) // allow IntArray to be initialized via list initialization
+		: IntArray(static_cast&lt;int&gt;(list.size())) // use delegating constructor to set up initial array
+	{
+		// Now initialize our array from the list
+		std::copy(list.begin(), list.end(), m_data);
+	}
+
+	~IntArray()
+	{
+		delete[] m_data;
+	}
+
+//	IntArray(const IntArray&amp;) = delete; // to avoid shallow copies
+//	IntArray&amp; operator=(const IntArray&amp; list) = delete; // to avoid shallow copies
+
+	int&amp; operator[](int index)
+	{
+		assert(index &gt;= 0 &amp;&amp; index &lt; m_length);
+		return m_data[index];
+	}
+
+	int getLength() const { return m_length; }
+};
+
+int main()
+{
+	IntArray array{};
+	array = { 1, 3, 5, 7, 9, 11 }; // Here's our list assignment statement
+
+	for (int count{ 0 }; count &lt; array.getLength(); ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' '; // undefined behavior
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b55">First, the compiler will note that an assignment function taking a std::initializer_list doesn’t exist.  Next it will look for other assignment functions it could use, and discover the implicitly provided copy assignment operator.  However, this function can only be used if it can convert the initializer list into an IntArray.  Because { 1, 3, 5, 7, 9, 11 } is a std::initializer_list, the compiler will use the list constructor to convert the initializer list into a temporary IntArray.  Then it will call the implicit assignment operator, which will shallow copy the temporary IntArray into our array object.</p>
+<p data-tx-id="b56">At this point, both the temporary IntArray’s m_data and array-&gt;m_data point to the same address (due to the shallow copy).  You can already see where this is going.</p>
+<p data-tx-id="b57">At the end of the assignment statement, the temporary IntArray is destroyed.  That calls the destructor, which deletes the temporary IntArray’s m_data.  This leaves array-&gt;m_data as a dangling pointer.  When you try to use array-&gt;m_data for any purpose (including when array goes out of scope and the destructor goes to delete m_data), you’ll get undefined behavior.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">Best practice</p>
+<p data-tx-id="b59">If you provide list construction, it’s a good idea to provide list assignment as well.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b60" style="clear: both">Summary</p>
+<p data-tx-id="b61">Implementing a constructor that takes a std::initializer_list parameter allows us to use list initialization with our custom classes.  We can also use std::initializer_list to implement other functions that need to use an initializer list, such as an assignment operator.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b62" style="clear: both">Quiz time</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b63">Question #1</p>
+<p data-tx-id="b64">
+Using the IntArray class above, implement an overloaded assignment operator that takes an initializer list.</p>
+<p data-tx-id="b65">The following code should run:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+	IntArray array { 5, 4, 3, 2, 1 }; // initializer list
+	for (int count{ 0 }; count &lt; array.getLength(); ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+
+	std::cout &lt;&lt; '\n';
+
+	array = { 1, 3, 5, 7, 9, 11 };
+
+	for (int count{ 0 }; count &lt; array.getLength(); ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+
+	std::cout &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b66">This should print:</p>
+<pre>5 4 3 2 1 
+1 3 5 7 9 11
+</pre>
+<p data-tx-id="b67"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::copy()
+#include &lt;cassert&gt;   // for assert()
+#include &lt;initializer_list&gt; // for std::initializer_list
+#include &lt;iostream&gt;
+
+class IntArray
+{
+private:
+	int m_length {};
+	int* m_data {};
+
+public:
+	IntArray() = default;
+
+	IntArray(int length)
+		: m_length{ length }
+		, m_data{ new int[static_cast&lt;std::size_t&gt;(length)] {} }
+	{
+
+	}
+
+	IntArray(std::initializer_list&lt;int&gt; list) : // allow IntArray to be initialized via list initialization
+		IntArray(static_cast&lt;int&gt;(list.size())) // use delegating constructor to set up initial array
+	{
+		// Now initialize our array from the list
+		std::copy(list.begin(), list.end(), m_data);
+	}
+
+	~IntArray()
+	{
+		delete[] m_data;
+		// we don't need to set m_data to null or m_length to 0 here, since the object will be destroyed immediately after this function anyway
+	}
+
+	IntArray(const IntArray&amp;) = delete; // to avoid shallow copies
+	IntArray&amp; operator=(const IntArray&amp; list) = delete; // to avoid shallow copies
+
+	IntArray&amp; operator=(std::initializer_list&lt;int&gt; list)
+	{
+		// If the new list is a different size, reallocate it
+		int length { static_cast&lt;int&gt;(list.size()) };
+		if (length != m_length)
+		{
+			delete[] m_data;
+			m_length = length;
+			m_data = new int[list.size()]{};
+		}
+
+		// Now initialize our array from the list
+		std::copy(list.begin(), list.end(), m_data);
+
+		return *this;
+	}
+
+	int&amp; operator[](int index)
+	{
+		assert(index &gt;= 0 &amp;&amp; index &lt; m_length);
+		return m_data[index];
+	}
+
+	int getLength() const { return m_length; }
+};
+
+int main()
+{
+	IntArray array { 5, 4, 3, 2, 1 }; // initializer list
+	for (int count{ 0 }; count &lt; array.getLength(); ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+
+	std::cout &lt;&lt; '\n';
+
+	array = { 1, 3, 5, 7, 9, 11 };
+
+	for (int count{ 0 }; count &lt; array.getLength(); ++count)
+		std::cout &lt;&lt; array[count] &lt;&lt; ' ';
+
+	std::cout &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-23-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b68">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b69">
+<span class="nav-button-lesson-number">23.x</span>Chapter 23 summary and quiz
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b70">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__container-classes.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b71">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b72">
+<span class="nav-button-lesson-number">23.6</span>Container classes
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

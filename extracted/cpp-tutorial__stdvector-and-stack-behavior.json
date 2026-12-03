@@ -1,0 +1,1074 @@
+{
+  "filename": "cpp-tutorial__stdvector-and-stack-behavior.html",
+  "title": "16.11 — std::vector and stack behavior",
+  "word_count": 2450,
+  "block_count": 133,
+  "translated_blocks": 133,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 7,
+      "en_text": "16.11 — std::vector and stack behavior",
+      "en_html": "16.11 — std::vector and stack behavior",
+      "zh_html": "16.11 — std::vector 与栈的行为"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 67,
+      "en_text": "Consider the case where you are writing a program where the user will enter a list of values (such as a bunch of test scores).  In this case, the number of values that they will be entering is not known at compile time, and could vary every time they run the program.  You will be storing these values in a std::vector for display and/or processing.",
+      "en_html": "Consider the case where you are writing a program where the user will enter a list of values (such as a bunch of test scores).  In this case, the number of values that they will be entering is not known at compile time, and could vary every time they run the program.  You will be storing these values in a <code>std::vector</code> for display and/or processing.",
+      "zh_html": "假设你正在编写一个程序，用户会输入一组值，例如许多考试成绩。在这种情况下，用户将输入多少个值在编译时未知，而且每次运行程序时都可能不同。你会将这些值保存在 <code>std::vector</code> 中，以供显示和／或处理。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Based on what we’ve discussed so far, there are a few ways in which you might approach this:",
+      "en_html": "Based on what we’ve discussed so far, there are a few ways in which you might approach this:",
+      "zh_html": "根据目前讨论的内容，有几种可能的处理方法："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 28,
+      "en_text": "First, you could ask the user how many entries they have, create a vector with that length, and then ask the user to enter that number of values.",
+      "en_html": "First, you could ask the user how many entries they have, create a vector with that length, and then ask the user to enter that number of values.",
+      "zh_html": "首先，可以询问用户有多少条数据，创建相应 length 的 vector，然后要求用户输入这么多值。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 62,
+      "en_text": "This isn’t a bad approach, but it requires the user to know exactly how many entries they have ahead of time, and to not have made a mistake in counting.  Manually counting more than ten or twenty items can be tedious -- and why ask the user to count the number of values entered when we should be doing that for them?",
+      "en_html": "This isn’t a bad approach, but it requires the user to know exactly how many entries they have ahead of time, and to not have made a mistake in counting.  Manually counting more than ten or twenty items can be tedious -- and why ask the user to count the number of values entered when we should be doing that for them?",
+      "zh_html": "这不是个坏方法，但要求用户事先准确知道数据条数，且计数不能出错。手动数十几个或几十个项目可能很繁琐；既然应该由程序为用户计数，为什么还要让用户自己数输入的值呢？"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 81,
+      "en_text": "Alternatively, we could just assume the user won’t want to enter more than some number of values (e.g. 30), and create (or resize) a vector with that many elements.  Then we can ask the user to enter data until they are done (or until they reach 30 entered values).  Because the length of a vector is meant to be the number of used elements, we can then resize the vector to the number of values the user actually entered.",
+      "en_html": "Alternatively, we could just assume the user won’t want to enter more than some number of values (e.g. 30), and create (or resize) a vector with that many elements.  Then we can ask the user to enter data until they are done (or until they reach 30 entered values).  Because the length of a vector is meant to be the number of used elements, we can then resize the vector to the number of values the user actually entered.",
+      "zh_html": "另一种做法是，假设用户输入的值不会超过某个数量（例如 30 个），创建或调整一个具有这么多元素的 vector。然后要求用户输入数据，直到用户结束或输入达到 30 个值。由于 vector 的 length 应表示使用中的元素数量，我们可以随后将 vector 的大小调整为用户实际输入的值的数量。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 39,
+      "en_text": "The downside of this approach is that the user is limited to entering 30 values, and we have no idea if that is too many or too few.  If the user wants to enter more values, well, too bad.",
+      "en_html": "The downside of this approach is that the user is limited to entering 30 values, and we have no idea if that is too many or too few.  If the user wants to enter more values, well, too bad.",
+      "zh_html": "这种方法的缺点是用户最多只能输入 30 个值，而我们不知道这个限制太多还是太少。如果用户想输入更多值，那就没办法了。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 57,
+      "en_text": "We could address that problem by adding some logic to resize the vector larger whenever the user reaches the maximum number of values.  But this means we’re now having to mix array size management with our program logic, and that is going to increase the complexity of our program significantly (which will inevitably lead to bugs).",
+      "en_html": "We could address that problem by adding some logic to resize the vector larger whenever the user reaches the maximum number of values.  But this means we’re now having to mix array size management with our program logic, and that is going to increase the complexity of our program significantly (which will inevitably lead to bugs).",
+      "zh_html": "我们可以增加一些逻辑，在用户输入达到最大数量时扩大 vector。但这意味着要将 array 大小管理混入程序逻辑，程序的复杂度会显著增加，并不可避免地带来 bug。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 50,
+      "en_text": "The real problem here is that we’re trying to guess how many elements the user may enter, so we can manage the size of the vector appropriately.  For situations where the number of elements to be entered is truly not known ahead of time, there is a better approach.",
+      "en_html": "The real problem here is that we’re trying to guess how many elements the user may enter, so we can manage the size of the vector appropriately.  For situations where the number of elements to be entered is truly not known ahead of time, there is a better approach.",
+      "zh_html": "真正的问题在于，我们正试图猜测用户可能输入多少个元素，以便适当地管理 vector 大小。对于事先确实不知道输入元素数量的情况，有更好的方法。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 11,
+      "en_text": "But before we can get there, we need to sidebar briefly.",
+      "en_html": "But before we can get there, we need to sidebar briefly.",
+      "zh_html": "不过在介绍它之前，我们需要先简短地岔开一下话题。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 4,
+      "en_text": "What is a stack?",
+      "en_html": "What is a stack?",
+      "zh_html": "什么是 stack？"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 48,
+      "en_text": "Analogy time!  Consider a stack of plates in a cafeteria.  For some unknown reason, these plates are extra heavy and can only be lifted one at a time.  Because the plates are stacked and heavy, you can only modify the stack of plates in one of two ways:",
+      "en_html": "Analogy time!  Consider a stack of plates in a cafeteria.  For some unknown reason, these plates are extra heavy and can only be lifted one at a time.  Because the plates are stacked and heavy, you can only modify the stack of plates in one of two ways:",
+      "zh_html": "来打个比方！想象食堂里一摞盘子。由于某种未知原因，这些盘子特别重，一次只能拿起一个。因为盘子堆叠且很重，你只能通过两种方式改变这一摞盘子："
+    },
+    {
+      "id": "b12",
+      "tag": "li",
+      "words": 16,
+      "en_text": "Put a new plate on top of the stack (hiding the plate underneath, if it exists)",
+      "en_html": "Put a new plate on top of the stack (hiding the plate underneath, if it exists)\n",
+      "zh_html": "将新盘子放在最上面，遮住下面的盘子（如果有）。"
+    },
+    {
+      "id": "b13",
+      "tag": "li",
+      "words": 14,
+      "en_text": "Remove the top plate from the stack (exposing the plate underneath, if it exists)",
+      "en_html": "Remove the top plate from the stack (exposing the plate underneath, if it exists)\n",
+      "zh_html": "取走最上面的盘子，露出下面的盘子（如果有）。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Adding or removing a plate from the middle or bottom of the stack is not allowed, as that would require lifting more than one plate at a time.",
+      "en_html": "Adding or removing a plate from the middle or bottom of the stack is not allowed, as that would require lifting more than one plate at a time.",
+      "zh_html": "不能从中间或底部添加、移除盘子，因为那需要一次拿起多个盘子。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 35,
+      "en_text": "The order in which items are added to and removed from a stack can be described as last-in, first-out (LIFO) .  The last plate added onto the stack will be the first plate that is removed.",
+      "en_html": "The order in which items are added to and removed from a stack can be described as <strong>last-in, first-out (LIFO)</strong>.  The last plate added onto the stack will be the first plate that is removed.",
+      "zh_html": "物品加入和移出 stack 的顺序可以描述为 <strong>last-in, first-out（LIFO，后进先出）</strong>。最后放上去的盘子会最先被取走。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Stacks in programming",
+      "en_html": "Stacks in programming",
+      "zh_html": "编程中的 stack"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 32,
+      "en_text": "In programming, a stack is a container data type where the insertion and removal of elements occurs in a LIFO manner.  This is commonly implemented via two operations named push and pop :",
+      "en_html": "In programming, a <strong>stack</strong> is a container data type where the insertion and removal of elements occurs in a LIFO manner.  This is commonly implemented via two operations named <strong>push</strong> and <strong>pop</strong>:",
+      "zh_html": "在编程中，<strong>stack</strong> 是一种以 LIFO 方式插入和移除元素的容器数据类型。这通常通过两个名为 <strong>push</strong> 和 <strong>pop</strong> 的操作实现："
+    },
+    {
+      "id": "b18",
+      "tag": "th",
+      "words": 2,
+      "en_text": "Operation Name",
+      "en_html": " Operation Name ",
+      "zh_html": "操作名称"
+    },
+    {
+      "id": "b19",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Behavior",
+      "en_html": " Behavior ",
+      "zh_html": "行为"
+    },
+    {
+      "id": "b20",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Required?",
+      "en_html": " Required? ",
+      "zh_html": "必需？"
+    },
+    {
+      "id": "b21",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Notes",
+      "en_html": " Notes ",
+      "zh_html": "说明"
+    },
+    {
+      "id": "b22",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Push",
+      "en_html": " Push ",
+      "zh_html": "Push"
+    },
+    {
+      "id": "b23",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Put new element on top of stack",
+      "en_html": " Put new element on top of stack ",
+      "zh_html": "将新元素放在 stack 顶部"
+    },
+    {
+      "id": "b24",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Yes",
+      "en_html": " Yes ",
+      "zh_html": "是"
+    },
+    {
+      "id": "b25",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Pop",
+      "en_html": " Pop ",
+      "zh_html": "Pop"
+    },
+    {
+      "id": "b26",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Remove the top element from the stack",
+      "en_html": " Remove the top element from the stack ",
+      "zh_html": "移除 stack 顶部的元素"
+    },
+    {
+      "id": "b27",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Yes",
+      "en_html": " Yes ",
+      "zh_html": "是"
+    },
+    {
+      "id": "b28",
+      "tag": "td",
+      "words": 7,
+      "en_text": "May return the removed element or void",
+      "en_html": " May return the removed element or void ",
+      "zh_html": "可返回被移除的元素或 void"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Many stack implementations optionally support other useful operations as well:",
+      "en_html": "Many stack implementations optionally support other useful operations as well:",
+      "zh_html": "许多 stack 实现还选择支持其他有用的操作："
+    },
+    {
+      "id": "b30",
+      "tag": "th",
+      "words": 2,
+      "en_text": "Operation Name",
+      "en_html": " Operation Name ",
+      "zh_html": "操作名称"
+    },
+    {
+      "id": "b31",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Behavior",
+      "en_html": " Behavior ",
+      "zh_html": "行为"
+    },
+    {
+      "id": "b32",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Required?",
+      "en_html": " Required? ",
+      "zh_html": "必需？"
+    },
+    {
+      "id": "b33",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Notes",
+      "en_html": " Notes ",
+      "zh_html": "说明"
+    },
+    {
+      "id": "b34",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Top or Peek",
+      "en_html": " Top or Peek ",
+      "zh_html": "Top 或 Peek"
+    },
+    {
+      "id": "b35",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Get the top element on the stack",
+      "en_html": " Get the top element on the stack ",
+      "zh_html": "获取 stack 顶部的元素"
+    },
+    {
+      "id": "b36",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Optional",
+      "en_html": " Optional ",
+      "zh_html": "可选"
+    },
+    {
+      "id": "b37",
+      "tag": "td",
+      "words": 4,
+      "en_text": "Does not remove item",
+      "en_html": " Does not remove item ",
+      "zh_html": "不移除该项"
+    },
+    {
+      "id": "b38",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Empty",
+      "en_html": " Empty ",
+      "zh_html": "Empty"
+    },
+    {
+      "id": "b39",
+      "tag": "td",
+      "words": 6,
+      "en_text": "Determine if stack has no elements",
+      "en_html": " Determine if stack has no elements ",
+      "zh_html": "判断 stack 是否没有元素"
+    },
+    {
+      "id": "b40",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Optional",
+      "en_html": " Optional ",
+      "zh_html": "可选"
+    },
+    {
+      "id": "b41",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Size",
+      "en_html": " Size ",
+      "zh_html": "Size"
+    },
+    {
+      "id": "b42",
+      "tag": "td",
+      "words": 9,
+      "en_text": "Count of how many elements are on the stack",
+      "en_html": " Count of how many elements are on the stack ",
+      "zh_html": "Stack 中的元素数量"
+    },
+    {
+      "id": "b43",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Optional",
+      "en_html": " Optional ",
+      "zh_html": "可选"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 110,
+      "en_text": "Stacks are common in programming.  In lesson 3.9 -- Using an integrated debugger: The call stack , we discussed the call stack, which keeps track of which functions have been called.  The call stack is… a stack!  (I know, that reveal was a letdown).  When a function is called, an entry with information about that function is added to the top of the call stack.  When the function returns, the entry containing information about that function is removed from the top of the call stack.  In this way, the top of the call stack always represents the currently executing function, and each subsequent entry represents the function that was previously executing.",
+      "en_html": "Stacks are common in programming.  In lesson <a href=\"cpp-tutorial__using-an-integrated-debugger-the-call-stack.html\">3.9 -- Using an integrated debugger: The call stack</a>, we discussed the call stack, which keeps track of which functions have been called.  The call stack is… a stack!  (I know, that reveal was a letdown).  When a function is called, an entry with information about that function is added to the top of the call stack.  When the function returns, the entry containing information about that function is removed from the top of the call stack.  In this way, the top of the call stack always represents the currently executing function, and each subsequent entry represents the function that was previously executing.",
+      "zh_html": "Stack 在编程中很常见。在 <a href=\"cpp-tutorial__using-an-integrated-debugger-the-call-stack.html\">3.9 — 使用集成调试器：call stack</a> 中，我们讨论了记录已调用函数的 call stack。Call stack 就是……一个 stack！（我知道，这个揭晓有点令人失望。）调用函数时，包含该函数信息的条目会被加入 call stack 顶部；函数返回时，包含该函数信息的条目会从 call stack 顶部移除。这样，call stack 顶部始终代表当前正在执行的函数，往下的每个条目则代表之前执行的函数。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 16,
+      "en_text": "For example, here’s a short sequence showing how pushing and popping on a stack works:",
+      "en_html": "For example, here’s a short sequence showing how pushing and popping on a stack works:",
+      "zh_html": "例如，下面这个简短序列展示了 stack 上的 push 和 pop 如何工作："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Stacks in C++",
+      "en_html": "Stacks in C++",
+      "zh_html": "C++ 中的 stack"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 54,
+      "en_text": "In some languages, a stack is implemented as its own discrete container type (separate from other containers).  However, this can be quite limiting.  Consider the case where we want to print all the values in a stack without modifying the stack.  A pure stack interface does not provide a direct method to do this.",
+      "en_html": "In some languages, a stack is implemented as its own discrete container type (separate from other containers).  However, this can be quite limiting.  Consider the case where we want to print all the values in a stack without modifying the stack.  A pure stack interface does not provide a direct method to do this.",
+      "zh_html": "在一些语言中，stack 被实现为独立于其他容器的单独容器类型，但这可能相当受限。想象我们希望在不修改 stack 的情况下打印其中所有值，纯 stack 接口无法直接做到这一点。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 52,
+      "en_text": "In C++, stack-like operations were instead added (as member functions) to the existing standard library container classes that support efficient insertion and removal of elements at one end ( std::vector , std::deque and std::list ).  This allows any of these containers to be used as stacks in addition to their native capabilities.",
+      "en_html": "In C++, stack-like operations were instead added (as member functions) to the existing standard library container classes that support efficient insertion and removal of elements at one end (<code>std::vector</code>, <code>std::deque</code> and <code>std::list</code>).  This allows any of these containers to be used as stacks in addition to their native capabilities.",
+      "zh_html": "在 C++ 中，类似 stack 的操作被作为成员函数添加到已有的标准库容器 class 中，这些 class 支持在一端高效插入和移除元素：<code>std::vector</code>、<code>std::deque</code> 和 <code>std::list</code>。这使它们除了原有功能外，也都可以作为 stack 使用。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 101,
+      "en_text": "The stack of plates analogy is a good one, but we can make a better analogy that will help us understand how a stack can be implemented using an array.  Instead of a stack of plates that can vary in the number of plates it is currently holding, consider a column of mailboxes, all stacked on top of each other.  Each mailbox can only hold one item, and all mailboxes start out empty.  Each mailbox is nailed to the mailbox below it, and the top of the column is covered in poisonous spikes, so no new mailboxes can be inserted anywhere.",
+      "en_html": "The stack of plates analogy is a good one, but we can make a better analogy that will help us understand how a stack can be implemented using an array.  Instead of a stack of plates that can vary in the number of plates it is currently holding, consider a column of mailboxes, all stacked on top of each other.  Each mailbox can only hold one item, and all mailboxes start out empty.  Each mailbox is nailed to the mailbox below it, and the top of the column is covered in poisonous spikes, so no new mailboxes can be inserted anywhere.",
+      "zh_html": "一摞盘子的比喻很好，但我们可以使用更好的比喻，帮助理解如何用 array 实现 stack。不再想象盘子数量可变的一摞盘子，而是想象一列上下堆叠的邮箱。每个邮箱只能放一件物品，且所有邮箱最初都是空的。每个邮箱都钉在下方的邮箱上，而顶部布满有毒尖刺，因此无法在任何位置插入新邮箱。"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 16,
+      "en_text": "If we can’t change the number of mailboxes, how do we get a stack-like behavior?",
+      "en_html": "If we can’t change the number of mailboxes, how do we get a stack-like behavior?",
+      "zh_html": "如果不能改变邮箱数量，如何实现类似 stack 的行为？"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 43,
+      "en_text": "First, we use a marker (like a post-it note) to keep track of where the top of the stack is -- this will always be the lowest empty mailbox.  At the start, the stack is empty, so the marker goes on the bottom mailbox.",
+      "en_html": "First, we use a marker (like a post-it note) to keep track of where the top of the stack is -- this will always be the lowest empty mailbox.  At the start, the stack is empty, so the marker goes on the bottom mailbox.",
+      "zh_html": "首先，我们使用一个标记（例如便利贴）记录 stack 顶部的位置，它始终是最下面的空邮箱。一开始 stack 为空，因此将标记放在最底部的邮箱上。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 68,
+      "en_text": "When we push an item onto our mailbox stack, we put it in the mailbox that is marked (which is the lowest empty mailbox), and move the marker up one mailbox.  When we pop an item off the stack, we move the marker down one mailbox (so it’s pointed at the top non-empty mailbox) and remove the item from that mailbox so that it is now empty.",
+      "en_html": "When we push an item onto our mailbox stack, we put it in the mailbox that is marked (which is the lowest empty mailbox), and move the marker up one mailbox.  When we pop an item off the stack, we move the marker down one mailbox (so it’s pointed at the top non-empty mailbox) and remove the item from that mailbox so that it is now empty.",
+      "zh_html": "向邮箱 stack push 一件物品时，将它放入被标记的邮箱（最下面的空邮箱），并将标记向上移动一个邮箱。从 stack pop 一件物品时，将标记向下移动一个邮箱，使它指向最上面的非空邮箱，然后取出其中物品，使该邮箱变空。"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Items below the marker are considered “on the stack”.  Items at or above the marker are not on the stack.",
+      "en_html": "Items below the marker are considered “on the stack”.  Items at or above the marker are not on the stack.",
+      "zh_html": "标记下方的物品被视为“在 stack 上”，标记所在位置及其上方的物品则不在 stack 上。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Now, call the marker length , and the number of mailboxes capacity …",
+      "en_html": "Now, call the marker <code>length</code>, and the number of mailboxes <code>capacity</code>…\n",
+      "zh_html": "现在，把标记称为 <code>length</code>，把邮箱数量称为 <code>capacity</code>……"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 38,
+      "en_text": "In the rest of this lesson, we’ll examine how the stack interface of std::vector works, and then we’ll conclude by showing how it helps us solve the challenge introduced at the top of the lesson.",
+      "en_html": "In the rest of this lesson, we’ll examine how the stack interface of <code>std::vector</code> works, and then we’ll conclude by showing how it helps us solve the challenge introduced at the top of the lesson.",
+      "zh_html": "在本节剩余部分，我们将研究 <code>std::vector</code> 的 stack 接口如何工作，最后展示它如何帮助解决本节开头提出的问题。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Stack behavior with std::vector",
+      "en_html": "Stack behavior with <code>std::vector</code>",
+      "zh_html": "<code>std::vector</code> 的 stack 行为"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Stack behavior in std::vector is implemented via the following member functions:",
+      "en_html": "Stack behavior in <code>std::vector</code> is implemented via the following member functions:",
+      "zh_html": "<code>std::vector</code> 中的 stack 行为通过以下成员函数实现："
+    },
+    {
+      "id": "b59",
+      "tag": "th",
+      "words": 2,
+      "en_text": "Function Name",
+      "en_html": " Function Name ",
+      "zh_html": "函数名称"
+    },
+    {
+      "id": "b60",
+      "tag": "th",
+      "words": 2,
+      "en_text": "Stack Operation",
+      "en_html": " Stack Operation ",
+      "zh_html": "Stack 操作"
+    },
+    {
+      "id": "b61",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Behavior",
+      "en_html": " Behavior ",
+      "zh_html": "行为"
+    },
+    {
+      "id": "b62",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Notes",
+      "en_html": " Notes ",
+      "zh_html": "说明"
+    },
+    {
+      "id": "b63",
+      "tag": "td",
+      "words": 1,
+      "en_text": "push_back()",
+      "en_html": " push_back() ",
+      "zh_html": "push_back()"
+    },
+    {
+      "id": "b64",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Push",
+      "en_html": " Push ",
+      "zh_html": "Push"
+    },
+    {
+      "id": "b65",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Put new element on top of stack",
+      "en_html": " Put new element on top of stack ",
+      "zh_html": "将新元素放在 stack 顶部"
+    },
+    {
+      "id": "b66",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Adds the element to end of vector",
+      "en_html": " Adds the element to end of vector ",
+      "zh_html": "将元素添加到 vector 末尾"
+    },
+    {
+      "id": "b67",
+      "tag": "td",
+      "words": 1,
+      "en_text": "pop_back()",
+      "en_html": " pop_back() ",
+      "zh_html": "pop_back()"
+    },
+    {
+      "id": "b68",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Pop",
+      "en_html": " Pop ",
+      "zh_html": "Pop"
+    },
+    {
+      "id": "b69",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Remove the top element from the stack",
+      "en_html": " Remove the top element from the stack ",
+      "zh_html": "移除 stack 顶部的元素"
+    },
+    {
+      "id": "b70",
+      "tag": "td",
+      "words": 8,
+      "en_text": "Returns void, removes element at end of vector",
+      "en_html": " Returns void, removes element at end of vector ",
+      "zh_html": "返回 void，移除 vector 末尾的元素"
+    },
+    {
+      "id": "b71",
+      "tag": "td",
+      "words": 1,
+      "en_text": "back()",
+      "en_html": " back() ",
+      "zh_html": "back()"
+    },
+    {
+      "id": "b72",
+      "tag": "td",
+      "words": 3,
+      "en_text": "Top or Peek",
+      "en_html": " Top or Peek ",
+      "zh_html": "Top 或 Peek"
+    },
+    {
+      "id": "b73",
+      "tag": "td",
+      "words": 7,
+      "en_text": "Get the top element on the stack",
+      "en_html": " Get the top element on the stack ",
+      "zh_html": "获取 stack 顶部的元素"
+    },
+    {
+      "id": "b74",
+      "tag": "td",
+      "words": 4,
+      "en_text": "Does not remove item",
+      "en_html": " Does not remove item ",
+      "zh_html": "不移除该项"
+    },
+    {
+      "id": "b75",
+      "tag": "td",
+      "words": 1,
+      "en_text": "emplace_back()",
+      "en_html": " emplace_back() ",
+      "zh_html": "emplace_back()"
+    },
+    {
+      "id": "b76",
+      "tag": "td",
+      "words": 1,
+      "en_text": "Push",
+      "en_html": " Push ",
+      "zh_html": "Push"
+    },
+    {
+      "id": "b77",
+      "tag": "td",
+      "words": 11,
+      "en_text": "Alternate form of push_back() that can be more efficient (see below)",
+      "en_html": " Alternate form of push_back() that can be more efficient (see below) ",
+      "zh_html": "push_back() 的另一种形式，可能更高效（见下文）"
+    },
+    {
+      "id": "b78",
+      "tag": "td",
+      "words": 6,
+      "en_text": "Adds element to end of vector",
+      "en_html": " Adds element to end of vector ",
+      "zh_html": "将元素添加到 vector 末尾"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Let’s take a look at an example that uses some of these functions:",
+      "en_html": "Let’s take a look at an example that uses some of these functions:",
+      "zh_html": "来看一个使用其中一些函数的例子："
+    },
+    {
+      "id": "b80",
+      "tag": "p",
+      "words": 6,
+      "en_text": "On GCC or Clang, this prints:",
+      "en_html": "On GCC or Clang, this prints:",
+      "zh_html": "在 GCC 或 Clang 上，输出如下："
+    },
+    {
+      "id": "b81",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Remember, length is the number of elements in the vector, which in this case, is the number of elements on our stack.",
+      "en_html": "Remember, length is the number of elements in the vector, which in this case, is the number of elements on our stack.",
+      "zh_html": "记住，length 是 vector 中的元素数量；在这里，也就是 stack 上的元素数量。"
+    },
+    {
+      "id": "b82",
+      "tag": "p",
+      "words": 37,
+      "en_text": "Unlike the subscript operator operator[] or the at() member function, push_back() (and emplace_back() ) will increment the length of the vector, and will cause a reallocation to occur if the capacity is not sufficient to insert the value.",
+      "en_html": "Unlike the subscript operator <code>operator[]</code> or the <code>at()</code> member function, <code>push_back()</code> (and <code>emplace_back()</code>) will increment the length of the vector, and will cause a reallocation to occur if the capacity is not sufficient to insert the value.",
+      "zh_html": "与下标 operator <code>operator[]</code> 或 <code>at()</code> 成员函数不同，<code>push_back()</code>（和 <code>emplace_back()</code>）会增加 vector 的 length；如果容量不足以插入该值，还会触发 reallocation。"
+    },
+    {
+      "id": "b83",
+      "tag": "p",
+      "words": 24,
+      "en_text": "In the example above, the vector gets reallocated 3 times (from a capacity of 0 to 1, 1 to 2, and 2 to 4).",
+      "en_html": "In the example above, the vector gets reallocated 3 times (from a capacity of 0 to 1, 1 to 2, and 2 to 4).",
+      "zh_html": "在上例中，vector 重新分配了 3 次：容量从 0 到 1、从 1 到 2，以及从 2 到 4。"
+    },
+    {
+      "id": "b84",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b85",
+      "tag": "p",
+      "words": 28,
+      "en_text": "push_back() and emplace_back() will increment the length of a std::vector , and will cause a reallocation to occur if the capacity is not sufficient to insert the value.",
+      "en_html": "<code>push_back()</code> and <code>emplace_back()</code> will increment the length of a <code>std::vector</code>, and will cause a reallocation to occur if the capacity is not sufficient to insert the value.\n",
+      "zh_html": "<code>push_back()</code> 和 <code>emplace_back()</code> 会增加 <code>std::vector</code> 的 length；如果容量不足以插入该值，还会触发 reallocation。"
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Extra capacity from pushing",
+      "en_html": "Extra capacity from pushing",
+      "zh_html": "Push 时产生的额外容量"
+    },
+    {
+      "id": "b87",
+      "tag": "p",
+      "words": 60,
+      "en_text": "In the above output, note that when the last of the three reallocations occurred, the capacity jumped from 2 to 4 (even though we were only pushing one element).  When pushing triggers a reallocation, std::vector will typically allocate some extra capacity to allow additional elements to be added without triggering another reallocation the next time an element is added.",
+      "en_html": "In the above output, note that when the last of the three reallocations occurred, the capacity jumped from 2 to 4 (even though we were only pushing one element).  When pushing triggers a reallocation, <code>std::vector</code> will typically allocate some extra capacity to allow additional elements to be added without triggering another reallocation the next time an element is added.",
+      "zh_html": "在上面的输出中，注意第三次也是最后一次 reallocation 发生时，容量从 2 跳到了 4，尽管我们只 push 了一个元素。当 push 触发 reallocation 时，<code>std::vector</code> 通常会额外分配一些容量，使之后可以添加更多元素，而不必在下一次添加时再次触发 reallocation。"
+    },
+    {
+      "id": "b88",
+      "tag": "p",
+      "words": 24,
+      "en_text": "How much extra capacity is allocated is left up to the compiler’s implementation of std::vector , and different compilers typically do different things:",
+      "en_html": "How much extra capacity is allocated is left up to the compiler’s implementation of <code>std::vector</code>, and different compilers typically do different things:",
+      "zh_html": "额外分配多少容量由编译器对 <code>std::vector</code> 的实现决定，不同编译器通常采用不同做法："
+    },
+    {
+      "id": "b89",
+      "tag": "li",
+      "words": 21,
+      "en_text": "GCC and Clang doubles the current capacity.  When the last resize is triggered, the capacity is doubled from 2 to 4.",
+      "en_html": "GCC and Clang doubles the current capacity.  When the last resize is triggered, the capacity is doubled from 2 to 4.\n",
+      "zh_html": "GCC 和 Clang 将当前容量翻倍。最后一次调整大小时，容量从 2 翻倍为 4。"
+    },
+    {
+      "id": "b90",
+      "tag": "li",
+      "words": 24,
+      "en_text": "Visual Studio 2022 multiplies the current capacity by 1.5.  When the last resize is triggered, the capacity is changed from 2 to 3.",
+      "en_html": "Visual Studio 2022 multiplies the current capacity by 1.5.  When the last resize is triggered, the capacity is changed from 2 to 3.\n",
+      "zh_html": "Visual Studio 2022 将当前容量乘以 1.5。最后一次调整大小时，容量从 2 改为 3。"
+    },
+    {
+      "id": "b91",
+      "tag": "p",
+      "words": 19,
+      "en_text": "As a result, the prior program may have a slightly different output depending on what compiler you are using.",
+      "en_html": "As a result, the prior program may have a slightly different output depending on what compiler you are using.",
+      "zh_html": "因此，之前程序的输出可能因使用的编译器不同而略有不同。"
+    },
+    {
+      "id": "b92",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Resizing a vector doesn’t work with stack behavior",
+      "en_html": "Resizing a vector doesn’t work with stack behavior",
+      "zh_html": "调整 vector 大小不适合 stack 行为"
+    },
+    {
+      "id": "b93",
+      "tag": "p",
+      "words": 52,
+      "en_text": "Reallocating a vector is computationally expensive (proportional to the length of the vector), so we want to avoid reallocations when reasonable to do so.  In the example above, we could avoid the vector being reallocated 3 times if we manually resized the vector to capacity 3 at the start of the program.",
+      "en_html": "Reallocating a vector is computationally expensive (proportional to the length of the vector), so we want to avoid reallocations when reasonable to do so.  In the example above, we could avoid the vector being reallocated 3 times if we manually resized the vector to capacity 3 at the start of the program.",
+      "zh_html": "重新分配 vector 的计算开销很大，与 vector length 成正比，因此在合理情况下应避免 reallocation。上例中，如果在程序开始时手动将 vector 大小调整为容量 3，就可以避免 vector 被重新分配 3 次。"
+    },
+    {
+      "id": "b94",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Let’s look at what happens if we change line 18 in the above example to the following:",
+      "en_html": "Let’s look at what happens if we change line 18 in the above example to the following:",
+      "zh_html": "让我们看看将上例第 18 行改为下面这样时会发生什么："
+    },
+    {
+      "id": "b95",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Now when we run the program again, we get the following output:",
+      "en_html": "Now when we run the program again, we get the following output:",
+      "zh_html": "现在再次运行程序，得到以下输出："
+    },
+    {
+      "id": "b96",
+      "tag": "p",
+      "words": 92,
+      "en_text": "That’s not right -- somehow we have a bunch of 0 values at the start of our stack!  The issue here is that parenthesis initialization (to set the initial size of the vector) and the resize() function set both the capacity AND the length.  Our vector is starting with a capacity of 3 (which is what we wanted), but the length is also being set to 3.  So our vector is starting with 3 elements having value 0.  The elements we push on later are pushed on top of these initial elements.",
+      "en_html": "That’s not right -- somehow we have a bunch of <code>0</code> values at the start of our stack!  The issue here is that parenthesis initialization (to set the initial size of the vector) and the <code>resize()</code> function set both the capacity AND the length.  Our vector is starting with a capacity of 3 (which is what we wanted), but the length is also being set to 3.  So our vector is starting with 3 elements having value 0.  The elements we push on later are pushed on top of these initial elements.",
+      "zh_html": "这不对——我们的 stack 开头不知怎么多出了一堆 <code>0</code>！问题在于，圆括号初始化（用于设置 vector 的初始 size）和 <code>resize()</code> 函数同时设置容量和 length。Vector 开始时的容量是我们想要的 3，但 length 也被设置为 3。因此 vector 一开始就有 3 个值为 0 的元素，之后 push 的元素会放在这些初始元素上面。"
+    },
+    {
+      "id": "b97",
+      "tag": "p",
+      "words": 48,
+      "en_text": "The resize() member function changing the length of the vector is fine when we’re intending to use subscripts to access elements (since our indices need to be less than the length to be valid), but it causes problems when we’re using the vector as a stack.",
+      "en_html": "The <code>resize()</code> member function changing the length of the vector is fine when we’re intending to use subscripts to access elements (since our indices need to be less than the length to be valid), but it causes problems when we’re using the vector as a stack.",
+      "zh_html": "打算通过下标访问元素时，<code>resize()</code> 成员函数改变 vector 的 length 没有问题，因为 index 必须小于 length 才有效；但把 vector 用作 stack 时，这会导致问题。"
+    },
+    {
+      "id": "b98",
+      "tag": "p",
+      "words": 31,
+      "en_text": "What we really want is some way to change the capacity (to avoid future reallocations) without changing the length (which has the side effect of adding new elements to our stack).",
+      "en_html": "What we really want is some way to change the capacity (to avoid future reallocations) without changing the length (which has the side effect of adding new elements to our stack).",
+      "zh_html": "我们真正需要的是一种改变容量以避免后续 reallocation、却不改变 length 的方法；改变 length 会产生向 stack 添加新元素的副作用。"
+    },
+    {
+      "id": "b99",
+      "tag": "p",
+      "words": 11,
+      "en_text": "The reserve() member function changes the capacity (but not the length)",
+      "en_html": "The <code>reserve()</code> member function changes the capacity (but not the length)",
+      "zh_html": "<code>reserve()</code> 成员函数改变容量，但不改变 length"
+    },
+    {
+      "id": "b100",
+      "tag": "p",
+      "words": 17,
+      "en_text": "The reserve() member function can be used to reallocate a std::vector without changing the current length.",
+      "en_html": "The <code>reserve()</code> member function can be used to reallocate a <code>std::vector</code> without changing the current length.",
+      "zh_html": "可以使用 <code>reserve()</code> 成员函数对 <code>std::vector</code> 重新分配空间，而不改变当前 length。"
+    },
+    {
+      "id": "b101",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Here’s the same example as before, but with an added call to reserve() to set the capacity:",
+      "en_html": "Here’s the same example as before, but with an added call to <code>reserve()</code> to set the capacity:",
+      "zh_html": "下面是与之前相同的例子，但增加了对 <code>reserve()</code> 的调用来设置容量："
+    },
+    {
+      "id": "b102",
+      "tag": "p",
+      "words": 7,
+      "en_text": "On the author’s machine, this prints:",
+      "en_html": "On the author’s machine, this prints:",
+      "zh_html": "在作者的机器上，输出如下："
+    },
+    {
+      "id": "b103",
+      "tag": "p",
+      "words": 38,
+      "en_text": "You can see that calling reserve(6) changed the capacity to 6, but did not affect the length.  No more reallocations occur because the std::vector is large enough to accommodate all of the elements we are pushing.",
+      "en_html": "You can see that calling <code>reserve(6)</code> changed the capacity to 6, but did not affect the length.  No more reallocations occur because the std::vector is large enough to accommodate all of the elements we are pushing.",
+      "zh_html": "可以看到，调用 <code>reserve(6)</code> 将容量改为 6，但没有影响 length。由于 std::vector 足够大，能够容纳我们 push 的所有元素，因此不再发生 reallocation。"
+    },
+    {
+      "id": "b104",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b105",
+      "tag": "p",
+      "words": 25,
+      "en_text": "The resize() member function changes the length of the vector, and the capacity (if necessary). The reserve() member function changes just the capacity (if necessary)",
+      "en_html": "The <code>resize()</code> member function changes the length of the vector, and the capacity (if necessary).<br/>\nThe <code>reserve()</code> member function changes just the capacity (if necessary)\n",
+      "zh_html": "<code>resize()</code> 成员函数会改变 vector 的 length，并在必要时改变容量。<br/><code>reserve()</code> 成员函数只在必要时改变容量。"
+    },
+    {
+      "id": "b106",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b107",
+      "tag": "p",
+      "words": 50,
+      "en_text": "To increase the number of elements in a std::vector : Use resize() when accessing a vector via indexing.  This changes the length of the vector so your indices will be valid. Use reserve() when accessing a vector using stack operations.  This adds capacity without changing the length of the vector.",
+      "en_html": "To increase the number of elements in a <code>std::vector</code>:<br/>\nUse <code>resize()</code> when accessing a vector via indexing.  This changes the length of the vector so your indices will be valid.<br/>\nUse <code>reserve()</code> when accessing a vector using stack operations.  This adds capacity without changing the length of the vector.\n",
+      "zh_html": "要增加 <code>std::vector</code> 中的元素数量：<br/>通过索引访问 vector 时使用 <code>resize()</code>。它会改变 vector 的 length，使 index 有效。<br/>通过 stack 操作访问 vector 时使用 <code>reserve()</code>。它增加容量，但不改变 vector 的 length。"
+    },
+    {
+      "id": "b108",
+      "tag": "p",
+      "words": 3,
+      "en_text": "push_back() vs emplace_back()",
+      "en_html": "<a name=\"push_vs_emplace\"></a><code>push_back()</code> vs <code>emplace_back()</code> <a href=\"#push_vs_emplace\"><i class=\"fa fa-link\" style=\"font-size: 0.8em;\"></i></a>",
+      "zh_html": "<a name=\"push_vs_emplace\"></a><code>push_back()</code> 与 <code>emplace_back()</code> <a href=\"#push_vs_emplace\"><i class=\"fa fa-link\" style=\"font-size: 0.8em;\"></i></a>"
+    },
+    {
+      "id": "b109",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Both push_back() and emplace_back() push an element onto the stack.  If the object to be pushed already exists, push_back() and emplace_back() are equivalent, and push_back() should be preferred.",
+      "en_html": "Both <code>push_back()</code> and <code>emplace_back()</code> push an element onto the stack.  If the object to be pushed already exists, <code>push_back()</code> and <code>emplace_back()</code> are equivalent, and <code>push_back()</code> should be preferred.",
+      "zh_html": "<code>push_back()</code> 和 <code>emplace_back()</code> 都会将一个元素 push 到 stack 上。如果要 push 的对象已经存在，<code>push_back()</code> 和 <code>emplace_back()</code> 等价，应优先使用 <code>push_back()</code>。"
+    },
+    {
+      "id": "b110",
+      "tag": "p",
+      "words": 33,
+      "en_text": "However, in cases where we are creating a temporary object (of the same type as the vector’s element) for the purpose of pushing it onto the vector, emplace_back() can be more efficient:",
+      "en_html": "However, in cases where we are creating a temporary object (of the same type as the vector’s element) for the purpose of pushing it onto the vector, <code>emplace_back()</code> can be more efficient:",
+      "zh_html": "不过，如果为了将对象 push 到 vector 而创建一个与 vector 元素同类型的 temporary 对象，<code>emplace_back()</code> 可能更高效："
+    },
+    {
+      "id": "b111",
+      "tag": "p",
+      "words": 47,
+      "en_text": "In the above example, we have a vector of Foo objects.  With push_back({ \"a\", 2 }) , we’re creating and initializing a temporary Foo object, which then gets copied into the vector.  For expensive to copy types (like std::string ) this copy can result in a performance hit.",
+      "en_html": "In the above example, we have a vector of <code>Foo</code> objects.  With <code>push_back({ \"a\", 2 })</code>, we’re creating and initializing a temporary <code>Foo</code> object, which then gets copied into the vector.  For expensive to copy types (like <code>std::string</code>) this copy can result in a performance hit.",
+      "zh_html": "在上例中，我们有一个 <code>Foo</code> 对象的 vector。使用 <code>push_back({ \"a\", 2 })</code> 时，我们创建并初始化一个 temporary <code>Foo</code> 对象，然后将其复制到 vector。对于复制开销大的类型（例如 <code>std::string</code>），这种复制可能带来性能损失。"
+    },
+    {
+      "id": "b112",
+      "tag": "p",
+      "words": 63,
+      "en_text": "With emplace_back() , we don’t need to create a temporary object to pass.  Instead, we pass the arguments that would be used to create the temporary object, and emplace_back() forwards them (using a feature called perfect forwarding) to the vector, where they are used to create and initialize the object inside the vector.  This avoids a copy that would have otherwise been made.",
+      "en_html": "With <code>emplace_back()</code>, we don’t need to create a temporary object to pass.  Instead, we pass the arguments that would be used to create the temporary object, and <code>emplace_back()</code> forwards them (using a feature called perfect forwarding) to the vector, where they are used to create and initialize the object inside the vector.  This avoids a copy that would have otherwise been made.",
+      "zh_html": "使用 <code>emplace_back()</code> 时，不需要创建 temporary 对象传入。相反，我们传入用于创建 temporary 对象的实参，<code>emplace_back()</code> 将它们通过称为 perfect forwarding 的特性转发给 vector，用于在 vector 内创建和初始化对象。这样可以避免原本需要的一次复制。"
+    },
+    {
+      "id": "b113",
+      "tag": "p",
+      "words": 35,
+      "en_text": "Of note, push_back() won’t use explicit constructors, whereas emplace_back() will.  This makes emplace_back more dangerous, as it is easier to accidentally invoke an explicit constructor to perform some conversion that doesn’t make sense.",
+      "en_html": "Of note, <code>push_back()</code> won’t use explicit constructors, whereas <code>emplace_back()</code> will.  This makes <code>emplace_back</code> more dangerous, as it is easier to accidentally invoke an explicit constructor to perform some conversion that doesn’t make sense.",
+      "zh_html": "值得注意的是，<code>push_back()</code> 不会使用 explicit 构造函数，而 <code>emplace_back()</code> 会。这使 <code>emplace_back</code> 更危险，因为更容易意外调用 explicit 构造函数来执行无意义的转换。"
+    },
+    {
+      "id": "b114",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Prior to C++20, emplace_back() doesn’t work with aggregate initialization.",
+      "en_html": "Prior to C++20, <code>emplace_back()</code> doesn’t work with aggregate initialization.  ",
+      "zh_html": "在 C++20 之前，<code>emplace_back()</code> 不适用于聚合初始化。"
+    },
+    {
+      "id": "b115",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b116",
+      "tag": "p",
+      "words": 22,
+      "en_text": "Prefer emplace_back() when creating a new temporary object to add to the container, or when you need to access an explicit constructor.",
+      "en_html": "Prefer <code>emplace_back()</code> when creating a new temporary object to add to the container, or when you need to access an explicit constructor.",
+      "zh_html": "创建新的 temporary 对象并将其添加到容器时，或需要访问 explicit 构造函数时，优先使用 <code>emplace_back()</code>。"
+    },
+    {
+      "id": "b117",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Prefer push_back() otherwise.",
+      "en_html": "Prefer <code>push_back()</code> otherwise.",
+      "zh_html": "其他情况下优先使用 <code>push_back()</code>。"
+    },
+    {
+      "id": "b118",
+      "tag": "p",
+      "words": 9,
+      "en_text": "This article has more explanation for this best practice.",
+      "en_html": "<a href=\"https://abseil.io/tips/112\">This article</a> has more explanation for this best practice.\n",
+      "zh_html": "<a href=\"https://abseil.io/tips/112\">这篇文章</a>对这一最佳实践有更多解释。"
+    },
+    {
+      "id": "b119",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Addressing our challenge using stack operations",
+      "en_html": "Addressing our challenge using stack operations",
+      "zh_html": "使用 stack 操作解决问题"
+    },
+    {
+      "id": "b120",
+      "tag": "p",
+      "words": 48,
+      "en_text": "It should now be obvious how we should address the challenge introduced at the top of the lesson.  If we don’t know in advance how many elements will be added to our std::vector , using the stack functions to insert those elements is the way to go.",
+      "en_html": "It should now be obvious how we should address the challenge introduced at the top of the lesson.  If we don’t know in advance how many elements will be added to our <code>std::vector</code>, using the stack functions to insert those elements is the way to go.",
+      "zh_html": "现在应该很清楚如何解决本节开头提出的问题了：如果事先不知道会向 <code>std::vector</code> 添加多少个元素，就应使用 stack 函数插入这些元素。"
+    },
+    {
+      "id": "b121",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Here’s an example:",
+      "en_html": "Here’s an example:",
+      "zh_html": "下面是一个例子："
+    },
+    {
+      "id": "b122",
+      "tag": "p",
+      "words": 29,
+      "en_text": "This program lets the user enter test scores, adding each score to a vector.  After the user has finished adding scores, all the values in the vector are printed.",
+      "en_html": "This program lets the user enter test scores, adding each score to a vector.  After the user has finished adding scores, all the values in the vector are printed.",
+      "zh_html": "这个程序让用户输入考试成绩，并将每个成绩添加到 vector。用户输入完成后，程序会打印 vector 中的所有值。"
+    },
+    {
+      "id": "b123",
+      "tag": "p",
+      "words": 46,
+      "en_text": "Note how in this program, we don’t have to do any counting, indexing, or deal with array lengths at all!  We can just focus on the logic of what we want the program to do, and let the vector handle all of the storage issues!",
+      "en_html": "Note how in this program, we don’t have to do any counting, indexing, or deal with array lengths at all!  We can just focus on the logic of what we want the program to do, and let the vector handle all of the storage issues!",
+      "zh_html": "注意，在这个程序中，我们完全不必计数、索引或处理 array length！只需专注于程序要完成的逻辑，让 vector 处理所有存储问题即可！"
+    },
+    {
+      "id": "b124",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b125",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 1"
+    },
+    {
+      "id": "b126",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Write a program that pushes and pops values, and outputs the following sequence:",
+      "en_html": "Write a program that pushes and pops values, and outputs the following sequence:",
+      "zh_html": "编写一个程序，push 和 pop 值，并输出以下序列："
+    },
+    {
+      "id": "b127",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b128",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b129",
+      "tag": "div",
+      "words": 5,
+      "en_text": "16.12 std::vector<bool>",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">16.12</span>std::vector<bool>\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">16.12</span>std::vector&lt;bool&gt;"
+    },
+    {
+      "id": "b130",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b131",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b132",
+      "tag": "div",
+      "words": 7,
+      "en_text": "16.10 std::vector resizing and capacity",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">16.10</span>std::vector resizing and capacity\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">16.10</span>std::vector 的调整大小与容量"
+    }
+  ]
+}

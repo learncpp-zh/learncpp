@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3.6 — 使用集成调试器：单步执行 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/using-an-integrated-debugger-stepping/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">3.6 — 使用集成调试器：单步执行</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">运行程序时，执行从 <em>main</em> 函数顶部开始，随后逐条执行语句，直到程序结束。在程序运行的任何时刻，它都在跟踪许多信息：正在使用的变量的值、已调用的函数（以便这些函数返回时程序知道回到哪里），以及程序当前的执行位置（以便知道下一步执行哪条 statement）。所有这些被跟踪的信息称为<strong>程序状态（program state）</strong>，简称 <em>state</em>。</p>
+<p data-tx-id="b2">前面的课程介绍了多种修改代码以辅助调试的方法，包括打印诊断信息或使用日志工具。这些都是检查运行中程序状态的简单方法。虽然正确使用时它们可能有效，但仍有缺点：它们需要修改代码，这既耗费时间又可能引入新 bug；它们还会使代码杂乱，导致已有代码更难理解。</p>
+<p data-tx-id="b3">我们目前展示的技术背后有一个未言明的假设：一旦运行代码，程序就会一直执行到结束，只会暂停以接收输入，我们没有机会在任意时刻介入并检查程序的结果。</p>
+<p data-tx-id="b4">但如果能够去掉这个假设呢？幸运的是，大多数现代 IDE 都自带一个称为调试器的集成工具，其设计目的正是如此。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">调试器</p>
+<p data-tx-id="b6"><strong>调试器（debugger）</strong>是一种计算机程序，它允许程序员控制另一个程序的执行方式，并在该程序运行时检查其状态。例如，程序员可以用调试器逐行执行程序，同时检查变量的值。通过将变量的实际值与预期值进行比较，或者观察代码的执行路径，调试器能够极大地帮助我们追查语义错误（逻辑错误）。</p>
+<p data-tx-id="b7">调试器的强大之处在于两种能力：精确控制程序执行，以及查看程序状态（必要时还可以修改它）。</p>
+<p data-tx-id="b8">最初的调试器（例如 <a href="https://en.wikipedia.org/wiki/Gdb">gdb</a>）是带有命令行界面的独立程序，程序员必须输入晦涩的命令才能使用它们。后来的调试器（例如 Borland 的早期 <a href="https://en.wikipedia.org/wiki/Turbo_Debugger">turbo debugger</a>）仍然是独立程序，但提供了“图形化”前端，使操作更加容易。如今，许多现代 IDE 都有<strong>集成调试器（integrated debugger）</strong>，也就是使用与代码编辑器相同界面的调试器，因此你可以在编写代码的同一环境中进行调试，无需切换程序。</p>
+<p data-tx-id="b9">集成调试器非常方便，也推荐初学者使用；命令行调试器同样受到良好支持，并且在不支持图形界面的环境（例如嵌入式系统）中仍然很常用。</p>
+<p data-tx-id="b10">几乎所有现代调试器都包含同一套标准基本功能，但访问这些功能的菜单布局几乎没有统一标准，键盘快捷键则更加不统一。虽然我们的示例会使用 Microsoft Visual Studio 的截图，也会介绍如何在 Code::Blocks 中完成所有操作，但无论你使用哪个 IDE，应该都不难找到我们讨论的各项功能。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">小贴士（Tip）</p>
+<p data-tx-id="b12">只有 IDE 或集成调试器窗口处于活动状态时，调试器快捷键才会生效。</p></div>
+<p data-tx-id="b13">本章剩余部分将用于学习如何使用调试器。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">小贴士（Tip）</p>
+<p data-tx-id="b15">不要忽视学习调试器。随着程序越来越复杂，学习有效使用集成调试器所花费的时间，与之后在查找和修复问题上节省的时间相比将微不足道。</p></div>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b16">注意（Warning）</p>
+<p data-tx-id="b17">继续阅读本节及后续使用调试器的课程之前，请确保项目使用 debug 构建配置进行编译，详情参见 <a href="cpp-tutorial__configuring-your-compiler-build-configurations.html">0.9 节——配置编译器：构建配置</a>。</p>
+<p data-tx-id="b18">如果使用 release 配置编译项目，调试器功能可能无法正常工作。例如，尝试单步进入程序时，它可能只是运行程序。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">Code::Blocks 用户</p>
+<p data-tx-id="b20">如果使用 Code::Blocks，调试器可能已经正确设置，也可能没有。让我们检查一下。</p>
+<p data-tx-id="b21">首先进入 <em>Settings menu &gt; Debugger…</em>。然后在左侧展开 <em>GDB/CDB debugger</em> 树并选择 <em>Default</em>。此时应该打开一个类似下面的对话框：</p>
+<p data-tx-id="b22">如果本应显示“Executable path”的位置出现一条大的红色条带，就需要找到调试器。点击 <em>Executable path</em> 字段右侧的 <em>…</em> 按钮，然后在系统中找到“gdb32.exe”文件——我的文件位于 <em>C:\Program Files (x86)\CodeBlocks\MinGW\bin\gdb32.exe</em>。之后点击 <em>OK</em>。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">Code::Blocks 用户</p>
+<p data-tx-id="b24">有报告指出，Code::Blocks 集成调试器（GDB）识别某些包含空格或非英文字符的文件路径时可能出现问题。如果在学习这些课程时调试器似乎工作异常，这可能是原因之一。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b25">VS Code 用户</p>
+<p data-tx-id="b26">要设置调试，按 <em>Ctrl+Shift+P</em> 并选择“C/C++: Add Debug Configuration”，然后选择“C/C++: g++ build and debug active file”。这应该会创建并打开 <code>launch.json</code> 配置文件。将“stopAtEntry”改为 true：<br/><code>"stopAtEntry": true,</code></p>
+<p data-tx-id="b27">然后打开 <em>main.cpp</em>，按 <em>F5</em> 开始调试；或者按 <em>Ctrl+Shift+P</em>，选择“Debug: Start Debugging and Stop on Entry”。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-1" style="clear: both">单步执行</p>
+<p data-tx-id="b29">我们将从调试器中一些能够控制程序执行方式的工具开始探索。</p>
+<p data-tx-id="b30"><strong>单步执行（stepping）</strong>是一组相关调试器功能的统称，它们允许我们逐条执行代码中的语句。</p>
+<p data-tx-id="b31">接下来我们将依次介绍几个相关的单步执行命令。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b32" id="sec-2" style="clear: both">单步进入（Step into）</p>
+<p data-tx-id="b33"><strong>step into</strong> 命令按程序的正常执行路径执行下一条语句，然后暂停程序，以便我们使用调试器检查程序状态。如果正在执行的语句包含函数调用，<em>step into</em> 会让程序跳到被调用函数的顶部，并在那里暂停。</p>
+<p data-tx-id="b34">让我们看一个非常简单的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printValue(int value)
+{
+    std::cout &lt;&lt; value &lt;&lt; '\n';
+}
+
+int main()
+{
+    printValue(5);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b35">接下来使用 <em>step into</em> 命令调试这个程序。</p>
+<p data-tx-id="b36">首先找到并执行一次 <em>step into</em> 调试命令。</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">Visual Studio 用户</p>
+<p data-tx-id="b38">在 Visual Studio 中，可以通过 <em>Debug menu &gt; Step Into</em> 或按 F11 快捷键执行 <em>step into</em> 命令。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b39">Code::Blocks 用户</p>
+<p data-tx-id="b40">在 Code::Blocks 中，可以通过 <em>Debug menu &gt; Step into</em> 或按 Shift-F7 组合键执行 <em>step into</em> 命令。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">VS Code 用户</p>
+<p data-tx-id="b42">在 VS Code 中，可以通过 <em>Run &gt; Step Into</em> 执行 <em>step into</em> 命令。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b43">其他编译器 / IDE 用户</p>
+<p data-tx-id="b44">如果使用其他 IDE，通常可以在 Debug 或 Run 菜单中找到 <em>step into</em> 命令。</p></div>
+<p data-tx-id="b45">当程序尚未运行而你执行第一条调试命令时，可能会看到发生了好几件事：</p>
+<ul>
+<li data-tx-id="b46">必要时程序会重新编译。</li><li data-tx-id="b47">程序开始运行。由于我们的应用程序是控制台程序，应该会打开一个控制台输出窗口。因为我们还没有输出任何内容，它将是空的。</li><li data-tx-id="b48">IDE 可能打开一些诊断窗口，名称可能包括“Diagnostic Tools”“Call Stack”和“Watch”。之后我们会介绍其中一些窗口，现在可以忽略它们。</li></ul>
+<p data-tx-id="b49">由于我们执行了 <em>step into</em>，现在应该能看到函数 <em>main</em> 左花括号（第 9 行）左侧出现某种标记。在 Visual Studio 中它是黄色箭头，Code::Blocks 使用黄色三角形。如果使用其他 IDE，也应该能看到起到相同作用的标记。</p>
+<p data-tx-id="b50">箭头标记表示它所指的行将是下一行要执行的代码。在这里，调试器告诉我们下一行要执行的是函数 <em>main</em> 的左花括号（第 9 行）。</p>
+<p data-tx-id="b51">选择 <em>step into</em>（使用上面列出的适用于你的 IDE 的命令）执行左花括号，箭头会移到下一条语句（第 10 行）。</p>
+<p data-tx-id="b52">这意味着下一行要执行的是对函数 <em>printValue</em> 的调用。</p>
+<p data-tx-id="b53">再次选择 <em>step into</em>。由于这条语句包含对 <em>printValue</em> 的函数调用，我们会进入该函数，箭头移到 <em>printValue</em> 函数体顶部（第 4 行）。</p>
+<p data-tx-id="b54">再次选择 <em>step into</em>，执行函数 <em>printValue</em> 的左花括号，箭头将移到第 5 行。</p>
+<p data-tx-id="b55">再一次选择 <em>step into</em>，执行语句 <code>std::cout &lt;&lt; value &lt;&lt; '\n'</code>，箭头会移到第 6 行。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b56">注意（Warning）</p>
+<p data-tx-id="b57">用于输出的 operator&lt;&lt; 版本是以函数实现的。因此，你的 IDE 可能会进入 operator&lt;&lt; 函数的实现。</p>
+<p data-tx-id="b58">如果发生这种情况，IDE 会打开一个新的代码文件，箭头标记会移到名为 operator&lt;&lt; 的函数顶部（它是标准库的一部分）。关闭刚打开的代码文件，然后找到并执行 <em>step out</em> 调试命令。如果需要帮助，请参阅下方“step out”部分的说明。</p></div>
+<p data-tx-id="b59">现在，由于 <code>std::cout &lt;&lt; value &lt;&lt; '\n'</code> 已经执行，我们应该能在控制台窗口看到值 <em>5</em>。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b60">小贴士（Tip）</p>
+<p data-tx-id="b61">在之前的课程中，我们提到 std::cout 使用缓冲，这意味着要求 std::cout 打印一个值和它实际打印之间可能有延迟。因此，你此时可能看不到值 5。为了确保 std::cout 的所有输出都立即显示，可以临时将以下语句添加到 main() 函数的顶部：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; std::unitbuf; // enable automatic flushing for std::cout (for debugging)</code></pre>
+<p data-tx-id="b62">出于性能考虑，调试完成后应删除或注释掉这条语句。</p>
+<p data-tx-id="b63">如果你不想反复添加、删除、注释或取消注释上面的代码，可以将该语句包装在条件编译预处理器 directive 中（参见 <a href="cpp-tutorial__introduction-to-the-preprocessor.html">2.10 节——预处理器简介</a>）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifdef DEBUG
+std::cout &lt;&lt; std::unitbuf; // enable automatic flushing for std::cout (for debugging)
+#endif</code></pre>
+<p data-tx-id="b64">你需要确保 DEBUG 预处理器宏已在这条语句上方的某处或编译器设置中定义。</p></div>
+<p data-tx-id="b65">再次选择 <em>step into</em>，执行函数 <em>printValue</em> 的右花括号。此时 <em>printValue</em> 已经执行完毕，控制权返回 <em>main</em>。</p>
+<p data-tx-id="b66">你会注意到箭头又指向了 <em>printValue</em>！</p>
+<p data-tx-id="b67">你可能以为调试器打算再次调用 <em>printValue</em>，但实际上调试器只是告诉你它正在从函数调用返回。</p>
+<p data-tx-id="b68">再选择三次 <em>step into</em>。此时，我们已经执行完程序中的所有行，因此完成了。有些调试器此时会自动终止调试会话，另一些可能不会。如果你的调试器没有自动结束，可能需要在菜单中找到“Stop Debugging”命令；在 Visual Studio 中，它位于 <em>Debug &gt; Stop Debugging</em>。</p>
+<p data-tx-id="b69">注意，<em>Stop Debugging</em> 可以在调试过程中的任何时刻使用，以结束调试会话。</p>
+<p data-tx-id="b70">恭喜，你已经单步执行了一个程序，并观察了每一行的执行！</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b71">小贴士（Tip）</p>
+<p data-tx-id="b72">后续课程将介绍其他调试器命令，其中一些只有调试器已经运行时才可用。如果所需的调试命令不可用，请先通过 <em>step into</em> 代码启动调试器，然后重试。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b73" id="sec-3" style="clear: both">单步跳过（Step over）</p>
+<p data-tx-id="b74">与 <em>step into</em> 一样，<strong>step over</strong> 命令按程序的正常执行路径执行下一条语句。但是，<em>step into</em> 会进入函数调用并逐行执行，而 <em>step over</em> 会不间断地执行整个函数，并在函数执行完毕后将控制权交还给你。</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b75">Visual Studio 用户</p>
+<p data-tx-id="b76">在 Visual Studio 中，可以通过 <em>Debug menu &gt; Step Over</em> 或按 F10 快捷键执行 <em>step over</em> 命令。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b77">Code::Blocks 用户</p>
+<p data-tx-id="b78">在 Code::Blocks 中，<em>step over</em> 命令称为 <em>Next line</em>，可以通过 <em>Debug menu &gt; Next line</em> 或按 F7 快捷键执行。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b79">VS Code 用户</p>
+<p data-tx-id="b80">在 VS Code 中，可以通过 <em>Run &gt; Step Over</em> 或按 <em>F10</em> 快捷键执行 <em>step over</em> 命令。</p></div>
+<p data-tx-id="b81">让我们看一个单步跳过对 <em>printValue</em> 的函数调用的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printValue(int value)
+{
+    std::cout &lt;&lt; value &lt;&lt; '\n';
+}
+
+int main()
+{
+    printValue(5);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b82">首先对程序使用 <em>step into</em>，直到执行标记位于第 10 行：</p>
+<p data-tx-id="b83">现在选择 <em>step over</em>。调试器会执行该函数（在控制台输出窗口打印值 <em>5</em>），然后在下一条语句（第 12 行）将控制权交还给你。</p>
+<p data-tx-id="b84">当你确信函数已经正常工作，或者暂时不想调试它时，<em>step over</em> 命令提供了一种方便的方式来跳过函数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b85" id="sec-4" style="clear: both">单步跳出（Step out）</p>
+<p data-tx-id="b86">与另外两个单步命令不同，<strong>step out</strong> 不只是执行下一行代码。它会执行当前正在执行的函数中剩余的所有代码，然后在函数返回后将控制权交还给你。</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b87">Visual Studio 用户</p>
+<p data-tx-id="b88">在 Visual Studio 中，可以通过 <em>Debug menu &gt; Step Out</em> 或按 Shift-F11 组合键执行 <em>step out</em> 命令。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b89">Code::Blocks 用户</p>
+<p data-tx-id="b90">在 Code::Blocks 中，可以通过 <em>Debug menu &gt; Step out</em> 或按 ctrl-F7 组合键执行 <em>step out</em> 命令。</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b91">VS Code 用户</p>
+<p data-tx-id="b92">在 VS Code 中，可以通过 <em>Run &gt; Step Out</em> 或按 <em>shift+F11</em> 组合键执行 <em>step out</em> 命令。</p></div>
+<p data-tx-id="b93">让我们使用上面的同一个程序来看一个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printValue(int value)
+{
+    std::cout &lt;&lt; value &lt;&lt; '\n';
+}
+
+int main()
+{
+    printValue(5);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b94">使用 <em>step into</em> 进入程序，直到进入函数 <em>printValue</em>，且执行标记位于第 4 行。</p>
+<p data-tx-id="b95">然后选择 <em>step out</em>。你会发现值 <em>5</em> 出现在输出窗口中，而调试器在函数结束后（第 10 行）将控制权交还给你。</p>
+<p data-tx-id="b96">当你不小心单步进入了不想调试的函数时，这个命令最有用。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b97" id="sec-5" style="clear: both">单步走过了头</p>
+<p data-tx-id="b98">单步执行程序时，通常只能向前执行。你很容易不小心越过想要检查的位置。</p>
+<p data-tx-id="b99">如果越过了目标位置，通常的做法是停止调试并重新开始，这次稍微小心一些，避免再次越过目标。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b100" id="sec-6" style="clear: both">单步回退（Step back）</p>
+<p data-tx-id="b101">一些调试器（例如 Visual Studio Enterprise Edition 和 <a href="https://github.com/rr-debugger/rr">rr</a>）引入了一种通常称为 <em>step back</em> 或 <em>reverse debugging</em> 的单步功能。<em>step back</em> 的目的是撤回上一步，使程序回到之前的状态。如果你走过了头，或想重新检查刚执行过的语句，这可能很有用。</p>
+<p data-tx-id="b102">实现 <em>step back</em> 要求调试器非常复杂，因为它必须跟踪每一步各自的程序状态。由于这种复杂性，该功能尚未标准化，不同调试器的实现也不同。截至本文撰写时（2019 年 1 月），Visual Studio Community 版和最新版 Code::Blocks 都不支持这一功能。希望未来某个时候，它能逐步进入这些产品，得到更广泛的使用。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__using-an-integrated-debugger-running-and-breakpoints.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b103">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b104"><span class="nav-button-lesson-number">3.7</span>使用集成调试器：运行和断点</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__more-debugging-tactics.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b106">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b107"><span class="nav-button-lesson-number">3.5</span>更多调试技巧</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

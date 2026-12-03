@@ -1,0 +1,171 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">10.5 — Arithmetic conversions</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__operator-precedence-and-associativity.html">6.1 -- Operator precedence and associativity</a>, we discussed how expressions are evaluated according to the precedence and associativity of their operators.</p>
+<p data-tx-id="b2">Consider the following expression:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 2 + 3 };</code></pre>
+<p data-tx-id="b3">Binary <code>operator+</code> is given two operands, both of type <code>int</code>.  Because both operands are of the same type, that type will be used to perform the calculation, and the value returned will also be of this same type.  Thus, <code>2 + 3</code> will evaluate to <code>int</code> value <code>5</code>.</p>
+<p data-tx-id="b4">But what happens when the operands of a binary operator are of different types?</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">??? y { 2 + 3.5 };</code></pre>
+<p data-tx-id="b5">In this case, <code>operator+</code> is being given one operand of type <code>int</code> and another of type <code>double</code>.  Should the result of the operator be returned as an <code>int</code>, a <code>double</code>, or possibly something else altogether?</p>
+<p data-tx-id="b6">In C++, certain operators require that their operands be of the same type.  If one of these operators is invoked with operands of different types, one or both of the operands will be implicitly converted to matching types using a set of rules called the <strong>usual arithmetic conversions</strong>.  The matching type produced as a result of the usual arithmetic conversion rules is called the <strong>common type</strong> of the operands.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" style="clear: both">The operators that require operands of the same type</p>
+<p data-tx-id="b8">The following operators require their operands to be of the same type:</p>
+<ul>
+<li data-tx-id="b9">The binary arithmetic operators: +, -, *, /, %</li>
+<li data-tx-id="b10">The binary relational operators: &lt;, &gt;, &lt;=, &gt;=, ==, !=</li>
+<li data-tx-id="b11">The binary bitwise arithmetic operators: &amp;, ^, |</li>
+<li data-tx-id="b12">The conditional operator ?: (excluding the condition, which is expected to be of type <code>bool</code>)</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">For advanced readers</p>
+<p data-tx-id="b14">Overloaded operators are not subject to the usual arithmetic conversion rules.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b15" style="clear: both">The usual arithmetic conversion rules</p>
+<p data-tx-id="b16">The usual arithmetic conversion rules are somewhat complex, so we’ll simplify a bit.  The compiler has a ranked list of types that looks something like this:</p>
+<ul>
+<li data-tx-id="b17">long double (highest rank)
+</li>
+<li data-tx-id="b18">double
+</li>
+<li data-tx-id="b19">float
+</li>
+<li data-tx-id="b20">long long
+</li>
+<li data-tx-id="b21">long
+</li>
+<li data-tx-id="b22">int (lowest rank)
+</li>
+</ul>
+<p data-tx-id="b23">The following rules are applied to find a matching type:</p>
+<p data-tx-id="b24">Step 1:</p>
+<ul>
+<li data-tx-id="b25">If one operand is an integral type and the other a floating point type, the integral operand is converted to the type of the floating point operand (no integral promotion takes place).
+</li>
+<li data-tx-id="b26">Otherwise, any integral operands are numerically promoted (see <a href="cpp-tutorial__floating-point-and-integral-promotion.html">10.2 -- Floating-point and integral promotion</a>).
+</li>
+</ul>
+<p data-tx-id="b27">Step 2:</p>
+<ul>
+<li data-tx-id="b28">After promotion, if one operand is signed and the other unsigned, special rules apply (see below)
+</li>
+<li data-tx-id="b29">Otherwise, the operand with lower rank is converted to the type of the operand with higher rank.
+</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b30">For advanced readers</p>
+<p data-tx-id="b31">The special matching rules for integral operands with different signs:</p>
+<ul>
+<li data-tx-id="b32">If the rank of the unsigned operand is greater than or equal to the rank of the signed operand, the signed operand is converted to the type of the unsigned operand.
+</li>
+<li data-tx-id="b33">If the type of the signed operand can represent all the values of the type of the unsigned operand, the type of the unsigned operand is converted to the type of the signed operand.
+</li>
+<li data-tx-id="b34">Otherwise both operands are converted to the corresponding unsigned type of the signed operand.
+</li>
+</ul>
+</div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b35">Related content</p>
+<p data-tx-id="b36">You can find the full rules for the usual arithmetic conversions <a href="https://en.cppreference.com/w/cpp/language/usual_arithmetic_conversions">here</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b37" style="clear: both">Some examples</p>
+<p data-tx-id="b38">In the following examples, we’ll use the <code>typeid</code> operator (included in the &lt;typeinfo&gt; header), to show the resulting type of an expression.</p>
+<p data-tx-id="b39">First, let’s add an <code>int</code> and a <code>double</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;typeinfo&gt; // for typeid()
+
+int main()
+{
+    int i{ 2 };
+    std::cout &lt;&lt; typeid(i).name() &lt;&lt; '\n'; // show us the name of the type for i
+
+    double d{ 3.5 };
+    std::cout &lt;&lt; typeid(d).name() &lt;&lt; '\n'; // show us the name of the type for d
+
+    std::cout &lt;&lt; typeid(i + d).name() &lt;&lt; ' ' &lt;&lt; i + d &lt;&lt; '\n'; // show us the type of i + d
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b40">In this case, the <code>double</code> operand has the highest priority, so the lower priority operand (of type <code>int</code>) is type converted to <code>double</code> value <code>2.0</code>.  Then <code>double</code> values <code>2.0</code> and <code>3.5</code> are added to produce <code>double</code> result <code>5.5</code>.</p>
+<p data-tx-id="b41">On the author’s machine, this prints:</p>
+<pre>int
+double
+double 5.5
+</pre>
+<p data-tx-id="b42">Note that your compiler may display something slightly different, as the names output by <code>typeid.name()</code> are implementation-specific.</p>
+<p data-tx-id="b43">Now let’s add two values of type <code>short</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;typeinfo&gt; // for typeid()
+
+int main()
+{
+    short a{ 4 };
+    short b{ 5 };
+    std::cout &lt;&lt; typeid(a + b).name() &lt;&lt; ' ' &lt;&lt; a + b &lt;&lt; '\n'; // show us the type of a + b
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b44">Because neither operand appears on the priority list, both operands undergo integral promotion to type <code>int</code>.  The result of adding two <code>ints</code> is an <code>int</code>, as you would expect:</p>
+<pre>int 9
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b45" style="clear: both">Signed and unsigned issues</p>
+<p data-tx-id="b46">This prioritization hierarchy and conversion rules can cause some problematic issues when mixing signed and unsigned values.  For example, take a look at the following code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;typeinfo&gt; // for typeid()
+
+int main()
+{
+    std::cout &lt;&lt; typeid(5u-10).name() &lt;&lt; ' ' &lt;&lt; 5u - 10 &lt;&lt; '\n'; // 5u means treat 5 as an unsigned integer
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b47">You might expect the expression <code>5u - 10</code> to evaluate to <code>-5</code> since <code>5 - 10</code> = <code>-5</code>.  But here’s what actually results:</p>
+<pre>unsigned int 4294967291
+</pre>
+<p data-tx-id="b48">Due to the conversion rules, the <code>int</code> operand is converted to an <code>unsigned int</code>.  And since the value <code>-5</code> is out of range of an <code>unsigned int</code>, we get a result we don’t expect.</p>
+<p data-tx-id="b49">Here’s another example showing a counterintuitive result:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (-3 &lt; 5u) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b50">While it’s clear to us that <code>5</code> is greater than <code>-3</code>, when this expression evaluates, <code>-3</code> is converted to a large <code>unsigned int</code> that is larger than <code>5</code>.  Thus, the above prints <code>false</code> rather than the expected result of <code>true</code>.</p>
+<p data-tx-id="b51">This is one of the primary reasons to avoid unsigned integers -- when you mix them with signed integers in arithmetic expressions, you’re at risk for unexpected results.  And the compiler probably won’t even issue a warning.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b52" style="clear: both"><code>std::common_type</code> and <code>std::common_type_t</code></p>
+<p data-tx-id="b53">In future lessons, we’ll encounter cases where it is useful to know what the common type of two type is.   <code>std::common_type</code> and the useful type alias <code>std::common_type_t</code> (both defined in the &lt;type_traits&gt; header) can be used for just this purpose.</p>
+<p data-tx-id="b54">For example, <code>std::common_type_t&lt;int, double&gt;</code> returns the common type of <code>int</code> and <code>double</code>, and <code>std::common_type_t&lt;unsigned int, long&gt;</code> returns the common type of <code>unsigned int</code> and <code>long</code>.</p>
+<p data-tx-id="b55">We’ll show an example where this is useful in lesson <a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 -- Function templates with multiple template types</a>.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b56">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b57">
+<span class="nav-button-lesson-number">10.6</span>Explicit type conversion (casting) and static_cast
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b58">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__narrowing-conversions-list-initialization-and-constexpr-initializers.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b59">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b60">
+<span class="nav-button-lesson-number">10.4</span>Narrowing conversions, list initialization, and constexpr initializers
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

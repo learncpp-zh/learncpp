@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>16.10 — std::vector 的大小调整与容量 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/stdvector-resizing-and-capacity/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">16.10 — std::vector 的大小调整与容量</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在本章前面的课程中，我们介绍了容器、array 和 <code>std::vector</code>，还讨论了如何访问 array 元素、获取 array length 以及遍历 array 等话题。虽然示例使用的是 <code>std::vector</code>，但讨论的概念通常适用于所有 array 类型。</p>
+<p data-tx-id="b2">在本章剩余课程中，我们将重点讨论使 <code>std::vector</code> 与大多数其他 array 类型显著不同的一点：实例化之后能够调整自身大小。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">Fixed-size array 与 dynamic array</p>
+<p data-tx-id="b4">大多数 array 类型有一个重大限制：array length 必须在实例化时已知，之后无法更改。这类 array 称为 <strong>fixed-size array</strong> 或 <strong>fixed-length array</strong>。<code>std::array</code> 和 <code>C-style arrays</code> 都是 fixed-size array 类型。下一章会进一步讨论它们。</p>
+<p data-tx-id="b5">另一方面，<code>std::vector</code> 是 dynamic array。<strong>Dynamic array</strong>（也称 <strong>resizable array</strong>）是实例化后仍可改变大小的 array。这种可调整大小的能力正是 <code>std::vector</code> 的特别之处。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-1" style="clear: both">在运行时调整 <code>std::vector</code> 的大小</p>
+<p data-tx-id="b7"><code>std::vector</code> 实例化之后，可以调用 <code>resize()</code> 成员函数并传入所需的新 length 来调整大小：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector v{ 0, 1, 2 }; // create vector with 3 elements
+    std::cout &lt;&lt; "The length is: " &lt;&lt; v.size() &lt;&lt; '\n';
+
+    v.resize(5);              // resize to 5 elements
+    std::cout &lt;&lt; "The length is: " &lt;&lt; v.size() &lt;&lt; '\n';
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">输出如下：</p>
+<pre>The length is: 3
+The length is: 5
+0 1 2 0 0
+</pre>
+<p data-tx-id="b9">这里有两点需要注意。首先，调整 vector 大小时，现有元素的值被保留了！其次，新元素会进行值初始化：class type 执行默认初始化，其他类型执行零初始化。因此，两个新 <code>int</code> 元素都经过零初始化，值为 <code>0</code>。</p>
+<p data-tx-id="b10">Vector 也可以缩小：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printLength(const std::vector&lt;int&gt;&amp; v)
+{
+	std::cout &lt;&lt; "The length is: "	&lt;&lt; v.size() &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector v{ 0, 1, 2, 3, 4 }; // length is initially 5
+    printLength(v);
+
+    v.resize(3);                    // resize to 3 elements
+    printLength(v);
+
+    for (int i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">输出如下：</p>
+<pre>The length is: 5
+The length is: 3
+0 1 2
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-2" style="clear: both"><code>std::vector</code> 的 length 与容量</p>
+<p data-tx-id="b13">想象一排 12 栋房子。我们会说房子数量或这一排房子的 length 是 12。如果想知道其中哪些房子目前有人居住，就必须通过其他方式确定，例如按门铃看看是否有人应答。只有 length 时，我们只知道存在多少东西。</p>
+<p data-tx-id="b14">再想象一个目前装有 5 个鸡蛋的鸡蛋盒。我们会说鸡蛋数量为 5。但在这里，我们还关心另一个维度：盒子装满时能容纳多少个鸡蛋。我们会说鸡蛋盒的容量是 12。盒子有 12 个鸡蛋的空间，目前只使用了 5 个，因此还可以再放 7 个而不装满溢出。既有 length 又有容量时，我们就能区分当前有多少东西，以及总共有多少空间。</p>
+<p data-tx-id="b15">到目前为止，我们只讨论过 <code>std::vector</code> 的 length，但 <code>std::vector</code> 也有容量。对于 <code>std::vector</code>，<strong>容量</strong> 是 <code>std::vector</code> 已分配存储空间可容纳的元素数量，<strong>length</strong> 是当前正在使用的元素数量。</p>
+<p data-tx-id="b16">容量为 5 的 <code>std::vector</code> 已为 5 个元素分配空间。如果 vector 中有 2 个元素正在使用，那么 vector 的 length（size）就是 2。其余 3 个元素已分配内存，但不被视为正在使用，以后可以在不超出 vector 的情况下使用。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b17">核心洞见（Key insight）</p>
+<p data-tx-id="b18">Vector 的 length 是“正在使用”的元素数量。<br/>Vector 的容量是已在内存中分配空间的元素数量。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-3" style="clear: both">获取 <code>std::vector</code> 的容量</p>
+<p data-tx-id="b20">可以通过 <code>capacity()</code> 成员函数查询 <code>std::vector</code> 的容量。</p>
+<p data-tx-id="b21">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printCapLen(const std::vector&lt;int&gt;&amp; v)
+{
+	std::cout &lt;&lt; "Capacity: " &lt;&lt; v.capacity() &lt;&lt; " Length:"	&lt;&lt; v.size() &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::vector v{ 0, 1, 2 }; // length is initially 3
+
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    v.resize(5); // resize to 5 elements
+
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b22">在作者的机器上，输出如下：</p>
+<pre>Capacity: 3  Length: 3
+0 1 2
+Capacity: 5  Length: 5
+0 1 2 0 0
+</pre>
+<p data-tx-id="b23">首先，我们用 3 个元素初始化 vector。这使 vector 为 3 个元素分配存储空间（capacity 为 3），且这 3 个元素都被视为正在使用（length = 3）。</p>
+<p data-tx-id="b24">接着调用 <code>resize(5)</code>，表示现在需要一个 length 为 5 的 vector。由于 vector 只为 3 个元素分配了空间，却需要 5 个，因此它必须获得更多空间来容纳新增元素。</p>
+<p data-tx-id="b25">调用 <code>resize()</code> 完成后，可以看到 vector 现在有容纳 5 个元素的空间（capacity 为 5），且全部 5 个元素都被视为正在使用（length 为 5）。</p>
+<p data-tx-id="b26">大多数时候你无需使用 <code>capacity()</code> 函数，但我们会在后续示例中经常使用它，以便观察 vector 的存储发生了什么变化。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-4" style="clear: both">存储的 reallocation 及其高昂代价</p>
+<p data-tx-id="b28">当 <code>std::vector</code> 改变其管理的存储量时，这一过程称为 <strong>reallocation</strong>（重新分配）。非正式地说，该过程大致如下：</p>
+<ul>
+<li data-tx-id="b29"><code>std::vector</code> 获取能够容纳所需元素数量的新内存。这些元素进行值初始化。</li>
+<li data-tx-id="b30">旧内存中的元素被复制到新内存，或在可能时移动到新内存。随后旧内存归还给系统。</li>
+<li data-tx-id="b31">将 <code>std::vector</code> 的容量和 length 设置为新值。</li>
+</ul>
+<p data-tx-id="b32">从外部看，<code>std::vector</code> 似乎只是调整了大小。但在内部，内存和所有元素实际上都被替换了！</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">相关内容</p>
+<p data-tx-id="b34">在运行时获取新内存的过程称为 dynamic memory allocation。我们在 <a href="cpp-tutorial__dynamic-memory-allocation-with-new-and-delete.html">19.1 — 使用 new 和 delete 进行动态内存分配</a> 中介绍。</p></div>
+<p data-tx-id="b35">由于 reallocation 通常要求复制 array 中的每个元素，它是一个开销较大的过程。因此，我们希望在合理范围内尽量避免 reallocation。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b36">核心洞见（Key insight）</p>
+<p data-tx-id="b37">Reallocation 通常开销较大，应避免不必要的 reallocation。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b38" id="sec-5" style="clear: both">为什么要区分 length 与容量？</p>
+<p data-tx-id="b39"><code>std::vector</code> 在必要时会重新分配存储，但正如梅尔维尔笔下的 Bartleby，它更愿意不这样做，因为重新分配存储的计算开销很高。</p>
+<p data-tx-id="b40">如果 <code>std::vector</code> 只跟踪 length，那么每次 <code>resize()</code> 请求都会导致一次开销较大的重新分配，以匹配新的 length。将 length 和容量分开，使 <code>std::vector</code> 能更明智地判断何时需要重新分配。</p>
+<p data-tx-id="b41">下面的示例说明了这一点：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printCapLen(const std::vector&lt;int&gt;&amp; v)
+{
+	std::cout &lt;&lt; "Capacity: " &lt;&lt; v.capacity() &lt;&lt; " Length:"	&lt;&lt; v.size() &lt;&lt; '\n';
+}
+
+int main()
+{
+    // Create a vector with length 5
+    std::vector v{ 0, 1, 2, 3, 4 };
+    v = { 0, 1, 2, 3, 4 }; // okay, array length = 5
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    // Resize vector to 3 elements
+    v.resize(3); // we could also assign a list of 3 elements here
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    // Resize vector back to 5 elements
+    v.resize(5);
+    printCapLen(v);
+
+    for (auto i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b42">输出如下：</p>
+<pre>Capacity: 5  Length: 5
+0 1 2 3 4 
+Capacity: 5  Length: 3
+0 1 2 
+Capacity: 5  Length: 5
+0 1 2 0 0
+</pre>
+<p data-tx-id="b43">用 5 个元素初始化 vector 时，容量被设置为 5，表明 vector 最初分配了容纳 5 个元素的空间。Length 也被设置为 5，表明这些元素全部正在使用。</p>
+<p data-tx-id="b44">调用 <code>v.resize(3)</code> 后，length 改为 3，以满足我们缩小 array 的要求。但请注意，容量仍然是 5，说明 vector 没有进行 reallocation！</p>
+<p data-tx-id="b45">最后调用 <code>v.resize(5)</code>。由于 vector 的容量已经是 5，无需重新分配；它只需将 length 改回 5，并对最后两个元素进行值初始化。</p>
+<p data-tx-id="b46">通过区分 length 和容量，本例避免了原本会发生的两次 reallocation。下一节将看到逐个向 vector 添加元素的例子。在这种情况下，length 每次变化时不必重新分配的能力更加重要。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b47">核心洞见（Key insight）</p>
+<p data-tx-id="b48">将容量与 length 分开跟踪，使 <code>std::vector</code> 能在 length 改变时避免部分 reallocation。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b49" id="sec-6" style="clear: both">Vector 索引基于 length，而不是容量</p>
+<p data-tx-id="b50">你可能会惊讶地发现，下标 operator（<code>operator[]</code>）和 <code>at()</code> 成员函数的有效 index 取决于 vector 的 length，而不是容量。</p>
+<p data-tx-id="b51">在上例中，当 <code>v</code> 的容量为 5、length 为 3 时，只有 0 到 2 的 index 有效。尽管从 length 3（含）到容量 5（不含）之间 index 对应的元素存在，这些 index 仍被视为越界。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b52">注意（Warning）</p>
+<p data-tx-id="b53">只有在 0 到 vector 的 length 之间的下标才有效，注意依据的是 length，而不是容量！</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b54" id="sec-7" style="clear: both">缩小 <code>std::vector</code></p>
+<p data-tx-id="b55">增大 vector 会增加其 length，并在需要时增加容量。但缩小 vector 只会减少 length，不会减少容量。</p>
+<p data-tx-id="b56">仅为了回收少量不再需要的元素所占内存而重新分配 vector 并不划算。但如果 vector 中有大量不再需要的元素，内存浪费可能很可观。</p>
+<p data-tx-id="b57">为帮助处理这种情况，<code>std::vector</code> 提供名为 <code>shrink_to_fit()</code> 的成员函数，请求 vector 将容量缩小到与 length 一致。该请求不具有强制约束力，实现可以忽略它。根据实现认为的最佳方式，它可能满足请求、部分满足请求（例如减少 capacity 但不完全缩小），也可能完全忽略请求。</p>
+<p data-tx-id="b58">下面是一个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+void printCapLen(const std::vector&lt;int&gt;&amp; v)
+{
+	std::cout &lt;&lt; "Capacity: " &lt;&lt; v.capacity() &lt;&lt; " Length:"	&lt;&lt; v.size() &lt;&lt; '\n';
+}
+
+int main()
+{
+
+	std::vector&lt;int&gt; v(1000); // allocate room for 1000 elements
+	printCapLen(v);
+
+	v.resize(0); // resize to 0 elements
+	printCapLen(v);
+
+	v.shrink_to_fit();
+	printCapLen(v);
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b59">在作者的机器上，结果如下：</p>
+<pre>Capacity: 1000  Length: 1000
+Capacity: 1000  Length: 0
+Capacity: 0  Length: 0
+</pre>
+<p data-tx-id="b60">如你所见，调用 <code>v.shrink_to_fit()</code> 后，vector 将容量重新分配为 0，释放了容纳 1000 个元素的内存。</p>
+<p></p><p class="cpp-section cpp-topline" data-tx-id="b61" id="sec-8" style="clear: both">测验时间（Quiz time）</p><p class="cpp-quiz-question" data-tx-id="b62" style="clear: both">问题 1</p><p></p>
+<p data-tx-id="b63">std::vector 的 length 和容量分别代表什么？</p>
+<p data-tx-id="b64"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b65">Length 是当前正在使用的元素数量。<br/>容量是已分配存储空间的元素数量。</p></div>
+<p data-tx-id="b66">为什么 length 和容量是两个独立的值？</p>
+<p data-tx-id="b67"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p data-tx-id="b68">单独跟踪容量可以让 vector 在 length 改变时避免部分 reallocation。</p></div>
+<p data-tx-id="b69"><code>std::vector</code> 的有效 index 基于 length 还是容量？</p>
+<p data-tx-id="b70"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b71">Length。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdvector-and-stack-behavior.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b72">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b73"><span class="nav-button-lesson-number">16.11</span>std::vector 与 stack 行为</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__array-indexing-and-length-using-enumerators.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b75">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b76"><span class="nav-button-lesson-number">16.9</span>使用枚举项确定 array index 和 length</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

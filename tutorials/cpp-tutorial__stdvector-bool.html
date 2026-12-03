@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>16.12 — std::vector&lt;bool&gt; - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/stdvector-bool/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">16.12 — std::vector&lt;bool&gt;</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在 <a href="cpp-tutorial__bit-flags-and-bit-manipulation-via-stdbitset.html">O.1 — 通过 std::bitset 进行 bit flag 与位操作</a> 中，我们讨论了 <code>std::bitset</code> 如何将 8 个布尔值压缩到一个字节中，然后可以通过 <code>std::bitset</code> 的成员函数修改这些 bit。</p>
+<p data-tx-id="b2"><code>std::vector</code> 也有一个有趣的技巧：<code>std::vector&lt;bool&gt;</code> 有一个特殊实现，同样可以将 8 个布尔值压缩到一个字节中，从而可能更节省空间。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b3">进阶阅读</p>
+<p data-tx-id="b4">当 template class 针对特定 template type 实参有不同实现时，这称为 <strong>class template 特化</strong>。我们在 <a href="cpp-tutorial__class-template-specialization.html">26.4 — Class template 特化</a> 中进一步讨论这个话题。</p></div>
+<p data-tx-id="b5">与专为位操作设计的 <code>std::bitset</code> 不同，<code>std::vector&lt;bool&gt;</code> 缺少位操作成员函数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">使用 <code>std::vector&lt;bool&gt;</code></p>
+<p data-tx-id="b7">在大多数情况下，<code>std::vector&lt;bool&gt;</code> 的工作方式与普通 <code>std::vector</code> 一样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector&lt;bool&gt; v { true, false, false, true, true };
+    
+    for (int i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    // Change the Boolean value with index 4 to false
+    v[4] = false;
+
+    for (int i : v)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">在作者的 64 位机器上，输出如下：</p>
+<pre>1 0 0 1 1
+1 0 0 1 0
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-1" style="clear: both"><code>std::vector&lt;bool&gt;</code> 的权衡</p>
+<p data-tx-id="b10">不过，使用者应了解 <code>std::vector&lt;bool&gt;</code> 的一些权衡。</p>
+<p data-tx-id="b11">首先，<code>std::vector&lt;bool&gt;</code> 本身的开销相当大：在作者的机器上，<code>sizeof(std::vector&lt;bool&gt;)</code> 为 40 字节。因此，除非分配的布尔值数量超过你的架构上的这部分开销，否则不会节省内存。</p>
+<p data-tx-id="b12">其次，<code>std::vector&lt;bool&gt;</code> 的性能高度依赖实现，因为实现甚至不要求进行优化，更不必说做好优化了。根据<a href="https://isocpp.org/blog/2012/11/on-vectorbool">这篇文章</a>，高度优化的实现可能比替代方案快得多，而优化较差的实现则会更慢。</p>
+<p data-tx-id="b13">第三，也是最重要的一点，<code>std::vector&lt;bool&gt;</code> 不是 vector（它不要求在内存中连续），也不保存 <code>bool</code> 值（而是保存 bit 集合），并且不满足 C++ 对容器的定义。</p>
+<p data-tx-id="b14">虽然 <code>std::vector&lt;bool&gt;</code> 在大多数情况下表现得像 vector，但它与标准库的其余部分并不完全兼容。适用于其他元素类型的代码可能不适用于 <code>std::vector&lt;bool&gt;</code>。</p>
+<p data-tx-id="b15">例如，下面的代码在 <code>T</code> 为除 <code>bool</code> 之外的任何类型时都能工作：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt;typename T&gt;
+void foo( std::vector&lt;T&gt;&amp; v )
+{
+    T&amp; first = v[0]; // get a reference to the first element
+    // Do something with first
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-2" style="clear: both">避免使用 <code>std::vector&lt;bool&gt;</code></p>
+<p data-tx-id="b17">现代共识是通常应避免使用 <code>std::vector&lt;bool&gt;</code>，因为它不是合格的容器，所造成的兼容性问题很可能不值得潜在的性能收益。</p>
+<p data-tx-id="b18">遗憾的是，<code>std::vector&lt;bool&gt;</code> 的这个优化版本默认启用，无法禁用并改用真正是容器的非优化版本。有人呼吁弃用 <code>std::vector&lt;bool&gt;</code>，也正在研究用于替代的压缩 <code>bool</code> vector 可能是什么样子，或许将来会有 <code>std::dynamic_bitset</code>。</p>
+<p data-tx-id="b19">我们的建议如下：</p>
+<ul>
+<li data-tx-id="b20">当所需 bit 数量在编译期已知、需要存储的布尔值数量不超过中等规模（例如少于 64k），且有限的 operator 和成员函数（例如不支持 iterator）能够满足要求时，使用（constexpr）<code>std::bitset</code>。</li>
+<li data-tx-id="b21">当需要可调整大小的布尔值容器且不一定要节省空间时，优先使用 <code>std::vector&lt;char&gt;</code>。该类型的行为与普通容器相同。</li>
+<li data-tx-id="b22">当需要可执行位操作的 dynamic bitset 时，优先使用第三方 dynamic bitset 实现，例如 <code>boost::dynamic_bitset</code>。这样的类型不会在自己并非标准库容器时假装是标准库容器。</li>
+</ul>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">最佳实践（Best practice）</p>
+<p data-tx-id="b24">优先使用 <code>constexpr std::bitset</code>、<code>std::vector&lt;char&gt;</code> 或第三方 dynamic bitset，而不是 <code>std::vector&lt;bool&gt;</code>。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-16-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b25">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b26"><span class="nav-button-lesson-number">16.x</span>第 16 章总结与测验</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__stdvector-and-stack-behavior.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b28">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b29"><span class="nav-button-lesson-number">16.11</span>std::vector 与 stack 行为</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

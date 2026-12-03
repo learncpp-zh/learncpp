@@ -1,0 +1,410 @@
+{
+  "filename": "cpp-tutorial__circular-dependency-issues-with-stdshared_ptr-and-stdweak_ptr.html",
+  "title": "22.7 — Circular dependency issues with std::shared_ptr, and std::weak_ptr",
+  "word_count": 1514,
+  "block_count": 50,
+  "translated_blocks": 50,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 11,
+      "en_text": "22.7 — Circular dependency issues with std::shared_ptr, and std::weak_ptr",
+      "en_html": "22.7 — Circular dependency issues with std::shared_ptr, and std::weak_ptr",
+      "zh_html": "22.7 — std::shared_ptr 的循环依赖问题与 std::weak_ptr"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 46,
+      "en_text": "In the previous lesson, we saw how std::shared_ptr allowed us to have multiple smart pointers co-owning the same resource.  However, in certain cases, this can become problematic.  Consider the following case, where the shared pointers in two separate objects each point at the other object:",
+      "en_html": "In the previous lesson, we saw how std::shared_ptr allowed us to have multiple smart pointers co-owning the same resource.  However, in certain cases, this can become problematic.  Consider the following case, where the shared pointers in two separate objects each point at the other object:",
+      "zh_html": "在上一课中，我们看到了 std::shared_ptr 如何允许多个智能指针共同拥有同一资源。然而，在某些情况下，这会引发问题。请看下面这个例子，其中两个独立对象内部的共享指针互相指向对方："
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 81,
+      "en_text": "In the above example, we dynamically allocate two Persons, “Lucy” and “Ricky” using make_shared() (to ensure lucy and ricky are destroyed at the end of main()).  Then we partner them up.  This sets the std::shared_ptr inside “Lucy” to point at “Ricky”, and the std::shared_ptr inside “Ricky” to point at “Lucy”.  Shared pointers are meant to be shared, so it’s fine that both the lucy shared pointer and Rick’s m_partner shared pointer both point at “Lucy” (and vice-versa).",
+      "en_html": "In the above example, we dynamically allocate two Persons, “Lucy” and “Ricky” using make_shared() (to ensure lucy and ricky are destroyed at the end of main()).  Then we partner them up.  This sets the std::shared_ptr inside “Lucy” to point at “Ricky”, and the std::shared_ptr inside “Ricky” to point at “Lucy”.  Shared pointers are meant to be shared, so it’s fine that both the lucy shared pointer and Rick’s m_partner shared pointer both point at “Lucy” (and vice-versa).",
+      "zh_html": "在上面的示例中，我们使用 make_shared() 动态分配了两个 Person 对象 “Lucy” 和 “Ricky”（以确保 lucy 和 ricky 在 main() 结束时被销毁）。然后我们将它们配对（partnerUp）。这会将 “Lucy” 内部的 std::shared_ptr 设为指向 “Ricky”，并将 “Ricky” 内部的 std::shared_ptr 设为指向 “Lucy”。共享指针本来就是用来共享的，因此 lucy 共享指针和 Ricky 的 m_partner 共享指针同时指向 “Lucy”（反之亦然）看起来并无不妥。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 8,
+      "en_text": "However, this program doesn’t execute as expected:",
+      "en_html": "However, this program doesn’t execute as expected:",
+      "zh_html": "然而，该程序并没有按预期执行："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 12,
+      "en_text": "And that’s it.  No deallocations took place.  Uh oh.  What happened?",
+      "en_html": "And that’s it.  No deallocations took place.  Uh oh.  What happened?",
+      "zh_html": "仅此而已。没有任何释放操作发生。糟糕，究竟发生了什么？"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 29,
+      "en_text": "After partnerUp() is called, there are two shared pointers pointing to “Ricky” (ricky, and Lucy’s m_partner) and two shared pointers pointing to “Lucy” (lucy, and Ricky’s m_partner).",
+      "en_html": "After partnerUp() is called, there are two shared pointers pointing to “Ricky” (ricky, and Lucy’s m_partner) and two shared pointers pointing to “Lucy” (lucy, and Ricky’s m_partner).",
+      "zh_html": "在调用 partnerUp() 之后，有两个共享指针指向 “Ricky”（ricky 以及 Lucy 的 m_partner），同时也有两个共享指针指向 “Lucy”（lucy 以及 Ricky 的 m_partner）。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 83,
+      "en_text": "At the end of main(), the ricky shared pointer goes out of scope first.  When that happens, ricky checks if there are any other shared pointers that co-own the Person “Ricky”.  There are (Lucy’s m_partner).  Because of this, it doesn’t deallocate “Ricky” (if it did, then Lucy’s m_partner would end up as a dangling pointer).  At this point, we now have one shared pointer to “Ricky” (Lucy’s m_partner) and two shared pointers to “Lucy” (lucy, and Ricky’s m_partner).",
+      "en_html": "At the end of main(), the ricky shared pointer goes out of scope first.  When that happens, ricky checks if there are any other shared pointers that co-own the Person “Ricky”.  There are (Lucy’s m_partner).  Because of this, it doesn’t deallocate “Ricky” (if it did, then Lucy’s m_partner would end up as a dangling pointer).  At this point, we now have one shared pointer to “Ricky” (Lucy’s m_partner) and two shared pointers to “Lucy” (lucy, and Ricky’s m_partner).",
+      "zh_html": "在 main() 结束时，ricky 共享指针首先离开作用域。此时，ricky 会检查是否还有其他共享指针共同拥有 Person “Ricky”。确实有（Lucy 的 m_partner）。正因如此，它不会释放 “Ricky”（如果释放了，Lucy 的 m_partner 就会变成悬垂指针）。此时，我们剩下 1 个指向 “Ricky” 的共享指针（Lucy 的 m_partner）和 2 个指向 “Lucy” 的共享指针（lucy 和 Ricky 的 m_partner）。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 62,
+      "en_text": "Next the lucy shared pointer goes out of scope, and the same thing happens.  The shared pointer lucy checks if there are any other shared pointers co-owning the Person “Lucy”.  There are (Ricky’s m_partner), so “Lucy” isn’t deallocated.  At this point, there is one shared pointer to “Lucy” (Ricky’s m_partner) and one shared pointer to “Ricky” (Lucy’s m_partner).",
+      "en_html": "Next the lucy shared pointer goes out of scope, and the same thing happens.  The shared pointer lucy checks if there are any other shared pointers co-owning the Person “Lucy”.  There are (Ricky’s m_partner), so “Lucy” isn’t deallocated.  At this point, there is one shared pointer to “Lucy” (Ricky’s m_partner) and one shared pointer to “Ricky” (Lucy’s m_partner).",
+      "zh_html": "接着 lucy 共享指针离开作用域，同样的事情再次发生。共享指针 lucy 检查是否还有其他共享指针共同拥有 Person “Lucy”。确实有（Ricky 的 m_partner），因此 “Lucy” 也不会被释放。此时，剩下 1 个指向 “Lucy” 的共享指针（Ricky 的 m_partner）和 1 个指向 “Ricky” 的共享指针（Lucy 的 m_partner）。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Then the program ends -- and neither Person “Lucy” or “Ricky” have been deallocated!  Essentially, “Lucy” ends up keeping “Ricky” from being destroyed, and “Ricky” ends up keeping “Lucy” from being destroyed.",
+      "en_html": "Then the program ends -- and neither Person “Lucy” or “Ricky” have been deallocated!  Essentially, “Lucy” ends up keeping “Ricky” from being destroyed, and “Ricky” ends up keeping “Lucy” from being destroyed.",
+      "zh_html": "随后程序结束——而 Person “Lucy” 和 “Ricky” 都没有被释放！本质上，“Lucy” 阻止了 “Ricky” 被销毁，而 “Ricky” 也阻止了 “Lucy” 被销毁。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 15,
+      "en_text": "It turns out that this can happen any time shared pointers form a circular reference.",
+      "en_html": "It turns out that this can happen any time shared pointers form a circular reference.",
+      "zh_html": "事实证明，只要共享指针形成了循环引用，就会发生这种情况。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Circular references",
+      "en_html": "Circular references",
+      "zh_html": "循环引用（Circular references）"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 59,
+      "en_text": "A Circular reference (also called a cyclical reference or a cycle ) is a series of references where each object references the next, and the last object references back to the first, causing a referential loop.  The references do not need to be actual C++ references -- they can be pointers, unique IDs, or any other means of identifying specific objects.",
+      "en_html": "A <strong>Circular reference</strong> (also called a <strong>cyclical reference</strong> or a <strong>cycle</strong>) is a series of references where each object references the next, and the last object references back to the first, causing a referential loop.  The references do not need to be actual C++ references -- they can be pointers, unique IDs, or any other means of identifying specific objects.  ",
+      "zh_html": "<strong>循环引用（Circular reference）</strong>（也称为 <strong>cyclical 引用</strong> 或 <strong>cycle</strong>）是指一系列引用中，每个对象都引用下一个对象，而最后一个对象又回过头来引用第一个对象，从而形成一个引用闭环。这里的“引用”不一定非得是真正的 C++ 引用——它们可以是指针、唯一 ID 或任何其他标识特定对象的手段。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 11,
+      "en_text": "In the context of shared pointers, the references will be pointers.",
+      "en_html": "In the context of shared pointers, the references will be pointers.",
+      "zh_html": "在共享指针的语境下，这些引用就是指针。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 91,
+      "en_text": "This is exactly what we see in the case above: “Lucy” points at “Ricky”, and “Ricky” points at “Lucy”.  With three pointers, you’d get the same thing when A points at B, B points at C, and C points at A.  The practical effect of having shared pointers form a cycle is that each object ends up keeping the next object alive -- with the last object keeping the first object alive.  Thus, no objects in the series can be deallocated because they all think some other object still needs it!",
+      "en_html": "This is exactly what we see in the case above: “Lucy” points at “Ricky”, and “Ricky” points at “Lucy”.  With three pointers, you’d get the same thing when A points at B, B points at C, and C points at A.  The practical effect of having shared pointers form a cycle is that each object ends up keeping the next object alive -- with the last object keeping the first object alive.  Thus, no objects in the series can be deallocated because they all think some other object still needs it!",
+      "zh_html": "这正是我们在上面看到的场景：“Lucy” 指向 “Ricky”，而 “Ricky” 指向 “Lucy”。如果有三个指针，当 A 指向 B、B 指向 C、C 又指向 A 时，也会出现完全相同的问题。让共享指针形成环的实际后果是，每个对象最终都在维持下一个对象的存活——最后一个对象又维持着第一个对象的存活。因此，这一系列对象中没有一个能够被释放，因为它们都以为还有其他对象需要自己！"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 3,
+      "en_text": "A reductive case",
+      "en_html": "A reductive case",
+      "zh_html": "一个极简案例"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 51,
+      "en_text": "It turns out, this cyclical reference issue can even happen with a single std::shared_ptr -- a std::shared_ptr referencing the object that contains it is still a cycle (just a reductive one).  Although it’s fairly unlikely that this would ever happen in practice, we’ll show you for additional comprehension:",
+      "en_html": "It turns out, this cyclical reference issue can even happen with a single std::shared_ptr -- a std::shared_ptr referencing the object that contains it is still a cycle (just a reductive one).  Although it’s fairly unlikely that this would ever happen in practice, we’ll show you for additional comprehension:",
+      "zh_html": "事实证明，这种循环引用问题甚至在只有一个 std::shared_ptr 时也会发生——一个引用了包含它自身对象的 std::shared_ptr 依然是一个环（只是个极简版本）。虽然在实践中几乎不太可能这样写，但我们还是展示出来以加深理解："
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 81,
+      "en_text": "In the above example, when ptr1 goes out of scope, the Resource is not deallocated because the Resource’s m_ptr is sharing the Resource.  At that point, the only way for the Resource to be released would be to set m_ptr to something else (so nothing is sharing the Resource any longer).  But we can’t access m_ptr because ptr1 is out of scope, so we no longer have a way to do this.  The Resource has become a memory leak.",
+      "en_html": "In the above example, when ptr1 goes out of scope, the Resource is not deallocated because the Resource’s m_ptr is sharing the Resource.  At that point, the only way for the Resource to be released would be to set m_ptr to something else (so nothing is sharing the Resource any longer).  But we can’t access m_ptr because ptr1 is out of scope, so we no longer have a way to do this.  The Resource has become a memory leak.",
+      "zh_html": "在上面的示例中，当 ptr1 离开作用域时，Resource 并没有被释放，因为 Resource 自己的 m_ptr 也在共享该 Resource。此时，释放 Resource 的唯一办法就是把 m_ptr 设为其他值（这样就不再有指针共享 Resource 了）。但我们无法访问 m_ptr，因为 ptr1 已经离开作用域，所以我们再也没有办法做到这一点了。Resource 彻底变成了内存泄漏。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Thus, the program prints:",
+      "en_html": "Thus, the program prints:",
+      "zh_html": "因此，该程序输出："
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 4,
+      "en_text": "and that’s it.",
+      "en_html": "and that’s it.",
+      "zh_html": "仅此而已。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 7,
+      "en_text": "So what is std::weak_ptr for anyway?",
+      "en_html": "So what is std::weak_ptr for anyway?",
+      "zh_html": "那么 std::weak_ptr 到底是用来干嘛的？"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 67,
+      "en_text": "std::weak_ptr was designed to solve the “cyclical ownership” problem described above.  A std::weak_ptr is an observer -- it can observe and access the same object as a std::shared_ptr (or other std::weak_ptrs) but it is not considered an owner.  Remember, when a std::shared pointer goes out of scope, it only considers whether other std::shared_ptr are co-owning the object.  std::weak_ptr does not count!",
+      "en_html": "std::weak_ptr was designed to solve the “cyclical ownership” problem described above.  A std::weak_ptr is an observer -- it can observe and access the same object as a std::shared_ptr (or other std::weak_ptrs) but it is not considered an owner.  Remember, when a std::shared pointer goes out of scope, it only considers whether other std::shared_ptr are co-owning the object.  std::weak_ptr does not count!",
+      "zh_html": "std::weak_ptr 正是为了解决上述“循环所有权（cyclical ownership）”问题而设计的。std::weak_ptr 是一个观察者（observer）——它可以观察并访问与 std::shared_ptr（或其他 std::weak_ptr）相同的对象，但它不被视为拥有者。请记住，当一个 std::shared_ptr 离开作用域时，它只关心是否还有其他 std::shared_ptr 在共同拥有该对象。std::weak_ptr 并不计入其中！"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Let’s solve our Person-al issue using a std::weak_ptr:",
+      "en_html": "Let’s solve our Person-al issue using a std::weak_ptr:",
+      "zh_html": "让我们用 std::weak_ptr 来解决我们的 Person 问题："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 4,
+      "en_text": "This code behaves properly:",
+      "en_html": "This code behaves properly:",
+      "zh_html": "这段代码运行正常："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 47,
+      "en_text": "Functionally, it works almost identically to the problematic example.  However, now when ricky goes out of scope, it sees that there are no other std::shared_ptr pointing at “Ricky” (the std::weak_ptr from “Lucy” doesn’t count).  Therefore, it will deallocate “Ricky”.  The same occurs for lucy.",
+      "en_html": "Functionally, it works almost identically to the problematic example.  However, now when ricky goes out of scope, it sees that there are no other std::shared_ptr pointing at “Ricky” (the std::weak_ptr from “Lucy” doesn’t count).  Therefore, it will deallocate “Ricky”.  The same occurs for lucy.",
+      "zh_html": "在功能上，它的工作方式与之前那个有问题的示例几乎完全相同。然而，现在当 ricky 离开作用域时，它发现没有其他 std::shared_ptr 指向 “Ricky”（来自 “Lucy” 的 std::weak_ptr 不算在内）。因此，它会释放 “Ricky”。对 lucy 也是如此。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Using std::weak_ptr",
+      "en_html": "Using std::weak_ptr",
+      "zh_html": "使用 std::weak_ptr"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 64,
+      "en_text": "One downside of std::weak_ptr is that std::weak_ptr are not directly usable (they have no operator->).  To use a std::weak_ptr, you must first convert it into a std::shared_ptr.  Then you can use the std::shared_ptr.  To convert a std::weak_ptr into a std::shared_ptr, you can use the lock() member function.  Here’s the above example, updated to show this off:",
+      "en_html": "One downside of std::weak_ptr is that std::weak_ptr are not directly usable (they have no operator->).  To use a std::weak_ptr, you must first convert it into a std::shared_ptr.  Then you can use the std::shared_ptr.  To convert a std::weak_ptr into a std::shared_ptr, you can use the lock() member function.  Here’s the above example, updated to show this off:",
+      "zh_html": "std::weak_ptr 的一个缺点是它不能直接解引用使用（它们没有重载 operator-&gt;）。要使用 std::weak_ptr，你必须先将其转换为 std::shared_ptr，然后才能使用该 std::shared_ptr。要将 std::weak_ptr 转换为 std::shared_ptr，可以使用 lock() 成员函数。下面是更新后的上述示例，演示了这一用法："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "这会输出："
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 46,
+      "en_text": "We don’t have to worry about circular dependencies with std::shared_ptr variable “partner” since it’s just a local variable inside the function.  It will eventually go out of scope at the end of the function and the reference count will be decremented by 1.",
+      "en_html": "We don’t have to worry about circular dependencies with std::shared_ptr variable “partner” since it’s just a local variable inside the function.  It will eventually go out of scope at the end of the function and the reference count will be decremented by 1.",
+      "zh_html": "我们不必担心 std::shared_ptr 变量 “partner” 会引起循环依赖，因为它只是函数内部的一个局部变量。它最终会在函数结束时离开作用域，引用计数也会随之减 1。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Avoiding dangling pointers with std::weak_ptr",
+      "en_html": "Avoiding dangling pointers with std::weak_ptr",
+      "zh_html": "使用 std::weak_ptr 避免悬垂指针"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 68,
+      "en_text": "Consider the case where a normal “dumb” pointer is holding the address of some object, and then that object is destroyed.  Such a pointer is dangling, and dereferencing the pointer will lead to undefined behavior.  And unfortunately, there is no way for us to determine whether a pointer holding a non-null address is dangling or not.  This is a large part of the reason dumb pointers are dangerous.",
+      "en_html": "Consider the case where a normal “dumb” pointer is holding the address of some object, and then that object is destroyed.  Such a pointer is dangling, and dereferencing the pointer will lead to undefined behavior.  And unfortunately, there is no way for us to determine whether a pointer holding a non-null address is dangling or not.  This is a large part of the reason dumb pointers are dangerous.",
+      "zh_html": "设想这样一种情况：一个普通的“愚蠢”指针保存着某个对象的地址，随后该对象被销毁。这样的指针就成了悬垂指针，解引用该指针会导致未定义行为。不幸的是，我们没有办法判断一个保存着非空地址的普通指针是否已经悬垂。这正是普通指针危险的重要原因之一。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 90,
+      "en_text": "Because std::weak_ptr won’t keep an owned resource alive, it’s similarly possible for a std::weak_ptr to be left pointing to a resource that has been deallocated by a std::shared_ptr.  However, std::weak_ptr has a neat trick up its sleeve -- because it has access to the reference count for an object, it can determine if it is pointing to a valid object or not!  If the reference count is non-zero, the resource is still valid.  If the reference count is zero, then the resource has been destroyed.",
+      "en_html": "Because std::weak_ptr won’t keep an owned resource alive, it’s similarly possible for a std::weak_ptr to be left pointing to a resource that has been deallocated by a std::shared_ptr.  However, std::weak_ptr has a neat trick up its sleeve -- because it has access to the reference count for an object, it can determine if it is pointing to a valid object or not!  If the reference count is non-zero, the resource is still valid.  If the reference count is zero, then the resource has been destroyed.",
+      "zh_html": "因为 std::weak_ptr 不会维持所指向资源的存活，所以同样有可能出现 std::weak_ptr 指向一个已被 std::shared_ptr 释放的资源的情况。不过，std::weak_ptr 藏着一个巧妙的绝招——因为它可以访问对象的引用计数，所以能够判断自己是否指向一个有效的对象！如果引用计数非零，则资源仍然有效；如果引用计数为零，则资源已经被销毁。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 34,
+      "en_text": "The easiest way to test whether a std::weak_ptr is valid is to use the expired() member function, which returns true if the std::weak_ptr is pointing to an invalid object, and false otherwise.",
+      "en_html": "The easiest way to test whether a std::weak_ptr is valid is to use the <code>expired()</code> member function, which returns <code>true</code> if the std::weak_ptr is pointing to an invalid object, and <code>false</code> otherwise.",
+      "zh_html": "测试 std::weak_ptr 是否有效的最简单方法是使用 <code>expired()</code> 成员函数：如果 std::weak_ptr 指向一个无效对象，它返回 <code>true</code>，否则返回 <code>false</code>。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Here’s a simple example showing this difference in behavior:",
+      "en_html": "Here’s a simple example showing this difference in behavior:",
+      "zh_html": "下面是一个展示这种行为差异的简单示例："
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "这会输出："
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 79,
+      "en_text": "Both getDumbPtr() and getWeakPtr() use a smart pointer to allocate a Resource -- this smart pointer ensures that the allocated Resource will be destroyed at the end of the function.  When getDumbPtr() returns a Resource*, it returns a dangling pointer (because std::unique_ptr destroyed the Resource at the end of the function).  When getWeakPtr() returns a std::weak_ptr, that std::weak_ptr is similarly pointing to an invalid object (because std::shared_ptr destroyed the Resource at the end of the function).",
+      "en_html": "Both <code>getDumbPtr()</code> and <code>getWeakPtr()</code> use a smart pointer to allocate a Resource -- this smart pointer ensures that the allocated Resource will be destroyed at the end of the function.  When <code>getDumbPtr()</code> returns a Resource*, it returns a dangling pointer (because std::unique_ptr destroyed the Resource at the end of the function).  When <code>getWeakPtr()</code> returns a std::weak_ptr, that std::weak_ptr is similarly pointing to an invalid object (because std::shared_ptr destroyed the Resource at the end of the function).",
+      "zh_html": "<code>getDumbPtr()</code> 和 <code>getWeakPtr()</code> 都使用智能指针来分配一个 Resource——这个智能指针确保所分配的 Resource 会在函数结束时被销毁。当 <code>getDumbPtr()</code> 返回 Resource* 时，它返回的是一个悬垂指针（因为 std::unique_ptr 在函数结束时销毁了 Resource）。当 <code>getWeakPtr()</code> 返回 std::weak_ptr 时，该 std::weak_ptr 同样指向一个无效对象（因为 std::shared_ptr 在函数结束时销毁了 Resource）。"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 63,
+      "en_text": "Inside main(), we first test whether the returned dumb pointer is nullptr .  Because the dumb pointer is still holding the address of the deallocated resource, this test fails.  There is no way for main() to tell whether this pointer is dangling or not.  In this case, because it is a dangling pointer, if we were to dereference this pointer, undefined behavior would result.",
+      "en_html": "Inside main(), we first test whether the returned dumb pointer is <code>nullptr</code>.  Because the dumb pointer is still holding the address of the deallocated resource, this test fails.  There is no way for <code>main()</code> to tell whether this pointer is dangling or not.  In this case, because it is a dangling pointer, if we were to dereference this pointer, undefined behavior would result.",
+      "zh_html": "在 main() 内部，我们首先测试返回的普通指针是否为 <code>nullptr</code>。由于普通指针仍然保存着已释放资源的地址，这项检查未能拦截住它。<code>main()</code> 根本无法判断这个指针是否已经悬垂。在这个例子中，因为它是一个悬垂指针，如果我们去解引用它，就会导致未定义行为。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 58,
+      "en_text": "Next, we test whether weak.expired() is true .  Because the reference count for the object being pointed to by weak is 0 (because the object being pointed to was already destroyed), this resolves to true .  The code in main() can thus tell that weak is pointing to an invalid object, and we can conditionalize our code as appropriate!",
+      "en_html": "Next, we test whether <code>weak.expired()</code> is <code>true</code>.  Because the reference count for the object being pointed to by <code>weak</code> is <code>0</code> (because the object being pointed to was already destroyed), this resolves to <code>true</code>.  The code in <code>main()</code> can thus tell that <code>weak</code> is pointing to an invalid object, and we can conditionalize our code as appropriate!",
+      "zh_html": "接着，我们测试 <code>weak.expired()</code> 是否为 <code>true</code>。因为 <code>weak</code> 所指向对象的引用计数为 <code>0</code>（所指向的对象已被销毁），所以该表达式求值为 <code>true</code>。这样 <code>main()</code> 中的代码就能知道 <code>weak</code> 指向的是一个无效对象，从而可以相应地做出条件处理！"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 51,
+      "en_text": "Note that if a std::weak_ptr is expired, then we shouldn’t call lock() on it, because the object being pointed to has already been destroyed, so there is no object to share.  If you do call lock() on an expired std::weak_ptr, it will return a std::shared_ptr to nullptr .",
+      "en_html": "Note that if a std::weak_ptr is expired, then we shouldn’t call <code>lock()</code> on it, because the object being pointed to has already been destroyed, so there is no object to share.  If you do call <code>lock()</code> on an expired std::weak_ptr, it will return a std::shared_ptr to <code>nullptr</code>.",
+      "zh_html": "请注意，如果一个 std::weak_ptr 已经过期（expired），我们就不应该对它调用 <code>lock()</code>，因为所指向的对象已经被销毁，没有对象可供共享。如果你确实对一个已过期的 std::weak_ptr 调用了 <code>lock()</code>，它将返回一个指向 <code>nullptr</code> 的 std::shared_ptr。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Conclusion",
+      "en_html": "Conclusion",
+      "zh_html": "总结"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 59,
+      "en_text": "std::shared_ptr can be used when you need multiple smart pointers that can co-own a resource.  The resource will be deallocated when the last std::shared_ptr goes out of scope.  std::weak_ptr can be used when you want a smart pointer that can see and use a shared resource, but does not participate in the ownership of that resource.",
+      "en_html": "std::shared_ptr can be used when you need multiple smart pointers that can co-own a resource.  The resource will be deallocated when the last std::shared_ptr goes out of scope.  std::weak_ptr can be used when you want a smart pointer that can see and use a shared resource, but does not participate in the ownership of that resource.",
+      "zh_html": "当你需要多个智能指针共同拥有一个资源时，可以使用 std::shared_ptr；当最后一个 std::shared_ptr 离开作用域时，该资源将被释放。当你希望一个智能指针能够查看并使用共享资源，但不参与该资源的所有权时，可以使用 std::weak_ptr。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 #1"
+    },
+    {
+      "id": "b42",
+      "tag": "li",
+      "words": 24,
+      "en_text": "Fix the program presented in the section “A reductive case” so that the Resource is properly deallocated.  Do not alter the code in main() .",
+      "en_html": "Fix the program presented in the section “A reductive case” so that the Resource is properly deallocated.  Do not alter the code in <code>main()</code>.\n",
+      "zh_html": "修复“一个极简案例”一节中展示的程序，使 Resource 能够被正确释放。不要修改 <code>main()</code> 中的代码。\n"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Here is the program again for ease of reference:",
+      "en_html": "Here is the program again for ease of reference:",
+      "zh_html": "为方便参考，下面再次给出该程序："
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b45",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b46",
+      "tag": "div",
+      "words": 7,
+      "en_text": "22.x Chapter 22 summary and quiz",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">22.x</span>Chapter 22 summary and quiz\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">22.x</span>第 22 章总结与测验\n      "
+    },
+    {
+      "id": "b47",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b48",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b49",
+      "tag": "div",
+      "words": 4,
+      "en_text": "22.6 std::shared_ptr",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">22.6</span>std::shared_ptr\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">22.6</span>std::shared_ptr\n      "
+    }
+  ]
+}

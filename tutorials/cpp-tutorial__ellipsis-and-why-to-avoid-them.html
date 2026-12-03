@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>20.5 — 省略号（以及为何应避免使用它） - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/ellipsis-and-why-to-avoid-them/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">20.5 — 省略号（以及为何应避免使用它）</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在我们目前见过的所有函数中，函数所接受的形参个数都必须在编译期提前确定（即使它们带有默认值也是如此）。然而，在某些情况下，能够向函数传递可变数量的参数会非常有用。C++ 提供了一种名为省略号（ellipsis，即 “…”）的特殊说明符，正是用来实现这一点的。</p>
+<p data-tx-id="b2">由于省略号极少使用且存在潜在危险，我们建议避免使用它，因此本节内容可视为选读。</p>
+<p data-tx-id="b3">使用省略号的函数采用如下形式：</p>
+<pre>return_type function_name(argument_list, ...)
+</pre>
+<p data-tx-id="b4">其中的 <em>argument_list</em> 是一个或多个普通函数形参。请注意，使用省略号的函数必须至少有一个非省略号形参。传递给函数的任何实参都必须首先匹配 argument_list 中的形参。</p>
+<p data-tx-id="b5">省略号（由连续三个英文句点表示）必须始终是函数的最后一个形参。省略号会捕获任何额外的实参（如果有的话）。虽然不完全精确，但在概念上将省略号想象成一个“存放 argument_list 之外所有额外参数的数组”会很有帮助。</p>
+<p data-tx-id="b6"><strong>省略号示例</strong></p>
+<p data-tx-id="b7">学习省略号最好的方法就是通过示例。让我们编写一个使用省略号的简单程序。假设我们要编写一个计算一组整数平均值的函数，可以这样实现：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;cstdarg&gt; // needed to use ellipsis
+
+// The ellipsis must be the last parameter
+// count is how many additional arguments we're passing
+double findAverage(int count, ...)
+{
+    int sum{ 0 };
+
+    // We access the ellipsis through a va_list, so let's declare one
+    std::va_list list;
+
+    // We initialize the va_list using va_start.  The first argument is
+    // the list to initialize.  The second argument is the last non-ellipsis
+    // parameter.
+    va_start(list, count);
+
+    // Loop through all the ellipsis values
+    for (int arg{ 0 }; arg &lt; count; ++arg)
+    {
+         // We use va_arg to get values out of our ellipsis
+         // The first argument is the va_list we're using
+         // The second argument is the type of the value
+         sum += va_arg(list, int);
+    }
+
+    // Cleanup the va_list when we're done.
+    va_end(list);
+
+    return static_cast&lt;double&gt;(sum) / count;
+}
+
+int main()
+{
+    std::cout &lt;&lt; findAverage(5, 1, 2, 3, 4, 5) &lt;&lt; '\n';
+    std::cout &lt;&lt; findAverage(6, 1, 2, 3, 4, 5, 6) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">这段代码的输出为：</p>
+<pre>3
+3.5
+</pre>
+<p data-tx-id="b9">正如你所见，这个函数接受了可变数量的参数！现在，让我们仔细看看构成这个示例的各个部分。</p>
+<p data-tx-id="b10">首先，我们必须包含 &lt;cstdarg&gt; 头文件。该头文件定义了 va_list、va_arg、va_start 和 va_end，它们是访问省略号所包含参数所需的宏。</p>
+<p data-tx-id="b11">接着我们声明了使用省略号的函数。请记住，参数列表必须包含一个或多个固定形参。在这个例子中，我们传入一个整数来告诉函数要计算多少个数字的平均值。省略号始终放在最后。</p>
+<p data-tx-id="b12">请注意，省略号形参没有名字！相反，我们通过一种名为 va_list 的特殊类型来访问省略号中的值。在概念上可以把 va_list 看作指向省略号数组的指针。首先，我们声明一个 va_list，为了简单起见将其命名为 “list”。</p>
+<p data-tx-id="b13">接下来，我们需要让 list 指向我们的省略号参数。这通过调用 va_start() 来完成。va_start() 接受两个实参：va_list 本身，以及函数中<em>最后一个</em>非省略号形参的名称。一旦调用了 va_start()，va_list 就会指向省略号中的第一个参数。</p>
+<p data-tx-id="b14">要获取 va_list 当前指向的参数值，我们使用 va_arg()。va_arg() 同样接受两个实参：va_list 本身，以及我们要访问的参数的类型。注意，va_arg() 还会将 va_list 移动到省略号中的下一个参数！</p>
+<p data-tx-id="b15">最后，在使用完毕后，我们调用 va_end() 并传入 va_list 作为实参来进行清理。</p>
+<p data-tx-id="b16">请注意，只要我们想将 va_list 重新重置为指向省略号中的第一个参数，随时可以再次调用 va_start()。</p>
+<p data-tx-id="b17"><strong>为何省略号很危险：类型检查被禁用</strong></p>
+<p data-tx-id="b18">省略号为程序员提供了极大的灵活性，使其能够实现接受可变数量参数的函数。然而，这种灵活性也伴随着一些缺点。</p>
+<p data-tx-id="b19">对于普通函数形参，编译器会使用类型检查（type checking）来确保函数实参的类型与形参类型匹配（或者可以隐式转换为匹配的类型）。这有助于确保你不会在函数期望字符串时传入一个整数，反之亦然。然而，请注意省略号形参没有任何类型声明。使用省略号时，编译器会完全关闭对省略号参数的类型检查。这意味着你可以向省略号传递任意类型的实参！但代价是，如果你在调用函数时传入了毫无意义的省略号实参，编译器将无法发出任何警告。使用省略号时，完全由调用者来确保传入的省略号实参是该函数能够处理的。显然，这留下了很大的出错空间（尤其是当调用者并不是编写该函数的人时）。</p>
+<p data-tx-id="b20">让我们看一个相当隐蔽的错误示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; findAverage(6, 1.0, 2, 3, 4, 5, 6) &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b21">虽然乍一看这段代码似乎无伤大雅，但请注意第二个实参（即第一个省略号实参）是一个 double，而不是整数。这段代码能正常编译，并产生一个颇为令人意外的结果：</p>
+<pre>1.78782e+008
+</pre>
+<p data-tx-id="b22">这是一个非常大的数字。这是怎么发生的呢？</p>
+<p data-tx-id="b23">正如你在前面课程中学到的，计算机将所有数据都存储为二进制位序列。变量的类型告诉计算机如何将该位序列解释为有意义的值。然而，你刚刚了解到省略号会丢弃变量的类型！因此，从省略号中获取有意义值的唯一方法，就是手动告诉 va_arg() 下一个参数的预期类型是什么。这正是 va_arg() 第二个实参的作用。如果实际参数类型与预期参数类型不匹配，通常会发生严重问题。</p>
+<p data-tx-id="b24">在上面的 findAverage 程序中，我们告诉 va_arg() 所有变量都预期为 int 类型。因此，每次调用 va_arg() 都会将接下来的位序列按整数来解释并返回。</p>
+<p data-tx-id="b25">在这个例子中，问题在于我们作为第一个省略号实参传入的 double 占 8 个字节，而 va_arg(list, int) 每次调用只会读取 4 个字节的数据。结果，第一次调用 va_arg 只读取了该 double 的前 4 个字节（产生一个垃圾结果），第二次调用 va_arg 读取了该 double 的后 4 个字节（产生另一个垃圾结果）。因此，我们的最终结果完全是一堆垃圾。</p>
+<p data-tx-id="b26">由于类型检查被禁用了，即使我们做出像下面这样完全荒谬的事情，编译器甚至也不会报错：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int value{ 7 };
+    std::cout &lt;&lt; findAverage(6, 1.0, 2, "Hello, world!", 'G', &amp;value, &amp;findAverage) &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b27">信不信由你，这段代码居然能顺利编译，并且在作者的机器上输出了如下结果：</p>
+<pre>1.79766e+008
+</pre>
+<p data-tx-id="b28">这个结果正是“垃圾进，垃圾出（Garbage in, garbage out）”这句名言的完美写照——这是一句流行的计算机科学格言，“主要用于提醒人们：与人类不同，计算机会毫不质疑地处理最荒谬的输入数据并产生荒谬的输出”（<a href="https://en.wikipedia.org/wiki/Garbage_in,_garbage_out">Wikipedia</a>）。</p>
+<p data-tx-id="b29">因此，总而言之，对形参的类型检查被禁用了，我们只能寄希望于调用者传入正确类型的实参。如果他们没有传对，编译器不会发出警告——我们的程序只会产生垃圾结果（甚至崩溃）。</p>
+<p data-tx-id="b30"><strong>为何省略号很危险：省略号不知道传入了多少个参数</strong></p>
+<p data-tx-id="b31">省略号不仅丢弃了参数的<em>类型</em>，还丢弃了省略号中参数的<em>数量</em>。这意味着我们必须自己设计方案来追踪传入省略号的参数个数。通常有三种实现方式。</p>
+<p data-tx-id="b32"><strong>方法 1：传递一个长度参数</strong></p>
+<p data-tx-id="b33">方法 1 是让其中一个固定形参表示传入的可选参数数量。这正是我们在上面的 findAverage() 示例中使用的方案。</p>
+<p data-tx-id="b34">然而，即便如此我们依然会遇到麻烦。例如，考虑下面这个调用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; findAverage(6, 1, 2, 3, 4, 5) &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b35">在撰写本文时，作者的机器上产生了如下结果：</p>
+<pre>699773
+</pre>
+<p data-tx-id="b36">发生了什么？我们告诉 findAverage() 我们将提供 6 个额外的值，但实际上只给了它 5 个。因此，va_arg() 返回的前 5 个值是我们传入的值，而它返回的第 6 个值则是栈上某处的垃圾值。结果我们得到了一个垃圾答案。</p>
+<p data-tx-id="b37">一个更隐蔽的错误情况：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; findAverage(6, 1, 2, 3, 4, 5, 6, 7) &lt;&lt; '\n';</code></pre>
+<p data-tx-id="b38">这会产生 3.5 这个答案，乍一看似乎是对的，但实际上在计算平均值时漏掉了最后一个数字，因为我们只告诉它要提供 6 个额外值（而实际提供了 7 个）。这类错误非常难以察觉。</p>
+<p data-tx-id="b39"><strong>方法 2：使用哨兵值（sentinel value）</strong></p>
+<p data-tx-id="b40">方法 2 是使用哨兵值。<strong>哨兵（sentinel）</strong>是一个特殊值，用于在循环中遇到它时终止循环。例如，在字符串中，空终止符（null terminator）就被用作表示字符串结束的哨兵值。对于省略号，哨兵通常作为最后一个参数传入。下面是改写后的 findAverage() 示例，使用 -1 作为哨兵值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;cstdarg&gt; // needed to use ellipsis
+
+// The ellipsis must be the last parameter
+double findAverage(int first, ...)
+{
+	// We have to deal with the first number specially
+	int sum{ first };
+
+	// We access the ellipsis through a va_list, so let's declare one
+	std::va_list list;
+
+	// We initialize the va_list using va_start.  The first argument is
+	// the list to initialize.  The second argument is the last non-ellipsis
+	// parameter.
+	va_start(list, first);
+
+	int count{ 1 };
+	// Loop indefinitely
+	while (true)
+	{
+		// We use va_arg to get values out of our ellipsis
+		// The first argument is the va_list we're using
+		// The second argument is the type of the value
+		int arg{ va_arg(list, int) };
+
+		// If this parameter is our sentinel value, stop looping
+		if (arg == -1)
+			break;
+
+		sum += arg;
+		++count;
+	}
+
+	// Cleanup the va_list when we're done.
+	va_end(list);
+
+	return static_cast&lt;double&gt;(sum) / count;
+}
+
+int main()
+{
+	std::cout &lt;&lt; findAverage(1, 2, 3, 4, 5, -1) &lt;&lt; '\n';
+	std::cout &lt;&lt; findAverage(1, 2, 3, 4, 5, 6, -1) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b41">请注意，我们不再需要传递一个显式的长度作为第一个参数，而是将哨兵值作为最后一个参数传入。</p>
+<p data-tx-id="b42">不过，这里也存在几个挑战。首先，C++ 要求我们至少传递一个固定形参。在上一个例子中，这个固定形参是 count 变量；而在这个例子中，第一个值实际上是要参与求平均值的数字之一。因此，我们不能把第一个求平均的数当作省略号参数的一部分，而是显式地将其声明为普通形参，然后在函数内部对它进行特殊处理（在本例中，我们将 sum 初始化为 first 而不是 0）。</p>
+<p data-tx-id="b43">其次，这要求用户必须将哨兵值作为最后一个值传入。如果用户忘记传入哨兵值（或传入了错误的值），函数就会一直循环下去，直到在内存中撞上恰好匹配哨兵值的垃圾数据（或者直接崩溃）。</p>
+<p data-tx-id="b44">最后，请注意我们选择了 -1 作为哨兵。如果我们只想计算正数的平均值，这没问题；但如果我们想把负数也包含进来呢？只有当存在某个绝对不会出现在待解问题有效值集合之外的特殊值时，哨兵值才能很好地工作。</p>
+<p data-tx-id="b45"><strong>方法 3：使用解码字符串（decoder string）</strong></p>
+<p data-tx-id="b46">方法 3 涉及传入一个“解码字符串”，告诉程序如何解释这些参数。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+#include &lt;cstdarg&gt; // needed to use ellipsis
+
+// The ellipsis must be the last parameter
+double findAverage(std::string_view decoder, ...)
+{
+	double sum{ 0 };
+
+	// We access the ellipsis through a va_list, so let's declare one
+	std::va_list list;
+
+	// We initialize the va_list using va_start.  The first argument is
+	// the list to initialize.  The second argument is the last non-ellipsis
+	// parameter.
+	va_start(list, decoder);
+
+	for (auto codetype: decoder)
+	{
+		switch (codetype)
+		{
+		case 'i':
+			sum += va_arg(list, int);
+			break;
+
+		case 'd':
+			sum += va_arg(list, double);
+			break;
+		}
+	}
+
+	// Cleanup the va_list when we're done.
+	va_end(list);
+
+	return sum / std::size(decoder);
+}
+
+int main()
+{
+	std::cout &lt;&lt; findAverage("iiiii", 1, 2, 3, 4, 5) &lt;&lt; '\n';
+	std::cout &lt;&lt; findAverage("iiiiii", 1, 2, 3, 4, 5, 6) &lt;&lt; '\n';
+	std::cout &lt;&lt; findAverage("iiddi", 1, 2, 3.5, 4.5, 5) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b47">在这个例子中，我们传入一个字符串，其中同时编码了可选变量的数量和它们的类型。这种方法的好处在于它允许我们处理不同类型的参数。不过，这种方法也有缺点：解码字符串可能有点晦涩难懂，而且如果可选参数的数量或类型与解码字符串不完全匹配，就会发生严重问题。</p>
+<p data-tx-id="b48">对于从 C 语言转过来的读者，这正是 printf 所采用的方式！</p>
+<p data-tx-id="b49"><strong>更安全地使用省略号的建议</strong></p>
+<p data-tx-id="b50">第一，如果可能，根本不要使用省略号！通常都有其他合理的替代方案，即使它们可能需要稍微多写一点代码。例如，在我们的 findAverage() 程序中，我们完全可以传入一个动态大小的整数数组。这样做既能提供强类型检查（确保调用者不会传入毫无意义的数据），又能保留传递可变数量整数来求平均的能力。</p>
+<p data-tx-id="b51">第二，如果你确实要使用省略号，最好让传递给省略号形参的所有值都属于同一类型（例如全是 <code>int</code>，或全是 <code>double</code>，不要混用）。混用不同类型会大大增加调用者不小心传入错误类型数据并导致 va_arg() 产生垃圾结果的风险。</p>
+<p data-tx-id="b52">第三，使用计数参数或解码字符串参数通常比使用哨兵值更安全。这会强制用户为计数/解码参数选择一个合适的值，从而确保即使产生了垃圾值，省略号循环也能在合理的迭代次数后终止。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b53">进阶阅读</p>
+<p data-tx-id="b54">为了改进类似省略号的功能，C++11 引入了 <code>parameter packs</code>（参数包）和 <code>variadic templates</code>（可变参数模板），它们提供了与省略号相似的功能，同时具备强类型检查。不过，显著的易用性挑战阻碍了这一特性的普及。</p>
+<p data-tx-id="b55">在 C++17 中，引入了<a href="https://en.cppreference.com/w/cpp/language/fold">折叠表达式（fold expressions）</a>，极大地改善了参数包的易用性，使其如今已成为一个非常可行的选择。</p>
+<p data-tx-id="b56">我们希望在未来的网站更新中引入关于这些主题的课程。
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-lambdas-anonymous-functions.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b57">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b58"><span class="nav-button-lesson-number">20.6</span>匿名函数（Lambda）简介
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__command-line-arguments.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b60">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b61"><span class="nav-button-lesson-number">20.4</span>命令行参数
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

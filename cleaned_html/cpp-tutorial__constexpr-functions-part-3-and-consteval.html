@@ -1,0 +1,171 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">F.3 — Constexpr functions (part 3) and consteval</h1><div class="entry-content" itemprop="articleBody">
+
+<p class="cpp-section" data-tx-id="b1">Forcing a constexpr function to be evaluated at compile-time</p>
+<p data-tx-id="b2">There is no way to tell the compiler that a constexpr function should prefer to evaluate at compile-time whenever it can (e.g. in cases where the return value of a constexpr function is used in a non-constant expression).</p>
+<p data-tx-id="b3">However, we can force a constexpr function that is eligible to be evaluated at compile-time to actually evaluate at compile-time by ensuring the return value is used where a constant expression is required.  This needs to be done on a per-call basis.</p>
+<p data-tx-id="b4">The most common way to do this is to use the return value to initialize a constexpr variable (this is why we’ve been using variable ‘g’ in prior examples).  Unfortunately, this requires introducing a new variable into our program just to ensure compile-time evaluation, which is ugly and reduces code readability.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b5">For advanced readers</p>
+<p data-tx-id="b6">There are several hacky ways that people have tried to work around the problem of having to introduce a new constexpr variable each time we want to force compile-time evaluation.  See <a href="https://quuxplusone.github.io/blog/2018/08/07/force-constexpr/">here</a> and <a href="https://artificial-mind.net/blog/2020/11/14/cpp17-consteval">here</a>.
+</p></div>
+<p data-tx-id="b7">However, in C++20, there is a better workaround to this issue, which we’ll present in a moment.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" style="clear: both">Consteval <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b9">C++20 introduces the keyword <strong>consteval</strong>, which is used to indicate that a function <em>must</em> evaluate at compile-time, otherwise a compile error will result.  Such functions are called <strong>immediate functions</strong>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+consteval int greater(int x, int y) // function is now consteval
+{
+    return (x &gt; y ? x : y);
+}
+
+int main()
+{
+    constexpr int g { greater(5, 6) };              // ok: will evaluate at compile-time
+    std::cout &lt;&lt; g &lt;&lt; '\n';
+
+    std::cout &lt;&lt; greater(5, 6) &lt;&lt; " is greater!\n"; // ok: will evaluate at compile-time
+
+    int x{ 5 }; // not constexpr
+    std::cout &lt;&lt; greater(x, 6) &lt;&lt; " is greater!\n"; // error: consteval functions must evaluate at compile-time
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b10">In the above example, the first two calls to <code>greater()</code> will evaluate at compile-time.  The call to <code>greater(x, 6)</code> cannot be evaluated at compile-time, so a compile error will result.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">Best practice</p>
+<p data-tx-id="b12">Use <code>consteval</code> if you have a function that must evaluate at compile-time for some reason (e.g. because it does something that can only be done at compile time).
+</p></div>
+<p data-tx-id="b13">Perhaps surprisingly, the parameters of a consteval function are not constexpr (even though consteval functions can only be evaluated at compile-time).  This decision was made for the sake of consistency.</p>
+<p class="cpp-section" data-tx-id="b14">Determining if a constexpr function call is evaluating at compile-time or runtime</p>
+<p data-tx-id="b15">C++ does not currently provide any reliable mechanisms to do this.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b16" style="clear: both">What about <code>std::is_constant_evaluated</code> or <code>if consteval</code>? <span class="cpp-section-pill cpp-section-advanced">Advanced</span></p>
+<p data-tx-id="b17">Neither of these capabilities tell you whether a function call is evaluating at compile-time or runtime.</p>
+<p data-tx-id="b18"><code>std::is_constant_evaluated()</code> (defined in the &lt;type_traits&gt; header) returns a <code>bool</code> indicating whether the current function is executing in a constant-evaluated context.  A <strong>constant-evaluated context</strong> (also called a <strong>constant context</strong>) is defined as one in which a constant expression is required (such as the initialization of a constexpr variable).  So in cases where the compiler is required to evaluate a constant expression at compile-time <code>std::is_constant_evaluated()</code> will <code>true</code> as expected.</p>
+<p data-tx-id="b19">This is intended to allow you to do something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt; // for std::is_constant_evaluated()
+
+constexpr int someFunction()
+{
+    if (std::is_constant_evaluated()) // if evaluating in constant context
+        doSomething();
+    else
+        doSomethingElse();
+}</code></pre>
+<p data-tx-id="b20">However, the compiler may also choose to evaluate a constexpr function at compile-time in a context that does not require a constant expression.  In such cases, <code>std::is_constant_evaluated()</code> will return <code>false</code> even though the function did evaluate at compile-time.  So <code>std::is_constant_evaluated()</code> really means “the compiler is being forced to evaluate this at compile-time”, not “this is evaluating at compile-time”.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b21">Key insight</p>
+<p data-tx-id="b22">While this may seem strange, there are several reasons for this:</p>
+<ol start="1">
+<li data-tx-id="b23">As <a href="https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2018/p0595r2.html">the paper that proposed this feature</a> indicates, the standard doesn’t actually make a distinction between “compile time” and “runtime”.  Defining behavior involving that distinction would have been a larger change.
+</li>
+<li data-tx-id="b24">Optimizations should not change the observable behavior of a program (unless explicitly allowed by the standard).  If <code>std::is_constant_evaluated()</code> were to return <code>true</code> when the function was evaluated at compile-time for any reason, then the optimizer deciding to evaluate a function at compile-time instead of runtime could potentially change the observable behavior of the function.  As a result, your program might behave very differently depending on what optimization level it was compiled with!
+</li>
+</ol>
+<p data-tx-id="b25">While this could be addressed in various ways, those involve adding additional complexity to the optimizer and/or limiting its ability to optimize certain cases.
+</p></div>
+<p data-tx-id="b26">Introduced in C++23, <code>if consteval</code> is a replacement for <code>if (std::is_constant_evaluated())</code> that provides a nicer syntax and fixes some other issues.  However, it evaluates the same way.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" style="clear: both">Using consteval to make constexpr execute at compile-time <span class="cpp-section-pill cpp-section-standard">C++20</span></p>
+<p data-tx-id="b28">The downside of consteval functions is that such functions can’t evaluate at runtime, making them less flexible than constexpr functions, which can do either.  Therefore, it would still be useful to have a convenient way to force constexpr functions to evaluate at compile-time (even when the return value is being used where a constant expression is not required), so that we can explicitly force compile-time evaluation when possible, and runtime evaluation when we can’t.</p>
+<p data-tx-id="b29">Here’s an example that shows how this is possible:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+#define CONSTEVAL(...) [] consteval { return __VA_ARGS__; }()               // C++20 version per Jan Scultke (https://stackoverflow.com/a/77107431/460250)
+#define CONSTEVAL11(...) [] { constexpr auto _ = __VA_ARGS__; return _; }() // C++11 version per Justin (https://stackoverflow.com/a/63637573/460250)
+
+// This function returns the greater of the two numbers if executing in a constant context
+// and the lesser of the two numbers otherwise
+constexpr int compare(int x, int y) // function is constexpr
+{
+    if (std::is_constant_evaluated())
+        return (x &gt; y ? x : y);
+    else
+        return (x &lt; y ? x : y);
+}
+
+int main()
+{
+    int x { 5 };
+    std::cout &lt;&lt; compare(x, 6) &lt;&lt; '\n';                  // will execute at runtime and return 5
+
+    std::cout &lt;&lt; compare(5, 6) &lt;&lt; '\n';                  // may or may not execute at compile-time, but will always return 5
+    std::cout &lt;&lt; CONSTEVAL(compare(5, 6)) &lt;&lt; '\n';       // will always execute at compile-time and return 6
+    
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b30">For advanced readers</p>
+<p data-tx-id="b31">This uses a variadic preprocessor macro (the #define, <code>...</code>, and <code>__VA_ARGS__</code>) to define an consteval lambda that is immediately invoked (by the trailing parentheses).<br/>
+You can find information on variadic macros at <a href="https://en.cppreference.com/w/cpp/preprocessor/replace">https://en.cppreference.com/w/cpp/preprocessor/replace</a>.<br/>
+We cover lambdas in lesson <a href="cpp-tutorial__introduction-to-lambdas-anonymous-functions.html">20.6 -- Introduction to lambdas (anonymous functions)</a>.
+</p></div>
+<p data-tx-id="b32">The following should also work (and is a bit cleaner since it doesn’t use preprocessor macros):</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">For gcc users</p>
+<p data-tx-id="b34">There is a bug in GCC 14 onward that causes the following example to produce the wrong answer when any level of optimization is enabled.
+</p></div>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// Uses abbreviated function template (C++20) and `auto` return type to make this function work with any type of value
+// See 'related content' box below for more info (you don't need to know how these work to use this function)
+// We've opted to use an uppercase name here for consistency with the prior example, but it also makes it easier to see the call
+consteval auto CONSTEVAL(auto value)
+{
+    return value;
+}
+
+// This function returns the greater of the two numbers if executing in a constant context
+// and the lesser of the two numbers otherwise
+constexpr int compare(int x, int y) // function is constexpr
+{
+    if (std::is_constant_evaluated())
+        return (x &gt; y ? x : y);
+    else
+        return (x &lt; y ? x : y);
+}
+
+int main()
+{
+    std::cout &lt;&lt; CONSTEVAL(compare(5, 6)) &lt;&lt; '\n';       // will execute at compile-time
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b35">Because the arguments of consteval functions are always manifestly constant evaluated, if we call a constexpr function as an argument to a consteval function, that constexpr function must be evaluated at compile-time!  The consteval function then returns the result of the constexpr function as its own return value, so the caller can use it.</p>
+<p data-tx-id="b36">Note that the consteval function returns by value. While this might be inefficient to do at runtime (if the value was some type that is expensive to copy, e.g. <code>std::string</code>), in a compile-time context, it doesn’t matter because the entire call to the consteval function will simply be replaced with the calculated return value.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b37">For advanced readers</p>
+<p data-tx-id="b38">We cover auto return types in lesson <a href="cpp-tutorial__type-deduction-for-functions.html">10.9 -- Type deduction for functions</a>.<br/>
+We cover abbreviated function templates (auto parameters) in lesson 11.8 -- Function templates with multiple template types <a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 -- Function templates with multiple template types</a>.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__constexpr-functions-part-4.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b39">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b40">
+<span class="nav-button-lesson-number">F.4</span>Constexpr functions (part 4)
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b41">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__constexpr-functions-part-2.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b43">
+<span class="nav-button-lesson-number">F.2</span>Constexpr functions (part 2)
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>4.3 — 对象大小与 sizeof 运算符 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/object-sizes-and-the-sizeof-operator/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">4.3 — 对象大小与 sizeof 运算符</h1><div class="entry-content" itemprop="articleBody">
+<p class="cpp-section" data-tx-id="b1" id="sec-0">对象大小</p>
+<p data-tx-id="b2">正如你在 <a href="cpp-tutorial__introduction-to-fundamental-data-types.html">4.1 节——Fundamental data type 简介</a>所学到的那样，现代机器中的内存通常被组织成以 byte 为大小的单元，每个 byte 的内存都有唯一地址。到目前为止，我们可以将内存想象成许多用于存取信息的格子或邮箱，将变量想象成访问这些格子或邮箱的名称。</p>
+<p data-tx-id="b3">然而，这个类比在一个方面并不完全正确：大多数对象实际上占用不止 1 byte 的内存。一个对象可能使用 1、2、4、8 个甚至更多连续的内存地址。对象使用的内存量取决于它的数据类型。</p>
+<p data-tx-id="b4">因为我们通常通过变量名称访问内存，而不是直接通过内存地址访问，编译器能够向我们隐藏给定对象使用多少 byte 的细节。当我们在源代码中访问某个变量 <code>x</code> 时，编译器根据变量 <code>x</code> 的类型知道需要读取多少 byte 的数据，并会输出适当的机器语言代码来为我们处理这个细节。</p>
+<p data-tx-id="b5">即便如此，了解一个对象使用多少内存仍然有几个好处。</p>
+<p data-tx-id="b6">首先，对象使用的内存越多，它能保存的信息就越多。</p>
+<p data-tx-id="b7">一个 bit 可以保存 2 个可能的值：0 或 1：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b8">bit 0</th>
+</tr>
+<tr>
+<td data-tx-id="b9">0</td>
+</tr>
+<tr>
+<td data-tx-id="b10">1</td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b11">2 个 bit 可以保存 4 个可能的值：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b12">bit 0</th>
+<th data-tx-id="b13">bit 1</th>
+</tr>
+<tr>
+<td data-tx-id="b14">0</td>
+<td data-tx-id="b15">0</td>
+</tr>
+<tr>
+<td data-tx-id="b16">0</td>
+<td data-tx-id="b17">1</td>
+</tr>
+<tr>
+<td data-tx-id="b18">1</td>
+<td data-tx-id="b19">0</td>
+</tr>
+<tr>
+<td data-tx-id="b20">1</td>
+<td data-tx-id="b21">1</td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b22">3 个 bit 可以保存 8 个可能的值：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b23">bit 0</th>
+<th data-tx-id="b24">bit 1</th>
+<th data-tx-id="b25">bit 2</th>
+</tr>
+<tr>
+<td data-tx-id="b26">0</td>
+<td data-tx-id="b27">0</td>
+<td data-tx-id="b28">0</td>
+</tr>
+<tr>
+<td data-tx-id="b29">0</td>
+<td data-tx-id="b30">0</td>
+<td data-tx-id="b31">1</td>
+</tr>
+<tr>
+<td data-tx-id="b32">0</td>
+<td data-tx-id="b33">1</td>
+<td data-tx-id="b34">0</td>
+</tr>
+<tr>
+<td data-tx-id="b35">0</td>
+<td data-tx-id="b36">1</td>
+<td data-tx-id="b37">1</td>
+</tr>
+<tr>
+<td data-tx-id="b38">1</td>
+<td data-tx-id="b39">0</td>
+<td data-tx-id="b40">0</td>
+</tr>
+<tr>
+<td data-tx-id="b41">1</td>
+<td data-tx-id="b42">0</td>
+<td data-tx-id="b43">1</td>
+</tr>
+<tr>
+<td data-tx-id="b44">1</td>
+<td data-tx-id="b45">1</td>
+<td data-tx-id="b46">0</td>
+</tr>
+<tr>
+<td data-tx-id="b47">1</td>
+<td data-tx-id="b48">1</td>
+<td data-tx-id="b49">1</td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b50">一般来说，一个有 <em>n</em> 个 bit 的对象（其中 n 为整数）可以保存 2<sup>n</sup>（2 的 n 次方，也常写作 2^n）个不同的值。因此，对于 8 bit 的 byte，一个 byte 大小的对象可以保存 2<sup>8</sup>（256）个不同的值。使用 2 byte 的对象可以保存 2^16（65536）个不同的值！</p>
+<p data-tx-id="b51">因此，对象的大小限制了它能够存储的不同值的数量：使用更多 byte 的对象可以存储更多不同的值。我们在进一步讨论整数时会继续探讨这一点。</p>
+<p data-tx-id="b52">其次，计算机的可用内存是有限的。每次定义对象，只要该对象存在，就会使用一小部分可用内存。现代计算机有大量内存，因此这种影响通常可以忽略。但对于需要大量对象或数据的程序，例如渲染数百万个多边形的游戏，使用 1 byte 和 8 byte 的对象之间的差异可能很大。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b53">核心洞见（Key insight）</p>
+<p data-tx-id="b54">新手程序员常常过于关注优化代码，以尽可能少地使用内存。在大多数情况下，这样做带来的差异微不足道。应专注于编写可维护的代码，只在确有显著收益的地方进行优化。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b55" id="sec-1" style="clear: both">Fundamental data type 的大小</p>
+<p data-tx-id="b56">接下来显而易见的问题是：“给定数据类型的 object 使用多少内存？”也许令人意外，C++ 标准没有定义任何基础类型的确切大小（以 bit 为单位）。</p>
+<p data-tx-id="b57">标准规定的是：</p>
+<ul>
+<li data-tx-id="b58">一个对象必须至少占用 1 byte，以便每个对象都有不同的内存地址。</li>
+<li data-tx-id="b59">一个 byte 必须至少为 8 bit。</li>
+<li data-tx-id="b60">integral type <code>char</code>、<code>short</code>、<code>int</code>、<code>long</code> 和 <code>long long</code> 的最小大小分别为 8、16、16、32 和 64 bit。</li>
+<li data-tx-id="b61"><code>char</code> 和 <code>char8_t</code> 恰好为 1 byte，至少 8 bit。</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b62">术语说明（Nomenclature）</p>
+<p data-tx-id="b63">讨论一个类型的大小时，实际上指的是该类型的一个已实例化对象的大小。</p></div>
+<p data-tx-id="b64">在本系列教程中，我们将作出一些对于现代架构通常成立的合理假设，以提供一个简化的视角：</p>
+<ul>
+<li data-tx-id="b65">一个 byte 为 8 bit。</li>
+<li data-tx-id="b66">内存以 byte 为单位寻址，即可以独立访问内存中的每个 byte。</li>
+<li data-tx-id="b67">浮点数支持符合 IEEE-754 标准。</li>
+<li data-tx-id="b68">我们使用 32 位或 64 位架构。</li>
+</ul>
+<p data-tx-id="b69">基于以上假设，我们可以合理地给出以下信息：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b70">类别</th>
+<th data-tx-id="b71">类型</th>
+<th data-tx-id="b72">最小大小</th>
+<th data-tx-id="b73">典型大小</th>
+</tr>
+<tr>
+<td data-tx-id="b74">布尔类型</td>
+<td data-tx-id="b75">bool</td>
+<td data-tx-id="b76">1 byte</td>
+<td data-tx-id="b77">1 byte</td>
+</tr>
+<tr>
+<td data-tx-id="b78">字符类型</td>
+<td data-tx-id="b79">char</td>
+<td data-tx-id="b80">1 恰好（byte）</td>
+<td data-tx-id="b81">1 byte</td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b82">wchar_t</td>
+<td data-tx-id="b83">1 byte</td>
+<td data-tx-id="b84">2 或 4 byte</td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b85">char8_t</td>
+<td data-tx-id="b86">1 byte</td>
+<td data-tx-id="b87">1 byte</td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b88">char16_t</td>
+<td data-tx-id="b89">2 byte</td>
+<td data-tx-id="b90">2 byte</td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b91">char32_t</td>
+<td data-tx-id="b92">4 byte</td>
+<td data-tx-id="b93">4 byte</td>
+</tr>
+<tr>
+<td data-tx-id="b94">整型</td>
+<td data-tx-id="b95">short</td>
+<td data-tx-id="b96">2 byte</td>
+<td data-tx-id="b97">2 byte</td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b98">int</td>
+<td data-tx-id="b99">2 byte</td>
+<td data-tx-id="b100">4 byte</td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b101">long</td>
+<td data-tx-id="b102">4 byte</td>
+<td data-tx-id="b103">4 或 8 byte</td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b104">long long</td>
+<td data-tx-id="b105">8 byte</td>
+<td data-tx-id="b106">8 byte</td>
+</tr>
+<tr>
+<td data-tx-id="b107">浮点类型</td>
+<td data-tx-id="b108">float</td>
+<td data-tx-id="b109">4 byte</td>
+<td data-tx-id="b110">4 byte</td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b111">double</td>
+<td data-tx-id="b112">8 byte</td>
+<td data-tx-id="b113">8 byte</td>
+</tr>
+<tr>
+<td> </td>
+<td data-tx-id="b114">long double</td>
+<td data-tx-id="b115">8 byte</td>
+<td data-tx-id="b116">8, 12, 或 16 byte</td>
+</tr>
+<tr>
+<td data-tx-id="b117">指针</td>
+<td data-tx-id="b118">std::nullptr_t</td>
+<td data-tx-id="b119">4 byte</td>
+<td data-tx-id="b120">4 或 8 byte</td>
+</tr>
+</tbody></table>
+</div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b121">小贴士（Tip）</p>
+<p data-tx-id="b122">为了获得最大的可移植性，不应假定对象的大小超过规定的最小值。</p>
+<p data-tx-id="b123">或者，如果你想假定某个类型具有某个非最小大小，例如 int 至少为 <code>4</code> byte，可以使用 <code>static_assert</code>，使编译器在不满足这一假设的架构上编译时使构建失败。我们在 <a href="cpp-tutorial__assert-and-static_assert.html#static_assert">9.6 节——Assert 和 static_assert</a>介绍如何实现。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b124">相关内容</p>
+<p data-tx-id="b125">你可以在<a href="https://en.cppreference.com/w/cpp/language/types">这里</a>找到更多关于 C++ 标准对各种类型最小大小的规定的信息。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b126" id="sec-2" style="clear: both">sizeof operator</p>
+<p data-tx-id="b127">为了确定特定机器上数据类型的大小，C++ 提供了一个名为 <code>sizeof</code> 的 operator。<strong>sizeof operator</strong> 是一元 operator，接收一个类型或变量，并返回该类型的对象的大小，单位为 byte。你可以编译并运行下面的程序，了解一些数据类型的大小：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // for std::setw (which sets the width of the subsequent output)
+#include &lt;iostream&gt;
+#include &lt;climits&gt; // for CHAR_BIT
+
+int main()
+{
+    std::cout &lt;&lt; "A byte is " &lt;&lt; CHAR_BIT &lt;&lt; " bits\n\n";
+
+    std::cout &lt;&lt; std::left; // left justify output
+
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "bool:" &lt;&lt; sizeof(bool) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "char:" &lt;&lt; sizeof(char) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "short:" &lt;&lt; sizeof(short) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "int:" &lt;&lt; sizeof(int) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "long:" &lt;&lt; sizeof(long) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "long long:" &lt;&lt; sizeof(long long) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "float:" &lt;&lt; sizeof(float) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "double:" &lt;&lt; sizeof(double) &lt;&lt; " bytes\n";
+    std::cout &lt;&lt; std::setw(16) &lt;&lt; "long double:" &lt;&lt; sizeof(long double) &lt;&lt; " bytes\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b128">下面是作者的机器上的输出：</p>
+<pre>bool:           1 bytes
+char:           1 bytes
+short:          2 bytes
+int:            4 bytes
+long:           4 bytes
+long long:      8 bytes
+float:          4 bytes
+double:         8 bytes
+long double:    8 bytes
+</pre>
+<p data-tx-id="b129">你的结果可能因编译器、计算机架构、操作系统、编译设置（32 位或 64 位）等因素而异。</p>
+<p data-tx-id="b130">尝试对 incomplete type（例如 <code>void</code>）使用 <code>sizeof</code> 会产生编译错误。</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b131">gcc 用户</p>
+<p data-tx-id="b132">如果没有禁用编译器扩展，gcc 允许 <code>sizeof(void)</code> 返回 1，而不是给出诊断信息（<a href="https://gcc.gnu.org/onlinedocs/gcc-4.4.2/gcc/Pointer-Arith.html#Pointer-Arith">指针-Arith</a>）。我们在 <a href="cpp-tutorial__configuring-your-compiler-compiler-extensions.html">0.10 节——配置编译器：编译器扩展</a>介绍如何禁用编译器扩展。</p></div>
+<p data-tx-id="b133">你也可以对变量名称使用 <code>sizeof</code> operator：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x{};
+    std::cout &lt;&lt; "x is " &lt;&lt; sizeof(x) &lt;&lt; " bytes\n";
+
+    return 0;
+}</code></pre>
+<pre>x is 4 bytes
+</pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b134">进阶阅读</p>
+<p data-tx-id="b135"><code>sizeof</code> 不包括对象使用的动态分配内存。我们将在后续课程中讨论动态内存分配。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b136" id="sec-3" style="clear: both">Fundamental data type 的性能</p>
+<p data-tx-id="b137">在现代机器上，fundamental data type 的对象速度很快，因此使用或复制这些类型时通常不必担心性能问题。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b138">顺带一提……</p>
+<p data-tx-id="b139">你可能认为占用内存较少的类型会比占用内存较多的类型更快，但这并非总是正确。CPU 经常针对处理特定大小的数据（例如 32 bit）进行优化，与该大小匹配的类型可能处理得更快。在这样的机器上，32 bit 的 int 可能比 16 bit 的 short 或 8 bit 的 char 更快。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__signed-integers.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b140">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b141"><span class="nav-button-lesson-number">4.4</span>Signed 整数</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__void.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b143">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b144"><span class="nav-button-lesson-number">4.2</span>Void</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10.5 — 算术转换 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/arithmetic-conversions/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">10.5 — 算术转换</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在第 <a href="cpp-tutorial__operator-precedence-and-associativity.html">6.1 课——运算符优先级与结合性</a> 中，我们讨论了表达式如何根据运算符的优先级和结合性进行求值。</p>
+<p data-tx-id="b2">考虑以下表达式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 2 + 3 };</code></pre>
+<p data-tx-id="b3">二元 <code>operator+</code> 接收两个操作数，它们的类型都是 <code>int</code>。由于两个操作数的类型相同，将使用该类型进行计算，返回值也将是相同类型。因此，<code>2 + 3</code> 求值为 <code>int</code> 值 <code>5</code>。</p>
+<p data-tx-id="b4">但如果二元运算符的操作数类型不同，会发生什么？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">??? y { 2 + 3.5 };</code></pre>
+<p data-tx-id="b5">这里传给 <code>operator+</code> 的一个操作数类型为 <code>int</code>，另一个为 <code>double</code>。运算符的结果应该返回为 <code>int</code>、<code>double</code>，还是完全不同的其他类型？</p>
+<p data-tx-id="b6">在 C++ 中，某些运算符要求操作数类型相同。如果使用不同类型的操作数调用这些运算符，编译器会根据一组称为<strong>常规算术转换（usual arithmetic conversions）</strong>的规则，将一个或两个操作数隐式转换为匹配的类型。常规算术转换规则产生的匹配类型称为操作数的<strong>公共类型（common type）</strong>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">要求操作数类型相同的运算符</p>
+<p data-tx-id="b8">以下运算符要求操作数类型相同：</p>
+<ul>
+<li data-tx-id="b9">二元算术运算符：+、-、*、/、%</li>
+<li data-tx-id="b10">二元关系运算符：&lt;、&gt;、&lt;=、&gt;=、==、!=</li>
+<li data-tx-id="b11">二元按位算术运算符：&amp;、^、|</li>
+<li data-tx-id="b12">条件运算符 ?:（不包括条件本身，条件应为 <code>bool</code> 类型）</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">进阶阅读</p>
+<p data-tx-id="b14">重载运算符不受常规算术转换规则的约束。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both">常规算术转换规则</p>
+<p data-tx-id="b16">常规算术转换规则有些复杂，因此我们稍作简化。编译器有一个类型等级列表，大致如下：</p>
+<ul>
+<li data-tx-id="b17">long double（等级最高）</li>
+<li data-tx-id="b18">double</li>
+<li data-tx-id="b19">float</li>
+<li data-tx-id="b20">long long</li>
+<li data-tx-id="b21">long</li>
+<li data-tx-id="b22">int（等级最低）</li>
+</ul>
+<p data-tx-id="b23">使用以下规则查找匹配类型：</p>
+<p data-tx-id="b24">步骤 1：</p>
+<ul>
+<li data-tx-id="b25">如果一个操作数是整数类型，另一个是浮点类型，则将整数操作数转换为浮点操作数的类型（不进行 integral promotion）。</li>
+<li data-tx-id="b26">否则，对所有整数操作数进行数值提升（参见 <a href="cpp-tutorial__floating-point-and-integral-promotion.html">10.2 — 浮点和整数的提升</a>）。</li>
+</ul>
+<p data-tx-id="b27">步骤 2：</p>
+<ul>
+<li data-tx-id="b28">提升后，如果一个操作数为 signed，另一个为 unsigned，则应用特殊规则（见下文）。</li>
+<li data-tx-id="b29">否则，将等级较低的操作数转换为等级较高的操作数的类型。</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b30">进阶阅读</p>
+<p data-tx-id="b31">不同有符号性的整数操作数的特殊匹配规则：</p>
+<ul>
+<li data-tx-id="b32">如果 unsigned 操作数的等级大于或等于 signed 操作数的等级，则将 signed 操作数转换为 unsigned 操作数的类型。</li>
+<li data-tx-id="b33">如果 signed 操作数的类型能够表示 unsigned 操作数类型的所有值，则将 unsigned 操作数转换为 signed 操作数的类型。</li>
+<li data-tx-id="b34">否则，两个操作数都转换为 signed 操作数对应的 unsigned 类型。</li>
+</ul>
+</div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b35">相关内容</p>
+<p data-tx-id="b36">可以在<a href="https://en.cppreference.com/w/cpp/language/usual_arithmetic_conversions">这里</a>查阅常规算术转换的完整规则。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-2" style="clear: both">示例</p>
+<p data-tx-id="b38">在以下示例中，我们将使用 <code>typeid</code> 运算符（包含在 <typeinfo> 头文件中）来显示表达式的结果类型。</typeinfo></p>
+<p data-tx-id="b39">首先，将一个 <code>int</code> 和一个 <code>double</code> 相加：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;typeinfo&gt; // for typeid()
+
+int main()
+{
+    int i{ 2 };
+    std::cout &lt;&lt; typeid(i).name() &lt;&lt; '\n'; // show us the name of the type for i
+
+    double d{ 3.5 };
+    std::cout &lt;&lt; typeid(d).name() &lt;&lt; '\n'; // show us the name of the type for d
+
+    std::cout &lt;&lt; typeid(i + d).name() &lt;&lt; ' ' &lt;&lt; i + d &lt;&lt; '\n'; // show us the type of i + d
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b40">这里 <code>double</code> 操作数的优先级最高，所以优先级较低的操作数（<code>int</code> 类型）被转换为 <code>double</code> 值 <code>2.0</code>。然后将 <code>double</code> 值 <code>2.0</code> 和 <code>3.5</code> 相加，得到 <code>double</code> 结果 <code>5.5</code>。</p>
+<p data-tx-id="b41">在作者的机器上，这会打印：</p>
+<pre>int
+double
+double 5.5
+</pre>
+<p data-tx-id="b42">注意你的编译器显示的内容可能略有不同，因为 <code>typeid.name()</code> 输出的名称取决于具体实现。</p>
+<p data-tx-id="b43">现在将两个 <code>short</code> 类型的值相加：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;typeinfo&gt; // for typeid()
+
+int main()
+{
+    short a{ 4 };
+    short b{ 5 };
+    std::cout &lt;&lt; typeid(a + b).name() &lt;&lt; ' ' &lt;&lt; a + b &lt;&lt; '\n'; // show us the type of a + b
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b44">由于两个操作数都不在优先级列表中，它们都会通过 integral promotion 提升为 <code>int</code> 类型。正如预期的那样，两个 <code>ints</code> 相加的结果是 <code>int</code>：</p>
+<pre>int 9
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b45" id="sec-3" style="clear: both">signed 和 unsigned 的问题</p>
+<p data-tx-id="b46">混用 signed 和 unsigned 值时，这个优先级体系及转换规则可能导致一些问题。例如，请看以下代码：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;typeinfo&gt; // for typeid()
+
+int main()
+{
+    std::cout &lt;&lt; typeid(5u-10).name() &lt;&lt; ' ' &lt;&lt; 5u - 10 &lt;&lt; '\n'; // 5u means treat 5 as an unsigned integer
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b47">你可能期望表达式 <code>5u - 10</code> 求值为 <code>-5</code>，因为 <code>5 - 10</code> = <code>-5</code>。但实际结果如下：</p>
+<pre>unsigned int 4294967291
+</pre>
+<p data-tx-id="b48">根据转换规则，<code>int</code> 操作数被转换为 <code>unsigned int</code>。由于值 <code>-5</code> 超出了 <code>unsigned int</code> 的范围，我们得到了意料之外的结果。</p>
+<p data-tx-id="b49">下面是另一个展示违反直觉结果的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (-3 &lt; 5u) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b50">虽然我们清楚 <code>5</code> 大于 <code>-3</code>，但该表达式求值时，<code>-3</code> 被转换为一个大于 <code>5</code> 的较大 <code>unsigned int</code>。因此，上面的代码打印 <code>false</code>，而不是预期的 <code>true</code>。</p>
+<p data-tx-id="b51">这是避免使用 unsigned 整数的主要原因之一：在算术表达式中将它们与 signed 整数混用时，可能得到意料之外的结果。而编译器可能连警告都不会发出。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b52" id="sec-4" style="clear: both"><code>std::common_type</code> 和 <code>std::common_type_t</code></p>
+<p data-tx-id="b53">在后续课程中，我们会遇到需要知道两种类型的 common type 的情况。<code>std::common_type</code> 和实用的 type alias <code>std::common_type_t</code>（都定义在 &lt;type_traits&gt; 头文件中）正可用于此目的。</p>
+<p data-tx-id="b54">例如，<code>std::common_type_t&lt;int, double&gt;</code> 返回 <code>int</code> 和 <code>double</code> 的 common type；<code>std::common_type_t&lt;unsigned int, long&gt;</code> 返回 <code>unsigned int</code> 和 <code>long</code> 的 common type。</p>
+<p data-tx-id="b55">我们将在第 <a href="cpp-tutorial__function-templates-with-multiple-template-types.html">11.8 课——具有多个 template 类型的函数 template</a> 中展示一个使用它的例子。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b56">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b57"><span class="nav-button-lesson-number">10.6</span>显式类型转换（casting）和 static_cast</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__narrowing-conversions-list-initialization-and-constexpr-initializers.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b59">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b60"><span class="nav-button-lesson-number">10.4</span>窄化转换、list 初始化和 constexpr 初始化器</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

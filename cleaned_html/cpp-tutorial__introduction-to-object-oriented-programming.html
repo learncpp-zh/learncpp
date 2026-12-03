@@ -1,0 +1,226 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.1 — Introduction to object-oriented programming</h1><div class="entry-content" itemprop="articleBody">
+
+<p class="cpp-section" data-tx-id="b1">Procedural programming</p>
+<p data-tx-id="b2">Back in lesson <a href="cpp-tutorial__introduction-to-objects-and-variables.html">1.3 -- Introduction to objects and variables</a>, we defined an object in C++ as, “a piece of memory that can be used to store values”.  An object with a name is called a variable.  Our C++ programs have consisted of sequential lists of instructions to the computer that define data (via objects) and operations performed on that data (via functions containing statements and expressions).</p>
+<p data-tx-id="b3">Up to now, we’ve been doing a type of programming called procedural programming.  In <strong>procedural programming</strong>, the focus is on creating “procedures” (which in C++ are called functions) that implement our program logic.  We pass data objects to these functions, those functions perform operations on the data, and then potentially return a result to be used by the caller.</p>
+<p data-tx-id="b4">In procedural programming, the functions and the data those functions operate on are separate entities.  The programmer is responsible for combining the functions and the data together to produce the desired result.  This leads to code that looks like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">eat(you, apple);</code></pre>
+<p data-tx-id="b5">Now, take a look around you -- everywhere you look are objects: books and buildings and food and even you.  Such objects have two major components to them: 1) Some number of associated properties (e.g. weight, color, size, solidity, shape, etc…), and 2) Some number of behaviors that they can exhibit (e.g. being opened, making something else hot, etc…).  These properties and behaviors are inseparable.</p>
+<p data-tx-id="b6">In programming, properties are represented by objects, and behaviors are represented by functions.  And thus, procedural programming represents reality fairly poorly, as it separates properties (objects) and behaviors (functions).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" style="clear: both">What is object-oriented programming?</p>
+<p data-tx-id="b8">In <strong>object-oriented programming</strong> (often abbreviated as OOP), the focus is on creating program-defined data types that contain both properties and a set of well-defined behaviors.  The term “object” in OOP refers to the objects that we can instantiate from such types.</p>
+<p data-tx-id="b9">This leads to code that looks more like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">you.eat(apple);</code></pre>
+<p data-tx-id="b10">This makes it clearer who the subject is (<code>you</code>), what behavior is being invoked (<code>eat()</code>), and what objects are accessories to that behavior (<code>apple</code>).</p>
+<p data-tx-id="b11">Because the properties and behaviors are no longer separate, objects are easier to modularize, which makes our programs easier to write and understand, and also provides a higher degree of code reusability.  These objects also provide a more intuitive way to work with our data by allowing us to define how we interact with the objects, and how they interact with other objects.</p>
+<p data-tx-id="b12">We’ll discuss how to create such objects in the next lesson.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b13" style="clear: both">A procedural vs OOP-like example</p>
+<p data-tx-id="b14">Here’s a short program written in a procedural programming style that prints the name and number of legs of an animal:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+enum AnimalType
+{
+    cat,
+    dog,
+    chicken,
+};
+
+constexpr std::string_view animalName(AnimalType type)
+{
+    switch (type)
+    {
+    case cat: return "cat";
+    case dog: return "dog";
+    case chicken: return "chicken";
+    default:  return "";
+    }
+}
+
+constexpr int numLegs(AnimalType type)
+{
+    switch (type)
+    {
+    case cat: return 4;
+    case dog: return 4;
+    case chicken: return 2;
+    default:  return 0;
+    }
+}
+
+
+int main()
+{
+    constexpr AnimalType animal{ cat };
+    std::cout &lt;&lt; "A " &lt;&lt; animalName(animal) &lt;&lt; " has " &lt;&lt; numLegs(animal) &lt;&lt; " legs\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b15">In this program, we have written functions that do allow us to do things like get the number of legs an animal has, and get the name of an animal.</p>
+<p data-tx-id="b16">While this works just fine, consider what happens when we want to update this program so that our animal is now a <code>snake</code>.  To add a snake to our code, we’d need to modify <code>AnimalType</code>, <code>numLegs()</code>, <code>animalName()</code>.  If this were a larger codebase, we’d also need to update any other function that uses <code>AnimalType</code> -- if <code>AnimalType</code> was used in a lot of places, that could be a lot of code that needs to get touched (and potentially broken).</p>
+<p data-tx-id="b17">Now let’s write that same program (producing the same output) using more of an OOP mindset:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Cat
+{
+    std::string_view name{ "cat" };
+    int numLegs{ 4 };
+};
+
+struct Dog
+{
+    std::string_view name{ "dog" };
+    int numLegs{ 4 };
+};
+
+struct Chicken
+{
+    std::string_view name{ "chicken" };
+    int numLegs{ 2 };
+};
+
+int main()
+{
+    constexpr Cat animal;
+    std::cout &lt;&lt; "a " &lt;&lt; animal.name &lt;&lt; " has " &lt;&lt; animal.numLegs &lt;&lt; " legs\n";
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b18">In this example, each animal is its own program-defined type, and that type manages everything related to that animal (which in this case, is just keeping track of the name and number of legs).</p>
+<p data-tx-id="b19">Now consider the case where we want to update our animal to a snake.  All we have to do is create a <code>Snake</code> type and use it instead of <code>Cat</code>.  Very little existing code needs to be changed, which means much less risk of breaking something that already works.</p>
+<p data-tx-id="b20">As presented, our <code>Cat</code>, <code>Dog</code>, and <code>Chicken</code> example above has a lot of repetition (as each defines the exact same set of members).  In such a case, creating a common <code>Animal</code> struct and creating an instance for each animal might be preferable.  But what if we want to add a new member to <code>Chicken</code> that’s not applicable to the other animals (e.g. <code>wormsPerDay</code>)?  With a common <code>Animal</code> struct, all animals will get that member.  With our OOP model, we can restrict that member to <code>Chicken</code> objects.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b21" style="clear: both">OOP brings other benefits to the table</p>
+<p data-tx-id="b22">In school, when you submit your programming assignments, your work is essentially done.  Your professor or teacher’s assistant will run your code to see if it produces the correct result.  It either does or doesn’t, and you are graded accordingly.  Your code is likely discarded at that point.</p>
+<p data-tx-id="b23">On the other hand, when you submit your code into a repository that is used by other developers, or into an application that’s used by real users, it’s an entirely different ballgame.  Some new OS or software release will break your code.  Users will find some logic error you made.  A business partner will demand some new capability.  Other developers will need to extend your code without breaking it.  Your code needs to be able to evolve, perhaps significantly, and it needs to be able to do so with minimal time investment, minimal headaches, and minimal breakage.</p>
+<p data-tx-id="b24">The best way to address these is by keeping your code as modular (and non-redundant) as possible.  To assist with this, OOP also brings a number of other useful concepts to the table: inheritance, encapsulation, abstraction, and polymorphism.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b25">Author’s note</p>
+<p data-tx-id="b26">Language designers have a philosophy: never use a small word where a big one will do.</p>
+<p data-tx-id="b27">Also why is the word abbreviation so long?
+</p></div>
+<p data-tx-id="b28">We’ll cover what all of these are in due time, and how they can assist in making your code less redundant, and easier to modify and extend.  Once you’ve been properly familiarized with OOP and it clicks, you will likely never want to go back to pure procedural programming again.</p>
+<p data-tx-id="b29">That said, OOP doesn’t replace procedural programming -- rather, it gives you additional tools in your programming tool belt to manage complexity when needed.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b30" style="clear: both">The term “object”</p>
+<p data-tx-id="b31">Note that the term “object” is overloaded a bit, and this causes some amount of confusion.  In traditional programming, an object is a piece of memory to store values.  And that’s it.  In object-oriented programming, an “object” implies that it is both an object in the traditional programming sense, and that it combines both properties and behaviors.  We will favor the traditional meaning of the term object in these tutorials, and prefer the term “class object” when specifically referring to OOP objects.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b32" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b33" style="clear: both">Question #1</p>
+<p data-tx-id="b34">Update the animal procedural example above and instantiate a snake instead of a cat.</p>
+<p data-tx-id="b35"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+enum AnimalType
+{
+    cat,
+    dog,
+    chicken,
+    snake,
+};
+
+constexpr std::string_view animalName(AnimalType type)
+{
+    switch (type)
+    {
+    case cat: return "cat";
+    case dog: return "dog";
+    case chicken: return "chicken";
+    case snake: return "snake";
+    default:  return "";
+    }
+}
+
+constexpr int numLegs(AnimalType type)
+{
+    switch (type)
+    {
+    case cat: return 4;
+    case dog: return 4;
+    case chicken: return 2;
+    case snake: return 0;
+
+    default:  return 0;
+    }
+}
+
+
+int main()
+{
+    constexpr AnimalType animal{ snake };
+    std::cout &lt;&lt; "A " &lt;&lt; animalName(animal) &lt;&lt; " has " &lt;&lt; numLegs(animal) &lt;&lt; " legs\n";
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b36" style="clear: both">Question #2</p>
+<p data-tx-id="b37">Update the animal OOP-like example above and instantiate a snake instead of a cat.</p>
+<p data-tx-id="b38"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Cat
+{
+    std::string_view name{ "cat" };
+    int numLegs{ 4 };
+};
+
+struct Dog
+{
+    std::string_view name{ "dog" };
+    int numLegs{ 4 };
+};
+
+struct Chicken
+{
+    std::string_view name{ "chicken" };
+    int numLegs{ 2 };
+};
+
+struct Snake
+{
+    std::string_view name{ "snake" };
+    int numLegs{ 0 };
+};
+
+int main()
+{
+    constexpr Snake animal;
+    std::cout &lt;&lt; "a " &lt;&lt; animal.name &lt;&lt; " has " &lt;&lt; animal.numLegs &lt;&lt; " legs\n";
+
+    return 0;
+}</code></pre>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-classes.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b39">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b40">
+<span class="nav-button-lesson-number">14.2</span>Introduction to classes
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b41">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__using-a-language-reference.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b43">
+<span class="nav-button-lesson-number">13.y</span>Using a language reference
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

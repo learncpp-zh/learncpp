@@ -1,0 +1,100 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">3.9 — Using an integrated debugger: The call stack</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Modern debuggers contain one more debugging information window that can be very useful in debugging your program, and that is the call stack window.</p>
+<p data-tx-id="b2">When your program calls a function, you already know that it bookmarks the current location, makes the function call, and then returns.  How does it know where to return to?  The answer is that it keeps track in the call stack.</p>
+<p data-tx-id="b3">The <strong>call stack</strong> is a list of all the active functions that have been called to get to the current point of execution.  The call stack includes an entry for each function called, as well as which line of code will be returned to when the function returns.  Whenever a new function is called, that function is added to the top of the call stack.  When the current function returns to the caller, it is removed from the top of the call stack, and control returns to the function just below it.</p>
+<p data-tx-id="b4">The <strong>call stack window</strong> is a debugger window that shows the current call stack.  If you don’t see the call stack window, you will need to tell the IDE to show it.</p>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b5">For Visual Studio users</p>
+<p data-tx-id="b6">In Visual Studio, the call stack window can be found via <em>Debug menu &gt; Windows &gt; Call Stack</em>.  Note that you have to be in a debug session to activate this window.
+</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">For Code::Blocks users</p>
+<p data-tx-id="b8">In Code::Blocks, the call stack window can be found via <em>Debug menu &gt; Debugging windows &gt; Call stack</em>.
+</p></div>
+<div class="cpp-note cpp-lightyellowbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b9">For VS Code users</p>
+<p data-tx-id="b10">In VS Code, the call stack window appears in debug mode, docked on the left.
+</p></div>
+<p data-tx-id="b11">Let’s take a look at the call stack using a sample program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void a()
+{
+	std::cout &lt;&lt; "a() called\n";
+}
+
+void b()
+{
+	std::cout &lt;&lt; "b() called\n";
+	a();
+}
+
+int main()
+{
+	a();
+	b();
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b12">Put breakpoints on lines 5 and 10 of this program, and then start debugging mode.  Because function <em>a</em> is called first, the breakpoint on line 5 will be hit first.</p>
+<p data-tx-id="b13">At this point, you should see something like this:</p>
+
+<p data-tx-id="b14">Your IDE may exhibit some differences:</p>
+<ul>
+<li data-tx-id="b15">The format of your function names and line numbers may be different
+</li>
+<li data-tx-id="b16">Your line numbers may be slightly different (off by 1)
+</li>
+<li data-tx-id="b17">Instead of <em>[External Code]</em> you may see a bunch of other crazily named functions.
+</li>
+</ul>
+<p data-tx-id="b18">These differences are inconsequential.</p>
+<p data-tx-id="b19">What’s relevant here is the top two lines.  From the bottom up, we can see that function <em>main</em> was called first, and then that function <em>a</em> was called next.</p>
+<p data-tx-id="b20">The <em>line 5</em> next to function <em>a</em> shows us where the current point of execution is (which matches the execution marker in the code window).  The <em>line 17</em> on the second line indicates the line that will be returned to when control returns to function <em>main</em>.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b21">Tip</p>
+<p data-tx-id="b22">The line numbers after the function names show the next line to be executed in each function.</p>
+<p data-tx-id="b23">Since the top entry on the call stack represents the currently executing function, the line number here shows the next line that will execute when execution resumes.  The remaining entries in the call stack represent functions that will be returned to at some point, so the line number for these represent the next statement that will execute after the function is returned to.
+</p></div>
+<p data-tx-id="b24">Now, choose the <em>continue</em> debug command to advance execution to the next breakpoint, which will be on line 10.  The call stack should update to reflect the new situation:</p>
+
+<p data-tx-id="b25">You’ll notice that function <em>b</em> is now the top line of the call stack, reflecting the fact that function <em>b</em> is the function that is actively being executed.  Note that function <em>a</em> is no longer represented on the call stack.  This is because function <em>a</em> was removed from the call stack when it returned.</p>
+<p data-tx-id="b26">Choose the <em>continue</em> debug command one more time, and we’ll hit the breakpoint on line 5 again (because function <em>b</em> calls function <em>a</em>).  The call stack will look like this:</p>
+
+<p data-tx-id="b27">There are now three functions on the call stack: (from bottom to top) <em>main</em>, which called function <em>b</em>, which called function <em>a</em>.</p>
+<p data-tx-id="b28">The call stack is useful in conjunction with breakpoints, when your breakpoint is hit and you want to know what functions were called to get to that specific point in the code.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b29" style="clear: both">Conclusion</p>
+<p data-tx-id="b30">Congratulations, you now know the basics of using an integrated debugger!  Using stepping, breakpoints, watches, and the call stack window, you now have the fundamentals to be able to debug almost any problem.  Like many things, becoming good at using a debugger takes some practice and some trial and error.  But again, we’ll reiterate the point that the time devoted to learning how to use an integrated debugger effectively will be repaid many times over in time saved debugging your programs!</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__finding-issues-before-they-become-problems.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b31">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b32">
+<span class="nav-button-lesson-number">3.10</span>Finding issues before they become problems
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b33">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__using-an-integrated-debugger-watching-variables.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b34">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b35">
+<span class="nav-button-lesson-number">3.8</span>Using an integrated debugger: Watching variables
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

@@ -1,0 +1,255 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">10.1 — Implicit type conversion</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">We introduced type conversion in lesson <a href="cpp-tutorial__introduction-to-type-conversion-and-static_cast.html">4.12 -- Introduction to type conversion and static_cast</a>.  To recap the most important points from that lesson:</p>
+<ul>
+<li data-tx-id="b2">The process of converting data from one type to another type is called “type conversion”.
+</li>
+<li data-tx-id="b3">Implicit type conversion is performed automatically by the compiler when one data type is required, but a different data type is supplied.
+</li>
+<li data-tx-id="b4">Explicit type conversion is requested by using a cast operator, such as <code>static_cast</code>.
+</li>
+<li data-tx-id="b5">Conversions do not change the data being converted.   Instead, the conversion process uses that data as input, and produces the converted result.
+</li>
+<li data-tx-id="b6">When converting a value to another type of value, the conversion process produces a temporary object of the target type that holds the result of the conversion.
+</li>
+</ul>
+<p data-tx-id="b7">In the first half of this chapter, we’re going to dig a bit deeper into how type conversion works.  We’ll start with implicit conversions in this lesson, and explicit type conversions (casting) in upcoming lesson <a href="cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html">10.6 -- Explicit type conversion (casting) and static_cast</a>.  Since type conversion is used all over the place, having some understanding of what’s happening under the hood when a conversion is needed is important.  This knowledge is also relevant when for understanding how overloaded functions (functions that can have the same name as other functions) work.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b8">Author’s note</p>
+<p data-tx-id="b9">In this chapter, we’ll focus on the conversion of values to other types of values.  We’ll cover other types of conversions once we introduce the prerequisite topics (such as pointers, references, inheritance, etc…).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b10" style="clear: both">Why conversions are needed</p>
+<p data-tx-id="b11">The value of an object is stored as a sequence of bits, and the data type of the object tells the compiler how to interpret those bits into meaningful values.  Different data types may represent the “same” value differently.  For example, the integer value <code>3</code> might be stored as binary <code>0000 0000 0000 0000 0000 0000 0000 0011</code>, whereas floating point value <code>3.0</code> might be stored as binary <code>0100 0000 0100 0000 0000 0000 0000 0000</code>.</p>
+<p style="clear: both"></p> <!-- break around image -->
+<p data-tx-id="b12">So what happens when we do something like this?</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">float f{ 3 }; // initialize floating point variable with int 3</code></pre>
+<p data-tx-id="b13">In such a case, the compiler can’t just copy the bits used to represent <code>int</code> value <code>3</code> into the memory allocated for <code>float</code> variable <code>f</code>.  If it were to do so, then when <code>f</code> (which has type <code>float</code>) was evaluated, those bits would be interpreted as a <code>float</code> rather than an <code>int</code>, and who knows what <code>float</code> value we’d end up with!</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">As an aside…</p>
+<p data-tx-id="b15">The following program actually prints <code>int</code> value <code>3</code> as if it were a <code>float</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;cstring&gt;
+
+int main()
+{
+    int n { 3 };                        // here's int value 3
+    float f {};                         // here's our float variable
+    std::memcpy(&amp;f, &amp;n, sizeof(float)); // copy the bits from n into f
+    std::cout &lt;&lt; f &lt;&lt; '\n';             // print f (containing the bits from n)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b16">This produces the following result:</p>
+<pre>4.2039e-45
+</pre>
+</div>
+<p data-tx-id="b17">Instead, the integer value <code>3</code> needs to be converted into the equivalent floating point value <code>3.0</code>, which can then be stored in the memory allocated for <code>f</code> (using the bit representation for <code>float</code> value <code>3.0</code>) .</p>
+<p class="cpp-section cpp-topline" data-tx-id="b18" style="clear: both">When implicit type conversion happens</p>
+<p data-tx-id="b19"><strong>Implicit type conversion</strong> (also called <strong>automatic type conversion</strong> or <strong>coercion</strong>) is performed automatically by the compiler when an expression of some type is supplied in a context where some other type is expected.  The vast majority of type conversions in C++ are implicit type conversions.  For example, implicit type conversion happens in all of the following cases:</p>
+<p data-tx-id="b20">When initializing (or assigning a value to) a variable with a value of a different data type:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d{ 3 }; // int value 3 implicitly converted to type double
+d = 6; // int value 6 implicitly converted to type double</code></pre>
+<p data-tx-id="b21">When the type of a return value is different from the function’s declared return type:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">float doSomething()
+{
+    return 3.0; // double value 3.0 implicitly converted to type float
+}</code></pre>
+<p data-tx-id="b22">When using certain binary operators with operands of different types:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double division{ 4.0 / 3 }; // int value 3 implicitly converted to type double</code></pre>
+<p data-tx-id="b23">When using a non-Boolean value in an if-statement:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (5) // int value 5 implicitly converted to type bool
+{
+}</code></pre>
+<p data-tx-id="b24">When an argument passed to a function is a different type than the function parameter:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething(long l)
+{
+}
+
+doSomething(3); // int value 3 implicitly converted to type long</code></pre>
+<p data-tx-id="b25">So how does the compiler know how to convert a value to a different type anyway?</p>
+<p class="cpp-section cpp-topline" data-tx-id="b26" style="clear: both">The standard conversions</p>
+<p data-tx-id="b27">As part of the core language, the C++ standard defines a collection of conversion rules known as the “standard conversions”.  The <strong>standard conversions</strong> specify how various fundamental types (and certain compound types, including arrays, references, pointers, and enumerations) convert to other types within that same group.</p>
+<p data-tx-id="b28">As of C++23, there are 14 different standard conversions.  These can be roughly grouped into 5 general categories:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b29"> Category </th>
+<th data-tx-id="b30"> Meaning </th>
+<th data-tx-id="b31"> Link </th>
+</tr>
+<tr>
+<td data-tx-id="b32"> Numeric promotions </td>
+<td data-tx-id="b33"> Conversions of small integral types to <code>int</code> or <code>unsigned int</code>, and of <code>float</code> to <code>double</code>. </td>
+<td data-tx-id="b34"> <a href="cpp-tutorial__floating-point-and-integral-promotion.html">10.2 -- Floating-point and integral promotion</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b35"> Numeric conversions </td>
+<td data-tx-id="b36"> Other integral and floating point conversions that aren’t promotions. </td>
+<td data-tx-id="b37"> <a href="cpp-tutorial__numeric-conversions.html">10.3 -- Numeric conversions</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b38"> Qualification conversions </td>
+<td data-tx-id="b39"> Conversions that add or remove <code>const</code> or <code>volatile</code>. </td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b40"> Value transformations </td>
+<td data-tx-id="b41"> Conversions that change the value category of an expression </td>
+<td data-tx-id="b42"> <a href="cpp-tutorial__value-categories-lvalues-and-rvalues.html">12.2 -- Value categories (lvalues and rvalues)</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b43"> Pointer conversions </td>
+<td data-tx-id="b44"> Conversions from <code>std::nullptr</code> to pointer types, or pointer types to other pointer types </td>
+<td> </td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b45">For example, converting an <code>int</code> value to a <code>float</code> value falls under the numeric conversions category, so the compiler to perform such a conversion, the compiler simply need apply the <code>int</code> to <code>float</code> numeric conversion rules.</p>
+<p data-tx-id="b46">The numeric conversions and numeric promotions are the most important of these categories, and we’ll cover them in more detail in upcoming lessons.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b47">For advanced readers</p>
+<p data-tx-id="b48">Here is the full list of standard conversions:</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b49"> Category </th>
+<th data-tx-id="b50"> Standard Conversion </th>
+<th data-tx-id="b51"> Description </th>
+<th data-tx-id="b52"> Also See </th>
+</tr>
+<tr>
+<td data-tx-id="b53"> Value transformation </td>
+<td data-tx-id="b54"> Lvalue-to-rvalue </td>
+<td data-tx-id="b55"> Converts lvalue expression to rvalue expression </td>
+<td data-tx-id="b56"> <a href="cpp-tutorial__value-categories-lvalues-and-rvalues.html">12.2 -- Value categories (lvalues and rvalues)</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b57"> Value transformation </td>
+<td data-tx-id="b58"> Array-to-pointer </td>
+<td data-tx-id="b59"> Converts C-style array to pointer to first array element (a.k.a. array decay) </td>
+<td data-tx-id="b60"> <a href="cpp-tutorial__c-style-array-decay.html">17.8 -- C-style array decay</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b61"> Value transformation </td>
+<td data-tx-id="b62"> Function-to-pointer </td>
+<td data-tx-id="b63"> Converts function to function pointer </td>
+<td data-tx-id="b64"> <a href="cpp-tutorial__function-pointers.html">20.1 -- Function Pointers</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b65"> Value transformation </td>
+<td data-tx-id="b66"> Temporary materialization </td>
+<td data-tx-id="b67"> Converts value to temporary object </td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b68"> Qualification conversion </td>
+<td data-tx-id="b69"> Qualification conversion </td>
+<td data-tx-id="b70"> Adds or removes <code>const</code> or <code>volatile</code> from types </td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b71"> Numeric promotions </td>
+<td data-tx-id="b72"> Integral promotions </td>
+<td data-tx-id="b73"> Converts smaller integral types to <code>int</code> or <code>unsigned int</code> </td>
+<td data-tx-id="b74"> <a href="cpp-tutorial__floating-point-and-integral-promotion.html">10.2 -- Floating-point and integral promotion</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b75"> Numeric promotions </td>
+<td data-tx-id="b76"> Floating point promotions </td>
+<td data-tx-id="b77"> Converts <code>float</code> to <code>double</code> </td>
+<td data-tx-id="b78"> <a href="cpp-tutorial__floating-point-and-integral-promotion.html">10.2 -- Floating-point and integral promotion</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b79"> Numeric conversions </td>
+<td data-tx-id="b80"> Integral conversions </td>
+<td data-tx-id="b81"> Integral conversions that aren’t integral promotions </td>
+<td data-tx-id="b82"> <a href="cpp-tutorial__numeric-conversions.html">10.3 -- Numeric conversions</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b83"> Numeric conversions </td>
+<td data-tx-id="b84"> Floating point conversions </td>
+<td data-tx-id="b85"> Floating point conversions that aren’t floating point promotions </td>
+<td data-tx-id="b86"> <a href="cpp-tutorial__numeric-conversions.html">10.3 -- Numeric conversions</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b87"> Numeric conversions </td>
+<td data-tx-id="b88"> Integral-floating conversions </td>
+<td data-tx-id="b89"> Converts integral and floating point types </td>
+<td data-tx-id="b90"> <a href="cpp-tutorial__numeric-conversions.html">10.3 -- Numeric conversions</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b91"> Numeric conversions </td>
+<td data-tx-id="b92"> Boolean conversions </td>
+<td data-tx-id="b93"> Converts integral, unscoped enumeration, pointer, or pointer-to-memver to bool </td>
+<td data-tx-id="b94"> <a href="cpp-tutorial__introduction-to-if-statements.html">4.10 -- Introduction to if statements</a> </td>
+</tr>
+<tr>
+<td data-tx-id="b95"> Pointer conversions </td>
+<td data-tx-id="b96"> Pointer conversions </td>
+<td data-tx-id="b97"> Converts <code>std::nullptr</code> to pointer, or pointer to void pointer or base class </td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b98"> Pointer conversions </td>
+<td data-tx-id="b99"> Pointer-to-member conversions </td>
+<td data-tx-id="b100"> Converts <code>std::nullptr</code> to pointer-to-member<br/>or pointer-to-member of base class to pointer-to-member of derived class </td>
+<td> </td>
+</tr>
+<tr>
+<td data-tx-id="b101"> Pointer conversions </td>
+<td data-tx-id="b102"> Function pointer conversions </td>
+<td data-tx-id="b103"> Converts pointer-to-noexcept-function to pointer-to-function </td>
+<td> </td>
+</tr>
+</tbody></table>
+</div>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b104" style="clear: both">Type conversion can fail</p>
+<p data-tx-id="b105">When a type conversion is invoked (whether implicitly or explicitly), the compiler will determine whether it can convert the value from the current type to the desired type. If a valid conversion can be found, then the compiler will produce a new value of the desired type.</p>
+<p data-tx-id="b106">If the compiler can’t find an acceptable conversion, then the compilation will fail with a compile error.   Type conversions can fail for any number of reasons. For example, the compiler might not know how to convert a value between the original type and the desired type.</p>
+<p data-tx-id="b107">For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int x { "14" };
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b108">The because there isn’t a standard conversion from the string literal “14” to <code>int</code>, the compiler will produce an error.  For example, GCC produces the error: <code>prog.cc:3:13: error: invalid conversion from 'const char*' to 'int' [-fpermissive]</code>.</p>
+<p data-tx-id="b109">In other cases, specific features may disallow some categories of conversions. For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 3.5 }; // brace-initialization disallows conversions that result in data loss</code></pre>
+<p data-tx-id="b110">Even though the compiler knows how to convert a <code>double</code> value to an <code>int</code> value, narrowing conversions are disallowed when using brace-initialization.</p>
+<p data-tx-id="b111">There are also cases where the compiler may not be able to figure out which of several possible type conversions is the best one to use.  We’ll see examples of this in lesson <a href="cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html">11.3 -- Function overload resolution and ambiguous matches</a>.</p>
+<p data-tx-id="b112">The full set of rules describing how type conversions work is both lengthy and complicated, and for the most part, type conversion “just works”.  In the next set of lessons, we’ll cover the most important things you need to know about the standard conversions.  If finer detail is required for some uncommon case, the full rules are detailed in <a href="https://en.cppreference.com/w/cpp/language/implicit_conversion">technical reference documentation for implicit conversions</a>.</p>
+<p data-tx-id="b113">Let’s get to it!</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__floating-point-and-integral-promotion.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b114">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b115">
+<span class="nav-button-lesson-number">10.2</span>Floating-point and integral promotion
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b116">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__chapter-9-summary-and-quiz.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b117">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b118">
+<span class="nav-button-lesson-number">9.x</span>Chapter 9 summary and quiz
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

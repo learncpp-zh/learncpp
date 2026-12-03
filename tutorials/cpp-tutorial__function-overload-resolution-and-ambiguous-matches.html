@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11.3 — 函数重载决议与有歧义的匹配 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/function-overload-resolution-and-ambiguous-matches/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">11.3 — 函数重载决议与有歧义的匹配</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在上一课（<a href="cpp-tutorial__function-overload-differentiation.html">11.2 — 重载函数的区分</a>）中，我们讨论了函数的哪些属性用于区分重载函数。如果一个重载函数没有与同名的其他 overload 正确区分，编译器就会报编译错误。</p>
+<p data-tx-id="b2">但拥有一组可区分的重载函数只是问题的一半。进行任何函数调用时，编译器还必须确保能找到匹配的函数声明。</p>
+<p data-tx-id="b3">对于未重载的函数（名称唯一的函数），最多只有一个函数可能匹配某次调用。该函数要么匹配（或通过类型转换后可以匹配），要么不匹配（并产生编译错误）。对于重载函数，可能有多个函数与一次调用匹配。由于一次函数调用只能解析到其中一个，编译器必须确定哪个重载函数最匹配。将函数调用匹配到特定重载函数的过程称为<strong>重载决议（overload resolution）</strong>。</p>
+<p data-tx-id="b4">在函数实参类型与函数参数类型完全匹配的简单情况下，这通常很直接：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void print(int x)
+{
+     std::cout &lt;&lt; x &lt;&lt; '\n';
+}
+
+void print(double d)
+{
+     std::cout &lt;&lt; d &lt;&lt; '\n';
+}
+
+int main()
+{
+     print(5); // 5 is an int, so this matches print(int)
+     print(6.7); // 6.7 is a double, so this matches print(double)
+
+     return 0;
+}</code></pre>
+<p data-tx-id="b5">但如果函数调用中的实参类型与任何重载函数的参数类型都不完全匹配，会发生什么？例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void print(int x)
+{
+     std::cout &lt;&lt; x &lt;&lt; '\n';
+}
+
+void print(double d)
+{
+     std::cout &lt;&lt; d &lt;&lt; '\n';
+}
+
+int main()
+{
+     print('a'); // char does not match int or double, so what happens?
+     print(5L); // long does not match int or double, so what happens?
+
+     return 0;
+}</code></pre>
+<p data-tx-id="b6">这里没有完全匹配并不意味着找不到匹配：毕竟 <code>char</code> 或 <code>long</code> 可以隐式转换为 <code>int</code> 或 <code>double</code>。但每种情况下哪种转换最好？</p>
+<p data-tx-id="b7">本课将探讨编译器如何将给定的函数调用匹配到特定的重载函数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">解析重载函数调用</p>
+<p data-tx-id="b9">调用重载函数时，编译器按一系列规则逐步确定哪个重载函数最匹配（如果有的话）。我们将在下一节介绍这些步骤。</p>
+<p data-tx-id="b10">每一步中，编译器都会对函数调用的实参应用多种不同的类型转换。每应用一种转换，编译器就检查是否有重载函数与之匹配。所有不同的类型转换都应用并检查完毕后，该步骤结束。结果有三种可能：</p>
+<ul>
+<li data-tx-id="b11">没有找到匹配函数。编译器进入序列中的下一步。</li>
+<li data-tx-id="b12">找到一个匹配函数。该函数被视为最佳匹配，匹配过程完成，不再执行后续步骤。</li>
+<li data-tx-id="b13">找到多个匹配函数。编译器会报匹配有歧义的编译错误。稍后会进一步讨论这种情况。</li>
+</ul>
+<p data-tx-id="b14">如果编译器走完整个序列仍未找到匹配，就会报编译错误，说明无法为该函数调用找到匹配的重载函数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both">实参匹配顺序</p>
+<p data-tx-id="b16">步骤 1）编译器尝试查找完全匹配。这分为两个阶段。首先，编译器查看是否有重载函数的参数类型与函数调用中的实参类型完全匹配。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int)
+{
+}
+
+void foo(double)
+{
+}
+
+int main()
+{
+    foo(0);   // exact match with foo(int)
+    foo(3.4); // exact match with foo(double)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">由于函数调用 <code>foo(0)</code> 中的 <code>0</code> 是 int，编译器会查找是否声明了 <code>foo(int)</code> overload。由于它已经声明，编译器确定 <code>foo(int)</code> 是完全匹配。</p>
+<p data-tx-id="b18">其次，编译器对函数调用中的实参应用若干平凡转换。<strong>平凡转换（trivial conversions）</strong>是一组用于查找匹配的特定转换规则，它们会修改类型但不修改值，包括：</p>
+<ul>
+<li data-tx-id="b19">lvalue 到 rvalue 的转换</li>
+<li data-tx-id="b20">限定转换（例如非 const 到 const）</li>
+<li data-tx-id="b21">非引用到引用的转换</li>
+</ul>
+<p data-tx-id="b22">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(const int)
+{
+}
+
+void foo(const double&amp;) // double&amp; is a reference to a double
+{
+}
+
+int main()
+{
+    int x { 1 };
+    foo(x); // x trivially converted from int to const int
+
+    double d { 2.3 };
+    foo(d); // d trivially converted from double to const double&amp; (non-ref to ref conversion)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b23">在上面的例子中，我们调用了 <code>foo(x)</code>，其中 <code>x</code> 是 <code>int</code>。编译器会将 <code>x</code> 从 <code>int</code> 平凡转换为 <code>const int</code>，进而匹配 <code>foo(const int)</code>。我们还调用了 <code>foo(d)</code>，其中 <code>d</code> 是 <code>double</code>。编译器会将 <code>d</code> 从 <code>double</code> 平凡转换为 <code>const double&amp;</code>，进而匹配 <code>foo(const double&amp;)</code>。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b24">相关内容</p>
+<p data-tx-id="b25">我们在第 <a href="cpp-tutorial__lvalue-references.html">12.3 课——lvalue 引用</a> 中介绍引用。</p></div>
+<p data-tx-id="b26">通过平凡转换得到的匹配被视为完全匹配。这意味着以下程序会产生有歧义的匹配：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int)
+{
+}
+
+void foo(const int&amp;) // int&amp; is a reference to a int
+{
+}
+
+int main()
+{
+    int x { 1 };
+    foo(x); // ambiguous match with foo(int) and foo(const int&amp;)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b27">步骤 2）如果没有找到完全匹配，编译器尝试对实参应用 numeric promotion 来查找匹配。在第 <a href="cpp-tutorial__implicit-type-conversion.html">10.1 课——隐式类型转换</a> 中，我们介绍了某些较窄的整数和浮点类型如何自动提升为较宽的类型，例如 <code>int</code> 或 <code>double</code>。如果数值提升后找到匹配，函数调用就得以解析。</p>
+<p data-tx-id="b28">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int)
+{
+}
+
+void foo(double)
+{
+}
+
+int main()
+{
+    foo('a');  // promoted to match foo(int)
+    foo(true); // promoted to match foo(int)
+    foo(4.5f); // promoted to match foo(double)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b29">对于 <code>foo('a')</code>，由于上一步没有找到 <code>foo(char)</code> 的完全匹配，编译器会将 char <code>'a'</code> 提升为 <code>int</code>，然后查找匹配。这匹配 <code>foo(int)</code>，因此函数调用解析到 <code>foo(int)</code>。</p>
+<p data-tx-id="b30">步骤 3）如果通过 numeric promotion 没有找到匹配，编译器尝试对实参应用 numeric 转换（<a href="cpp-tutorial__numeric-conversions.html">10.3 — 数值转换</a>）来查找匹配。</p>
+<p data-tx-id="b31">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt; // for std::string
+
+void foo(double)
+{
+}
+
+void foo(std::string)
+{
+}
+
+int main()
+{
+    foo('a'); // 'a' converted to match foo(double)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b32">这里既没有 <code>foo(char)</code>（完全匹配），也没有 <code>foo(int)</code>（提升匹配），因此 <code>'a'</code> 被数值转换为 double，并匹配 <code>foo(double)</code>。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心洞见（Key insight）</p>
+<p data-tx-id="b34">通过 numeric promotion 得到的匹配优先于通过 numeric 转换得到的任何匹配。</p></div>
+<p data-tx-id="b35">步骤 4）如果通过 numeric 转换没有找到匹配，编译器尝试通过用户定义的转换查找匹配。虽然我们还没有介绍用户定义的转换，但某些类型（例如 class）可以定义到其他类型的转换，并可隐式调用。下面是一个仅用于说明的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// We haven't covered classes yet, so don't worry if this doesn't make sense
+class X // this defines a new type called X
+{
+public:
+    operator int() { return 0; } // Here's a user-defined conversion from X to int
+};
+
+void foo(int)
+{
+}
+
+void foo(double)
+{
+}
+
+int main()
+{
+    X x; // Here, we're creating an object of type X (named x)
+    foo(x); // x is converted to type int using the user-defined conversion from X to int
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b36">在这个例子中，编译器首先检查是否存在与 <code>foo(X)</code> 的完全匹配。我们没有定义这样的函数。接着编译器检查 <code>x</code> 是否可以进行数值提升，结果不可以。然后检查 <code>x</code> 是否可以进行数值转换，也不可以。最后，编译器查找用户定义的转换。由于我们定义了从 <code>X</code> 到 <code>int</code> 的转换，编译器会将 <code>X</code> 转换为 <code>int</code>，以匹配 <code>foo(int)</code>。</p>
+<p data-tx-id="b37">应用用户定义的转换后，编译器可能进一步应用隐式提升或转换以找到匹配。因此，如果用户定义的转换是转为 <code>char</code> 而不是 <code>int</code>，编译器会先将其转换为 <code>char</code>，然后将结果提升为 <code>int</code> 来匹配。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b38">相关内容</p>
+<p data-tx-id="b39">我们在第 <a href="cpp-tutorial__overloading-typecasts.html">21.11 课——重载类型转换</a> 中讨论如何通过重载类型转换运算符为 class 类型创建用户定义的转换。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b40">进阶阅读</p>
+<p data-tx-id="b41">class 的构造函数也充当从其他类型到该 class 类型的用户定义转换，可以在此步骤中用于查找匹配的函数。</p></div>
+<p data-tx-id="b42">步骤 5）如果通过用户定义转换没有找到匹配，编译器会查找使用 ellipsis 的匹配函数。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b43">相关内容</p>
+<p data-tx-id="b44">我们在第 <a href="cpp-tutorial__ellipsis-and-why-to-avoid-them.html">20.5 课——ellipsis（以及为何应避免使用）</a> 中介绍 ellipsis。</p></div>
+<p data-tx-id="b45">步骤 6）如果到此仍未找到匹配，编译器会放弃，并报无法找到匹配函数的编译错误。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-2" style="clear: both">有歧义的匹配</p>
+<p data-tx-id="b47">对于未重载的函数，每次函数调用要么解析到某个函数，要么找不到匹配并由编译器报编译错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo()
+{
+}
+
+int main()
+{
+     foo(); // okay: match found
+     goo(); // compile error: no match found
+
+     return 0;
+}</code></pre>
+<p data-tx-id="b48">对于重载函数，还有第三种可能的结果：可能找到 <code>ambiguous match</code>。当编译器在同一步中找到两个或更多可以匹配的函数时，就会发生<strong>有歧义的匹配（ambiguous match）</strong>。此时编译器会停止匹配，并报编译错误，指出发现了有歧义的函数调用。</p>
+<p data-tx-id="b49">由于每个重载函数都必须可区分才能编译，你可能想知道一次函数调用怎么可能产生多个匹配。让我们看一个说明这一点的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int)
+{
+}
+
+void foo(double)
+{
+}
+
+int main()
+{
+    foo(5L); // 5L is type long
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b50">由于字面量 <code>5L</code> 的类型是 <code>long</code>，编译器首先查找是否存在与 <code>foo(long)</code> 完全匹配的函数，但找不到。接下来编译器尝试数值提升，但 <code>long</code> 类型的值不能提升，因此这里也没有匹配。</p>
+<p data-tx-id="b51">然后，编译器尝试对 <code>long</code> 实参应用数值转换以查找匹配。在检查所有数值转换规则的过程中，编译器会找到两个可能的匹配。如果将 <code>long</code> 实参数值转换为 <code>int</code>，函数调用会匹配 <code>foo(int)</code>；如果将 <code>long</code> 实参转换为 <code>double</code>，则会匹配 <code>foo(double)</code>。由于通过数值转换找到了两个可能匹配，该函数调用被认为有歧义。</p>
+<p data-tx-id="b52">在 Visual Studio 2019 上，这会产生以下错误消息：</p>
+<pre>error C2668: 'foo': ambiguous call to overloaded function
+message : could be 'void foo(double)'
+message : or       'void foo(int)'
+message : while trying to match the argument list '(long)'
+</pre>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b53">核心洞见（Key insight）</p>
+<p data-tx-id="b54">如果编译器在某一步找到多个匹配，就会导致有歧义的函数调用。这意味着同一步中的任何一个匹配都不被认为优于同一步中的其他匹配。</p></div>
+<p data-tx-id="b55">下面是另一个会产生有歧义匹配的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(unsigned int)
+{
+}
+
+void foo(float)
+{
+}
+
+int main()
+{ 
+    foo(0);       // int can be numerically converted to unsigned int or to float
+    foo(3.14159); // double can be numerically converted to unsigned int or to float
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b56">虽然你可能期望 <code>0</code> 解析到 <code>foo(unsigned int)</code>、<code>3.14159</code> 解析到 <code>foo(float)</code>，但这两个调用都会产生有歧义的匹配。<code>int</code> 值 <code>0</code> 可以数值转换为 <code>unsigned int</code> 或 <code>float</code>，因此两个 overload 的匹配程度相同，结果就是有歧义的函数调用。</p>
+<p data-tx-id="b57">从 <code>double</code> 转换为 <code>float</code> 或 <code>unsigned int</code> 的情况也是如此。两者都是数值转换，因此两个 overload 的匹配程度相同，结果再次出现歧义。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">进阶阅读</p>
+<p data-tx-id="b59">默认实参也可能导致有歧义的匹配。我们在第 <a href="cpp-tutorial__default-arguments.html">11.5 课——默认实参</a> 中讨论这些情况。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-3" style="clear: both">解决有歧义的匹配</p>
+<p data-tx-id="b61">由于有歧义的匹配是编译时错误，程序要编译通过，就需要消除歧义。有几种解决方法：</p>
+<ol start="1">
+<li data-tx-id="b62">通常最好的方法是定义一个新的重载函数，使其参数类型与调用时使用的类型完全相同。这样 C++ 就能找到函数调用的完全匹配。</li>
+<li data-tx-id="b63">另一种方法是显式转换有歧义的实参，使其匹配想调用的函数的类型。例如，要让上例中的 <code>foo(0)</code> 匹配 <code>foo(unsigned int)</code>，可以这样做：</li>
+</ol>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x{ 0 };
+foo(static_cast&lt;unsigned int&gt;(x)); // will call foo(unsigned int)</code></pre>
+<ol start="3">
+<li data-tx-id="b64">如果实参是字面量，可以使用字面量后缀确保它被解释为正确的类型：</li>
+</ol>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">foo(0u); // will call foo(unsigned int) since 'u' suffix is unsigned int, so this is now an exact match</code></pre>
+<p data-tx-id="b65">最常用后缀的列表可在第 <a href="cpp-tutorial__literals.html">5.2 课——字面量</a> 中找到。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b66" id="sec-4" style="clear: both">具有多个实参的函数匹配</p>
+<p data-tx-id="b67">如果有多个实参，编译器会依次将匹配规则应用于每个实参。所选函数的每个实参的匹配程度必须至少与其他所有函数一样好，并且至少有一个实参的匹配程度优于所有其他函数。换句话说，所选函数至少在一个参数上必须比所有其他候选函数匹配得更好，且在其他所有参数上都不能更差。</p>
+<p data-tx-id="b68">如果找到这样的函数，它显然是唯一的最佳选择。如果找不到，调用将被视为有歧义（或无匹配）。</p>
+<p data-tx-id="b69">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void print(char, int)
+{
+	std::cout &lt;&lt; 'a' &lt;&lt; '\n';
+}
+
+void print(char, double)
+{
+	std::cout &lt;&lt; 'b' &lt;&lt; '\n';
+}
+
+void print(char, float)
+{
+	std::cout &lt;&lt; 'c' &lt;&lt; '\n';
+}
+
+int main()
+{
+	print('x', 'a');
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b70">在上述程序中，所有函数都与第一个实参完全匹配。但最上面的函数通过提升匹配第二个参数，而其他函数需要转换。因此 <code>print(char, int)</code> 是唯一的最佳匹配。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__deleting-functions.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b71">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b72"><span class="nav-button-lesson-number">11.4</span>删除函数</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__function-overload-differentiation.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b74">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b75"><span class="nav-button-lesson-number">11.2</span>重载函数的区分</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

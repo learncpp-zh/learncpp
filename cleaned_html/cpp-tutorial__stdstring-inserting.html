@@ -1,0 +1,149 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.7 — std::string inserting</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1"><strong>Inserting</strong></p>
+<p data-tx-id="b2">Inserting characters into an existing string can be done via the insert() function.</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string&amp; string::insert (size_type index, const string&amp; str)</b><br/>
+<b>string&amp; string::insert (size_type index, const char* str)</b><p></p>
+<ul>
+<li data-tx-id="b3">Both functions insert the characters of str into the string at index
+</li><li data-tx-id="b4">Both function return *this so they can be “chained”.
+</li><li data-tx-id="b5">Both functions throw out_of_range if index is invalid
+</li><li data-tx-id="b6">Both functions throw a length_error exception if the result exceeds the maximum number of characters.
+</li><li data-tx-id="b7">In the C-style string version, str must not be NULL.
+</li></ul>
+<p data-tx-id="b8">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">string sString("aaaa");
+cout &lt;&lt; sString &lt;&lt; endl;
+
+sString.insert(2, string("bbbb"));
+cout &lt;&lt; sString &lt;&lt; endl;
+
+sString.insert(4, "cccc");
+cout &lt;&lt; sString &lt;&lt; endl;</code></pre>
+<p data-tx-id="b9">Output:</p>
+<pre>aaaa
+aabbbbaa
+aabbccccbbaa
+</pre>
+</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b10">Here’s a crazy version of insert() that allows you to insert a substring into a string at an arbitrary index:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string&amp; string::insert (size_type index, const string&amp; str, size_type startindex, size_type num)</b><p></p>
+<ul>
+<li data-tx-id="b11">This function inserts num characters str, starting from startindex, into the string at index.
+</li><li data-tx-id="b12">Returns *this so it can be “chained”.
+</li><li data-tx-id="b13">Throws an out_of_range if index or startindex is out of bounds
+</li><li data-tx-id="b14">Throws a length_error exception if the result exceeds the maximum number of characters.
+</li></ul>
+<p data-tx-id="b15">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">string sString("aaaa");
+
+const string sInsert("01234567");
+sString.insert(2, sInsert, 3, 4); // insert substring of sInsert from index [3,7) into sString at index 2
+cout &lt;&lt; sString &lt;&lt; endl;</code></pre>
+<p data-tx-id="b16">Output:</p>
+<pre>aa3456aa
+</pre>
+</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b17">There is a flavor of insert() that inserts the first portion of a C-style string:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string&amp; string::insert(size_type index, const char* str, size_type len)</b><p></p>
+<ul>
+<li data-tx-id="b18">Inserts len characters of str into the string at index
+</li><li data-tx-id="b19">Returns *this so it can be “chained”.
+</li><li data-tx-id="b20">Throws an out_of_range exception if the index is invalid
+</li><li data-tx-id="b21">Throws a length_error exception if the result exceeds the maximum number of characters.
+</li><li data-tx-id="b22">Ignores special characters (such as ”)
+</li></ul>
+<p data-tx-id="b23">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">string sString("aaaa");
+
+sString.insert(2, "bcdef", 3);
+cout &lt;&lt; sString &lt;&lt; endl;</code></pre>
+<p data-tx-id="b24">Output:</p>
+<pre>aabcdaa
+</pre>
+</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b25">There’s also a flavor of insert() that inserts the same character multiple times:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>string&amp; string::insert(size_type index, size_type num, char c)</b><p></p>
+<ul>
+<li data-tx-id="b26">Inserts num instances of char c into the string at index
+</li><li data-tx-id="b27">Returns *this so it can be “chained”.
+</li><li data-tx-id="b28">Throws an out_of_range exception if the index is invalid
+</li><li data-tx-id="b29">Throws a length_error exception if the result exceeds the maximum number of characters.
+</li></ul>
+<p data-tx-id="b30">Sample code:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">string sString("aaaa");
+
+sString.insert(2, 4, 'c');
+cout &lt;&lt; sString &lt;&lt; endl;</code></pre>
+<p data-tx-id="b31">Output:</p>
+<pre>aaccccaa
+</pre>
+</td>
+</tr>
+</tbody></table></div>
+<p data-tx-id="b32">And finally, the insert() function also has three different versions that use iterators:</p>
+<div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
+<tbody><tr>
+<td>
+<b>void insert(iterator it, size_type num, char c)</b><br/>
+<b>iterator string::insert(iterator it, char c)</b><br/>
+<b>void string::insert(iterator it, InputIterator begin, InputIterator end)</b><p></p>
+<ul>
+<li data-tx-id="b33">The first function inserts num instances of the character c before the iterator it.
+</li><li data-tx-id="b34">The second inserts a single character c before the iterator it, and returns an iterator to the position of the character inserted.
+</li><li data-tx-id="b35">The third inserts all characters between [begin,end) before the iterator it.
+</li><li data-tx-id="b36">All functions throw a length_error exception if the result exceeds the maximum number of characters.
+</li></ul>
+</td>
+</tr>
+</tbody></table></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="#">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b37">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b38">
+<span class="nav-button-lesson-number"></span>No next lesson
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b39">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__stdstring-appending.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b40">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b41">
+<span class="nav-button-lesson-number">22.6</span>std::string appending
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

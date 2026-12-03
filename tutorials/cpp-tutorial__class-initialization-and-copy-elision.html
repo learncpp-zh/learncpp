@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14.15 — 类初始化与拷贝消除 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/class-initialization-and-copy-elision/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.15 — 类初始化与拷贝消除</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">早在 <a href="cpp-tutorial__variable-assignment-and-initialization.html">1.4 -- 变量赋值与初始化</a> 一课中，我们讨论过基本类型对象的 6 种基本初始化方式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int a;         // no initializer (default initialization)
+int b = 5;     // initializer after equals sign (copy initialization)
+int c( 6 );    // initializer in parentheses (direct initialization)
+
+// List initialization methods (C++11)
+int d { 7 };   // initializer in braces (direct list initialization)
+int e = { 8 }; // initializer in braces after equals sign (copy list initialization)
+int f {};      // initializer is empty braces (value initialization)</code></pre>
+<p data-tx-id="b2">所有这些初始化方式对于类类型的对象同样有效：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Foo
+{
+public:
+    
+    // Default constructor
+    Foo()
+    {
+        std::cout &lt;&lt; "Foo()\n";
+    }
+
+    // Normal constructor
+    Foo(int x)
+    {
+        std::cout &lt;&lt; "Foo(int) " &lt;&lt; x &lt;&lt; '\n';
+    }
+
+    // Copy constructor
+    Foo(const Foo&amp;)
+    {
+        std::cout &lt;&lt; "Foo(const Foo&amp;)\n";
+    }
+};
+
+int main()
+{
+    // Calls Foo() default constructor
+    Foo f1;           // default initialization
+    Foo f2{};         // value initialization (preferred)
+    
+    // Calls foo(int) normal constructor
+    Foo f3 = 3;       // copy initialization (non-explicit constructors only)
+    Foo f4(4);        // direct initialization
+    Foo f5{ 5 };      // direct list initialization (preferred)
+    Foo f6 = { 6 };   // copy list initialization (non-explicit constructors only)
+
+    // Calls foo(const Foo&amp;) copy constructor
+    Foo f7 = f3;      // copy initialization
+    Foo f8(f3);       // direct initialization
+    Foo f9{ f3 };     // direct list initialization (preferred)
+    Foo f10 = { f3 }; // copy list initialization
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">在现代 C++ 中，拷贝初始化、直接初始化和列表初始化本质上做的是同一件事——它们都用于初始化对象。</p>
+<p data-tx-id="b4">对于所有类型的初始化：</p>
+<ul>
+<li data-tx-id="b5">初始化类类型时，编译器会检查该类的构造函数集合，并使用重载决议来确定最佳匹配的构造函数。这其中可能涉及实参的隐式转换。</li>
+<li data-tx-id="b6">初始化非类类型时，使用隐式转换规则来判断是否存在可用的隐式转换。</li>
+</ul>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b7">核心洞见（Key insight）</p>
+<p data-tx-id="b8">这几种初始化形式之间有三个关键区别：</p>
+<ul>
+<li data-tx-id="b9">列表初始化禁止窄化转换。</li>
+<li data-tx-id="b10">拷贝初始化只考虑非 explicit 的构造函数/转换函数。我们将在 <a href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">14.16 -- 转换构造函数与 explicit 关键字</a> 一课中讲解这一点。</li>
+<li data-tx-id="b11">列表初始化会优先匹配列表构造函数（list constructors），而不是其他匹配的构造函数。我们将在 <a href="cpp-tutorial__introduction-to-stdvector-and-list-constructors.html">16.2 -- std::vector 与列表构造函数简介</a> 一课中讲解这一点。</li>
+</ul>
+</div>
+<p data-tx-id="b12">同样值得注意的是，在某些情况下，特定的初始化形式是被禁止的（例如，在构造函数成员初始化列表中，我们只能使用直接初始化形式，不能使用拷贝初始化）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-0" style="clear: both">不必要的拷贝</p>
+<p data-tx-id="b14">考虑下面这个简单的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Something
+{
+    int m_x{};
+
+public:
+    Something(int x)
+        : m_x{ x }
+    {
+        std::cout &lt;&lt; "Normal constructor\n";
+    }
+
+    Something(const Something&amp; s)
+        : m_x { s.m_x }
+    {
+        std::cout &lt;&lt; "Copy constructor\n";
+    }
+
+    void print() const { std::cout &lt;&lt; "Something(" &lt;&lt; m_x &lt;&lt; ")\n"; }
+};
+
+int main()
+{
+    Something s { Something { 5 } }; // focus on this line
+    s.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b15">在上面变量 <code>s</code> 的初始化中，我们首先构造了一个用值 <code>5</code> 初始化的临时 <code>Something</code>（使用了 <code>Something(int)</code> 构造函数）。随后用这个临时对象来初始化 <code>s</code>。由于临时对象和 <code>s</code> 类型相同（都是 <code>Something</code> 对象），正常情况下这里会调用 <code>Something(const Something&amp;)</code> 拷贝构造函数将临时对象中的值拷贝到 <code>s</code> 中。最终结果是 <code>s</code> 被初始化为值 <code>5</code>。</p>
+<p data-tx-id="b16">如果不做任何优化，上述程序会输出：</p>
+<pre>Normal constructor
+Copy constructor
+Something(5)
+</pre>
+<p data-tx-id="b17">然而，这个程序毫无必要地低效，因为我们不得不调用了两次构造函数：一次 <code>Something(int)</code>，一次 <code>Something(const Something&amp;)</code>。注意，上述代码的最终结果与我们直接写成下面这样完全一样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Something s { 5 }; // only invokes Something(int), no copy constructor</code></pre>
+<p data-tx-id="b18">这个版本产生相同的结果，但更高效，因为它只调用了一次 <code>Something(int)</code>（不需要拷贝构造函数）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-1" style="clear: both">拷贝消除（Copy elision）</p>
+<p data-tx-id="b20">既然编译器可以自由重写语句以进行优化，人们自然会问：编译器能否把这次不必要的拷贝优化掉，把 <code>Something s { Something{5} };</code> 当作我们一开始就写了 <code>Something s { 5 }</code> 来处理呢？</p>
+<p data-tx-id="b21">答案是肯定的，这个过程称为 <em>拷贝消除（copy elision）</em>。<strong>拷贝消除（Copy elision）</strong>是一种编译器优化技术，允许编译器移除不必要的对象拷贝。换句话说，在编译器原本通常会调用拷贝构造函数的场合，编译器可以自由地重写代码，从而完全避免调用拷贝构造函数。当编译器把对拷贝构造函数的调用优化掉时，我们称该构造函数被 <strong>消除了（elided）</strong>。</p>
+<p data-tx-id="b22">与其他类型的优化不同，拷贝消除豁免于 “as-if” 规则。也就是说，即使拷贝构造函数具有副作用（例如向控制台打印文本），拷贝消除也被允许把该拷贝构造函数消除掉！这正是拷贝构造函数不应带有除拷贝以外副作用的原因——如果编译器消除了对拷贝构造函数的调用，这些副作用就不会执行，程序的可观察行为就会随之改变！</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">相关内容</p>
+<p data-tx-id="b24">我们在 <a href="cpp-tutorial__the-as-if-rule-and-compile-time-optimization.html">5.4 -- as-if 规则与编译期优化</a> 一课中讨论过 as-if 规则。</p></div>
+<p data-tx-id="b25">在上面的例子中我们可以亲眼看到这一点。如果你在 C++17 编译器上运行该程序，它将产生如下结果：</p>
+<pre>Normal constructor
+Something(5)
+</pre>
+<p data-tx-id="b26">编译器为了避免不必要的拷贝而消除了拷贝构造函数，结果导致打印 “Copy constructor” 的语句没有执行！我们程序的可观察行为因为拷贝消除而发生了变化！</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-2" style="clear: both">按值传递与按值返回中的拷贝消除</p>
+<p data-tx-id="b28">当与形参同类型的实参按值传递或使用按值返回时，通常会调用拷贝构造函数。然而，在某些情况下，这些拷贝也可能被消除。下面的程序演示了其中几种情况：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Something
+{
+public:
+	Something() = default;
+	Something(const Something&amp;)
+	{
+		std::cout &lt;&lt; "Copy constructor called\n";
+	}
+};
+
+Something rvo()
+{
+	return Something{}; // calls Something() and copy constructor
+}
+
+Something nrvo()
+{
+	Something s{}; // calls Something()
+	return s;      // calls copy constructor
+}
+
+int main()
+{
+	std::cout &lt;&lt; "Initializing s1\n";
+	Something s1 { rvo() }; // calls copy constructor
+
+	std::cout &lt;&lt; "Initializing s2\n";
+	Something s2 { nrvo() }; // calls copy constructor
+
+        return 0;
+}</code></pre>
+<p data-tx-id="b29">在 C++14 或更早版本中，若禁用拷贝消除，上述程序会调用 4 次拷贝构造函数：</p>
+<ul>
+<li data-tx-id="b30">当 <code>rvo</code> 将 <code>Something</code> 返回给 <code>main</code> 时调用一次。</li>
+<li data-tx-id="b31">当用 <code>rvo()</code> 的返回值初始化 <code>s1</code> 时调用一次。</li>
+<li data-tx-id="b32">当 <code>nrvo</code> 将 <code>s</code> 返回给 <code>main</code> 时调用一次。</li>
+<li data-tx-id="b33">当用 <code>nrvo()</code> 的返回值初始化 <code>s2</code> 时调用一次。</li>
+</ul>
+<p data-tx-id="b34">然而，由于拷贝消除的存在，你的编译器很可能会消除其中大部分甚至全部拷贝构造函数调用。Visual Studio 2022 会消除其中 3 处（不消除 <code>nrvo()</code> 按值返回的那一处），而 GCC 则会消除全部 4 处。</p>
+<p data-tx-id="b35">死记硬背编译器什么时候会/不会执行拷贝消除并不重要。只需知道这是编译器在力所能及的情况下会执行的优化即可。如果你原本预期拷贝构造函数会被调用但实际却没有，原因很可能就是拷贝消除。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b36" id="sec-3" style="clear: both">C++17 中的强制拷贝消除 <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
+<p data-tx-id="b37">在 C++17 之前，拷贝消除严格来说只是编译器可以选择执行的可选优化。到了 C++17，拷贝消除在某些情况下成为了强制要求（mandatory）。在这些情况下，拷贝消除会自动执行（哪怕你明确告诉编译器不要执行拷贝消除）。</p>
+<p data-tx-id="b38">在 C++17 或更新版本中运行上面同一个例子时，<code>rvo()</code> 返回时以及用该返回值初始化 <code>s1</code> 时原本会发生的拷贝构造函数调用被要求必须消除。而用 <code>nvro()</code> 初始化 <code>s2</code> 并不属于强制消除的情况，因此这里发生的 2 次拷贝构造函数调用是否被消除，取决于你的编译器和优化设置。</p>
+<p data-tx-id="b39">在可选拷贝消除的情况下，即使对拷贝构造函数的实际调用被消除了，也必须存在一个可访问的拷贝构造函数（例如未被 deleted）。</p>
+<p data-tx-id="b40">在强制拷贝消除的情况下，则不需要存在可访问的拷贝构造函数（换句话说，即使拷贝构造函数已被删除，强制拷贝消除依然可以发生）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">进阶阅读</p>
+<p data-tx-id="b42">在未执行可选拷贝消除的情况下，移动语义（move semantics）仍然可能允许对象被移动而非拷贝。我们在 <a href="cpp-tutorial__returning-stdvector-and-an-introduction-to-move-semantics.html">16.5 -- 返回 std::vector 与移动语义简介</a> 一课中介绍移动语义。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b43">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b44"><span class="nav-button-lesson-number">14.16</span>转换构造函数与 explicit 关键字
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-the-copy-constructor.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b46">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b47"><span class="nav-button-lesson-number">14.14</span>拷贝构造函数简介
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

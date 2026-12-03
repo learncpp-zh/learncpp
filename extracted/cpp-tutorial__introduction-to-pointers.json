@@ -1,0 +1,978 @@
+{
+  "filename": "cpp-tutorial__introduction-to-pointers.html",
+  "title": "12.7 — Introduction to pointers",
+  "word_count": 2455,
+  "block_count": 121,
+  "translated_blocks": 121,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 5,
+      "en_text": "12.7 — Introduction to pointers",
+      "en_html": "12.7 — Introduction to pointers",
+      "zh_html": "12.7 — 指针简介"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Pointers are one of C++’s historical boogeymen, and a place where many aspiring C++ learners have gotten stuck.  However, as you’ll see shortly, pointers are nothing to be scared of.",
+      "en_html": "Pointers are one of C++’s historical boogeymen, and a place where many aspiring C++ learners have gotten stuck.  However, as you’ll see shortly, pointers are nothing to be scared of.",
+      "zh_html": "指针（pointer）向来是 C++ 中令人望而生畏的“拦路虎”之一，许多满怀抱负的 C++ 学习者都曾在这里卡壳。不过，很快你就会发现，指针其实并没有什么可怕的。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 20,
+      "en_text": "In fact, pointers behave a lot like lvalue references.  But before we explain that further, let’s do some setup.",
+      "en_html": "In fact, pointers behave a lot like lvalue references.  But before we explain that further, let’s do some setup.",
+      "zh_html": "事实上，指针的行为与 lvalue 引用非常相似。但在进一步解释这一点之前，我们先做些铺垫。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Related content",
+      "en_html": "Related content",
+      "zh_html": "相关内容"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 42,
+      "en_text": "If you’re rusty or not familiar with lvalue references, now would be a good time to review them.  We cover lvalue references in lessons 12.3 --  Lvalue references , 12.4 -- Lvalue references to const , and 12.5 -- Pass by lvalue reference .",
+      "en_html": "If you’re rusty or not familiar with lvalue references, now would be a good time to review them.  We cover lvalue references in lessons <a href=\"cpp-tutorial__lvalue-references.html\">12.3 --  Lvalue references</a>, <a href=\"cpp-tutorial__lvalue-references-to-const.html\">12.4 -- Lvalue references to const</a>, and <a href=\"cpp-tutorial__pass-by-lvalue-reference.html\">12.5 -- Pass by lvalue reference</a>.\n",
+      "zh_html": "如果你对 lvalue 引用已经生疏或还不够熟悉，现在正是复习的好时机。我们在 <a href=\"cpp-tutorial__lvalue-references.html\">12.3 -- lvalue 引用</a>、<a href=\"cpp-tutorial__lvalue-references-to-const.html\">12.4 -- 指向 const 的 lvalue 引用</a> 和 <a href=\"cpp-tutorial__pass-by-lvalue-reference.html\">12.5 -- 按 lvalue 引用传递</a> 中讲解了 lvalue 引用。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Consider a normal variable, like this one:",
+      "en_html": "Consider a normal variable, like this one:",
+      "zh_html": "考虑一个普通变量，像这样："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 65,
+      "en_text": "Simplifying a bit, when the code generated for this definition is executed, a piece of memory from RAM will be assigned to this object.  For the sake of example, let’s say that the variable x is assigned memory address 140 .  Whenever we use variable x in an expression or statement, the program will go to memory address 140 to access the value stored there.",
+      "en_html": "Simplifying a bit, when the code generated for this definition is executed, a piece of memory from RAM will be assigned to this object.  For the sake of example, let’s say that the variable <code>x</code> is assigned memory address <code>140</code>.  Whenever we use variable <code>x</code> in an expression or statement, the program will go to memory address <code>140</code> to access the value stored there.",
+      "zh_html": "简而言之，当执行这段定义所生成的机器码时，系统会从 RAM 中为该对象分配一块内存。举例来说，假设变量 <code>x</code> 被分配到了内存地址 <code>140</code>。每当我们在表达式或语句中使用变量 <code>x</code> 时，程序就会前往内存地址 <code>140</code> 访问存储在那里的值。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 62,
+      "en_text": "The nice thing about variables is that we don’t need to worry about what specific memory addresses are assigned, or how many bytes are required to store the object’s value.  We just refer to the variable by its given identifier, and the compiler translates this name into the appropriately assigned memory address.  The compiler takes care of all the addressing.",
+      "en_html": "The nice thing about variables is that we don’t need to worry about what specific memory addresses are assigned, or how many bytes are required to store the object’s value.  We just refer to the variable by its given identifier, and the compiler translates this name into the appropriately assigned memory address.  The compiler takes care of all the addressing.",
+      "zh_html": "变量的便利之处在于，我们无需操心具体分配了哪个内存地址，也不必关心存储该对象的值需要多少字节。我们只需通过赋予变量的标识符来引用它，编译器就会把这个名字翻译成相应分配的内存地址。编译器会替我们处理所有寻址工作。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 6,
+      "en_text": "This is also true with references:",
+      "en_html": "This is also true with references:",
+      "zh_html": "引用也是如此："
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 42,
+      "en_text": "Because ref acts as an alias for x , whenever we use ref , the program will go to memory address 140 to access the value.  Again the compiler takes care of the addressing, so that we don’t have to think about it.",
+      "en_html": "Because <code>ref</code> acts as an alias for <code>x</code>, whenever we use <code>ref</code>, the program will go to memory address <code>140</code> to access the value.  Again the compiler takes care of the addressing, so that we don’t have to think about it.",
+      "zh_html": "由于 <code>ref</code> 充当 <code>x</code> 的别名，每当我们使用 <code>ref</code> 时，程序就会前往内存地址 <code>140</code> 访问该值。同样，编译器会处理好寻址，我们无需为此分心。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The address-of operator (&)",
+      "en_html": "The address-of operator (&)",
+      "zh_html": "取地址运算符（&amp;）"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 35,
+      "en_text": "Although the memory addresses used by variables aren’t exposed to us by default, we do have access to this information.  The address-of operator (&) returns the memory address of its operand.  This is pretty straightforward:",
+      "en_html": "Although the memory addresses used by variables aren’t exposed to us by default, we do have access to this information.  The <strong>address-of operator</strong> (&) returns the memory address of its operand.  This is pretty straightforward:",
+      "zh_html": "尽管变量所使用的内存地址默认不会直接暴露给我们，但我们确实有办法获取这一信息。<strong>取地址运算符（address-of operator）</strong>（&）返回其操作数的内存地址。这非常直观："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 9,
+      "en_text": "On the author’s machine, the above program printed:",
+      "en_html": "On the author’s machine, the above program printed:",
+      "zh_html": "在作者的机器上，上述程序输出："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 51,
+      "en_text": "In the above example, we use the address-of operator (&) to retrieve the address assigned to variable x and print that address to the console.  Memory addresses are typically printed as hexadecimal values (we covered hex in lesson 5.3 -- Numeral systems (decimal, binary, hexadecimal, and octal) ), often without the 0x prefix.",
+      "en_html": "In the above example, we use the address-of operator (&) to retrieve the address assigned to variable <code>x</code> and print that address to the console.  Memory addresses are typically printed as hexadecimal values (we covered hex in lesson <a href=\"cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html\">5.3 -- Numeral systems (decimal, binary, hexadecimal, and octal)</a>), often without the 0x prefix.",
+      "zh_html": "在上面的例子中，我们使用取地址运算符（&amp;）获取分配给变量 <code>x</code> 的地址，并将该地址打印到控制台。内存地址通常以十六进制形式打印（我们在 <a href=\"cpp-tutorial__numeral-systems-decimal-binary-hexadecimal-and-octal.html\">5.3 -- 进位制（十进制、二进制、十六进制与八进制）</a> 一课中介绍过十六进制），且通常不带 0x 前缀。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 24,
+      "en_text": "For objects that use more than one byte of memory, address-of will return the memory address of the first byte used by the object.",
+      "en_html": "For objects that use more than one byte of memory, address-of will return the memory address of the first byte used by the object.",
+      "zh_html": "对于占用多个字节内存的对象，取地址运算符将返回该对象所占用的第一个字节的内存地址。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 14,
+      "en_text": "The & symbol tends to cause confusion because it has different meanings depending on context:",
+      "en_html": "The & symbol tends to cause confusion because it has different meanings depending on context:",
+      "zh_html": "&amp; 符号很容易引起混淆，因为它在不同上下文中有不同的含义："
+    },
+    {
+      "id": "b17",
+      "tag": "li",
+      "words": 11,
+      "en_text": "When following a type name, & denotes an lvalue reference: int& ref .",
+      "en_html": "When following a type name, & denotes an lvalue reference: <code>int&amp; ref</code>.\n",
+      "zh_html": "跟在类型名后面时，& 表示 lvalue 引用：<code>int&amp; ref</code>。"
+    },
+    {
+      "id": "b18",
+      "tag": "li",
+      "words": 16,
+      "en_text": "When used in a unary context in an expression, & is the address-of operator: std::cout << &x .",
+      "en_html": "When used in a unary context in an expression, & is the address-of operator: <code>std::cout &lt;&lt; &amp;x</code>.\n",
+      "zh_html": "在表达式中作为一元运算符使用时，&amp; 是取地址运算符：<code>std::cout &lt;&lt; &amp;x</code>。"
+    },
+    {
+      "id": "b19",
+      "tag": "li",
+      "words": 18,
+      "en_text": "When used in a binary context in an expression, & is the Bitwise AND operator: std::cout << x & y .",
+      "en_html": "When used in a binary context in an expression, & is the Bitwise AND operator: <code>std::cout &lt;&lt; x &amp; y</code>.\n",
+      "zh_html": "在表达式中作为二元运算符使用时，&amp; 是按位与（Bitwise AND）运算符：<code>std::cout &lt;&lt; x &amp; y</code>。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The dereference operator (*)",
+      "en_html": "The dereference operator (*)",
+      "zh_html": "解引用运算符（*）"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 12,
+      "en_text": "Getting the address of a variable isn’t very useful by itself.",
+      "en_html": "Getting the address of a variable isn’t very useful by itself.",
+      "zh_html": "仅仅获取变量的地址本身并没有太大用处。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 38,
+      "en_text": "The most useful thing we can do with an address is access the value stored at that address.  The dereference operator (*) (also occasionally called the indirection operator ) returns the value at a given memory address as an lvalue:",
+      "en_html": "The most useful thing we can do with an address is access the value stored at that address.  The <strong>dereference operator</strong> (*) (also occasionally called the <strong>indirection operator</strong>) returns the value at a given memory address as an lvalue:",
+      "zh_html": "拿到一个地址后，最有用的操作就是访问该地址上存储的值。<strong>解引用运算符（dereference operator）</strong>（*，有时也称 <strong>间接寻址运算符（indirection operator）</strong>）以 lvalue 的形式返回给定内存地址上的值："
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 9,
+      "en_text": "On the author’s machine, the above program printed:",
+      "en_html": "On the author’s machine, the above program printed:",
+      "zh_html": "在作者的机器上，上述程序输出："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 53,
+      "en_text": "This program is pretty simple.  First we declare a variable x and print its value.  Then we print the address of variable x .  Finally, we use the dereference operator to get the value at the memory address of variable x (which is just the value of x ), which we print to the console.",
+      "en_html": "This program is pretty simple.  First we declare a variable <code>x</code> and print its value.  Then we print the address of variable <code>x</code>.  Finally, we use the dereference operator to get the value at the memory address of variable <code>x</code> (which is just the value of <code>x</code>), which we print to the console.",
+      "zh_html": "这个程序非常简单。首先我们声明变量 <code>x</code> 并打印它的值；接着打印变量 <code>x</code> 的地址；最后使用解引用运算符获取变量 <code>x</code> 内存地址上的值（也就是 <code>x</code> 的值），并将其打印到控制台。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Given a memory address, we can use the dereference operator (*) to get the value at that address (as an lvalue).",
+      "en_html": "Given a memory address, we can use the dereference operator (*) to get the value at that address (as an lvalue).",
+      "zh_html": "给定一个内存地址，我们可以使用解引用运算符（*）获取该地址上的值（作为 lvalue）。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 24,
+      "en_text": "The address-of operator (&) and dereference operator (*) work as opposites: address-of gets the address of an object, and dereference gets the object at an address.",
+      "en_html": "The address-of operator (&) and dereference operator (*) work as opposites: address-of gets the address of an object, and dereference gets the object at an address.\n",
+      "zh_html": "取地址运算符（&amp;）和解引用运算符（*）互为逆操作：取地址用于获取对象的地址，而解引用用于获取地址上的对象。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Tip",
+      "en_html": "Tip",
+      "zh_html": "小贴士（Tip）"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Although the dereference operator looks just like the multiplication operator, you can distinguish them because the dereference operator is unary, whereas the multiplication operator is binary.",
+      "en_html": "Although the dereference operator looks just like the multiplication operator, you can distinguish them because the dereference operator is unary, whereas the multiplication operator is binary.\n",
+      "zh_html": "虽然解引用运算符看起来和乘法运算符一模一样，但你可以很容易地区分它们，因为解引用运算符是一元运算符，而乘法运算符是二元运算符。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 34,
+      "en_text": "Getting the memory address of a variable and then immediately dereferencing that address to get a value isn’t that useful either (after all, we can just use the variable to access the value).",
+      "en_html": "Getting the memory address of a variable and then immediately dereferencing that address to get a value isn’t that useful either (after all, we can just use the variable to access the value).",
+      "zh_html": "先获取变量的内存地址再立刻解引用以获取其值，同样没有太大实用价值（毕竟我们直接用变量就能访问这个值）。"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 22,
+      "en_text": "But now that we have the address-of operator (&) and dereference operator (*) added to our toolkits, we’re ready to talk about pointers.",
+      "en_html": "But now that we have the address-of operator (&) and dereference operator (*) added to our toolkits, we’re ready to talk about pointers.",
+      "zh_html": "但既然我们已经把取地址运算符（&amp;）和解引用运算符（*）收入工具箱，现在就可以正式讨论指针了。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Pointers",
+      "en_html": "Pointers",
+      "zh_html": "指针（Pointers）"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 31,
+      "en_text": "A pointer is an object that holds a memory address (typically of another variable) as its value.  This allows us to store the address of some other object to use later.",
+      "en_html": "A <strong>pointer</strong> is an object that holds a <em>memory address</em> (typically of another variable) as its value.  This allows us to store the address of some other object to use later.",
+      "zh_html": "<strong>指针（指针）</strong>是一个对象，它以<em>内存地址</em>（通常是另一个变量的地址）作为自己的值。这使我们能够把其他对象的地址保存下来，以便稍后使用。"
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 40,
+      "en_text": "In modern C++, the pointers we are talking about here are sometimes called “raw pointers” or “dumb pointers”, to help differentiate them from “smart pointers” that were introduced into the language more recently.  We cover smart pointers in chapter 22 .",
+      "en_html": "In modern C++, the pointers we are talking about here are sometimes called “raw pointers” or “dumb pointers”, to help differentiate them from “smart pointers” that were introduced into the language more recently.  We cover smart pointers in <a href=\"../index.html\">chapter 22</a>.\n",
+      "zh_html": "在现代 C++ 中，我们这里讨论的指针有时被称为“裸指针（raw pointer）”或“哑指针（dumb pointer）”，以区别于后来引入语言的“智能指针（smart pointer）”。我们将在 <a href=\"../index.html\">第 22 章</a> 介绍智能指针。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 31,
+      "en_text": "A type that specifies a pointer (e.g. int* ) is called a pointer type .  Much like reference types are declared using an ampersand (&) character, pointer types are declared using an asterisk (*):",
+      "en_html": "A type that specifies a pointer (e.g. <code>int*</code>) is called a <strong>pointer type</strong>.  Much like reference types are declared using an ampersand (&) character, pointer types are declared using an asterisk (*):",
+      "zh_html": "指定指针的类型（例如 <code>int*</code>）称为 <strong>指针指针类型（type）</strong>。正如引用类型使用 & 符号声明一样，指针类型使用星号（*）声明："
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 14,
+      "en_text": "To create a pointer variable, we simply define a variable with a pointer type:",
+      "en_html": "To create a pointer variable, we simply define a variable with a pointer type:",
+      "zh_html": "要创建指针变量，只需使用指针类型定义一个变量即可："
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Note that this asterisk is part of the declaration syntax for pointers, not a use of the dereference operator.",
+      "en_html": "Note that this asterisk is part of the declaration syntax for pointers, not a use of the dereference operator.",
+      "zh_html": "注意，这里的星号是指针声明语法的一部分，而不是解引用运算符。"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 13,
+      "en_text": "When declaring a pointer type, place the asterisk next to the type name.",
+      "en_html": "When declaring a pointer type, place the asterisk next to the type name.\n",
+      "zh_html": "声明指针类型时，请将星号紧贴类型名放置。"
+    },
+    {
+      "id": "b41",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b42",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Although you generally should not declare multiple variables on a single line, if you do, the asterisk has to be included with each variable.",
+      "en_html": "Although you generally should not declare multiple variables on a single line, if you do, the asterisk has to be included with each variable.",
+      "zh_html": "虽然通常不应在同一行声明多个变量，但如果真这么做了，必须在每个变量前都加上星号。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 39,
+      "en_text": "Although this is sometimes used as an argument to not place the asterisk with the type name (instead placing it next to the variable name), it’s a better argument for avoiding defining multiple variables in the same statement.",
+      "en_html": "Although this is sometimes used as an argument to not place the asterisk with the type name (instead placing it next to the variable name), it’s a better argument for avoiding defining multiple variables in the same statement.\n",
+      "zh_html": "尽管有人有时以此为由主张不要把星号贴在类型名旁边（而是贴在变量名旁边），但这其实更应该成为避免在同一条语句中定义多个变量的理由。"
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Pointer initialization",
+      "en_html": "Pointer initialization",
+      "zh_html": "指针初始化"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 51,
+      "en_text": "Like normal variables, pointers are not initialized by default.  A pointer that has not been initialized is sometimes called a wild pointer .  Wild pointers contain a garbage address, and dereferencing a wild pointer will result in undefined behavior.  Because of this, you should always initialize your pointers to a known value.",
+      "en_html": "Like normal variables, pointers are <em>not</em> initialized by default.  A pointer that has not been initialized is sometimes called a <strong>wild pointer</strong>.  Wild pointers contain a garbage address, and dereferencing a wild pointer will result in undefined behavior.  Because of this, you should always initialize your pointers to a known value.",
+      "zh_html": "与普通变量一样，指针默认<em>不会</em>被初始化。未初始化的指针有时被称为 <strong>wild 指针（野指针）</strong>。野指针包含垃圾地址，解引用野指针会导致未定义行为。因此，你应当始终将指针初始化为一个已知值。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Always initialize your pointers.",
+      "en_html": "Always initialize your pointers.\n",
+      "zh_html": "务必初始化你的指针。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 40,
+      "en_text": "Since pointers hold addresses, when we initialize or assign a value to a pointer, that value has to be an address.  Typically, pointers are used to hold the address of another variable (which we can get using the address-of operator (&)).",
+      "en_html": "Since pointers hold addresses, when we initialize or assign a value to a pointer, that value has to be an address.  Typically, pointers are used to hold the address of another variable (which we can get using the address-of operator (&)).",
+      "zh_html": "由于指针保存的是地址，因此当我们初始化指针或给指针赋值时，该值必须是一个地址。通常，指针用于保存另一个变量的地址（可通过取地址运算符 &amp; 获取）。"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 27,
+      "en_text": "Once we have a pointer holding the address of another object, we can then use the dereference operator (*) to access the value at that address.  For example:",
+      "en_html": "Once we have a pointer holding the address of another object, we can then use the dereference operator (*) to access the value at that address.  For example:",
+      "zh_html": "一旦指针保存了另一个对象的地址，我们就可以使用解引用运算符（*）来访问该地址上的值。例如："
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 2,
+      "en_text": "This prints:",
+      "en_html": "This prints:",
+      "zh_html": "输出："
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Conceptually, you can think of the above snippet like this:",
+      "en_html": "Conceptually, you can think of the above snippet like this:<br/>\n",
+      "zh_html": "从概念上讲，你可以把上面这段代码想象成这样：<br/>\n"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 24,
+      "en_text": "This is where pointers get their name from -- ptr is holding the address of x , so we say that ptr is “pointing to” x .",
+      "en_html": "This is where pointers get their name from -- <code>ptr</code> is holding the address of <code>x</code>, so we say that <code>ptr</code> is “pointing to” <code>x</code>.",
+      "zh_html": "这就是“指针（pointer）”名称的由来——<code>ptr</code> 保存着 <code>x</code> 的地址，所以我们说 <code>ptr</code>“指向（pointing to）”<code>x</code>。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 48,
+      "en_text": "A note on pointer nomenclature: “X pointer” (where X is some type) is a commonly used shorthand for “pointer to an X”.  So when we say, “an integer pointer”, we really mean “a pointer to an integer”.  This understanding will be valuable when we talk about const pointers.",
+      "en_html": "A note on pointer nomenclature: “X pointer” (where X is some type) is a commonly used shorthand for “pointer to an X”.  So when we say, “an integer pointer”, we really mean “a pointer to an integer”.  This understanding will be valuable when we talk about const pointers.\n",
+      "zh_html": "关于指针术语的一点说明：“X pointer”（其中 X 为某种类型）是“pointer to an X（指向 X 的指针）”的常用简称。因此，当我们说“an integer pointer”时，真正的意思是“指向整数的指针（a pointer to an integer）”。在后续讨论 const 指针时，理解这一点会很有帮助。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Much like the type of a reference has to match the type of object being referred to, the type of the pointer has to match the type of the object being pointed to:",
+      "en_html": "Much like the type of a reference has to match the type of object being referred to, the type of the pointer has to match the type of the object being pointed to:",
+      "zh_html": "就像引用的类型必须与被引用对象的类型匹配一样，指针的类型也必须与所指向对象的类型匹配："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 18,
+      "en_text": "With one exception that we’ll discuss next lesson, initializing a pointer with a literal value is disallowed:",
+      "en_html": "With one exception that we’ll discuss next lesson, initializing a pointer with a literal value is disallowed:",
+      "zh_html": "除了下一课将讨论的一个例外情况外，不允许用字面量值来初始化指针："
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Pointers and assignment",
+      "en_html": "Pointers and assignment",
+      "zh_html": "指针与赋值"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 10,
+      "en_text": "We can use assignment with pointers in two different ways:",
+      "en_html": "We can use assignment with pointers in two different ways:",
+      "zh_html": "我们可以以两种不同的方式对指针使用赋值操作："
+    },
+    {
+      "id": "b59",
+      "tag": "li",
+      "words": 15,
+      "en_text": "To change what the pointer is pointing at (by assigning the pointer a new address)",
+      "en_html": "To change what the pointer is pointing at (by assigning the pointer a new address)\n",
+      "zh_html": "改变指针所指向的对象（通过给指针赋一个新的地址）"
+    },
+    {
+      "id": "b60",
+      "tag": "li",
+      "words": 15,
+      "en_text": "To change the value being pointed at (by assigning the dereferenced pointer a new value)",
+      "en_html": "To change the value being pointed at (by assigning the dereferenced pointer a new value)\n",
+      "zh_html": "改变所指向对象的值（通过给解引用后的指针赋一个新值）"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 18,
+      "en_text": "First, let’s look at a case where a pointer is changed to point at a different object:",
+      "en_html": "First, let’s look at a case where a pointer is changed to point at a different object:",
+      "zh_html": "首先，来看如何改变指针使其指向另一个对象："
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The above prints:",
+      "en_html": "The above prints:",
+      "zh_html": "上述代码输出："
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 63,
+      "en_text": "In the above example, we define pointer ptr , initialize it with the address of x , and dereference the pointer to print the value being pointed to ( 5 ).  We then use the assignment operator to change the address that ptr is holding to the address of y .  We then dereference the pointer again to print the value being pointed to (which is now 6 ).",
+      "en_html": "In the above example, we define pointer <code>ptr</code>, initialize it with the address of <code>x</code>, and dereference the pointer to print the value being pointed to (<code>5</code>).  We then use the assignment operator to change the address that <code>ptr</code> is holding to the address of <code>y</code>.  We then dereference the pointer again to print the value being pointed to (which is now <code>6</code>).",
+      "zh_html": "在上面的例子中，我们定义了指针 <code>ptr</code>，用 <code>x</code> 的地址初始化它，并解引用该指针打印出所指向的值（<code>5</code>）。随后，我们使用赋值运算符将 <code>ptr</code> 中保存的地址改为 <code>y</code> 的地址，然后再次解引用该指针打印出所指向的值（现在是 <code>6</code>）。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Now let’s look at how we can also use a pointer to change the value being pointed at:",
+      "en_html": "Now let’s look at how we can also use a pointer to change the value being pointed at:",
+      "zh_html": "现在来看如何通过指针修改所指向对象的值："
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This program prints:",
+      "en_html": "This program prints:",
+      "zh_html": "该程序输出："
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 78,
+      "en_text": "In this example, we define pointer ptr , initialize it with the address of x , and then print the value of both x and *ptr ( 5 ).  Because *ptr returns an lvalue, we can use this on the left hand side of an assignment statement, which we do to change the value being pointed at by ptr to 6 .  We then print the value of both x and *ptr again to show that the value has been updated as expected.",
+      "en_html": "In this example, we define pointer <code>ptr</code>, initialize it with the address of <code>x</code>, and then print the value of both <code>x</code> and <code>*ptr</code> (<code>5</code>).  Because <code>*ptr</code> returns an lvalue, we can use this on the left hand side of an assignment statement, which we do to change the value being pointed at by <code>ptr</code> to <code>6</code>.  We then print the value of both <code>x</code> and <code>*ptr</code> again to show that the value has been updated as expected.",
+      "zh_html": "在这个例子中，我们定义了指针 <code>ptr</code>，用 <code>x</code> 的地址初始化它，然后同时打印 <code>x</code> 和 <code>*ptr</code> 的值（<code>5</code>）。由于 <code>*ptr</code> 返回一个 lvalue，我们可以把它放在赋值语句的左侧，从而将 <code>ptr</code> 所指向的值修改为 <code>6</code>。随后我们再次打印 <code>x</code> 和 <code>*ptr</code> 的值，证明该值已按预期更新。"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 29,
+      "en_text": "When we use a pointer without a dereference ( ptr ), we are accessing the address held by the pointer.  Modifying this ( ptr = &y ) changes what the pointer is pointing at.",
+      "en_html": "When we use a pointer without a dereference (<code>ptr</code>), we are accessing the address held by the pointer.  Modifying this (<code>ptr = &amp;y</code>) changes what the pointer is pointing at.",
+      "zh_html": "当我们在不解引用的情况下使用指针（<code>ptr</code>）时，访问的是指针自身保存的地址。修改它（<code>ptr = &amp;y</code>）会改变指针所指向的对象。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 27,
+      "en_text": "When we dereference a pointer ( *ptr ), we are accessing the object being pointed at.  Modifying this ( *ptr = 6; ) changes the value of the object being pointed at.",
+      "en_html": "When we dereference a pointer (<code>*ptr</code>), we are accessing the object being pointed at.  Modifying this (<code>*ptr = 6;</code>) changes the value of the object being pointed at.\n",
+      "zh_html": "当我们解引用指针（<code>*ptr</code>）时，访问的是指针所指向的对象。修改它（<code>*ptr = 6;</code>）会改变所指向对象的值。"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Pointers behave much like lvalue references",
+      "en_html": "Pointers behave much like lvalue references",
+      "zh_html": "指针的行为与 lvalue 引用非常相似"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Pointers and lvalue references behave similarly.  Consider the following program:",
+      "en_html": "Pointers and lvalue references behave similarly.  Consider the following program:",
+      "zh_html": "指针和 lvalue 引用的行为十分相似。考虑下面这个程序："
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 3,
+      "en_text": "This program prints:",
+      "en_html": "This program prints:",
+      "zh_html": "该程序输出："
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 79,
+      "en_text": "In the above program, we create a normal variable x with value 5 , and then create an lvalue reference and a pointer to x .  Next, we use the lvalue reference to change the value from 5 to 6 , and show that we can access that updated value via all three methods.  Finally, we use the dereferenced pointer to change the value from 6 to 7 , and again show that we can access the updated value via all three methods.",
+      "en_html": "In the above program, we create a normal variable <code>x</code> with value <code>5</code>, and then create an lvalue reference and a pointer to <code>x</code>.  Next, we use the lvalue reference to change the value from <code>5</code> to <code>6</code>, and show that we can access that updated value via all three methods.  Finally, we use the dereferenced pointer to change the value from <code>6</code> to <code>7</code>, and again show that we can access the updated value via all three methods.",
+      "zh_html": "在上面的程序中，我们创建了一个值为 <code>5</code> 的普通变量 <code>x</code>，接着创建了一个指向它的 lvalue 引用和一个指向 <code>x</code> 的指针。随后我们通过 lvalue 引用将值从 <code>5</code> 改为 <code>6</code>，并展示了三种方式都能访问到更新后的值。最后，我们通过解引用指针将值从 <code>6</code> 改为 <code>7</code>，并再次展示了三种方式都能访问到更新后的值。"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 50,
+      "en_text": "Thus, pointers and references both provide a way to indirectly access another object.  The primary difference is that with pointers, we need to explicitly get the address to point at, and we have to explicitly dereference the pointer to get the value.  With references, the address-of and dereference happens implicitly.",
+      "en_html": "Thus, pointers and references both provide a way to indirectly access another object.  The primary difference is that with pointers, we need to explicitly get the address to point at, and we have to explicitly dereference the pointer to get the value.  With references, the address-of and dereference happens implicitly.",
+      "zh_html": "因此，指针和引用都提供了一种间接访问另一个对象的方式。主要区别在于：使用指针时，我们需要显式地获取要指向的地址，并且必须显式地解引用指针才能获取值；而使用引用时，取地址和解引用都是隐式发生的。"
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 11,
+      "en_text": "There are some other differences between pointers and references worth mentioning:",
+      "en_html": "There are some other differences between pointers and references worth mentioning:",
+      "zh_html": "指针与引用之间还有其他一些值得注意的区别："
+    },
+    {
+      "id": "b76",
+      "tag": "li",
+      "words": 14,
+      "en_text": "References must be initialized, pointers are not required to be initialized (but should be).",
+      "en_html": "References must be initialized, pointers are not required to be initialized (but should be).\n",
+      "zh_html": "引用必须初始化，而指针不强制要求初始化（但应该初始化）。"
+    },
+    {
+      "id": "b77",
+      "tag": "li",
+      "words": 6,
+      "en_text": "References are not objects, pointers are.",
+      "en_html": "References are not objects, pointers are.\n",
+      "zh_html": "引用不是对象，而指针是对象。"
+    },
+    {
+      "id": "b78",
+      "tag": "li",
+      "words": 18,
+      "en_text": "References can not be reseated (changed to reference something else), pointers can change what they are pointing at.",
+      "en_html": "References can not be reseated (changed to reference something else), pointers can change what they are pointing at.\n",
+      "zh_html": "引用不能被重新绑定（改为引用其他对象），而指针可以改变它所指向的对象。"
+    },
+    {
+      "id": "b79",
+      "tag": "li",
+      "words": 24,
+      "en_text": "References must always be bound to an object, pointers can point to nothing (we’ll see an example of this in the next lesson).",
+      "en_html": "References must always be bound to an object, pointers can point to nothing (we’ll see an example of this in the next lesson).\n",
+      "zh_html": "引用必须始终绑定到一个对象，而指针可以不指向任何对象（我们将在下一课看到这种用法的示例）。"
+    },
+    {
+      "id": "b80",
+      "tag": "li",
+      "words": 20,
+      "en_text": "References are “safe” (outside of dangling references), pointers are inherently dangerous (we’ll also discuss this in the next lesson).",
+      "en_html": "References are “safe” (outside of dangling references), pointers are inherently dangerous (we’ll also discuss this in the next lesson).\n",
+      "zh_html": "引用是“安全的”（除了悬垂引用之外），而指针本质上具有危险性（我们同样会在下一课讨论这一点）。"
+    },
+    {
+      "id": "b81",
+      "tag": "p",
+      "words": 6,
+      "en_text": "The address-of operator returns a pointer",
+      "en_html": "The address-of operator returns a pointer",
+      "zh_html": "取地址运算符返回一个指针"
+    },
+    {
+      "id": "b82",
+      "tag": "p",
+      "words": 58,
+      "en_text": "It’s worth noting that the address-of operator (&) doesn’t return the address of its operand as a literal (as C++ doesn’t support address literals).  Instead, it returns a pointer to the operand (whose value is the address of the operand).  In other words, given variable int x , &x returns an int* holding the address of x .",
+      "en_html": "It’s worth noting that the address-of operator (&) doesn’t return the address of its operand as a literal (as C++ doesn’t support address literals).  Instead, it returns a pointer to the operand (whose value is the address of the operand).  In other words, given variable <code>int x</code>, <code>&amp;x</code> returns an <code>int*</code> holding the address of <code>x</code>.",
+      "zh_html": "值得注意的是，取地址运算符（&amp;）并不会将操作数的地址作为字面量返回（因为 C++ 不支持地址字面量）。相反，它返回一个指向操作数的指针（该指针的值就是操作数的地址）。换句话说，给定变量 <code>int x</code>，<code>&amp;x</code> 返回一个保存着 <code>x</code> 地址的 <code>int*</code>。"
+    },
+    {
+      "id": "b83",
+      "tag": "p",
+      "words": 8,
+      "en_text": "We can see this in the following example:",
+      "en_html": "We can see this in the following example:",
+      "zh_html": "我们可以在下面的例子中看到这一点："
+    },
+    {
+      "id": "b84",
+      "tag": "p",
+      "words": 5,
+      "en_text": "On Visual Studio, this printed:",
+      "en_html": "On Visual Studio, this printed:",
+      "zh_html": "在 Visual Studio 上，该程序输出："
+    },
+    {
+      "id": "b85",
+      "tag": "p",
+      "words": 33,
+      "en_text": "With gcc, this printed i (int) and pi (pointer to int) instead.  Because the result of typeid().name() is compiler-dependent, your compiler may print something different, but it will have the same meaning.",
+      "en_html": "With gcc, this printed <code>i</code> (int) and <code>pi</code> (pointer to int) instead.  Because the result of typeid().name() is compiler-dependent, your compiler may print something different, but it will have the same meaning.",
+      "zh_html": "而在 gcc 上，它会输出 <code>i</code>（int）和 <code>pi</code>（pointer to int）。由于 typeid().name() 的结果取决于具体编译器，你的编译器输出的字符串可能不同，但表达的含义相同。"
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 4,
+      "en_text": "The size of pointers",
+      "en_html": "The size of pointers",
+      "zh_html": "指针的大小"
+    },
+    {
+      "id": "b87",
+      "tag": "p",
+      "words": 61,
+      "en_text": "The size of a pointer is dependent upon the architecture the executable is compiled for -- a 32-bit executable uses 32-bit memory addresses -- consequently, a pointer on a 32-bit machine is 32 bits (4 bytes).  With a 64-bit executable, a pointer would be 64 bits (8 bytes).  Note that this is true regardless of the size of the object being pointed to:",
+      "en_html": "The size of a pointer is dependent upon the architecture the executable is compiled for -- a 32-bit executable uses 32-bit memory addresses -- consequently, a pointer on a 32-bit machine is 32 bits (4 bytes).  With a 64-bit executable, a pointer would be 64 bits (8 bytes).  Note that this is true regardless of the size of the object being pointed to:",
+      "zh_html": "指针的大小取决于可执行文件所编译针对的架构——32 位可执行文件使用 32 位内存地址——因此 32 位机器上的指针占 32 位（4 字节）。而在 64 位可执行文件中，指针占 64 位（8 字节）。注意，无论所指向的对象本身有多大，指针的大小都遵循这一规律："
+    },
+    {
+      "id": "b88",
+      "tag": "p",
+      "words": 32,
+      "en_text": "The size of the pointer is always the same.  This is because a pointer is just a memory address, and the number of bits needed to access a memory address is constant.",
+      "en_html": "The size of the pointer is always the same.  This is because a pointer is just a memory address, and the number of bits needed to access a memory address is constant.",
+      "zh_html": "指针的大小总是相同的。这是因为指针本质上就是一个内存地址，而访问一个内存地址所需的位数是恒定的。"
+    },
+    {
+      "id": "b89",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Dangling pointers",
+      "en_html": "Dangling pointers",
+      "zh_html": "悬垂指针（Dangling pointers）"
+    },
+    {
+      "id": "b90",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Much like a dangling reference, a dangling pointer is a pointer that is holding the address of an object that is no longer valid (e.g. because it has been destroyed).",
+      "en_html": "Much like a dangling reference, a <strong>dangling pointer</strong> is a pointer that is holding the address of an object that is no longer valid (e.g. because it has been destroyed).",
+      "zh_html": "与悬垂引用非常相似，<strong>dangling 指针（悬垂指针）</strong>是指保存着一个已失效对象地址的指针（例如因为该对象已被销毁）。"
+    },
+    {
+      "id": "b91",
+      "tag": "p",
+      "words": 33,
+      "en_text": "Dereferencing a dangling pointer (e.g. in order to print the value being pointed at) will lead to undefined behavior, as you are trying to access an object that is no longer valid.",
+      "en_html": "Dereferencing a dangling pointer (e.g. in order to print the value being pointed at) will lead to undefined behavior, as you are trying to access an object that is no longer valid.",
+      "zh_html": "解引用悬垂指针（例如试图打印所指向的值）会导致未定义行为，因为你正在尝试访问一个不再有效的对象。"
+    },
+    {
+      "id": "b92",
+      "tag": "p",
+      "words": 64,
+      "en_text": "Perhaps surprisingly, the standard says “Any other use of an invalid pointer value has implementation-defined behavior”.  This means that you can assign an invalid pointer a new value, such as nullptr (because this doesn’t use the invalid pointer’s value).  However, any other operations that use the invalid pointer’s value (such as copying or incrementing an invalid pointer) will yield implementation-defined behavior.",
+      "en_html": "Perhaps surprisingly, the standard says “Any other use of an invalid pointer <em>value</em> has implementation-defined behavior”.  This means that you can assign an invalid pointer a new value, such as nullptr (because this doesn’t use the invalid pointer’s value).  However, any other operations that use the invalid pointer’s value (such as copying or incrementing an invalid pointer) will yield implementation-defined behavior.",
+      "zh_html": "或许令人意外的是，C++ 标准规定“对无效指针<em>值</em>的任何其他使用都具有由实现定义的行为（implementation-defined behavior）”。这意味着你可以给一个无效指针赋一个新值，例如 nullptr（因为这不会使用无效指针原本的值）。然而，任何其他会用到无效指针值的操作（如拷贝或递增一个无效指针）都会产生由实现定义的行为。"
+    },
+    {
+      "id": "b93",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b94",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Dereferencing an invalid pointer will lead to undefined behavior.  Any other use of an invalid pointer value is implementation-defined.",
+      "en_html": "Dereferencing an invalid pointer will lead to undefined behavior.  Any other use of an invalid pointer value is implementation-defined.\n",
+      "zh_html": "解引用无效指针会导致未定义行为。对无效指针值的任何其他使用都是 implementation-defined 的。"
+    },
+    {
+      "id": "b95",
+      "tag": "p",
+      "words": 9,
+      "en_text": "Here’s an example of creating a dangling pointer:",
+      "en_html": "Here’s an example of creating a dangling pointer:",
+      "zh_html": "下面是一个制造悬垂指针的例子："
+    },
+    {
+      "id": "b96",
+      "tag": "p",
+      "words": 6,
+      "en_text": "The above program will probably print:",
+      "en_html": "The above program will probably print:",
+      "zh_html": "上述程序很可能会输出："
+    },
+    {
+      "id": "b97",
+      "tag": "p",
+      "words": 29,
+      "en_text": "But it may not, as the object that ptr was pointing at went out of scope and was destroyed at the end of the inner block, leaving ptr dangling.",
+      "en_html": "But it may not, as the object that <code>ptr</code> was pointing at went out of scope and was destroyed at the end of the inner block, leaving <code>ptr</code> dangling.",
+      "zh_html": "但也可能不会，因为 <code>ptr</code> 所指向的对象在内层代码块结束时已经离开作用域并被销毁，使 <code>ptr</code> 变成了悬垂指针。"
+    },
+    {
+      "id": "b98",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Conclusion",
+      "en_html": "Conclusion",
+      "zh_html": "总结"
+    },
+    {
+      "id": "b99",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Pointers are variables that hold a memory address.  They can be dereferenced using the dereference operator (*) to retrieve the value at the address they are holding.  Dereferencing a wild or dangling (or null) pointer will result in undefined behavior and will probably crash your application.",
+      "en_html": "Pointers are variables that hold a memory address.  They can be dereferenced using the dereference operator (*) to retrieve the value at the address they are holding.  Dereferencing a wild or dangling (or null) pointer will result in undefined behavior and will probably crash your application.",
+      "zh_html": "指针是保存内存地址的变量。可以使用解引用运算符（*）对它们进行解引用，以获取所保存地址上的值。解引用野指针、悬垂指针（或空指针）会导致未定义行为，并且很可能会使你的应用程序崩溃。"
+    },
+    {
+      "id": "b100",
+      "tag": "p",
+      "words": 20,
+      "en_text": "Pointers are both more flexible than references and more dangerous.  We’ll continue to explore this in the upcoming lessons.",
+      "en_html": "Pointers are both more flexible than references and more dangerous.  We’ll continue to explore this in the upcoming lessons.",
+      "zh_html": "指针比引用更灵活，但也更危险。我们将在接下来的课程中继续深入探讨这一点。"
+    },
+    {
+      "id": "b101",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Quiz time",
+      "en_html": "Quiz time",
+      "zh_html": "测验时间（Quiz time）"
+    },
+    {
+      "id": "b102",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #1",
+      "en_html": "Question #1",
+      "zh_html": "问题 #1"
+    },
+    {
+      "id": "b103",
+      "tag": "p",
+      "words": 16,
+      "en_text": "What values does this program print?  Assume a short is 2 bytes, and a 32-bit machine.",
+      "en_html": "What values does this program print?  Assume a short is 2 bytes, and a 32-bit machine.",
+      "zh_html": "下面这个程序会打印出什么值？假设 short 为 2 字节，且运行在 32 位机器上。"
+    },
+    {
+      "id": "b104",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b105",
+      "tag": "p",
+      "words": 69,
+      "en_text": "A brief explanation about the 4 and the 2.  A 32-bit machine means that pointers will be 32 bits in length, but sizeof() always prints the size in bytes.  32 bits is 4 bytes.  Thus the sizeof(ptr) is 4.  Because ptr is a pointer to a short, *ptr is a short.  The size of a short in this example is 2 bytes.  Thus the sizeof(*ptr) is 2.",
+      "en_html": "A brief explanation about the 4 and the 2.  A 32-bit machine means that pointers will be 32 bits in length, but sizeof() always prints the size in bytes.  32 bits is 4 bytes.  Thus the <code>sizeof(ptr)</code> is 4.  Because <code>ptr</code> is a pointer to a short, <code>*ptr</code> is a short.  The size of a short in this example is 2 bytes.  Thus the <code>sizeof(*ptr)</code> is 2.\n",
+      "zh_html": "关于 4 和 2 的简要解释：32 位机器意味着指针长度为 32 位，但 sizeof() 总是以字节为单位打印大小。32 位等于 4 字节，因此 <code>sizeof(ptr)</code> 为 4。由于 <code>ptr</code> 是指向 short 的指针，<code>*ptr</code> 是一个 short。在本例中 short 的大小为 2 字节，因此 <code>sizeof(*ptr)</code> 为 2。"
+    },
+    {
+      "id": "b106",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Question #2",
+      "en_html": "Question #2",
+      "zh_html": "问题 #2"
+    },
+    {
+      "id": "b107",
+      "tag": "p",
+      "words": 8,
+      "en_text": "What’s wrong with this snippet of code?",
+      "en_html": "What’s wrong with this snippet of code?",
+      "zh_html": "下面这段代码有什么问题？"
+    },
+    {
+      "id": "b108",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Show Solution",
+      "en_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')\">Show Solution</a>",
+      "zh_html": "<a class=\"solution_link_show\" href=\"javascript:void(0)\" onclick=\"cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')\">显示答案</a>"
+    },
+    {
+      "id": "b109",
+      "tag": "p",
+      "words": 10,
+      "en_text": "The last line of the above snippet doesn’t compile.",
+      "en_html": "The last line of the above snippet doesn’t compile.",
+      "zh_html": "上述代码片段的最后一行无法通过编译。"
+    },
+    {
+      "id": "b110",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Let’s examine this program in more detail.",
+      "en_html": "Let’s examine this program in more detail.",
+      "zh_html": "让我们更详细地分析一下这段程序。"
+    },
+    {
+      "id": "b111",
+      "tag": "p",
+      "words": 17,
+      "en_text": "The first and fourth lines contain standard variable definitions, along with an initialization value.  Nothing special here.",
+      "en_html": "The first and fourth lines contain standard variable definitions, along with an initialization value.  Nothing special here.",
+      "zh_html": "第一行和第四行是标准的变量定义及初始化，这里没有什么特别的。"
+    },
+    {
+      "id": "b112",
+      "tag": "p",
+      "words": 34,
+      "en_text": "On the second line, the asterisk is part of the pointer declaration syntax (not a dereference).  So this line says, “assign the address of v1 to ptr “.  This is fine, since pointers hold addresses.",
+      "en_html": "On the second line, the asterisk is part of the pointer declaration syntax (not a dereference).  So this line says, “assign the address of <code>v1</code> to <code>ptr</code>“.  This is fine, since pointers hold addresses.",
+      "zh_html": "在第二行中，星号是指针声明语法的一部分（而非解引用）。所以这一行的意思是“将 <code>v1</code> 的地址赋给 <code>ptr</code>”。这没问题，因为指针就是用来保存地址的。"
+    },
+    {
+      "id": "b113",
+      "tag": "p",
+      "words": 63,
+      "en_text": "On line five, the asterisk represents a dereference, which is used to get the value that a pointer is pointing to.  So this line says, “assign the address of v2 to the value pointed to by ptr “.  The value pointed to by ptr is an integer.  So this assignment doesn’t make any sense -- you can’t assign an address to an integer!",
+      "en_html": "On line five, the asterisk represents a dereference, which is used to get the value that a pointer is pointing to.  So this line says, “assign the address of <code>v2</code> to the value pointed to by <code>ptr</code>“.  The value pointed to by <code>ptr</code> is an integer.  So this assignment doesn’t make any sense -- you can’t assign an address to an integer!",
+      "zh_html": "在第五行中，星号代表解引用，用于获取指针所指向的值。因此这一行的意思是“将 <code>v2</code> 的地址赋给 <code>ptr</code> 所指向的值”。而 <code>ptr</code> 所指向的值是一个整数，所以这种赋值毫无意义——你不能把一个地址赋给一个整数！"
+    },
+    {
+      "id": "b114",
+      "tag": "p",
+      "words": 5,
+      "en_text": "The fifth line should be:",
+      "en_html": "The fifth line should be:",
+      "zh_html": "第五行应该写成："
+    },
+    {
+      "id": "b115",
+      "tag": "p",
+      "words": 10,
+      "en_text": "This correctly assigns the address of v2 to the pointer.",
+      "en_html": "This correctly assigns the address of <code>v2</code> to the pointer.\n",
+      "zh_html": "这样才能正确地将 <code>v2</code> 的地址赋给指针。"
+    },
+    {
+      "id": "b116",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b117",
+      "tag": "div",
+      "words": 4,
+      "en_text": "12.8 Null pointers",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">12.8</span>Null pointers\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">12.8</span>空指针\n      "
+    },
+    {
+      "id": "b118",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b119",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b120",
+      "tag": "div",
+      "words": 7,
+      "en_text": "12.6 Pass by const lvalue reference",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">12.6</span>Pass by const lvalue reference\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">12.6</span>按 const lvalue 引用传递\n      "
+    }
+  ]
+}

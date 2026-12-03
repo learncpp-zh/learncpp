@@ -1,0 +1,139 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">8.7 — Goto statements</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">The next kind of control flow statement we’ll cover is the unconditional jump.  An unconditional jump causes execution to jump to another spot in the code.  The term “unconditional” means the jump always happens (unlike an if-statement or switch-statement, where the jump only happens conditionally based on the result of an expression).</p>
+<p data-tx-id="b2">In C++, unconditional jumps are implemented via a <strong>goto statement</strong>, and the spot to jump to is identified through use of a <strong>statement label</strong>.  Just like with switch case labels, statement labels are conventionally not indented.</p>
+<p data-tx-id="b3">The following is an example of a goto statement and statement label:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;cmath&gt; // for sqrt() function
+
+int main()
+{
+    double x{};
+tryAgain: // this is a statement label
+    std::cout &lt;&lt; "Enter a non-negative number: "; 
+    std::cin &gt;&gt; x;
+
+    if (x &lt; 0.0)
+        goto tryAgain; // this is the goto statement
+
+    std::cout &lt;&lt; "The square root of " &lt;&lt; x &lt;&lt; " is " &lt;&lt; std::sqrt(x) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">In this program, the user is asked to enter a non-negative number.  However, if a negative number is entered, the program utilizes a goto statement to jump back to the <code>tryAgain</code> label.  The user is then asked again to enter a new number.  In this way, we can continually ask the user for input until he or she enters something valid.</p>
+<p data-tx-id="b5">Here’s a sample run of this program:</p>
+<pre>Enter a non-negative number: -4
+Enter a non-negative number: 4
+The square root of 4 is 2
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b6" style="clear: both">Statement labels have function scope</p>
+<p data-tx-id="b7">In the chapter on object scope (<a href="../index.html">chapter 7</a>), we covered two kinds of scope: local (block) scope, and file (global) scope.  Statement labels utilize a third kind of scope: <strong>function scope</strong>, which means the label is visible throughout the function even before its point of declaration.  The goto statement and its corresponding <code>statement label</code> must appear in the same function.</p>
+<p data-tx-id="b8">While the above example shows a goto statement that jumps backwards (to a preceding point in the function), goto statements can also jump forward:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printCats(bool skip)
+{
+    if (skip)
+        goto end; // jump forward; statement label 'end' is visible here due to it having function scope
+    
+    std::cout &lt;&lt; "cats\n";
+end:
+    ; // statement labels must be associated with a statement
+}
+
+int main()
+{
+    printCats(true);  // jumps over the print statement and doesn't print anything
+    printCats(false); // prints "cats"
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b9">This prints:</p>
+<pre>cats
+</pre>
+<p data-tx-id="b10">Beyond the jumping forward, there are a couple of interesting things worth mentioning in the program above.</p>
+<p data-tx-id="b11">First, note that statement labels must be associated with a statement (hence their name: they label a statement).  Because the end of the function had no statement, we had to use a null statement so we had a statement to label.  Second, we were able to jump to the statement labeled by <code>end</code> even though we hadn’t declared <code>end</code> yet due to statement labels having function scope.  No forward declaration of statement labels is necessary.  Third, it’s worth explicitly mentioning that the above program is poor form -- it would have been better to use an if-statement to skip the print statement than a goto statement to jump over it.</p>
+<p data-tx-id="b12">There are two primary limitations to jumping: You can jump only within the bounds of a single function (you can’t jump out of one function and into another), and if you jump forward, you can’t jump forward over the initialization of any variable that is still in scope at the location being jumped to.  For example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    goto skip;   // error: this jump is illegal because...
+    int x { 5 }; // this initialized variable is still in scope at statement label 'skip'
+skip:
+    x += 3;      // what would this even evaluate to if x wasn't initialized?
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">Note that you can jump backwards over a variable initialization, and the variable will be re-initialized when the initialization is executed.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b14" style="clear: both">Avoid using goto</p>
+<p data-tx-id="b15">Use of <code>goto</code> is shunned in C++ (and other modern high level languages as well).  <a href="https://en.wikipedia.org/wiki/Edsger_Dijkstra">Edsger W. Dijkstra</a>, a noted computer scientist, laid out the case for avoiding goto in a famous but difficult to read paper called <a href="http://www.cs.utexas.edu/users/EWD/ewd02xx/EWD215.PDF">Go To Statement Considered Harmful</a>.  The primary problem with goto is that it allows a programmer to jump around the code arbitrarily.  This creates what is not-so-affectionately known as spaghetti code.  <strong>Spaghetti code</strong> is code that has a path of execution that resembles a bowl of spaghetti (all tangled and twisted), making it extremely difficult to follow the logic of such code.</p>
+<p data-tx-id="b16">As Dijkstra says somewhat humorously, “the quality of programmers is a decreasing function of the density of go to statements in the programs they produce”.</p>
+<p data-tx-id="b17">Almost any code written using a goto statement can be more clearly written using other constructs in C++, such as if-statements and loops.  One notable exception is when you need to exit a nested loop but not the entire function -- in such a case, a goto to just beyond the loops is probably the cleanest solution.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b18">For advanced readers</p>
+<p data-tx-id="b19">Here’s a contrived example of using a goto to exit a nested loop without exiting the function:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    for (int i = 1; i &lt; 5; ++i)
+    {        
+        for (int j = 1; j &lt; 5; ++j)
+        {
+            std::cout &lt;&lt; i &lt;&lt; " * " &lt;&lt; j &lt;&lt; " is " &lt;&lt; i*j &lt;&lt; '\n';
+            
+            // If the product is divisible by 9, jump to the "end" label
+            if (i*j % 9 == 0)
+            {
+                std::cout &lt;&lt; "Found product divisible by 9.  Ending early.\n";
+                goto end;
+            }
+        }
+
+        std::cout &lt;&lt; "Incrementing the first factor.\n";
+    }
+
+end:
+    std::cout &lt;&lt; "And we're done." &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">Author’s note</p>
+<p data-tx-id="b21">From our friends at <a href="https://xkcd.com/292/">xkcd</a>:</p>
+<p>
+</p></div>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b22">Best practice</p>
+<p data-tx-id="b23">Avoid goto statements (unless the alternatives are significantly worse for code readability).
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__introduction-to-loops-and-while-statements.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b24">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b25">
+<span class="nav-button-lesson-number">8.8</span>Introduction to loops and while statements
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b26">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__switch-fallthrough-and-scoping.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b27">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b28">
+<span class="nav-button-lesson-number">8.6</span>Switch fallthrough and scoping
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

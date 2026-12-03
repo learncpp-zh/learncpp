@@ -1,0 +1,352 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.4 — std::array of class types, and brace elision</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">A <code>std::array</code> isn’t limited to elements of fundamental types.  Rather, the elements of a <code>std::array</code> can be any object type, including compound types.  This means you can create a <code>std::array</code> of pointers, or a <code>std::array</code> of structs (or classes)</p>
+<p data-tx-id="b2">However, initializing a <code>std::array</code> of structs or classes tends to trip new programmers up, so we’re going to spend a lesson explicitly covering this topic.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b3">Author’s note</p>
+<p data-tx-id="b4">We’ll use structs to illustrate our points in this lesson.  The material applies equally well to classes.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b5" style="clear: both">Defining and assigning to a <code>std::array</code> of structs</p>
+<p data-tx-id="b6">Let’s start with a simple struct:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct House
+{
+    int number{};
+    int stories{};
+    int roomsPerStory{};
+};</code></pre>
+<p data-tx-id="b7">Defining a <code>std::array</code> of <code>House</code> and assigning elements works just like you’d expect:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+struct House
+{
+    int number{};
+    int stories{};
+    int roomsPerStory{};
+};
+
+int main()
+{
+    std::array&lt;House, 3&gt; houses{};
+
+    houses[0] = { 13, 1, 7 };
+    houses[1] = { 14, 2, 5 };
+    houses[2] = { 15, 2, 4 };
+
+    for (const auto&amp; house : houses)
+    {
+        std::cout &lt;&lt; "House number " &lt;&lt; house.number
+                  &lt;&lt; " has " &lt;&lt; (house.stories * house.roomsPerStory)
+                  &lt;&lt; " rooms.\n";
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b8">The above outputs the following:</p>
+<pre>House number 13 has 7 rooms.
+House number 14 has 10 rooms.
+House number 15 has 8 rooms.
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b9" style="clear: both">Initializing a <code>std::array</code> of structs</p>
+<p data-tx-id="b10">Initializing an array of structs also works just like you’d expect, so long as you are explicit about the element type:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+struct House
+{
+    int number{};
+    int stories{};
+    int roomsPerStory{};
+};
+
+int main()
+{
+    constexpr std::array houses { // use CTAD to deduce template arguments &lt;House, 3&gt;
+            House{ 13, 1, 7 },
+            House{ 14, 2, 5 },
+            House{ 15, 2, 4 }
+        };
+
+    for (const auto&amp; house : houses)
+    {
+        std::cout &lt;&lt; "House number " &lt;&lt; house.number
+            &lt;&lt; " has " &lt;&lt; (house.stories * house.roomsPerStory)
+            &lt;&lt; " rooms.\n";
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">In the above example, we’re using CTAD to deduce the type of the <code>std::array</code> as <code>std::array&lt;House, 3&gt;</code>.  We then provide 3 <code>House</code> objects as initializers, which works just fine.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b12" style="clear: both">Initialization without explicitly specifying the element type for each initializer</p>
+<p data-tx-id="b13">In the above example, you’ll note that each initializer requires us to list the element type:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    constexpr std::array houses {
+            House{ 13, 1, 7 }, // we mention House here
+            House{ 14, 2, 5 }, // and here
+            House{ 15, 2, 4 }  // and here
+        };</code></pre>
+<p data-tx-id="b14">But we did not have to do the same in the assignment case:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // The compiler knows that each element of houses is a House
+    // so it will implicitly convert the right hand side of each assignment to a House
+    houses[0] = { 13, 1, 7 };
+    houses[1] = { 14, 2, 5 };
+    houses[2] = { 15, 2, 4 };</code></pre>
+<p data-tx-id="b15">So you might think to try something like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // doesn't work
+    constexpr std::array&lt;House, 3&gt; houses { // we're telling the compiler that each element is a House
+            { 13, 1, 7 }, // but not mentioning it here
+            { 14, 2, 5 },
+            { 15, 2, 4 } 
+        };</code></pre>
+<p data-tx-id="b16">Perhaps surprisingly, this doesn’t work.  Let’s explore why.</p>
+<p data-tx-id="b17">A <code>std::array</code> is defined as a struct that contains a single C-style array member (whose name is implementation defined), like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt;typename T, std::size_t N&gt;
+struct array
+{
+    T implementation_defined_name[N]; // a C-style array with N elements of type T
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b18">Author’s note</p>
+<p data-tx-id="b19">We haven’t covered C-style arrays yet, but for the purposes of this lesson, all you need to know is that <code>T implementation_defined_name[N];</code> is a fixed-size array of N elements of type T (just like <code>std::array&lt;T, N&gt; implementation_defined_name;</code>).</p>
+<p data-tx-id="b20">We cover C-style arrays in upcoming lesson <a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 -- Introduction to C-style arrays</a>.
+</p></div>
+<p data-tx-id="b21">So when we try to initialize <code>houses</code> per the above, the compiler interprets the initialization like this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Doesn't work
+constexpr std::array&lt;House, 3&gt; houses { // initializer for houses
+    { 13, 1, 7 }, // initializer for C-style array member with implementation_defined_name
+    { 14, 2, 5 }, // ?
+    { 15, 2, 4 }  // ?
+};</code></pre>
+<p data-tx-id="b22">The compiler will interpret <code>{ 13, 1, 7 }</code> as the initializer for the first member of <code>houses</code>, which is the C-style array with the implementation defined name.  This will initialize the C-style array element 0 with <code>{ 13, 1, 7 }</code> and the rest of the members will be zero-initialized.  Then the compiler will discover we’ve provided two more initialization values (<code>{ 14, 2, 7 }</code> and <code>{ 15, 2, 5 }</code>) and produce a compilation error telling us that we’ve provided too many initialization values.</p>
+<p data-tx-id="b23">The correct way to initialize the above is to add an extra set of braces as follows:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// This works as expected
+constexpr std::array&lt;House, 3&gt; houses { // initializer for houses
+    { // extra set of braces to initialize the C-style array member with implementation_defined_name
+        { 13, 4, 30 }, // initializer for array element 0
+        { 14, 3, 10 }, // initializer for array element 1
+        { 15, 3, 40 }, // initializer for array element 2
+     }
+};</code></pre>
+<p data-tx-id="b24">Note the extra set of braces that are required (to begin initialization of the C-style array member inside the <code>std::array </code>struct).  Within those braces, we can then initialize each element individually, each inside its own set of braces.</p>
+<p data-tx-id="b25">This is why you’ll see <code>std::array</code> initializers with an extra set of braces when the element type requires a list of values and we are not explicitly providing the element type as part of the initializer.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b26">Key insight</p>
+<p data-tx-id="b27">When initializing a <code>std::array</code> with a struct, class, or array and not providing the element type with each initializer, you’ll need an extra pair of braces so that the compiler will properly interpret what to initialize.</p>
+<p data-tx-id="b28">This is an artifact of aggregate initialization, and other standard library container types (that use list constructors) do not require the double braces in these cases.
+</p></div>
+<p data-tx-id="b29">Here’s a full example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+struct House
+{
+    int number{};
+    int stories{};
+    int roomsPerStory{};
+};
+
+int main()
+{
+    constexpr std::array&lt;House, 3&gt; houses {{ // note double braces
+        { 13, 1, 7 },
+        { 14, 2, 5 },
+        { 15, 2, 4 }
+    }};
+
+    for (const auto&amp; house : houses)
+    {
+        std::cout &lt;&lt; "House number " &lt;&lt; house.number
+                  &lt;&lt; " has " &lt;&lt; (house.stories * house.roomsPerStory)
+                  &lt;&lt; " rooms.\n";
+    }
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b30" style="clear: both">Brace elision for aggregates</p>
+<p data-tx-id="b31">Given the explanation above, you may be wondering why the above case requires double braces, but all other cases we’ve seen only require single braces:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    constexpr std::array&lt;int, 5&gt; arr { 1, 2, 3, 4, 5 }; // single braces
+
+    for (const auto n : arr)
+        std::cout &lt;&lt; n &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b32">It turns out that you can supply double braces for such arrays:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    constexpr std::array&lt;int, 5&gt; arr {{ 1, 2, 3, 4, 5 }}; // double braces
+
+    for (const auto n : arr)
+        std::cout &lt;&lt; n &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b33">However, aggregates in C++ support a concept called <strong>brace elision</strong>, which lays out some rules for when multiple braces may be omitted.  Generally, you can omit braces when initializing a <code>std::array</code> with scalar (single) values, or when initializing with class types or arrays where the type is explicitly named with each element.</p>
+<p data-tx-id="b34">There is no harm in always initializing <code>std::array</code> with double braces, as it avoids having to think about whether brace-elision is applicable in a specific case or not.  Alternatively, you can try to single-brace init, and the compiler will generally complain if it can’t figure it out.  In that case, you can quickly add an extra set of braces.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b35" style="clear: both">Another example</p>
+<p data-tx-id="b36">Here’s one more example where we initialize a <code>std::array</code> with <code>Student</code> structs.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+// Each student has an id and a name
+struct Student
+{
+	int id{};
+	std::string_view name{};
+};
+
+// Our array of 3 students (single braced since we mention Student with each initializer)
+constexpr std::array students{ Student{0, "Alex"}, Student{ 1, "Joe" }, Student{ 2, "Bob" } };
+
+const Student* findStudentById(int id)
+{
+	// Look through all the students
+	for (auto&amp; s : students)
+	{
+		// Return student with matching id
+		if (s.id == id) return &amp;s;
+	}
+
+	// No matching id found
+	return nullptr;
+}
+
+int main()
+{
+	constexpr std::string_view nobody { "nobody" };
+
+	const Student* s1 { findStudentById(1) };
+	std::cout &lt;&lt; "You found: " &lt;&lt; (s1 ? s1-&gt;name : nobody) &lt;&lt; '\n';
+
+	const Student* s2 { findStudentById(3) };
+	std::cout &lt;&lt; "You found: " &lt;&lt; (s2 ? s2-&gt;name : nobody) &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b37">This prints:</p>
+<pre>You found: Joe
+You found: nobody
+</pre>
+<p data-tx-id="b38">Note that because <code>std::array students</code> is constexpr, our <code>findStudentById()</code> function must return a const pointer, which means our <code>Student</code> pointers in <code>main()</code> must also be const.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b39" style="clear: both">Quiz time</p>
+<p class="cpp-quiz-question" data-tx-id="b40" style="clear: both">Question #1</p>
+<p data-tx-id="b41">Define a struct named <code>Item</code> that contains two members: <code>std::string_view name</code> and <code>int gold</code>.  Define a <code>std::array</code> and initialize it with 4 Item objects.  Use CTAD to deduce the element type and array size.</p>
+<p data-tx-id="b42"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, 'Show Hint', '')">Show Hint</a></p>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b43">Hint: You will need to explicitly specify the element type for each initializer.</p></div>
+<p data-tx-id="b44">The program should print the following:</p>
+<pre>A sword costs 5 gold.
+A dagger costs 3 gold.
+A club costs 2 gold.
+A spear costs 7 gold.
+</pre>
+<p data-tx-id="b45"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Item
+{
+    std::string_view name {};
+    int gold {};
+};
+
+template &lt;std::size_t N&gt;
+void printStore(const std::array&lt;Item, N&gt;&amp; arr)
+{
+    for (const auto&amp; item: arr)
+    {
+        std::cout &lt;&lt; "A " &lt;&lt; item.name &lt;&lt; " costs " &lt;&lt; item.gold &lt;&lt; " gold.\n";
+    }
+}
+
+int main()
+{
+    constexpr std::array store { // CTAD, single braces due to brace elision
+        Item { "sword",    5 },
+        Item { "dagger",   3 },
+        Item { "club",     2 },
+        Item { "spear",    7 } };
+    printStore(store);
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b46">Because we are explicitly specifying the element type for each initializer, we can use CTAD and single braces (due to brace elision) here.
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b47" style="clear: both">Question #2</p>
+<p data-tx-id="b48">Update your solution to quiz 1 to not explicitly specify the element type for each initializer.</p>
+<p data-tx-id="b49"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, 'Show Solution', 'Hide Solution')">Show Solution</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Item
+{
+    std::string_view name {};
+    int gold {};
+};
+
+template &lt;std::size_t N&gt;
+void printStore(const std::array&lt;Item, N&gt;&amp; arr)
+{
+    for (const auto&amp; item: arr)
+    {
+        std::cout &lt;&lt; "A " &lt;&lt; item.name &lt;&lt; " costs " &lt;&lt; item.gold &lt;&lt; " gold.\n";
+    }
+}
+
+int main()
+{
+    constexpr std::array&lt;Item, 4&gt; store {{ // No CTAD, must use double braces
+        { "sword",    5 },
+        { "dagger",   3 },
+        { "club",     2 },
+        { "spear",    7 }
+    }};
+    printStore(store);
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b50">Because we are not explicitly specifying the element type for each initializer, we can’t use CTAD nor brace elision.  That means we must use double-braces.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__arrays-of-references-via-stdreference_wrapper.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b51">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b52">
+<span class="nav-button-lesson-number">17.5</span>Arrays of references via std::reference_wrapper
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b53">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__passing-and-returning-stdarray.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b54">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b55">
+<span class="nav-button-lesson-number">17.3</span>Passing and returning std::array
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>21.2 — 使用友元函数重载算术运算符 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/overloading-the-arithmetic-operators-using-friend-functions/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.2 — 使用友元函数重载算术运算符</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">C++ 中最常用的运算符之一是算术运算符——即加号运算符（+）、减号运算符（-）、乘号运算符（*）和除号运算符（/）。请注意，所有算术运算符都是二元运算符（binary operator）——意味着它们接受两个操作数，分别位于运算符两侧。这四个运算符的重载方式完全相同。</p>
+<p data-tx-id="b2">实际上，重载运算符有三种不同的方式：成员函数方式、友元函数（friend function）方式和普通函数方式。在本课中，我们将介绍友元函数方式（因为对于大多数二元运算符来说它更直观）。下一课我们将讨论普通函数方式。最后，在本章稍后的一节课中，我们将介绍成员函数方式。当然，我们还会更详细地总结何时该使用哪种方式。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">使用友元函数重载运算符</p>
+<p data-tx-id="b4">请看下面这个类：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Cents
+{
+private:
+	int m_cents {};
+
+public:
+	Cents(int cents) : m_cents{ cents } { }
+	int getCents() const { return m_cents; }
+};</code></pre>
+<p data-tx-id="b5">下面的示例展示了如何重载加号运算符（+），以便将两个 “Cents” 对象相加：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Cents
+{
+private:
+	int m_cents {};
+
+public:
+	Cents(int cents) : m_cents{ cents } { }
+
+	// add Cents + Cents using a friend function
+	friend Cents operator+(const Cents&amp; c1, const Cents&amp; c2);
+
+	int getCents() const { return m_cents; }
+};
+
+// note: this function is not a member function!
+Cents operator+(const Cents&amp; c1, const Cents&amp; c2)
+{
+	// use the Cents constructor and operator+(int, int)
+	// we can access m_cents directly because this is a friend function
+	return c1.m_cents + c2.m_cents;
+}
+
+int main()
+{
+	Cents cents1{ 6 };
+	Cents cents2{ 8 };
+	Cents centsSum{ cents1 + cents2 };
+	std::cout &lt;&lt; "I have " &lt;&lt; centsSum.getCents() &lt;&lt; " cents.\n";
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b6">这会产生如下结果：</p>
+<pre>I have 14 cents.
+</pre>
+<p data-tx-id="b7">重载加号运算符（+）就像声明一个名为 operator+ 的函数一样简单：为它指定两个与待相加操作数类型相同的形参，选择一个合适的返回类型，然后编写函数体即可。</p>
+<p data-tx-id="b8">对于我们的 Cents 对象，实现 operator+() 函数非常简单。首先是形参类型：在这个版本的 operator+ 中，我们要将两个 Cents 对象相加，因此函数接受两个 Cents 类型的对象。其次是返回类型：我们的 operator+ 将返回一个 Cents 类型的结果，所以这就是我们的返回类型。</p>
+<p data-tx-id="b9">最后是函数实现：要将两个 Cents 对象相加，我们实际上需要把每个 Cents 对象中的 m_cents 成员相加。因为我们的重载函数 operator+() 是该类的友元，所以可以直接访问形参的 m_cents 成员。又因为 m_cents 是整数，而 C++ 知道如何使用内置的整数加号运算符将两个整数相加，我们只需直接使用 + 运算符完成加法即可。</p>
+<p data-tx-id="b10">重载减法运算符（-）也同样简单：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Cents
+{
+private:
+	int m_cents {};
+
+public:
+	explicit Cents(int cents) : m_cents{ cents } { }
+
+	// add Cents + Cents using a friend function
+	friend Cents operator+(const Cents&amp; c1, const Cents&amp; c2);
+
+	// subtract Cents - Cents using a friend function
+	friend Cents operator-(const Cents&amp; c1, const Cents&amp; c2);
+
+	int getCents() const { return m_cents; }
+};
+
+// note: this function is not a member function!
+Cents operator+(const Cents&amp; c1, const Cents&amp; c2)
+{
+	// use the Cents constructor and operator+(int, int)
+	// we can access m_cents directly because this is a friend function
+	return Cents { c1.m_cents + c2.m_cents };
+}
+
+// note: this function is not a member function!
+Cents operator-(const Cents&amp; c1, const Cents&amp; c2)
+{
+	// use the Cents constructor and operator-(int, int)
+	// we can access m_cents directly because this is a friend function
+	return Cents { c1.m_cents - c2.m_cents };
+}
+
+int main()
+{
+	Cents cents1{ 6 };
+	Cents cents2{ 2 };
+	Cents centsSum{ cents1 - cents2 };
+	std::cout &lt;&lt; "I have " &lt;&lt; centsSum.getCents() &lt;&lt; " cents.\n";
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b11">重载乘法运算符（*）和除法运算符（/）同样简单，只需分别为 <code>operator*</code> 和 <code>operator/</code> 定义函数即可。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-1" style="clear: both">友元函数可以定义在类内部</p>
+<p data-tx-id="b13">尽管友元函数不是类的成员函数，但如果需要的话，依然可以将它们定义在类内部：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Cents
+{
+private:
+	int m_cents {};
+
+public:
+	explicit Cents(int cents) : m_cents{ cents } { }
+
+	// add Cents + Cents using a friend function
+        // This function is not considered a member of the class, even though the definition is inside the class
+	friend Cents operator+(const Cents&amp; c1, const Cents&amp; c2)
+	{
+		// use the Cents constructor and operator+(int, int)
+		// we can access m_cents directly because this is a friend function
+		return Cents { c1.m_cents + c2.m_cents };
+	}
+
+	int getCents() const { return m_cents; }
+};
+
+int main()
+{
+	Cents cents1{ 6 };
+	Cents cents2{ 8 };
+	Cents centsSum{ cents1 + cents2 };
+	std::cout &lt;&lt; "I have " &lt;&lt; centsSum.getCents() &lt;&lt; " cents.\n";
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b14">对于实现非常简单的重载运算符来说，这样做完全没问题。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-2" style="clear: both">为不同类型的操作数重载运算符</p>
+<p data-tx-id="b16">很多时候，你希望重载的运算符能够处理不同类型的操作数。例如，如果我们有一个 Cents(4)，我们可能希望给它加上整数 6，从而得到结果 Cents(10)。</p>
+<p data-tx-id="b17">当 C++ 对表达式 <code>x + y</code> 求值时，x 成为第一个实参，y 成为第二个实参。当 x 和 y 类型相同时，写 x + y 还是 y + x 并没有区别——无论哪种写法，调用的都是同一个版本的 operator+。但是，当操作数类型不同时，x + y 和 y + x 调用的就不是同一个函数了。</p>
+<p data-tx-id="b18">例如，<code>Cents(4) + 6</code> 会调用 operator+(Cents, int)，而 <code>6 + Cents(4)</code> 会调用 operator+(int, Cents)。因此，每当我们为不同类型的操作数重载二元运算符时，实际上需要编写两个函数——每种顺序各一个。下面是一个示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Cents
+{
+private:
+	int m_cents {};
+
+public:
+	explicit Cents(int cents) : m_cents{ cents } { }
+
+	// add Cents + int using a friend function
+	friend Cents operator+(const Cents&amp; c1, int value);
+
+	// add int + Cents using a friend function
+	friend Cents operator+(int value, const Cents&amp; c1);
+
+
+	int getCents() const { return m_cents; }
+};
+
+// note: this function is not a member function!
+Cents operator+(const Cents&amp; c1, int value)
+{
+	// use the Cents constructor and operator+(int, int)
+	// we can access m_cents directly because this is a friend function
+	return Cents { c1.m_cents + value };
+}
+
+// note: this function is not a member function!
+Cents operator+(int value, const Cents&amp; c1)
+{
+	// use the Cents constructor and operator+(int, int)
+	// we can access m_cents directly because this is a friend function
+	return Cents { c1.m_cents + value };
+}
+
+int main()
+{
+	Cents c1{ Cents{ 4 } + 6 };
+	Cents c2{ 6 + Cents{ 4 } };
+
+	std::cout &lt;&lt; "I have " &lt;&lt; c1.getCents() &lt;&lt; " cents.\n";
+	std::cout &lt;&lt; "I have " &lt;&lt; c2.getCents() &lt;&lt; " cents.\n";
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b19">注意，这两个重载函数拥有相同的实现——因为它们做的事情完全一样，只是接收形参的顺序不同而已。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-3" style="clear: both">另一个示例</p>
+<p data-tx-id="b21">让我们看另一个示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class MinMax
+{
+private:
+	int m_min {}; // The min value seen so far
+	int m_max {}; // The max value seen so far
+
+public:
+	MinMax(int min, int max)
+		: m_min { min }, m_max { max }
+	{ }
+
+	int getMin() const { return m_min; }
+	int getMax() const { return m_max; }
+
+	friend MinMax operator+(const MinMax&amp; m1, const MinMax&amp; m2);
+	friend MinMax operator+(const MinMax&amp; m, int value);
+	friend MinMax operator+(int value, const MinMax&amp; m);
+};
+
+MinMax operator+(const MinMax&amp; m1, const MinMax&amp; m2)
+{
+	// Get the minimum value seen in m1 and m2
+	int min{ m1.m_min &lt; m2.m_min ? m1.m_min : m2.m_min };
+
+	// Get the maximum value seen in m1 and m2
+	int max{ m1.m_max &gt; m2.m_max ? m1.m_max : m2.m_max };
+
+	return MinMax { min, max };
+}
+
+MinMax operator+(const MinMax&amp; m, int value)
+{
+	// Get the minimum value seen in m and value
+	int min{ m.m_min &lt; value ? m.m_min : value };
+
+	// Get the maximum value seen in m and value
+	int max{ m.m_max &gt; value ? m.m_max : value };
+
+	return MinMax { min, max };
+}
+
+MinMax operator+(int value, const MinMax&amp; m)
+{
+	// calls operator+(MinMax, int)
+	return m + value;
+}
+
+int main()
+{
+	MinMax m1{ 10, 15 };
+	MinMax m2{ 8, 11 };
+	MinMax m3{ 3, 12 };
+
+	MinMax mFinal{ m1 + m2 + 5 + 8 + m3 + 16 };
+
+	std::cout &lt;&lt; "Result: (" &lt;&lt; mFinal.getMin() &lt;&lt; ", " &lt;&lt;
+		mFinal.getMax() &lt;&lt; ")\n";
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b22">MinMax 类负责记录它迄今为止见过的最小值和最大值。我们重载了 3 次 + 运算符，以便可以将两个 MinMax 对象相加，或者将整数与 MinMax 对象相加。</p>
+<p data-tx-id="b23">该示例产生如下结果：</p>
+<pre>Result: (3, 16)
+</pre>
+<p data-tx-id="b24">你会注意到，这正是我们加到 mFinal 中的最小值和最大值。</p>
+<p data-tx-id="b25">让我们稍微深入讨论一下 “MinMax mFinal { m1 + m2 + 5 + 8 + m3 + 16 }” 是如何求值的。请记住 operator+ 是从左到右求值的，因此先计算 m1 + m2。这会变成对 operator+(m1, m2) 的调用，返回 MinMax(8, 15)。接下来计算 MinMax(8, 15) + 5，这变成对 operator+(MinMax(8, 15), 5) 的调用，返回 MinMax(5, 15)。随后 MinMax(5, 15) + 8 以相同方式求值，得到 MinMax(5, 15)。接着 MinMax(5, 15) + m3 求值得到 MinMax(3, 15)。最后，MinMax(3, 15) + 16 求值得到 MinMax(3, 16)。这个最终结果随后被用来初始化 mFinal。</p>
+<p data-tx-id="b26">换句话说，这个表达式的求值顺序相当于 “MinMax mFinal = (((((m1 + m2) + 5) + 8) + m3) + 16)”，每一次连续运算都返回一个 MinMax 对象，并成为下一个运算符的左操作数。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-4" style="clear: both">使用其他运算符来实现运算符</p>
+<p data-tx-id="b28">在上面的例子中，请注意我们是通过调用 operator+(MinMax, int) 来定义 operator+(int, MinMax) 的（两者产生相同的结果）。这使我们能将 operator+(int, MinMax) 的实现缩减为一行代码，通过减少冗余让代码更易于维护，也让函数更易于理解。</p>
+<p data-tx-id="b29">通过调用其他重载运算符来定义重载运算符往往是可行的。当这样做能产生更简洁的代码时，就应该这么做。而在实现本身已经极其简单的情况下（例如只有一行代码），这样做与否就见仁见智了。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-5" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header" data-tx-id="b31">问题 #1</p>
+<p data-tx-id="b32">a) 编写一个名为 Fraction 的类，包含整型的分子（numerator）和分母（denominator）成员。编写一个用于打印分数的 print() 函数。</p>
+<p data-tx-id="b33">以下代码应当能够编译：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    Fraction f1{ 1, 4 };
+    f1.print();
+
+    Fraction f2{ 1, 2 };
+    f2.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b34">这应当输出：</p>
+<pre>1/4
+1/2
+</pre>
+<p data-tx-id="b35"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Fraction
+{
+private:
+	int m_numerator { 0 };
+	int m_denominator { 1 };
+
+public:
+	explicit Fraction(int numerator, int denominator=1)
+		: m_numerator{numerator}, m_denominator{denominator}
+	{
+	}
+
+	void print() const
+	{
+		std::cout &lt;&lt; m_numerator &lt;&lt; '/' &lt;&lt; m_denominator &lt;&lt; '\n';
+	}
+};
+
+int main()
+{
+	Fraction f1 {1, 4};
+	f1.print();
+	
+	Fraction f2 {1, 2};
+	f2.print();
+
+	return 0;
+}</code></pre>
+</div>
+<p data-tx-id="b36">b) 添加重载的乘法运算符，以处理 Fraction 与整数相乘，以及两个 Fraction 相乘的情况。请使用友元函数方式。</p>
+<p data-tx-id="b37">提示：两个分数相乘时，先将两个分子相乘，再将两个分母相乘。分数与整数相乘时，将分数的分子乘以该整数，分母保持不变。</p>
+<p data-tx-id="b38">以下代码应当能够编译：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    Fraction f1{2, 5};
+    f1.print();
+
+    Fraction f2{3, 8};
+    f2.print();
+
+    Fraction f3{ f1 * f2 };
+    f3.print();
+
+    Fraction f4{ f1 * 2 };
+    f4.print();
+
+    Fraction f5{ 2 * f2 };
+    f5.print();
+
+    Fraction f6{ Fraction{1, 2} * Fraction{2, 3} * Fraction{3, 4} };
+    f6.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b39">这应当输出：</p>
+<pre>2/5
+3/8
+6/40
+4/5
+6/8
+6/24
+</pre>
+<p data-tx-id="b40"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Fraction
+{
+private:
+	int m_numerator { 0 };
+	int m_denominator { 1 };
+
+public:
+	explicit Fraction(int numerator, int denominator=1)
+		: m_numerator{numerator}, m_denominator{denominator}
+	{
+	}
+
+	// We don't want to pass by value, because copying is slow.
+	// We can't and shouldn't pass by non-const reference, because then
+	// our functions wouldn't work with r-values.
+	friend Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2);
+	friend Fraction operator*(const Fraction&amp; f1, int value);
+	friend Fraction operator*(int value, const Fraction&amp; f1);
+
+	void print() const
+	{
+		std::cout &lt;&lt; m_numerator &lt;&lt; '/' &lt;&lt; m_denominator &lt;&lt; '\n';
+	}
+};
+
+Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2)
+{
+	return Fraction { f1.m_numerator * f2.m_numerator, f1.m_denominator * f2.m_denominator };
+}
+
+Fraction operator*(const Fraction&amp; f1, int value)
+{
+	return Fraction { f1.m_numerator * value, f1.m_denominator };
+}
+
+Fraction operator*(int value, const Fraction&amp; f1)
+{
+	return Fraction { f1 * value };
+}
+
+int main()
+{
+	Fraction f1{2, 5};
+	f1.print();
+
+	Fraction f2{3, 8};
+	f2.print();
+
+	Fraction f3{ f1 * f2 };
+	f3.print();
+
+	Fraction f4{ f1 * 2 };
+	f4.print();
+
+	Fraction f5{ 2 * f2 };
+	f5.print();
+
+	Fraction f6{ Fraction{1, 2} * Fraction{2, 3} * Fraction{3, 4} };
+	f6.print();
+
+	return 0;
+}</code></pre>
+</div>
+<p data-tx-id="b41">c) 如果我们将构造函数设为非 explicit 的，并从上一题的解答中移除整数乘法的重载运算符，为什么程序依然能正常工作？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Remove explicit from constructor
+	Fraction(int numerator, int denominator=1)
+		: m_numerator{numerator}, m_denominator{denominator}
+	{
+	}
+
+// We can remove these operators, and the program continues to work
+Fraction operator*(const Fraction&amp; f1, int value);
+Fraction operator*(int value, const Fraction&amp; f1);</code></pre>
+<p data-tx-id="b42"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p data-tx-id="b43">我们仍然拥有</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2)</code></pre>
+<p data-tx-id="b44">当我们将一个分数与一个整数相乘时，例如 </p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Fraction f5{ 2 * f2 };</code></pre>
+<p data-tx-id="b45">非 explicit 的 <code>Fraction(int, int)</code> 构造函数会被用来从 2 构造一个新的 <code>Fraction</code>。随后，这个新的 <code>Fraction</code> 会使用 <code>Fraction * Fraction</code> 运算符与 <code>f2</code> 相乘。</p>
+<p data-tx-id="b46">由于这需要将 <code>2</code> 转换为一个 <code>Fraction</code>，因此它的性能会比专门为整数乘法重载运算符的实现略慢一些。
+</p></div>
+<p data-tx-id="b47">d) 如果我们将 <code>operator*(Fraction, Fraction)</code> 的引用形参改为非 const，下面这行来自 <code>main</code> 函数的代码就不再工作了。为什么？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// The non-const multiplication operator looks like this
+Fraction operator*(Fraction&amp; f1, Fraction&amp; f2)
+
+// This doesn't work anymore
+Fraction f6{ Fraction{1, 2} * Fraction{2, 3} * Fraction{3, 4} };</code></pre>
+<p data-tx-id="b48"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<p data-tx-id="b49">我们在对临时的 <code>Fraction</code> 对象进行乘法运算，而非 const 引用无法绑定到临时对象上。
+</p></div>
+<p data-tx-id="b50">e) 附加题：分数 2/4 与 1/2 相等，但 2/4 还没有化简为最简分数。我们可以通过求分子和分母的最大公约数（GCD），然后将分子和分母同时除以 GCD，来将任意给定分数化简为最简形式。</p>
+<p data-tx-id="b51"><code>std::gcd()</code> 已在 C++17 中加入标准库（位于 &lt;numeric&gt; 头文件中）。</p>
+<p data-tx-id="b52">如果你使用的是较旧的编译器，可以使用下面这个函数来求最大公约数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // for std::abs
+
+int gcd(int a, int b) {
+    return (b == 0) ? std::abs(a) : gcd(b, a % b);
+}</code></pre>
+<p data-tx-id="b53">编写一个名为 reduce() 的成员函数来化简你的分数。确保所有分数都得到了正确的化简。</p>
+<p data-tx-id="b54">以下代码应当能够编译：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    Fraction f1{2, 5};
+    f1.print();
+
+    Fraction f2{3, 8};
+    f2.print();
+
+    Fraction f3{ f1 * f2 };
+    f3.print();
+
+    Fraction f4{ f1 * 2 };
+    f4.print();
+
+    Fraction f5{ 2 * f2 };
+    f5.print();
+
+    Fraction f6{ Fraction{1, 2} * Fraction{2, 3} * Fraction{3, 4} };
+    f6.print();
+
+    Fraction f7{0, 6};
+    f7.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b55">并产生如下结果：</p>
+<pre>2/5
+3/8
+3/20
+4/5
+3/4
+1/4
+0/1
+</pre>
+<p data-tx-id="b56"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;numeric&gt; // for std::gcd
+
+// This version of the Fraction class auto-reduces fractions
+class Fraction
+{
+private:
+	int m_numerator{ 0 };
+	int m_denominator{ 1 };
+
+public:
+	explicit Fraction(int numerator, int denominator = 1)
+		: m_numerator{ numerator }, m_denominator{ denominator }
+	{
+		// We put reduce() in the constructor to ensure any fractions we make get reduced!
+		// Since all of the overloaded operators create new Fractions, we can guarantee this will get called here
+		reduce();
+	}
+
+	void reduce()
+	{
+		int gcd{ std::gcd(m_numerator, m_denominator) };
+		if (gcd) // Make sure we don't try to divide by 0
+		{
+			m_numerator /= gcd;
+			m_denominator /= gcd;
+		}
+	}
+
+	friend Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2);
+	friend Fraction operator*(const Fraction&amp; f1, int value);
+	friend Fraction operator*(int value, const Fraction&amp; f1);
+
+	void print() const
+	{
+		std::cout &lt;&lt; m_numerator &lt;&lt; '/' &lt;&lt; m_denominator &lt;&lt; '\n';
+	}
+};
+
+Fraction operator*(const Fraction&amp; f1, const Fraction&amp; f2)
+{
+	return Fraction { f1.m_numerator * f2.m_numerator, f1.m_denominator * f2.m_denominator };
+}
+
+Fraction operator*(const Fraction&amp; f1, int value)
+{
+	return Fraction { f1.m_numerator * value, f1.m_denominator };
+}
+
+Fraction operator*(int value, const Fraction&amp; f1)
+{
+	return Fraction { f1 * value };
+}
+
+int main()
+{
+	Fraction f1{ 2, 5 };
+	f1.print();
+
+	Fraction f2{ 3, 8 };
+	f2.print();
+
+	Fraction f3{ f1 * f2 };
+	f3.print();
+
+	Fraction f4{ f1 * 2 };
+	f4.print();
+
+	Fraction f5{ 2 * f2 };
+	f5.print();
+
+	Fraction f6{ Fraction{1, 2} * Fraction{2, 3} * Fraction{3, 4} };
+	f6.print();
+
+	Fraction f7{ 0, 6 };
+	f7.print();
+
+	return 0;
+}</code></pre>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__overloading-operators-using-normal-functions.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b57">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b58"><span class="nav-button-lesson-number">21.3</span>使用普通函数重载运算符
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__introduction-to-operator-overloading.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b60">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b61"><span class="nav-button-lesson-number">21.1</span>运算符重载简介
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

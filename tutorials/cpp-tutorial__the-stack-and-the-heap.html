@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>20.2 — 栈与堆 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/the-stack-and-the-heap/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">20.2 — 栈与堆</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">程序所使用的内存通常被划分为几个不同的区域，称为段（segment）：</p>
+<ul>
+<li data-tx-id="b2">代码段（code segment，也称为 text segment），编译后的程序就存放在这段内存中。代码段通常是只读的。
+</li><li data-tx-id="b3">bss 段（也称为未初始化数据段），用于存放零初始化（zero-initialized）的全局变量和静态变量。
+</li><li data-tx-id="b4">数据段（data segment，也称为已初始化数据段），用于存放已初始化的全局变量和静态变量。
+</li><li data-tx-id="b5">堆（heap），动态分配的变量就是从这里分配内存的。
+</li><li data-tx-id="b6">调用栈（call stack），用于存放函数形参、局部变量以及其他与函数相关的信息。
+</li></ul>
+<p data-tx-id="b7">在本课中，我们将主要关注堆和栈，因为绝大多数有趣的事情都发生在这里。</p>
+<p data-tx-id="b8"><strong>堆段（The heap segment）</strong></p>
+<p data-tx-id="b9">堆段（也称为“自由存储区”，free store）负责管理用于动态内存分配的内存。我们在第 <a href="cpp-tutorial__dynamic-memory-allocation-with-new-and-delete.html">19.1 -- 使用 new 和 delete 进行动态内存分配</a> 课中已经稍微聊过堆，所以这里算是复习回顾。</p>
+<p data-tx-id="b10">在 C++ 中，当你使用 new 运算符分配内存时，这块内存就是从应用程序的堆段中分配的。</p>
+<p data-tx-id="b11">假设一个 int 占 4 个字节：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr { new int }; // new int allocates 4 bytes in the heap
+int* array { new int[10] }; // new int[10] allocates 40 bytes in the heap</code></pre>
+<p data-tx-id="b12">这块内存的地址由 operator new 返回，随后可以保存在指针中。你无需担心底层是如何查找并分配空闲内存给用户的机制。不过值得了解的是，连续的内存分配请求并不一定会得到连续的内存地址！</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr1 { new int };
+int* ptr2 { new int };
+// ptr1 and ptr2 may not have sequential addresses</code></pre>
+<p data-tx-id="b13">当动态分配的变量被 delete 时，这块内存会被“归还”给堆，并在后续收到新的分配请求时重新分配。请记住，delete 一个指针并不会删除变量本身，它只是把对应地址的内存归还给操作系统。</p>
+<p data-tx-id="b14">堆具有以下优缺点：</p>
+<ul>
+<li data-tx-id="b15">在堆上分配内存相对较慢。</li>
+<li data-tx-id="b16">已分配的内存会一直保持占用状态，直到被显式释放（注意防范内存泄漏）或应用程序结束（届时操作系统应当会回收它）。</li>
+<li data-tx-id="b17">动态分配的内存必须通过指针访问。对指针解引用比直接访问变量要慢。</li>
+<li data-tx-id="b18">由于堆是一块很大的内存池，因此可以在这里分配大型数组、结构体或类对象。</li>
+</ul>
+<p data-tx-id="b19"><strong>调用栈（The call stack）</strong></p>
+<p data-tx-id="b20"><strong>调用栈（call stack）</strong>（通常简称为“栈”）扮演着有趣得多的角色。调用栈记录了从程序开始到当前执行点之间所有处于活动状态的函数（即已被调用但尚未终止的函数），并负责所有函数形参和局部变量的内存分配。</p>
+<p data-tx-id="b21">调用栈是以栈（stack）这种数据结构来实现的。因此，在讨论调用栈如何工作之前，我们需要先理解什么是栈数据结构。</p>
+<p data-tx-id="b22"><strong>栈数据结构</strong></p>
+<p data-tx-id="b23"><strong>数据结构（data structure）</strong>是一种用于组织数据以便高效使用它的编程机制。你已经见过几种数据结构了，例如数组和结构体。这两种数据结构都提供了存储数据以及高效访问数据的方式。编程中还有许多常用的数据结构，其中不少已经在标准库中实现，而栈（stack）就是其中之一。</p>
+<p data-tx-id="b24">想象一下自助餐厅里一摞叠起来的盘子。因为每个盘子都很重且叠放在一起，你实际上只能做以下三件事之一：</p>
+<ol start="1">
+<li data-tx-id="b25">查看最上面那个盘子的表面
+</li>
+<li data-tx-id="b26">从这摞盘子顶部取走最上面的盘子（从而露出下面的盘子，如果下面还有的话）
+</li>
+<li data-tx-id="b27">把一个新盘子放到这摞盘子的顶部（从而盖住下面的盘子，如果下面有的话）
+</li>
+</ol>
+<p data-tx-id="b28">在计算机编程中，栈是一种可以容纳多个变量的容器数据结构（很像数组）。不过，数组允许你按任意顺序访问和修改元素（称为<strong>随机访问，random access</strong>），而栈的限制则更多。可以对栈执行的操作正对应上面提到的三件事：</p>
+<ol start="1">
+<li data-tx-id="b29">查看栈顶元素（通常通过名为 top() 的函数完成，有时也叫 peek()）
+</li>
+<li data-tx-id="b30">从栈顶取出元素（通过名为 pop() 的函数完成）
+</li>
+<li data-tx-id="b31">将新元素放入栈顶（通过名为 push() 的函数完成）
+</li>
+</ol>
+<p data-tx-id="b32">栈是一种后进先出（LIFO，last-in, first-out）的结构。最后被压入（push）栈的元素将是第一个被弹出（pop）的元素。如果你把一个新盘子放到栈顶，最先从栈中拿走的盘子就是你最后放上去的那个盘子。后进，先出。随着元素不断压入栈，栈会变大；随着元素不断弹出栈，栈会变小。</p>
+<p data-tx-id="b33">例如，下面是一个简短的序列，演示了栈上的压栈（push）和弹栈（pop）是如何工作的：</p>
+<pre>Stack: empty
+Push 1
+Stack: 1
+Push 2
+Stack: 1 2
+Push 3
+Stack: 1 2 3
+Pop
+Stack: 1 2
+Pop
+Stack: 1
+</pre>
+<p data-tx-id="b34">用一摞盘子来类比调用栈的工作方式已经相当不错了，但我们还可以做一个更好的类比。想象一排竖直叠在一起的信箱。每个信箱只能放一件物品，而且一开始所有信箱都是空的。此外，每个信箱都钉在下面那个信箱上，因此信箱的总数是固定不变的。既然不能改变信箱的数量，我们该如何实现类似栈的行为呢？</p>
+<p data-tx-id="b35">首先，我们用一个标记（比如一张便利贴）来记录最底部那个空信箱的位置。一开始，这个标记会指向最底下的信箱（栈底）。当我们要把一件物品压入信箱栈时，就把它放进标记所指的那个信箱（即第一个空信箱），然后将标记向上移动一个信箱。当我们要从栈中弹出物品时，将标记向下移动一个信箱（使其指向最上面的非空信箱），并从该信箱中取出物品。凡是位于标记下方的，都被视为“在栈上”；凡是位于标记处或标记上方的，都不在栈上。</p>
+<p data-tx-id="b36"><strong>调用栈段（The call stack segment）</strong></p>
+<p data-tx-id="b37">调用栈段存放着调用栈所使用的内存。当应用程序启动时，操作系统会将 main() 函数压入调用栈。随后程序开始执行。</p>
+<p data-tx-id="b38">每当遇到函数调用时，该函数就会被压入调用栈。当当前函数结束时，该函数会从调用栈弹出（这个过程有时称为<strong>栈展开，unwinding the stack</strong>）。因此，只需查看当前位于调用栈上的函数，我们就能知道为了到达当前执行点一共调用了哪些函数。</p>
+<p data-tx-id="b39">上面那个信箱的类比与调用栈的实际工作方式非常相似。栈本身是一块固定大小的内存地址区域。信箱就是内存地址，而我们在栈上压入和弹出的“物品”被称为<strong>栈帧（stack frame）</strong>。一个栈帧记录了与某次函数调用相关的所有数据。我们稍后会详细讨论栈帧。而那个“标记”则是一个寄存器（CPU 中的一小块内存），称为栈指针（stack pointer，有时缩写为 “SP”）。栈指针负责跟踪当前调用栈的栈顶位置。</p>
+<p data-tx-id="b40">我们还可以做进一步优化：当从调用栈弹出一个元素时，我们只需把栈指针向下移动即可——完全不需要清理或清零被弹出的栈帧所占用的内存（相当于清空信箱）。这块内存已经不再被视为“在栈上”（栈指针将位于该地址或其下方），因此不会被访问。如果之后我们向同一块内存压入一个新的栈帧，它就会直接覆盖掉之前未清理的旧值。</p>
+<p data-tx-id="b41"><strong>运行中的调用栈</strong></p>
+<p data-tx-id="b42">让我们更详细地了解调用栈是如何工作的。以下是调用函数时发生的一系列步骤：</p>
+<ol start="1">
+<li data-tx-id="b43">程序遇到一个函数调用。</li>
+<li data-tx-id="b44">构造一个栈帧并将其压入栈中。该栈帧包含：</li>
+</ol>
+<ul>
+<li data-tx-id="b45">函数调用之后那条指令的地址（称为<strong>返回地址，return address</strong>）。CPU 正是靠它记住在被调用函数退出后该回到哪里继续执行。
+</li>
+<li data-tx-id="b46">所有函数实参。
+</li>
+<li data-tx-id="b47">所有局部变量的内存。
+</li>
+<li data-tx-id="b48">被函数修改过的、且在函数返回时需要恢复的寄存器副本。
+</li>
+</ul>
+<ol start="3">
+<li data-tx-id="b49">CPU 跳转到函数的起始位置。
+</li>
+<li data-tx-id="b50">函数内部的指令开始执行。
+</li>
+</ol>
+<p data-tx-id="b51">当函数终止时，会发生以下步骤：</p>
+<ol>
+<li data-tx-id="b52">从调用栈恢复寄存器。</li>
+<li data-tx-id="b53">将栈帧从栈中弹出。这会释放所有局部变量和实参所占用的内存。</li>
+<li data-tx-id="b54">处理返回值。</li>
+<li data-tx-id="b55">CPU 在返回地址处恢复执行。</li>
+</ol>
+<p data-tx-id="b56">返回值的处理方式有多种，具体取决于计算机的体系结构。有些架构将返回值作为栈帧的一部分，另一些架构则使用 CPU 寄存器。</p>
+<p data-tx-id="b57">通常情况下，你不必了解调用栈工作的所有底层细节。不过，理解“函数在被调用时实际上会被压入栈中，并在返回时从栈中弹出（展开）”这一机制，能为你理解递归（recursion）以及其他在调试时非常有用的概念打下基础。</p>
+<p data-tx-id="b58">一个技术细节：在某些架构上，调用栈向远离内存地址 0 的方向增长；而在另一些架构上，它向内存地址 0 的方向增长。因此，新压入的栈帧其内存地址可能比之前的更高，也可能更低。</p>
+<p data-tx-id="b59"><strong>一个简单粗暴的调用栈示例</strong></p>
+<p data-tx-id="b60">请看下面这个简单的应用程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int foo(int x)
+{
+    // b
+    return x;
+} // foo is popped off the call stack here
+
+int main()
+{
+    // a
+    foo(5); // foo is pushed on the call stack here
+    // c
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b61">在标记的各个位置，调用栈的状态如下所示：</p>
+<p data-tx-id="b62">a：</p>
+<pre>main()
+</pre>
+<p data-tx-id="b63">b：</p>
+<pre>foo() (including parameter x)
+main()
+</pre>
+<p data-tx-id="b64">c：</p>
+<pre>main()
+</pre>
+<p data-tx-id="b65"><strong>栈溢出（Stack overflow）</strong></p>
+<p data-tx-id="b66">栈的大小是有限的，因此只能容纳有限数量的信息。在 Windows 上的 Visual Studio 中，默认栈大小为 1MB。在类 Unix 系统上的 g++/Clang 中，栈大小可能高达 8MB。如果程序试图在栈上存放过多信息，就会导致栈溢出。当栈中的所有内存都已被分配完毕，而后续分配开始溢出到其他内存区域时，就会发生<strong>栈溢出（Stack overflow）</strong>。</p>
+<p data-tx-id="b67">栈溢出通常是由于在栈上分配了过多变量，和/或进行了过多层嵌套的函数调用（例如函数 A 调用函数 B，函数 B 调用函数 C，函数 C 调用函数 D，等等）。在现代操作系统上，栈溢出通常会导致操作系统触发访问冲突（access violation）并强制终止程序。</p>
+<p data-tx-id="b68">下面这个示例程序很可能会引发栈溢出。你可以在自己的系统上运行它，看看它是如何崩溃的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int stack[10000000];
+    std::cout &lt;&lt; "hi" &lt;&lt; stack[0]; // we'll use stack[0] here so the compiler won't optimize the array away
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b69">这个程序试图在栈上分配一个巨大的数组（大约 40MB）。由于栈没有足够的空间容纳这个数组，数组分配会溢出到程序无权使用的内存区域。</p>
+<p data-tx-id="b70">在 Windows（Visual Studio）上，该程序会输出：</p>
+<pre>HelloWorld.exe (process 15916) exited with code -1073741571.
+</pre>
+<p data-tx-id="b71">-1073741571 的十六进制是 c0000005，这是 Windows 操作系统表示访问冲突（access violation）的错误码。注意 “hi” 永远不会被打印出来，因为程序在此之前就已经被终止了。</p>
+<p data-tx-id="b72">下面是另一个会因不同原因导致栈溢出的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// h/t to reader yellowEmu for the idea of adding a counter
+#include &lt;iostream&gt;
+
+int g_counter{ 0 };
+
+void eatStack()
+{
+    std::cout &lt;&lt; ++g_counter &lt;&lt; ' ';
+
+    // We use a conditional here to avoid compiler warnings about infinite recursion
+    if (g_counter &gt; 0)
+        eatStack(); // note that eatStack() calls itself
+
+    // Needed to prevent compiler from doing tail-call optimization
+    std::cout &lt;&lt; "hi";
+}
+
+int main()
+{
+    eatStack();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b73">在上面的程序中，每次调用 eatStack() 函数时都会向栈中压入一个栈帧。由于 eatStack() 不断调用自身（且永不返回给调用者），栈最终会耗尽内存并导致溢出。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b74">作者注</p>
+<p data-tx-id="b75">在作者的 Windows 10 机器上（在 Visual Studio Community IDE 中运行），eatStack() 在 debug 模式下调用 4848 次后崩溃，而在 release 模式下调用 128,679 次后崩溃。
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b76">相关内容</p>
+<p data-tx-id="b77">我们将在下一课 <a href="cpp-tutorial__recursion.html">20.3 -- 递归</a> 中进一步讨论调用自身的函数。
+</p></div>
+<p data-tx-id="b78">栈具有以下优缺点：</p>
+<ul>
+<li data-tx-id="b79">在栈上分配内存相对非常快。</li>
+<li data-tx-id="b80">在栈上分配的内存只要仍在栈上就一直处于作用域内；当它从栈上弹出时即被销毁。
+</li><li data-tx-id="b81">所有在栈上分配的内存大小在编译期都是已知的。因此，可以通过变量直接访问这块内存。
+</li><li data-tx-id="b82">由于栈相对较小，通常不建议在栈上执行任何会消耗大量栈空间的操作，这包括分配或拷贝大型数组或其他内存密集型结构体。
+</li></ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b83">作者注</p>
+<p data-tx-id="b84"><a href="cpp-tutorial__introduction-to-objects-and-variables.html#comment-560618">这条评论</a>提供了一些关于栈上变量如何布局并在运行时获得实际内存地址的额外（简化版）信息。
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__recursion.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b85">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b86"><span class="nav-button-lesson-number">20.3</span>递归
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__function-pointers.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b88">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b89"><span class="nav-button-lesson-number">20.1</span>函数指针
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,1018 @@
+{
+  "filename": "cpp-tutorial__fixed-width-integers-and-size-t.html",
+  "title": "4.6 — Fixed-width integers and size_t",
+  "word_count": 2604,
+  "block_count": 126,
+  "translated_blocks": 126,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 6,
+      "en_text": "4.6 — Fixed-width integers and size_t",
+      "en_html": "4.6 — Fixed-width integers and size_t",
+      "zh_html": "4.6 — 固定宽度整数与 size_t"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 30,
+      "en_text": "In the previous lessons on integers, we covered that C++ only guarantees that integer variables will have a minimum size -- but they could be larger, depending on the target system.",
+      "en_html": "In the previous lessons on integers, we covered that C++ only guarantees that integer variables will have a minimum size -- but they could be larger, depending on the target system.",
+      "zh_html": "在前面有关整数的课程中，我们介绍了 C++ 只保证整数变量有最小大小；它们可能更大，具体取决于目标系统。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 18,
+      "en_text": "For example, an int has a minimum size of 16-bits, but it’s typically 32-bits on modern architectures.",
+      "en_html": "For example, an <code>int</code> has a minimum size of 16-bits, but it’s typically 32-bits on modern architectures.",
+      "zh_html": "例如，<code>int</code> 的最小大小为 16 bit，但在现代架构上通常为 32 bit。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 52,
+      "en_text": "If you assume an int is 32-bits because that’s most likely, then your program will probably misbehave on architectures where int is actually 16-bits (since you will probably be storing values that require 32-bits of storage in a variable with only 16-bits of storage, which will cause overflow or undefined behavior).",
+      "en_html": "If you assume an <code>int</code> is 32-bits because that’s most likely, then your program will probably misbehave on architectures where <code>int</code> is actually 16-bits (since you will probably be storing values that require 32-bits of storage in a variable with only 16-bits of storage, which will cause overflow or undefined behavior).",
+      "zh_html": "如果因为最常见而假定 <code>int</code> 为 32 bit，那么在 <code>int</code> 实际为 16 bit 的架构上，程序可能表现异常：你很可能将需要 32 bit 存储空间的值存入只有 16 bit 存储空间的变量，导致 overflow 或未定义行为。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 86,
+      "en_text": "On a machine where int is 32-bits, the value 32768 fits within the range of an int , and therefore can be stored in x without issue.  On such a machine, this program will print 32768 .  However, on a machine where int is 16-bits, the value 32768 does not fit within the range of a 16-bit integer (which has range -32,768 to 32,767).  On such a machine, x = x + 1 will cause overflow, and the value -32768 will be stored in x and then printed.",
+      "en_html": "On a machine where <code>int</code> is 32-bits, the value <code>32768</code> fits within the range of an <code>int</code>, and therefore can be stored in <code>x</code> without issue.  On such a machine, this program will print <code>32768</code>.  However, on a machine where <code>int</code> is 16-bits, the value <code>32768</code> does not fit within the range of a 16-bit integer (which has range -32,768 to 32,767).  On such a machine, <code>x = x + 1</code> will cause overflow, and the value <code>-32768</code> will be stored in <code>x</code> and then printed.",
+      "zh_html": "在 <code>int</code> 为 32 bit 的机器上，值 <code>32768</code> 落在 <code>int</code> 的范围内，因此可以毫无问题地存入 <code>x</code>。在这样的机器上，程序将打印 <code>32768</code>。但在 <code>int</code> 为 16 bit 的机器上，值 <code>32768</code> 超出 16 bit 整数的范围（-32,768 到 32,767）。在这样的机器上，<code>x = x + 1</code> 会导致 overflow，值 <code>-32768</code> 将存入 <code>x</code> 并被打印。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 54,
+      "en_text": "Instead, if you assume an int is only 16-bits to ensure your program will behave on all architectures, then the range of values you can safely store in an int is significantly limited.  And on systems where int is actually 32-bits, you’re not making use of half of the memory allocated per int .",
+      "en_html": "Instead, if you assume an <code>int</code> is only 16-bits to ensure your program will behave on all architectures, then the range of values you can safely store in an <code>int</code> is significantly limited.  And on systems where <code>int</code> is actually 32-bits, you’re not making use of half of the memory allocated per <code>int</code>.",
+      "zh_html": "反过来，如果为了确保程序在所有架构上都能正常运行，假定 <code>int</code> 只有 16 bit，那么可以安全存入 <code>int</code> 的值范围会受到显著限制。而在 <code>int</code> 实际为 32 bit 的系统上，你没有利用每个 <code>int</code> 所分配内存的一半。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 82,
+      "en_text": "In most cases, we only instantiate a small number of int variables at a time, and these are typically destroyed at the end of the function in which they are created.  In such cases, wasting 2 bytes of memory per variable isn’t a concern (the limited range is a bigger issue).  However, in cases where our program allocates millions of int variables, wasting 2 bytes of memory per variable can have a significant impact on the program’s overall memory usage.",
+      "en_html": "In most cases, we only instantiate a small number of <code>int</code> variables at a time, and these are typically destroyed at the end of the function in which they are created.  In such cases, wasting 2 bytes of memory per variable isn’t a concern (the limited range is a bigger issue).  However, in cases where our program allocates millions of <code>int</code> variables, wasting 2 bytes of memory per variable can have a significant impact on the program’s overall memory usage.\n",
+      "zh_html": "大多数情况下，我们一次只实例化少量 <code>int</code> 变量，它们通常在创建它们的函数结束时销毁。在这种情况下，每个变量浪费 2 byte 内存不值得担心，范围有限才是更大的问题。但是，如果程序分配了数百万个 <code>int</code> 变量，每个变量浪费 2 byte 可能对程序的整体内存使用产生显著影响。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Why isn’t the size of the integer types fixed?",
+      "en_html": "Why isn’t the size of the integer types fixed?",
+      "zh_html": "为什么整数类型的大小不是固定的？"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 75,
+      "en_text": "The short answer is that this goes back to the early days of C, when computers were slow and performance was of the utmost concern.  C opted to intentionally leave the size of an integer open so that the compiler implementers could pick a size for int that performs best on the target computer architecture.  That way, programmers could just use int without having to worry about whether they could be using something more performant.",
+      "en_html": "The short answer is that this goes back to the early days of C, when computers were slow and performance was of the utmost concern.  C opted to intentionally leave the size of an integer open so that the compiler implementers could pick a size for <code>int</code> that performs best on the target computer architecture.  That way, programmers could just use <code>int</code> without having to worry about whether they could be using something more performant.",
+      "zh_html": "简短的答案是，这可以追溯到 C 语言早期：当时计算机速度慢，性能至关重要。C 选择有意不固定整数的大小，以便编译器实现者为 <code>int</code> 选择在目标计算机架构上性能最好的大小。这样程序员只需使用 <code>int</code>，不必担心是否能使用性能更好的类型。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 22,
+      "en_text": "By modern standards, the lack of consistent ranges for the various integral types sucks (especially in a language designed to be portable).",
+      "en_html": "By modern standards, the lack of consistent ranges for the various integral types sucks (especially in a language designed to be portable).",
+      "zh_html": "按现代标准来看，各种 integral type 的范围不一致很糟糕，尤其是在一种为可移植性设计的语言中。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Fixed-width integers",
+      "en_html": "Fixed-width integers",
+      "zh_html": "固定宽度整数"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 38,
+      "en_text": "To address the above issues, C++11 provides an alternate set of integer types that are guaranteed to be the same size on any architecture.  Because the size of these integers is fixed, they are called fixed-width integers .",
+      "en_html": "To address the above issues, C++11 provides an alternate set of integer types that are guaranteed to be the same size on any architecture.  Because the size of these integers is fixed, they are called <strong>fixed-width integers</strong>.",
+      "zh_html": "为解决上述问题，C++11 提供了另一组整数类型，保证在任何架构上大小相同。由于这些整数的大小固定，它们称为<strong>固定宽度整数（fixed-width integer）</strong>。"
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 11,
+      "en_text": "The fixed-width integers are defined (in the <cstdint>\\ header) as follows:",
+      "en_html": "The fixed-width integers are defined (in the <cstdint>\\ header) as follows:",
+      "zh_html": "固定宽度整数在 &lt;cstdint&gt; header 中定义如下："
+    },
+    {
+      "id": "b15",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Name",
+      "en_html": "Name",
+      "zh_html": "名称"
+    },
+    {
+      "id": "b16",
+      "tag": "th",
+      "words": 2,
+      "en_text": "Fixed Size",
+      "en_html": "Fixed Size",
+      "zh_html": "固定大小"
+    },
+    {
+      "id": "b17",
+      "tag": "th",
+      "words": 2,
+      "en_text": "Fixed Range",
+      "en_html": "Fixed Range",
+      "zh_html": "固定范围"
+    },
+    {
+      "id": "b18",
+      "tag": "th",
+      "words": 1,
+      "en_text": "Notes",
+      "en_html": "Notes",
+      "zh_html": "备注"
+    },
+    {
+      "id": "b19",
+      "tag": "td",
+      "words": 2,
+      "en_text": "std::int8_t",
+      "en_html": "std::int8_t",
+      "zh_html": "std::int8_t"
+    },
+    {
+      "id": "b20",
+      "tag": "td",
+      "words": 3,
+      "en_text": "1 byte signed",
+      "en_html": "1 byte signed",
+      "zh_html": "1 byte signed"
+    },
+    {
+      "id": "b21",
+      "tag": "td",
+      "words": 3,
+      "en_text": "-128 to 127",
+      "en_html": "-128 to 127",
+      "zh_html": "-128 到 127"
+    },
+    {
+      "id": "b22",
+      "tag": "td",
+      "words": 11,
+      "en_text": "Treated like a signed char on many systems.  See note below.",
+      "en_html": "Treated like a signed char on many systems.  See note below.",
+      "zh_html": "在许多系统上被当作 signed char。请参阅下方说明。"
+    },
+    {
+      "id": "b23",
+      "tag": "td",
+      "words": 2,
+      "en_text": "std::uint8_t",
+      "en_html": "std::uint8_t",
+      "zh_html": "std::uint8_t"
+    },
+    {
+      "id": "b24",
+      "tag": "td",
+      "words": 3,
+      "en_text": "1 byte unsigned",
+      "en_html": "1 byte unsigned",
+      "zh_html": "1 byte unsigned"
+    },
+    {
+      "id": "b25",
+      "tag": "td",
+      "words": 3,
+      "en_text": "0 to 255",
+      "en_html": "0 to 255",
+      "zh_html": "0 到 255"
+    },
+    {
+      "id": "b26",
+      "tag": "td",
+      "words": 11,
+      "en_text": "Treated like an unsigned char on many systems.  See note below.",
+      "en_html": "Treated like an unsigned char on many systems.  See note below.",
+      "zh_html": "在许多系统上被当作 unsigned char。请参阅下方说明。"
+    },
+    {
+      "id": "b27",
+      "tag": "td",
+      "words": 2,
+      "en_text": "std::int16_t",
+      "en_html": "std::int16_t",
+      "zh_html": "std::int16_t"
+    },
+    {
+      "id": "b28",
+      "tag": "td",
+      "words": 3,
+      "en_text": "2 byte signed",
+      "en_html": "2 byte signed",
+      "zh_html": "2 byte signed"
+    },
+    {
+      "id": "b29",
+      "tag": "td",
+      "words": 5,
+      "en_text": "-32,768 to 32,767",
+      "en_html": "-32,768 to 32,767",
+      "zh_html": "-32,768 到 32,767"
+    },
+    {
+      "id": "b30",
+      "tag": "td",
+      "words": 2,
+      "en_text": "std::uint16_t",
+      "en_html": "std::uint16_t",
+      "zh_html": "std::uint16_t"
+    },
+    {
+      "id": "b31",
+      "tag": "td",
+      "words": 3,
+      "en_text": "2 byte unsigned",
+      "en_html": "2 byte unsigned",
+      "zh_html": "2 byte unsigned"
+    },
+    {
+      "id": "b32",
+      "tag": "td",
+      "words": 4,
+      "en_text": "0 to 65,535",
+      "en_html": "0 to 65,535",
+      "zh_html": "0 到 65,535"
+    },
+    {
+      "id": "b33",
+      "tag": "td",
+      "words": 2,
+      "en_text": "std::int32_t",
+      "en_html": "std::int32_t",
+      "zh_html": "std::int32_t"
+    },
+    {
+      "id": "b34",
+      "tag": "td",
+      "words": 3,
+      "en_text": "4 byte signed",
+      "en_html": "4 byte signed",
+      "zh_html": "4 byte signed"
+    },
+    {
+      "id": "b35",
+      "tag": "td",
+      "words": 9,
+      "en_text": "-2,147,483,648 to 2,147,483,647",
+      "en_html": "-2,147,483,648 to 2,147,483,647",
+      "zh_html": "-2,147,483,648 到 2,147,483,647"
+    },
+    {
+      "id": "b36",
+      "tag": "td",
+      "words": 2,
+      "en_text": "std::uint32_t",
+      "en_html": "std::uint32_t",
+      "zh_html": "std::uint32_t"
+    },
+    {
+      "id": "b37",
+      "tag": "td",
+      "words": 3,
+      "en_text": "4 byte unsigned",
+      "en_html": "4 byte unsigned",
+      "zh_html": "4 byte unsigned"
+    },
+    {
+      "id": "b38",
+      "tag": "td",
+      "words": 6,
+      "en_text": "0 to 4,294,967,295",
+      "en_html": "0 to 4,294,967,295",
+      "zh_html": "0 到 4,294,967,295"
+    },
+    {
+      "id": "b39",
+      "tag": "td",
+      "words": 2,
+      "en_text": "std::int64_t",
+      "en_html": "std::int64_t",
+      "zh_html": "std::int64_t"
+    },
+    {
+      "id": "b40",
+      "tag": "td",
+      "words": 3,
+      "en_text": "8 byte signed",
+      "en_html": "8 byte signed",
+      "zh_html": "8 byte signed"
+    },
+    {
+      "id": "b41",
+      "tag": "td",
+      "words": 15,
+      "en_text": "-9,223,372,036,854,775,808 to 9,223,372,036,854,775,807",
+      "en_html": "-9,223,372,036,854,775,808 to 9,223,372,036,854,775,807",
+      "zh_html": "-9,223,372,036,854,775,808 到 9,223,372,036,854,775,807"
+    },
+    {
+      "id": "b42",
+      "tag": "td",
+      "words": 2,
+      "en_text": "std::uint64_t",
+      "en_html": "std::uint64_t",
+      "zh_html": "std::uint64_t"
+    },
+    {
+      "id": "b43",
+      "tag": "td",
+      "words": 3,
+      "en_text": "8 byte unsigned",
+      "en_html": "8 byte unsigned",
+      "zh_html": "8 byte unsigned"
+    },
+    {
+      "id": "b44",
+      "tag": "td",
+      "words": 9,
+      "en_text": "0 to 18,446,744,073,709,551,615",
+      "en_html": "0 to 18,446,744,073,709,551,615",
+      "zh_html": "0 到 18,446,744,073,709,551,615"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Here’s an example:",
+      "en_html": "Here’s an example:",
+      "zh_html": "下面是一个例子："
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Use a fixed-width integer type when you need an integral type that has a guaranteed range.",
+      "en_html": "Use a fixed-width integer type when you need an integral type that has a guaranteed range.\n",
+      "zh_html": "需要具有保证范围的 integral type 时，使用固定宽度整数类型。"
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 10,
+      "en_text": "Warning: std::int8_t and std::uint8_t typically behave like chars",
+      "en_html": "Warning: <code>std::int8_t</code> and <code>std::uint8_t</code> typically behave like chars",
+      "zh_html": "注意：<code>std::int8_t</code> 和 <code>std::uint8_t</code> 通常表现得像 char"
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 56,
+      "en_text": "Due to an oversight in the C++ specification, modern compilers typically treat std::int8_t and std::uint8_t (and the corresponding fast and least fixed-width types, which we’ll introduce in a moment) the same as signed char and unsigned char respectively.  Thus on most modern systems, the 8-bit fixed-width integral types will behave like char types.",
+      "en_html": "Due to an oversight in the C++ specification, modern compilers typically treat <code>std::int8_t</code> and <code>std::uint8_t</code> (and the corresponding fast and least fixed-width types, which we’ll introduce in a moment) the same as <code>signed char</code> and <code>unsigned char</code> respectively.  Thus on most modern systems, the 8-bit fixed-width integral types will behave like char types.",
+      "zh_html": "由于 C++ 规范中的一处疏漏，现代编译器通常分别将 <code>std::int8_t</code> 和 <code>std::uint8_t</code>（以及我们马上要介绍的对应 fast 和 least 固定宽度类型）视为 <code>signed char</code> 和 <code>unsigned char</code>。因此，在大多数现代系统上，8 bit 固定宽度 integral type 的行为会像 char 类型。"
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 4,
+      "en_text": "As a quick teaser:",
+      "en_html": "As a quick teaser:",
+      "zh_html": "先看一个简短示例："
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Although you’re probably expecting the above program to print 65 , it most likely won’t.",
+      "en_html": "Although you’re probably expecting the above program to print <code>65</code>, it most likely won’t.",
+      "zh_html": "虽然你可能期望上面的程序打印 <code>65</code>，但它很可能不会这样做。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 38,
+      "en_text": "We discuss what this example actually prints (and how to ensure it always prints 65 ) in lesson 4.12 -- Introduction to type conversion and static_cast , after we cover chars (and how they print) in lesson 4.11 -- Chars .",
+      "en_html": "We discuss what this example actually prints (and how to ensure it always prints <code>65</code>) in lesson <a href=\"cpp-tutorial__introduction-to-type-conversion-and-static_cast.html\">4.12 -- Introduction to type conversion and static_cast</a>, after we cover chars (and how they print) in lesson <a href=\"cpp-tutorial__chars.html\">4.11 -- Chars</a>.",
+      "zh_html": "我们将在 <a href=\"cpp-tutorial__chars.html\">4.11 节——Char</a>介绍 char 及其打印方式，之后在 <a href=\"cpp-tutorial__introduction-to-type-conversion-and-static_cast.html\">4.12 节——类型转换与 static_cast 简介</a>讨论这个例子实际打印什么，以及如何确保它始终打印 <code>65</code>。"
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Warning",
+      "en_html": "Warning",
+      "zh_html": "注意（Warning）"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 32,
+      "en_text": "The 8-bit fixed-width integer types are often treated like chars instead of integer values (and this may vary per system).  The 16-bit and wider integral types are not subject to this issue.",
+      "en_html": "The 8-bit fixed-width integer types are often treated like chars instead of integer values (and this may vary per system).  The 16-bit and wider integral types are not subject to this issue.\n",
+      "zh_html": "8 bit 固定宽度整数类型通常会被当作 char，而不是整数值，而且这可能因系统而异。16 bit 及更宽的 integral type 不受此问题影响。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 78,
+      "en_text": "The fixed-width integers actually don’t define new types -- they are just aliases for existing integral types with the desired size.  For each fixed-width type, the implementation (the compiler and standard library) gets to determine which existing type is aliased.  As an example, on a platform where int is 32-bits, std::int32_t will be an alias for int .  On a system where int is 16-bits (and long is 32-bits), std::int32_t will be an alias for long instead.",
+      "en_html": "The fixed-width integers actually don’t define new types -- they are just aliases for existing integral types with the desired size.  For each fixed-width type, the implementation (the compiler and standard library) gets to determine which existing type is aliased.  As an example, on a platform where <code>int</code> is 32-bits, <code>std::int32_t</code> will be an alias for <code>int</code>.  On a system where <code>int</code> is 16-bits (and <code>long</code> is 32-bits), <code>std::int32_t</code> will be an alias for <code>long</code> instead.",
+      "zh_html": "固定宽度整数实际上没有定义新类型，它们只是具有所需大小的现有 integral type 的别名。对于每个固定宽度类型，实现（编译器和标准库）可以决定将其设为哪个现有类型的别名。例如，在 <code>int</code> 为 32 bit 的平台上，<code>std::int32_t</code> 将是 <code>int</code> 的别名。在 <code>int</code> 为 16 bit 且 <code>long</code> 为 32 bit 的系统上，<code>std::int32_t</code> 则是 <code>long</code> 的别名。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 7,
+      "en_text": "So what about the 8-bit fixed-width types?",
+      "en_html": "So what about the 8-bit fixed-width types?",
+      "zh_html": "那么 8 bit 固定宽度类型又是什么情况？"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 49,
+      "en_text": "In most cases, std::int8_t is an alias for signed char because it is the only available 8-bit signed integral type ( bool and char are not considered to be signed integral types).  And when this is the case, std::int8_t will behave just like a char on that platform.",
+      "en_html": "In most cases, <code>std::int8_t</code> is an alias for <code>signed char</code> because it is the only available 8-bit signed integral type (<code>bool</code> and <code>char</code> are not considered to be signed integral types).  And when this is the case, <code>std::int8_t</code> will behave just like a char on that platform.",
+      "zh_html": "大多数情况下，<code>std::int8_t</code> 是 <code>signed char</code> 的别名，因为它是唯一可用的 8 bit signed integral type；<code>bool</code> 和 <code>char</code> 不被视为 signed integral type。在这种情况下，<code>std::int8_t</code> 在该平台上的行为就和 char 一样。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 48,
+      "en_text": "However, in rare cases, if a platform has an implementation-specific 8-bit signed integral type, the implementation may decide to make std::int8_t an alias for that type instead.  In that case, std::int8_t will behave like that type, which may be more like an int than a char.",
+      "en_html": "However, in rare cases, if a platform has an implementation-specific 8-bit signed integral type, the implementation may decide to make <code>std::int8_t</code> an alias for that type instead.  In that case, <code>std::int8_t</code> will behave like that type, which may be more like an int than a char.",
+      "zh_html": "不过，在少数情况下，如果某个平台有实现特有的 8 bit signed integral type，实现也可能决定让 <code>std::int8_t</code> 成为该类型的别名。此时，<code>std::int8_t</code> 的行为与该类型相同，可能更像 int 而不是 char。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 4,
+      "en_text": "std::uint8_t behaves similarly.",
+      "en_html": "<code>std::uint8_t</code> behaves similarly.\n",
+      "zh_html": "<code>std::uint8_t</code> 的行为类似。"
+    },
+    {
+      "id": "b61",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Other fixed-width downsides",
+      "en_html": "Other fixed-width downsides",
+      "zh_html": "固定宽度类型的其他缺点"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 7,
+      "en_text": "The fixed-width integers have some potential downsides:",
+      "en_html": "The fixed-width integers have some potential downsides:",
+      "zh_html": "固定宽度整数有一些潜在缺点："
+    },
+    {
+      "id": "b63",
+      "tag": "p",
+      "words": 90,
+      "en_text": "First, the fixed-width integers are not guaranteed to be defined on all architectures.  They only exist on systems where there are fundamental integral types that match their widths and following a certain binary representation.  Your program will fail to compile on any such architecture that does not support a fixed-width integer that your program is using.  However, given that modern architectures have standardized around 8/16/32/64-bit variables, this is unlikely to be a problem unless your program needs to be portable to some exotic mainframe or embedded architectures.",
+      "en_html": "First, the fixed-width integers are not guaranteed to be defined on all architectures.  They only exist on systems where there are fundamental integral types that match their widths and following a certain binary representation.  Your program will fail to compile on any such architecture that does not support a fixed-width integer that your program is using.  However, given that modern architectures have standardized around 8/16/32/64-bit variables, this is unlikely to be a problem unless your program needs to be portable to some exotic mainframe or embedded architectures.",
+      "zh_html": "首先，不保证所有架构都定义固定宽度整数。只有当系统存在宽度匹配且符合某种二进制表示形式的 fundamental integral type 时，它们才存在。如果某个架构不支持程序使用的固定宽度整数，程序在该架构上将无法编译。不过，现代架构已经围绕 8/16/32/64 bit 变量形成标准，因此除非程序需要移植到某些特殊的大型机或嵌入式架构，否则这不太可能成为问题。"
+    },
+    {
+      "id": "b64",
+      "tag": "p",
+      "words": 105,
+      "en_text": "Second, if you use a fixed-width integer, it may be slower than a wider type on some architectures.  For example, if you need an integer that is guaranteed to be 32-bits, you might decide to use std::int32_t , but your CPU might actually be faster at processing 64-bit integers.  However, just because your CPU can process a given type faster doesn’t mean your program will be faster overall -- modern programs are often constrained by memory usage rather than CPU, and the larger memory footprint may slow your program more than the faster CPU processing accelerates it.  It’s hard to know without actually measuring.",
+      "en_html": "Second, if you use a fixed-width integer, it may be slower than a wider type on some architectures.  For example, if you need an integer that is guaranteed to be 32-bits, you might decide to use <code>std::int32_t</code>, but your CPU might actually be faster at processing 64-bit integers.  However, just because your CPU can process a given type faster doesn’t mean your program will be faster overall -- modern programs are often constrained by memory usage rather than CPU, and the larger memory footprint may slow your program more than the faster CPU processing accelerates it.  It’s hard to know without actually measuring.",
+      "zh_html": "其次，在某些架构上，固定宽度整数可能比更宽的类型慢。例如，如果需要保证为 32 bit 的整数，你可能选择 <code>std::int32_t</code>，但 CPU 实际处理 64 bit 整数可能更快。不过，CPU 更快处理某个类型，并不意味着程序整体会更快：现代程序往往受内存使用而非 CPU 限制，更大的内存占用可能带来比 CPU 加速更多的减速。不实际测量很难知道。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 6,
+      "en_text": "These are just minor quibbles though.",
+      "en_html": "These are just minor quibbles though.",
+      "zh_html": "不过这些只是小问题。"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Fast and least integral types Optional",
+      "en_html": "Fast and least integral types <span class=\"cpp-section-pill cpp-section-optional\">Optional</span>",
+      "zh_html": "Fast 和 least integral type <span class=\"cpp-section-pill cpp-section-optional\">Optional</span>"
+    },
+    {
+      "id": "b67",
+      "tag": "p",
+      "words": 19,
+      "en_text": "To help address the above downsides, C++ also defines two alternative sets of integers that are guaranteed to exist.",
+      "en_html": "To help address the above downsides, C++ also defines two alternative sets of integers that are guaranteed to exist.",
+      "zh_html": "为了帮助解决上述缺点，C++ 还定义了另外两组保证存在的整数类型。"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 63,
+      "en_text": "The fast types (std::int_fast#_t and std::uint_fast#_t) provide the fastest signed/unsigned integer type with a width of at least # bits (where # = 8, 16, 32, or 64).  For example, std::int_fast32_t will give you the fastest signed integer type that’s at least 32-bits.  By fastest, we mean the integral type that can be processed most quickly by the CPU.",
+      "en_html": "The fast types (std::int_fast#_t and std::uint_fast#_t) provide the fastest signed/unsigned integer type with a width of at least # bits (where # = 8, 16, 32, or 64).  For example, <code>std::int_fast32_t</code> will give you the fastest signed integer type that’s at least 32-bits.  By fastest, we mean the integral type that can be processed most quickly by the CPU.",
+      "zh_html": "Fast 类型（std::int_fast#_t 和 std::uint_fast#_t）提供宽度至少为 # bit 的最快 signed/unsigned 整数 type，其中 # 为 8、16、32 或 64。例如，<code>std::int_fast32_t</code> 提供至少 32 bit 的最快 signed 整数 type。这里的最快是指 CPU 能够最快处理的 integral type。"
+    },
+    {
+      "id": "b69",
+      "tag": "p",
+      "words": 47,
+      "en_text": "The least types (std::int_least#_t and std::uint_least#_t) provide the smallest signed/unsigned integer type with a width of at least # bits (where # = 8, 16, 32, or 64).  For example, std::uint_least32_t will give you the smallest unsigned integer type that’s at least 32-bits.",
+      "en_html": "The least types (std::int_least#_t and std::uint_least#_t) provide the smallest signed/unsigned integer type with a width of at least # bits (where # = 8, 16, 32, or 64).  For example, <code>std::uint_least32_t</code> will give you the smallest unsigned integer type that’s at least 32-bits.",
+      "zh_html": "Least 类型（std::int_least#_t 和 std::uint_least#_t）提供宽度至少为 # bit 的最小 signed/unsigned 整数 type，其中 # 为 8、16、32 或 64。例如，<code>std::uint_least32_t</code> 提供至少 32 bit 的最小 unsigned 整数 type。"
+    },
+    {
+      "id": "b70",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Here’s an example from the author’s Visual Studio (32-bit console application):",
+      "en_html": "Here’s an example from the author’s Visual Studio (32-bit console application):",
+      "zh_html": "下面是作者使用 Visual Studio 的一个例子（32 位控制台应用程序）："
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 4,
+      "en_text": "This produced the result:",
+      "en_html": "This produced the result:",
+      "zh_html": "这产生了如下结果："
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 31,
+      "en_text": "You can see that std::int_least16_t is 16-bits, whereas std::int_fast16_t is actually 32-bits.  This is because on the author’s machine, 32-bit integers are faster to process than 16-bit integers.",
+      "en_html": "You can see that <code>std::int_least16_t</code> is 16-bits, whereas <code>std::int_fast16_t</code> is actually 32-bits.  This is because on the author’s machine, 32-bit integers are faster to process than 16-bit integers.",
+      "zh_html": "可以看到，<code>std::int_least16_t</code> 为 16 bit，而 <code>std::int_fast16_t</code> 实际为 32 bit。这是因为在作者的机器上，32 bit 整数比 16 bit 整数处理得更快。"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 34,
+      "en_text": "As another example, let’s assume we’re on an architecture that has only 16-bit and 64-bit integral types. std::int32_t would not exist, whereas std::least_int32_t (and std::fast_int32_t ) would be 64 bits.",
+      "en_html": "As another example, let’s assume we’re on an architecture that has only 16-bit and 64-bit integral types.  <code>std::int32_t</code> would not exist, whereas <code>std::least_int32_t</code> (and <code>std::fast_int32_t</code>) would be 64 bits.",
+      "zh_html": "再举一例，假设我们处于只有 16 bit 和 64 bit integral type 的架构上。<code>std::int32_t</code> 不会存在，而 <code>std::least_int32_t</code>（以及 <code>std::fast_int32_t</code>）将为 64 bit。"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 49,
+      "en_text": "However, these fast and least integers have their own downsides.  First, not many programmers actually use them, and a lack of familiarity can lead to errors.  Then the fast types can also lead to memory wastage, as their actual size may be significantly larger than indicated by their name.",
+      "en_html": "However, these fast and least integers have their own downsides.  First, not many programmers actually use them, and a lack of familiarity can lead to errors.  Then the fast types can also lead to memory wastage, as their actual size may be significantly larger than indicated by their name.",
+      "zh_html": "不过，fast 和 least 整数也有自己的缺点。首先，实际使用它们的程序员不多，不熟悉可能导致错误。其次，fast 类型的实际大小可能明显大于名称所暗示的大小，因此也可能导致内存浪费。"
+    },
+    {
+      "id": "b75",
+      "tag": "p",
+      "words": 28,
+      "en_text": "Most seriously, because the size of the fast/least integers is implementation-defined, your program may exhibit different behaviors on architectures where they resolve to different sizes.  For example:",
+      "en_html": "Most seriously, because the size of the fast/least integers is implementation-defined, your program may exhibit different behaviors on architectures where they resolve to different sizes.  For example:",
+      "zh_html": "最严重的是，由于 fast/least 整数的大小由实现定义，在它们解析为不同大小的架构上，程序可能表现出不同行为。例如："
+    },
+    {
+      "id": "b76",
+      "tag": "p",
+      "words": 34,
+      "en_text": "This code will produce different results depending on whether std::uint_fast16_t is 16, 32, or 64 bits!  This is exactly what we were trying to avoid by using fixed-width integers in the first place!",
+      "en_html": "This code will produce different results depending on whether <code>std::uint_fast16_t</code> is 16, 32, or 64 bits!  This is exactly what we were trying to avoid by using fixed-width integers in the first place!",
+      "zh_html": "这段代码会根据 <code>std::uint_fast16_t</code> 是 16、32 还是 64 bit 产生不同结果！这正是我们最初使用固定宽度整数想要避免的问题！"
+    },
+    {
+      "id": "b77",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b78",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Avoid the fast and least integral types because they may exhibit different behaviors on architectures where they resolve to different sizes.",
+      "en_html": "Avoid the fast and least integral types because they may exhibit different behaviors on architectures where they resolve to different sizes.\n",
+      "zh_html": "避免使用 fast 和 least integral type，因为在它们解析为不同大小的架构上可能表现出不同行为。"
+    },
+    {
+      "id": "b79",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Best practices for integral types",
+      "en_html": "Best practices for integral types",
+      "zh_html": "Integral type 最佳实践"
+    },
+    {
+      "id": "b80",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Given the various pros and cons of the fundamental integral types, the fixed-width integral types, the fast/least integral types, and signed/unsigned challenges, there is little consensus on integral best practices.",
+      "en_html": "Given the various pros and cons of the fundamental integral types, the fixed-width integral types, the fast/least integral types, and signed/unsigned challenges, there is little consensus on integral best practices.",
+      "zh_html": "考虑到 fundamental integral type、固定宽度 integral type、fast/least integral type 的各种优缺点以及 signed/unsigned 带来的挑战，人们对 integral type 的最佳实践几乎没有共识。"
+    },
+    {
+      "id": "b81",
+      "tag": "p",
+      "words": 81,
+      "en_text": "Our stance is that it’s better to be correct than fast, and better to fail at compile time than runtime.  Therefore, if you need an integral type with a guaranteed range, we recommend avoiding the fast/least types in favor of the fixed-width types.  If you later discover the need to support an esoteric platform for which a specific fixed-width integral type won’t compile, then you can decide how to migrate your program (and thoroughly retest) at that point.",
+      "en_html": "Our stance is that it’s better to be correct than fast, and better to fail at compile time than runtime.  Therefore, if you need an integral type with a guaranteed range, we recommend avoiding the fast/least types in favor of the fixed-width types.  If you later discover the need to support an esoteric platform for which a specific fixed-width integral type won’t compile, then you can decide how to migrate your program (and thoroughly retest) at that point.",
+      "zh_html": "我们的立场是：正确比快速更重要，编译时失败比运行时失败更好。因此，如果需要具有保证范围的 integral type，我们建议避免 fast/least 类型，优先使用固定宽度类型。如果以后发现需要支持某个无法编译特定固定宽度 integral type 的特殊平台，再届时决定如何迁移程序并进行充分的重新测试。"
+    },
+    {
+      "id": "b82",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b83",
+      "tag": "li",
+      "words": 75,
+      "en_text": "Prefer int when the size of the integer doesn’t matter (e.g. the number will always fit within the range of a 2-byte signed integer).  For example, if you’re asking the user to enter their age, or counting from 1 to 10, it doesn’t matter whether int is 16-bits or 32-bits (the numbers will fit either way).  This will cover the vast majority of the cases you’re likely to run across.",
+      "en_html": "Prefer <code>int</code> when the size of the integer doesn’t matter (e.g. the number will always fit within the range of a 2-byte signed integer).  For example, if you’re asking the user to enter their age, or counting from 1 to 10, it doesn’t matter whether <code>int</code> is 16-bits or 32-bits (the numbers will fit either way).  This will cover the vast majority of the cases you’re likely to run across.\n",
+      "zh_html": "当整数大小无关紧要时，优先使用 <code>int</code>，例如数字始终能放入 2 byte signed 整数的范围。比如要求用户输入年龄，或从 1 数到 10 时，<code>int</code> 是 16 bit 还是 32 bit 都无关紧要，因为两种情况下这些数都能放下。这将涵盖你可能遇到的绝大多数情况。"
+    },
+    {
+      "id": "b84",
+      "tag": "li",
+      "words": 13,
+      "en_text": "Prefer std::int#_t when storing a quantity that needs a guaranteed range.",
+      "en_html": "Prefer <code>std::int#_t</code> when storing a quantity that needs a guaranteed range.\n",
+      "zh_html": "存储需要保证范围的数量时，优先使用 <code>std::int#_t</code>。"
+    },
+    {
+      "id": "b85",
+      "tag": "li",
+      "words": 22,
+      "en_text": "Prefer std::uint#_t when doing bit manipulation or well-defined wrap-around behavior is required (e.g. for cryptography or random number generation).",
+      "en_html": "Prefer <code>std::uint#_t</code> when doing bit manipulation or well-defined wrap-around behavior is required (e.g. for cryptography or random number generation).\n",
+      "zh_html": "进行 bit 操作或需要明确定义的回绕行为时，优先使用 <code>std::uint#_t</code>，例如用于密码学或随机数生成。"
+    },
+    {
+      "id": "b86",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Avoid the following when possible:",
+      "en_html": "Avoid the following when possible:",
+      "zh_html": "尽可能避免以下类型："
+    },
+    {
+      "id": "b87",
+      "tag": "li",
+      "words": 10,
+      "en_text": "short and long integers (prefer a fixed-width integer type instead).",
+      "en_html": "<code>short</code> and <code>long</code> integers (prefer a fixed-width integer type instead).\n",
+      "zh_html": "<code>short</code> 和 <code>long</code> 整数，优先使用固定宽度整数类型。"
+    },
+    {
+      "id": "b88",
+      "tag": "li",
+      "words": 12,
+      "en_text": "The fast and least integral types (prefer a fixed-width integer type instead).",
+      "en_html": "The fast and least integral types (prefer a fixed-width integer type instead).\n",
+      "zh_html": "Fast 和 least integral type，优先使用固定宽度整数类型。"
+    },
+    {
+      "id": "b89",
+      "tag": "li",
+      "words": 11,
+      "en_text": "Unsigned types for holding quantities (prefer a signed integer type instead).",
+      "en_html": "Unsigned types for holding quantities (prefer a signed integer type instead).\n",
+      "zh_html": "用于保存数量的 unsigned 类型，优先使用 signed 整数 type。"
+    },
+    {
+      "id": "b90",
+      "tag": "li",
+      "words": 12,
+      "en_text": "The 8-bit fixed-width integer types (prefer a 16-bit fixed-width integer type instead).",
+      "en_html": "The 8-bit fixed-width integer types (prefer a 16-bit fixed-width integer type instead).\n",
+      "zh_html": "8 bit 固定宽度整数类型，优先使用 16 bit 固定宽度整数类型。"
+    },
+    {
+      "id": "b91",
+      "tag": "li",
+      "words": 12,
+      "en_text": "Any compiler-specific fixed-width integers (for example, Visual Studio defines __int8, __int16, etc…)",
+      "en_html": "Any compiler-specific fixed-width integers (for example, Visual Studio defines __int8, __int16, etc…)\n",
+      "zh_html": "任何编译器特有的固定宽度整数，例如 Visual Studio 定义的 __int8、__int16 等。"
+    },
+    {
+      "id": "b92",
+      "tag": "p",
+      "words": 4,
+      "en_text": "What is std::size_t?",
+      "en_html": "What is std::size_t?",
+      "zh_html": "什么是 std::size_t？"
+    },
+    {
+      "id": "b93",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Consider the following code:",
+      "en_html": "Consider the following code:",
+      "zh_html": "考虑下面的代码："
+    },
+    {
+      "id": "b94",
+      "tag": "p",
+      "words": 7,
+      "en_text": "On the author’s machine, this prints:",
+      "en_html": "On the author’s machine, this prints:",
+      "zh_html": "在作者的机器上，它打印："
+    },
+    {
+      "id": "b95",
+      "tag": "p",
+      "words": 69,
+      "en_text": "Pretty simple, right?  We can infer that operator sizeof returns an integer value -- but what integral type is that return value?  An int?  A short?  The answer is that sizeof returns a value of type std::size_t . std::size_t is an alias for an implementation-defined unsigned integral type.  In other words, the compiler decides if std::size_t is an unsigned int, an unsigned long, an unsigned long long, etc…",
+      "en_html": "Pretty simple, right?  We can infer that operator <code>sizeof</code> returns an integer value -- but what integral type is that return value?  An int?  A short?  The answer is that <code>sizeof</code> returns a value of type <code>std::size_t</code>.  <strong>std::size_t</strong> is an alias for an implementation-defined unsigned integral type.  In other words, the compiler decides if <code>std::size_t</code> is an unsigned int, an unsigned long, an unsigned long long, etc…",
+      "zh_html": "相当简单，对吧？我们可以推断 operator <code>sizeof</code> 返回整数值，但这个返回值是什么 integral type？int？short？答案是 <code>sizeof</code> 返回类型为 <code>std::size_t</code> 的值。<strong>std::size_t</strong> 是实现定义的 unsigned integral type 的别名。换句话说，编译器决定 <code>std::size_t</code> 是 unsigned int、unsigned long、unsigned long long 等哪一种。"
+    },
+    {
+      "id": "b96",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b97",
+      "tag": "p",
+      "words": 26,
+      "en_text": "std::size_t is an alias for an implementation-defined unsigned integral type.  It is used within the standard library to represent the byte-size or length of objects.",
+      "en_html": "<code>std::size_t</code> is an alias for an implementation-defined unsigned integral type.  It is used within the standard library to represent the byte-size or length of objects.\n",
+      "zh_html": "<code>std::size_t</code> 是实现定义的 unsigned integral type 的别名。在标准库中，它用于表示对象的 byte 大小或长度。"
+    },
+    {
+      "id": "b98",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b99",
+      "tag": "p",
+      "words": 17,
+      "en_text": "std::size_t is actually a typedef.  We cover typedefs in lesson 10.7 -- Typedefs and type aliases .",
+      "en_html": "<code>std::size_t</code> is actually a typedef.  We cover typedefs in lesson <a href=\"cpp-tutorial__typedefs-and-type-aliases.html\">10.7 -- Typedefs and type aliases</a>.\n",
+      "zh_html": "<code>std::size_t</code> 实际上是一个 typedef。我们在 <a href=\"cpp-tutorial__typedefs-and-type-aliases.html\">10.7 节——Typedef 和类型别名</a>介绍 typedef。"
+    },
+    {
+      "id": "b100",
+      "tag": "p",
+      "words": 34,
+      "en_text": "std::size_t is defined in a number of different headers.  If you need to use std::size_t , <cstddef> is the best header to include, as it contains the least number of other defined identifiers.",
+      "en_html": "<code>std::size_t</code> is defined in a number of different headers.  If you need to use <code>std::size_t</code>, <cstddef> is the best header to include, as it contains the least number of other defined identifiers.",
+      "zh_html": "<code>std::size_t</code> 定义在多个不同的 header 中。如果需要使用 <code>std::size_t</code>，最好包含 &lt;cstddef&gt; header，因为它包含的其他已定义 identifier 最少。"
+    },
+    {
+      "id": "b101",
+      "tag": "p",
+      "words": 2,
+      "en_text": "For example:",
+      "en_html": "For example:",
+      "zh_html": "例如："
+    },
+    {
+      "id": "b102",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b103",
+      "tag": "p",
+      "words": 21,
+      "en_text": "If you use std::size_t explicitly in your code, #include one of the headers that defines std::size_t (we recommend <cstddef>).",
+      "en_html": "If you use <code>std::size_t</code> explicitly in your code, #include one of the headers that defines <code>std::size_t</code> (we recommend <cstddef>).",
+      "zh_html": "如果在代码中显式使用 <code>std::size_t</code>，请 #include 一个定义 <code>std::size_t</code> 的 header，我们推荐 &lt;cstddef&gt;。"
+    },
+    {
+      "id": "b104",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Using sizeof does not require a header (even though it returns a value whose type is std::size_t ).",
+      "en_html": "Using <code>sizeof</code> does not require a header (even though it returns a value whose type is <code>std::size_t</code>).\n",
+      "zh_html": "使用 <code>sizeof</code> 不需要 header，即使它返回的值的类型是 <code>std::size_t</code>。"
+    },
+    {
+      "id": "b105",
+      "tag": "p",
+      "words": 71,
+      "en_text": "Much like an integer can vary in size depending on the system, std::size_t also varies in size. std::size_t is guaranteed to be unsigned and at least 16 bits, but on most systems will be equivalent to the address-width of the application.  That is, for 32-bit applications, std::size_t will typically be a 32-bit unsigned integer, and for a 64-bit application, std::size_t will typically be a 64-bit unsigned integer.",
+      "en_html": "Much like an integer can vary in size depending on the system, <code>std::size_t</code> also varies in size.  <code>std::size_t</code> is guaranteed to be unsigned and at least 16 bits, but on most systems will be equivalent to the address-width of the application.  That is, for 32-bit applications, <code>std::size_t</code> will typically be a 32-bit unsigned integer, and for a 64-bit application, <code>std::size_t</code> will typically be a 64-bit unsigned integer.",
+      "zh_html": "和整数的大小可能因系统而异一样，<code>std::size_t</code> 的大小也会变化。<code>std::size_t</code> 保证是 unsigned，且至少为 16 bit，但在大多数系统上会与应用程序的地址宽度相同。也就是说，对于 32 位应用程序，<code>std::size_t</code> 通常是 32 bit unsigned 整数；对于 64 位应用程序，<code>std::size_t</code> 通常是 64 bit unsigned 整数。"
+    },
+    {
+      "id": "b106",
+      "tag": "p",
+      "words": 11,
+      "en_text": "The sizeof operator returns a value of type std::size_t Optional",
+      "en_html": "The <code>sizeof</code> operator returns a value of type <code>std::size_t</code> <span class=\"cpp-section-pill cpp-section-optional\">Optional</span>",
+      "zh_html": "<code>sizeof</code> operator 返回类型为 <code>std::size_t</code> 的值 <span class=\"cpp-section-pill cpp-section-optional\">Optional</span>"
+    },
+    {
+      "id": "b107",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b108",
+      "tag": "p",
+      "words": 15,
+      "en_text": "The following sections are optional reading.  It is not critical that you understand what follows.",
+      "en_html": "The following sections are optional reading.  It is not critical that you understand what follows.\n",
+      "zh_html": "以下部分为选读内容。理解后续内容并非关键要求。"
+    },
+    {
+      "id": "b109",
+      "tag": "p",
+      "words": 24,
+      "en_text": "Amusingly, we can use the sizeof operator (which returns a value of type std::size_t ) to ask for the size of std::size_t itself:",
+      "en_html": "Amusingly, we can use the <code>sizeof</code> operator (which returns a value of type <code>std::size_t</code>) to ask for the size of <code>std::size_t</code> itself:",
+      "zh_html": "有趣的是，我们可以使用 <code>sizeof</code> operator（返回类型为 <code>std::size_t</code> 的值）来询问 <code>std::size_t</code> 自身的大小："
+    },
+    {
+      "id": "b110",
+      "tag": "p",
+      "words": 15,
+      "en_text": "Compiled as a 32-bit (4 byte) console app on the author’s system, this prints:",
+      "en_html": "Compiled as a 32-bit (4 byte) console app on the author’s system, this prints:",
+      "zh_html": "在作者的系统上编译为 32 位（4 byte）控制台应用程序时，它打印："
+    },
+    {
+      "id": "b111",
+      "tag": "p",
+      "words": 13,
+      "en_text": "std::size_t imposes an upper limit on the size of an object Optional",
+      "en_html": "<code>std::size_t</code> imposes an upper limit on the size of an object <span class=\"cpp-section-pill cpp-section-optional\">Optional</span>",
+      "zh_html": "<code>std::size_t</code> 对对象大小施加上限 <span class=\"cpp-section-pill cpp-section-optional\">Optional</span>"
+    },
+    {
+      "id": "b112",
+      "tag": "p",
+      "words": 38,
+      "en_text": "The sizeof operator must be able to return the byte-size of an object as a value of type std::size_t .  Therefore, the byte-size of an object can be no larger than the largest value std::size_t can hold.",
+      "en_html": "The <code>sizeof</code> operator must be able to return the byte-size of an object as a value of type <code>std::size_t</code>.  Therefore, the byte-size of an object can be no larger than the largest value <code>std::size_t</code> can hold.  ",
+      "zh_html": "<code>sizeof</code> operator 必须能够以 <code>std::size_t</code> 类型的值返回对象的 byte 大小。因此，对象的 byte 大小不能超过 <code>std::size_t</code> 能保存的最大值。"
+    },
+    {
+      "id": "b113",
+      "tag": "p",
+      "words": 37,
+      "en_text": "The C++20 standard ([basic.compound] 1.8.2) says: “Constructing a type such that the number of bytes in its object representation exceeds the maximum value representable in the type std::size_t (17.2) is ill-formed.”",
+      "en_html": "The <a href=\"https://isocpp.org/files/papers/N4860.pdf#subsection.6.8.2\">C++20 standard</a> ([basic.compound] 1.8.2) says: “Constructing a type such that the number of bytes in its object representation exceeds the maximum value representable in the type std::size_t (17.2) is ill-formed.”",
+      "zh_html": "<a href=\"https://isocpp.org/files/papers/N4860.pdf#subsection.6.8.2\">C++20 标准</a>（[basic.compound] 1.8.2）规定：“构造一种类型，使其 object 表示中的 byte 数量超过 std::size_t（17.2）类型可表示的最大值，是不合格式的。”"
+    },
+    {
+      "id": "b114",
+      "tag": "p",
+      "words": 61,
+      "en_text": "If it were possible to create a larger object, sizeof would not be able to return its byte-size, as it would be outside the range that a std::size_t could hold.  Thus, creating an object with a size (in bytes) larger than the largest value an object of type std::size_t can hold is invalid (and will cause a compile error).",
+      "en_html": "If it were possible to create a larger object, <code>sizeof</code> would not be able to return its byte-size, as it would be outside the range that a <code>std::size_t</code> could hold.  Thus, creating an object with a size (in bytes) larger than the largest value an object of type <code>std::size_t</code> can hold is invalid (and will cause a compile error).",
+      "zh_html": "如果能够创建更大的对象，<code>sizeof</code> 将无法返回其 byte 大小，因为它会超出 <code>std::size_t</code> 能保存的范围。因此，创建大小（以 byte 为单位）超过 <code>std::size_t</code> 类型对象所能保存的最大值的对象是无效的，并会导致编译错误。"
+    },
+    {
+      "id": "b115",
+      "tag": "p",
+      "words": 133,
+      "en_text": "For example, let’s assume that std::size_t has a size of 4 bytes on our system.  An unsigned 4-byte integral type has range 0 to 4,294,967,295.  Therefore, a 4-byte std::size_t object can hold any value from 0 to 4,294,967,295.  Any object with a byte-size of 0 to 4,294,967,295 could have it’s size returned in a value of type std::size_t , so this is fine.  However, if the byte-size of an object were larger than 4,294,967,295 bytes, then sizeof would not be able to return the size of that object accurately, as the value would be outside the range of a std::size_t .  Therefore, no object larger than 4,294,967,295 bytes could be created on this system.",
+      "en_html": "For example, let’s assume that <code>std::size_t</code> has a size of 4 bytes on our system.  An unsigned 4-byte integral type has range 0 to 4,294,967,295.  Therefore, a 4-byte <code>std::size_t</code> object can hold any value from 0 to 4,294,967,295.  Any object with a byte-size of 0 to 4,294,967,295 could have it’s size returned in a value of type <code>std::size_t</code>, so this is fine.  However, if the byte-size of an object were larger than 4,294,967,295 bytes, then <code>sizeof</code> would not be able to return the size of that object accurately, as the value would be outside the range of a <code>std::size_t</code>.  Therefore, no object larger than 4,294,967,295 bytes could be created on this system.",
+      "zh_html": "例如，假设在我们的系统上 <code>std::size_t</code> 的大小为 4 byte。一个 4 byte unsigned integral type 的范围为 0 到 4,294,967,295。因此，4 byte 的 <code>std::size_t</code> 对象可以保存 0 到 4,294,967,295 之间的任意值。任何 byte 大小在 0 到 4,294,967,295 之间的对象，都可以用 <code>std::size_t</code> 类型的值返回其大小，因此没有问题。但是，如果对象的 byte 大小超过 4,294,967,295 byte，<code>sizeof</code> 就无法准确返回其大小，因为该值超出了 <code>std::size_t</code> 的范围。因此，在这个系统上无法创建大于 4,294,967,295 byte 的对象。"
+    },
+    {
+      "id": "b116",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b117",
+      "tag": "p",
+      "words": 31,
+      "en_text": "The size of std::size_t imposes a strict mathematical upper limit on an object’s size.  In practice, the largest creatable object may be smaller than this amount (perhaps significantly so).",
+      "en_html": "The size of <code>std::size_t</code> imposes a strict mathematical upper limit on an object’s size.  In practice, the largest creatable object may be smaller than this amount (perhaps significantly so).",
+      "zh_html": "<code>std::size_t</code> 的大小对对象的大小施加了严格的数学上限。实际中，可创建的最大对象可能比这个数值小，甚至小得多。"
+    },
+    {
+      "id": "b118",
+      "tag": "p",
+      "words": 23,
+      "en_text": "Some compilers limit the largest creatable object to half the maximum value of std::size_t (an explanation for this can be found here ).",
+      "en_html": "Some compilers limit the largest creatable object to half the maximum value of <code>std::size_t</code> (an explanation for this can be found <a href=\"https://stackoverflow.com/a/42428240\">here</a>).  ",
+      "zh_html": "一些编译器将可创建的最大对象限制为 <code>std::size_t</code> 最大值的一半，解释参见<a href=\"https://stackoverflow.com/a/42428240\">这里</a>。"
+    },
+    {
+      "id": "b119",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Other factors may also play a role, such as how much contiguous memory your computer has available for allocation.",
+      "en_html": "Other factors may also play a role, such as how much contiguous memory your computer has available for allocation.\n",
+      "zh_html": "其他因素也可能起作用，例如计算机有多少可用于分配的连续内存。"
+    },
+    {
+      "id": "b120",
+      "tag": "p",
+      "words": 40,
+      "en_text": "When 8-bit and 16-bit applications were the norm, this limit imposed a significant constraint on the size of objects.  In the 32-bit and 64-bit era, this is rarely an issue, and therefore not something you generally need to worry about.",
+      "en_html": "When 8-bit and 16-bit applications were the norm, this limit imposed a significant constraint on the size of objects.  In the 32-bit and 64-bit era, this is rarely an issue, and therefore not something you generally need to worry about.",
+      "zh_html": "当 8 位和 16 位应用程序是主流时，这一上限对对象的大小构成了显著限制。在 32 位和 64 位时代，这很少成为问题，因此通常不必担心。"
+    },
+    {
+      "id": "b121",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b122",
+      "tag": "div",
+      "words": 6,
+      "en_text": "4.7 Introduction to scientific notation",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">4.7</span>Introduction to scientific notation\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">4.7</span>科学计数法简介"
+    },
+    {
+      "id": "b123",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b124",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b125",
+      "tag": "div",
+      "words": 9,
+      "en_text": "4.5 Unsigned integers, and why to avoid them",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">4.5</span>Unsigned integers, and why to avoid them\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">4.5</span>Unsigned 整数，以及为何应避免使用"
+    }
+  ]
+}

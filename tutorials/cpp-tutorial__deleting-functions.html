@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>11.4 — 删除函数 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/deleting-functions/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">11.4 — 删除函数</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在某些情况下，编写的函数使用特定类型的值调用时可能不会按预期工作。</p>
+<p data-tx-id="b2">看下面的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printInt(int x)
+{
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+}
+
+int main()
+{
+    printInt(5);    // okay: prints 5
+    printInt('a');  // prints 97 -- does this make sense?
+    printInt(true); // print 1 -- does this make sense?
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">该示例的输出为：</p>
+<pre>5
+97
+1
+</pre>
+<p data-tx-id="b4">虽然 <code>printInt(5)</code> 显然没有问题，但另外两次对 <code>printInt()</code> 的调用就比较值得商榷。对于 <code>printInt('a')</code>，编译器会判断可以将 <code>'a'</code> 提升为 int 值 <code>97</code>，以便将函数调用匹配到函数定义。它也会将 <code>true</code> 提升为 int 值 <code>1</code>，而且不会报错。</p>
+<p data-tx-id="b5">假设我们认为使用 <code>char</code> 或 <code>bool</code> 类型的值调用 <code>printInt()</code> 没有意义。我们可以怎么做？</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">使用 <code>= delete</code> 说明符删除函数</p>
+<p data-tx-id="b7">当我们明确不希望某个函数被调用时，可以使用 <strong>= delete</strong> 说明符将该函数定义为已删除。如果编译器将某个函数调用匹配到已删除的函数，就会产生编译错误，编译也会停止。</p>
+<p data-tx-id="b8">下面是使用这一语法更新后的上述示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printInt(int x)
+{
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+}
+
+void printInt(char) = delete; // calls to this function will halt compilation
+void printInt(bool) = delete; // calls to this function will halt compilation
+
+int main()
+{
+    printInt(97);   // okay
+
+    printInt('a');  // compile error: function deleted
+    printInt(true); // compile error: function deleted
+
+    printInt(5.0);  // compile error: ambiguous match
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b9">我们快速看一下其中几种情况。首先，<code>printInt('a')</code> 与 <code>printInt(char)</code> 直接匹配，而后者已被删除，因此编译器会产生编译错误。<code>printInt(true)</code> 与已删除的 <code>printInt(bool)</code> 直接匹配，因此也会产生编译错误。</p>
+<p data-tx-id="b10"><code>printInt(5.0)</code> 是一种有趣的情况，结果可能出乎意料。首先，编译器检查是否存在完全匹配的 <code>printInt(double)</code>，但并不存在。接着，编译器尝试寻找最佳匹配。尽管 <code>printInt(int)</code> 是唯一未删除的函数，但已删除的函数仍然会在函数 overload resolution 中被视为候选函数。由于这些函数中没有哪一个是毫无歧义的最佳匹配，编译器会报告匹配不明确的编译错误。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b11">核心洞见（Key insight）</p>
+<p data-tx-id="b12"><code>= delete</code> 的意思是“我禁止这样做”，而不是“它不存在”。</p>
+<p data-tx-id="b13">已删除的函数会参与函数 overload resolution 的所有阶段（不只是完全匹配阶段）。如果选中了已删除的函数，就会产生编译错误。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">进阶阅读</p>
+<p data-tx-id="b15">其他类型的函数也可以类似地删除。</p>
+<p data-tx-id="b16">我们在 <a href="cpp-tutorial__introduction-to-the-copy-constructor.html">14.14 -- 拷贝构造函数简介</a>中讨论如何删除成员函数，在 <a href="cpp-tutorial__function-template-instantiation.html">11.7 -- 函数 template instantiation</a> 中讨论如何删除函数 template 特化。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-1" style="clear: both">删除所有不匹配的 overload <span class="cpp-section-pill cpp-section-advanced">进阶</span></p>
+<p data-tx-id="b18">逐一删除多个函数 overload 是可行的，但可能很冗长。有时我们希望某个函数只能使用类型与函数参数完全匹配的实参来调用。可以使用函数模板（将在后续的 <a href="cpp-tutorial__function-templates.html">11.6 -- 函数 template</a> 中介绍）来实现，如下所示：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// This function will take precedence for arguments of type int
+void printInt(int x)
+{
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+}
+
+// This function template will take precedence for arguments of other types
+// Since this function template is deleted, calls to it will halt compilation
+template &lt;typename T&gt;
+void printInt(T x) = delete;
+
+int main()
+{
+    printInt(97);   // okay
+    printInt('a');  // compile error
+    printInt(true); // compile error
+    
+    return 0;
+}</code></pre>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__default-arguments.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b19">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b20"><span class="nav-button-lesson-number">11.5</span>默认参数</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b22">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b23"><span class="nav-button-lesson-number">11.3</span>函数 overload resolution 与不明确的匹配</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

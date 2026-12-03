@@ -1,0 +1,322 @@
+{
+  "filename": "cpp-tutorial__ref-qualifiers.html",
+  "title": "15.10 — Ref qualifiers",
+  "word_count": 828,
+  "block_count": 39,
+  "translated_blocks": 39,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 4,
+      "en_text": "15.10 — Ref qualifiers",
+      "en_html": "15.10 — Ref qualifiers",
+      "zh_html": "15.10 — 引用限定符"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 3,
+      "en_text": "Author’s note",
+      "en_html": "Author’s note",
+      "zh_html": "作者注"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 28,
+      "en_text": "This is an optional lesson.  We recommend having a light read-through to familiarize yourself with the material, but comprehensive understanding is not required to proceed with future lessons.",
+      "en_html": "This is an optional lesson.  We recommend having a light read-through to familiarize yourself with the material, but comprehensive understanding is not required to proceed with future lessons.\n",
+      "zh_html": "这是一节选修课。我们建议你大致通读，熟悉这些内容，但继续学习后续课程不要求全面掌握。"
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 38,
+      "en_text": "In lesson 14.7 -- Member functions returning references to data members , we discussed how calling access functions that return references to data members can be dangerous when the implicit object is an rvalue.  Here’s a quick recap:",
+      "en_html": "In lesson <a href=\"cpp-tutorial__member-functions-returning-references-to-data-members.html\">14.7 -- Member functions returning references to data members</a>, we discussed how calling access functions that return references to data members can be dangerous when the implicit object is an rvalue.  Here’s a quick recap:",
+      "zh_html": "在 <a href=\"cpp-tutorial__member-functions-returning-references-to-data-members.html\">14.7 — 返回 data member 引用的成员函数</a> 中，我们讨论了当隐式对象是 rvalue 时，调用返回 data member 引用的访问函数可能带来的危险。下面简要回顾一下："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 32,
+      "en_text": "In case 2, the rvalue object returned from createEmployee(\"Garbo\") is destroyed after initializing ref , leaving ref referencing a data member that was just destroyed.  Subsequent use of ref exhibits undefined behavior.",
+      "en_html": "In case 2, the rvalue object returned from <code>createEmployee(\"Garbo\")</code> is destroyed after initializing <code>ref</code>, leaving <code>ref</code> referencing a data member that was just destroyed.  Subsequent use of <code>ref</code> exhibits undefined behavior.",
+      "zh_html": "在情况 2 中，<code>createEmployee(\"Garbo\")</code> 返回的 rvalue 对象在初始化 <code>ref</code> 之后被销毁，使 <code>ref</code> 引用一个刚被销毁的 data member。之后使用 <code>ref</code> 会产生未定义行为。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 6,
+      "en_text": "This presents somewhat of a conundrum.",
+      "en_html": "This presents somewhat of a conundrum.",
+      "zh_html": "这让我们陷入一个有些棘手的处境。"
+    },
+    {
+      "id": "b6",
+      "tag": "li",
+      "words": 37,
+      "en_text": "If our getName() function returns by value, this is safe when our implicit object is an rvalue, but makes an expensive and unnecessary copy when our implicit object is an lvalue (which is the most common case).",
+      "en_html": "If our <code>getName()</code> function returns by value, this is safe when our implicit object is an rvalue, but makes an expensive and unnecessary copy when our implicit object is an lvalue (which is the most common case).\n",
+      "zh_html": "如果 <code>getName()</code> 函数按值返回，那么在隐式对象为 rvalue 时是安全的；但在隐式对象为 lvalue 时（这是最常见的情况），会产生一次开销较大且不必要的复制。"
+    },
+    {
+      "id": "b7",
+      "tag": "li",
+      "words": 35,
+      "en_text": "If our getName() function returns by const reference, this is efficient (as no copy of the std::string is made), but can be misused when the implicit object is an rvalue (resulting in undefined behavior).",
+      "en_html": "If our <code>getName()</code> function returns by const reference, this is efficient (as no copy of the <code>std::string</code> is made), but can be misused when the implicit object is an rvalue (resulting in undefined behavior).\n",
+      "zh_html": "如果 <code>getName()</code> 函数通过 const 引用返回，效率很高（因为不会复制 <code>std::string</code>），但在隐式对象为 rvalue 时可能被误用，导致未定义行为。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 35,
+      "en_text": "Since member functions are typically called on lvalue implicit objects, the conventional choice is to return by const reference and simply avoid misusing the returned reference in cases where the implicit object is an rvalue.",
+      "en_html": "Since member functions are typically called on lvalue implicit objects, the conventional choice is to return by const reference and simply avoid misusing the returned reference in cases where the implicit object is an rvalue.",
+      "zh_html": "由于成员函数通常在 lvalue 隐式对象上调用，常规选择是通过 const 引用返回，并在隐式对象为 rvalue 时避免误用返回的引用。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Ref qualifiers",
+      "en_html": "Ref qualifiers",
+      "zh_html": "Ref qualifier"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 49,
+      "en_text": "The root of the challenge illustrated above is that we only want one function to service two different cases (one where our implicit object is an lvalue, and one where our implicit object is an rvalue).  What’s optimal for one case isn’t ideal for the other case.",
+      "en_html": "The root of the challenge illustrated above is that we only want one function to service two different cases (one where our implicit object is an lvalue, and one where our implicit object is an rvalue).  What’s optimal for one case isn’t ideal for the other case.",
+      "zh_html": "上述问题的根源在于，我们只希望用一个函数处理两种不同情况：隐式对象是 lvalue，或隐式对象是 rvalue。对一种情况最优的做法，对另一种情况并不理想。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 71,
+      "en_text": "To help address such issues, C++11 introduced a little known feature called a ref-qualifier that allows us to overload a member function based on whether it is being called on an lvalue or an rvalue implicit object.  Using this feature, we can create two versions of getName() -- one for the case where our implicit object is an lvalue, and one for the case where our implicit object is an rvalue.",
+      "en_html": "To help address such issues, C++11 introduced a little known feature called a <strong>ref-qualifier</strong> that allows us to overload a member function based on whether it is being called on an lvalue or an rvalue implicit object.  Using this feature, we can create two versions of <code>getName()</code> -- one for the case where our implicit object is an lvalue, and one for the case where our implicit object is an rvalue.",
+      "zh_html": "为了帮助解决这类问题，C++11 引入了一个鲜为人知的特性，称为 <strong>ref-qualifier</strong>。它允许我们根据成员函数是在 lvalue 还是 rvalue 隐式对象上调用来重载该函数。利用这一特性，我们可以创建两个版本的 <code>getName()</code>，分别处理隐式对象为 lvalue 和 rvalue 的情况。"
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 10,
+      "en_text": "First, let’s start with our non-ref-qualified version of getName()",
+      "en_html": "First, let’s start with our non-ref-qualified version of <code>getName()</code>",
+      "zh_html": "首先从未使用 ref qualifier 的 <code>getName()</code> 版本开始："
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 31,
+      "en_text": "To ref-qualify this function, we add a & qualifier to the overload that will match only lvalue implicit objects, and a && qualifier to the overload that will match only rvalue implicit objects:",
+      "en_html": "To ref-qualify this function, we add a <code>&amp;</code> qualifier to the overload that will match only lvalue implicit objects, and a <code>&amp;&amp;</code> qualifier to the overload that will match only rvalue implicit objects:",
+      "zh_html": "要为这个函数添加 ref qualifier，我们给只匹配 lvalue 隐式对象的 overload 添加 <code>&amp;</code> qualifier，并给只匹配 rvalue 隐式对象的 overload 添加 <code>&amp;&amp;</code> qualifier："
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 26,
+      "en_text": "Because these functions are distinct overloads, they can have different return types!  Our lvalue-qualified overload returns by const reference, whereas our rvalue-qualified overload returns by value.",
+      "en_html": "Because these functions are distinct overloads, they can have different return types!  Our lvalue-qualified overload returns by const reference, whereas our rvalue-qualified overload returns by value.",
+      "zh_html": "由于这些函数是不同的 overload，它们可以有不同的返回类型！带 lvalue qualifier 的 overload 通过 const 引用返回，而带 rvalue qualifier 的 overload 按值返回。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Here’s a full-example of the above:",
+      "en_html": "Here’s a full-example of the above:",
+      "zh_html": "下面是以上内容的完整示例："
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 26,
+      "en_text": "This allows us to do the performant thing when our implicit object is an lvalue, and the safe thing when our implicit object is an rvalue.",
+      "en_html": "This allows us to do the performant thing when our implicit object is an lvalue, and the safe thing when our implicit object is an rvalue.",
+      "zh_html": "这样，当隐式对象为 lvalue 时可以采用性能更好的做法；当隐式对象为 rvalue 时则可以采用安全的做法。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 66,
+      "en_text": "The above rvalue overload of getName() above is potentially suboptimal from a performance perspective when the implicit object is a non-const temporary.  In such cases, the implicit object is going to die at the end of the expression anyway.  So instead of having the rvalue getter return a (possibly expensive) copy of the member, we can have it try to move the member (using std::move ).",
+      "en_html": "The above rvalue overload of <code>getName()</code> above is potentially suboptimal from a performance perspective when the implicit object is a non-const temporary.  In such cases, the implicit object is going to die at the end of the expression anyway.  So instead of having the rvalue getter return a (possibly expensive) copy of the member, we can have it try to move the member (using <code>std::move</code>).",
+      "zh_html": "当隐式对象是 non-const temporary 时，上面的 <code>getName()</code> rvalue overload 在性能上可能不是最优的。在这种情况下，隐式对象反正会在表达式结束时销毁。因此，我们可以让 rvalue getter 尝试移动 member（使用 <code>std::move</code>），而不是返回一份可能开销较大的副本。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 13,
+      "en_text": "This can be facilitated by adding the following overloaded getter for non-const rvalues:",
+      "en_html": "This can be facilitated by adding the following overloaded getter for non-const rvalues:",
+      "zh_html": "可以通过为 non-const rvalue 添加以下重载的 getter 来实现："
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 22,
+      "en_text": "This can either coexist with the const rvalue getter, or you can just use this instead (since const rvalues are fairly uncommon).",
+      "en_html": "This can either coexist with the const rvalue getter, or you can just use this instead (since const rvalues are fairly uncommon).",
+      "zh_html": "它既可以与 const rvalue getter 共存，也可以直接用它替代后者，因为 const rvalue 相当少见。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 10,
+      "en_text": "We cover std::move in lesson 22.4 -- std::move .",
+      "en_html": "We cover <code>std::move</code> in lesson <a href=\"cpp-tutorial__stdmove.html\">22.4 -- std::move</a>.\n",
+      "zh_html": "我们在 <a href=\"cpp-tutorial__stdmove.html\">22.4 — std::move</a> 一节中介绍 <code>std::move</code>。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Some notes about ref-qualified member functions",
+      "en_html": "Some notes about ref-qualified member functions",
+      "zh_html": "关于带 ref qualifier 的成员函数的几点说明"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 17,
+      "en_text": "First, for a given function, non-ref-qualified overloads and ref-qualified overloads cannot coexist.  Use one or the other.",
+      "en_html": "First, for a given function, non-ref-qualified overloads and ref-qualified overloads cannot coexist.  Use one or the other.",
+      "zh_html": "首先，对于给定的函数，未带 ref qualifier 的 overload 与带 ref qualifier 的 overload 不能共存。二者只能选一种。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Second, similar to how a const lvalue reference can bind to an rvalue, if only a const lvalue-qualified function exists, it will accept either lvalue or rvalue implicit objects.",
+      "en_html": "Second, similar to how a const lvalue reference can bind to an rvalue, if only a const lvalue-qualified function exists, it will accept either lvalue or rvalue implicit objects.",
+      "zh_html": "其次，与 const lvalue 引用可以绑定到 rvalue 类似，如果只存在带 const lvalue qualifier 的函数，它既能接受 lvalue 隐式对象，也能接受 rvalue 隐式对象。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 31,
+      "en_text": "Third, either qualified overload can be explicitly deleted (using = delete ), which prevents calls to that function.  For example, deleting the rvalue-qualified version prevents use of the function with rvalue implicit objects.",
+      "en_html": "Third, either qualified overload can be explicitly deleted (using <code>= delete</code>), which prevents calls to that function.  For example, deleting the rvalue-qualified version prevents use of the function with rvalue implicit objects.",
+      "zh_html": "第三，可以使用 <code>= delete</code> 显式删除任一带 qualifier 的 overload，从而禁止调用该函数。例如，删除带 rvalue qualifier 的版本可以防止在 rvalue 隐式对象上使用该函数。"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 8,
+      "en_text": "So why don’t we recommend using ref-qualifiers?",
+      "en_html": "So why don’t we recommend using ref-qualifiers?",
+      "zh_html": "那么为什么我们不推荐使用 ref qualifier？"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 14,
+      "en_text": "While ref-qualifiers are neat, there are some downsides to using them in this way.",
+      "en_html": "While ref-qualifiers are neat, there are some downsides to using them in this way.",
+      "zh_html": "虽然 ref qualifier 很巧妙，但以这种方式使用它们有一些缺点。"
+    },
+    {
+      "id": "b28",
+      "tag": "li",
+      "words": 32,
+      "en_text": "Adding rvalue overloads to every getter that returns a reference adds clutter to the class, to mitigate against a case that isn’t that common and is easily avoidable with good habits.",
+      "en_html": "Adding rvalue overloads to every getter that returns a reference adds clutter to the class, to mitigate against a case that isn’t that common and is easily avoidable with good habits.\n",
+      "zh_html": "为每个返回引用的 getter 添加 rvalue overload 会使 class 更杂乱，而它防范的情况并不常见，通过良好的习惯也很容易避免。"
+    },
+    {
+      "id": "b29",
+      "tag": "li",
+      "words": 45,
+      "en_text": "Having an rvalue overload return by value means we have to pay for the cost of a copy (or move) even in cases where we could have used a reference safely (e.g. in case 1 of the example at the top of the lesson).",
+      "en_html": "Having an rvalue overload return by value means we have to pay for the cost of a copy (or move) even in cases where we could have used a reference safely (e.g. in case 1 of the example at the top of the lesson).\n",
+      "zh_html": "让 rvalue overload 按值返回，意味着即使在可以安全使用引用的情况下（例如本节开头示例中的情况 1），我们也必须承担复制或移动的开销。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 1,
+      "en_text": "Additionally:",
+      "en_html": "Additionally:",
+      "zh_html": "此外："
+    },
+    {
+      "id": "b31",
+      "tag": "li",
+      "words": 18,
+      "en_text": "Most C++ developers are not aware of this feature (which can lead to errors or inefficiencies in use).",
+      "en_html": "Most C++ developers are not aware of this feature (which can lead to errors or inefficiencies in use).\n",
+      "zh_html": "大多数 C++ 开发者不了解这一特性，可能导致使用错误或效率低下。"
+    },
+    {
+      "id": "b32",
+      "tag": "li",
+      "words": 11,
+      "en_text": "The standard library typically does not make use of this feature.",
+      "en_html": "The standard library typically does not make use of this feature.\n",
+      "zh_html": "标准库通常不使用这一特性。"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 38,
+      "en_text": "Based on all of the above, we are not recommending the use of ref-qualifiers as a best practice.  Instead, we recommend always using the result of an access function immediately and not saving returned references for use later.",
+      "en_html": "Based on all of the above, we are not recommending the use of ref-qualifiers as a best practice.  Instead, we recommend always using the result of an access function immediately and not saving returned references for use later.",
+      "zh_html": "基于以上原因，我们不推荐将使用 ref qualifier 作为最佳实践。我们建议始终立即使用访问函数的结果，不要保存返回的引用留待以后使用。"
+    },
+    {
+      "id": "b34",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b35",
+      "tag": "div",
+      "words": 7,
+      "en_text": "15.x Chapter 15 summary and quiz",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">15.x</span>Chapter 15 summary and quiz\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">15.x</span>第 15 章总结与测验"
+    },
+    {
+      "id": "b36",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b37",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b38",
+      "tag": "div",
+      "words": 8,
+      "en_text": "15.9 Friend classes and friend member functions",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">15.9</span>Friend classes and friend member functions\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">15.9</span>Friend class 与 friend 成员函数"
+    }
+  ]
+}

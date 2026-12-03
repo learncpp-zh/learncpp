@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17.5 — 通过 std::reference_wrapper 创建引用数组 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/arrays-of-references-via-stdreference_wrapper/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.5 — 通过 std::reference_wrapper 创建引用数组</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">上一节我们提到，array 的元素可以是任何对象类型，包括基础类型的对象（例如 int）和 compound type 的对象（例如指向 int 的 pointer）。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    int x { 1 };
+    int y { 2 };
+
+    [[maybe_unused]] std::array valarr { x, y };   // an array of int values
+    [[maybe_unused]] std::vector ptrarr { &amp;x, &amp;y }; // a vector of int pointers
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">不过，由于引用不是对象，无法创建引用 array。Array 的元素还必须可赋值，而引用不能重新绑定。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 1 };
+    int y { 2 };
+
+    [[maybe_unused]] std::array&lt;int&amp;, 2&gt; refarr { x, y }; // compile error: cannot define array of references
+
+    int&amp; ref1 { x };
+    int&amp; ref2 { y };
+    [[maybe_unused]] std::array valarr { ref1, ref2 }; // ok: this is actually a std::array&lt;int, 2&gt;, not an array of references
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">本节示例使用 <code>std::array</code>，但这些内容同样适用于所有 array 类型。</p>
+<p data-tx-id="b4">不过，如果想要引用 array，还是有一种变通方法。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">std::reference_wrapper</p>
+<p data-tx-id="b6"><code>std::reference_wrapper</code> 是位于 <functional> header 中的标准库 class template。它接收一个 type 模板实参 T，随后表现得像一个可以修改的 T 的 lvalue 引用。</functional></p>
+<p data-tx-id="b7">关于 <code>std::reference_wrapper</code>，有几点值得注意：</p>
+<ul>
+<li data-tx-id="b8"><code>Operator=</code> 会重新绑定 <code>std::reference_wrapper</code>，即改变它所引用的对象。</li>
+<li data-tx-id="b9"><code>std::reference_wrapper&lt;T&gt;</code> 会隐式转换为 <code>T&amp;</code>。</li>
+<li data-tx-id="b10">可以使用 <code>get()</code> 成员函数获取 <code>T&amp;</code>。希望更新被引用对象的值时，这很有用。</li>
+</ul>
+<p data-tx-id="b11">下面是一个简单示例：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;functional&gt; // for std::reference_wrapper
+#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 1 };
+    int y { 2 };
+    int z { 3 };
+
+    std::array&lt;std::reference_wrapper&lt;int&gt;, 3&gt; arr { x, y, z };
+    
+    arr[1].get() = 5; // modify the object in array element 1
+
+    std::cout &lt;&lt; arr[1] &lt;&lt; y &lt;&lt; '\n'; // show that we modified arr[1] and y, prints 55
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b12">这个示例输出：</p>
+<pre>55
+</pre>
+<p data-tx-id="b13">注意，我们必须使用 <code>arr[1].get() = 5</code>，不能使用 <code>arr[1] = 5</code>。后者有歧义，因为编译器无法判断我们是想把 <code>std::reference_wrapper&lt;int&gt;</code> 重新绑定到值 5（这本身也是不合法的），还是想改变被引用的值。使用 <code>get()</code> 可以消除歧义。</p>
+<p data-tx-id="b14">打印 <code>arr[1]</code> 时，编译器会发现无法打印 <code>std::reference_wrapper&lt;int&gt;</code>，因此会将其隐式转换为可以打印的 <code>int&amp;</code>。所以这里不需要使用 <code>get()</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both"><code>std::ref</code> 与 <code>std::cref</code></p>
+<p data-tx-id="b16">在 C++17 之前，CTAD（class template argument deduction）尚不存在，因此 class type 的所有模板实参都需要显式列出。所以，要创建 <code>std::reference_wrapper&lt;int&gt;</code>，可以采用以下任一方式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int x { 5 };
+
+    std::reference_wrapper&lt;int&gt; ref1 { x };        // C++11
+    auto ref2 { std::reference_wrapper&lt;int&gt;{ x }}; // C++11</code></pre>
+<p data-tx-id="b17">名称很长，又必须显式列出模板实参，创建许多这样的引用 wrapper 可能很麻烦。</p>
+<p data-tx-id="b18">为了简化操作，提供了 <code>std::ref()</code> 和 <code>std::cref()</code> 函数，作为创建 <code>std::reference_wrapper</code> 和 <code>const std::reference_wrapper</code> 包装对象的快捷方式。注意，这些函数可以与 <code>auto</code> 一起使用，避免显式指定模板实参。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int x { 5 };
+    auto ref { std::ref(x) };   // C++11, deduces to std::reference_wrapper&lt;int&gt;
+    auto cref { std::cref(x) }; // C++11, deduces to std::reference_wrapper&lt;const int&gt;</code></pre>
+<p data-tx-id="b19">当然，现在 C++17 有了 CTAD，也可以这样做：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::reference_wrapper ref1 { x };        // C++17
+    auto ref2 { std::reference_wrapper{ x }}; // C++17</code></pre>
+<p data-tx-id="b20">但由于 <code>std::ref()</code> 和 <code>std::cref()</code> 输入起来更短，它们仍被广泛用于创建 <code>std::reference_wrapper</code> 对象。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdarray-and-enumerations.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b21">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b22"><span class="nav-button-lesson-number">17.6</span>std::array 与 enumeration</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__stdarray-of-class-types-and-brace-elision.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b24">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b25"><span class="nav-button-lesson-number">17.4</span>Class type 的 std::array 与 brace elision</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

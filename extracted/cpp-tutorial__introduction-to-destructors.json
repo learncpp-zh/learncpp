@@ -1,0 +1,306 @@
+{
+  "filename": "cpp-tutorial__introduction-to-destructors.html",
+  "title": "15.4 — Introduction to destructors",
+  "word_count": 905,
+  "block_count": 37,
+  "translated_blocks": 37,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 5,
+      "en_text": "15.4 — Introduction to destructors",
+      "en_html": "15.4 — Introduction to destructors",
+      "zh_html": "15.4 — 析构函数简介"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The cleanup problem",
+      "en_html": "The cleanup problem",
+      "zh_html": "清理问题"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 51,
+      "en_text": "Let’s say that you are writing a program that needs to send some data over a network.  However, establishing a connection to the server is expensive, so you want to collect a bunch of data and then send it all at once.  Such a class might be structured like this:",
+      "en_html": "Let’s say that you are writing a program that needs to send some data over a network.  However, establishing a connection to the server is expensive, so you want to collect a bunch of data and then send it all at once.  Such a class might be structured like this:",
+      "zh_html": "假设你正在编写一个需要通过网络发送数据的程序。但是，建立服务器连接的开销很高，因此你想先收集一批数据，再一次性发送。这样的 class 可能有如下结构："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 79,
+      "en_text": "However, this NetworkData has a potential issue.  It relies on sendData() being explicitly called before the program is shut down.  If the user of NetworkData forgets to do this, the data will not be sent to the server, and will be lost when the program exits.  Now, you might say, “well, it’s not hard to remember to do this!”, and in this particular case, you’d be right.  But consider a slightly more complex example, like this function:",
+      "en_html": "However, this <code>NetworkData</code> has a potential issue.  It relies on <code>sendData()</code> being explicitly called before the program is shut down.  If the user of <code>NetworkData</code> forgets to do this, the data will not be sent to the server, and will be lost when the program exits.  Now, you might say, “well, it’s not hard to remember to do this!”, and in this particular case, you’d be right.  But consider a slightly more complex example, like this function:",
+      "zh_html": "但是，这个 <code>NetworkData</code> 存在一个潜在问题：它依赖于在程序关闭前显式调用 <code>sendData()</code>。如果 <code>NetworkData</code> 的使用者忘记这么做，数据就不会发送到服务器，并会在程序退出时丢失。你可能会说：“记住这件事并不难！”在这个特定例子中确实如此。但考虑一个稍微复杂一点的例子，比如这个函数："
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 43,
+      "en_text": "In this case, if someCondition is true , then the function will return early, and sendData() will not be called.  This is an easier mistake to make, because the sendData() call is present, the program just isn’t pathing to it in all cases.",
+      "en_html": "In this case, if <code>someCondition</code> is <code>true</code>, then the function will return early, and <code>sendData()</code> will not be called.  This is an easier mistake to make, because the <code>sendData()</code> call is present, the program just isn’t pathing to it in all cases.",
+      "zh_html": "在这种情况下，如果 <code>someCondition</code> 为 <code>true</code>，函数就会提前返回，而 <code>sendData()</code> 不会被调用。这种错误更容易发生，因为调用 <code>sendData()</code> 的代码确实存在，只是程序并非在所有情况下都能执行到那里。"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 139,
+      "en_text": "To generalize this issue, classes that use a resource (most often memory, but sometimes files, databases, network connections, etc…) often need to be explicitly sent or closed before the class object using them is destroyed.  In other cases, we may want to do some record-keeping prior to the destruction of the object, such as writing information to a log file, or sending a piece of telemetry to a server.  The term “clean up” is often used to refer to any set of tasks that a class must perform before an object of the class is destroyed in order to behave as expected.  If we have to rely on the user of such a class to ensure that the function that performs clean up is called prior to the object being destroyed, we are likely to run into errors somewhere.",
+      "en_html": "To generalize this issue, classes that use a resource (most often memory, but sometimes files, databases, network connections, etc…) often need to be explicitly sent or closed before the class object using them is destroyed.  In other cases, we may want to do some record-keeping prior to the destruction of the object, such as writing information to a log file, or sending a piece of telemetry to a server.  The term “clean up” is often used to refer to any set of tasks that a class must perform before an object of the class is destroyed in order to behave as expected.  If we have to rely on the user of such a class to ensure that the function that performs clean up is called prior to the object being destroyed, we are likely to run into errors somewhere.",
+      "zh_html": "更一般地说，使用资源（最常见的是内存，有时也可能是文件、数据库、网络连接等）的 class，通常需要在使用资源的 class 对象销毁之前显式发送数据或关闭资源。在其他情况下，我们可能希望在对象销毁前记录一些信息，例如写入日志文件，或向服务器发送遥测数据。为了使 class 按预期运行，在其对象销毁之前必须执行的所有任务通常称为“清理”。如果必须依靠 class 的使用者确保在对象销毁前调用清理函数，我们很可能会在某处出错。"
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 34,
+      "en_text": "But why are we even requiring the user to ensure this?  If the object is being destroyed, then we know that cleanup needs to be performed at that point.  Should that cleanup happen automatically?",
+      "en_html": "But why are we even requiring the user to ensure this?  If the object is being destroyed, then we know that cleanup needs to be performed at that point.  Should that cleanup happen automatically?",
+      "zh_html": "但为什么一定要让使用者来保证这一点呢？如果对象即将销毁，我们就知道此时需要执行清理。那么清理不应该自动进行吗？"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Destructors to the rescue",
+      "en_html": "Destructors to the rescue",
+      "zh_html": "析构函数来解决问题"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 53,
+      "en_text": "In lesson 14.9 -- Introduction to constructors we covered constructors, which are special member functions that are called when an object of a non-aggregate class type is created.  Constructors are used to initialize members variables, and do any other set up tasks required to ensure objects of the class are ready for use.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__introduction-to-constructors.html\">14.9 -- Introduction to constructors</a> we covered constructors, which are special member functions that are called when an object of a non-aggregate class type is created.  Constructors are used to initialize members variables, and do any other set up tasks required to ensure objects of the class are ready for use.",
+      "zh_html": "在 <a href=\"cpp-tutorial__introduction-to-constructors.html\">14.9 — 构造函数简介</a> 中，我们介绍了构造函数：创建 non-aggregate class type 的对象时调用的特殊成员函数。构造函数用于初始化成员变量，并执行确保 class 对象可以使用所需的其他准备工作。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 50,
+      "en_text": "Analogously, classes have another type of special member function that is called automatically when an object of a non-aggregate class type is destroyed.  This function is called a destructor .  Destructors are designed to allow a class to do any necessary clean up before an object of the class is destroyed.",
+      "en_html": "Analogously, classes have another type of special member function that is called automatically when an object of a non-aggregate class type is destroyed.  This function is called a <strong>destructor</strong>.  Destructors are designed to allow a class to do any necessary clean up before an object of the class is destroyed.",
+      "zh_html": "类似地，class 还有另一种特殊的成员函数，它会在 non-aggregate class type 的对象销毁时自动调用。这个函数称为 <strong>析构函数</strong>（析构函数）。析构函数的用途是让 class 在其对象销毁之前执行必要的清理工作。"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Destructor naming",
+      "en_html": "Destructor naming",
+      "zh_html": "析构函数命名"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Like constructors, destructors have specific naming rules:",
+      "en_html": "Like constructors, destructors have specific naming rules:",
+      "zh_html": "与构造函数一样，析构函数也有特定的命名规则："
+    },
+    {
+      "id": "b12",
+      "tag": "li",
+      "words": 14,
+      "en_text": "The destructor must have the same name as the class, preceded by a tilde (~).",
+      "en_html": "The destructor must have the same name as the class, preceded by a tilde (~).\n",
+      "zh_html": "析构函数必须与 class 同名，并在名称前加波浪号（~）。"
+    },
+    {
+      "id": "b13",
+      "tag": "li",
+      "words": 6,
+      "en_text": "The destructor can not take arguments.",
+      "en_html": "The destructor can not take arguments.\n",
+      "zh_html": "析构函数不能接收实参。"
+    },
+    {
+      "id": "b14",
+      "tag": "li",
+      "words": 6,
+      "en_text": "The destructor has no return type.",
+      "en_html": "The destructor has no return type.\n",
+      "zh_html": "析构函数没有返回类型。"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 8,
+      "en_text": "A class can only have a single destructor.",
+      "en_html": "A class can only have a single destructor.",
+      "zh_html": "一个 class 只能有一个析构函数。"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 36,
+      "en_text": "Generally you should not call a destructor explicitly (as it will be called automatically when the object is destroyed), since there are rarely cases where you’d want to clean up an object more than once.",
+      "en_html": "Generally you should not call a destructor explicitly (as it will be called automatically when the object is destroyed), since there are rarely cases where you’d want to clean up an object more than once.",
+      "zh_html": "通常不应显式调用析构函数（因为 object 销毁时它会自动调用），毕竟很少有情况需要对一个对象清理多次。"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 18,
+      "en_text": "Destructors may safely call other member functions since the object isn’t destroyed until after the destructor executes.",
+      "en_html": "Destructors may safely call other member functions since the object isn’t destroyed until after the destructor executes.",
+      "zh_html": "析构函数可以安全地调用其他成员函数，因为对象要到析构函数执行完毕后才会销毁。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 3,
+      "en_text": "A destructor example",
+      "en_html": "A destructor example",
+      "zh_html": "析构函数示例"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 6,
+      "en_text": "This program produces the following result:",
+      "en_html": "This program produces the following result:",
+      "zh_html": "这个程序输出："
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 45,
+      "en_text": "Note that when each Simple object is destroyed, the destructor is called, which prints a message.  “Destructing Simple 1” is printed after “Destructing Simple 2” because simple2 was destroyed before the end of the function, whereas simple1 was not destroyed until the end of main() .",
+      "en_html": "Note that when each <code>Simple</code> object is destroyed, the destructor is called, which prints a message.  “Destructing Simple 1” is printed after “Destructing Simple 2” because <code>simple2</code> was destroyed before the end of the function, whereas <code>simple1</code> was not destroyed until the end of <code>main()</code>.",
+      "zh_html": "注意，每个 <code>Simple</code> 对象销毁时都会调用析构函数，打印一条消息。“Destructing Simple 1” 在 “Destructing Simple 2” 之后打印，是因为 <code>simple2</code> 在函数结束之前就被销毁，而 <code>simple1</code> 要到 <code>main()</code> 结束时才销毁。"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 21,
+      "en_text": "Remember that static variables (including global variables and static local variables) are constructed at program startup and destroyed at program shutdown.",
+      "en_html": "Remember that static variables (including global variables and static local variables) are constructed at program startup and destroyed at program shutdown.",
+      "zh_html": "请记住，静态变量（包括全局 variable 和 static 局部 variable）在程序启动时构造，并在程序关闭时销毁。"
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Improving the NetworkData program",
+      "en_html": "Improving the NetworkData program",
+      "zh_html": "改进 NetworkData 程序"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 29,
+      "en_text": "Back to our example at the top of the lesson, we can remove the need for the user to explicitly call sendData() by having a destructor call that function:",
+      "en_html": "Back to our example at the top of the lesson, we can remove the need for the user to explicitly call <code>sendData()</code> by having a destructor call that function:",
+      "zh_html": "回到本节开头的例子，我们可以让析构函数调用 <code>sendData()</code>，从而无需使用者显式调用该函数："
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 35,
+      "en_text": "With such a destructor, our NetworkData object will always send whatever data it has before the object is destroyed!  The cleanup happens automatically, which means less chance for errors, and less things to think about.",
+      "en_html": "With such a destructor, our <code>NetworkData</code> object will always send whatever data it has before the object is destroyed!  The cleanup happens automatically, which means less chance for errors, and less things to think about.",
+      "zh_html": "有了这样的析构函数，我们的 <code>NetworkData</code> 对象就总会在销毁前发送其已有数据！清理会自动进行，这意味着出错的机会更少，也少了一件需要操心的事。"
+    },
+    {
+      "id": "b25",
+      "tag": "p",
+      "words": 3,
+      "en_text": "An implicit destructor",
+      "en_html": "An implicit destructor",
+      "zh_html": "隐式析构函数"
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 34,
+      "en_text": "If a non-aggregate class type object has no user-declared destructor, the compiler will generate a destructor with an empty body.  This destructor is called an implicit destructor, and it is effectively just a placeholder.",
+      "en_html": "If a non-aggregate class type object has no user-declared destructor, the compiler will generate a destructor with an empty body.  This destructor is called an implicit destructor, and it is effectively just a placeholder.",
+      "zh_html": "如果 non-aggregate class type 的对象没有用户声明的析构函数，编译器会生成一个函数体为空的析构函数。它称为隐式析构函数，实际上只是一个占位函数。"
+    },
+    {
+      "id": "b27",
+      "tag": "p",
+      "words": 33,
+      "en_text": "If your class does not need to do any cleanup on destruction, it’s fine to not define a destructor at all, and let the compiler generate an implicit destructor for your class.",
+      "en_html": "If your class does not need to do any cleanup on destruction, it’s fine to not define a destructor at all, and let the compiler generate an implicit destructor for your class.",
+      "zh_html": "如果你的 class 在销毁时不需要进行任何清理，可以完全不定义析构函数，让编译器为它生成隐式析构函数。"
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 7,
+      "en_text": "A warning about the std::exit() function",
+      "en_html": "A warning about the <code>std::exit()</code> function",
+      "zh_html": "关于 <code>std::exit()</code> 函数的警告"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 66,
+      "en_text": "In lesson 8.12 -- Halts (exiting your program early) , we discussed the std::exit() function, can be used to terminate your program immediately.  When the program is terminated immediately, the program just ends.  Local variables are not destroyed first, and because of this, no destructors will be called.  Be wary if you’re relying on your destructors to do necessary cleanup work in such a case.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__halts-exiting-your-program-early.html\">8.12 -- Halts (exiting your program early)</a>, we discussed the <code>std::exit()</code> function, can be used to terminate your program immediately.  When the program is terminated immediately, the program just ends.  Local variables are not destroyed first, and because of this, no destructors will be called.  Be wary if you’re relying on your destructors to do necessary cleanup work in such a case.",
+      "zh_html": "在 <a href=\"cpp-tutorial__halts-exiting-your-program-early.html\">8.12 — 停止执行（提前退出程序）</a> 一节中，我们讨论了可以立即终止程序的 <code>std::exit()</code> 函数。程序立即终止时会直接结束，不会先销毁局部变量，因此也不会调用其析构函数。如果依赖析构函数执行必要的清理工作，遇到这种情况时要格外小心。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 3,
+      "en_text": "For advanced readers",
+      "en_html": "For advanced readers",
+      "zh_html": "进阶阅读"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 36,
+      "en_text": "Unhandled exceptions will also cause the program to terminate, and may not unwind the stack before doing so.  If stack unwinding does not happen, destructors will not be called prior to the termination of the program.",
+      "en_html": "Unhandled exceptions will also cause the program to terminate, and may not unwind the stack before doing so.  If stack unwinding does not happen, destructors will not be called prior to the termination of the program.\n",
+      "zh_html": "未处理的异常也会导致程序终止，并且终止前不一定会展开 stack。如果没有发生 stack unwinding，程序终止前就不会调用析构函数。"
+    },
+    {
+      "id": "b32",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b33",
+      "tag": "div",
+      "words": 7,
+      "en_text": "15.5 Class templates with member functions",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">15.5</span>Class templates with member functions\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">15.5</span>带成员函数的 class template"
+    },
+    {
+      "id": "b34",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b35",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b36",
+      "tag": "div",
+      "words": 6,
+      "en_text": "15.3 Nested types (member types)",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">15.3</span>Nested types (member types)\n      ",
+      "zh_html": "<span class=\"nav-button-lesson-number\">15.3</span>嵌套类型（成员类型）"
+    }
+  ]
+}

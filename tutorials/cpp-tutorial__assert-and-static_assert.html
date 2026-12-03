@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>9.6 — assert 与 static_assert - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/assert-and-static_assert/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">9.6 — assert 与 static_assert</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在接受参数的函数中，调用方可能传入语法有效但语义上没有意义的实参。例如，在上一课（<a href="cpp-tutorial__detecting-and-handling-errors.html">9.4 — 错误的检测与处理</a>）中，我们展示了以下示例函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printDivision(int x, int y)
+{
+    if (y != 0)
+        std::cout &lt;&lt; static_cast&lt;double&gt;(x) / y;
+    else
+        std::cerr &lt;&lt; "Error: Could not divide by zero\n";
+}</code></pre>
+<p data-tx-id="b2">这个函数显式检查 <code>y</code> 是否为 <code>0</code>，因为除以零是语义错误，执行时会使程序崩溃。</p>
+<p data-tx-id="b3">上一课讨论了处理此类问题的几种方法，包括终止程序或跳过有问题的语句。</p>
+<p data-tx-id="b4">不过，这两种选择都有问题。如果程序因错误而跳过语句，实质上就是静默失败。尤其是在编写和调试程序时，静默失败很糟糕，因为它会掩盖真正的问题。即使打印错误信息，该信息也可能淹没在程序的其他输出中，而且可能很难看出错误信息是在哪里产生的，或触发错误信息的条件是如何出现的。有些函数可能被调用数十次或数百次，如果只有其中一次出现问题，就很难知道是哪一次。</p>
+<p data-tx-id="b5">如果程序通过 <code>std::exit</code> 终止，我们就失去了调用栈和可能帮助定位问题的调试信息。在这种情况下，<code>std::abort</code> 是更好的选择，因为开发人员通常可以选择在程序中止的位置开始调试。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">前置条件、不变量和后置条件</p>
+<p data-tx-id="b7">在编程中，<strong>前置条件（precondition）</strong>是指在某段代码（通常是函数体）执行之前必须为真的条件。在前面的例子中，检查 <code>y != 0</code> 就是一个前置条件，它确保在除以 <code>y</code> 之前，<code>y</code> 的值不为零。</p>
+<p data-tx-id="b8">函数的前置条件最好放在函数顶部；如果不满足前置条件，就使用提前返回回到调用方。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printDivision(int x, int y)
+{
+    if (y == 0) // handle 
+    {
+        std::cerr &lt;&lt; "Error: Could not divide by zero\n";
+        return; // bounce the user back to the caller
+    }
+
+    // We now know that y != 0
+    std::cout &lt;&lt; static_cast&lt;double&gt;(x) / y;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b9">选读</p>
+<p data-tx-id="b10">这有时被称为“门卫模式”（bouncer pattern），因为一旦检测到错误，你就会立即被挡出函数。</p>
+<p data-tx-id="b11">门卫模式有两个主要好处：</p>
+<ol start="1">
+<li data-tx-id="b12">所有测试条件都位于前面，并且测试条件和处理错误的代码放在一起。</li>
+<li data-tx-id="b13">代码嵌套更少。</li>
+</ol>
+<p data-tx-id="b14">下面是不使用门卫模式的版本：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printDivision(int x, int y)
+{
+    if (y != 0)
+    {
+        std::cout &lt;&lt; static_cast&lt;double&gt;(x) / y;
+    }
+    else
+    {
+        std::cerr &lt;&lt; "Error: Could not divide by zero\n";
+        return; // bounce the user back to the caller
+    }
+}</code></pre>
+<p data-tx-id="b15">这个版本更差，因为测试条件和处理错误的代码相隔更远，而且嵌套更多。</p></div>
+<p data-tx-id="b16"><strong>不变量（invariant）</strong>是在某段代码执行期间必须为真的条件。这经常用于循环：只有不变量为真，循环体才会执行。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b17">进阶阅读</p>
+<p data-tx-id="b18">我们在第 <a href="cpp-tutorial__introduction-to-classes.html">14.2 课——class 简介</a> 中讨论一种称为“class invariant”的常见不变量。</p></div>
+<p data-tx-id="b19">类似地，<strong>后置条件（postcondition）</strong>是某段代码执行之后必须为真的条件。我们的函数没有后置条件。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-1" style="clear: both">断言</p>
+<p data-tx-id="b21">使用条件语句检测无效参数（或验证其他假设），然后打印错误信息并终止程序，是一种非常常见的问题检测方法，因此 C++ 提供了一个简便方式来完成它。</p>
+<p data-tx-id="b22"><strong>断言（assertion）</strong>是一个表达式，除非程序中存在 bug，否则它应当为真。如果表达式求值为 <code>true</code>，断言语句什么也不做。如果条件表达式求值为 <code>false</code>，程序会显示错误信息并通过 <code>std::abort</code> 终止。该错误信息通常包含未通过的表达式文本，以及代码文件名和断言所在行号。这样不仅很容易知道问题是什么，还能知道问题出现在代码的哪个位置，对调试大有帮助。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b23">核心洞见（Key insight）</p>
+<p data-tx-id="b24">assert 用于在开发和调试时检测错误。</p>
+<p data-tx-id="b25">当断言求值为 false 时，程序会立即停止。这让你有机会使用调试工具检查程序状态，确定断言失败的原因。然后可以逆向追踪，快速找到并修复问题。</p>
+<p data-tx-id="b26">如果没有断言检测错误并使程序失败，这类错误很可能导致程序稍后出现故障。此时可能很难确定问题发生的位置或真正的根本原因。</p></div>
+<p data-tx-id="b27">在 C++ 中，运行时断言通过 <strong>assert</strong> 预处理宏实现，该宏位于 &lt;cassert&gt; 头文件中。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // for assert()
+#include &lt;cmath&gt; // for std::sqrt
+#include &lt;iostream&gt;
+
+double calculateTimeUntilObjectHitsGround(double initialHeight, double gravity)
+{
+  assert(gravity &gt; 0.0); // The object won't reach the ground unless there is positive gravity.
+ 
+  if (initialHeight &lt;= 0.0)
+  {
+    // The object is already on the ground. Or buried.
+    return 0.0;
+  }
+ 
+  return std::sqrt((2.0 * initialHeight) / gravity);
+}
+
+int main()
+{
+  std::cout &lt;&lt; "Took " &lt;&lt; calculateTimeUntilObjectHitsGround(100.0, -9.8) &lt;&lt; " second(s)\n";
+
+  return 0;
+}</code></pre>
+<p data-tx-id="b28">当程序调用 <code>calculateTimeUntilObjectHitsGround(100.0, -9.8)</code> 时，<code>assert(gravity &gt; 0.0)</code> 求值为 <code>false</code>，从而触发 assert。这会打印类似以下的消息：</p>
+<pre>dropsimulator: src/main.cpp:6: double calculateTimeUntilObjectHitsGround(double, double): Assertion 'gravity &gt; 0.0' failed.
+</pre>
+<p data-tx-id="b29">实际消息因使用的编译器而异。</p>
+<p data-tx-id="b30">虽然 assert 最常用于验证函数参数，但也可以在任何需要验证某个条件为真的地方使用。</p>
+<p data-tx-id="b31">尽管之前我们建议避免使用预处理宏，但 assert 是少数被认为可以使用的预处理宏之一。我们鼓励你在代码中广泛使用 assert 语句。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b32">核心洞见（Key insight）</p>
+<p data-tx-id="b33">assert 比注释更好，因为它既记录条件，也强制执行条件。代码更改后如果没有更新注释，注释可能会过时。过时的 assert 则属于代码正确性问题，因此开发人员不太可能放任不管。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b34" id="sec-2" style="clear: both">让 assert 语句更具描述性</p>
+<p data-tx-id="b35">有时 assert 表达式的描述性不强。考虑下面的语句：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">assert(found);</code></pre>
+<p data-tx-id="b36">如果触发这个 assert，它会显示：</p>
+<pre>Assertion failed: found, file C:\\VCProjects\\Test.cpp, line 34
+</pre>
+<p data-tx-id="b37">这到底是什么意思？显然 <code>found</code> 是 <code>false</code>（因为 assert 被触发了），但没有找到什么？你必须查看代码才能确定。</p>
+<p data-tx-id="b38">幸运的是，有一个小技巧可以让 assert 语句更具描述性：只需使用逻辑 AND 连接一个 string 字面量：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">assert(found &amp;&amp; "Car could not be found in database");</code></pre>
+<p data-tx-id="b39">其原理是：string 字面量总是求值为布尔值 <code>true</code>。因此，如果 <code>found</code> 是 <code>false</code>，<code>false &amp;&amp; true</code> 就是 <code>false</code>；如果 <code>found</code> 是 <code>true</code>，<code>true &amp;&amp; true</code> 就是 <code>true</code>。因此，用逻辑 AND 连接 string 字面量不会影响 assert 的求值结果。</p>
+<p data-tx-id="b40">然而，触发 assert 时，string 字面量会包含在断言消息中：</p>
+<pre>Assertion failed: found &amp;&amp; "Car could not be found in database", file C:\\VCProjects\\Test.cpp, line 34
+</pre>
+<p data-tx-id="b41">这样你就能获得更多关于问题的上下文。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-3" style="clear: both">用断言标记未实现的功能</p>
+<p data-tx-id="b43">断言有时也用于记录那些在程序员编写代码时因为暂不需要而未实现的情况：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">assert(moved &amp;&amp; "Need to handle case where student was just moved to another classroom");</code></pre>
+<p data-tx-id="b44">这样，如果开发人员遇到需要处理这种情况的场景，代码会失败并给出有用的错误信息，程序员随后就可以决定如何实现该情况。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b45" id="sec-4" style="clear: both">NDEBUG</p>
+<p data-tx-id="b46">每次检查 assert 条件时，<code>assert</code> 宏都会产生少量性能开销。此外，理想情况下生产代码不应触发 assert（因为代码应该已经经过充分测试）。因此，大多数开发人员希望 assert 仅在 debug 构建中生效。C++ 提供了内置方法来关闭生产代码中的 assert：如果定义了预处理宏 <code>NDEBUG</code>，assert 宏就会被禁用。</p>
+<p data-tx-id="b47">大多数 IDE 默认会在 release 配置的项目设置中定义 <code>NDEBUG</code>。例如，在 Visual Studio 中，项目级别设置了以下预处理器定义：<code>WIN32;NDEBUG;_CONSOLE</code>。如果使用 Visual Studio 并希望 assert 在 release 构建中触发，需要从该设置中移除 <code>NDEBUG</code>。</p>
+<p data-tx-id="b48">如果使用的 IDE 或构建系统不会在 release 配置中自动定义 <code>NDEBUG</code>，则需要在项目或编译设置中手动添加。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b49">小贴士（Tip）</p>
+<p data-tx-id="b50">出于测试目的，可以在指定的 translation unit 中启用或禁用 assert。为此，在所有 #include <strong>之前</strong>单独放置一行：<code>#define NDEBUG</code>（禁用 assert）或 <code>#undef NDEBUG</code>（启用 assert）。确保行末没有分号。</p>
+<p data-tx-id="b51">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#define NDEBUG // disable asserts (must be placed before any #includes)
+#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    assert(false); // won't trigger since asserts have been disabled in this translation unit
+    std::cout &lt;&lt; "Hello, world!\n";
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b52" id="sec-5" style="clear: both"><a name="static_assert"></a>static_assert <a href="#static_assert"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b53">C++ 还有另一种称为 <code>static_assert</code> 的断言。<strong>static_assert</strong> 是在编译时而不是运行时检查的断言；<code>static_assert</code> 失败会导致编译错误。与在 <cassert> 头文件中声明的 assert 不同，static_assert 是关键字，因此使用时不需要包含任何头文件。</cassert></p>
+<p data-tx-id="b54"><code>static_assert</code> 的形式如下：</p>
+<pre>static_assert(condition, diagnostic_message)
+</pre>
+<p data-tx-id="b55">如果条件不为真，则会打印诊断消息。下面是使用 static_assert 确保类型具有特定大小的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">static_assert(sizeof(long) == 8, "long must be 8 bytes");
+static_assert(sizeof(int) &gt;= 4, "int must be at least 4 bytes");
+
+int main()
+{
+	return 0;
+}</code></pre>
+<p data-tx-id="b56">在作者的机器上编译时，编译器报错：</p>
+<pre>1&gt;c:\consoleapplication1\main.cpp(19): error C2338: long must be 8 bytes
+</pre>
+<p data-tx-id="b57">关于 <code>static_assert</code> 的几点有用说明：</p>
+<ul>
+<li data-tx-id="b58">由于 <code>static_assert</code> 由编译器求值，因此条件必须是常量表达式。</li>
+<li data-tx-id="b59"><code>static_assert</code> 可以放在代码文件中的任何位置（甚至在全局 namespace 中）。</li>
+<li data-tx-id="b60"><code>static_assert</code> 不会在 release 构建中被禁用（普通的 <code>assert</code> 则会）。</li>
+<li data-tx-id="b61">由于由编译器进行求值，<code>static_assert</code> 没有运行时开销。</li>
+</ul>
+<p data-tx-id="b62">在 C++17 之前，必须将诊断消息作为第二个参数提供。从 C++17 开始，诊断消息是可选的。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b63">最佳实践（Best practice）</p>
+<p data-tx-id="b64">只要可能，优先使用 <code>static_assert</code> 而不是 <code>assert()</code>。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b65" id="sec-6" style="clear: both">断言与错误处理</p>
+<p data-tx-id="b66">断言和错误处理足够相似，容易让人混淆它们的用途，因此我们来澄清一下。</p>
+<p data-tx-id="b67">断言通过记录不应发生的事情所依据的假设，在开发期间检测<em>编程错误</em>。如果这些事情确实发生，那就是程序员的责任。断言不允许从错误中恢复（毕竟，如果某事不应发生，就没有必要从中恢复）。由于 assert 通常在 release 构建中被编译掉，你可以大量使用它们而不必担心性能，因此几乎没有理由不广泛使用。</p>
+<p data-tx-id="b68">错误处理用于在 release 构建中妥善处理可能发生的情况，无论这些情况多么罕见。这些可能是可恢复的问题（程序可以继续运行），也可能是不可恢复的问题（程序必须关闭，但我们至少可以显示友好的错误消息并确保一切都被正确清理）。错误检测和处理既有运行时性能成本，也有开发时间成本。</p>
+<p data-tx-id="b69">有些情况下，我们不太容易判断该怎么做。考虑这样一个函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double getInverse(double x)
+{
+    return 1.0 / x;
+}</code></pre>
+<p data-tx-id="b70">如果 <code>x</code> 为 <code>0.0</code>，这个函数就会出错，我们需要防范这种情况。应该使用 assert 还是错误处理？最好的答案可能是“两者都用”。</p>
+<p data-tx-id="b71">调试期间，如果调用此函数时 <code>x</code> 为 <code>0.0</code>，就表明代码某处存在 bug，我们希望立即知道。因此使用 assert 肯定是合适的。</p>
+<p data-tx-id="b72">但这种情况也确实可能发生在 release 构建中（例如沿着某条我们没有测试到的隐蔽路径）。如果 assert 被编译掉，而我们又没有进行错误处理，函数就会返回意外结果并出现异常。此时，检测并处理这种情况可能更好。</p>
+<p data-tx-id="b73">最终的函数可能如下所示：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double getInverse(double x)
+{
+    assert(x != 0.0);
+    if (x == 0.0)
+       // handle error somehow (e.g. throw an exception)
+
+    return 1.0 / x;
+}</code></pre>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b74">小贴士（Tip）</p>
+<p data-tx-id="b75">基于上述讨论，我们建议：</p>
+<ul>
+<li data-tx-id="b76">使用断言检测编程错误、错误假设或正确代码中不应发生的条件。修复这些问题是程序员的责任，因此我们希望尽早发现它们。</li>
+<li data-tx-id="b77">对于程序正常运行期间预期会出现的问题，使用错误处理。</li>
+<li data-tx-id="b78">对于不应发生、但发生时希望程序能够妥善失败的情况，两者都使用。</li>
+</ul>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b79" id="sec-7" style="clear: both">assert 的一些限制和注意事项</p>
+<p data-tx-id="b80">assert 存在一些陷阱和限制。首先，assert 本身可能写错。如果发生这种情况，assert 要么在没有错误时报告错误，要么在有 bug 时未能报告。</p>
+<p data-tx-id="b81">其次，<code>assert()</code> 表达式不应有副作用，因为定义 <code>NDEBUG</code> 后不会对 assert 表达式求值（因此副作用也不会发生）。否则，在 debug 配置下测试的内容将与 release 配置不同（假设发布时定义了 NDEBUG）。</p>
+<p data-tx-id="b82">还要注意，<code>abort()</code> 函数会立即终止程序，没有机会进行任何进一步的清理（例如关闭文件或数据库）。因此，只应在程序意外终止不太可能造成数据损坏的情况下使用 assert。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-9-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b83">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b84"><span class="nav-button-lesson-number">9.x</span>第 9 章总结与测验</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__stdcin-and-handling-invalid-input.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b86">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b87"><span class="nav-button-lesson-number">9.5</span>std::cin 与无效输入的处理</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

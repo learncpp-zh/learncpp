@@ -1,0 +1,150 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">7.6 — Internal linkage</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">In lesson <a href="cpp-tutorial__local-variables.html">7.3 -- Local variables</a>, we said, “An identifier’s linkage determines whether other declarations of that name refer to the same object or not”, and we discussed how local variables have <code>no linkage</code>.</p>
+<p data-tx-id="b2">Global variables and function identifiers can have either <code>internal linkage</code> or <code>external linkage</code>.  We’ll cover the internal linkage case in this lesson, and the external linkage case in lesson <a href="cpp-tutorial__external-linkage-and-variable-forward-declarations.html">7.7 -- External linkage and variable forward declarations</a>.</p>
+<p data-tx-id="b3">An identifier with <strong>internal linkage</strong> can be seen and used within a single translation unit, but it is not accessible from other translation units.  This means that if two source files have identically named identifiers with internal linkage, those identifiers will be treated as independent (and do not result in an ODR violation for having duplicate definitions).</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b4">Key insight</p>
+<p data-tx-id="b5">Identifiers with internal linkage may not be visible to the linker at all.  Alternatively, they may be visible to the linker, but marked for use in a specific translation unit only.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b6">Related content</p>
+<p data-tx-id="b7">We cover translation units in lesson <a href="cpp-tutorial__introduction-to-the-preprocessor.html">2.10 -- Introduction to the preprocessor</a>.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b8" style="clear: both">Global variables with internal linkage</p>
+<p data-tx-id="b9">Global variables with internal linkage are sometimes called <strong>internal variables</strong>.  </p>
+<p data-tx-id="b10">To make a non-constant global variable internal, we use the <code>static</code> keyword.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+static int g_x{}; // non-constant globals have external linkage by default, but can be given internal linkage via the static keyword
+
+const int g_y{ 1 }; // const globals have internal linkage by default
+constexpr int g_z{ 2 }; // constexpr globals have internal linkage by default
+
+int main()
+{
+    std::cout &lt;&lt; g_x &lt;&lt; ' ' &lt;&lt; g_y &lt;&lt; ' ' &lt;&lt; g_z &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">Const and constexpr global variables have internal linkage by default (and thus don’t need the <code>static</code> keyword -- if it is used, it will be ignored).</p>
+<p data-tx-id="b12">Here’s an example of multiple files using internal variables:</p>
+<p data-tx-id="b13">a.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">[[maybe_unused]] constexpr int g_x { 2 }; // this internal g_x is only accessible within a.cpp</code></pre>
+<p data-tx-id="b14">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+static int g_x { 3 }; // this separate internal g_x is only accessible within main.cpp
+
+int main()
+{
+    std::cout &lt;&lt; g_x &lt;&lt; '\n'; // uses main.cpp's g_x, prints 3
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b15">This program prints:</p>
+<pre>3
+</pre>
+<p data-tx-id="b16">Because <code>g_x</code> is internal to each file, <code>main.cpp</code> has no idea that <code>a.cpp</code> also has a variable named <code>g_x</code> (and vice versa).</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b17">For advanced readers</p>
+<p data-tx-id="b18">The use of the <code>static</code> keyword above is an example of a <strong>storage class specifier</strong>, which sets both the name’s linkage and its storage duration.  The most commonly used <code>storage class specifiers</code> are <code>static</code>, <code>extern</code>, and <code>mutable</code>.  The term <code>storage class specifier</code> is mostly used in technical documentations.
+</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b19">For advanced readers</p>
+<p data-tx-id="b20">The C++11 standard (appendix C) provides the rationale for why const variables have internal linkage by default: “Because const objects can be used as compile-time values in C++, this feature urges programmers to provide explicit initializer values for each const. This feature allows the user to put const objects in header files that are included in many compilation units.”</p>
+<p data-tx-id="b21">The designers of C++ intended two things:</p>
+<ul>
+<li data-tx-id="b22">Const objects should be usable in constant expressions.  In order to be usable in a constant expression, the compiler must have seen a definition (not a declaration) so it be evaluated at compile-time.
+</li>
+<li data-tx-id="b23">Const objects should be able to be propagated via header files.
+</li>
+</ul>
+<p data-tx-id="b24">Objects with external linkage can only be defined in a single translation unit without violating the ODR -- other translation units must access those objects via a forward declaration.  If const objects had external linkage by default, they would only be usable in constant expressions in the single translation unit containing the definition, and they could not be effectively propagated via header files, as #including the header into more than one source file would result in an ODR violation.</p>
+<p data-tx-id="b25">Objects with internal linkage can have a definition in each translation unit where they are needed without violating the ODR.  This allows const objects to be placed in a header file and #included into as many translation units as desired without violating the ODR.  And since each translation unit has a definition rather than a declaration, this ensures that those constants can be used in constant expressions within the translation unit.</p>
+<p data-tx-id="b26">Inline variables (which can have external linkage without causing ODR violations) weren’t introduced until C++17.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b27" style="clear: both">Functions with internal linkage</p>
+<p data-tx-id="b28">As noted above, function identifiers also have linkage.  Functions default to external linkage (which we’ll cover in the next lesson), but can be set to internal linkage via the <code>static</code> keyword:</p>
+<p data-tx-id="b29">add.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// This function is declared as static, and can now be used only within this file
+// Attempts to access it from another file via a function forward declaration will fail
+[[maybe_unused]] static int add(int x, int y)
+{
+    return x + y;
+}</code></pre>
+<p data-tx-id="b30">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int add(int x, int y); // forward declaration for function add
+
+int main()
+{
+    std::cout &lt;&lt; add(3, 4) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b31">This program won’t link, because function <code>add</code> is not accessible outside of <code>add.cpp</code>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b32" style="clear: both">The one-definition rule and internal linkage</p>
+<p data-tx-id="b33">In lesson <a href="cpp-tutorial__forward-declarations.html">2.7 -- Forward declarations and definitions</a>, we noted that the one-definition rule says that an object or function can’t have more than one definition, either within a file or a program.</p>
+<p data-tx-id="b34">However, it’s worth noting that internal objects (and functions) that are defined in different files are considered to be independent entities (even if their names and types are identical), so there is no violation of the one-definition rule.  Each internal object only has one definition.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b35" style="clear: both"><code>static</code> vs unnamed namespaces</p>
+<p data-tx-id="b36">In modern C++, use of the <code>static</code> keyword for giving identifiers internal linkage is falling out of favor.  Unnamed namespaces can give internal linkage to a wider range of identifiers (e.g. type identifiers), and they are better suited for giving many identifiers internal linkage.</p>
+<p data-tx-id="b37">We cover unnamed namespaces in lesson <a href="cpp-tutorial__unnamed-and-inline-namespaces.html">7.14 -- Unnamed and inline namespaces</a>.</p>
+<p class="cpp-section cpp-topline" data-tx-id="b38" style="clear: both">Why bother giving identifiers internal linkage?</p>
+<p data-tx-id="b39">There are typically two reasons to give identifiers internal linkage:</p>
+<ul>
+<li data-tx-id="b40">There is an identifier we want to make sure isn’t accessible to other files.  This could be a global variable we don’t want messed with, or a helper function we don’t want to be called.
+</li>
+<li data-tx-id="b41">To be pedantic about avoiding naming collisions.  Because identifiers with internal linkage aren’t exposed to the linker, they can only collide with names in the same translation unit, not across the entire program.
+</li>
+</ul>
+<p data-tx-id="b42">Many modern development guides recommend giving every variable and function that isn’t meant to be used from another file internal linkage.  If you have the discipline, this is a good recommendation.</p>
+<p data-tx-id="b43">For now, we’ll recommend a lighter-touch approach as a minimum: give internal linkage to any identifier that you have an explicit reason to disallow access from other files.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b44">Best practice</p>
+<p data-tx-id="b45">Give identifiers internal linkage when you have an explicit reason to disallow access from other files.</p>
+<p data-tx-id="b46">Consider giving all identifiers you don’t want accessible to other files internal linkage (use an unnamed namespace for this).
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b47" style="clear: both">Quick Summary</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Internal global variables definitions:
+static int g_x;          // defines non-initialized internal global variable (zero initialized by default)
+static int g_x{ 1 };     // defines initialized internal global variable
+
+const int g_y { 2 };     // defines initialized internal global const variable
+constexpr int g_y { 3 }; // defines initialized internal global constexpr variable
+
+// Internal function definitions:
+static int foo() {};     // defines internal function</code></pre>
+<p data-tx-id="b48">We provide a comprehensive summary in lesson <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- Scope, duration, and linkage summary</a>.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__external-linkage-and-variable-forward-declarations.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b49">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b50">
+<span class="nav-button-lesson-number">7.7</span>External linkage and variable forward declarations
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b51">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__variable-shadowing-name-hiding.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b52">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b53">
+<span class="nav-button-lesson-number">7.5</span>Variable shadowing (name hiding)
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

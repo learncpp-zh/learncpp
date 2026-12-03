@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>21.9 — 重载下标运算符 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/overloading-the-subscript-operator/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.9 — 重载下标运算符</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">在处理数组时，我们通常使用下标运算符（[]）来索引数组中的特定元素：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">myArray[0] = 7; // put the value 7 in the first element of the array</code></pre>
+<p data-tx-id="b2">然而，请看下面这个包含数组成员变量的 <code>IntList</code> 类：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class IntList
+{
+private:
+    int m_list[10]{};
+};
+
+int main()
+{
+    IntList list{};
+    // how do we access elements from m_list?
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">由于 m_list 成员变量是私有的，我们无法通过 list 变量直接访问它。这意味着我们没有办法直接读取或设置 m_list 数组中的值。那么该如何向我们的列表获取或存入元素呢？</p>
+<p data-tx-id="b4">如果不使用运算符重载，典型的做法是创建访问函数（access functions）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class IntList
+{
+private:
+    int m_list[10]{};
+
+public:
+    void setItem(int index, int value) { m_list[index] = value; }
+    int getItem(int index) const { return m_list[index]; }
+};</code></pre>
+<p data-tx-id="b5">虽然这样也能工作，但对用户并不算友好。请看下面的例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    IntList list{};
+    list.setItem(2, 3);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b6">我们究竟是在把元素 2 设为值 3，还是把元素 3 设为值 2？在不查看 <code>setItem()</code> 定义的情况下，这一点根本不够清晰。</p>
+<p data-tx-id="b7">你也可以直接返回整个列表，然后使用 operator[] 来访问元素：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class IntList
+{
+private:
+    int m_list[10]{};
+
+public:
+    int* getList() { return m_list; }
+};</code></pre>
+<p data-tx-id="b8">虽然这样同样可行，但语法上显得有些古怪：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    IntList list{};
+    list.getList()[2] = 3;
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-0" style="clear: both">重载 operator[]</p>
+<p data-tx-id="b10">不过，在这种情况下更好的解决方案是重载下标运算符（[]），以允许直接访问 m_list 的元素。下标运算符是必须作为成员函数重载的运算符之一。重载的 operator[] 函数始终接受一个形参：即用户在方括号之间放入的下标。在我们的 IntList 示例中，我们期望用户传入一个整数索引，而我们将返回一个整数值作为结果。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class IntList
+{
+private:
+    int m_list[10]{};
+
+public:
+    int&amp; operator[] (int index)
+    {
+        return m_list[index];
+    }
+};
+
+/*
+// Can also be implemented outside the class definition
+int&amp; IntList::operator[] (int index)
+{
+    return m_list[index];
+}
+*/
+
+int main()
+{
+    IntList list{};
+    list[2] = 3; // set a value
+    std::cout &lt;&lt; list[2] &lt;&lt; '\n'; // get a value
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">现在，每当我们对类的对象使用下标运算符（[]）时，编译器就会从 m_list 成员变量中返回对应的元素！这使我们能够直接读取和设置 m_list 的值。</p>
+<p data-tx-id="b12">无论从语法上还是从理解的角度来看，这都非常直观。当 <code>list[2]</code> 求值时，编译器首先检查是否存在重载的 operator[] 函数。如果存在，它就会把方括号内的值（本例中为 2）作为实参传递给该函数。</p>
+<p data-tx-id="b13">请注意，虽然你可以为该函数形参提供默认值，但实际使用不带下标的 operator[] 并不是合法语法，因此这么做毫无意义。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b14">小贴士（Tip）</p>
+<p data-tx-id="b15">C++23 新增了对多下标重载 operator[] 的支持。
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">为什么 operator[] 要返回引用</p>
+<p data-tx-id="b17">让我们仔细看看 <code>list[2] = 3</code> 是如何求值的。因为下标运算符的优先级高于赋值运算符，所以 <code>list[2]</code> 先求值。<code>list[2]</code> 调用了 operator[]，而我们将其定义为返回 <code>list.m_list[2]</code> 的引用。由于 operator[] 返回的是引用，它返回的就是实际的 <code>list.m_list[2]</code> 数组元素。部分求值后的表达式变成了 <code>list.m_list[2] = 3</code>，这就是一个非常直接的整数赋值。</p>
+<p data-tx-id="b18">在第 <a href="cpp-tutorial__value-categories-lvalues-and-rvalues.html">12.2 -- 值类别（lvalue 与 rvalue）</a> 课中，你学到过赋值语句左侧的值必须是一个 lvalue（即拥有实际内存地址的变量）。因为 operator[] 的结果可以用在赋值的左侧（例如 <code>list[2] = 3</code>），所以 operator[] 的返回值必须是一个 lvalue。事实证明，引用始终是 lvalue，因为你只能对拥有内存地址的变量取引用。因此，通过返回一个引用，编译器就能确认我们返回的是一个 lvalue。</p>
+<p data-tx-id="b19">试想一下，如果 operator[] 按值返回整数而不是按引用返回会发生什么。<code>list[2]</code> 会调用 operator[]，返回 list.m_list[2] 的<em>值</em>。例如，如果 m_list[2] 的值为 6，operator[] 就会返回值 6。那么 <code>list[2] = 3</code> 就会部分求值为 <code>6 = 3</code>，这完全讲不通！如果你尝试这样做，C++ 编译器会报错：</p>
+<pre>C:VCProjectsTest.cpp(386) : error C2106: '=' : left operand must be l-value
+</pre>
+<p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-2" style="clear: both">面向 const 对象的重载 operator[]</p>
+<p data-tx-id="b21">在上面的 IntList 示例中，operator[] 是非 const 的，我们可以将它作为 lvalue 来修改非 const 对象的状态。但是，如果我们的 IntList 对象是 const 的呢？在这种情况下，我们将无法调用非 const 版本的 operator[]，因为那样可能会允许我们修改一个 const 对象的状态。</p>
+<p data-tx-id="b22">好消息是，我们可以分别为 operator[] 定义一个非 const 版本和一个 const 版本。非 const 版本将用于非 const 对象，而 const 版本将用于 const 对象。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class IntList
+{
+private:
+    int m_list[10]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // give this class some initial state for this example
+
+public:
+    // For non-const objects: can be used for assignment
+    int&amp; operator[] (int index)
+    {
+        return m_list[index];
+    }
+
+    // For const objects: can only be used for access
+    // This function could also return by value if the type is cheap to copy
+    const int&amp; operator[] (int index) const
+    {
+        return m_list[index];
+    }
+};
+
+int main()
+{
+    IntList list{};
+    list[2] = 3; // okay: calls non-const version of operator[]
+    std::cout &lt;&lt; list[2] &lt;&lt; '\n';
+
+    const IntList clist{};
+    // clist[2] = 3; // compile error: clist[2] returns const reference, which we can't assign to
+    std::cout &lt;&lt; clist[2] &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b23" id="sec-3" style="clear: both">消除 const 与非 const 重载之间的重复代码</p>
+<p data-tx-id="b24">在上面的示例中，注意 <code>int&amp; IntList::operator[](int)</code> 和 <code>const int&amp; IntList::operator[](int) const</code> 的实现完全相同，唯一的区别是函数的返回类型。</p>
+<p data-tx-id="b25">在实现非常简单的情况下（例如只有一行代码），让两个函数使用相同的实现是完全可以的（甚至更推荐）。这点微小的代码冗余并不值得大费周章去消除。</p>
+<p data-tx-id="b26">但如果这些运算符的实现很复杂，需要很多条语句呢？例如，也许我们需要校验索引是否确实有效，这需要在两个函数中都添加许多重复的代码行。</p>
+<p data-tx-id="b27">在这种情况下，大量重复语句带来的冗余就成了一个比较棘手的问题，我们希望能够只写一份实现供两个重载共同使用。但该怎么做呢？通常我们会简单地用一个函数去调用另一个函数。但在这里这样做有点棘手：const 版本的函数不能调用非 const 版本的函数，因为那需要丢弃 const 对象的 const 限定；而虽然非 const 版本的函数可以调用 const 版本的函数，但 const 版本的函数返回的是 const 引用，而我们需要返回非 const 引用。幸运的是，有一种方法可以绕过这个限制。</p>
+<p data-tx-id="b28">首选的解决方案如下：</p>
+<ul>
+<li data-tx-id="b29">为 const 版本的函数实现完整逻辑。
+</li>
+<li data-tx-id="b30">让非 const 函数调用 const 函数，并使用 <code>const_cast</code> 移除 const 限定。
+</li>
+</ul>
+<p data-tx-id="b31">最终的解决方案大致如下所示：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;utility&gt; // for std::as_const
+
+class IntList
+{
+private:
+    int m_list[10]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // give this class some initial state for this example
+
+public:
+    int&amp; operator[] (int index)
+    {
+        // use std::as_const to get a const version of `this` (as a reference) 
+        // so we can call the const version of operator[]
+        // then const_cast to discard the const on the returned reference
+        return const_cast&lt;int&amp;&gt;(std::as_const(*this)[index]);
+    }
+
+    const int&amp; operator[] (int index) const
+    {
+        return m_list[index];
+    }
+};
+
+int main()
+{
+    IntList list{};
+    list[2] = 3; // okay: calls non-const version of operator[]
+    std::cout &lt;&lt; list[2] &lt;&lt; '\n';
+
+    const IntList clist{};
+    // clist[2] = 3; // compile error: clist[2] returns const reference, which we can't assign to
+    std::cout &lt;&lt; clist[2] &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b32">通常我们希望避免使用 <code>const_cast</code> 来移除 const，但在这个场景下它是完全可接受的。既然调用的是非 const 重载，我们就知道自己正在处理一个非 const 对象。对指向非 const 对象的 const 引用移除 const 是安全且合理的。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">进阶阅读</p>
+<p data-tx-id="b34">在 C++23 中，我们可以利用本系列教程尚未介绍的几个特性做得更好：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class IntList
+{
+private:
+    int m_list[10]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // give this class some initial state for this example
+
+public:
+    // Use an explicit object parameter (self) and auto&amp;&amp; to differentiate const vs non-const
+    auto&amp;&amp; operator[](this auto&amp;&amp; self, int index)
+    {
+        // Complex code goes here
+        return self.m_list[index];
+    }
+};
+
+int main()
+{
+    IntList list{};
+    list[2] = 3; // okay: calls non-const version of operator[]
+    std::cout &lt;&lt; list[2] &lt;&lt; '\n';
+
+    const IntList clist{};
+    // clist[2] = 3; // compile error: clist[2] returns const reference, which we can't assign to
+    std::cout &lt;&lt; clist[2] &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+</div>
+<p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-4" style="clear: both">检测索引有效性</p>
+<p data-tx-id="b36">重载下标运算符的另一个优势是，我们可以让它比直接访问数组更安全。通常在访问数组时，下标运算符不会检查索引是否有效。例如，编译器不会对以下代码报错：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int list[5]{};
+list[7] = 3; // index 7 is out of bounds!</code></pre>
+<p data-tx-id="b37">然而，如果我们知道数组的大小，就可以让重载的下标运算符进行检查，确保索引处于有效范围内：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // for assert()
+#include &lt;iterator&gt; // for std::size()
+
+class IntList
+{
+private:
+    int m_list[10]{};
+
+public:
+    int&amp; operator[] (int index)
+    {
+        assert(index &gt;= 0 &amp;&amp; static_cast&lt;std::size_t&gt;(index) &lt; std::size(m_list));
+
+        return m_list[index];
+    }
+};</code></pre>
+<p data-tx-id="b38">在上面的示例中，我们使用了 assert() 函数（包含在 <cassert> 头文件中）来确保索引有效。如果 assert 内的表达式求值为意味着用户传入了无效索引（false），程序就会伴随错误信息终止，这比另一种后果（破坏内存）要好得多。这可能是此类错误检查最常见的方法。</cassert></p>
+<p data-tx-id="b39">如果你不想使用 assert（它在非 debug 构建中会被编译移除），可以改用 if 语句配合你喜欢的错误处理方式（例如抛出异常、调用 <code>std::exit</code> 等）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iterator&gt; // for std::size()
+
+class IntList
+{
+private:
+    int m_list[10]{};
+
+public:
+    int&amp; operator[] (int index)
+    {
+        if (!(index &gt;= 0 &amp;&amp; static_cast&lt;std::size_t&gt;(index) &lt; std::size(m_list))
+        {
+            // handle invalid index here
+        }
+
+        return m_list[index];
+    }
+};</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b40" id="sec-5" style="clear: both">对象指针与重载的 operator[] 不能混用</p>
+<p data-tx-id="b41">如果你尝试在一个对象指针上调用 operator[]，C++ 会认为你正试图索引一个由该类型对象组成的数组。</p>
+<p data-tx-id="b42">请看下面这个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // for assert()
+#include &lt;iterator&gt; // for std::size()
+
+class IntList
+{
+private:
+    int m_list[10]{};
+
+public:
+    int&amp; operator[] (int index)
+    {
+        return m_list[index];
+    }
+};
+
+int main()
+{
+    IntList* list{ new IntList{} };
+    list [2] = 3; // error: this will assume we're accessing index 2 of an array of IntLists
+    delete list;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b43">因为我们无法把一个整数赋值给 IntList，所以这段代码无法编译。然而，如果赋值整数是合法的，这段代码就会编译并运行，但会产生未定义的结果。</p>
+<div class="cpp-note cpp-lightpurplebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b44">规则</p>
+<p data-tx-id="b45">务必确保你没有在对象指针上调用重载的 operator[]。
+</p></div>
+<p data-tx-id="b46">正确的语法应该是先对指针解引用（注意使用圆括号，因为 operator[] 的优先级高于 operator*），然后再调用 operator[]：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    IntList* list{ new IntList{} };
+    (*list)[2] = 3; // get our IntList object, then call overloaded operator[]
+    delete list;
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b47">这样写既丑陋又容易出错。更好的做法是，非必要不要使用指向对象的指针。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b48" id="sec-6" style="clear: both">函数形参不必是整型</p>
+<p data-tx-id="b49">如前所述，C++ 会把用户在方括号之间输入的内容作为实参传递给重载函数。在大多数情况下，这是一个整数值。但这并不是强制要求——事实上，你可以将重载的 operator[] 定义为接受任何你想要的类型。你可以定义接受 double、std::string 或其他任何类型的重载 operator[]。</p>
+<p data-tx-id="b50">下面是一个有点荒诞的示例，纯粹为了向你展示这是可行的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt; // C++17
+
+class Stupid
+{
+private:
+
+public:
+	void operator[] (std::string_view index);
+};
+
+// It doesn't make sense to overload operator[] to print something
+// but it is the easiest way to show that the function parameter can be a non-integer
+void Stupid::operator[] (std::string_view index)
+{
+	std::cout &lt;&lt; index;
+}
+
+int main()
+{
+	Stupid stupid{};
+	stupid["Hello, world!"];
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b51">正如你所料，这会输出：</p>
+<pre>Hello, world!
+</pre>
+<p data-tx-id="b52">将 operator[] 重载为接受 std::string 形参在编写某些特定类时非常有用，例如那些使用单词作为索引的类。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-7" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b54" style="clear: both">问题 #1</p>
+<p data-tx-id="b55">map 是一种将元素存储为键值对（key-value pair）的类。键（key）必须是唯一的，用于访问关联的值对。在本次测验中，我们将使用一个简单的 map 类编写一个应用程序，让我们能够按学生姓名分配成绩。学生姓名将作为键，成绩（char 类型）将作为值。</p>
+<p data-tx-id="b56">a) 首先，编写一个名为 <code>StudentGrade</code> 的结构体，包含学生的姓名（<code>std::string</code> 类型）和成绩（<code>char</code> 类型）。</p>
+<p data-tx-id="b57"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+
+struct StudentGrade
+{
+    std::string name{};
+    char grade{};
+};</code></pre>
+</div>
+<p data-tx-id="b58">b) 添加一个名为 <code>GradeMap</code> 的类，其中包含一个名为 <code>m_map</code>、元素类型为 <code>StudentGrade</code> 的 <code>std::vector</code>。</p>
+<p data-tx-id="b59"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct StudentGrade
+{
+	std::string name{};
+	char grade{};
+};
+
+class GradeMap
+{
+private:
+	std::vector&lt;StudentGrade&gt; m_map{};
+};</code></pre>
+</div>
+<p data-tx-id="b60">c) 为该类编写一个重载的 <code>operator[]</code>。该函数应接受一个 <code>std::string</code> 形参，并返回一个 char 的引用。在函数体中，首先检查该学生的姓名是否已经存在（你可以使用 &lt;algorithm&gt; 中的 <code>std::find_if</code>）。如果学生已存在，则返回其成绩的引用即可。否则，使用 <code>std::vector::emplace_back()</code> 或 <code>std::vector::push_back()</code> 函数为这位新学生添加一个 <code>StudentGrade</code>。执行此操作时，<code>std::vector</code> 会将你的 <code>StudentGrade</code> 的副本添加到自身中（如有需要会重新分配内存调整大小，从而使此前返回的所有引用失效）。最后，我们需要返回刚刚添加到 <code>std::vector</code> 中的那位学生的成绩引用。可以使用 <code>std::vector::back()</code> 函数来访问刚刚添加的学生。</p>
+<p data-tx-id="b61">以下程序应当能够运行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// ...
+
+int main()
+{
+	GradeMap grades{};
+
+	grades["Joe"] = 'A';
+	grades["Frank"] = 'B';
+
+	std::cout &lt;&lt; "Joe has a grade of " &lt;&lt; grades["Joe"] &lt;&lt; '\n';
+	std::cout &lt;&lt; "Frank has a grade of " &lt;&lt; grades["Frank"] &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b62"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+#include &lt;vector&gt;
+
+struct StudentGrade
+{
+	std::string name{};
+	char grade{};
+};
+
+class GradeMap
+{
+private:
+	std::vector&lt;StudentGrade&gt; m_map{};
+
+public:
+	char&amp; operator[](std::string_view name);
+};
+
+char&amp; GradeMap::operator[](std::string_view name)
+{
+	auto found{ std::find_if(m_map.begin(), m_map.end(),
+				[name](const auto&amp; student) { // this is a lambda that captures name from the surrounding scope
+					return (student.name == name); // so we can use name here
+				}) };
+
+	if (found != m_map.end())
+	{
+		return found-&gt;grade;
+	}
+
+	// otherwise create a new StudentGrade for this student and add
+	// it to the end of our vector.  Then return the grade.
+
+	// emplace_back version (C++20 onward)
+	// StudentGrade is an aggregate and emplace_back only works with aggregates as of C++20
+	return m_map.emplace_back(std::string{name}).grade;
+
+	// push_back version (C++17 or older)
+	// m_map.push_back(StudentGrade{std::string{name}});
+	// return m_map.back().grade;
+}
+
+int main()
+{
+	GradeMap grades{};
+
+	grades["Joe"] = 'A';
+	grades["Frank"] = 'B';
+
+	std::cout &lt;&lt; "Joe has a grade of " &lt;&lt; grades["Joe"] &lt;&lt; '\n';
+	std::cout &lt;&lt; "Frank has a grade of " &lt;&lt; grades["Frank"] &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b63">提醒</p>
+<p data-tx-id="b64">关于 lambda 的更多信息，请参阅第 <a href="cpp-tutorial__introduction-to-lambdas-anonymous-functions.html">20.6 -- 匿名函数（Lambda）简介</a> 课。
+</p></div>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b65">小贴士（Tip）</p>
+<p data-tx-id="b66">由于 map 非常常用，标准库提供了 <a href="https://en.cppreference.com/w/cpp/container/map"><code>std::map</code></a>（目前 learncpp 尚未单独开设课程介绍）。使用 <code>std::map</code>，我们可以将代码简化为</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;map&gt; // std::map
+#include &lt;string&gt;
+
+int main()
+{
+	// std::map can be initialized
+	std::map&lt;std::string, char&gt; grades{
+		{ "Joe", 'A' },
+		{ "Frank", 'B' }
+	};
+
+	// and assigned
+	grades["Susan"] = 'C';
+	grades["Tom"] = 'D';
+
+	std::cout &lt;&lt; "Joe has a grade of " &lt;&lt; grades["Joe"] &lt;&lt; '\n';
+	std::cout &lt;&lt; "Frank has a grade of " &lt;&lt; grades["Frank"] &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b67">优先使用 <code>std::map</code>，而不是自己手写实现。
+</p></div>
+</div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b68" style="clear: both">问题 #2</p>
+<p data-tx-id="b69">附加题 #1：我们编写的 <code>GradeMap</code> 类和示例程序由于多种原因效率不高。请描述一种可以改进 <code>GradeMap</code> 类的方法。</p>
+<p data-tx-id="b70"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<p data-tx-id="b71"><code>std::vector</code> 本质上是无序的。这意味着每次调用 <code>operator[]</code> 时，我们都有可能需要遍历整个 <code>std::vector</code> 来查找元素。元素很少时这不成问题，但随着我们不断添加姓名，这会变得越来越慢。我们可以通过让 <code>m_map</code> 保持有序并使用二分查找来优化它，从而最大限度地减少为了找到目标元素而必须检查的元素数量。
+</p></div>
+<p class="cpp-quiz-question cpp-topline" data-tx-id="b72" style="clear: both">问题 #3</p>
+<p data-tx-id="b73">附加题 #2：为什么下面这个程序有可能无法按预期工作？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+	GradeMap grades{};
+
+	char&amp; gradeJoe{ grades["Joe"] }; // does an emplace_back
+	gradeJoe = 'A';
+
+	char&amp; gradeFrank{ grades["Frank"] }; // does a emplace_back
+	gradeFrank = 'B';
+
+	std::cout &lt;&lt; "Joe has a grade of " &lt;&lt; gradeJoe &lt;&lt; '\n';
+	std::cout &lt;&lt; "Frank has a grade of " &lt;&lt; gradeFrank &lt;&lt; '\n';
+
+	return 0;
+}</code></pre>
+<p data-tx-id="b74"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<p data-tx-id="b75">当添加 Frank 时，<code>std::vector</code> 可能需要扩容以容纳它。这需要动态分配一块新的内存、将数组中的元素拷贝到新内存块中，并删除旧的内存块。当这种情况发生时，指向 std::vector 中现有元素的任何引用都会失效（即它们变成了指向已删除内存的悬垂引用）。</p>
+<p data-tx-id="b76">换句话说，在我们执行 <code>emplace_back("Frank")</code> 之后，如果 std::vector 必须扩容以腾出空间给 Frank，那么引用 <code>gradeJoe</code> 就会失效。随后访问 <code>gradeJoe</code> 来打印 Joe 的成绩就会导致未定义的结果。</p>
+<p data-tx-id="b77">std::vector 如何扩容取决于编译器的具体实现细节，因此上述程序在某些编译器下编译时可能正常工作，而在另一些编译器下则不能。
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__overloading-the-parenthesis-operator.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b78">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b79"><span class="nav-button-lesson-number">21.10</span>重载圆括号运算符
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__overloading-the-increment-and-decrement-operators.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b81">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b82"><span class="nav-button-lesson-number">21.8</span>重载自增和自减运算符
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

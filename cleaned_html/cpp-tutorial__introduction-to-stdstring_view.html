@@ -1,0 +1,233 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">5.8 — Introduction to std::string_view</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Consider the following program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int x { 5 }; // x makes a copy of its initializer
+    std::cout &lt;&lt; x &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">When the definition for <code>x</code> is executed, the initialization value <code>5</code> is copied into the memory allocated for variable <code>int x</code>.  For fundamental types, initializing and copying a variable is fast.</p>
+<p data-tx-id="b3">Now consider this similar program:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::string s{ "Hello, world!" }; // s makes a copy of its initializer
+    std::cout &lt;&lt; s &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b4">When <code>s</code> is initialized, the C-style string literal <code>"Hello, world!"</code> is copied into memory allocated for <code>std::string s</code>.  Unlike fundamental types, initializing and copying a <code>std::string</code> is slow.</p>
+<p data-tx-id="b5">In the above program, all we do with <code>s</code> is print the value to the console, and then <code>s</code> is destroyed.  We’ve essentially made a copy of “Hello, world!” just to print and then destroy that copy.  That’s inefficient.</p>
+<p data-tx-id="b6">We see something similar in this example:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+void printString(std::string str) // str makes a copy of its initializer
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::string s{ "Hello, world!" }; // s makes a copy of its initializer
+    printString(s);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b7">This example makes two copies of the C-style string “Hello, world!”: one when we initialize <code>s</code> in <code>main()</code>, and another when we initialize parameter <code>str</code> in <code>printString()</code>.  That’s a lot of needless copying just to print a string!</p>
+<p class="cpp-section cpp-topline" data-tx-id="b8" style="clear: both">std::string_view <span class="cpp-section-pill cpp-section-standard">C++17</span></p>
+<p data-tx-id="b9">To address the issue with <code>std::string</code> being expensive to initialize (or copy), C++17 introduced <code>std::string_view</code> (which lives in the &lt;string_view&gt; header).  <code>std::string_view</code> provides read-only access to an <em>existing</em> string (a C-style string, a <code>std::string</code>, or another <code>std::string_view</code>) without making a copy.  <strong>Read-only</strong> means that we can access and use the value being viewed, but we can not modify it.</p>
+<p data-tx-id="b10">The following example is identical to the prior one, except we’ve replaced <code>std::string</code> with <code>std::string_view</code>.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt; // C++17
+
+// str provides read-only access to whatever argument is passed in
+void printSV(std::string_view str) // now a std::string_view
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::string_view s{ "Hello, world!" }; // now a std::string_view
+    printSV(s);
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b11">This program produces the same output as the prior one, but no copies of the string “Hello, world!” are made.</p>
+<p data-tx-id="b12">When we initialize <code>std::string_view s</code> with C-style string literal <code>"Hello, world!"</code>, <code>s</code> provides read-only access to “Hello, world!” without making a copy of the string.  When we pass <code>s</code> to <code>printSV()</code>, parameter <code>str</code> is initialized from <code>s</code>.  This allows us to access “Hello, world!” through <code>str</code>, again without making a copy of the string.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b13">Best practice</p>
+<p data-tx-id="b14">Prefer <code>std::string_view</code> over <code>std::string</code> when you need a read-only string, especially for function parameters.
+</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b15" style="clear: both"><code>std::string_view</code> can be initialized with many different types of strings</p>
+<p data-tx-id="b16">One of the neat things about a <code>std::string_view</code> is how flexible it is.  A <code>std::string_view</code> object can be initialized with a C-style string, a <code>std::string</code>, or another <code>std::string_view</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string_view s1 { "Hello, world!" }; // initialize with C-style string literal
+    std::cout &lt;&lt; s1 &lt;&lt; '\n';
+
+    std::string s{ "Hello, world!" };
+    std::string_view s2 { s };  // initialize with std::string
+    std::cout &lt;&lt; s2 &lt;&lt; '\n';
+
+    std::string_view s3 { s2 }; // initialize with std::string_view
+    std::cout &lt;&lt; s3 &lt;&lt; '\n';
+       
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b17" style="clear: both"><code>std::string_view</code> parameters will accept many different types of string arguments</p>
+<p data-tx-id="b18">Both a C-style string and a <code>std::string</code> will implicitly convert to a <code>std::string_view</code>.  Therefore, a <code>std::string_view</code> parameter will accept arguments of type C-style string, a <code>std::string</code>, or <code>std::string_view</code>:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+void printSV(std::string_view str)
+{
+    std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+    printSV("Hello, world!"); // call with C-style string literal
+
+    std::string s2{ "Hello, world!" };
+    printSV(s2); // call with std::string
+
+    std::string_view s3 { s2 };
+    printSV(s3); // call with std::string_view
+       
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b19" style="clear: both"><code>std::string_view</code> will not implicitly convert to <code>std::string</code></p>
+<p data-tx-id="b20">Because <code>std::string</code> makes a copy of its initializer (which is expensive), C++ won’t allow implicit conversion of a <code>std::string_view</code> to a <code>std::string</code>.  This is to prevent accidentally passing a <code>std::string_view</code> argument to a <code>std::string</code> parameter, and inadvertently making an expensive copy where such a copy may not be required.</p>
+<p data-tx-id="b21">However, if this is desired, we have two options:</p>
+<ol start="1">
+<li data-tx-id="b22">Explicitly create a <code>std::string</code> with a <code>std::string_view</code> initializer (which is allowed, since this will rarely be done unintentionally)
+</li>
+<li data-tx-id="b23">Convert an existing <code>std::string_view</code> to a <code>std::string</code> using <code>static_cast</code>
+</li>
+</ol>
+<p data-tx-id="b24">The following example shows both options:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+void printString(std::string str)
+{
+	std::cout &lt;&lt; str &lt;&lt; '\n';
+}
+
+int main()
+{
+	std::string_view sv{ "Hello, world!" };
+
+	// printString(sv);   // compile error: won't implicitly convert std::string_view to a std::string
+
+	std::string s{ sv }; // okay: we can create std::string using std::string_view initializer
+	printString(s);      // and call the function with the std::string
+
+	printString(static_cast&lt;std::string&gt;(sv)); // okay: we can explicitly cast a std::string_view to a std::string
+
+	return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b25" style="clear: both">Assignment changes what the <code>std::string_view</code> is viewing</p>
+<p data-tx-id="b26">Assigning a new string to a <code>std::string_view</code> causes the <code>std::string_view</code> to view the new string.  It does not modify the prior string being viewed in any way.</p>
+<p data-tx-id="b27">The following example illustrates this:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    std::string name { "Alex" };
+    std::string_view sv { name }; // sv is now viewing name
+    std::cout &lt;&lt; sv &lt;&lt; '\n'; // prints Alex
+
+    sv = "John"; // sv is now viewing "John" (does not change name)
+    std::cout &lt;&lt; sv &lt;&lt; '\n'; // prints John
+
+    std::cout &lt;&lt; name &lt;&lt; '\n'; // prints Alex
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b28">In the above example, <code>sv = "John"</code> causes <code>sv</code> to now view the string <code>"John"</code>.  It does not change the value held by <code>name</code> (which is still <code>"Alex"</code>).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b29" style="clear: both">Literals for <code>std::string_view</code></p>
+<p data-tx-id="b30">Double-quoted string literals are C-style string literals by default.  We can create string literals with type <code>std::string_view</code> by using a <code>sv</code> suffix after the double-quoted string literal.  The <code>sv</code> must be lower case.</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;      // for std::string
+#include &lt;string_view&gt; // for std::string_view
+
+int main()
+{
+    using namespace std::string_literals;      // access the s suffix
+    using namespace std::string_view_literals; // access the sv suffix
+
+    std::cout &lt;&lt; "foo\n";   // no suffix is a C-style string literal
+    std::cout &lt;&lt; "goo\n"s;  // s suffix is a std::string literal
+    std::cout &lt;&lt; "moo\n"sv; // sv suffix is a std::string_view literal
+
+    return 0;
+}</code></pre>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b31">Related content</p>
+<p data-tx-id="b32">We discuss this use of <code>using namespace</code> in lesson <a href="cpp-tutorial__introduction-to-stdstring.html">5.7 -- Introduction to std::string</a>.  The same advice applies here.
+</p></div>
+<p data-tx-id="b33">It’s fine to initialize a <code>std::string_view</code> object with a C-style string literal (you don’t need to initialize it with a <code>std::string_view</code> literal).</p>
+<p data-tx-id="b34">That said, initializing a <code>std::string_view</code> using a <code>std::string_view</code> literal won’t cause problems (as such literals are actually C-style string literals in disguise).</p>
+<p class="cpp-section cpp-topline" data-tx-id="b35" style="clear: both">constexpr <code>std::string_view</code></p>
+<p data-tx-id="b36">Unlike <code>std::string</code>, <code>std::string_view</code> has full support for constexpr:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    constexpr std::string_view s{ "Hello, world!" }; // s is a string symbolic constant
+    std::cout &lt;&lt; s &lt;&lt; '\n'; // s will be replaced with "Hello, world!" at compile-time
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b37">This makes <code>constexpr std::string_view</code> the preferred choice when string symbolic constants are needed.</p>
+<p data-tx-id="b38">We will continue discussing <code>std::string_view</code> in the next lesson.</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__stdstring_view-part-2.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b39">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b40">
+<span class="nav-button-lesson-number">5.9</span>std::string_view (part 2)
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b41">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__introduction-to-stdstring.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b42">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b43">
+<span class="nav-button-lesson-number">5.7</span>Introduction to std::string
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

@@ -1,0 +1,138 @@
+<article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">11.10 — Using function templates in multiple files</h1><div class="entry-content" itemprop="articleBody">
+
+<p data-tx-id="b1">Consider the following program, which doesn’t work correctly:</p>
+<p data-tx-id="b2">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+template &lt;typename T&gt;
+T addOne(T x); // function template forward declaration
+
+int main()
+{
+    std::cout &lt;&lt; addOne(1) &lt;&lt; '\n';
+    std::cout &lt;&lt; addOne(2.3) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b3">add.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt;
+T addOne(T x) // function template definition
+{
+    return x + 1;
+}</code></pre>
+<p data-tx-id="b4">If <code>addOne</code> were a non-template function, this program would work fine: In <em>main.cpp</em>, the compiler would be satisfied with the forward declaration of <code>addOne</code>, and the linker would connect the call to <code>addOne()</code> in <em>main.cpp</em> to the function definition in <em>add.cpp</em>.</p>
+<p data-tx-id="b5">But because <code>addOne</code> is a template, this program doesn’t work, and we get a linker error:</p>
+<pre>1&gt;Project6.obj : error LNK2019: unresolved external symbol "int __cdecl addOne&lt;int&gt;(int)" (??$addOne@H@@YAHH@Z) referenced in function _main
+1&gt;Project6.obj : error LNK2019: unresolved external symbol "double __cdecl addOne&lt;double&gt;(double)" (??$addOne@N@@YANN@Z) referenced in function _main
+</pre>
+<p data-tx-id="b6">In <em>main.cpp</em>, we call <code>addOne&lt;int&gt;</code> and <code>addOne&lt;double&gt;</code>.  However, since the compiler can’t see the definition for function template <code>addOne</code>, it can’t instantiate those functions inside <em>main.cpp</em>.  It does see the forward declaration for <code>addOne</code> though, and will assume those functions exist elsewhere and will be linked in later.</p>
+<p data-tx-id="b7">When the compiler goes to compile <em>add.cpp</em>, it will see the definition for function template <code>addOne</code>.  However, there are no uses of this template in <em>add.cpp</em>, so the compiler will not instantiate anything.  The end result is that the linker is unable to connect the calls to <code>addOne&lt;int&gt;</code> and <code>addOne&lt;double&gt;</code> in <em>main.cpp</em> to the actual functions, because those functions were never instantiated.</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b8">As an aside…</p>
+<p data-tx-id="b9">If <em>add.cpp</em> had instantiated those functions, the program would have compiled and linked just fine.  But such solutions are fragile and should be avoided: if the code in <em>add.cpp</em> was later changed so those functions are no longer instantiated, the program would again fail to link.  Or if <em>main.cpp</em> called a different version of <code>addOne</code> (such as <code>addOne&lt;float&gt;</code>) that was not instantiated in <em>add.cpp</em>, we run into the same problem.
+</p></div>
+<p data-tx-id="b10">The most conventional way to address this issue is to put all your template code in a header (.h) file instead of a source (.cpp) file:</p>
+<p data-tx-id="b11">add.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef ADD_H
+#define ADD_H
+
+template &lt;typename T&gt;
+T addOne(T x) // function template definition
+{
+    return x + 1;
+}
+
+#endif</code></pre>
+<p data-tx-id="b12">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "add.h" // import the function template definition
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::cout &lt;&lt; addOne(1) &lt;&lt; '\n';
+    std::cout &lt;&lt; addOne(2.3) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b13">That way, any files that need access to the template can #include the relevant header, and the template definition will be copied by the preprocessor into the source file.  The compiler will then be able to instantiate any functions that are needed.</p>
+<p data-tx-id="b14">You may be wondering why this doesn’t cause a violation of the one-definition rule (ODR).  The ODR says that types, templates, inline functions, and inline variables are allowed to have identical definitions in different files.  So there is no problem if the template definition is copied into multiple files (as long as each definition is identical).</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">Related content</p>
+<p data-tx-id="b16">We covered the ODR in lesson <a href="cpp-tutorial__forward-declarations.html#ODR">2.7 -- Forward declarations and definitions</a>.
+</p></div>
+<p data-tx-id="b17">But what about the instantiated functions themselves?  If a function is instantiated in multiple files, how does that not cause a violation of the ODR?  The answer is that functions implicitly instantiated from templates are implicitly inline.  And as you know, inline functions can be defined in multiple files, so long as the definition is identical in each.</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b18">Key insight</p>
+<p data-tx-id="b19">Template definitions are exempt from the part of the one-definition rule that requires only one definition per program, so it is not a problem to have the same template definition #included into multiple source files.  And functions implicitly instantiated from function templates are implicitly inline, so they can be defined in multiple files, so long as each definition is identical.</p>
+<p data-tx-id="b20">The templates themselves are not inline, as the concept of inline only applies to variables and functions.
+</p></div>
+<p data-tx-id="b21">Here’s another example of a function template being placed in a header file, so it can be included into multiple source files:</p>
+<p data-tx-id="b22">max.h:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef MAX_H
+#define MAX_H
+
+template &lt;typename T&gt;
+T max(T x, T y)
+{
+    return (x &lt; y) ? y : x;
+}
+
+#endif</code></pre>
+<p data-tx-id="b23">foo.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "max.h" // import template definition for max&lt;T&gt;(T, T)
+#include &lt;iostream&gt;
+
+void foo()
+{
+	std::cout &lt;&lt; max(3, 2) &lt;&lt; '\n';
+}</code></pre>
+<p data-tx-id="b24">main.cpp:</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "max.h" // import template definition for max&lt;T&gt;(T, T)
+#include &lt;iostream&gt;
+
+void foo(); // forward declaration for function foo
+
+int main()
+{
+    std::cout &lt;&lt; max(3, 5) &lt;&lt; '\n';
+    foo();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b25">In the above example, both main.cpp and foo.cpp <code>#include "max.h"</code> so the code in both files can make use of the <code>max&lt;T&gt;(T, T)</code> function template.</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b26">Best practice</p>
+<p data-tx-id="b27">Templates that are needed in multiple files should be defined in a header file, and then #included wherever needed.  This allows the compiler to see the full template definition and instantiate the template when needed.
+</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__chapter-11-summary-and-quiz.html">
+<div class="nav-button nav-button-next">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b28">Next lesson</div>
+<div class="nav-button-lesson" data-tx-id="b29">
+<span class="nav-button-lesson-number">11.x</span>Chapter 11 summary and quiz
+      </div>
+</div>
+</div></a>
+<a class="nav-link" href="../index.html">
+<div class="nav-button nav-button-index">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b30">Back to table of contents</div>
+</div>
+</div></a>
+<a class="nav-link" href="cpp-tutorial__non-type-template-parameters.html">
+<div class="nav-button nav-button-prev">
+
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b31">Previous lesson</div>
+<div class="nav-button-lesson" data-tx-id="b32">
+<span class="nav-button-lesson-number">11.9</span>Non-type template parameters
+      </div>
+</div>
+</div></a>
+</div></div>
+
+<!-- CONTENT END 1 -->
+</div></article>

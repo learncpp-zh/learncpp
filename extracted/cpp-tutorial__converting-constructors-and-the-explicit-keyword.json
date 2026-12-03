@@ -1,0 +1,650 @@
+{
+  "filename": "cpp-tutorial__converting-constructors-and-the-explicit-keyword.html",
+  "title": "14.16 — Converting constructors and the explicit keyword",
+  "word_count": 1709,
+  "block_count": 80,
+  "translated_blocks": 80,
+  "fully_translated": true,
+  "blocks": [
+    {
+      "id": "b0",
+      "tag": "h1",
+      "words": 8,
+      "en_text": "14.16 — Converting constructors and the explicit keyword",
+      "en_html": "14.16 — Converting constructors and the explicit keyword",
+      "zh_html": "14.16 — 转换构造函数与 explicit 关键字"
+    },
+    {
+      "id": "b1",
+      "tag": "p",
+      "words": 42,
+      "en_text": "In lesson 10.1 -- Implicit type conversion , we introduced type conversion and the concept of implicit type conversion, where the compiler will implicitly convert a value of one type to a value of another type as needed if such a conversion exists.",
+      "en_html": "In lesson <a href=\"cpp-tutorial__implicit-type-conversion.html\">10.1 -- Implicit type conversion</a>, we introduced type conversion and the concept of implicit type conversion, where the compiler will implicitly convert a value of one type to a value of another type as needed if such a conversion exists.",
+      "zh_html": "在 <a href=\"cpp-tutorial__implicit-type-conversion.html\">10.1 -- 隐式类型转换</a> 一课中，我们介绍了类型转换以及隐式类型转换的概念：如果存在可行的转换，编译器会在需要时自动将一种类型的值转换为另一种类型的值。"
+    },
+    {
+      "id": "b2",
+      "tag": "p",
+      "words": 8,
+      "en_text": "This allows us to do things like this:",
+      "en_html": "This allows us to do things like this:",
+      "zh_html": "这使我们能够写出下面这样的代码："
+    },
+    {
+      "id": "b3",
+      "tag": "p",
+      "words": 91,
+      "en_text": "In the above example, our printDouble function has a double parameter, but we’re passing in an argument of type int .  Because the type of the parameter and the type of the argument do not match, the compiler will see if it can implicitly convert the type of the argument to the type of the parameter.  In this case, using the numeric conversion rules, int value 5 will be converted to double value 5.0 and because we’re passing by value, parameter d will be copy initialized with this value.",
+      "en_html": "In the above example, our <code>printDouble</code> function has a <code>double</code> parameter, but we’re passing in an argument of type <code>int</code>.  Because the type of the parameter and the type of the argument do not match, the compiler will see if it can implicitly convert the type of the argument to the type of the parameter.  In this case, using the numeric conversion rules, int value <code>5</code> will be converted to double value <code>5.0</code> and because we’re passing by value, parameter <code>d</code> will be copy initialized with this value.",
+      "zh_html": "在上面的例子中，<code>printDouble</code> 函数有一个 <code>double</code> 形参，但我们传入的是一个 <code>int</code> 类型的实参。由于形参类型与实参类型不匹配，编译器会检查是否能将实参类型隐式转换为形参类型。在本例中，根据数值转换规则，int 值 <code>5</code> 会被转换为 double 值 <code>5.0</code>，而且因为我们是按值传递，形参 <code>d</code> 将用这个值进行拷贝初始化。"
+    },
+    {
+      "id": "b4",
+      "tag": "p",
+      "words": 2,
+      "en_text": "User-defined conversions",
+      "en_html": "User-defined conversions",
+      "zh_html": "用户自定义转换（User-defined conversions）"
+    },
+    {
+      "id": "b5",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Now consider the following similar example:",
+      "en_html": "Now consider the following similar example:",
+      "zh_html": "现在考虑下面这个类似的例子："
+    },
+    {
+      "id": "b6",
+      "tag": "p",
+      "words": 44,
+      "en_text": "In this version, printFoo has a Foo parameter but we’re passing in an argument of type int .  Because these types do not match, the compiler will try to implicitly convert int value 5 into a Foo object so the function can be called.",
+      "en_html": "In this version, <code>printFoo</code> has a <code>Foo</code> parameter but we’re passing in an argument of type <code>int</code>.  Because these types do not match, the compiler will try to implicitly convert int value <code>5</code> into a <code>Foo</code> object so the function can be called.",
+      "zh_html": "在这个版本中，<code>printFoo</code> 有一个 <code>Foo</code> 形参，但我们传入了一个 <code>int</code> 类型的实参。由于这两种类型不匹配，编译器会尝试将 int 值 <code>5</code> 隐式转换为一个 <code>Foo</code> 对象，以便能够调用该函数。"
+    },
+    {
+      "id": "b7",
+      "tag": "p",
+      "words": 59,
+      "en_text": "Unlike the first example, where our parameter and argument types were both fundamental types (and thus can be converted using the built-in numeric promotion/conversion rules), in this case, one of our types is a program-defined type.  The C++ standard doesn’t have specific rules that tell the compiler how to convert values to (or from) a program-defined type.",
+      "en_html": "Unlike the first example, where our parameter and argument types were both fundamental types (and thus can be converted using the built-in numeric promotion/conversion rules), in this case, one of our types is a program-defined type.  The C++ standard doesn’t have specific rules that tell the compiler how to convert values to (or from) a program-defined type.",
+      "zh_html": "与第一个例子（形参和实参都是基本类型，因而可以使用内置的数值提升/转换规则）不同，在这个例子中，其中一种类型是程序自定义类型。C++ 标准并没有内置特定规则来告诉编译器如何将值转换为（或从）程序自定义类型。"
+    },
+    {
+      "id": "b8",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Instead, the compiler will look to see if we have defined some function that it can use to perform such a conversion.  Such a function is called a user-defined conversion .",
+      "en_html": "Instead, the compiler will look to see if we have defined some function that it can use to perform such a conversion.  Such a function is called a <strong>user-defined conversion</strong>.",
+      "zh_html": "相反，编译器会去查找我们是否定义了可用于执行此类转换的函数。这样的函数称为 <strong>用户自定义转换（user-defined conversion）</strong>。"
+    },
+    {
+      "id": "b9",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Converting constructors",
+      "en_html": "Converting constructors",
+      "zh_html": "转换构造函数（Converting constructors）"
+    },
+    {
+      "id": "b10",
+      "tag": "p",
+      "words": 28,
+      "en_text": "In the above example, the compiler will find a function that lets it convert int value 5 into a Foo object.  That function is the Foo(int) constructor.",
+      "en_html": "In the above example, the compiler will find a function that lets it convert int value <code>5</code> into a <code>Foo</code> object.  That function is the <code>Foo(int)</code> constructor.",
+      "zh_html": "在上面的例子中，编译器会找到一个能够将 int 值 <code>5</code> 转换为 <code>Foo</code> 对象的函数，那就是 <code>Foo(int)</code> 构造函数。"
+    },
+    {
+      "id": "b11",
+      "tag": "p",
+      "words": 13,
+      "en_text": "Up to this point, we’ve typically used constructors to explicitly construct objects:",
+      "en_html": "Up to this point, we’ve typically used constructors to explicitly construct objects:",
+      "zh_html": "到目前为止，我们通常使用构造函数来显式构造对象："
+    },
+    {
+      "id": "b12",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Think about what this does: we’re providing an int value ( 5 ) and getting a Foo object in return.",
+      "en_html": "Think about what this does: we’re providing an <code>int</code> value (<code>5</code>) and getting a <code>Foo</code> object in return.",
+      "zh_html": "想想这做了什么：我们提供一个 <code>int</code> 值（<code>5</code>），并得到一个 <code>Foo</code> 对象作为结果。"
+    },
+    {
+      "id": "b13",
+      "tag": "p",
+      "words": 15,
+      "en_text": "In the context of a function call, we’re trying to solve the same problem:",
+      "en_html": "In the context of a function call, we’re trying to solve the same problem:",
+      "zh_html": "在函数调用的上下文中，我们试图解决的是完全相同的问题："
+    },
+    {
+      "id": "b14",
+      "tag": "p",
+      "words": 24,
+      "en_text": "We’re providing an int value ( 5 ), and we want a Foo object in return.  The Foo(int) constructor was designed for exactly that!",
+      "en_html": "We’re providing an <code>int</code> value (<code>5</code>), and we want a <code>Foo</code> object in return.  The <code>Foo(int)</code> constructor was designed for exactly that!",
+      "zh_html": "我们提供一个 <code>int</code> 值（<code>5</code>），并希望得到一个 <code>Foo</code> 对象作为结果。而 <code>Foo(int)</code> 构造函数正是为此而设计的！"
+    },
+    {
+      "id": "b15",
+      "tag": "p",
+      "words": 24,
+      "en_text": "So in this case, when printFoo(5) is called, parameter f is copy initialized using the Foo(int) constructor with 5 as an argument!",
+      "en_html": "So in this case, when <code>printFoo(5)</code> is called, parameter <code>f</code> is copy initialized using the <code>Foo(int)</code> constructor with <code>5</code> as an argument!",
+      "zh_html": "因此在本例中，当调用 <code>printFoo(5)</code> 时，形参 <code>f</code> 会使用 <code>Foo(int)</code> 构造函数并以 <code>5</code> 为实参进行拷贝初始化！"
+    },
+    {
+      "id": "b16",
+      "tag": "p",
+      "words": 3,
+      "en_text": "As an aside…",
+      "en_html": "As an aside…",
+      "zh_html": "顺带一提……"
+    },
+    {
+      "id": "b17",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Prior to C++17, when printFoo(5) is called, 5 is implicitly converted to a temporary Foo using the Foo(int) constructor.  This temporary Foo is then copy constructed into parameter f .",
+      "en_html": "Prior to C++17, when <code>printFoo(5)</code> is called, <code>5</code> is implicitly converted to a temporary <code>Foo</code> using the <code>Foo(int)</code> constructor.  This temporary <code>Foo</code> is then copy constructed into parameter <code>f</code>.",
+      "zh_html": "在 C++17 之前，当调用 <code>printFoo(5)</code> 时，<code>5</code> 会先使用 <code>Foo(int)</code> 构造函数隐式转换为一个临时 <code>Foo</code>，随后这个临时 <code>Foo</code> 再被拷贝构造到形参 <code>f</code> 中。"
+    },
+    {
+      "id": "b18",
+      "tag": "p",
+      "words": 37,
+      "en_text": "In C++17 onward, the copy is mandatorily elided.  Parameter f is copy initialized with value 5 , and no call to the copy constructor is required (and it will work even if the copy constructor is deleted).",
+      "en_html": "In C++17 onward, the copy is mandatorily elided.  Parameter <code>f</code> is copy initialized with value <code>5</code>, and no call to the copy constructor is required (and it will work even if the copy constructor is deleted).\n",
+      "zh_html": "从 C++17 起，这次拷贝会被强制消除（mandatorily elided）。形参 <code>f</code> 直接以值 <code>5</code> 进行拷贝初始化，不需要调用拷贝构造函数（即使拷贝构造函数已被 deleted 也能正常工作）。"
+    },
+    {
+      "id": "b19",
+      "tag": "p",
+      "words": 23,
+      "en_text": "A constructor that can be used to perform an implicit conversion is called a converting constructor .  By default, all constructors are converting constructors.",
+      "en_html": "A constructor that can be used to perform an implicit conversion is called a <strong>converting constructor</strong>.  By default, all constructors are converting constructors.",
+      "zh_html": "能够用于执行隐式转换的构造函数称为 <strong>转换构造函数（converting constructor）</strong>。默认情况下，所有构造函数都是转换构造函数。"
+    },
+    {
+      "id": "b20",
+      "tag": "p",
+      "words": 7,
+      "en_text": "Only one user-defined conversion may be applied",
+      "en_html": "Only one user-defined conversion may be applied",
+      "zh_html": "最多只能应用一次用户自定义转换"
+    },
+    {
+      "id": "b21",
+      "tag": "p",
+      "words": 5,
+      "en_text": "Now consider the following example:",
+      "en_html": "Now consider the following example:",
+      "zh_html": "现在考虑下面这个例子："
+    },
+    {
+      "id": "b22",
+      "tag": "p",
+      "words": 37,
+      "en_text": "In this version, we’ve swapped out our Foo class for an Employee class. printEmployee has an Employee parameter, and we’re passing in a C-style string literal.  And we have a converting constructor: Employee(std::string_view) .",
+      "en_html": "In this version, we’ve swapped out our <code>Foo</code> class for an <code>Employee</code> class.  <code>printEmployee</code> has an <code>Employee</code> parameter, and we’re passing in a C-style string literal.  And we have a converting constructor: <code>Employee(std::string_view)</code>.",
+      "zh_html": "在这个版本中，我们将 <code>Foo</code> 类换成了 <code>Employee</code> 类。<code>printEmployee</code> 有一个 <code>Employee</code> 形参，而我们传入的是一个 C 风格字符串字面量。同时我们定义了一个转换构造函数：<code>Employee(std::string_view)</code>。"
+    },
+    {
+      "id": "b23",
+      "tag": "p",
+      "words": 71,
+      "en_text": "You might be surprised to find that this version doesn’t compile.  The reason is simple: only one user-defined conversion may be applied to perform an implicit conversion, and this example requires two.  First, our C-style string literal has to be converted to a std::string_view (using a std::string_view converting constructor), and then our std::string_view has to be converted into an Employee (using the Employee(std::string_view) converting constructor).",
+      "en_html": "You might be surprised to find that this version doesn’t compile.  The reason is simple: only one user-defined conversion may be applied to perform an implicit conversion, and this example requires two.  First, our C-style string literal has to be converted to a <code>std::string_view</code> (using a <code>std::string_view</code> converting constructor), and then our <code>std::string_view</code> has to be converted into an <code>Employee</code> (using the <code>Employee(std::string_view)</code> converting constructor).",
+      "zh_html": "你可能会惊讶地发现，这个版本无法通过编译。原因很简单：在执行一次隐式转换时，最多只能应用一次用户自定义转换，而这个例子需要两次。首先，C 风格字符串字面量必须先转换为 <code>std::string_view</code>（使用 <code>std::string_view</code> 的转换构造函数），然后 <code>std::string_view</code> 再转换为 <code>Employee</code>（使用 <code>Employee(std::string_view)</code> 转换构造函数）。"
+    },
+    {
+      "id": "b24",
+      "tag": "p",
+      "words": 9,
+      "en_text": "There are two ways to make this example work:",
+      "en_html": "There are two ways to make this example work:",
+      "zh_html": "有两种方法可以让这个例子正常工作："
+    },
+    {
+      "id": "b25",
+      "tag": "li",
+      "words": 5,
+      "en_text": "Use a std::string_view literal:",
+      "en_html": "Use a <code>std::string_view</code> literal:\n",
+      "zh_html": "使用 <code>std::string_view</code> 字面量："
+    },
+    {
+      "id": "b26",
+      "tag": "p",
+      "words": 15,
+      "en_text": "This works because only one user-defined conversion is now required (from std::string_view to Employee ).",
+      "en_html": "This works because only one user-defined conversion is now required (from <code>std::string_view</code> to <code>Employee</code>).",
+      "zh_html": "这样能行，因为现在只需要一次用户自定义转换（从 <code>std::string_view</code> 到 <code>Employee</code>）。"
+    },
+    {
+      "id": "b27",
+      "tag": "li",
+      "words": 9,
+      "en_text": "Explicitly construct an Employee rather than implicitly create one:",
+      "en_html": "Explicitly construct an <code>Employee</code> rather than implicitly create one:\n",
+      "zh_html": "显式构造一个 <code>Employee</code>，而不是隐式创建："
+    },
+    {
+      "id": "b28",
+      "tag": "p",
+      "words": 43,
+      "en_text": "This also works because only one user-defined conversion is now required (from the string literal to the std::string_view used to initialize the Employee object).  Passing our explicitly constructed Employee object to the function does not require a second conversion to take place.",
+      "en_html": "This also works because only one user-defined conversion is now required (from the string literal to the <code>std::string_view</code> used to initialize the <code>Employee</code> object).  Passing our explicitly constructed <code>Employee</code> object to the function does not require a second conversion to take place.",
+      "zh_html": "这样也能行，因为现在只需要一次用户自定义转换（从字符串字面量到用于初始化 <code>Employee</code> 对象的 <code>std::string_view</code>）。将显式构造的 <code>Employee</code> 对象传给函数并不需要第二次转换。"
+    },
+    {
+      "id": "b29",
+      "tag": "p",
+      "words": 31,
+      "en_text": "This latter example brings up a useful technique: it is trivial to convert an implicit conversion into an explicit definition.  We’ll see more examples of this later in this lesson.",
+      "en_html": "This latter example brings up a useful technique: it is trivial to convert an implicit conversion into an explicit definition.  We’ll see more examples of this later in this lesson.",
+      "zh_html": "后面这个例子引出了一个非常实用的技巧：将隐式转换改为显式定义是轻而易举的。在本课稍后我们会看到更多相关示例。"
+    },
+    {
+      "id": "b30",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Key insight",
+      "en_html": "Key insight",
+      "zh_html": "核心洞见（Key insight）"
+    },
+    {
+      "id": "b31",
+      "tag": "p",
+      "words": 19,
+      "en_text": "An implicit conversion can be trivially converted into an explicit definition by using direct list initialization (or direct initialization).",
+      "en_html": "An implicit conversion can be trivially converted into an explicit definition by using direct list initialization (or direct initialization).\n",
+      "zh_html": "通过使用直接列表初始化（或直接初始化），可以轻而易举地将隐式转换改为显式定义。"
+    },
+    {
+      "id": "b32",
+      "tag": "p",
+      "words": 5,
+      "en_text": "When converting constructors go wrong",
+      "en_html": "When converting constructors go wrong",
+      "zh_html": "当转换构造函数“帮倒忙”时"
+    },
+    {
+      "id": "b33",
+      "tag": "p",
+      "words": 4,
+      "en_text": "Consider the following program:",
+      "en_html": "Consider the following program:",
+      "zh_html": "考虑下面这个程序："
+    },
+    {
+      "id": "b34",
+      "tag": "p",
+      "words": 24,
+      "en_text": "When we call print(5) , the Dollars(int) converting constructor will be used to convert 5 into a Dollars object.  Thus, this program prints:",
+      "en_html": "When we call <code>print(5)</code>, the <code>Dollars(int)</code> converting constructor will be used to convert <code>5</code> into a <code>Dollars</code> object.  Thus, this program prints:",
+      "zh_html": "当我们调用 <code>print(5)</code> 时，<code>Dollars(int)</code> 转换构造函数会被用来将 <code>5</code> 转换为一个 <code>Dollars</code> 对象。因此该程序输出："
+    },
+    {
+      "id": "b35",
+      "tag": "p",
+      "words": 67,
+      "en_text": "Although this may have been the caller’s intent, it’s hard to tell because the caller did not provide any indication that this is what they actually wanted.  It’s entirely possible that the caller assumed this would print 5 , and did not expect the compiler to silently and implicitly convert our int value to a Dollars object so that it could satisfy this function call.",
+      "en_html": "Although this may have been the caller’s intent, it’s hard to tell because the caller did not provide any indication that this is what they actually wanted.  It’s entirely possible that the caller assumed this would print <code>5</code>, and did not expect the compiler to silently and implicitly convert our <code>int</code> value to a <code>Dollars</code> object so that it could satisfy this function call.",
+      "zh_html": "虽然这或许正是调用方的意图，但很难确定，因为调用方并没有给出任何明确迹象表明他们真的想这么做。完全有可能调用方原本以为这会打印 <code>5</code>，根本没料到编译器会悄悄地把 <code>int</code> 值隐式转换成 <code>Dollars</code> 对象来满足这次函数调用。"
+    },
+    {
+      "id": "b36",
+      "tag": "p",
+      "words": 37,
+      "en_text": "While this example is trivial, in a larger and more complex program, it’s fairly easy to be surprised by the compiler performing some implicit conversion that you did not expect, resulting in unexpected behavior at runtime.",
+      "en_html": "While this example is trivial, in a larger and more complex program, it’s fairly easy to be surprised by the compiler performing some implicit conversion that you did not expect, resulting in unexpected behavior at runtime.",
+      "zh_html": "虽然这个例子微不足道，但在更大、更复杂的程序中，很容易因为编译器执行了某个你未曾预料到的隐式转换而感到措手不及，进而在运行时引发意料之外的行为。"
+    },
+    {
+      "id": "b37",
+      "tag": "p",
+      "words": 42,
+      "en_text": "It would be better if our print(Dollars) function could only be called with a Dollars object, not any value that can be implicitly converted to a Dollars (especially a fundamental type like int ).  This would reduce the possibility of inadvertent errors.",
+      "en_html": "It would be better if our <code>print(Dollars)</code> function could only be called with a <code>Dollars</code> object, not any value that can be implicitly converted to a <code>Dollars</code> (especially a fundamental type like <code>int</code>).  This would reduce the possibility of inadvertent errors.",
+      "zh_html": "如果我们的 <code>print(Dollars)</code> 函数只能用 <code>Dollars</code> 对象来调用，而不能用任何可隐式转换为 <code>Dollars</code> 的值（尤其是像 <code>int</code> 这样的基本类型）来调用，那会好得多。这能降低无意间出错的可能性。"
+    },
+    {
+      "id": "b38",
+      "tag": "p",
+      "words": 3,
+      "en_text": "The explicit keyword",
+      "en_html": "The explicit keyword",
+      "zh_html": "explicit 关键字"
+    },
+    {
+      "id": "b39",
+      "tag": "p",
+      "words": 25,
+      "en_text": "To address such issues, we can use the explicit keyword to tell the compiler that a constructor should not be used as a converting constructor.",
+      "en_html": "To address such issues, we can use the <strong>explicit</strong> keyword to tell the compiler that a constructor should not be used as a converting constructor.",
+      "zh_html": "为了解决这类问题，我们可以使用 <strong>explicit</strong> 关键字告诉编译器：某个构造函数不应当被用作转换构造函数。"
+    },
+    {
+      "id": "b40",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Making a constructor explicit has two notable consequences:",
+      "en_html": "Making a constructor <code>explicit</code> has two notable consequences:",
+      "zh_html": "将构造函数设为 <code>explicit</code> 有两个显著后果："
+    },
+    {
+      "id": "b41",
+      "tag": "li",
+      "words": 14,
+      "en_text": "An explicit constructor cannot be used to do copy initialization or copy list initialization.",
+      "en_html": "An explicit constructor cannot be used to do copy initialization or copy list initialization.\n",
+      "zh_html": "explicit 构造函数不能用于执行拷贝初始化（copy initialization）或拷贝列表初始化（copy list initialization）。"
+    },
+    {
+      "id": "b42",
+      "tag": "li",
+      "words": 19,
+      "en_text": "An explicit constructor cannot be used to do implicit conversions (since this uses copy initialization or copy list initialization).",
+      "en_html": "An explicit constructor cannot be used to do implicit conversions (since this uses copy initialization or copy list initialization).\n",
+      "zh_html": "explicit 构造函数不能用于执行隐式转换（因为隐式转换使用的是拷贝初始化或拷贝列表初始化）。"
+    },
+    {
+      "id": "b43",
+      "tag": "p",
+      "words": 16,
+      "en_text": "Let’s update the Dollars(int) constructor from the prior example to be an explicit constructor:",
+      "en_html": "Let’s update the <code>Dollars(int)</code> constructor from the prior example to be an explicit constructor:",
+      "zh_html": "让我们把前一个例子中的 <code>Dollars(int)</code> 构造函数更新为 explicit 构造函数："
+    },
+    {
+      "id": "b44",
+      "tag": "p",
+      "words": 32,
+      "en_text": "Because the compiler can no longer use Dollars(int) as a converting constructor, it can not find a way to convert 5 to a Dollars .  Consequently, it will generate a compilation error.",
+      "en_html": "Because the compiler can no longer use <code>Dollars(int)</code> as a converting constructor, it can not find a way to convert <code>5</code> to a <code>Dollars</code>.  Consequently, it will generate a compilation error.",
+      "zh_html": "由于编译器不能再将 <code>Dollars(int)</code> 用作转换构造函数，它找不到将 <code>5</code> 转换为 <code>Dollars</code> 的办法，因此会产生编译错误。"
+    },
+    {
+      "id": "b45",
+      "tag": "p",
+      "words": 23,
+      "en_text": "For constructors with a separate declaration (inside the class) and definition (outside the class), the explicit keyword is used only on the declaration.",
+      "en_html": "For constructors with a separate declaration (inside the class) and definition (outside the class), the <code>explicit</code> keyword is used only on the declaration.",
+      "zh_html": "对于声明（在类内）与定义（在类外）分离的构造函数，<code>explicit</code> 关键字只能写在声明处。"
+    },
+    {
+      "id": "b46",
+      "tag": "p",
+      "words": 11,
+      "en_text": "Explicit constructors can be used for direct and direct list initialization",
+      "en_html": "Explicit constructors can be used for direct and direct list initialization",
+      "zh_html": "explicit 构造函数可用于直接初始化与直接列表初始化"
+    },
+    {
+      "id": "b47",
+      "tag": "p",
+      "words": 13,
+      "en_text": "An explicit constructor can still be used for direct and direct list initialization:",
+      "en_html": "An explicit constructor can still be used for direct and direct list initialization:",
+      "zh_html": "explicit 构造函数依然可以用于直接初始化（direct initialization）和直接列表初始化（direct list initialization）："
+    },
+    {
+      "id": "b48",
+      "tag": "p",
+      "words": 25,
+      "en_text": "Now, let’s go back to our prior example, where we made our Dollars(int) constructor explicit, and therefore the following generated a compilation error:",
+      "en_html": "Now, let’s go back to our prior example, where we made our <code>Dollars(int)</code> constructor explicit, and therefore the following generated a compilation error:",
+      "zh_html": "现在回到之前的例子，我们已经将 <code>Dollars(int)</code> 构造函数设为了 explicit，因此下面这行代码产生了编译错误："
+    },
+    {
+      "id": "b49",
+      "tag": "p",
+      "words": 46,
+      "en_text": "What if we actually want to call print() with int value 5 but the constructor is explicit?  The workaround is simple: instead of having the compiler implicitly convert 5 into a Dollars that can be passed to print() , we can explicitly define the Dollars object ourselves:",
+      "en_html": "What if we actually want to call <code>print()</code> with <code>int</code> value <code>5</code> but the constructor is explicit?  The workaround is simple: instead of having the compiler implicitly convert <code>5</code> into a <code>Dollars</code> that can be passed to <code>print()</code>, we can explicitly define the <code>Dollars</code> object ourselves:",
+      "zh_html": "如果我们确实想用 <code>int</code> 值 <code>5</code> 来调用 <code>print()</code>，但构造函数又是 explicit 的，该怎么办呢？解决办法很简单：与其让编译器隐式地把 <code>5</code> 转成 <code>Dollars</code> 再传给 <code>print()</code>，不如我们自己显式定义一个 <code>Dollars</code> 对象："
+    },
+    {
+      "id": "b50",
+      "tag": "p",
+      "words": 35,
+      "en_text": "This is allowed because we can still use explicit constructors to list initialize objects.  And since we’ve now explicitly constructed a Dollars , the argument type matches the parameter type, so no conversion is required!",
+      "en_html": "This is allowed because we can still use explicit constructors to list initialize objects.  And since we’ve now explicitly constructed a <code>Dollars</code>, the argument type matches the parameter type, so no conversion is required!",
+      "zh_html": "这是允许的，因为我们依然可以使用 explicit 构造函数来对对象进行列表初始化。而且既然我们已经显式构造了一个 <code>Dollars</code>，实参类型就与形参类型完全匹配，无需任何转换！"
+    },
+    {
+      "id": "b51",
+      "tag": "p",
+      "words": 30,
+      "en_text": "This not only compiles and runs, it also better documents our intent, as it is explicit about the fact that we meant to call this function with a Dollars object.",
+      "en_html": "This not only compiles and runs, it also better documents our intent, as it is explicit about the fact that we meant to call this function with a <code>Dollars</code> object.",
+      "zh_html": "这不仅能顺利编译和运行，还能更清晰地表达我们的意图，因为它明确说明了我们本意就是要用一个 <code>Dollars</code> 对象来调用这个函数。"
+    },
+    {
+      "id": "b52",
+      "tag": "p",
+      "words": 19,
+      "en_text": "Note that static_cast returns an object that is direct-initialized, so it will consider explicit constructors while performing the conversion:",
+      "en_html": "Note that <code>static_cast</code> returns an object that is direct-initialized, so it will consider explicit constructors while performing the conversion:",
+      "zh_html": "注意，<code>static_cast</code> 返回的是一个被直接初始化的对象，因此它在执行转换时会考虑 explicit 构造函数："
+    },
+    {
+      "id": "b53",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Return by value and explicit constructors",
+      "en_html": "Return by value and explicit constructors",
+      "zh_html": "按值返回与 explicit 构造函数"
+    },
+    {
+      "id": "b54",
+      "tag": "p",
+      "words": 37,
+      "en_text": "When we return a value from a function, if that value does not match the return type of the function, an implicit conversion will occur.  Just like with pass by value, such conversions cannot use explicit constructors.",
+      "en_html": "When we return a value from a function, if that value does not match the return type of the function, an implicit conversion will occur.  Just like with pass by value, such conversions cannot use explicit constructors.",
+      "zh_html": "当函数返回一个值时，如果该值与函数的返回类型不匹配，就会发生隐式转换。与按值传递一样，此类转换不能使用 explicit 构造函数。"
+    },
+    {
+      "id": "b55",
+      "tag": "p",
+      "words": 13,
+      "en_text": "The following programs shows a few variations in return values, and their results:",
+      "en_html": "The following programs shows a few variations in return values, and their results:",
+      "zh_html": "下面的程序展示了几种返回值的变体及其结果："
+    },
+    {
+      "id": "b56",
+      "tag": "p",
+      "words": 8,
+      "en_text": "Perhaps surprisingly, return { 5 } is considered a conversion.",
+      "en_html": "Perhaps surprisingly, <code>return { 5 }</code> is considered a conversion.",
+      "zh_html": "或许令人意外的是，<code>return { 5 }</code> 也被视为一次转换。"
+    },
+    {
+      "id": "b57",
+      "tag": "p",
+      "words": 6,
+      "en_text": "Best practices for use of explicit",
+      "en_html": "Best practices for use of <code>explicit</code>",
+      "zh_html": "使用 <code>explicit</code> 的最佳实践"
+    },
+    {
+      "id": "b58",
+      "tag": "p",
+      "words": 72,
+      "en_text": "The modern best practice is to make any constructor that will accept a single argument explicit by default.  This includes constructors with multiple parameters where most or all of them have default values.  This will disallow the compiler from using that constructor for implicit conversions.  If an implicit conversion is required, only non-explicit constructors will be considered.  If no non-explicit constructor can be found to perform the conversion, the compiler will error.",
+      "en_html": "The modern best practice is to make any constructor that will accept a single argument <code>explicit</code> by default.  This includes constructors with multiple parameters where most or all of them have default values.  This will disallow the compiler from using that constructor for implicit conversions.  If an implicit conversion is required, only non-explicit constructors will be considered.  If no non-explicit constructor can be found to perform the conversion, the compiler will error.",
+      "zh_html": "现代 C++ 的最佳实践是：默认将任何接受单个实参的构造函数设为 <code>explicit</code>。这包括有多个形参但其中大多数或全部都带有默认值的构造函数。这会禁止编译器使用该构造函数进行隐式转换。如果某处需要隐式转换，编译器只会考虑非 explicit 构造函数；如果找不到可用于执行转换的非 explicit 构造函数，编译器就会报错。"
+    },
+    {
+      "id": "b59",
+      "tag": "p",
+      "words": 27,
+      "en_text": "If such a conversion is actually desired in a particular case, it is trivial to convert the implicit conversion into an explicit definition using direct list initialization.",
+      "en_html": "If such a conversion is actually desired in a particular case, it is trivial to convert the implicit conversion into an explicit definition using direct list initialization.",
+      "zh_html": "如果在特定情况下确实需要这样的转换，使用直接列表初始化把隐式转换改写为显式定义也非常简单。"
+    },
+    {
+      "id": "b60",
+      "tag": "p",
+      "words": 7,
+      "en_text": "The following should not be made explicit:",
+      "en_html": "The following <strong>should not</strong> be made explicit:",
+      "zh_html": "以下构造函数<strong>不应</strong>设为 explicit："
+    },
+    {
+      "id": "b61",
+      "tag": "li",
+      "words": 10,
+      "en_text": "Copy (and move) constructors (as these do not perform conversions).",
+      "en_html": "Copy (and move) constructors (as these do not perform conversions).\n",
+      "zh_html": "拷贝构造函数（以及移动构造函数），因为它们不执行类型转换。"
+    },
+    {
+      "id": "b62",
+      "tag": "p",
+      "words": 7,
+      "en_text": "The following are typically not made explicit:",
+      "en_html": "The following <strong>are typically not</strong> made explicit:",
+      "zh_html": "以下构造函数<strong>通常不</strong>设为 explicit："
+    },
+    {
+      "id": "b63",
+      "tag": "li",
+      "words": 23,
+      "en_text": "Default constructors with no parameters (as these are only used to convert {} to a default object, not something we typically need to restrict).",
+      "en_html": "Default constructors with no parameters (as these are only used to convert <code>{}</code> to a default object, not something we typically need to restrict).\n",
+      "zh_html": "不带形参的默认构造函数（因为它们仅用于将 <code>{}</code> 转换为默认对象，通常无需限制）。"
+    },
+    {
+      "id": "b64",
+      "tag": "li",
+      "words": 16,
+      "en_text": "Constructors that only accept multiple arguments (as these are typically not a candidate for conversions anyway).",
+      "en_html": "Constructors that only accept multiple arguments (as these are typically not a candidate for conversions anyway).\n",
+      "zh_html": "只接受多个实参的构造函数（因为它们本来就通常不会成为隐式转换的候选者）。"
+    },
+    {
+      "id": "b65",
+      "tag": "p",
+      "words": 20,
+      "en_text": "However, if you prefer, the above can be marked as explicit to prevent implicit conversions with empty and multiple-argument lists.",
+      "en_html": "However, if you prefer, the above can be marked as explicit to prevent implicit conversions with empty and multiple-argument lists.",
+      "zh_html": "不过，如果你愿意，也可以将上述两类标记为 explicit，以防止使用空列表或多实参列表进行隐式转换。"
+    },
+    {
+      "id": "b66",
+      "tag": "p",
+      "words": 7,
+      "en_text": "The following should usually be made explicit:",
+      "en_html": "The following <strong>should usually</strong> be made explicit:",
+      "zh_html": "以下构造函数<strong>通常应当</strong>设为 explicit："
+    },
+    {
+      "id": "b67",
+      "tag": "li",
+      "words": 6,
+      "en_text": "Constructors that take a single argument.",
+      "en_html": "Constructors that take a single argument.\n",
+      "zh_html": "接受单个实参的构造函数。"
+    },
+    {
+      "id": "b68",
+      "tag": "p",
+      "words": 26,
+      "en_text": "There are some occasions when it does make sense to make a single-argument constructor non-explicit.  This can be useful when all of the following are true:",
+      "en_html": "There are some occasions when it does make sense to make a single-argument constructor non-explicit.  This can be useful when all of the following are true:",
+      "zh_html": "在某些场合下，将单实参构造函数设为非 explicit 确实是合理的。当以下条件全部满足时，这样做会很有用："
+    },
+    {
+      "id": "b69",
+      "tag": "li",
+      "words": 10,
+      "en_text": "The constructed object is semantically equivalent to the argument value.",
+      "en_html": "The constructed object is semantically equivalent to the argument value.\n",
+      "zh_html": "所构造的对象在语义上等价于实参值。"
+    },
+    {
+      "id": "b70",
+      "tag": "li",
+      "words": 4,
+      "en_text": "The conversion is performant.",
+      "en_html": "The conversion is performant.\n",
+      "zh_html": "该转换具有良好性能（开销低）。"
+    },
+    {
+      "id": "b71",
+      "tag": "p",
+      "words": 75,
+      "en_text": "For example, the std::string_view constructor that accepts a C-style string argument is not explicit, because there is unlikely to be a case when we wouldn’t be okay with a C-style string being treated as a std::string_view instead.  Conversely, the std::string constructor that takes a std::string_view is marked as explicit, because while a std::string value is semantically equivalent to a std::string_view value, constructing a std::string is not performant.",
+      "en_html": "For example, the <code>std::string_view</code> constructor that accepts a C-style string argument is not explicit, because there is unlikely to be a case when we wouldn’t be okay with a C-style string being treated as a <code>std::string_view</code> instead.  Conversely, the <code>std::string</code> constructor that takes a <code>std::string_view</code> is marked as explicit, because while a <code>std::string</code> value is semantically equivalent to a <code>std::string_view</code> value, constructing a <code>std::string</code> is not performant.",
+      "zh_html": "例如，接受 C 风格字符串实参的 <code>std::string_view</code> 构造函数不是 explicit 的，因为我们几乎不会反对把 C 风格字符串当作 <code>std::string_view</code> 来处理。相反，接受 <code>std::string_view</code> 的 <code>std::string</code> 构造函数则被标记为 explicit，因为尽管 <code>std::string</code> 的值在语义上等价于 <code>std::string_view</code> 的值，但构造一个 <code>std::string</code> 的性能开销并不低。"
+    },
+    {
+      "id": "b72",
+      "tag": "p",
+      "words": 2,
+      "en_text": "Best practice",
+      "en_html": "Best practice",
+      "zh_html": "最佳实践（Best practice）"
+    },
+    {
+      "id": "b73",
+      "tag": "p",
+      "words": 30,
+      "en_text": "Make any constructor that accepts a single argument explicit by default.  If an implicit conversion between types is both semantically equivalent and performant, you can consider making the constructor non-explicit.",
+      "en_html": "Make any constructor that accepts a single argument <code>explicit</code> by default.  If an implicit conversion between types is both semantically equivalent and performant, you can consider making the constructor non-explicit.",
+      "zh_html": "默认将任何接受单个实参的构造函数设为 <code>explicit</code>。如果两种类型之间的隐式转换既语义等价又性能良好，可以考虑将该构造函数设为非 explicit。"
+    },
+    {
+      "id": "b74",
+      "tag": "p",
+      "words": 14,
+      "en_text": "Do not make copy or move constructors explicit, as these do not perform conversions.",
+      "en_html": "Do not make copy or move constructors explicit, as these do not perform conversions.\n",
+      "zh_html": "不要将拷贝构造函数或移动构造函数设为 explicit，因为它们不执行转换。"
+    },
+    {
+      "id": "b75",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Next lesson",
+      "en_html": "Next lesson",
+      "zh_html": "下一页"
+    },
+    {
+      "id": "b76",
+      "tag": "div",
+      "words": 6,
+      "en_text": "14.17 Constexpr aggregates and classes",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">14.17</span>Constexpr aggregates and classes\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">14.17</span>constexpr 聚合类型与类\n      "
+    },
+    {
+      "id": "b77",
+      "tag": "div",
+      "words": 5,
+      "en_text": "Back to table of contents",
+      "en_html": "Back to table of contents",
+      "zh_html": "返回首页"
+    },
+    {
+      "id": "b78",
+      "tag": "div",
+      "words": 2,
+      "en_text": "Previous lesson",
+      "en_html": "Previous lesson",
+      "zh_html": "上一页"
+    },
+    {
+      "id": "b79",
+      "tag": "div",
+      "words": 7,
+      "en_text": "14.15 Class initialization and copy elision",
+      "en_html": "\n<span class=\"nav-button-lesson-number\">14.15</span>Class initialization and copy elision\n      ",
+      "zh_html": "\n<span class=\"nav-button-lesson-number\">14.15</span>类初始化与拷贝消除\n      "
+    }
+  ]
+}

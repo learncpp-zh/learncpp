@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8.13 — 随机数生成简介 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-random-number-generation/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">8.13 — 随机数生成简介</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">生成随机数的能力在某些类型的程序中很有用，尤其是游戏、统计建模程序以及需要加密和解密的密码学应用。以游戏为例：如果没有随机事件，怪物每次都会以相同的方式攻击你，你总会发现相同的宝藏，地下城的布局也永远不会改变，等等……这样的游戏恐怕不会很好玩。</p>
+<p data-tx-id="b2">在现实生活中，我们经常通过抛硬币、掷骰子或洗牌等方式产生随机结果。这些事件实际上并非随机，但由于涉及太多物理变量（例如重力、摩擦力、空气阻力、动量等），结果几乎无法预测或控制，因此（除非你是魔术师）在实际使用中可以视为随机结果。</p>
+<p data-tx-id="b3">然而，计算机并不是为了利用物理变量而设计的——你的计算机不能抛硬币、掷骰子或给真实的纸牌洗牌。现代计算机处在受控的电子世界里，一切都是二进制的（0 或 1），不存在中间状态。从本质上说，计算机的设计目标就是尽可能产生可预测的结果。当你让计算机计算 2 + 2 时，你<em>总是</em>希望答案是 4，而不是偶尔得到 3 或 5。</p>
+<p data-tx-id="b4">因此，计算机通常无法生成真正的随机数（至少通过软件做不到）。现代程序通常使用算法来<em>模拟</em>随机性。</p>
+<p data-tx-id="b5">本课将介绍程序中生成随机数背后的许多理论，并引入后续课程会使用的一些术语。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">算法与状态</p>
+<p data-tx-id="b7">首先，我们先绕个弯，了解一下算法和状态的概念。</p>
+<p data-tx-id="b8"><strong>算法（algorithm）</strong>是一个有限的指令序列，按照它执行可以解决某个问题或产生有用的结果。</p>
+<p data-tx-id="b9">例如，假设你的上司给了你一个小文本文件，里面有一批未排序的姓名（每行一个），并要求你对列表排序。由于列表很短，而且你预计不需要经常做这件事，于是决定手动排序。排序列表有多种方法，你可能会这样做：</p>
+<ul>
+<li data-tx-id="b10">创建一个新的空列表，用来保存排序结果。</li>
+<li data-tx-id="b11">扫描未排序的姓名列表，找出按字母顺序排在最前面的姓名。</li>
+<li data-tx-id="b12">将该姓名从未排序列表中剪切出来，粘贴到已排序列表的末尾。</li>
+<li data-tx-id="b13">重复前两步，直到未排序列表中不再有姓名。</li>
+</ul>
+<p data-tx-id="b14">上面这一组步骤（用自然语言）描述了一个排序算法。算法本质上是可复用的：如果上司明天让你给另一个列表排序，你只需对新列表应用同一个算法。</p>
+<p data-tx-id="b15">由于计算机执行指令和处理数据的速度远快于人类，算法通常用编程语言编写，使我们能够将任务自动化。在 C++ 中，算法通常实现为可复用的函数。</p>
+<p data-tx-id="b16">下面是一个生成数字序列的简单算法，序列中每个数字都比前一个数字大 1：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int plusOne()
+{
+    static int s_state { 3 }; // only initialized the first time this function is called
+
+    // Generate the next number
+
+    ++s_state;      // first we modify the state
+    return s_state; // then we use the new state to generate the next number in the sequence
+}
+
+int main()
+{
+    std::cout &lt;&lt; plusOne() &lt;&lt; '\n';
+    std::cout &lt;&lt; plusOne() &lt;&lt; '\n';
+    std::cout &lt;&lt; plusOne() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b17">输出结果：</p>
+<pre>4
+5
+6
+</pre>
+<p data-tx-id="b18">这个算法相当简单。第一次调用 <code>plusOne()</code> 时，<code>s_state</code> 被初始化为 <code>3</code>。然后，算法生成并返回输出序列中的下一个数字。</p>
+<p data-tx-id="b19">如果一个算法能在多次调用之间保留某些信息，就称它是<strong>有状态的（stateful）</strong>。相反，<strong>无状态（stateless）</strong>算法不存储任何信息（每次调用时必须提供它工作所需的全部信息）。我们的 <code>plusOne()</code> 函数是有状态的：它使用静态变量 <code>s_state</code> 存储上一次生成的数字。用于算法时，<strong>状态（state）</strong>指有状态变量（在调用之间保留的变量）当前保存的值。</p>
+<p data-tx-id="b20">为生成序列中的下一个数字，我们的算法分两步进行：</p>
+<ul>
+<li data-tx-id="b21">首先修改当前状态（由起始值初始化，或由上一次调用保留），得到新状态。</li>
+<li data-tx-id="b22">然后根据新状态生成序列中的下一个数字。</li>
+</ul>
+<p data-tx-id="b23">我们的算法是<strong>确定性的（deterministic）</strong>，即给定一个输入（传给 <code>start</code> 的值），它总是产生相同的输出序列。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-1" style="clear: both">伪随机数生成器（PRNG）</p>
+<p data-tx-id="b25">为了模拟随机性，程序通常使用伪随机数生成器。<strong>伪随机数生成器（pseudo-random number generator，PRNG）</strong>是一种算法，它生成的数字序列具有模拟随机数序列的性质。</p>
+<p data-tx-id="b26">编写一个基本的 PRNG 算法很容易。下面是一个简短的 PRNG 示例，它生成 100 个 16 位伪随机数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+// For illustrative purposes only, don't use this
+unsigned int LCG16() // our PRNG
+{
+    static unsigned int s_state{ 0 }; // only initialized the first time this function is called
+
+    // Generate the next number
+
+    // We modify the state using large constants and intentional overflow to make it hard
+    // for someone to casually determine what the next number in the sequence will be.
+
+    s_state = 8253729 * s_state + 2396403; // first we modify the state
+    return s_state % 32768; // then we use the new state to generate the next number in the sequence
+}
+
+int main()
+{
+    // Print 100 random numbers
+    for (int count{ 1 }; count &lt;= 100; ++count)
+    {
+        std::cout &lt;&lt; LCG16() &lt;&lt; '\t';
+
+        // If we've printed 10 numbers, start a new row
+        if (count % 10 == 0)
+            std::cout &lt;&lt; '\n';
+    }
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b27">程序的结果是：</p>
+<pre>4339	838	25337	15372	6783	2642	6021	19992	14859	26462	
+25105	13860	28567	6762	17053	29744	15139	9078	14633	2108	
+7343	642	17845	29256	5179	14222	26689	12884	8647	17050	
+8397	18528	17747	9126	28505	13420	32479	23218	21477	30328	
+20075	26558	20081	3716	13303	19146	24317	31888	12163	982	
+1417	16540	16655	4834	16917	23208	26779	30702	5281	19124	
+9767	13050	32045	4288	31155	17414	31673	11468	25407	11026	
+4165	7896	25291	26654	15057	26340	30807	31530	31581	1264	
+9187	25654	20969	30972	25967	9026	15989	17160	15611	14414	
+16641	25364	10887	9050	22925	22816	11795	25702	2073	9516	
+</pre>
+<p data-tx-id="b28">相对于前一个数字，每个数字看起来都相当随机。</p>
+<p data-tx-id="b29">注意 <code>LCG16()</code> 与上面的 <code>plusOne()</code> 示例有多么相似！状态最初设为 <code>0</code>。接着，为产生输出序列中的下一个数字，算法修改当前状态（通过一些数学运算）得到新状态，再根据新状态生成下一个数字。</p>
+<p data-tx-id="b30">事实证明，这个特定算法作为随机数生成器并不好（注意每个结果在偶数和奇数之间交替——这可不够随机！）。但大多数 PRNG 的工作方式与 <code>LCG16()</code> 相似，只是通常会使用更多状态变量和更复杂的数学运算，以生成质量更好的结果。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-2" style="clear: both">为 PRNG 设置种子</p>
+<p data-tx-id="b32">PRNG 生成的“随机数”序列其实一点也不随机。与 <code>plusOne()</code> 函数一样，<code>LCG16()</code> 也是确定性的。给定某个初始状态值（例如 <code>0</code>），PRNG 每次都会生成相同的数字序列。如果将上面的程序运行 3 次，你会发现每次生成的序列都一样。</p>
+<p data-tx-id="b33">为了生成不同的输出序列，必须改变 PRNG 的初始状态。用于设置 PRNG 初始状态的值（或一组值）称为<strong>随机种子（random seed）</strong>，简称 <strong>seed</strong>。当使用 seed 设置了 PRNG 的初始状态时，我们说它已被 <strong>seeded</strong>（设定种子）。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b34">核心洞见（Key insight）</p>
+<p data-tx-id="b35">由于 PRNG 的初始状态由 seed 值确定，因此 PRNG 产生的所有值都由 seed 值确定性地计算得出。</p></div>
+<p data-tx-id="b36">seed 值通常由使用 PRNG 的程序提供。下面的示例程序要求用户输入一个 seed 值，然后使用该值生成 10 个随机数（使用我们的 <code>LCG16()</code> 函数）。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+unsigned int g_state{ 0 };
+
+void seedPRNG(unsigned int seed)
+{
+    g_state = seed;
+}
+
+// For illustrative purposes only, don't use this
+unsigned int LCG16() // our PRNG
+{
+    // We modify the state using large constants and intentional overflow to make it hard
+    // for someone to casually determine what the next number in the sequence will be.
+
+    g_state = 8253729 * g_state + 2396403; // first we modify the state
+    return g_state % 32768; // then we use the new state to generate the next number in the sequence
+}
+
+void print10()
+{
+    // Print 10 random numbers
+    for (int count{ 1 }; count &lt;= 10; ++count)
+    {
+        std::cout &lt;&lt; LCG16() &lt;&lt; '\t';
+    }   
+
+    std::cout &lt;&lt; '\n';
+}
+
+int main()
+{
+    unsigned int x {};
+    std::cout &lt;&lt; "Enter a seed value: ";
+    std::cin &gt;&gt; x;
+
+    seedPRNG(x); // seed our PRNG
+    print10();   // generate 10 random values
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b37">下面是 3 次运行的示例：</p>
+<pre>Enter a seed value: 7
+10458	3853	16032	17299	10726	32153	19116	7455	242	549	
+</pre>
+<pre>Enter a seed value: 7
+10458	3853	16032	17299	10726	32153	19116	7455	242	549	
+</pre>
+<pre>Enter a seed value: 9876
+24071	18138	27917	23712	8595	18406	23449	26796	31519	7922	
+</pre>
+<p data-tx-id="b38">注意，提供相同的 seed 值时，我们得到相同的输出序列；提供不同的 seed 值时，得到不同的输出序列。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-3" style="clear: both">种子质量与 underseeding</p>
+<p data-tx-id="b40">如果希望程序每次运行时都产生不同的随机数，就需要一种在每次运行时改变 seed 的方法。让用户提供 seed 值并不理想，因为用户每次都可能输入相同的值。程序实际上需要一种方法，在每次运行时生成随机的 seed 值。不幸的是，我们不能使用 PRNG 来生成随机 seed，因为生成随机数本身就需要一个随机 seed。通常我们会改用专门设计来生成 seed 值的算法。下一课会讨论（并实现）这样的算法。</p>
+<p data-tx-id="b41">PRNG 理论上能生成多少个不同的序列，由其状态中的位数决定。例如，状态为 128 位的 PRNG 理论上最多可以生成 2^128（340,282,366,920,938,463,463,374,607,431,768,211,456）个不同的输出序列。数量非常庞大！</p>
+<p data-tx-id="b42">然而，<em>实际</em>生成哪个输出序列取决于 PRNG 的初始状态，而初始状态由 seed 决定。因此，在实际中，PRNG <em>实际</em>能生成的不同输出序列的数量受到使用它的程序所能提供的不同 seed 值数量的限制。例如，如果某个 seed 生成算法只能生成 4 个不同的 seed 值，那么 PRNG 最多只能生成 4 个不同的输出序列。</p>
+<p data-tx-id="b43">如果没有向 PRNG 提供足够位数的高质量 seed 数据，我们称其为 <strong>underseeded</strong>（种子不足）。underseeded 的 PRNG 可能开始产生质量在某些方面受损的随机结果——种子越不足，结果质量受损就越严重。</p>
+<p data-tx-id="b44">例如，underseeded 的 PRNG 可能出现以下任一问题：</p>
+<ul>
+<li data-tx-id="b45">连续运行时生成的随机序列之间可能具有很高的相关性。</li>
+<li data-tx-id="b46">生成第 N 个随机数时，某些值永远不可能被生成。例如，以某种特定方式 underseeded 的 Mersenne Twister 永远不会在第一次输出中生成 7 或 13。</li>
+<li data-tx-id="b47">有人可能根据生成的第一个随机值（或前几个随机值）猜出 seed，进而生成该生成器之后将产生的所有随机数。这可能让他们作弊或利用系统。</li>
+</ul>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">进阶阅读</p>
+<p data-tx-id="b49">理想的 seed 应具有以下特点：</p>
+<ul>
+<li data-tx-id="b50">seed 的位数应至少与 PRNG 的状态位数一样多，以便状态中的每一位都能由 seed 中独立的一位初始化。</li>
+<li data-tx-id="b51">seed 中的每一位都应独立随机化。</li>
+<li data-tx-id="b52">seed 的所有位中应有分布良好的 0 和 1。</li>
+<li data-tx-id="b53">seed 中不应有始终为 0 或始终为 1 的位。这些“固定的位”不提供任何价值。</li>
+<li data-tx-id="b54">seed 应与先前生成的 seed 具有较低的相关性。</li>
+</ul>
+<p data-tx-id="b55">在实践中，我们可能会对其中一些特点作出妥协。有些 PRNG 的状态非常大（例如 Mersenne Twister 的状态有 19937 位），生成如此大的高质量 seed 可能很困难。因此，大状态的 PRNG 往往被设计成即便使用较少的位来设定种子也能保持较好的表现。固定位也很常见。例如，如果将系统时钟作为 seed 的一部分，最终会有一些固定位，因为表示较大时间单位（如年）的位实际上基本不变。</p></div>
+<p data-tx-id="b56">不熟悉正确设定种子方法的开发者往往会尝试用单个 32 位或 64 位的值初始化 PRNG（遗憾的是，C++ 标准 Random 库的设计无意中鼓励了这种做法）。这通常会导致 PRNG 严重 underseeded。</p>
+<p data-tx-id="b57">使用 64 字节的高质量 seed 数据（如果 PRNG 的状态更小则可更少）设定 PRNG 的种子，通常足以为非敏感用途生成 8 字节的随机值（例如，不用于统计模拟或密码学）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b58" id="sec-4" style="clear: both">什么样的 PRNG 才算好？（选读）</p>
+<p data-tx-id="b59">好的 PRNG 需要具备多种性质：</p>
+<ul>
+<li data-tx-id="b60">PRNG 生成每个数字的概率应大致相同。</li>
+</ul>
+<p data-tx-id="b61">这称为分布均匀性（distribution uniformity）。如果有些数字比其他数字出现得更频繁，使用该 PRNG 的程序的结果就会产生偏差！我们可以用直方图检查分布均匀性。直方图记录每个数字被生成的次数。由于这里使用文本直方图，我们用一个 * 符号表示某个数字被生成了一次。</p>
+<p data-tx-id="b62">考虑一个生成 1 到 6 之间数字的 PRNG。如果生成 36 个数字，分布均匀的 PRNG 产生的直方图应大致如下：</p>
+<pre>1|******
+2|******
+3|******
+4|******
+5|******
+6|******
+</pre>
+<p data-tx-id="b63">存在某种偏差的 PRNG 会生成不均匀的直方图，如下所示：</p>
+<pre>1|***
+2|******
+3|******
+4|******
+5|******
+6|*********
+</pre>
+<p data-tx-id="b64">或者这样：</p>
+<pre>1|****
+2|********
+3|******
+4|********
+5|******
+6|****
+</pre>
+<p data-tx-id="b65">甚至可能是这样：</p>
+<pre>1|*******
+2|********
+3|*******
+4|********
+5|
+6|******
+</pre>
+<p data-tx-id="b66">假设你正在为游戏编写随机物品生成器。怪物被击败时，代码生成一个 1 到 6 之间的随机数；如果结果是 6，怪物掉落稀有物品，否则掉落普通物品。你期望稀有物品的掉落概率是六分之一。但如果底层 PRNG 不均匀，生成的 6 比应有的多得多（就像上面的第二个直方图），玩家获得的稀有物品就会比你预期的更多，可能让游戏难度大幅降低，或扰乱游戏内经济。</p>
+<p data-tx-id="b67">寻找能够产生均匀结果的 PRNG 算法很困难。</p>
+<ul>
+<li data-tx-id="b68">生成序列中下一个数字的方法应当无法预测。</li>
+</ul>
+<p data-tx-id="b69">例如，考虑下面的 PRNG 算法：<code>return ++num</code>。这个 PRNG 的分布完全均匀，但也完全可预测——作为随机数序列并没有多大用处！</p>
+<p data-tx-id="b70">即使某些数字序列看起来是随机的（例如上面 <code>LCG16()</code> 的输出），有心人也可能很容易预测它们。只需观察上述 <code>LCG16()</code> 函数生成的几个数字，就有可能确定它用来修改状态的常量（<code>8253729</code> 和 <code>2396403</code>）。一旦知道这些，计算该 PRNG 之后生成的所有数字就很容易了。</p>
+<p data-tx-id="b71">现在，假设你经营一个博彩网站，用户可以下注 100 美元。网站随后生成一个 0 到 32767 之间的随机数。如果数字大于 20000，客户获胜，你返还两倍下注金额；否则客户输掉赌注，你收下这笔钱。由于客户获胜的概率只有 12767/32767（39%），网站应该能赚很多钱，对吧？但是，如果客户能够确定接下来会生成哪些数字，他们就可以有策略地下注，保证总是（或通常）获胜。恭喜，现在你可以申请破产了！</p>
+<ul>
+<li data-tx-id="b72">PRNG 的数字应具有良好的维度分布。</li>
+</ul>
+<p data-tx-id="b73">这意味着 PRNG 应随机返回整个可能结果范围内的数字。例如，它应以看似随机的方式生成小数字、中间数字、大数字、偶数和奇数。</p>
+<p data-tx-id="b74">一个先返回所有小数字、再返回所有大数字的 PRNG 可能是均匀且不可预测的，但仍会导致结果出现偏差，尤其是在实际使用的随机数数量较少时。</p>
+<ul>
+<li data-tx-id="b75">PRNG 对所有 seed 都应有较长的周期</li>
+</ul>
+<p data-tx-id="b76">所有 PRNG 都具有周期性，也就是说，在某个时刻，生成的数字序列会开始重复。PRNG 开始重复之前的序列长度称为<strong>周期（period）</strong>。</p>
+<p data-tx-id="b77">例如，下面是一个周期性较差的 PRNG 生成的前 100 个数字：</p>
+<pre>112	9	130	97	64	31	152	119	86	53	
+20	141	108	75	42	9	130	97	64	31	
+152	119	86	53	20	141	108	75	42	9	
+130	97	64	31	152	119	86	53	20	141	
+108	75	42	9	130	97	64	31	152	119	
+86	53	20	141	108	75	42	9	130	97	
+64	31	152	119	86	53	20	141	108	75	
+42	9	130	97	64	31	152	119	86	53	
+20	141	108	75	42	9	130	97	64	31	
+152	119	86	53	20	141	108	75	42	9
+</pre>
+<p data-tx-id="b78">你会发现，它在第 2 个数字和第 16 个数字处都生成了 9，此后每隔 14 个数字又会生成一次 9。这个 PRNG 陷入了反复生成以下序列的状态：9-130-97-64-31-152-119-86-53-20-141-108-75-42-（重复）。</p>
+<p data-tx-id="b79">这是因为 PRNG 是确定性的。一旦 PRNG 的状态与之前某个状态相同，它就会开始产生之前产生过的相同输出序列，从而形成循环。</p>
+<p data-tx-id="b80">好的 PRNG 对<em>所有</em> seed 值都应有较长的周期。设计满足这一性质的算法可能极其困难——许多 PRNG 只对某些 seed 有长周期，对其他 seed 则没有。如果用户恰好选择了一个导致状态周期很短的 seed，那么在需要大量随机数时，该 PRNG 的表现就不会好。</p>
+<ul>
+<li data-tx-id="b81">PRNG 应当高效</li>
+</ul>
+<p data-tx-id="b82">大多数 PRNG 的状态大小不到 4096 字节，因此总体内存用量通常不是问题。不过，内部状态越大，PRNG 就越可能 underseeded，初始设定种子的速度也越慢（因为要初始化更多状态）。</p>
+<p data-tx-id="b83">其次，为了生成序列中的下一个数字，PRNG 必须通过各种数学运算来混合内部状态。所需时间会因 PRNG 和架构而有很大差异（某些 PRNG 在特定架构上的表现更好）。如果只是偶尔生成随机数，这并不重要；但如果需要大量随机数，影响可能很大。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b84" id="sec-5" style="clear: both">PRNG 算法有很多种</p>
+<p data-tx-id="b85">多年来，人们开发了许多种 PRNG 算法（维基百科<a href="https://en.wikipedia.org/wiki/List_of_random_number_generators">这里</a>有一份不错的列表）。每种 PRNG 算法都有优缺点，这些优缺点可能使它更适合或更不适合某个特定应用，因此为应用选择合适的算法很重要。</p>
+<p data-tx-id="b86">按照现代标准，许多 PRNG 如今被认为相对较差。既然使用表现好的 PRNG 同样容易，就没有理由使用表现不佳的 PRNG。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b87" id="sec-6" style="clear: both"><a name="random"></a>C++ 中的随机数生成 <a href="#random"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
+<p data-tx-id="b88">C++ 的随机数功能可通过标准库的 <code>&lt;random&gt;</code> 头文件使用。random 库中提供了 6 个 PRNG 家族（截至 C++20）：</p>
+<div class="cpp-table-wrapper">
+<table class="cpp-table">
+<tbody><tr>
+<th data-tx-id="b89">类型名称</th>
+<th data-tx-id="b90">家族</th>
+<th data-tx-id="b91">周期</th>
+<th data-tx-id="b92">状态大小*</th>
+<th data-tx-id="b93">性能</th>
+<th data-tx-id="b94">质量</th>
+<th data-tx-id="b95">是否应该使用？</th>
+</tr>
+<tr>
+<td data-tx-id="b96">minstd_rand<br/>minstd_rand0</td>
+<td data-tx-id="b97">线性同余生成器</td>
+<td data-tx-id="b98">2^31</td>
+<td data-tx-id="b99">4 字节</td>
+<td data-tx-id="b100">差</td>
+<td data-tx-id="b101">极差</td>
+<td data-tx-id="b102">否</td>
+</tr>
+<tr>
+<td data-tx-id="b103">mt19937<br/>mt19937_64</td>
+<td data-tx-id="b104">Mersenne Twister</td>
+<td data-tx-id="b105">2^19937</td>
+<td data-tx-id="b106">2500 字节</td>
+<td data-tx-id="b107">尚可</td>
+<td data-tx-id="b108">尚可</td>
+<td data-tx-id="b109">可能（见下一节）</td>
+</tr>
+<tr>
+<td data-tx-id="b110">ranlux24<br/>ranlux48</td>
+<td data-tx-id="b111">subtract and carry</td>
+<td data-tx-id="b112">10^171</td>
+<td data-tx-id="b113">96 字节</td>
+<td data-tx-id="b114">极差</td>
+<td data-tx-id="b115">好</td>
+<td data-tx-id="b116">否</td>
+</tr>
+<tr>
+<td data-tx-id="b117">knuth_b</td>
+<td data-tx-id="b118">带洗牌的线性同余生成器</td>
+<td data-tx-id="b119">2^31</td>
+<td data-tx-id="b120">1028 字节</td>
+<td data-tx-id="b121">极差</td>
+<td data-tx-id="b122">差</td>
+<td data-tx-id="b123">否</td>
+</tr>
+<tr>
+<td data-tx-id="b124">default_random_engine</td>
+<td data-tx-id="b125">上述任一种（由实现定义）</td>
+<td data-tx-id="b126">不固定</td>
+<td data-tx-id="b127">不固定</td>
+<td data-tx-id="b128">?</td>
+<td data-tx-id="b129">?</td>
+<td data-tx-id="b130">否<sup>2</sup></td>
+</tr>
+<tr>
+<td data-tx-id="b131">rand()</td>
+<td data-tx-id="b132">线性同余生成器</td>
+<td data-tx-id="b133">2^31</td>
+<td data-tx-id="b134">4 字节</td>
+<td data-tx-id="b135">差</td>
+<td data-tx-id="b136">极差</td>
+<td data-tx-id="b137">否<sup>no</sup></td>
+</tr>
+</tbody></table>
+</div>
+<p data-tx-id="b138">没有任何理由使用 <code>knuth_b</code>、<code>default_random_engine</code> 或 <code>rand()</code>（后者是为兼容 C 而提供的随机数生成器）。</p>
+<p data-tx-id="b139">截至 C++20，Mersenne Twister 算法是 C++ 自带的 PRNG 中唯一兼具尚可的性能和质量的算法。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b140">进阶阅读</p>
+<p data-tx-id="b141">一种名为 <a href="http://pracrand.sourceforge.net/">PracRand</a> 的测试常用于评估 PRNG 的性能和质量（确定它们是否存在不同类型的偏差）。你也可能看到 SmallCrush、Crush 或 BigCrush，它们是有时用于同一目的的其他测试。</p>
+<p data-tx-id="b142">如果想看看 Pracrand 的输出是什么样的，<a href="https://arvid.io/2018/06/30/on-cxx-random-number-generator-quality/">这个网站</a>提供了截至 C++20 的所有 C++ 支持的 PRNG 的输出。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b143" id="sec-7" style="clear: both">所以我们应该使用 Mersenne Twister，对吗？</p>
+<p data-tx-id="b144">很可能是。对于大多数应用，Mersenne Twister 的性能和质量都足够好。</p>
+<p data-tx-id="b145">不过，按照现代 PRNG 标准，Mersenne Twister <a href="https://en.wikipedia.org/wiki/Mersenne_Twister#Characteristics">有些过时</a>。Mersenne Twister 最大的问题是，在看到 624 个生成的数字后，就能预测其结果，因此它不适合任何要求不可预测性的应用。</p>
+<p data-tx-id="b146">如果你正在开发的应用要求最高质量的随机结果（例如统计模拟）、最快的生成速度，或需要不可预测性（例如密码学），就需要使用第三方库。</p>
+<p data-tx-id="b147">本文撰写时的热门选择：</p>
+<ul>
+<li data-tx-id="b148">非密码学用途的 PRNG：<a href="https://prng.di.unimi.it/">Xoshiro 家族</a>和 <a href="https://github.com/wangyi-fudan/wyhash">Wyrand</a>。</li>
+<li data-tx-id="b149">密码学用途（不可预测）的 PRNG：<a href="https://cr.yp.to/chacha.html">Chacha 家族</a>。</li>
+</ul>
+<p data-tx-id="b150">好了，你的眼睛现在可能已经快看出血了，理论就讲到这里。接下来讨论如何在 C++ 中实际使用 Mersenne Twister 生成随机数。</p>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__generating-random-numbers-using-mersenne-twister.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b151">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b152"><span class="nav-button-lesson-number">8.14</span>使用 Mersenne Twister 生成随机数</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__halts-exiting-your-program-early.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b154">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b155"><span class="nav-button-lesson-number">8.12</span>停止运行（提前退出程序）</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

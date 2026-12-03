@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>14.14 — 拷贝构造函数简介 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/introduction-to-the-copy-constructor/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.14 — 拷贝构造函数简介</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">考虑下面这个程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+ 
+class Fraction
+{
+private:
+    int m_numerator{ 0 };
+    int m_denominator{ 1 };
+ 
+public:
+    // Default constructor
+    Fraction(int numerator=0, int denominator=1)
+        : m_numerator{numerator}, m_denominator{denominator}
+    {
+    }
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Fraction(" &lt;&lt; m_numerator &lt;&lt; ", " &lt;&lt; m_denominator &lt;&lt; ")\n";
+    }
+};
+
+int main()
+{
+    Fraction f { 5, 3 };  // Calls Fraction(int, int) constructor
+    Fraction fCopy { f }; // What constructor is used here?
+
+    f.print();
+    fCopy.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b2">你可能会惊讶地发现，这个程序可以顺利编译，并产生如下结果：</p>
+<pre>Fraction(5, 3)
+Fraction(5, 3)
+</pre>
+<p data-tx-id="b3">让我们仔细看看这个程序是如何工作的。</p>
+<p data-tx-id="b4">变量 <code>f</code> 的初始化只是一个标准的花括号初始化，它调用了 <code>Fraction(int, int)</code> 构造函数。</p>
+<p data-tx-id="b5">但下一行呢？变量 <code>fCopy</code> 的初始化显然也是一次初始化，而你知道构造函数是用来初始化类的。那么这一行调用的是哪个构造函数呢？</p>
+<p data-tx-id="b6">答案是：拷贝构造函数（copy constructor）。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">拷贝构造函数（The copy constructor）</p>
+<p data-tx-id="b8"><strong>拷贝构造函数（copy constructor）</strong>是一种用于通过同类型的已有对象来初始化新对象的构造函数。拷贝构造函数执行完毕后，新创建的对象应当是作为初始化器传入的对象的副本。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-1" style="clear: both">隐式拷贝构造函数</p>
+<p data-tx-id="b10">如果你没有为自己的类提供拷贝构造函数，C++ 会为你创建一个公有的 <strong>隐式拷贝构造函数（implicit copy constructor）</strong>。在上面的例子中，语句 <code>Fraction fCopy { f };</code> 正是调用了隐式拷贝构造函数，用 <code>f</code> 来初始化 <code>fCopy</code>。</p>
+<p data-tx-id="b11">默认情况下，隐式拷贝构造函数会执行逐成员初始化（memberwise initialization）。这意味着每个成员都会使用作为初始化器传入的类对象中对应的成员来进行初始化。在上面的例子中，<code>fCopy.m_numerator</code> 使用 <code>f.m_numerator</code>（值为 <code>5</code>）初始化，而 <code>fCopy.m_denominator</code> 使用 <code>f.m_denominator</code>（值为 <code>3</code>）初始化。</p>
+<p data-tx-id="b12">拷贝构造函数执行完毕后，<code>f</code> 和 <code>fCopy</code> 的成员拥有相同的值，因此 <code>fCopy</code> 就是 <code>f</code> 的一份拷贝。从而在两者任一上调用 <code>print()</code> 都会得到相同的结果。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-2" style="clear: both">定义你自己的拷贝构造函数</p>
+<p data-tx-id="b14">我们也可以显式定义自己的拷贝构造函数。在本课中，我们将让自定义的拷贝构造函数打印一条消息，以便向你展示当发生拷贝时它确实在执行。</p>
+<p data-tx-id="b15">拷贝构造函数看起来正如你所预期的那样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+ 
+class Fraction
+{
+private:
+    int m_numerator{ 0 };
+    int m_denominator{ 1 };
+ 
+public:
+    // Default constructor
+    Fraction(int numerator=0, int denominator=1)
+        : m_numerator{numerator}, m_denominator{denominator}
+    {
+    }
+
+    // Copy constructor
+    Fraction(const Fraction&amp; fraction)
+        // Initialize our members using the corresponding member of the parameter
+        : m_numerator{ fraction.m_numerator }
+        , m_denominator{ fraction.m_denominator }
+    {
+        std::cout &lt;&lt; "Copy constructor called\n"; // just to prove it works
+    }
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Fraction(" &lt;&lt; m_numerator &lt;&lt; ", " &lt;&lt; m_denominator &lt;&lt; ")\n";
+    }
+};
+
+int main()
+{
+    Fraction f { 5, 3 };  // Calls Fraction(int, int) constructor
+    Fraction fCopy { f }; // Calls Fraction(const Fraction&amp;) copy constructor
+
+    f.print();
+    fCopy.print();
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b16">运行这个程序时，你会得到：</p>
+<pre>Copy constructor called
+Fraction(5, 3)
+Fraction(5, 3)
+</pre>
+<p data-tx-id="b17">我们在上面定义的拷贝构造函数在功能上与默认得到的版本完全等价，只不过我们添加了一条输出语句来证明拷贝构造函数确实被调用了。当用 <code>f</code> 初始化 <code>fCopy</code> 时，这个拷贝构造函数就会被调用。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b18">提醒</p>
+<p data-tx-id="b19">访问控制是按类（per-class）而非按对象（per-object）生效的。这意味着类的成员函数可以访问同一类型的任何类对象（而不仅仅是隐式对象）的私有成员。</p>
+<p data-tx-id="b20">我们在上面 <code>Fraction</code> 的拷贝构造函数中正是利用了这一点，从而直接访问了 <code>fraction</code> 形参的私有成员。否则，我们就无法直接访问这些成员（除非添加访问函数，而我们可能并不想这么做）。</p></div>
+<p data-tx-id="b21">拷贝构造函数除了拷贝对象之外，不应做任何其他事情。这是因为编译器在某些情况下可能会把拷贝构造函数优化掉。如果你依赖拷贝构造函数来执行除拷贝以外的其他行为，那么该行为可能会发生，也可能不会发生。我们将在 <a href="cpp-tutorial__class-initialization-and-copy-elision.html">14.15 -- 类初始化与拷贝消除</a> 一课中进一步讨论这一点。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b22">最佳实践（Best practice）</p>
+<p data-tx-id="b23">拷贝构造函数除了拷贝之外，不应有任何其他副作用。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-3" style="clear: both">优先使用隐式拷贝构造函数</p>
+<p data-tx-id="b25">与什么都不做的隐式默认构造函数（因此很少是我们想要的）不同，隐式拷贝构造函数所执行的逐成员初始化通常正是我们想要的。因此，在绝大多数情况下，使用隐式拷贝构造函数是完全没问题的。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b26">最佳实践（Best practice）</p>
+<p data-tx-id="b27">优先使用隐式拷贝构造函数，除非你有特定理由需要自己编写一个。</p></div>
+<p data-tx-id="b28">当我们讨论动态内存分配（<a href="cpp-tutorial__shallow-vs-deep-copying.html">21.13 -- 浅拷贝 vs 深拷贝</a>）时，会看到需要重写拷贝构造函数的场景。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-4" style="clear: both">拷贝构造函数的形参必须是引用</p>
+<p data-tx-id="b30">C++ 规定拷贝构造函数的形参必须是 lvalue 引用或 const lvalue 引用。由于拷贝构造函数不应修改该形参，因此优先使用 const lvalue 引用。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b31">最佳实践（Best practice）</p>
+<p data-tx-id="b32">如果你自己编写拷贝构造函数，其形参应当是一个 const lvalue 引用。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-5" style="clear: both">按值传递与拷贝构造函数</p>
+<p data-tx-id="b34">当对象按值传递时，实参会被拷贝到形参中。当实参和形参属于相同的类类型时，这种拷贝是通过隐式调用拷贝构造函数来完成的。</p>
+<p data-tx-id="b35">下面这个例子演示了这一点：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Fraction
+{
+private:
+    int m_numerator{ 0 };
+    int m_denominator{ 1 };
+
+public:
+    // Default constructor
+    Fraction(int numerator = 0, int denominator = 1)
+        : m_numerator{ numerator }, m_denominator{ denominator }
+    {
+    }
+
+    // Copy constructor
+    Fraction(const Fraction&amp; fraction)
+        : m_numerator{ fraction.m_numerator }
+        , m_denominator{ fraction.m_denominator }
+    {
+        std::cout &lt;&lt; "Copy constructor called\n";
+    }
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Fraction(" &lt;&lt; m_numerator &lt;&lt; ", " &lt;&lt; m_denominator &lt;&lt; ")\n";
+    }
+};
+
+void printFraction(Fraction f) // f is pass by value
+{
+    f.print();
+}
+
+int main()
+{
+    Fraction f{ 5, 3 };
+
+    printFraction(f); // f is copied into the function parameter using copy constructor
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b36">在作者的机器上，该示例输出：</p>
+<pre>Copy constructor called
+Fraction(5, 3)
+</pre>
+<p data-tx-id="b37">在上面的例子中，调用 <code>printFraction(f)</code> 时是按值传递 <code>f</code> 的。拷贝构造函数被调用，将 <code>main</code> 中的 <code>f</code> 拷贝到 <code>printFraction()</code> 函数的形参 <code>f</code> 中。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b38" id="sec-6" style="clear: both">按值返回与拷贝构造函数</p>
+<p data-tx-id="b39">在 <a href="cpp-tutorial__introduction-to-local-scope.html">2.5 -- 局部作用域简介</a> 一课中，我们提到按值返回会创建一个临时对象（保存返回值的一份拷贝）并传回给调用方。当返回类型和返回值属于相同的类类型时，该临时对象是通过隐式调用拷贝构造函数来初始化的。</p>
+<p data-tx-id="b40">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Fraction
+{
+private:
+    int m_numerator{ 0 };
+    int m_denominator{ 1 };
+
+public:
+    // Default constructor
+    Fraction(int numerator = 0, int denominator = 1)
+        : m_numerator{ numerator }, m_denominator{ denominator }
+    {
+    }
+
+    // Copy constructor
+    Fraction(const Fraction&amp; fraction)
+        : m_numerator{ fraction.m_numerator }
+        , m_denominator{ fraction.m_denominator }
+    {
+        std::cout &lt;&lt; "Copy constructor called\n";
+    }
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Fraction(" &lt;&lt; m_numerator &lt;&lt; ", " &lt;&lt; m_denominator &lt;&lt; ")\n";
+    }
+};
+
+void printFraction(Fraction f) // f is pass by value
+{
+    f.print();
+}
+
+Fraction generateFraction(int n, int d)
+{
+    Fraction f{ n, d };
+    return f;
+}
+
+int main()
+{
+    Fraction f2 { generateFraction(1, 2) }; // Fraction is returned using copy constructor
+
+    printFraction(f2); // f2 is copied into the function parameter using copy constructor
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b41">当 <code>generateFraction</code> 将一个 <code>Fraction</code> 返回给 <code>main</code> 时，会创建一个临时 <code>Fraction</code> 对象并使用拷贝构造函数对其进行初始化。</p>
+<p data-tx-id="b42">随后，由于这个临时对象被用来初始化 <code>Fraction f2</code>，这又会再次调用拷贝构造函数将临时对象拷贝到 <code>f2</code> 中。</p>
+<p data-tx-id="b43">而当把 <code>f2</code> 传给 <code>printFraction()</code> 时，拷贝构造函数被第三次调用。</p>
+<p data-tx-id="b44">因此，在作者的机器上，这个示例输出：</p>
+<pre>Copy constructor called
+Copy constructor called
+Copy constructor called
+Fraction(1, 2)
+</pre>
+<p data-tx-id="b45">如果你自己编译并执行上面的示例，可能会发现拷贝构造函数只被调用了两次。这是一种称为 <em>拷贝消除（copy elision）</em>的编译器优化。我们将在 <a href="cpp-tutorial__class-initialization-and-copy-elision.html">14.15 -- 类初始化与拷贝消除</a> 一课中进一步讨论拷贝消除。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-7" style="clear: both">使用 <code>= default</code> 生成默认拷贝构造函数</p>
+<p data-tx-id="b47">如果一个类没有定义拷贝构造函数，编译器会隐式为我们生成一个。如果我们更愿意显式声明，可以使用 <code>= default</code> 语法明确要求编译器为我们生成一个默认拷贝构造函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+ 
+class Fraction
+{
+private:
+    int m_numerator{ 0 };
+    int m_denominator{ 1 };
+ 
+public:
+    // Default constructor
+    Fraction(int numerator=0, int denominator=1)
+        : m_numerator{numerator}, m_denominator{denominator}
+    {
+    }
+
+    // Explicitly request default copy constructor
+    Fraction(const Fraction&amp; fraction) = default;
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Fraction(" &lt;&lt; m_numerator &lt;&lt; ", " &lt;&lt; m_denominator &lt;&lt; ")\n";
+    }
+};
+
+int main()
+{
+    Fraction f { 5, 3 };
+    Fraction fCopy { f };
+
+    f.print();
+    fCopy.print();
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b48" id="sec-8" style="clear: both">使用 <code>= delete</code> 禁止拷贝</p>
+<p data-tx-id="b49">偶尔我们会遇到不希望某个类的对象可以被拷贝的情况。我们可以通过使用 <code>= delete</code> 语法将拷贝构造函数标记为已删除（deleted）来禁止拷贝：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+ 
+class Fraction
+{
+private:
+    int m_numerator{ 0 };
+    int m_denominator{ 1 };
+ 
+public:
+    // Default constructor
+    Fraction(int numerator=0, int denominator=1)
+        : m_numerator{numerator}, m_denominator{denominator}
+    {
+    }
+
+    // Delete the copy constructor so no copies can be made
+    Fraction(const Fraction&amp; fraction) = delete;
+
+    void print() const
+    {
+        std::cout &lt;&lt; "Fraction(" &lt;&lt; m_numerator &lt;&lt; ", " &lt;&lt; m_denominator &lt;&lt; ")\n";
+    }
+};
+
+int main()
+{
+    Fraction f { 5, 3 };
+    Fraction fCopy { f }; // compile error: copy constructor has been deleted
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b50">在这个例子中，当编译器试图寻找一个构造函数用 <code>f</code> 初始化 <code>fCopy</code> 时，它会发现拷贝构造函数已被删除，从而触发编译错误。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b51">顺带一提……</p>
+<p data-tx-id="b52">你也可以通过将拷贝构造函数设为 private 来阻止外部公众拷贝类对象（因为私有函数不能被外部公众使用）。不过，私有拷贝构造函数<em>依然</em>可以被该类的其他成员使用，因此除非你确实希望类内可拷贝而类外不可拷贝，否则不建议采用这种做法。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b53">进阶阅读</p>
+<p data-tx-id="b54"><strong>三法则（rule of three）</strong>是一条著名的 C++ 原则：如果一个类需要用户自定义的拷贝构造函数、析构函数或拷贝赋值运算符中的任意一个，那么它很可能需要全部这三个。在 C++11 中，这一原则扩展为 <strong>五法则（rule of five）</strong>，在列表中加入了移动构造函数（move constructor）和移动赋值运算符（move assignment operator）。</p>
+<p data-tx-id="b55">不遵循三法则/五法则很可能会导致代码出现故障。我们将在讲解动态内存分配时重新探讨三法则和五法则。</p>
+<p data-tx-id="b56">我们在 <a href="cpp-tutorial__introduction-to-destructors.html">15.4 -- 析构函数简介</a> 和 <a href="cpp-tutorial__destructors.html">19.3 -- 析构函数</a> 中讨论析构函数，在 <a href="cpp-tutorial__overloading-the-assignment-operator.html">21.12 -- 重载赋值运算符</a> 中讨论拷贝赋值。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b57" id="sec-9" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-quiz-question" data-tx-id="b58" style="clear: both">问题 #1</p>
+<p data-tx-id="b59">在上面的课程中，我们提到拷贝构造函数的形参必须是一个（const）引用。为什么不允许使用按值传递？</p>
+<p data-tx-id="b60"><a class="hint_link_show" href="javascript:void(0)" onclick="cppHintToggle(document.getElementById('cpp_hint_id_0'), this, '显示提示', '')">显示提示</a></p>
+<div class="wphint" id="cpp_hint_id_0" style="display:none; margin-bottom: 1em"><p data-tx-id="b61">提示：想一想当我们按值传递类类型实参时会发生什么。</p></div>
+<p data-tx-id="b62"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p data-tx-id="b63">当我们按值传递类类型实参时，系统会隐式调用拷贝构造函数将实参拷贝到形参中。</p>
+<p data-tx-id="b64">如果拷贝构造函数使用按值传递，那么拷贝构造函数就需要调用它自己，以便把初始化实参拷贝到拷贝构造函数的形参中。但那一次对拷贝构造函数的调用同样是按值传递，于是又会再次调用拷贝构造函数将实参拷贝到函数形参中。这将导致对拷贝构造函数的无限循环调用。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__class-initialization-and-copy-elision.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b65">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b66"><span class="nav-button-lesson-number">14.15</span>类初始化与拷贝消除
+      </div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__temporary-class-objects.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b68">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b69"><span class="nav-button-lesson-number">14.13</span>临时类对象
+      </div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>

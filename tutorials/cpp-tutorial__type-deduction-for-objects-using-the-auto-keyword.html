@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>10.8 — 使用 auto 关键字对对象进行类型推导 - Learncpp</title>
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <a href="https://www.learncpp.com/cpp-tutorial/type-deduction-for-objects-using-the-auto-keyword/" target="_blank" rel="noopener noreferrer">源站</a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">10.8 — 使用 auto 关键字对对象进行类型推导</h1><div class="entry-content" itemprop="articleBody">
+<p data-tx-id="b1">这个简单的变量定义中隐藏着一处不易察觉的重复：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d{ 5.0 };</code></pre>
+<p data-tx-id="b2">在 C++ 中，我们必须为所有对象提供显式类型。因此，我们指定变量 <code>d</code> 的类型为 double。</p>
+<p data-tx-id="b3">但用于初始化 <code>d</code> 的字面量值 <code>5.0</code> 也具有 double 类型（根据 literal 的格式隐式确定）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b4">相关内容</p>
+<p data-tx-id="b5">我们在第 <a href="cpp-tutorial__literals.html">5.2 课——字面量</a> 中讨论如何确定字面量类型。</p></div>
+<p data-tx-id="b6">当我们希望变量与其初始化器具有相同类型时，实际上提供了两次相同的类型信息。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">已初始化变量的类型推导</p>
+<p data-tx-id="b8"><strong>类型推导（type deduction）</strong>（有时也称为 <strong>type inference</strong>）是一项允许编译器根据对象初始化器推导对象类型的功能。定义变量时，可以用 <code>auto</code> 关键字代替变量类型来启用类型推导：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    auto d { 5.0 }; // 5.0 is a double literal, so d will be deduced as a double
+    auto i { 1 + 2 }; // 1 + 2 evaluates to an int, so i will be deduced as an int
+    auto x { i }; // i is an int, so x will be deduced as an int
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b9">第一个例子中，由于 <code>5.0</code> 是 double 字面量，编译器会推导变量 <code>d</code> 的类型为 <code>double</code>。第二个例子中，表达式 <code>1 + 2</code> 产生 int 结果，所以变量 <code>i</code> 的类型是 <code>int</code>。第三个例子中，<code>i</code> 之前已被推导为 <code>int</code> 类型，因此 <code>x</code> 也会被推导为 <code>int</code> 类型。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b10">注意（Warning）</p>
+<p data-tx-id="b11">在 C++17 之前，<code>auto d{ 5.0 };</code> 会将 <code>d</code> 推导为 <code>std::initializer_list&lt;double&gt;</code> 类型，而不是 <code>double</code>。C++17 修复了这个问题，许多编译器（如 gcc 和 Clang）也将这一变更回移到早期语言标准。</p>
+<p data-tx-id="b12">如果使用 C++14 或更早版本，而上述示例在你的编译器上无法编译，请改为使用带 <code>auto</code> 的 copy 初始化（<code>auto d = 5.0</code>）。</p></div>
+<p data-tx-id="b13">由于函数调用是有效的表达式，即使初始化器是非 void 函数调用，我们也可以使用类型推导：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y)
+{
+    return x + y;
+}
+
+int main()
+{
+    auto sum { add(5, 6) }; // add() returns an int, so sum's type will be deduced as an int
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b14"><code>add()</code> 函数返回一个 <code>int</code> 值，因此编译器会推导出变量 <code>sum</code> 应具有 <code>int</code> 类型。</p>
+<p data-tx-id="b15">字面量后缀可以与类型推导结合使用，以指定特定类型：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    auto a { 1.23f }; // f suffix causes a to be deduced to float
+    auto b { 5u };    // u suffix causes b to be deduced to unsigned int
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b16">使用类型推导的变量也可以使用其他说明符／限定符，例如 <code>const</code> 或 <code>constexpr</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    int a { 5 };            // a is an int
+
+    const auto b { 5 };     // b is a const int
+    constexpr auto c { 5 }; // c is a constexpr int
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-1" style="clear: both">类型推导必须有推导依据</p>
+<p data-tx-id="b18">类型推导不适用于没有初始化器或初始化器为空的对象。当初始化器的类型为 <code>void</code>（或其他任何不完整类型）时也不适用。因此，以下代码无效：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void foo()
+{
+}
+
+int main()
+{
+    auto a;           // The compiler is unable to deduce the type of a
+    auto b { };       // The compiler is unable to deduce the type of b
+    auto c { foo() }; // Invalid: c can't have type incomplete type void
+    
+    return 0;
+}</code></pre>
+<p data-tx-id="b19">虽然对 fundamental data type 使用类型推导只节省少量按键（甚至不节省），但在后续课程中我们会看到一些复杂且冗长的类型，有时甚至很难确定。此时使用 <code>auto</code> 可以省去大量输入（以及输入错误）。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b20">相关内容</p>
+<p data-tx-id="b21">指针和引用的类型推导规则稍微复杂一些，我们在 <a href="cpp-tutorial__type-deduction-with-pointers-references-and-const.html">12.14 — 指针、引用和 const 的类型推导</a> 中讨论。</p></div>
+<p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-2" style="clear: both">类型推导会从推导类型中移除 <code>const</code></p>
+<p data-tx-id="b23">多数情况下，类型推导会从推导出的类型中移除 <code>const</code>。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    const int a { 5 }; // a has type const int
+    auto b { a };      // b has type int (const dropped)
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b24">在上面的例子中，<code>a</code> 的类型是 <code>const int</code>，但使用 <code>a</code> 作为初始化器推导变量 <code>b</code> 的类型时，推导结果是 <code>int</code>，而不是 <code>const int</code>。</p>
+<p data-tx-id="b25">如果希望推导出的类型是 const，必须在定义中自行提供 <code>const</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    const int a { 5 };  // a has type const int
+    const auto b { a }; // b has type const int (const dropped but reapplied)
+
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b26">在这个例子中，从 <code>a</code> 推导出的类型是 <code>int</code>（<code>const</code> 被移除），但由于我们在定义变量 <code>b</code> 时重新添加了 <code>const</code> 限定符，变量 <code>b</code> 的类型将是 <code>const int</code>。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-3" style="clear: both">string 字面量的类型推导</p>
+<p data-tx-id="b28">由于历史原因，C++ 中 string 字面量的类型比较奇特。因此，下面的代码可能不会按预期工作：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto s { "Hello, world" }; // s will be type const char*, not std::string</code></pre>
+<p data-tx-id="b29">如果希望从 string 字面量推导出的类型为 <code>std::string</code> 或 <code>std::string_view</code>，需要使用 <code>s</code> 或 <code>sv</code> 字面量后缀（在第 <a href="cpp-tutorial__introduction-to-stdstring.html">5.7 课——std::string 简介</a> 和第 <a href="cpp-tutorial__introduction-to-stdstring_view.html">5.8 课——std::string_view 简介</a> 中介绍）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+int main()
+{
+    using namespace std::literals; // easiest way to access the s and sv suffixes
+
+    auto s1 { "goo"s };  // "goo"s is a std::string literal, so s1 will be deduced as a std::string
+    auto s2 { "moo"sv }; // "moo"sv is a std::string_view literal, so s2 will be deduced as a std::string_view
+
+    return 0;
+}</code></pre>
+<p data-tx-id="b30">但在这种情况下，不使用类型推导可能更好。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-4" style="clear: both">类型推导与 constexpr</p>
+<p data-tx-id="b32">由于 <code>constexpr</code> 不属于类型系统，因此无法在类型推导中被推导出来。不过，<code>constexpr</code> 变量隐式具有 const，而类型推导会移除这个 const（如有需要可以重新添加）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    constexpr double a { 3.4 };  // a has type const double (constexpr not part of type, const is implicit)
+
+    auto b { a };                // b has type double (const dropped)
+    const auto c { a };          // c has type const double (const dropped but reapplied)
+    constexpr auto d { a };      // d has type const double (const dropped but implicitly reapplied by constexpr)
+
+    return 0;
+}</code></pre>
+<p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-5" style="clear: both">类型推导的优点和缺点</p>
+<p data-tx-id="b34">类型推导不仅方便，还有其他多项好处。</p>
+<p data-tx-id="b35">首先，如果在连续的行上定义两个或更多变量，变量名会对齐，有助于提高可读性：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// harder to read
+int a { 5 };
+double b { 6.7 };
+
+// easier to read
+auto c { 5 };
+auto d { 6.7 };</code></pre>
+<p data-tx-id="b36">其次，类型推导只适用于具有初始化器的变量，因此养成使用类型推导的习惯可以帮助避免无意中出现未初始化的变量：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x; // oops, we forgot to initialize x, but the compiler may not complain
+auto y; // the compiler will error out because it can't deduce a type for y</code></pre>
+<p data-tx-id="b37">第三，可以保证不会出现意外影响性能的转换：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string_view getString();   // some function that returns a std::string_view
+
+std::string s1 { getString() }; // bad: expensive conversion from std::string_view to std::string (assuming you didn't want this)
+auto s2 { getString() };        // good: no conversion required</code></pre>
+<p data-tx-id="b38">类型推导也有一些缺点。</p>
+<p data-tx-id="b39">首先，类型推导会在代码中隐藏对象的类型信息。虽然好的 IDE 应当能够显示推导出的类型（例如将鼠标悬停在变量上时），但使用类型推导仍然稍微更容易犯与类型有关的错误。</p>
+<p data-tx-id="b40">例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto y { 5 }; // oops, we wanted a double here but we accidentally provided an int literal</code></pre>
+<p data-tx-id="b41">在上面的代码中，如果我们显式指定 <code>y</code> 的类型为 double，那么即使不小心提供了 int 字面量作为初始化器，<code>y</code> 仍会是 double。使用类型推导时，<code>y</code> 会被推导为 int 类型。</p>
+<p data-tx-id="b42">下面是另一个例子：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+     auto x { 3 };
+     auto y { 2 };
+
+     std::cout &lt;&lt; x / y &lt;&lt; '\n'; // oops, we wanted floating point division here
+
+     return 0;
+}</code></pre>
+<p data-tx-id="b43">在这个例子中，不太容易看出我们进行的是整数除法而不是浮点除法。</p>
+<p data-tx-id="b44">变量为 <code>unsigned</code> 时也会出现类似情况。由于我们不想混用 signed 和 unsigned 值，明确知道变量具有 unsigned 类型通常是一项不应被隐藏的信息。</p>
+<p data-tx-id="b45">其次，如果初始化器的类型改变，使用类型推导的变量类型也会改变，可能出乎意料。考虑：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto sum { add(5, 6) + gravity };</code></pre>
+<p data-tx-id="b46">如果 <code>add</code> 的返回类型从 int 改为 double，或 <code>gravity</code> 从 int 改为 double，<code>sum</code> 的类型也会从 int 变为 double。</p>
+<p data-tx-id="b47">总体而言，现代观点认为对对象使用类型推导通常是安全的，而且弱化类型信息能让代码逻辑更加突出，从而有助于提高代码可读性。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">最佳实践（Best practice）</p>
+<p data-tx-id="b49">当对象的类型无关紧要时，对变量使用类型推导。</p>
+<p data-tx-id="b50">当需要与初始化器类型不同的特定类型，或对象所处的上下文中明确显示类型有帮助时，优先使用显式类型。</p></div>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b51">作者注</p>
+<p data-tx-id="b52">在后续课程中，当我们认为显示类型信息有助于理解某个概念或示例时，会继续使用显式类型而不是类型推导。</p></div>
+<div class="prevnext"><div class="prevnext-inline">
+<a class="nav-link" href="cpp-tutorial__type-deduction-for-functions.html">
+<div class="nav-button nav-button-next">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b53">下一页</div>
+<div class="nav-button-lesson" data-tx-id="b54"><span class="nav-button-lesson-number">10.9</span>函数的类型推导</div>
+</div>
+</div></a>
+
+<a class="nav-link" href="cpp-tutorial__typedefs-and-type-aliases.html">
+<div class="nav-button nav-button-prev">
+<div class="nav-button-text">
+<div class="nav-button-title" data-tx-id="b56">上一页</div>
+<div class="nav-button-lesson" data-tx-id="b57"><span class="nav-button-lesson-number">10.7</span>typedef 与 type alias</div>
+</div>
+</div></a>
+</div></div>
+<!-- CONTENT END 1 -->
+</div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+</body>
+</html>
