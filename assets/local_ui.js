@@ -141,7 +141,8 @@ function cppSolutionToggle(el, link, showText, hideText) {
           var li = document.createElement("li");
           var a = document.createElement("a");
           a.href = "#" + h.id;
-          a.textContent = h.textContent.trim();
+          var outlineText = h.textContent.trim().replace(/\s*[（(][A-Za-z][A-Za-z0-9\s,:'\-/]{3,}[）)]\s*$/, "");
+          a.textContent = outlineText || h.textContent.trim();
           if (h.tagName === "H3" || h.tagName === "H4") {
             a.classList.add("local-outline-sub");
           }
