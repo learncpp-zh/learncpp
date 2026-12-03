@@ -49,7 +49,7 @@ learncpp/
 
 ## GitHub Pages 部署配置
 
-发布流程位于 `.github/workflows/pages.yml`：向 `master` 推送或手动触发后，执行回归检查、重建中文页面，再部署静态站点。构建依赖固定在 `requirements.txt`。
+发布流程位于 `.github/workflows/pages.yml`：向 `main` 推送或手动触发后，执行回归检查、重建中文页面，再部署静态站点。构建依赖固定在 `requirements.txt`。
 
 站点产物仅包含 `index.html`、`tutorials/` 和 `assets/`，不会把英文抓取缓存、审校 JSON 或构建脚本放入 Pages。首次启用时，在仓库 Settings → Pages 中选择 GitHub Actions 作为发布来源。
 
