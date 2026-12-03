@@ -106,6 +106,7 @@ def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html_lib.escape(page_title)} - Learncpp</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
   <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
   {css_links}
   <link rel="stylesheet" href="../assets/local_overrides.css">
@@ -190,6 +191,7 @@ def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Learncpp</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
   <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
   <link rel="stylesheet" href="assets/local_overrides.css">
 </head>
