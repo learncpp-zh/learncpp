@@ -72,6 +72,7 @@ function cppSolutionToggle(el, link, showText, hideText) {
 
         var ul = document.createElement("ul");
         var hasCurrent = false;
+        var numberWidth = 0;
 
         ch.lessons.forEach(function (l) {
           var li = document.createElement("li");
@@ -82,12 +83,20 @@ function cppSolutionToggle(el, link, showText, hideText) {
           dot.className = "local-toc-dot " + (l.zh ? "zh" : "en");
           a.appendChild(dot);
 
-          var label = document.createElement("span");
+          // 编号独立成列，长标题换行时不占用编号和状态圆点的位置。
           var titleText = l.title || "";
-          if (l.num && titleText.indexOf(l.num) !== 0) {
-            titleText = l.num + " " + titleText;
-          }
-          label.textContent = titleText;
+          var titleMatch = titleText.match(/^([A-Za-z0-9]+\.[A-Za-z0-9]+)\s*[-–—]+\s*(.+)$/);
+          var lessonNumber = titleMatch ? titleMatch[1] : (l.num || "");
+          numberWidth = Math.max(numberWidth, lessonNumber.length);
+
+          var number = document.createElement("span");
+          number.className = "toc-lesson-number";
+          number.textContent = lessonNumber;
+          a.appendChild(number);
+
+          var label = document.createElement("span");
+          label.className = "toc-lesson-title";
+          label.textContent = titleMatch ? titleMatch[2] : titleText;
           a.appendChild(label);
 
           if (l.file === currentFile) {
@@ -99,6 +108,7 @@ function cppSolutionToggle(el, link, showText, hideText) {
           ul.appendChild(li);
         });
 
+        details.style.setProperty("--toc-number-width", numberWidth + "ch");
         if (hasCurrent) details.open = true;
         details.appendChild(ul);
         navRoot.appendChild(details);

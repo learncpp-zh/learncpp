@@ -169,11 +169,17 @@ def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
     chapters_html = []
     for ch in manifest["toc_chapters"]:
         rows = []
+        number_width = 0
         for l in ch["lessons"]:
             fn = l["filename"]
             st = page_status.get(fn, {})
             is_zh = st.get("translated", False)
             display_title = st.get("title") or l["title"]
+            # 将编号与标题分列，避免 13.1、13.10 等长度差异影响标题对齐。
+            title_match = re.fullmatch(r"([A-Za-z0-9]+\.[A-Za-z0-9]+)\s*[-–—]+\s*(.+)", display_title)
+            lesson_number = title_match[1] if title_match else l["number"]
+            lesson_title = title_match[2] if title_match else display_title
+            number_width = max(number_width, len(lesson_number))
             badge = (
                 ''
                 if is_zh
@@ -181,13 +187,15 @@ def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
             )
             rows.append(
                 f'<li class="toc-item" data-title="{html_lib.escape(display_title.lower())} {html_lib.escape(l["title"].lower())}">'
-                f'<a href="tutorials/{html_lib.escape(fn)}">{html_lib.escape(display_title)}</a>'
+                f'<a href="tutorials/{html_lib.escape(fn)}">'
+                f'<span class="toc-lesson-number">{html_lib.escape(lesson_number)}</span>'
+                f'<span class="toc-lesson-title">{html_lib.escape(lesson_title)}</span></a>'
                 f'{badge}'
                 f"</li>"
             )
         ch_title = html_lib.escape(ch["chapter"])
         chapters_html.append(
-            f'<section class="toc-chapter">'
+            f'<section class="toc-chapter" style="--toc-number-width: {number_width}ch;">'
             f"<h2>{ch_title}</h2>"
             f'<ul class="toc-list">{"".join(rows)}</ul>'
             f"</section>"
