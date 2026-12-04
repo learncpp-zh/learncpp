@@ -15,6 +15,21 @@ function cppSolutionToggle(el, link, showText, hideText) {
 
 (function () {
   document.addEventListener("DOMContentLoaded", function () {
+    // 两种页面共用；尊重减少动态效果的偏好，避免强制滚动动画。
+    var toTop = document.getElementById("local-to-top");
+    if (toTop) {
+      function updateToTop() {
+        toTop.hidden = window.scrollY <= 240;
+      }
+      window.addEventListener("scroll", updateToTop, { passive: true });
+      window.addEventListener("pageshow", updateToTop);
+      updateToTop();
+      toTop.addEventListener("click", function () {
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
+      });
+    }
+
     // 首页只提供章级锚点；窄屏默认折叠，选中章节后收起以留出阅读空间。
     var chapterMenu = document.getElementById("local-chapter-menu");
     if (chapterMenu) {

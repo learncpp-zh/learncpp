@@ -33,6 +33,12 @@ THEME_BUTTON = """<button id="local-theme-toggle" class="local-btn" type="button
       </button>"""
 
 
+# 首页与教程页共用返回顶部按钮，图标无需外部资源。
+TO_TOP_BUTTON = """<button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>"""
+
+
 def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map: dict | None = None, comment_translations: CommentTranslations | None = None) -> dict:
     clean_path = CLEAN_DIR / fname
     ext_path = EXTRACTED_DIR / (Path(fname).stem + ".json")
@@ -161,6 +167,7 @@ def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map:
   <script src="../assets/prism.js"></script>
   <script src="../assets/toc_data.js"></script>
   <script src="../assets/local_ui.js"></script>
+  {TO_TOP_BUTTON}
 </body>
 </html>
 """
@@ -263,6 +270,7 @@ def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
   </main>
   </div>
   <script src="assets/local_ui.js"></script>
+  {TO_TOP_BUTTON}
 </body>
 </html>
 """
