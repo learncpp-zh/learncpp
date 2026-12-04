@@ -25,6 +25,12 @@ GITHUB_LINK = """<a class="local-github-link" href="https://github.com/learncpp-
 
 
 
+THEME_BUTTON = """<button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>"""
+
+
 def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map: dict | None = None) -> dict:
     clean_path = CLEAN_DIR / fname
     ext_path = EXTRACTED_DIR / (Path(fname).stem + ".json")
@@ -133,7 +139,7 @@ def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map:
     <div class="local-topbar-right">
       <a href="{html_lib.escape(orig_url)}" target="_blank" rel="noopener noreferrer">源站</a>
       {GITHUB_LINK}
-      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+      {THEME_BUTTON}
     </div>
   </header>
   <div class="local-layout">
@@ -167,7 +173,8 @@ def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map:
 
 def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
     chapters_html = []
-    for ch in manifest["toc_chapters"]:
+    chapter_links = []
+    for chapter_index, ch in enumerate(manifest["toc_chapters"]):
         rows = []
         number_width = 0
         for l in ch["lessons"]:
@@ -194,8 +201,10 @@ def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
                 f"</li>"
             )
         ch_title = html_lib.escape(ch["chapter"])
+        chapter_id = f"chapter-{chapter_index}"
+        chapter_links.append(f'<li><a href="#{chapter_id}">{ch_title}</a></li>')
         chapters_html.append(
-            f'<section class="toc-chapter" style="--toc-number-width: {number_width}ch;">'
+            f'<section id="{chapter_id}" class="toc-chapter" style="--toc-number-width: {number_width}ch;">'
             f"<h2>{ch_title}</h2>"
             f'<ul class="toc-list">{"".join(rows)}</ul>'
             f"</section>"
@@ -225,10 +234,19 @@ def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
     <div class="local-topbar-right">
       <a href="https://www.learncpp.com/" target="_blank" rel="noopener noreferrer">源站</a>
       {GITHUB_LINK}
-      <button id="local-theme-toggle" class="local-btn" type="button" title="切换深浅色主题" aria-label="切换深浅色主题">🌙</button>
+      {THEME_BUTTON}
     </div>
   </header>
-  <main class="local-index-wrap">
+  <div class="local-index-layout">
+    <aside class="local-chapter-sidebar">
+      <details id="local-chapter-menu" open>
+        <summary>章节目录</summary>
+        <nav aria-label="章节目录">
+          <ul class="local-chapter-links">{"".join(chapter_links)}</ul>
+        </nav>
+      </details>
+    </aside>
+    <main class="local-index-wrap">
     <div class="local-index-hero">
       <div>
         <h1>Learncpp 教程目录</h1>
@@ -238,6 +256,7 @@ def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
     </div>
     {"".join(chapters_html)}
   </main>
+  </div>
   <script src="assets/local_ui.js"></script>
 </body>
 </html>

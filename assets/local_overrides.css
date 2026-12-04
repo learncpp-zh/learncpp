@@ -76,6 +76,7 @@ body {
 }
 
 .local-topbar-center {
+  min-width: 0;
   flex: 1;
   max-width: 480px;
   margin: 0 16px;
@@ -94,7 +95,11 @@ input[type="search"].local-search-input {
   border-radius: 8px !important;
   background: var(--bg-subtle) !important;
   color: var(--text-main) !important;
+  font-family: inherit;
   font-size: 13.5px;
+  font-weight: 400;
+  line-height: normal;
+  text-align: left;
   outline: none !important;
   box-shadow: none !important;
   transition: border-color 0.15s, background-color 0.15s, box-shadow 0.15s;
@@ -102,6 +107,8 @@ input[type="search"].local-search-input {
 
 input[type="search"].local-search-input::placeholder {
   color: var(--text-muted);
+  font-weight: 400;
+  opacity: 1;
 }
 
 input[type="search"].local-search-input:focus {
@@ -282,27 +289,142 @@ html.local-dark .local-search-results mark {
   display: block;
 }
 
+/* 单色线条图标与轻量圆角按钮，与 GitHub 图标视觉权重保持一致。 */
 #local-theme-toggle {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
-  border-color: transparent;
-  height: 28px;
-  min-width: 28px;
-  padding: 4px 6px;
-  font-size: 14px;
-  line-height: 1;
+  color: var(--text-main);
+  transition: background-color 0.15s, color 0.15s;
 }
 
 #local-theme-toggle:hover {
   background: var(--accent-soft);
   border-color: transparent;
+  color: var(--accent);
 }
 
-/* Homepage index layout */
-.local-index-wrap {
-  max-width: 1200px;
+#local-theme-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#local-theme-toggle:active {
+  background: var(--accent-soft);
+}
+
+#local-theme-toggle svg {
+  display: block;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+#local-theme-toggle:hover svg {
+  transform: rotate(-12deg);
+}
+
+#local-theme-toggle .local-theme-moon,
+html.local-dark #local-theme-toggle .local-theme-sun {
+  display: block;
+}
+
+#local-theme-toggle .local-theme-sun,
+html.local-dark #local-theme-toggle .local-theme-moon {
+  display: none;
+}
+
+/* 首页章节导航与正文并排，宽屏保留右侧留白，使正文保持居中。 */
+.local-index-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1160px) 280px;
+  gap: 24px;
+  max-width: 1808px;
   margin: 28px auto 64px;
   padding: 0 20px;
   box-sizing: border-box;
+  align-items: start;
+}
+
+.local-index-wrap {
+  min-width: 0;
+}
+
+.local-chapter-sidebar {
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.local-chapter-sidebar summary {
+  padding: 12px 16px;
+  color: var(--text-heading);
+  background: var(--bg-subtle);
+  border-left: 4px solid var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.local-chapter-links {
+  list-style: none;
+  margin: 0;
+  padding: 8px;
+}
+
+.local-chapter-links a {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 6px;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.local-chapter-links a:hover,
+.local-chapter-links a:focus-visible {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.local-index-wrap .toc-chapter {
+  scroll-margin-top: 72px;
+}
+
+@media (max-width: 1500px) {
+  .local-index-layout {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 960px) {
+  .local-index-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+    padding: 0 12px;
+  }
+
+  .local-chapter-sidebar {
+    position: static;
+    max-height: none;
+  }
+
+  .local-chapter-links {
+    max-height: 50vh;
+    overflow-y: auto;
+  }
 }
 
 .local-index-hero {
@@ -1102,4 +1224,58 @@ html.local-dark .cpp-note {
   color: var(--text-main) !important;
   font-size: 12px !important;
   font-family: monospace;
+}
+
+
+/* 手机端搜索框独占第二行，避免被站点标题与操作按钮挤压。 */
+@media (max-width: 600px) {
+  .local-topbar {
+    height: 104px;
+    padding: 12px;
+    flex-wrap: wrap;
+    row-gap: 8px;
+    column-gap: 8px;
+  }
+
+  .local-topbar-left,
+  .local-topbar-right {
+    gap: 4px;
+    height: 32px;
+  }
+
+  .local-topbar-center {
+    order: 3;
+    flex: 0 0 100%;
+    max-width: none;
+    margin: 0;
+  }
+
+  input[type="search"].local-search-input {
+    display: block;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+
+  .local-search-kbd {
+    display: none;
+  }
+
+  .local-search-results {
+    max-height: calc(100dvh - 124px);
+  }
+
+  .local-sidebar-left {
+    top: 112px;
+    max-height: calc(100dvh - 124px);
+    max-width: calc(100vw - 20px);
+  }
+
+  .local-index-wrap .toc-chapter,
+  .entry-content .cpp-section,
+  .entry-content h2,
+  .entry-content h3,
+  .entry-content h4 {
+    scroll-margin-top: 120px;
+  }
 }

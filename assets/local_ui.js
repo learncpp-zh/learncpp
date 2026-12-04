@@ -15,6 +15,22 @@ function cppSolutionToggle(el, link, showText, hideText) {
 
 (function () {
   document.addEventListener("DOMContentLoaded", function () {
+    // 首页只提供章级锚点；窄屏默认折叠，选中章节后收起以留出阅读空间。
+    var chapterMenu = document.getElementById("local-chapter-menu");
+    if (chapterMenu) {
+      var chapterMobile = window.matchMedia("(max-width: 960px)");
+      function syncChapterMenu() {
+        chapterMenu.open = !chapterMobile.matches;
+      }
+      syncChapterMenu();
+      chapterMobile.addEventListener("change", syncChapterMenu);
+      chapterMenu.querySelectorAll("nav a").forEach(function (link) {
+        link.addEventListener("click", function () {
+          if (chapterMobile.matches) chapterMenu.open = false;
+        });
+      });
+    }
+
     // 1. Localize "Show Solution" buttons
     document.querySelectorAll("a.solution_link_show").forEach(function (a) {
       if (a.textContent.trim() === "Show Solution") {
@@ -28,17 +44,21 @@ function cppSolutionToggle(el, link, showText, hideText) {
       var saved = localStorage.getItem("learncpp_zh_theme");
       if (saved === "dark") {
         document.documentElement.classList.add("local-dark");
-        btn.textContent = "☀️";
-      } else {
-        btn.textContent = "🌙";
       }
+      // 图标由主题样式切换，按钮说明始终指向点击后的目标主题。
+      function updateThemeLabel(isDark) {
+        var label = isDark ? "切换到浅色模式" : "切换到深色模式";
+        btn.setAttribute("title", label);
+        btn.setAttribute("aria-label", label);
+      }
+      updateThemeLabel(document.documentElement.classList.contains("local-dark"));
       var themeTimer = null;
       btn.addEventListener("click", function () {
         document.documentElement.classList.add("local-theme-transition");
         clearTimeout(themeTimer);
         var isDark = document.documentElement.classList.toggle("local-dark");
         localStorage.setItem("learncpp_zh_theme", isDark ? "dark" : "light");
-        btn.textContent = isDark ? "☀️" : "🌙";
+        updateThemeLabel(isDark);
         themeTimer = setTimeout(function () {
           document.documentElement.classList.remove("local-theme-transition");
         }, 350);
