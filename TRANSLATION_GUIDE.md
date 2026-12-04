@@ -70,7 +70,7 @@
 | 原文 | 出现次数 | 固定中文译法 |
 | :--- | :---: | :--- |
 | `Best practice` | 263 | `最佳实践（Best practice）` |
-| `Key insight` | 179 | `核心洞见（Key insight）` |
+| `Key insight` | 179 | `核心要点（Key insight）` |
 | `Related content` | 157 | `相关内容` |
 | `For advanced readers` | 150 | `进阶阅读` |
 | `Quiz time` | 126 | `测验时间（Quiz time）` |
@@ -134,7 +134,7 @@
    - 将 `.entry-content` 及容器 `<div>` 内的裸文本自动包裹为 `<p>`，隔离 `<pre>`/`<code>` 代码块，共抽取 **396 页 / 26,772 个文本块**（主教程 356 篇共 485,012 英文词）；
    - 将站内 `learncpp.com` 链接重写为本地相对路径。
 3. **预填充与协同翻译（[scripts/04_prefill_common.py](scripts/04_prefill_common.py)、[scripts/apply_translations.py](scripts/apply_translations.py)）**：
-   - 预先统一填充了 2,735 处高频固定模块（`最佳实践`、`核心洞见`、`测验时间`、`显示答案/隐藏答案`、`上一页/下一页` 等）；
+   - 预先统一填充了 2,735 处高频固定模块（`最佳实践`、`核心要点（Key insight）`、`测验时间`、`显示答案/隐藏答案`、`上一页/下一页` 等）；
    - 通过 4 个并行子 Agent + 接续翻译完成全站 396 页 / 26,772 块翻译，校验结果 `empty_blocks=0`、`dropped_tags=0`。
 4. **全站术语与双语格式统一**：
    - 确立**纯中文为主，关键术语采用 `中文（英文）` 格式**（如 `拷贝列表初始化（Copy-list-initialization）`），去掉标题中冗余的双语括号；

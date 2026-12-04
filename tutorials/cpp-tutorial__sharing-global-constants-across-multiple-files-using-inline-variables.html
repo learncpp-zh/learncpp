@@ -167,7 +167,7 @@ int main()
 <p data-tx-id="b31">现在，这些符号常量只会在 <em>constants.cpp</em> 中实例化一次，而不是在每个 #include 了 <em>constants.h</em> 的代码文件中各自实例化一份；所有对这些常量的使用都会链接到 <em>constants.cpp</em> 中实例化的那个版本。对 <em>constants.cpp</em> 所做的任何更改都只需要重新编译 <em>constants.cpp</em> 这一个文件。</p>
 <p data-tx-id="b32">然而，这种方法也有几个缺点。首先，因为只有变量定义是 constexpr（前向声明不是，也不能是 constexpr），这些常量仅在实际定义它们的文件（<em>constants.cpp</em>）内部才是常量表达式。在其他文件中，编译器只能看到前向声明，而前向声明并没有定义一个 constexpr 值（必须由链接器来解析）。这意味着在定义它们的文件之外，这些变量不能用于常量表达式中。其次，由于常量表达式通常比运行时表达式能获得更多的优化，编译器可能无法对它们进行同等程度的优化。</p>
 <div class="cpp-note cpp-lightbluebackground">
-<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心洞见（Key insight）</p>
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心要点（Key insight）</p>
 <p data-tx-id="b34">为了使变量能够在编译期上下文（例如数组大小）中使用，编译器必须看到变量的定义（而不仅仅是前向声明）。
 </p></div>
 <p data-tx-id="b35">因为编译器是单独编译每个源文件的，它只能看到出现在当前正在编译的源文件（包括任何被包含的头文件）中的变量定义。例如，<em>constants.cpp</em> 中的变量定义在编译器编译 <em>main.cpp</em> 时是不可见的。出于这个原因，constexpr 变量不能拆分为头文件和源文件，它们必须定义在头文件中。</p>
@@ -195,7 +195,7 @@ int main()
 <p data-tx-id="b47">constexpr 函数是隐式内联的，但 constexpr 变量并不是隐式内联的。如果你想要一个 inline constexpr 变量，必须显式地将其标记为 <code>inline</code>。
 </p></div>
 <div class="cpp-note cpp-lightbluebackground">
-<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">核心洞见（Key insight）</p>
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b48">核心要点（Key insight）</p>
 <p data-tx-id="b49">内联变量默认具有外部链接性，因此对链接器可见。这是必需的，以便链接器能够对定义进行去重。</p>
 <p data-tx-id="b50">非内联的 constexpr 变量具有内部链接性。如果被包含到多个翻译单元中，每个翻译单元都会得到该变量的一份独立副本。这并不违反 ODR，因为它们没有暴露给链接器。
 </p></div>

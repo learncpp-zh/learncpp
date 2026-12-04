@@ -254,8 +254,8 @@ def build_index(manifest: dict, page_status: dict[str, dict]) -> None:
     <main class="local-index-wrap">
     <div class="local-index-hero">
       <div>
-        <h1>Learncpp 教程目录</h1>
-        <p class="local-index-subtitle">本站为 <a href="https://www.learncpp.com/" target="_blank" rel="noopener noreferrer">www.learncpp.com</a>（原作者 Alex）的非官方中文译本，免费非营利，供学习使用；原文版权归原权利人所有</p>
+        <h1>Learncpp 中文教程</h1>
+        <p class="local-index-subtitle">本站为 <a href="https://www.learncpp.com/" target="_blank" rel="noopener noreferrer">www.learncpp.com</a>（原作者 Alex）的非官方非营利中文译本，仅供学习使用，原文版权归原权利人所有，最新内容请访问源站</p>
       </div>
       <span class="local-index-meta">共 {len(manifest["toc_chapters"])} 章 · {total_lessons} 篇教程</span>
     </div>

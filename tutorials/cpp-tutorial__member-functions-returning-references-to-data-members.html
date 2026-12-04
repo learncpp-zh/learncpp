@@ -124,7 +124,7 @@ int main()
 <p data-tx-id="b13">现在，当调用 <code>joe.getName()</code> 时，<code>joe.m_name</code> 会被按引用返回给调用方，从而避免了拷贝。随后调用方使用这个引用将 <code>joe.m_name</code> 打印到控制台。</p>
 <p data-tx-id="b14">由于 <code>joe</code> 在调用方的作用域中一直存在到 <code>main()</code> 函数结束，因此指向 <code>joe.m_name</code> 的引用在相同的时间段内也是有效的。</p>
 <div class="cpp-note cpp-lightbluebackground">
-<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">核心洞见（Key insight）</p>
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b15">核心要点（Key insight）</p>
 <p data-tx-id="b16">返回指向数据成员的（const）左值引用是安全的。隐式对象（包含该数据成员）在函数返回后仍然存在于调用方的作用域中，因此任何返回的引用都是有效的。</p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-2" style="clear: both">返回数据成员引用的成员函数，其返回类型应与数据成员的类型匹配</p>
 <p data-tx-id="b18">通常，按引用返回的成员函数的返回类型应当与被返回数据成员的类型相匹配。在上面的例子中，<code>m_name</code> 的类型是 <code>std::string</code>，因此 <code>getName()</code> 返回 <code>const std::string&amp;</code>。</p>
@@ -213,7 +213,7 @@ int main()
 <p data-tx-id="b39">在情况 1 中，我们调用 <code>createEmployee("Frank")</code>，它返回一个 右值 <code>Employee</code> 对象。接着我们在这个 右值 对象上调用 <code>getName()</code>，返回一个指向 <code>m_name</code> 的引用。随后该引用被立即用于将姓名打印到控制台。此时，包含 <code>createEmployee("Frank")</code> 调用的完整表达式结束，右值 对象及其成员被销毁。由于此后不再使用该 右值 对象或其成员，因此这种情况完全安全。</p>
 <p data-tx-id="b40">在情况 2 中，我们遇到了问题。首先，<code>createEmployee("Garbo")</code> 返回一个 右值 对象。然后我们调用 <code>getName()</code> 获取指向该 右值 的 <code>m_name</code> 成员的引用，并用这个 <code>m_name</code> 成员来初始化 <code>ref</code>。此时，包含 <code>createEmployee("Garbo")</code> 调用的完整表达式结束，右值 对象及其成员被销毁，这就使 <code>ref</code> 变成了悬垂引用。因此，当我们在下一条语句中使用 <code>ref</code> 时，就是在访问悬垂引用，从而导致未定义行为。</p>
 <div class="cpp-note cpp-lightbluebackground">
-<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">核心洞见（Key insight）</p>
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b41">核心要点（Key insight）</p>
 <p data-tx-id="b42">完整表达式的求值是在将该完整表达式用作初始化器<em>之后</em>才结束的。这使得对象可以用同类型的 右值 来初始化（因为 右值 直到初始化完成后才会被销毁）。</p></div>
 <p data-tx-id="b43">但如果我们确实想把按引用返回成员的函数返回值保存下来以便稍后使用，该怎么办呢？与其用返回的引用初始化局部引用变量，我们可以改用返回的引用去初始化一个非引用局部变量。</p>
 <p data-tx-id="b44">在情况 3 中，我们使用返回的引用去初始化非引用局部变量 <code>val</code>。这会导致被引用的成员被拷贝到 <code>val</code> 中。初始化完成后，<code>val</code> 独立于该引用而存在。因此当随后的 右值 对象被销毁时，<code>val</code> 不会受到任何影响，我们在后续语句中就可以毫无问题地输出 <code>val</code>。</p>

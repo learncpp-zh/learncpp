@@ -306,13 +306,13 @@ Resource destroyed
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b51">注意（Warning）</p>
 <p data-tx-id="b52">隐式移动构造函数和移动赋值会拷贝指针，而不是移动它们。如果你想移动指针成员，就需要自己定义移动构造函数和移动赋值。
 </p></div>
-<p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-4" style="clear: both">移动语义背后的核心洞见</p>
-<p data-tx-id="b54">现在你已经掌握了足够的背景知识，可以理解移动语义背后的核心洞见了。</p>
+<p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-4" style="clear: both">移动语义背后的要点</p>
+<p data-tx-id="b54">现在你已经掌握了足够的背景知识，可以理解移动语义背后的要点了。</p>
 <p data-tx-id="b55">如果我们在构造对象或执行赋值时传入的实参是一个 左值，我们唯一能合理做的就是拷贝这个 左值。我们不能假定修改这个 左值 是安全的，因为它可能会在程序的后续部分再次被使用。如果我们有一个表达式 “a = b”（其中 b 是 左值），我们绝不会期望 b 以任何方式被改变。</p>
 <p data-tx-id="b56">然而，如果我们在构造对象或执行赋值时传入的实参是一个 右值，那么我们就知道这个 右值 只是某种临时对象。与其拷贝它（拷贝可能开销很大），我们可以直接将其资源转移（开销极低）到我们正在构造或赋值的对象中。这样做是完全安全的，因为无论如何该临时对象都会在表达式结束时被销毁，所以我们确定它绝不会再被使用！</p>
 <p data-tx-id="b57">C++11 通过 右值引用赋予了我们在实参为 右值 与 左值 时提供不同行为的能力，使我们能够对对象的行为做出更明智、更高效的决策。</p>
 <div class="cpp-note cpp-lightbluebackground">
-<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">核心洞见（Key insight）</p>
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b58">核心要点（Key insight）</p>
 <p data-tx-id="b59">移动语义是一种优化机会。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-5" style="clear: both">移动函数应当始终使两个对象都处于有效状态</p>
@@ -630,7 +630,7 @@ int main()
 }</code></pre>
 <p data-tx-id="b81">如果你删除了拷贝构造函数，编译器将不会生成隐式的移动构造函数（从而使你的对象既不可拷贝也不可移动）。因此，在删除拷贝构造函数时，明确表达你对移动构造函数的期望行为是很有用的：要么显式删除它们（明确表明这是期望的行为），要么将其设为 default（使类成为仅可移动的 move-only 类型）。</p>
 <div class="cpp-note cpp-lightbluebackground">
-<p class="cpp-note-title cpp-bottomline" data-tx-id="b82">核心洞见（Key insight）</p>
+<p class="cpp-note-title cpp-bottomline" data-tx-id="b82">核心要点（Key insight）</p>
 <p data-tx-id="b83"><strong>五法则（rule of five）</strong>指出：如果拷贝构造函数、拷贝赋值、移动构造函数、移动赋值或析构函数中的任何一个被显式定义或删除，那么这五个函数中的每一个都应当被显式定义或删除。
 </p></div>
 <p data-tx-id="b84">虽然如果你想让一个对象可拷贝但不可移动，只删除移动构造函数和移动赋值似乎是个好主意，但这会带来一个不幸的后果：在强制拷贝省略（mandatory copy elision）不适用的情况下，该类将无法按值返回。这是因为已删除的移动构造函数仍然是一个已声明的函数，因此有资格参与重载决议；而按值返回时，编译器会优先选择已删除的移动构造函数，而不是未删除的拷贝构造函数。下面的程序演示了这一点：</p>

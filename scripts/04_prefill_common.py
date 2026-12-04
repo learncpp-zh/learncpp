@@ -9,7 +9,7 @@ EXT_DIR = Path(__file__).resolve().parent.parent / "extracted"
 
 EXACT_TEXT_MAP = {
     "Best practice": "最佳实践（Best practice）",
-    "Key insight": "核心洞见（Key insight）",
+    "Key insight": "核心要点（Key insight）",
     "Related content": "相关内容",
     "For advanced readers": "进阶阅读",
     "Quiz time": "测验时间（Quiz time）",
