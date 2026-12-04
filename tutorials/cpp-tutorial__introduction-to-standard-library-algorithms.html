@@ -79,22 +79,22 @@ int main()
     int replace{};
     std::cin &gt;&gt; search &gt;&gt; replace;
 
-    // Input validation omitted
+    // 省略输入验证
 
-    // std::find returns an iterator pointing to the found element (or the end of the container)
-    // we'll store it in a variable, using type inference to deduce the type of
-    // the iterator (since we don't care)
+    // std::find 返回指向找到的元素（或容器末尾）的迭代器
+    // 将其存入变量，并使用类型推导确定
+    // 迭代器的类型（因为我们不关心具体类型）
     auto found{ std::find(arr.begin(), arr.end(), search) };
 
-    // Algorithms that don't find what they were looking for return the end iterator.
-    // We can access it by using the end() member function.
+    // 算法未找到目标时会返回尾后迭代器。
+    // 可以使用 end() 成员函数访问它。
     if (found == arr.end())
     {
         std::cout &lt;&lt; "Could not find " &lt;&lt; search &lt;&lt; '\n';
     }
     else
     {
-        // Override the found element.
+        // 覆盖找到的元素。
         *found = replace;
     }
 
@@ -125,12 +125,12 @@ Could not find 0
 #include &lt;iostream&gt;
 #include &lt;string_view&gt;
 
-// Our function will return true if the element matches
+// 如果元素匹配，此函数将返回 true
 bool containsNut(std::string_view str)
 {
-    // std::string_view::find returns std::string_view::npos if it doesn't find
-    // the substring. Otherwise it returns the index where the substring occurs
-    // in str.
+    // 如果 std::string_view::find 未找到子串，
+    // 则返回 std::string_view::npos；否则返回该子串
+    // 在 str 中出现位置的索引。
     return str.find("nut") != std::string_view::npos;
 }
 
@@ -138,7 +138,7 @@ int main()
 {
     std::array&lt;std::string_view, 4&gt; arr{ "apple", "banana", "walnut", "lemon" };
 
-    // Scan our array to see if any elements contain the "nut" substring
+    // 扫描数组，检查是否有元素包含子串 "nut"
     auto found{ std::find_if(arr.begin(), arr.end(), containsNut) };
 
     if (found == arr.end())
@@ -191,7 +191,7 @@ int main()
 
 bool greater(int a, int b)
 {
-    // Order @a before @b if @a is greater than @b.
+    // 如果 @a 大于 @b，就将 @a 排在 @b 之前。
     return (a &gt; b);
 }
 
@@ -199,7 +199,7 @@ int main()
 {
     std::array arr{ 13, 90, 99, 5, 40, 80 };
 
-    // Pass greater to std::sort
+    // 将 greater 传给 std::sort
     std::sort(arr.begin(), arr.end(), greater);
 
     for (int i : arr)
@@ -219,11 +219,11 @@ int main()
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b30">小贴士（Tip）</p>
 <p data-tx-id="b31">由于降序排序非常常见，C++ 也为此提供了一个专门的类型（名为 <code>std::greater</code>，位于 <a href="https://en.cppreference.com/w/cpp/header/functional">functional</a> 头文件中）。在上面的例子中，我们可以将：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">  std::sort(arr.begin(), arr.end(), greater); // call our custom greater function</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">  std::sort(arr.begin(), arr.end(), greater); // 调用自定义的 greater 函数</code></pre>
 <p data-tx-id="b32">替换为：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">  std::sort(arr.begin(), arr.end(), std::greater{}); // use the standard library greater comparison
-  // Before C++17, we had to specify the element type when we create std::greater
-  std::sort(arr.begin(), arr.end(), std::greater&lt;int&gt;{}); // use the standard library greater comparison</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">  std::sort(arr.begin(), arr.end(), std::greater{}); // 使用标准库的大于比较
+  // 在 C++17 之前，创建 std::greater 时必须指定元素类型
+  std::sort(arr.begin(), arr.end(), std::greater&lt;int&gt;{}); // 使用标准库的大于比较</code></pre>
 <p data-tx-id="b33">注意 <code>std::greater{}</code> 需要加上花括号，因为它不是一个可调用的函数，而是一个类型；要使用它，我们需要实例化该类型的一个对象。花括号会实例化一个该类型的匿名对象（随后作为实参传递给 std::sort）。
 </p></div>
 <div class="cpp-note cpp-lightgraybackground">
@@ -239,7 +239,7 @@ void sort(int* begin, int* end)
     {
         auto smallestElement{ startElement };
 
-        // std::next returns a pointer to the next element, just like (startElement + 1) would.
+        // std::next 返回指向下一个元素的指针，与 (startElement + 1) 的效果相同。
         for (auto currentElement{ std::next(startElement) }; currentElement != end; ++currentElement)
         {
             if (*currentElement &lt; *smallestElement)
@@ -279,7 +279,7 @@ int main()
 #include &lt;iterator&gt;
 #include &lt;utility&gt;
 
-// sort accepts a comparison function
+// sort 接收一个比较函数
 void sort(int* begin, int* end, std::function&lt;bool(int, int)&gt; compare)
 {
     for (auto startElement{ begin }; startElement != end-1; ++startElement)
@@ -288,8 +288,8 @@ void sort(int* begin, int* end, std::function&lt;bool(int, int)&gt; compare)
 
         for (auto currentElement{ std::next(startElement) }; currentElement != end; ++currentElement)
         {
-            // the comparison function is used to check if the current element should be ordered
-            // before the currently "smallest" element.
+            // 比较函数用于检查当前元素是否应排列在
+            // 当前“最小”元素之前。
             if (compare(*currentElement, *smallestElement))
             {
                 smallestElement = currentElement;
@@ -304,9 +304,9 @@ int main()
 {
     int array[]{ 2, 1, 9, 4, 5 };
 
-    // use std::greater to sort in descending order
-    // (We have to use the global namespace selector to prevent a collision
-    // between our sort function and std::sort.)
+    // 使用 std::greater 按降序排序
+    // （必须使用全局命名空间选择器，避免我们的 sort 函数
+    // 与 std::sort 发生冲突。）
     ::sort(std::begin(array), std::end(array), std::greater{});
 
     for (auto i : array)
@@ -350,8 +350,8 @@ int main()
 <pre>2 4 6 8
 </pre>
 <p data-tx-id="b44">对新手开发者来说，这常常看起来是最“多余”的算法，因为用基于范围的 for 循环（range-based for-loop）编写的等效代码更短也更容易。但 <code>std::for_each</code> 也有其优势。让我们将 <code>std::for_each</code> 与基于范围的 for 循环做个对比。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::ranges::for_each(arr, doubleNumber); // Since C++20, we don't have to use begin() and end().
-// std::for_each(arr.begin(), arr.end(), doubleNumber); // Before C++20
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::ranges::for_each(arr, doubleNumber); // 从 C++20 起，无需使用 begin() 和 end()。
+// std::for_each(arr.begin(), arr.end(), doubleNumber); // C++20 之前
 
 for (auto&amp; i : arr)
 {
@@ -360,7 +360,7 @@ for (auto&amp; i : arr)
 <p data-tx-id="b45">使用 <code>std::for_each</code> 时，我们的意图非常明确：用 <code>arr</code> 的每个元素去调用 <code>doubleNumber</code>。而在基于范围的 for 循环中，我们必须引入一个新变量 <code>i</code>。这会导致程序员在疲惫或注意力不集中时容易犯下几种错误。首先，如果我们不使用 <code>auto</code>，就可能发生隐式类型转换；其次，我们可能会忘记写引用符号（&amp;），导致 <code>doubleNumber</code> 无法修改原数组；还可能不小心把除 <code>i</code> 之外的其他变量传给 <code>doubleNumber</code>。而使用 <code>std::for_each</code> 时，这些错误都不可能发生。</p>
 <p data-tx-id="b46">此外，<code>std::for_each</code> 可以跳过容器开头或结尾的元素。例如，要跳过 <code>arr</code> 的第一个元素，可以使用 <a href="https://en.cppreference.com/w/cpp/iterator/next"><code>std::next</code></a> 将起始迭代器向后移动一个元素。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::for_each(std::next(arr.begin()), arr.end(), doubleNumber);
-// Now arr is [1, 4, 6, 8]. The first element wasn't doubled.</code></pre>
+// 现在 arr 为 [1, 4, 6, 8]。第一个元素没有翻倍。</code></pre>
 <p data-tx-id="b47">这在基于范围的 for 循环中是无法直接做到的。</p>
 <p data-tx-id="b48">像许多其他算法一样，<code>std::for_each</code> 可以进行并行化以实现更快的处理速度，这使得它比基于范围的 for 循环更适合大型项目和大数据处理。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b49" id="sec-5" style="clear: both">性能与执行顺序</p>

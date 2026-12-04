@@ -80,10 +80,10 @@ int main()
 {
     double d{ 5.0 };
     
-    someFcn(d); // bad: implicit narrowing conversion will generate compiler warning
+    someFcn(d); // 不好：隐式窄化转换将产生编译器警告
 
-    // good: we're explicitly telling the compiler this narrowing conversion is intentional
-    someFcn(static_cast&lt;int&gt;(d)); // no warning generated
+    // 很好：显式告诉编译器，这次窄化转换是有意的
+    someFcn(static_cast&lt;int&gt;(d)); // 不会产生警告
     
     return 0;
 }</code></pre>
@@ -95,7 +95,7 @@ int main()
 <p data-tx-id="b21">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    int i { 3.5 }; // won't compile
+    int i { 3.5 }; // 无法编译
 
     return 0;
 }</code></pre>
@@ -107,7 +107,7 @@ int main()
 {
     double d { 3.5 };
 
-    // static_cast&lt;int&gt; converts double to int, initializes i with int result
+    // static_cast&lt;int&gt; 将 double 转为 int，用 int 结果初始化 i
     int i { static_cast&lt;int&gt;(d) }; 
 
     return 0;
@@ -116,7 +116,7 @@ int main()
 <p data-tx-id="b25">当窄化转换的源值要到运行时才知道时，转换结果也要到运行时才能确定。此时，转换是否保留值也只能在运行时确定。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void print(unsigned int u) // note: unsigned
+void print(unsigned int u) // 注意：unsigned
 {
     std::cout &lt;&lt; u &lt;&lt; '\n';
 }
@@ -125,8 +125,8 @@ int main()
 {
     std::cout &lt;&lt; "Enter an integral value: ";
     int n{};
-    std::cin &gt;&gt; n; // enter 5 or -5
-    print(n);      // conversion to unsigned may or may not preserve value
+    std::cin &gt;&gt; n; // 输入 5 或 -5
+    print(n);      // 转换为无符号类型可能保留原值，也可能不保留
 
     return 0;
 }</code></pre>
@@ -138,11 +138,11 @@ int main()
 
 int main()
 {
-    constexpr int n1{ 5 };   // note: constexpr
-    unsigned int u1 { n1 };  // okay: conversion is not narrowing due to exclusion clause
+    constexpr int n1{ 5 };   // 注意：constexpr
+    unsigned int u1 { n1 };  // 可以：由于例外条款，此转换不是窄化转换
 
-    constexpr int n2 { -5 }; // note: constexpr
-    unsigned int u2 { n2 };  // compile error: conversion is narrowing due to value change
+    constexpr int n2 { -5 }; // 注意：constexpr
+    unsigned int u2 { n2 };  // 编译错误：因值发生变化，此转换属于窄化转换
 
     return 0;
 }</code></pre>
@@ -150,10 +150,10 @@ int main()
 <p data-tx-id="b31">对于 <code>n1</code> 和 <code>u1</code>，<code>n1</code> 是 <code>int</code>，<code>u1</code> 是 <code>unsigned int</code>，所以这是从一种整数类型到无法表示原类型所有值的另一种整数类型的转换。但 <code>n1</code> 是 constexpr，且其值 <code>5</code> 可以在目标类型中精确表示（作为 unsigned 值 <code>5</code>）。因此，这不被视为窄化转换，我们可以使用 <code>n1</code> 对 <code>u1</code> 进行列表初始化。</p>
 <p data-tx-id="b32">对于 <code>n2</code> 和 <code>u2</code>，情况类似。虽然 <code>n2</code> 是 constexpr，但其值 <code>-5</code> 无法在目标类型中精确表示，因此这被视为窄化转换；由于我们使用列表初始化，编译器会报错并停止编译。</p>
 <p data-tx-id="b33">奇怪的是，从浮点类型到整数类型的转换没有 constexpr 例外条款，因此即使待转换值是 constexpr 且在目标类型范围内，这类转换也始终被视为窄化转换：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int n { 5.0 }; // compile error: narrowing conversion</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int n { 5.0 }; // 编译错误：窄化转换</code></pre>
 <p data-tx-id="b34">更奇怪的是，即使会损失精度，从 constexpr 浮点类型到更窄浮点类型的转换也不被视为窄化！</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr double d { 0.1 };
-float f { d }; // not narrowing, even though loss of precision results</code></pre>
+float f { d }; // 不是窄化转换，尽管会损失精度</code></pre>
 <div class="cpp-note cpp-lightredbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b35">注意（Warning）</p>
 <p data-tx-id="b36">从 constexpr 浮点类型到更窄浮点类型的转换，即使导致精度损失，也不被视为窄化转换。</p></div>
@@ -167,14 +167,14 @@ float f { d }; // not narrowing, even though loss of precision results</code></p
 <p data-tx-id="b42">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    // We can avoid literals with suffixes
-    unsigned int u { 5 }; // okay (we don't need to use `5u`)
-    float f { 1.5 };      // okay (we don't need to use `1.5f`)
+    // 可以避免使用带后缀的字面量
+    unsigned int u { 5 }; // 正确（无需使用 `5u`）
+    float f { 1.5 };      // 可以，不需要使用 `1.5f`
 
-    // We can avoid static_casts
+    // 可以避免使用 static_cast
     constexpr int n{ 5 };
-    double d { n };       // okay (we don't need a static_cast here)
-    short s { 5 };        // okay (there is no suffix for short, we don't need a static_cast here)
+    double d { n };       // 正确（这里无需 static_cast）
+    short s { 5 };        // 没问题（short 没有对应后缀，这里不需要 static_cast）
 
     return 0;
 }</code></pre>
@@ -192,7 +192,7 @@ float f { d }; // not narrowing, even though loss of precision results</code></p
 <p data-tx-id="b50">因此，类似下面的代码是合法的，不会产生错误：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    float f { 1.23456789 }; // not a narrowing conversion, even though precision lost!
+    float f { 1.23456789 }; // 不是窄化转换，即使损失了精度！
 
     return 0;
 }</code></pre>

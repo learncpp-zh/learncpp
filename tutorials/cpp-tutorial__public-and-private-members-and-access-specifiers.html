@@ -76,26 +76,26 @@
 
 struct Date
 {
-    // struct members are public by default, can be accessed by anyone
-    int year {};       // public by default
-    int month {};      // public by default
-    int day {};        // public by default
+    // struct 成员默认是 public，任何代码都能访问
+    int year {};       // 默认为 public
+    int month {};      // 默认为 public
+    int day {};        // 默认为 public
 
-    void print() const // public by default
+    void print() const // 默认为 public
     {
-        // public members can be accessed in member functions of the class type
+        // 类类型的成员函数可以访问公有成员
         std::cout &lt;&lt; year &lt;&lt; '/' &lt;&lt; month &lt;&lt; '/' &lt;&lt; day;
     }
 };
 
-// non-member function main is part of "the public"
+// 非成员函数 main 属于“外部使用者”
 int main()
 {
-    Date today { 2020, 10, 14 }; // aggregate initialize our struct
+    Date today { 2020, 10, 14 }; // 对结构体进行聚合初始化
 
-    // public members can be accessed by the public
-    today.day = 16; // okay: the day member is public
-    today.print();  // okay: the print() member function is public
+    // 外部代码可以访问公有成员
+    today.day = 16; // 正确：day 成员是公有的
+    today.print();  // 没问题：成员函数 print() 是 public
 
     return 0;
 }</code></pre>
@@ -112,27 +112,27 @@ int main()
 <p data-tx-id="b26">来看下面这个与上面几乎完全相同的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-class Date // now a class instead of a struct
+class Date // 现在改为 class，而非 struct
 {
-    // class members are private by default, can only be accessed by other members
-    int m_year {};     // private by default
-    int m_month {};    // private by default
-    int m_day {};      // private by default
+    // 类成员默认为私有，只能由其他成员访问
+    int m_year {};     // 默认为 private
+    int m_month {};    // 默认为 private
+    int m_day {};      // 默认为 private
 
-    void print() const // private by default
+    void print() const // 默认为 private
     {
-        // private members can be accessed in member functions
+        // 成员函数可以访问私有成员
         std::cout &lt;&lt; m_year &lt;&lt; '/' &lt;&lt; m_month &lt;&lt; '/' &lt;&lt; m_day;
     }
 };
 
 int main()
 {
-    Date today { 2020, 10, 14 }; // compile error: can no longer use aggregate initialization
+    Date today { 2020, 10, 14 }; // 编译错误：不能再使用聚合初始化
 
-    // private members can not be accessed by the public
-    today.m_day = 16; // compile error: the m_day member is private
-    today.print();    // compile error: the print() member function is private
+    // 外部无法访问私有成员
+    today.m_day = 16; // 编译错误：m_day 成员是 private
+    today.print();    // 编译错误：成员函数 print() 是 private
 
     return 0;
 }</code></pre>
@@ -154,7 +154,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-3" style="clear: both">命名你的私有成员变量</p>
 <p data-tx-id="b40">在 C++ 中，一个常见的惯例是以 “m_” 前缀来命名私有数据成员。这样做有两个重要原因。</p>
 <p data-tx-id="b41">考虑某个类的下面这个成员函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Some member function that sets private member m_name to the value of the name parameter
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 将私有成员 m_name 设置为 name 形参值的某个成员函数
 void setName(std::string_view name)
 {
     m_name = name;
@@ -177,27 +177,27 @@ void setName(std::string_view name)
 <p data-tx-id="b54">在下面的例子中，我们同时使用了 <code>public:</code> 访问说明符以确保 <code>print()</code> 成员函数可以被外部代码使用，以及 <code>private:</code> 访问说明符以使数据成员保持私有。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Date
 {
-// Any members defined here would default to private
+// 在此定义的成员默认是 private
 
-public: // here's our public access specifier
+public: // 这是 public 访问说明符
 
-    void print() const // public due to above public: specifier
+    void print() const // 由于上面的 public: 说明符而成为 public
     {
-        // members can access other private members
+        // 成员可以访问其他私有成员
         std::cout &lt;&lt; m_year &lt;&lt; '/' &lt;&lt; m_month &lt;&lt; '/' &lt;&lt; m_day;
     }
 
-private: // here's our private access specifier 
+private: // 这是 private 访问说明符 
 
-    int m_year { 2020 };  // private due to above private: specifier
-    int m_month { 14 }; // private due to above private: specifier
-    int m_day { 10 };   // private due to above private: specifier
+    int m_year { 2020 };  // 由于上面的 private: 说明符而成为 private
+    int m_month { 14 }; // 由于上面的 private: 说明符而成为 private
+    int m_day { 10 };   // 由于上面的 private: 说明符而成为 private
 };
 
 int main()
 {
     Date d{};
-    d.print();  // okay, main() allowed to access public members
+    d.print();  // 可以：main() 允许访问公有成员
 
     return 0;
 }</code></pre>
@@ -206,14 +206,14 @@ int main()
 <p data-tx-id="b57">由于类默认就是私有访问级别，你可以省略开头的 <code>private:</code> 访问说明符：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Foo
 {
-// private access specifier not required here since classes default to private members
-    int m_something {};  // private by default
+// 此处无需 private 访问说明符，因为类成员默认为私有
+    int m_something {};  // 默认为 private
 };</code></pre>
 <p data-tx-id="b58">然而，因为类和结构体的默认访问级别不同，许多开发者更倾向于显式写出：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Foo
 {
-private: // redundant, but makes it clear that what follows is private
-    int m_something {};  // private by default
+private: // 虽然多余，但明确说明后续内容为 private
+    int m_something {};  // 默认为 private
 };</code></pre>
 <p data-tx-id="b59">尽管这在技术上是冗余的，但显式使用 <code>private:</code> 说明符可以清楚地表明后面的成员是私有的，而无需去根据 <code>Foo</code> 是定义为类还是结构体来推断默认访问级别。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-5" style="clear: both">访问级别汇总</p>
@@ -441,8 +441,8 @@ public:
 		std::cout &lt;&lt; '&lt;' &lt;&lt; m_x &lt;&lt; ", " &lt;&lt; m_y &lt;&lt; ", " &lt;&lt; m_z &lt;&lt; '&gt;';
 	}
 
-	// We can use the fact that access controls work on a per-class basis here
-	// to directly access the private members of Point3d parameter p
+	// 这里可以利用访问控制按类生效这一特性
+	// 以直接访问 Point3d 形参 p 的私有成员
 	bool isEqual(const Point3d&amp; p) const
 	{
 		return (m_x == p.m_x) &amp;&amp; (m_y == p.m_y) &amp;&amp; (m_z == p.m_z);

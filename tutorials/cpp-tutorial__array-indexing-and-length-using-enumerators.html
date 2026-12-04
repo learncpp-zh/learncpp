@@ -61,7 +61,7 @@ int main()
 {
     std::vector testScores { 78, 94, 66, 77, 14 };
 
-    testScores[2] = 76; // who does this represent?
+    testScores[2] = 76; // 这代表谁？
 }</code></pre>
 <p data-tx-id="b3"><code>testScores[2]</code> 代表哪位学生？这并不清楚。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b4" id="sec-0" style="clear: both">使用无作用域枚举的枚举项索引</p>
@@ -86,7 +86,7 @@ int main()
 {
     std::vector testScores { 78, 94, 66, 77, 14 };
 
-    testScores[Students::stan] = 76; // we are now updating the test score belonging to stan
+    testScores[Students::stan] = 76; // 现在更新的是属于 stan 的考试成绩
 
     return 0;
 }</code></pre>
@@ -113,9 +113,9 @@ namespace Students
 int main()
 {
     std::vector testScores { 78, 94, 66, 77, 14 };
-    Students::Names name { Students::stan }; // non-constexpr
+    Students::Names name { Students::stan }; // 非 constexpr
 
-    testScores[name] = 76; // may trigger a sign conversion warning if Student::Names defaults to a signed underlying type
+    testScores[name] = 76; // 如果 Student::Names 的底层类型默认为有符号类型，可能触发符号转换警告
 
     return 0;
 }</code></pre>
@@ -125,7 +125,7 @@ int main()
 
 namespace Students
 {
-    enum Names : unsigned int // explicitly specifies the underlying type is unsigned int
+    enum Names : unsigned int // 显式指定底层类型为 unsigned int
     {
         kenny, // 0
         kyle, // 1
@@ -139,9 +139,9 @@ namespace Students
 int main()
 {
     std::vector testScores { 78, 94, 66, 77, 14 };
-    Students::Names name { Students::stan }; // non-constexpr
+    Students::Names name { Students::stan }; // 非 constexpr
 
-    testScores[name] = 76; // not a sign conversion since name is unsigned
+    testScores[name] = 76; // 由于 name 是无符号类型，因此不涉及符号转换
 
     return 0;
 }</code></pre>
@@ -161,16 +161,16 @@ namespace Students
         stan, // 2
         butters, // 3
         cartman, // 4
-        // add future enumerators here
+        // 在此添加后续枚举项
         max_students // 5
     };
 }
 
 int main()
 {
-    std::vector&lt;int&gt; testScores(Students::max_students); // Create a vector with 5 elements
+    std::vector&lt;int&gt; testScores(Students::max_students); // 创建包含 5 个元素的 vector
 
-    testScores[Students::stan] = 76; // we are now updating the test score belonging to stan
+    testScores[Students::stan] = 76; // 现在更新的是属于 stan 的考试成绩
 
     std::cout &lt;&lt; "The class has " &lt;&lt; Students::max_students &lt;&lt; " students\n";
 
@@ -190,17 +190,17 @@ namespace Students
         stan, // 2
         butters, // 3
         cartman, // 4
-        wendy, // 5 (added)
-        // add future enumerators here
-        max_students // now 6
+        wendy, // 5（新增）
+        // 在此添加后续枚举项
+        max_students // 现在为 6
     };
 }
 
 int main()
 {
-    std::vector&lt;int&gt; testScores(Students::max_students); // will now allocate 6 elements
+    std::vector&lt;int&gt; testScores(Students::max_students); // 现在会分配 6 个元素
 
-    testScores[Students::stan] = 76; // still works
+    testScores[Students::stan] = 76; // 仍然有效
 
     std::cout &lt;&lt; "The class has " &lt;&lt; Students::max_students &lt;&lt; " students\n";
 
@@ -227,7 +227,7 @@ int main()
 {
     std::vector testScores { 78, 94, 66, 77, 14 };
 
-    // Ensure the number of test scores is the same as the number of students
+    // 确保考试成绩的数量与学生人数相同
     assert(std::size(testScores) == max_students);
 
     return 0;
@@ -245,7 +245,7 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
-enum class StudentNames // now an enum class
+enum class StudentNames // 现在是 enum class
 {
     kenny, // 0
     kyle, // 1
@@ -257,13 +257,13 @@ enum class StudentNames // now an enum class
 
 int main()
 {
-    // compile error: no conversion from StudentNames to std::size_t
+    // 编译错误：无法从 StudentNames 转换为 std::size_t
     std::vector&lt;int&gt; testScores(StudentNames::max_students);
 
-    // compile error: no conversion from StudentNames to std::size_t
+    // 编译错误：无法从 StudentNames 转换为 std::size_t
     testScores[StudentNames::stan] = 76;
 
-    // compile error: no conversion from StudentNames to any type that operator&lt;&lt; can output
+    // 编译错误：无法将 StudentNames 转换为 operator&lt;&lt; 能输出的任何类型
     std::cout &lt;&lt; "The class has " &lt;&lt; StudentNames::max_students &lt;&lt; " students\n";
 
     return 0;
@@ -295,7 +295,7 @@ int main()
 <p data-tx-id="b32">不过，这不仅输入起来麻烦，还会使代码显著变得杂乱。</p>
 <p data-tx-id="b33">更好的方法是使用 <a href="cpp-tutorial__scoped-enumerations-enum-classes.html#operatorplus">13.6 — 有作用域枚举（枚举类）</a>中介绍的辅助函数，通过一元 <code>operator+</code> 将枚举类的枚举项转换为整数值。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;type_traits&gt; // for std::underlying_type_t
+#include &lt;type_traits&gt; // 用于 std::underlying_type_t
 #include &lt;vector&gt;
 
 enum class StudentNames
@@ -308,7 +308,7 @@ enum class StudentNames
     max_students // 5
 };
 
-// Overload the unary + operator to convert StudentNames to the underlying type
+// 重载一元 + 运算符，将 StudentNames 转换为底层类型
 constexpr auto operator+(StudentNames a) noexcept
 {
     return static_cast&lt;std::underlying_type_t&lt;StudentNames&gt;&gt;(a);
@@ -353,7 +353,7 @@ namespace Animals
 
 int main()
 {
-    // Ensure the number of legs is the same as the number of animals
+    // 确保腿数条目的数量与动物数量相同
     assert(std::size(Animals::legs) == Animals::max_animals);
 
     std::cout &lt;&lt; "An elephant has " &lt;&lt; Animals::legs[Animals::elephant] &lt;&lt; " legs.\n";

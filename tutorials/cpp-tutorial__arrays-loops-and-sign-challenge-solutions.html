@@ -61,7 +61,7 @@
 template &lt;typename T&gt;
 void printReverse(const std::vector&lt;T&gt;&amp; arr)
 {
-    for (std::size_t index{ arr.size() - 1 }; index &gt;= 0; --index) // index is unsigned
+    for (std::size_t index{ arr.size() - 1 }; index &gt;= 0; --index) // index 是无符号的
     {
         std::cout &lt;&lt; arr[index] &lt;&lt; ' ';
     }
@@ -91,7 +91,7 @@ int main()
 template &lt;typename T&gt;
 void printReverse(const std::vector&lt;T&gt;&amp; arr)
 {
-    for (int index{ static_cast&lt;int&gt;(arr.size()) - 1}; index &gt;= 0; --index) // index is signed
+    for (int index{ static_cast&lt;int&gt;(arr.size()) - 1}; index &gt;= 0; --index) // index 是有符号类型
     {
         std::cout &lt;&lt; arr[static_cast&lt;std::size_t&gt;(index)] &lt;&lt; ' ';
     }
@@ -112,7 +112,7 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;vector&gt;
 
-// Function template to calculate the average value in a std::vector
+// 用于计算 std::vector 中平均值的函数模板
 template &lt;typename T&gt;
 T calculateAverage(const std::vector&lt;T&gt;&amp; arr)
 {
@@ -167,7 +167,7 @@ int main()
 template &lt;typename T&gt;
 void printArray(const std::vector&lt;T&gt;&amp; arr)
 {
-	// typename keyword prefix required for dependent type
+	// 依赖类型需要 typename 关键字前缀
 	for (typename std::vector&lt;T&gt;::size_type index { 0 }; index &lt; arr.size(); ++index)
 		std::cout &lt;&lt; arr[index] &lt;&lt; ' ';
 }
@@ -189,13 +189,13 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    using arrayi = std::vector&lt;int&gt;;
     for (arrayi::size_type index { 0 }; index &lt; arr.size(); ++index)</code></pre>
 <p data-tx-id="b31">更通用的方法是让编译器为我们获取数组类型对象的类型，这样就不必显式指定容器类型或模板实参。为此可以使用 <strong>decltype</strong> 关键字，它返回其参数的类型。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // arr is some non-reference type
-    for (decltype(arr)::size_type index { 0 }; index &lt; arr.size(); ++index) // decltype(arr) resolves to std::vector&lt;int&gt;</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // arr 是某种非引用类型
+    for (decltype(arr)::size_type index { 0 }; index &lt; arr.size(); ++index) // decltype(arr) 解析为 std::vector&lt;int&gt;</code></pre>
 <p data-tx-id="b32">不过，如果 <code>arr</code> 是引用类型（例如按引用传入的数组），上面的方法就不起作用。我们需要先从 <code>arr</code> 去除引用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt;
 void printArray(const std::vector&lt;T&gt;&amp; arr)
 {
-	// arr can be a reference or non-reference type
+	// arr 可以是引用类型，也可以是非引用类型
 	for (typename std::remove_reference_t&lt;decltype(arr)&gt;::size_type index { 0 }; index &lt; arr.size(); ++index)
 		std::cout &lt;&lt; arr[index] &lt;&lt; ' ';
 }</code></pre>
@@ -220,7 +220,7 @@ void printArray(const std::vector&lt;T&gt;&amp; arr)
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using Index = std::ptrdiff_t;
 
-// Sample loop using index
+// 使用 index 的循环示例
 for (Index index{ 0 }; index &lt; static_cast&lt;Index&gt;(arr.size()); ++index)</code></pre>
 <p data-tx-id="b47">我们会在下一节展示完整示例。</p>
 <p data-tx-id="b48">定义自己的类型别名还有一个潜在的未来好处：如果 C++ 标准库将来发布专门用于有符号索引的类型，可以轻松修改 <code>Index</code>，让它成为该类型的别名，或者查找并替换 <code>Index</code> 为新类型的名称。</p>
@@ -276,7 +276,7 @@ int main()
 {
     std::vector arr{ 9, 7, 5, 3, 1 };
 
-    for (auto index{ std::ssize(arr)-1 }; index &gt;= 0; --index) // std::ssize introduced in C++20
+    for (auto index{ std::ssize(arr)-1 }; index &gt;= 0; --index) // std::ssize 在 C++20 中引入
         std::cout &lt;&lt; arr[static_cast&lt;std::size_t&gt;(index)] &lt;&lt; ' ';
 
     return 0;
@@ -288,17 +288,17 @@ int main()
 <li data-tx-id="b60">使用名称较短的转换函数：</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;type_traits&gt; // for std::is_integral and std::is_enum
+#include &lt;type_traits&gt; // 用于 std::is_integral 和 std::is_enum
 #include &lt;vector&gt;
 
 using Index = std::ptrdiff_t;
 
-// Helper function to convert `value` into an object of type std::size_t
-// UZ is the suffix for literals of type std::size_t.
+// 将 `value` 转换为 std::size_t 类型对象的辅助函数
+// UZ 是 std::size_t 类型字面量的后缀。
 template &lt;typename T&gt;
 constexpr std::size_t toUZ(T value)
 {
-    // make sure T is an integral type
+    // 确保 T 是整型
     static_assert(std::is_integral&lt;T&gt;() || std::is_enum&lt;T&gt;());
     
     return static_cast&lt;std::size_t&gt;(value);
@@ -308,9 +308,9 @@ int main()
 {
     std::vector arr{ 9, 7, 5, 3, 1 };
 
-    auto length { static_cast&lt;Index&gt;(arr.size()) };  // in C++20, prefer std::ssize()
+    auto length { static_cast&lt;Index&gt;(arr.size()) };  // 在 C++20 中，优先使用 std::ssize()
     for (auto index{ length-1 }; index &gt;= 0; --index)
-        std::cout &lt;&lt; arr[toUZ(index)] &lt;&lt; ' '; // use toUZ() to avoid sign conversion warning
+        std::cout &lt;&lt; arr[toUZ(index)] &lt;&lt; ' '; // 使用 toUZ() 避免符号转换警告
 
     return 0;
 }</code></pre>
@@ -330,12 +330,12 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef SIGNED_ARRAY_VIEW_H
 #define SIGNED_ARRAY_VIEW_H
 
-#include &lt;cstddef&gt; // for std::size_t and std::ptrdiff_t
+#include &lt;cstddef&gt; // 用于 std::size_t 和 std::ptrdiff_t
 
-// SignedArrayView provides a view into a container that supports indexing
-// allowing us to work with these types using signed indices
+// SignedArrayView 提供支持下标访问的容器的视图
+// 让我们能使用有符号索引操作这些类型
 template &lt;typename T&gt;
-class SignedArrayView // requires C++17
+class SignedArrayView // 要求 C++17
 {
 private:
     T&amp; m_array;
@@ -346,7 +346,7 @@ public:
     SignedArrayView(T&amp; array)
         : m_array{ array } {}
 
-    // Overload operator[] to take a signed index
+    // 重载 operator[]，使其接受有符号索引
     constexpr auto&amp; operator[](Index index) { return m_array[static_cast&lt;typename T::size_type&gt;(index)]; }
     constexpr const auto&amp; operator[](Index index) const { return m_array[static_cast&lt;typename T::size_type&gt;(index)]; }
     constexpr auto ssize() const { return static_cast&lt;Index&gt;(m_array.size()); }
@@ -361,10 +361,10 @@ public:
 int main()
 {
     std::vector arr{ 9, 7, 5, 3, 1 };
-    SignedArrayView sarr{ arr }; // Create a signed view of our std::vector
+    SignedArrayView sarr{ arr }; // 为 std::vector 创建有符号索引视图
 
     for (auto index{ sarr.ssize() - 1 }; index &gt;= 0; --index)
-        std::cout &lt;&lt; sarr[index] &lt;&lt; ' '; // index using a signed type
+        std::cout &lt;&lt; sarr[index] &lt;&lt; ' '; // 使用有符号类型进行索引
 
     return 0;
 }</code></pre>
@@ -374,9 +374,9 @@ int main()
 {
     std::vector arr{ 9, 7, 5, 3, 1 };
 
-    auto length { static_cast&lt;Index&gt;(arr.size()) };  // in C++20, prefer std::ssize()
+    auto length { static_cast&lt;Index&gt;(arr.size()) };  // 在 C++20 中，优先使用 std::ssize()
     for (auto index{ length - 1 }; index &gt;= 0; --index)
-        std::cout &lt;&lt; arr.data()[index] &lt;&lt; ' ';       // use data() to avoid sign conversion warning
+        std::cout &lt;&lt; arr.data()[index] &lt;&lt; ' ';       // 使用 data() 避免符号转换警告
 
     return 0;
 }</code></pre>

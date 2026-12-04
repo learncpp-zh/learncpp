@@ -71,8 +71,8 @@ public:
 class B : public A
 {
 public:
-	virtual std::string_view getName1(short x) { return "B"; } // note: parameter is a short
-	virtual std::string_view getName2(int x) const { return "B"; } // note: function is const
+	virtual std::string_view getName1(short x) { return "B"; } // 注意：形参是 short
+	virtual std::string_view getName2(int x) const { return "B"; } // 注意：函数是 const
 };
 
 int main()
@@ -105,9 +105,9 @@ public:
 class B : public A
 {
 public:
-	std::string_view getName1(short int x) override { return "B"; } // compile error, function is not an override
-	std::string_view getName2(int x) const override { return "B"; } // compile error, function is not an override
-	std::string_view getName3(int x) override { return "B"; } // okay, function is an override of A::getName3(int)
+	std::string_view getName1(short int x) override { return "B"; } // 编译错误，函数不是覆写版本
+	std::string_view getName2(int x) const override { return "B"; } // 编译错误，函数不是覆写版本
+	std::string_view getName3(int x) override { return "B"; } // 没问题，此函数覆盖 A::getName3(int)
 
 };
 
@@ -139,14 +139,14 @@ public:
 class B : public A
 {
 public:
-	// note use of final specifier on following line -- that makes this function not able to be overridden in derived classes
-	std::string_view getName() const override final { return "B"; } // okay, overrides A::getName()
+	// 注意下一行的 final 说明符，它使该函数无法在派生类中被覆写
+	std::string_view getName() const override final { return "B"; } // 正确，覆写 A::getName()
 };
 
 class C : public B
 {
 public:
-	std::string_view getName() const override { return "C"; } // compile error: overrides B::getName(), which is final
+	std::string_view getName() const override { return "C"; } // 编译错误：覆盖了已标记为 final 的 B::getName()
 };</code></pre>
 <p data-tx-id="b21">在上述代码中，B::getName() 覆写 A::getName()，这没有问题。但 B::getName() 使用了 final 说明符，意味着继续覆写该函数应被视为错误。C::getName() 确实尝试覆写 B::getName()（这里的 override 说明符与此无关，只是出于良好实践而添加），因此编译器会报错。</p>
 <p data-tx-id="b22">希望阻止从某个类继承时，将 final 说明符放在类名称之后：</p>
@@ -158,13 +158,13 @@ public:
 	virtual std::string_view getName() const { return "A"; }
 };
 
-class B final : public A // note use of final specifier here
+class B final : public A // 注意此处使用 final 说明符
 {
 public:
 	std::string_view getName() const override { return "B"; }
 };
 
-class C : public B // compile error: cannot inherit from final class
+class C : public B // 编译错误：不能继承 final 类
 {
 public:
 	std::string_view getName() const override { return "C"; }
@@ -178,7 +178,7 @@ public:
 class Base
 {
 public:
-	// This version of getThis() returns a pointer to a Base class
+	// 这个版本的 getThis() 返回指向 Base 类的指针
 	virtual Base* getThis() { std::cout &lt;&lt; "called Base::getThis()\n"; return this; }
 	void printType() { std::cout &lt;&lt; "returned a Base\n"; }
 };
@@ -186,8 +186,8 @@ public:
 class Derived : public Base
 {
 public:
-	// Normally override functions have to return objects of the same type as the base function
-	// However, because Derived is derived from Base, it's okay to return Derived* instead of Base*
+	// 通常覆写函数必须返回与基类函数相同类型的对象
+	// 不过，由于 Derived 派生自 Base，因此可以返回 Derived* 代替 Base*
 	Derived* getThis() override { std::cout &lt;&lt; "called Derived::getThis()\n";  return this; }
 	void printType() { std::cout &lt;&lt; "returned a Derived\n"; }
 };
@@ -196,8 +196,8 @@ int main()
 {
 	Derived d{};
 	Base* b{ &amp;d };
-	d.getThis()-&gt;printType(); // calls Derived::getThis(), returns a Derived*, calls Derived::printType
-	b-&gt;getThis()-&gt;printType(); // calls Derived::getThis(), returns a Base*, calls Base::printType
+	d.getThis()-&gt;printType(); // 调用 Derived::getThis()，返回 Derived*，再调用 Derived::printType
+	b-&gt;getThis()-&gt;printType(); // 调用 Derived::getThis()，返回 Base*，调用 Base::printType
 
 	return 0;
 }</code></pre>
@@ -262,7 +262,7 @@ private:
     B m_b{};
 
 public:
-    B&amp; get() override // covariant return type
+    B&amp; get() override // 协变返回类型
     {
         return m_b;
     }
@@ -270,19 +270,19 @@ public:
 
 int main()
 {
-    // case 1
+    // 情况 1
     D d {};
     d.get().print();
     d.get().vprint();
     std::cout &lt;&lt; '\n';
  
-    // case 2
+    // 情况 2
     C c {};
     c.get().print();
     c.get().vprint();
     std::cout &lt;&lt; '\n';
 
-    // case 3
+    // 情况 3
     C&amp; ref{ d };
     ref.get().print();
     ref.get().vprint();

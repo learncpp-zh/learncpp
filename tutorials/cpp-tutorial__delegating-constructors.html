@@ -57,24 +57,24 @@
 <p data-tx-id="b2">考虑下面两个函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void A()
 {
-    // statements that do task A
+    // 执行任务 A 的语句
 }
 
 void B()
 {
-    // statements that do task A
-    // statements that do task B
+    // 执行任务 A 的语句
+    // 执行任务 B 的语句
 }</code></pre>
 <p data-tx-id="b3">这两个函数都有一组执行完全相同操作（任务 A）的语句。在这种情况下，我们可以这样重构：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void A()
 {
-    // statements that do task A
+    // 执行任务 A 的语句
 }
 
 void B()
 {
     A();
-    // statements that do task B
+    // 执行任务 B 的语句
 }</code></pre>
 <p data-tx-id="b4">通过这种方式，我们消除了存在于函数 <code>A()</code> 和 <code>B()</code> 中的冗余代码。这使得代码更易于维护，因为后续修改只需在一个地方进行。</p>
 <p data-tx-id="b5">当一个类包含多个构造函数时，各个构造函数中的代码非常容易变得相似甚至雷同，充斥着大量重复。同样，我们也希望尽可能消除构造函数中的冗余。</p>
@@ -91,13 +91,13 @@ private:
     bool m_isManager { false };
 
 public:
-    Employee(std::string_view name, int id) // Employees must have a name and an id
+    Employee(std::string_view name, int id) // 员工必须有名称和 ID
         : m_name{ name }, m_id { id }
     {
         std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " created\n";
     }
 
-    Employee(std::string_view name, int id, bool isManager) // They can optionally be a manager
+    Employee(std::string_view name, int id, bool isManager) // 他们也可以是经理
         : m_name{ name }, m_id{ id }, m_isManager { isManager }
     {
         std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " created\n";
@@ -125,7 +125,7 @@ private:
     int m_id{ 0 };
     bool m_isManager { false };
 
-    void printCreated() const // our new helper function
+    void printCreated() const // 新增的辅助函数
     {
         std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " created\n";
     }
@@ -134,13 +134,13 @@ public:
     Employee(std::string_view name, int id)
         : m_name{ name }, m_id { id }
     {
-        printCreated(); // we call it here
+        printCreated(); // 在这里调用它
     }
 
     Employee(std::string_view name, int id, bool isManager)
         : m_name{ name }, m_id{ id }, m_isManager { isManager }
     {
-        printCreated(); // and here
+        printCreated(); // 这里也是
     }
 };
 
@@ -166,16 +166,16 @@ private:
 
 public:
     Employee(std::string_view name, int id)
-        : m_name{ name }, m_id { id } // this constructor initializes name and id
+        : m_name{ name }, m_id { id } // 此构造函数初始化 name 和 id
     {
-        std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " created\n"; // our print statement is back here
+        std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " created\n"; // 打印语句又回到这里了
     }
 
     Employee(std::string_view name, int id, bool isManager)
-        : m_isManager { isManager } // this constructor initializes m_isManager
+        : m_isManager { isManager } // 此构造函数初始化 m_isManager
     {
-        // Call Employee(std::string_view, int) to initialize m_name and m_id
-        Employee(name, id); // this doesn't work as expected!
+        // 调用 Employee(std::string_view, int) 初始化 m_name 和 m_id
+        Employee(name, id); // 这不会按预期工作！
     }
 
     const std::string&amp; getName() const { return m_name; }
@@ -184,7 +184,7 @@ public:
 int main()
 {
     Employee e2{ "Dave", 42, true };
-    std::cout &lt;&lt; "e2 has name: " &lt;&lt; e2.getName() &lt;&lt; "\n"; // print e2.m_name
+    std::cout &lt;&lt; "e2 has name: " &lt;&lt; e2.getName() &lt;&lt; "\n"; // 打印 e2.m_name
 }</code></pre>
 <p data-tx-id="b15">但这并不能正常工作，程序输出如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Employee Dave created
@@ -213,12 +213,12 @@ private:
 
 public:
     Employee(std::string_view name)
-        : Employee{ name, 0 } // delegate initialization to Employee(std::string_view, int) constructor
+        : Employee{ name, 0 } // 将初始化委托给 Employee(std::string_view, int) 构造函数
     {
     }
 
     Employee(std::string_view name, int id)
-        : m_name{ name }, m_id { id } // actually initializes the members
+        : m_name{ name }, m_id { id } // 实际初始化成员
     {
         std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " created\n";
     }
@@ -251,11 +251,11 @@ class Employee
 {
 private:
     std::string m_name{};
-    int m_id{ 0 }; // default member initializer
+    int m_id{ 0 }; // 默认成员初始化器
 
 public:
 
-    Employee(std::string_view name, int id = 0) // default argument for id
+    Employee(std::string_view name, int id = 0) // id 的默认实参
         : m_name{ name }, m_id{ id }
     {
         std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " created\n";
@@ -286,14 +286,14 @@ int main()
 class Employee
 {
 private:
-    static constexpr int default_id { 0 }; // define a named constant with our desired initialization value
+    static constexpr int default_id { 0 }; // 定义一个保存所需初始化值的命名常量
     
     std::string m_name {};
-    int m_id { default_id }; // we can use it here
+    int m_id { default_id }; // 可以在这里使用它
 
 public:
 
-    Employee(std::string_view name, int id = default_id) // and we can use it here
+    Employee(std::string_view name, int id = default_id) // 并且可以在这里使用它
         : m_name { name }, m_id { id }
     {
         std::cout &lt;&lt; "Employee " &lt;&lt; m_name &lt;&lt; " created\n";
@@ -339,27 +339,27 @@ private:
 	double m_radius{ 10.0 };
 
 public:
-	// Default constructor (color and radius will use default value)
+	// 默认构造函数（color 和 radius 将使用默认值）
 	Ball()
 	{
             print();
 	}
 
-	// Constructor with only radius parameter (color will use default value)
+	// 只有 radius 形参的构造函数，color 将使用默认值
 	Ball(double radius)
 		: m_radius{ radius }
 	{
             print();
 	}
 
-	// Constructor with only color parameter (radius will use default value)
+	// 仅带 color 形参的构造函数（radius 使用默认值）
 	Ball(std::string_view color)
 		: m_color{ color }
 	{
             print();
 	}
 
-	// Constructor with both color and radius parameters
+	// 同时接收 color 和 radius 形参的构造函数
 	Ball(std::string_view color, double radius)
 		: m_color{ color }
 		, m_radius{ radius }
@@ -398,15 +398,15 @@ private:
 	double m_radius{ 10.0 };
 
 public:
-	// Handles Ball(radius)
+	// 处理 Ball(radius)
 	Ball(double radius)
-		: Ball{ "black", radius } // delegate to the other constructor
+		: Ball{ "black", radius } // 委托给另一个构造函数
 	{
-		// We don't need to call print() here since it will be called by
-		// the constructor we delegate to		
+		// 这里不必调用 print()，因为它将由
+		// 委托的目标构造函数调用。		
 	}
 
-	// Handles Ball(color, radius), Ball(color), and Ball()
+	// 处理 Ball(color, radius)、Ball(color) 和 Ball()
 	Ball(std::string_view color="black", double radius=10.0)
 		: m_color{ color }
 		, m_radius{ radius }

@@ -55,18 +55,18 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">12.12 — 按引用返回与按地址返回</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在前面的课程中，我们讨论过当按值传递实参时，实参会被拷贝到函数形参中。对于基本类型（拷贝开销小），这完全没问题；但对于类类型（如 <code>std::string</code>），拷贝通常开销很大。我们可以通过按（const）引用传递（或按地址传递）来避免这种昂贵的拷贝。</p>
 <p data-tx-id="b2">在按值返回时我们也会遇到类似的情况：返回值的一份拷贝会被传回给调用方。如果函数的返回类型是类类型，这同样可能开销很大。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string returnByValue(); // returns a copy of a std::string (expensive)</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string returnByValue(); // 返回 std::string 的副本，开销较大</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b3" id="sec-0" style="clear: both">按引用返回（Return by reference）</p>
 <p data-tx-id="b4">当需要把类类型返回给调用方时，我们可以（视情况而定）改用按引用返回。<strong>按引用返回（Return by reference）</strong>返回一个绑定到被返回对象的引用，从而避免对返回值进行拷贝。要使用按引用返回，只需将函数的返回值类型定义为引用类型即可：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string&amp;       returnByReference(); // returns a reference to an existing std::string (cheap)
-const std::string&amp; returnByReferenceToConst(); // returns a const reference to an existing std::string (cheap)</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string&amp;       returnByReference(); // 返回现有 std::string 的引用（开销低）
+const std::string&amp; returnByReferenceToConst(); // 返回现有 std::string 的 const 引用（成本低）</code></pre>
 <p data-tx-id="b5">下面是一个用于演示按引用返回机制的教学示例程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
-const std::string&amp; getProgramName() // returns a const reference
+const std::string&amp; getProgramName() // 返回 const 引用
 {
-    static const std::string s_programName { "Calculator" }; // has static duration, destroyed at end of program
+    static const std::string s_programName { "Calculator" }; // 具有静态存储期，在程序结束时销毁
 
     return s_programName;
 }
@@ -90,14 +90,14 @@ int main()
 
 const std::string&amp; getProgramName()
 {
-    const std::string programName { "Calculator" }; // now a non-static local variable, destroyed when function ends
+    const std::string programName { "Calculator" }; // 现在是非静态局部变量，函数结束时销毁
 
     return programName;
 }
 
 int main()
 {
-    std::cout &lt;&lt; "This program is named " &lt;&lt; getProgramName(); // undefined behavior
+    std::cout &lt;&lt; "This program is named " &lt;&lt; getProgramName(); // 未定义行为
 
     return 0;
 }</code></pre>
@@ -112,14 +112,14 @@ int main()
 
 const int&amp; returnByConstReference()
 {
-    return 5; // returns const reference to temporary object
+    return 5; // 返回临时对象的 const 引用
 }
 
 int main()
 {
     const int&amp; ref { returnByConstReference() };
 
-    std::cout &lt;&lt; ref; // undefined behavior
+    std::cout &lt;&lt; ref; // 未定义行为
 
     return 0;
 }</code></pre>
@@ -135,13 +135,13 @@ const int&amp; returnByConstReference(const int&amp; ref)
 
 int main()
 {
-    // case 1: direct binding
-    const int&amp; ref1 { 5 }; // extends lifetime
-    std::cout &lt;&lt; ref1 &lt;&lt; '\n'; // okay
+    // 情况 1：直接绑定
+    const int&amp; ref1 { 5 }; // 延长生命周期
+    std::cout &lt;&lt; ref1 &lt;&lt; '\n'; // 正确
 
-    // case 2: indirect binding
-    const int&amp; ref2 { returnByConstReference(5) }; // binds to dangling reference
-    std::cout &lt;&lt; ref2 &lt;&lt; '\n'; // undefined behavior
+    // 情况 2：间接绑定
+    const int&amp; ref2 { returnByConstReference(5) }; // 绑定到悬垂引用
+    std::cout &lt;&lt; ref2 &lt;&lt; '\n'; // 未定义行为
 
     return 0;
 }</code></pre>
@@ -156,15 +156,15 @@ int main()
 
 const int&amp; getNextId()
 {
-    static int s_x{ 0 }; // note: variable is non-const
-    ++s_x; // generate the next id
-    return s_x; // and return a reference to it
+    static int s_x{ 0 }; // 注意：变量不是 const
+    ++s_x; // 生成下一个 ID
+    return s_x; // 并返回对它的引用
 }
 
 int main()
 {
-    const int&amp; id1 { getNextId() }; // id1 is a reference
-    const int&amp; id2 { getNextId() }; // id2 is a reference
+    const int&amp; id1 { getNextId() }; // id1 是引用
+    const int&amp; id2 { getNextId() }; // id2 是引用
 
     std::cout &lt;&lt; id1 &lt;&lt; id2 &lt;&lt; '\n';
 
@@ -232,8 +232,8 @@ const int&amp; getNextId()
 
 int main()
 {
-    const int id1 { getNextId() }; // id1 is a normal variable now and receives a copy of the value returned by reference from getNextId()
-    const int id2 { getNextId() }; // id2 is a normal variable now and receives a copy of the value returned by reference from getNextId()
+    const int id1 { getNextId() }; // id1 现在是普通变量，接收 getNextId() 按引用返回的值的一份拷贝
+    const int id2 { getNextId() }; // id2 现在是普通变量，接收 getNextId() 按引用返回的值的副本
 
     std::cout &lt;&lt; id1 &lt;&lt; id2 &lt;&lt; '\n';
 
@@ -246,7 +246,7 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
-const std::string&amp; getProgramName() // will return a const reference
+const std::string&amp; getProgramName() // 将返回 const 引用
 {
     const std::string programName{ "Calculator" };
 
@@ -255,8 +255,8 @@ const std::string&amp; getProgramName() // will return a const reference
 
 int main()
 {
-    std::string name { getProgramName() }; // makes a copy of a dangling reference
-    std::cout &lt;&lt; "This program is named " &lt;&lt; name &lt;&lt; '\n'; // undefined behavior
+    std::string name { getProgramName() }; // 复制悬垂引用所引用的对象
+    std::cout &lt;&lt; "This program is named " &lt;&lt; name &lt;&lt; '\n'; // 未定义行为
 
     return 0;
 }</code></pre>
@@ -267,10 +267,10 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
-// Takes two std::string objects, returns the one that comes first alphabetically
+// 接受两个 std::string 对象，返回按字母顺序排在前面的一个
 const std::string&amp; firstAlphabetical(const std::string&amp; a, const std::string&amp; b)
 {
-	return (a &lt; b) ? a : b; // We can use operator&lt; on std::string to determine which comes first alphabetically
+	return (a &lt; b) ? a : b; // 可以对 std::string 使用 operator&lt;，判断哪个按字母顺序排在前面
 }
 
 int main()
@@ -295,7 +295,7 @@ int main()
 
 std::string getHello()
 {
-    return "Hello"; // implicit conversion to std::string
+    return "Hello"; // 隐式转换为 std::string
 }
 
 int main()
@@ -318,7 +318,7 @@ const std::string&amp; foo(const std::string&amp; s)
 
 std::string getHello()
 {
-    return "Hello"; // implicit conversion to std::string
+    return "Hello"; // 隐式转换为 std::string
 }
 
 int main()
@@ -337,7 +337,7 @@ int main()
 <p data-tx-id="b61">下面是一个演示示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// takes two integers by non-const reference, and returns the greater by reference
+// 通过非 const 引用接收两个整数，并按引用返回较大的那个
 int&amp; max(int&amp; x, int&amp; y)
 {
     return (x &gt; y) ? x : y;
@@ -348,7 +348,7 @@ int main()
     int a{ 5 };
     int b{ 6 };
 
-    max(a, b) = 7; // sets the greater of a or b to 7
+    max(a, b) = 7; // 将 a 和 b 中较大的那个设为 7
 
     std::cout &lt;&lt; a &lt;&lt; b &lt;&lt; '\n';
         

@@ -66,12 +66,12 @@
 <p data-tx-id="b9">堆段（也称为“自由存储区”，free store）负责管理用于动态内存分配的内存。我们在第 <a href="cpp-tutorial__dynamic-memory-allocation-with-new-and-delete.html">19.1 -- 使用 new 和 delete 进行动态内存分配</a> 课中已经稍微聊过堆，所以这里算是复习回顾。</p>
 <p data-tx-id="b10">在 C++ 中，当你使用 new 运算符分配内存时，这块内存就是从应用程序的堆段中分配的。</p>
 <p data-tx-id="b11">假设一个 int 占 4 个字节：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr { new int }; // new int allocates 4 bytes in the heap
-int* array { new int[10] }; // new int[10] allocates 40 bytes in the heap</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr { new int }; // new int 在堆中分配 4 字节
+int* array { new int[10] }; // new int[10] 在堆上分配 40 字节</code></pre>
 <p data-tx-id="b12">这块内存的地址由 operator new 返回，随后可以保存在指针中。你无需担心底层是如何查找并分配空闲内存给用户的机制。不过值得了解的是，连续的内存分配请求并不一定会得到连续的内存地址！</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr1 { new int };
 int* ptr2 { new int };
-// ptr1 and ptr2 may not have sequential addresses</code></pre>
+// ptr1 和 ptr2 的地址不一定连续</code></pre>
 <p data-tx-id="b13">当动态分配的变量被 delete 时，这块内存会被“归还”给堆，并在后续收到新的分配请求时重新分配。请记住，delete 一个指针并不会删除指针变量本身，它只是把对应地址的内存归还给操作系统。</p>
 <p data-tx-id="b14">堆具有以下优缺点：</p>
 <ul>
@@ -162,12 +162,12 @@ Stack: 1
 {
     // b
     return x;
-} // foo is popped off the call stack here
+} // foo 在此从调用栈弹出
 
 int main()
 {
     // a
-    foo(5); // foo is pushed on the call stack here
+    foo(5); // foo 在此压入调用栈
     // c
 
     return 0;
@@ -192,7 +192,7 @@ main()
 int main()
 {
     int stack[10000000];
-    std::cout &lt;&lt; "hi" &lt;&lt; stack[0]; // we'll use stack[0] here so the compiler won't optimize the array away
+    std::cout &lt;&lt; "hi" &lt;&lt; stack[0]; // 这里使用 stack[0]，以免编译器将数组优化掉
 
     return 0;
 }</code></pre>
@@ -202,7 +202,7 @@ int main()
 </pre>
 <p data-tx-id="b71">-1073741571 的十六进制是 c0000005，这是 Windows 操作系统表示访问冲突（access violation）的错误码。注意 “hi” 永远不会被打印出来，因为程序在此之前就已经被终止了。</p>
 <p data-tx-id="b72">下面是另一个会因不同原因导致栈溢出的程序：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// h/t to reader yellowEmu for the idea of adding a counter
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 感谢读者 yellowEmu 提出添加计数器的想法
 #include &lt;iostream&gt;
 
 int g_counter{ 0 };
@@ -211,11 +211,11 @@ void eatStack()
 {
     std::cout &lt;&lt; ++g_counter &lt;&lt; ' ';
 
-    // We use a conditional here to avoid compiler warnings about infinite recursion
+    // 在此使用条件判断，避免编译器发出无限递归警告
     if (g_counter &gt; 0)
-        eatStack(); // note that eatStack() calls itself
+        eatStack(); // 注意 eatStack() 调用了自身
 
-    // Needed to prevent compiler from doing tail-call optimization
+    // 用于防止编译器进行尾调用优化
     std::cout &lt;&lt; "hi";
 }
 

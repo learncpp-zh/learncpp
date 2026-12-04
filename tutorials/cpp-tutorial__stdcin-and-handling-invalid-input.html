@@ -174,24 +174,24 @@ Enter a decimal number: 7
 <p data-tx-id="b45">以下是更新后的 getOperator() 函数，它会验证输入。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char getOperator()
 {
-    while (true) // Loop until user enters a valid input
+    while (true) // 循环直到用户输入有效内容
     {
         std::cout &lt;&lt; "Enter one of the following: +, -, *, or /: ";
         char operation{};
         std::cin &gt;&gt; operation;
 
-        // Check whether the user entered meaningful input
+        // 检查用户是否输入了有意义的内容
         switch (operation)
         {
         case '+':
         case '-':
         case '*':
         case '/':
-            return operation; // return it to the caller
-        default: // otherwise tell the user what went wrong
+            return operation; // 将其返回给调用方
+        default: // 否则告诉用户出了什么问题
             std::cout &lt;&lt; "Oops, that input is invalid.  Please try again.\n";
         }
-    } // and try again
+    } // 然后重试
 }</code></pre>
 <p data-tx-id="b46">如你所见，我们使用 while 循环持续执行，直到用户提供有效输入。如果输入无效，我们就要求用户重试，直到用户提供有效输入、关闭程序，或者砸掉电脑。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-4" style="clear: both">错误情况 2：提取成功，但有多余输入</p>
@@ -206,12 +206,12 @@ Enter one of the following: +, -, *, or /: Enter a decimal number: 5 * 7 is 35
 <p data-tx-id="b51">用户输入 <code>5*7</code> 时，该输入进入缓冲区。然后 <code>operator&gt;&gt;</code> 将 5 提取到变量 x 中，缓冲区中留下 <code>*7\n</code>。接着程序打印“Enter one of the following: +, -, *, or /:”。但调用提取运算符时，它看到缓冲区中已有 <code>*7\n</code> 等待提取，因此直接使用这些内容，而不是要求用户继续输入。于是它提取字符 ‘*’，缓冲区中留下 <code>7\n</code>。</p>
 <p data-tx-id="b52">程序提示用户输入另一个十进制数后，缓冲区中的 <code>7</code> 就被提取了，而没有等待用户输入。由于用户从未有机会输入更多数据并按下回车（产生换行符），所有输出提示都挤在同一行上。</p>
 <p data-tx-id="b53">虽然上面的程序能够运行，但执行过程很混乱。如果直接忽略输入的多余字符会更好。幸运的是，忽略字符很容易：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cin.ignore(100, '\n');  // clear up to 100 characters out of the buffer, or until a '\n' character is removed</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cin.ignore(100, '\n');  // 从缓冲区清除最多 100 个字符，或直到移除一个 '\n' 字符</code></pre>
 <p data-tx-id="b54">这次调用最多会移除 100 个字符，但如果用户输入超过 100 个字符，输出仍会混乱。要忽略直到下一个 ‘\n’ 的所有字符，可以将 <code>std::numeric_limits&lt;std::streamsize&gt;::max()</code> 传给 <code>&gt;std::cin.ignore()</code>。<code>std::numeric_limits&lt;std::streamsize&gt;::max()</code> 返回 <code>std::streamsize</code> 类型变量能存储的最大值。将该值传给 <code>std::cin.ignore()</code> 会使其禁用数量检查。</p>
 <p data-tx-id="b55">要忽略直到下一个 ‘\n’ 字符（包括该字符）为止的所有内容，可以调用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');</code></pre>
 <p data-tx-id="b56">由于这行代码对于其功能而言相当长，将其封装在函数中会很方便，以便调用该函数代替 <code>std::cin.ignore()</code>。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;limits&gt; // for std::numeric_limits
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;limits&gt; // 用于 std::numeric_limits
 
 void ignoreLine()
 {
@@ -233,7 +233,7 @@ void ignoreLine()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b60">小贴士（Tip）</p>
 <p data-tx-id="b61">在某些情况下，将多余输入视为失败可能更好（而不是直接忽略它）。然后我们可以要求用户重新输入。</p>
 <p data-tx-id="b62">下面是 <code>getDouble()</code> 的一个变体：如果用户输入了任何多余内容，就要求重新输入：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// returns true if std::cin has unextracted input on the current line, false otherwise
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 如果 std::cin 当前行仍有未提取的输入，则返回 true，否则返回 false
 bool hasUnextractedInput()
 {
     return !std::cin.eof() &amp;&amp; std::cin.peek() != '\n';
@@ -241,18 +241,18 @@ bool hasUnextractedInput()
 
 double getDouble()
 {
-    while (true) // Loop until user enters a valid input
+    while (true) // 循环直到用户输入有效内容
     {
         std::cout &lt;&lt; "Enter a decimal number: ";
         double x{};
         std::cin &gt;&gt; x;
 
-        // NOTE: YOU SHOULD CHECK FOR A FAILED EXTRACTION HERE (see section below)
+        // 注意：这里应检查提取是否失败，见下文
 
-        // If there is extraneous input, treat as failure case
+        // 如果有多余输入，则视为失败
         if (hasUnextractedInput())
         {
-            ignoreLine(); // remove extraneous input
+            ignoreLine(); // 移除多余输入
             continue;
         }
     
@@ -291,18 +291,18 @@ Enter one of the following: +, -, *, or /: Oops, that input is invalid.  Please 
 <li data-tx-id="b82">移除导致失败的输入（使下一次提取请求不会以相同方式失败）。</li>
 </ul>
 <p data-tx-id="b83">具体做法如下：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (std::cin.fail()) // If the previous extraction failed
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (std::cin.fail()) // 如果上一次提取失败
 {
-    // Let's handle the failure
-    std::cin.clear(); // Put us back in 'normal' operation mode
-    ignoreLine();     // And remove the bad input
+    // 处理失败情况
+    std::cin.clear(); // 恢复到“正常”操作模式
+    ignoreLine();     // 并移除无效输入
 }</code></pre>
 <p data-tx-id="b84">由于 <code>std::cin</code> 具有表示上次输入是否成功的布尔转换，更符合习惯的写法是：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (!std::cin) // If the previous extraction failed
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (!std::cin) // 如果上一次提取失败
 {
-    // Let's handle the failure
-    std::cin.clear(); // Put us back in 'normal' operation mode
-    ignoreLine();     // And remove the bad input
+    // 处理失败情况
+    std::cin.clear(); // 恢复到“正常”操作模式
+    ignoreLine();     // 并移除无效输入
 }</code></pre>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b85">核心洞见（Key insight）</p>
@@ -310,41 +310,41 @@ Enter one of the following: +, -, *, or /: Oops, that input is invalid.  Please 
 <p data-tx-id="b87">让我们将它整合到 getDouble() 函数中：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double getDouble()
 {
-    while (true) // Loop until user enters a valid input
+    while (true) // 循环直到用户输入有效内容
     {
         std::cout &lt;&lt; "Enter a decimal number: ";
         double x{};
         std::cin &gt;&gt; x;
 
-        if (!std::cin) // If the previous extraction failed
+        if (!std::cin) // 如果上一次提取失败
         {
-            // Let's handle the failure
-            std::cin.clear(); // Put us back in 'normal' operation mode
-            ignoreLine();     // And remove the bad input
+            // 处理失败情况
+            std::cin.clear(); // 恢复到“正常”操作模式
+            ignoreLine();     // 并移除无效输入
             continue;
         }
 
-        // Our extraction succeeded
-        ignoreLine(); // Ignore any additional input on this line
-        return x;     // Return the value we extracted
+        // 提取成功
+        ignoreLine(); // 忽略本行的所有额外输入
+        return x;     // 返回提取到的值
     }
 }</code></pre>
 <p data-tx-id="b88">对于基础类型，由无效输入导致的提取失败会使变量被赋值为 <code>0</code>（或 <code>0</code> 转换为该变量类型后得到的值）。</p>
 <p data-tx-id="b89">即使提取没有失败，调用 <code>clear()</code> 也没有问题——它不会产生影响。如果无论成功还是失败都要调用 <code>ignoreLine()</code>，基本上可以将这两种情况合并：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double getDouble()
 {
-    while (true) // Loop until user enters a valid input
+    while (true) // 循环直到用户输入有效内容
     {
         std::cout &lt;&lt; "Enter a decimal number: ";
         double x{};
         std::cin &gt;&gt; x;
 
-        bool success { std::cin }; // Remember whether we had a successful extraction
-        std::cin.clear();          // Put us back in 'normal' operation mode (in case we failed)
-        ignoreLine();              // Ignore any additional input on this line (regardless)
+        bool success { std::cin }; // 记录是否成功提取
+        std::cin.clear();          // 恢复到“正常”操作模式（如果先前失败）
+        ignoreLine();              // 无论如何，都忽略本行的所有额外输入
 
-        if (success)               // If we actually extracted a value
-            return x;              // Return it (otherwise, we go back to top of loop)
+        if (success)               // 如果确实提取到了一个值
+            return x;              // 返回它（否则回到循环开头）
     }
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b90" id="sec-6" style="clear: both">检查 EOF</p>
@@ -362,27 +362,27 @@ Enter one of the following: +, -, *, or /: Oops, that input is invalid.  Please 
 <p data-tx-id="b99">虽然 <code>std::cin.clear()</code> 会清除 EOF 错误，但如果输入流已断开，下一个输入请求又会产生 EOF 错误。当输入位于 <code>while(true)</code> 循环中时，这会导致问题：程序将陷入不断产生 EOF 错误的无限循环。</p>
 <p data-tx-id="b100">由于从键盘输入 <code>EOF</code> 字符的意图是终止输入流，最好的做法是通过 <code>std::cin.eof()</code> 检测 EOF，然后终止程序。</p>
 <p data-tx-id="b101">由于我们很可能经常需要检查并清除处于失败状态的输入流，这很适合封装为可复用函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;limits&gt; // for std::numeric_limits
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;limits&gt; // 用于 std::numeric_limits
 
 void ignoreLine()
 {
     std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
 }
 
-// returns true if extraction failed, false otherwise
+// 提取失败时返回 true，否则返回 false
 bool clearFailedExtraction()
 {
-    // Check for failed extraction
-    if (!std::cin) // If the previous extraction failed
+    // 检查是否提取失败
+    if (!std::cin) // 如果上一次提取失败
     {
-        if (std::cin.eof()) // If the user entered an EOF
+        if (std::cin.eof()) // 如果用户输入 EOF
         {
-            std::exit(0); // Shut down the program now
+            std::exit(0); // 现在关闭程序
         }
 
-        // Let's handle the failure
-        std::cin.clear(); // Put us back in 'normal' operation mode
-        ignoreLine();     // And remove the bad input
+        // 处理失败情况
+        std::cin.clear(); // 恢复到“正常”操作模式
+        ignoreLine();     // 并移除无效输入
 
         return true;
     }
@@ -396,11 +396,11 @@ bool clearFailedExtraction()
 
 int main()
 {
-    std::int16_t x{}; // x is 16 bits, holds from -32768 to 32767
+    std::int16_t x{}; // x 为 16 位，可保存 -32768 到 32767
     std::cout &lt;&lt; "Enter a number between -32768 and 32767: ";
     std::cin &gt;&gt; x;
 
-    std::int16_t y{}; // y is 16 bits, holds from -32768 to 32767
+    std::int16_t y{}; // y 为 16 位，范围为 -32768 到 32767
     std::cout &lt;&lt; "Enter another number between -32768 and 32767: ";
     std::cin &gt;&gt; y;
 
@@ -414,29 +414,29 @@ Enter another number between -32768 and 32767: The sum is: 32767
 <p data-tx-id="b105">在上述情况下，<code>std::cin</code> 会立即进入“失败模式”，但也会将范围内最接近的值赋给变量。当输入值大于该类型可能的最大值时，范围内最接近的值就是该类型的最大值。因此，<code>x</code> 被赋值为 <code>32767</code>。后续输入被跳过，<code>y</code> 保持其初始化值 <code>0</code>。我们可以用处理提取失败的相同方式处理这类错误。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b106" id="sec-8" style="clear: both">综合起来</p>
 <p data-tx-id="b107">以下是示例计算器，增加了一些错误检查：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstdlib&gt; // for std::exit
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstdlib&gt; // 用于 std::exit
 #include &lt;iostream&gt;
-#include &lt;limits&gt; // for std::numeric_limits
+#include &lt;limits&gt; // 用于 std::numeric_limits
 
 void ignoreLine()
 {
     std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
 }
 
-// returns true if extraction failed, false otherwise
+// 提取失败时返回 true，否则返回 false
 bool clearFailedExtraction()
 {
-    // Check for failed extraction
-    if (!std::cin) // If the previous extraction failed
+    // 检查是否提取失败
+    if (!std::cin) // 如果上一次提取失败
     {
-        if (std::cin.eof()) // If the stream was closed
+        if (std::cin.eof()) // 如果流已关闭
         {
-            std::exit(0); // Shut down the program now
+            std::exit(0); // 现在关闭程序
         }
 
-        // Let's handle the failure
-        std::cin.clear(); // Put us back in 'normal' operation mode
-        ignoreLine();     // And remove the bad input
+        // 处理失败情况
+        std::cin.clear(); // 恢复到“正常”操作模式
+        ignoreLine();     // 并移除无效输入
 
         return true;
     }
@@ -446,7 +446,7 @@ bool clearFailedExtraction()
 
 double getDouble()
 {
-    while (true) // Loop until user enters a valid input
+    while (true) // 循环直到用户输入有效内容
     {
         std::cout &lt;&lt; "Enter a decimal number: ";
         double x{};
@@ -458,31 +458,31 @@ double getDouble()
             continue;
         }
 
-        ignoreLine(); // Remove any extraneous input
-        return x;     // Return the value we extracted
+        ignoreLine(); // 移除所有多余输入
+        return x;     // 返回提取到的值
     }
 }
 
 char getOperator()
 {
-    while (true) // Loop until user enters a valid input
+    while (true) // 循环直到用户输入有效内容
     {
         std::cout &lt;&lt; "Enter one of the following: +, -, *, or /: ";
         char operation{};
         std::cin &gt;&gt; operation;
 
-        if (!clearFailedExtraction()) // we'll handle error messaging if extraction failed below
-             ignoreLine(); // remove any extraneous input (only if extraction succeded)
+        if (!clearFailedExtraction()) // 提取失败时将在下方处理错误提示
+             ignoreLine(); // 移除所有多余输入（仅在提取成功时）
 
-        // Check whether the user entered meaningful input
+        // 检查用户是否输入了有意义的内容
         switch (operation)
         {
         case '+':
         case '-':
         case '*':
         case '/':
-            return operation; // Return the entered char to the caller
-        default: // Otherwise tell the user what went wrong
+            return operation; // 将输入的 char 返回给调用方
+        default: // 否则告诉用户出了什么问题
             std::cout &lt;&lt; "Oops, that input is invalid.  Please try again.\n";
         }
     }
@@ -511,7 +511,7 @@ void printResult(double x, char operation, double y)
         return;
     }
 
-    std::cout &lt;&lt; "???";  // Being robust means handling unexpected parameters as well, even though getOperator() guarantees operation is valid in this particular program
+    std::cout &lt;&lt; "???";  // 健壮性意味着也要处理意外形参，尽管在这个具体程序中 getOperator() 保证 operation 有效
 }
  
 int main()
@@ -520,7 +520,7 @@ int main()
     char operation{ getOperator() };
     double y{ getDouble() };
 
-    // Handle division by 0
+    // 处理除以 0 的情况
     while (operation == '/' &amp;&amp; y == 0.0) 
     {
         std::cout &lt;&lt; "The denominator cannot be zero.  Try again.\n";
@@ -541,27 +541,27 @@ int main()
 </ul>
 <p data-tx-id="b114">可以使用 if 语句和布尔逻辑来检查输入是否符合预期且有意义。</p>
 <p data-tx-id="b115">以下代码会清除所有多余输入：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;limits&gt; // for std::numeric_limits
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;limits&gt; // 用于 std::numeric_limits
 
 void ignoreLine()
 {
     std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
 }</code></pre>
 <p data-tx-id="b116">以下代码会检查并修复提取失败或溢出（并移除多余输入）：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// returns true if extraction failed, false otherwise
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 提取失败时返回 true，否则返回 false
 bool clearFailedExtraction()
 {
-    // Check for failed extraction
-    if (!std::cin) // If the previous extraction failed
+    // 检查是否提取失败
+    if (!std::cin) // 如果上一次提取失败
     {
-        if (std::cin.eof()) // If the stream was closed
+        if (std::cin.eof()) // 如果流已关闭
         {
-            std::exit(0); // Shut down the program now
+            std::exit(0); // 现在关闭程序
         }
 
-        // Let's handle the failure
-        std::cin.clear(); // Put us back in 'normal' operation mode
-        ignoreLine();     // And remove the bad input
+        // 处理失败情况
+        std::cin.clear(); // 恢复到“正常”操作模式
+        ignoreLine();     // 并移除无效输入
 
         return true;
     }
@@ -569,7 +569,7 @@ bool clearFailedExtraction()
     return false;
 }</code></pre>
 <p data-tx-id="b117">可以按如下方式检查是否存在未提取的输入（换行符除外）：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// returns true if std::cin has unextracted input on the current line, false otherwise
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 如果 std::cin 当前行仍有未提取的输入，则返回 true，否则返回 false
 bool hasUnextractedInput()
 {
     return !std::cin.eof() &amp;&amp; std::cin.peek() != '\n';

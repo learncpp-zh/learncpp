@@ -68,10 +68,10 @@ private:
 
 public:
 	Employee(std::string_view name): m_name { name } {}
-	const std::string&amp; getName() const { return m_name; } //  getter returns by const reference
+	const std::string&amp; getName() const { return m_name; } //  getter 按 const 引用返回
 };
 
-// createEmployee() returns an Employee by value (which means the returned value is an rvalue)
+// createEmployee() 按值返回 Employee，因此返回值是右值
 Employee createEmployee(std::string_view name)
 {
 	Employee e { name };
@@ -80,12 +80,12 @@ Employee createEmployee(std::string_view name)
 
 int main()
 {
-	// Case 1: okay: use returned reference to member of rvalue class object in same expression
+	// 情况 1：正确，在同一表达式内使用返回的右值类对象成员引用
 	std::cout &lt;&lt; createEmployee("Frank").getName() &lt;&lt; '\n';
 
-	// Case 2: bad: save returned reference to member of rvalue class object for use later
-	const std::string&amp; ref { createEmployee("Garbo").getName() }; // reference becomes dangling when return value of createEmployee() is destroyed
-	std::cout &lt;&lt; ref &lt;&lt; '\n'; // undefined behavior
+	// 情况 2：不佳：保存返回的右值类对象成员的引用，留待以后使用
+	const std::string&amp; ref { createEmployee("Garbo").getName() }; // createEmployee() 的返回值销毁时，引用变为悬垂引用
+	std::cout &lt;&lt; ref &lt;&lt; '\n'; // 未定义行为
 
 	return 0;
 }</code></pre>
@@ -100,10 +100,10 @@ int main()
 <p data-tx-id="b10">上述问题的根源在于，我们只希望用一个函数处理两种不同情况：隐式对象是 左值，或隐式对象是 右值。对一种情况最优的做法，对另一种情况并不理想。</p>
 <p data-tx-id="b11">为了帮助解决这类问题，C++11 引入了一个鲜为人知的特性，称为 <strong>引用限定符（ref-qualifier）</strong>。它允许我们根据成员函数是在 左值 还是 右值 隐式对象上调用来重载该函数。利用这一特性，我们可以创建两个版本的 <code>getName()</code>，分别处理隐式对象为 左值 和 右值 的情况。</p>
 <p data-tx-id="b12">首先从未使用引用限定符的 <code>getName()</code> 版本开始：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::string&amp; getName() const { return m_name; } // callable with both lvalue and rvalue implicit objects</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::string&amp; getName() const { return m_name; } // 可通过左值或右值隐式对象调用</code></pre>
 <p data-tx-id="b13">要为这个函数添加引用限定符，我们给只匹配 左值 隐式对象的重载版本添加 <code>&amp;</code> 限定符，并给只匹配 右值 隐式对象的重载版本添加 <code>&amp;&amp;</code> 限定符：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::string&amp; getName() const &amp;  { return m_name; } //  &amp; qualifier overloads function to match only lvalue implicit objects, returns by reference
-std::string        getName() const &amp;&amp; { return m_name; } // &amp;&amp; qualifier overloads function to match only rvalue implicit objects, returns by value</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::string&amp; getName() const &amp;  { return m_name; } //  &amp; 限定符使此重载只匹配左值隐式对象，并按引用返回
+std::string        getName() const &amp;&amp; { return m_name; } // &amp;&amp; 限定符使该重载仅匹配右值隐式对象，按值返回</code></pre>
 <p data-tx-id="b14">由于这些函数是不同的重载版本，它们可以有不同的返回类型！带 左值 限定符的重载版本通过 const 引用返回，而带 右值 限定符的重载版本按值返回。</p>
 <p data-tx-id="b15">下面是以上内容的完整示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -118,11 +118,11 @@ private:
 public:
 	Employee(std::string_view name): m_name { name } {}
 
-	const std::string&amp; getName() const &amp;  { return m_name; } //  &amp; qualifier overloads function to match only lvalue implicit objects
-	std::string        getName() const &amp;&amp; { return m_name; } // &amp;&amp; qualifier overloads function to match only rvalue implicit objects
+	const std::string&amp; getName() const &amp;  { return m_name; } //  &amp; 限定符重载此函数，使其仅匹配左值隐式对象
+	std::string        getName() const &amp;&amp; { return m_name; } // &amp;&amp; 限定符使此重载只匹配右值隐式对象
 };
 
-// createEmployee() returns an Employee by value (which means the returned value is an rvalue)
+// createEmployee() 按值返回 Employee，因此返回值是右值
 Employee createEmployee(std::string_view name)
 {
 	Employee e { name };
@@ -132,9 +132,9 @@ Employee createEmployee(std::string_view name)
 int main()
 {
 	Employee joe { "Joe" };
-	std::cout &lt;&lt; joe.getName() &lt;&lt; '\n'; // Joe is an lvalue, so this calls std::string&amp; getName() &amp; (returns a reference)
+	std::cout &lt;&lt; joe.getName() &lt;&lt; '\n'; // Joe 是左值，因此调用 std::string&amp; getName() &amp;（返回引用）
     
-	std::cout &lt;&lt; createEmployee("Frank").getName() &lt;&lt; '\n'; // Frank is an rvalue, so this calls std::string getName() &amp;&amp; (makes a copy)
+	std::cout &lt;&lt; createEmployee("Frank").getName() &lt;&lt; '\n'; // Frank 是右值，因此调用 std::string getName() &amp;&amp;（产生副本）
 
 	return 0;
 }</code></pre>
@@ -143,7 +143,7 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b17">进阶阅读</p>
 <p data-tx-id="b18">当隐式对象是非 const 临时对象时，上面的 <code>getName()</code> 右值 重载版本在性能上可能不是最优的。在这种情况下，隐式对象反正会在表达式结束时销毁。因此，我们可以让 右值 getter 尝试移动成员（使用 <code>std::move</code>），而不是返回一份可能开销较大的副本。</p>
 <p data-tx-id="b19">可以通过为非 const 右值 添加以下重载的 getter 来实现：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">        // If the implicit object is a non-const rvalue, use std::move to try to move m_name
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">        // 如果隐式对象是非 const 右值，使用 std::move 尝试移动 m_name
 	std::string getName() &amp;&amp; { return std::move(m_name); }</code></pre>
 <p data-tx-id="b20">它既可以与 const 右值 getter 共存，也可以直接用它替代后者，因为 const 右值 相当少见。</p>
 <p data-tx-id="b21">我们在 <a href="cpp-tutorial__stdmove.html">22.4 — std::move</a> 一节中介绍 <code>std::move</code>。</p></div>

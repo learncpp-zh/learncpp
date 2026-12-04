@@ -64,9 +64,9 @@ void printInt(int x)
 
 int main()
 {
-    printInt(5);    // okay: prints 5
-    printInt('a');  // prints 97 -- does this make sense?
-    printInt(true); // print 1 -- does this make sense?
+    printInt(5);    // 正确：打印 5
+    printInt('a');  // 打印 97，这合理吗？
+    printInt(true); // 打印 1，这有意义吗？
     
     return 0;
 }</code></pre>
@@ -87,17 +87,17 @@ void printInt(int x)
     std::cout &lt;&lt; x &lt;&lt; '\n';
 }
 
-void printInt(char) = delete; // calls to this function will halt compilation
-void printInt(bool) = delete; // calls to this function will halt compilation
+void printInt(char) = delete; // 调用此函数将导致编译终止
+void printInt(bool) = delete; // 调用此函数将导致编译终止
 
 int main()
 {
-    printInt(97);   // okay
+    printInt(97);   // 正确
 
-    printInt('a');  // compile error: function deleted
-    printInt(true); // compile error: function deleted
+    printInt('a');  // 编译错误：函数已删除
+    printInt(true); // 编译错误：函数已删除
 
-    printInt(5.0);  // compile error: ambiguous match
+    printInt(5.0);  // 编译错误：匹配有歧义
     
     return 0;
 }</code></pre>
@@ -115,22 +115,22 @@ int main()
 <p data-tx-id="b18">逐一删除多个函数重载虽然可行，但写起来可能很冗长。有时，我们希望仅当实参类型与形参类型完全一致时，才能调用某个函数。可以借助函数模板来实现这一点，如下所示（函数模板将在 <a href="cpp-tutorial__function-templates.html">11.6 -- 函数模板</a>中介绍）：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// This function will take precedence for arguments of type int
+// 对于 int 类型实参，此函数优先
 void printInt(int x)
 {
     std::cout &lt;&lt; x &lt;&lt; '\n';
 }
 
-// This function template will take precedence for arguments of other types
-// Since this function template is deleted, calls to it will halt compilation
+// 对于其他类型的实参，这个函数模板优先
+// 由于此函数模板已被删除，调用它将导致编译终止
 template &lt;typename T&gt;
 void printInt(T x) = delete;
 
 int main()
 {
-    printInt(97);   // okay
-    printInt('a');  // compile error
-    printInt(true); // compile error
+    printInt(97);   // 正确
+    printInt('a');  // 编译错误
+    printInt(true); // 编译错误
     
     return 0;
 }</code></pre>

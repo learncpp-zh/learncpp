@@ -57,14 +57,14 @@
 <p data-tx-id="b2">这使我们能够写出下面这样的代码：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void printDouble(double d) // has a double parameter
+void printDouble(double d) // 有一个 double 形参
 {
     std::cout &lt;&lt; d;
 }
 
 int main()
 {
-    printDouble(5); // we're supplying an int argument
+    printDouble(5); // 我们提供的是 int 实参
 
     return 0;
 }</code></pre>
@@ -86,14 +86,14 @@ public:
     int getX() const { return m_x; }
 };
 
-void printFoo(Foo f) // has a Foo parameter
+void printFoo(Foo f) // 有一个 Foo 形参
 {
     std::cout &lt;&lt; f.getX();
 }
 
 int main()
 {
-    printFoo(5); // we're supplying an int argument
+    printFoo(5); // 我们提供的是 int 实参
 
     return 0;
 }</code></pre>
@@ -103,10 +103,10 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-1" style="clear: both">转换构造函数（Converting constructors）</p>
 <p data-tx-id="b10">在上面的例子中，编译器会找到一个能够将 int 值 <code>5</code> 转换为 <code>Foo</code> 对象的函数，那就是 <code>Foo(int)</code> 构造函数。</p>
 <p data-tx-id="b11">到目前为止，我们通常使用构造函数来显式构造对象：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    Foo x { 5 }; // Explicitly convert int value 5 to a Foo</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    Foo x { 5 }; // 将 int 值 5 显式转换为 Foo</code></pre>
 <p data-tx-id="b12">想想这做了什么：我们提供一个 <code>int</code> 值（<code>5</code>），并得到一个 <code>Foo</code> 对象作为结果。</p>
 <p data-tx-id="b13">在函数调用的上下文中，我们试图解决的是完全相同的问题：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    printFoo(5); // Implicitly convert int value 5 into a Foo</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    printFoo(5); // 将 int 值 5 隐式转换为 Foo</code></pre>
 <p data-tx-id="b14">我们提供一个 <code>int</code> 值（<code>5</code>），并希望得到一个 <code>Foo</code> 对象作为结果。而 <code>Foo(int)</code> 构造函数正是为此而设计的！</p>
 <p data-tx-id="b15">因此在本例中，当调用 <code>printFoo(5)</code> 时，形参 <code>f</code> 会使用 <code>Foo(int)</code> 构造函数并以 <code>5</code> 为实参进行拷贝初始化！</p>
 <div class="cpp-note cpp-lightgraybackground">
@@ -134,14 +134,14 @@ public:
     const std::string&amp; getName() const { return m_name; }
 };
 
-void printEmployee(Employee e) // has an Employee parameter
+void printEmployee(Employee e) // 有一个 Employee 形参
 {
     std::cout &lt;&lt; e.getName();
 }
 
 int main()
 {
-    printEmployee("Joe"); // we're supplying an string literal argument
+    printEmployee("Joe"); // 提供一个字符串字面量实参
 
     return 0;
 }</code></pre>
@@ -154,7 +154,7 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     using namespace std::literals;
-    printEmployee( "Joe"sv); // now a std::string_view literal
+    printEmployee( "Joe"sv); // 现在是 std::string_view 字面量
 
     return 0;
 }</code></pre>
@@ -224,7 +224,7 @@ private:
     int m_dollars{};
 
 public:
-    explicit Dollars(int d) // now explicit
+    explicit Dollars(int d) // 现在设为 explicit
         : m_dollars{ d }
     {
     }
@@ -239,7 +239,7 @@ void print(Dollars d)
 
 int main()
 {
-    print(5); // compilation error because Dollars(int) is explicit
+    print(5); // 编译错误，因为 Dollars(int) 是 explicit 的
 
     return 0;
 }</code></pre>
@@ -247,20 +247,20 @@ int main()
 <p data-tx-id="b45">对于声明（在类内）与定义（在类外）分离的构造函数，<code>explicit</code> 关键字只能写在声明处。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-5" style="clear: both">explicit 构造函数可用于直接初始化与直接列表初始化</p>
 <p data-tx-id="b47">explicit 构造函数依然可以用于直接初始化（direct initialization）和直接列表初始化（direct list initialization）：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Assume Dollars(int) is explicit
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 假设 Dollars(int) 是 explicit
 int main()
 {
-    Dollars d1(5); // ok
-    Dollars d2{5}; // ok
+    Dollars d1(5); // 可以
+    Dollars d2{5}; // 可以
 }</code></pre>
 <p data-tx-id="b48">现在回到之前的例子，我们已经将 <code>Dollars(int)</code> 构造函数设为了 explicit，因此下面这行代码产生了编译错误：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    print(5); // compilation error because Dollars(int) is explicit</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    print(5); // 编译错误，因为 Dollars(int) 是 explicit 的</code></pre>
 <p data-tx-id="b49">如果我们确实想用 <code>int</code> 值 <code>5</code> 来调用 <code>print()</code>，但构造函数又是 explicit 的，该怎么办呢？解决办法很简单：与其让编译器隐式地把 <code>5</code> 转成 <code>Dollars</code> 再传给 <code>print()</code>，不如我们自己显式定义一个 <code>Dollars</code> 对象：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    print(Dollars{5}); // ok: explicitly create a Dollars</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    print(Dollars{5}); // 没问题：显式创建 Dollars</code></pre>
 <p data-tx-id="b50">这是允许的，因为我们依然可以使用 explicit 构造函数来对对象进行列表初始化。而且既然我们已经显式构造了一个 <code>Dollars</code>，实参类型就与形参类型完全匹配，无需任何转换！</p>
 <p data-tx-id="b51">这不仅能顺利编译和运行，还能更清晰地表达我们的意图，因为它明确说明了我们本意就是要用一个 <code>Dollars</code> 对象来调用这个函数。</p>
 <p data-tx-id="b52">注意，<code>static_cast</code> 返回的是一个被直接初始化的对象，因此它在执行转换时会考虑 explicit 构造函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    print(static_cast&lt;Dollars&gt;(5)); // ok: static_cast will use explicit constructors</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    print(static_cast&lt;Dollars&gt;(5)); // 可以：static_cast 会使用 explicit 构造函数</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b53" id="sec-6" style="clear: both">按值返回与 explicit 构造函数</p>
 <p data-tx-id="b54">当函数返回一个值时，如果该值与函数的返回类型不匹配，就会发生隐式转换。与按值传递一样，此类转换不能使用 explicit 构造函数。</p>
 <p data-tx-id="b55">下面的程序展示了几种返回值的变体及其结果：</p>
@@ -269,25 +269,25 @@ int main()
 class Foo
 {
 public:
-    explicit Foo() // note: explicit (just for sake of example)
+    explicit Foo() // 注意：explicit（仅用于演示）
     {
     }
 
-    explicit Foo(int x) // note: explicit
+    explicit Foo(int x) // 注意：explicit
     {
     }
 };
 
 Foo getFoo()
 {
-    // explicit Foo() cases
-    return Foo{ };   // ok
-    return { };      // error: can't implicitly convert initializer list to Foo
+    // explicit Foo() 的情况
+    return Foo{ };   // 可以
+    return { };      // 错误：无法将初始化列表隐式转换为 Foo
 
-    // explicit Foo(int) cases
-    return 5;        // error: can't implicitly convert int to Foo
-    return Foo{ 5 }; // ok
-    return { 5 };    // error: can't implicitly convert initializer list to Foo
+    // explicit Foo(int) 的情况
+    return 5;        // 错误：无法将 int 隐式转换为 Foo
+    return Foo{ 5 }; // 可以
+    return { 5 };    // 错误：无法将初始化列表隐式转换为 Foo
 }
 
 int main()

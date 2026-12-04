@@ -73,7 +73,7 @@
 
 int main()
 {
-    std::bitset&lt;8&gt; bits{ 0b0000'0101 }; // The &lt;8&gt; is a non-type template parameter
+    std::bitset&lt;8&gt; bits{ 0b0000'0101 }; // &lt;8&gt; 是非类型模板形参
 
     return 0;
 }</code></pre>
@@ -82,15 +82,15 @@ int main()
 <p data-tx-id="b17">下面是使用 int 非类型模板参数的函数的简单例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-template &lt;int N&gt; // declare a non-type template parameter of type int named N
+template &lt;int N&gt; // 声明名为 N、类型为 int 的非类型模板参数
 void print()
 {
-    std::cout &lt;&lt; N &lt;&lt; '\n'; // use value of N here
+    std::cout &lt;&lt; N &lt;&lt; '\n'; // 在此使用 N 的值
 }
 
 int main()
 {
-    print&lt;5&gt;(); // 5 is our non-type template argument
+    print&lt;5&gt;(); // 5 是非类型模板实参
 
     return 0;
 }</code></pre>
@@ -114,14 +114,14 @@ void print&lt;5&gt;()
 <p data-tx-id="b27">截至 C++20，函数形参仍不能声明为 constexpr。普通函数和 constexpr 函数都是如此；后者不难理解，因为它们也必须能在运行时执行。也许令人意外的是，consteval 函数的形参同样不能是 constexpr。</p>
 <p data-tx-id="b28">假设我们有这样一个函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
-#include &lt;cmath&gt; // for std::sqrt
+#include &lt;cmath&gt; // 用于 std::sqrt
 #include &lt;iostream&gt;
 
 double getSqrt(double d)
 {
     assert(d &gt;= 0.0 &amp;&amp; "getSqrt(): d must be non-negative");
 
-    // The assert above will probably be compiled out in non-debug builds
+    // 上面的断言在非调试构建中很可能会被移除
     if (d &gt;= 0)
         return std::sqrt(d);
 
@@ -137,16 +137,16 @@ int main()
 }</code></pre>
 <p data-tx-id="b29">运行时，调用 <code>getSqrt(-5.0)</code> 会触发断言失败，导致程序终止。这虽然比不做检查好，但 <code>-5.0</code> 是字面量，隐式具有 constexpr 属性；如果能用 static_assert 在编译期发现这种错误，就更理想了。问题在于 static_assert 要求常量表达式，而函数形参不能是 constexpr……</p>
 <p data-tx-id="b30">但是，如果将函数参数改为 非类型模板参数，就可以完全按我们希望的方式实现：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // for std::sqrt
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // 用于 std::sqrt
 #include &lt;iostream&gt;
 
-template &lt;double D&gt; // requires C++20 for floating point non-type parameters
+template &lt;double D&gt; // 浮点非类型形参需要 C++20
 double getSqrt()
 {
     static_assert(D &gt;= 0.0, "getSqrt(): D must be non-negative");
 
-    if constexpr (D &gt;= 0) // ignore the constexpr here for this example
-        return std::sqrt(D); // strangely, std::sqrt isn't a constexpr function (until C++26)
+    if constexpr (D &gt;= 0) // 在本例中先忽略 constexpr
+        return std::sqrt(D); // 奇怪的是，std::sqrt 直到 C++26 才成为 constexpr 函数
 
     return 0.0;
 }
@@ -164,7 +164,7 @@ double getSqrt&lt;-5.0&gt;()
 {
     static_assert(-5.0 &gt;= 0.0, "getSqrt(): D must be non-negative");
 
-    if constexpr (-5.0 &gt;= 0) // ignore the constexpr here for this example
+    if constexpr (-5.0 &gt;= 0) // 在本例中先忽略 constexpr
         return std::sqrt(-5.0);
 
     return 0.0;
@@ -181,7 +181,7 @@ double getSqrt&lt;-5.0&gt;()
 <p data-tx-id="b39">某些 非类型模板实参可以隐式转换，以匹配不同类型的 非类型模板参数。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-template &lt;int N&gt; // int non-type template parameter
+template &lt;int N&gt; // int 非类型模板参数
 void print()
 {
     std::cout &lt;&lt; N &lt;&lt; '\n';
@@ -189,8 +189,8 @@ void print()
 
 int main()
 {
-    print&lt;5&gt;();   // no conversion necessary
-    print&lt;'c'&gt;(); // 'c' converted to type int, prints 99
+    print&lt;5&gt;();   // 无需转换
+    print&lt;'c'&gt;(); // 'c' 转换为 int 类型，打印 99
 
     return 0;
 }</code></pre>
@@ -211,13 +211,13 @@ int main()
 <p data-tx-id="b49">与普通函数不同，函数模板调用与模板定义之间的匹配规则比较简单，不会根据是否需要转换或所需转换的类型来区分匹配的优先级。因此，如果为不同种类的非类型模板参数提供函数模板重载，很容易产生有歧义的匹配：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-template &lt;int N&gt; // int non-type template parameter
+template &lt;int N&gt; // int 非类型模板参数
 void print()
 {
     std::cout &lt;&lt; N &lt;&lt; '\n';
 }
 
-template &lt;char N&gt; // char non-type template parameter
+template &lt;char N&gt; // char 非类型模板参数
 void print()
 {
     std::cout &lt;&lt; N &lt;&lt; '\n';
@@ -225,8 +225,8 @@ void print()
 
 int main()
 {
-    print&lt;5&gt;();   // ambiguous match with int N = 5 and char N = 5
-    print&lt;'c'&gt;(); // ambiguous match with int N = 99 and char N = 'c'
+    print&lt;5&gt;();   // int N = 5 和 char N = 5 的匹配存在歧义
+    print&lt;'c'&gt;(); // int N = 99 和 char N = 'c' 之间的匹配有歧义
 
     return 0;
 }</code></pre>
@@ -235,7 +235,7 @@ int main()
 <p data-tx-id="b52">从 C++17 起，非类型模板参数可以使用 <code>auto</code>，让编译器根据模板实参推导参数的类型：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-template &lt;auto N&gt; // deduce non-type template parameter from template argument
+template &lt;auto N&gt; // 从模板实参推导非类型模板参数
 void print()
 {
     std::cout &lt;&lt; N &lt;&lt; '\n';
@@ -243,8 +243,8 @@ void print()
 
 int main()
 {
-    print&lt;5&gt;();   // N deduced as int `5`
-    print&lt;'c'&gt;(); // N deduced as char `c`
+    print&lt;5&gt;();   // N 推导为 int `5`
+    print&lt;'c'&gt;(); // N 推导为 char `c`
 
     return 0;
 }</code></pre>
@@ -265,21 +265,21 @@ void print()
 }
 
 template &lt;&gt;
-void print&lt;5&gt;() // note that this is print&lt;5&gt; and not print&lt;int&gt;
+void print&lt;5&gt;() // 注意，这里是 print&lt;5&gt;，不是 print&lt;int&gt;
 {
     std::cout &lt;&lt; 5 &lt;&lt; '\n';
 }
 
 template &lt;&gt;
-void print&lt;'c'&gt;() // note that this is print&lt;`c`&gt; and not print&lt;char&gt;
+void print&lt;'c'&gt;() // 注意，这是 print&lt;`c`&gt;，而不是 print&lt;char&gt;
 {
     std::cout &lt;&lt; 'c' &lt;&lt; '\n';
 }
 
 int main()
 {
-    print&lt;5&gt;();   // calls print&lt;5&gt;
-    print&lt;'c'&gt;(); // calls print&lt;'c'&gt;
+    print&lt;5&gt;();   // 调用 print&lt;5&gt;
+    print&lt;'c'&gt;(); // 调用 print&lt;'c'&gt;
 
     return 0;
 }</code></pre>
@@ -287,7 +287,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b57" id="sec-5" style="clear: both">测验时间</p>
 <p class="cpp-quiz-question" data-tx-id="b58" style="clear: both">问题 1</p>
 <p data-tx-id="b59">编写一个 constexpr 函数模板，使用 非类型模板参数返回模板实参的阶乘。编译以下程序时，处理到 <code>factorial&lt;-3&gt;()</code> 应当失败。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// define your factorial() function template here
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 在此定义 factorial() 函数模板
 
 int main()
 {
@@ -295,7 +295,7 @@ int main()
     static_assert(factorial&lt;3&gt;() == 6);
     static_assert(factorial&lt;5&gt;() == 120);
 
-    factorial&lt;-3&gt;(); // should fail to compile
+    factorial&lt;-3&gt;(); // 应无法编译
 
     return 0;
 }</code></pre>
@@ -319,7 +319,7 @@ int main()
     static_assert(factorial&lt;3&gt;() == 6);
     static_assert(factorial&lt;5&gt;() == 120);
 
-    factorial&lt;-3&gt;(); // should fail to compile
+    factorial&lt;-3&gt;(); // 应无法编译
 
     return 0;
 }</code></pre>

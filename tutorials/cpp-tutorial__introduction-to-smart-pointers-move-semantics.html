@@ -56,9 +56,9 @@
 <p data-tx-id="b1">请看下面这个动态分配了一个值的函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void someFunction()
 {
-    Resource* ptr = new Resource(); // Resource is a struct or class
+    Resource* ptr = new Resource(); // Resource 是结构体或类
 
-    // do stuff with ptr here
+    // 在此使用 ptr 执行操作
 
     delete ptr;
 }</code></pre>
@@ -74,9 +74,9 @@ void someFunction()
     std::cin &gt;&gt; x;
 
     if (x == 0)
-        return; // the function returns early, and ptr won’t be deleted!
+        return; // 函数提前返回，ptr 不会被删除！
 
-    // do stuff with ptr here
+    // 在此使用 ptr 执行操作
 
     delete ptr;
 }</code></pre>
@@ -92,9 +92,9 @@ void someFunction()
     std::cin &gt;&gt; x;
 
     if (x == 0)
-        throw 0; // the function returns early, and ptr won’t be deleted!
+        throw 0; // 函数提前返回，ptr 不会被删除！
 
-    // do stuff with ptr here
+    // 在此使用 ptr 执行操作
 
     delete ptr;
 }</code></pre>
@@ -112,24 +112,24 @@ class Auto_ptr1
 {
 	T* m_ptr {};
 public:
-	// Pass in a pointer to "own" via the constructor
+	// 通过构造函数传入要“拥有”的指针
 	Auto_ptr1(T* ptr=nullptr)
 		:m_ptr(ptr)
 	{
 	}
 	
-	// The destructor will make sure it gets deallocated
+	// 析构函数会确保它被释放
 	~Auto_ptr1()
 	{
 		delete m_ptr;
 	}
 
-	// Overload dereference and operator-&gt; so we can use Auto_ptr1 like m_ptr.
+	// 重载解引用运算符和 operator-&gt;，使 Auto_ptr1 能像 m_ptr 一样使用。
 	T&amp; operator*() const { return *m_ptr; }
 	T* operator-&gt;() const { return m_ptr; }
 };
 
-// A sample class to prove the above works
+// 用于证明上述实现有效的示例类
 class Resource
 {
 public:
@@ -139,15 +139,15 @@ public:
 
 int main()
 {
-	Auto_ptr1&lt;Resource&gt; res(new Resource()); // Note the allocation of memory here
+	Auto_ptr1&lt;Resource&gt; res(new Resource()); // 注意这里分配了内存
 
-        // ... but no explicit delete needed
+        // 不再需要显式 delete
 
-	// Also note that we use &lt;Resource&gt;, not &lt;Resource*&gt;
-        // This is because we've defined m_ptr to have type T* (not T)
+	// 另请注意，使用 &lt;Resource&gt;，而不是 &lt;Resource*&gt;
+        // 这是因为将 m_ptr 的类型定义为 T*（而不是 T）
 
 	return 0;
-} // res goes out of scope here, and destroys the allocated Resource for us</code></pre>
+} // res 在这里离开作用域，替我们销毁已分配的 Resource</code></pre>
 <p data-tx-id="b11">该程序输出：</p>
 <pre>Resource acquired
 Resource destroyed
@@ -163,24 +163,24 @@ class Auto_ptr1
 {
 	T* m_ptr {};
 public:
-	// Pass in a pointer to "own" via the constructor
+	// 通过构造函数传入要“拥有”的指针
 	Auto_ptr1(T* ptr=nullptr)
 		:m_ptr(ptr)
 	{
 	}
 	
-	// The destructor will make sure it gets deallocated
+	// 析构函数会确保它被释放
 	~Auto_ptr1()
 	{
 		delete m_ptr;
 	}
 
-	// Overload dereference and operator-&gt; so we can use Auto_ptr1 like m_ptr.
+	// 重载解引用运算符和 operator-&gt;，使 Auto_ptr1 能像 m_ptr 一样使用。
 	T&amp; operator*() const { return *m_ptr; }
 	T* operator-&gt;() const { return m_ptr; }
 };
 
-// A sample class to prove the above works
+// 用于证明上述实现有效的示例类
 class Resource
 {
 public:
@@ -191,16 +191,16 @@ public:
 
 void someFunction()
 {
-    Auto_ptr1&lt;Resource&gt; ptr(new Resource()); // ptr now owns the Resource
+    Auto_ptr1&lt;Resource&gt; ptr(new Resource()); // ptr 现在拥有 Resource
  
     int x;
     std::cout &lt;&lt; "Enter an integer: ";
     std::cin &gt;&gt; x;
  
     if (x == 0)
-        return; // the function returns early
+        return; // 函数提前返回
  
-    // do stuff with ptr here
+    // 在此使用 ptr 执行操作
     ptr-&gt;sayHi();
 }
 
@@ -229,7 +229,7 @@ Resource destroyed
 <p data-tx-id="b25">与其直接告诉你，不如演示给你看。请看下面这个程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// Same as above
+// 同上
 template &lt;typename T&gt;
 class Auto_ptr1
 {
@@ -259,10 +259,10 @@ public:
 int main()
 {
 	Auto_ptr1&lt;Resource&gt; res1(new Resource());
-	Auto_ptr1&lt;Resource&gt; res2(res1); // Alternatively, don't initialize res2 and then assign res2 = res1;
+	Auto_ptr1&lt;Resource&gt; res2(res1); // 也可以先不初始化 res2，再赋值 res2 = res1;
 
 	return 0;
-} // res1 and res2 go out of scope here</code></pre>
+} // res1 和 res2 在这里离开作用域</code></pre>
 <p data-tx-id="b26">该程序输出：</p>
 <pre>Resource acquired
 Resource destroyed
@@ -314,23 +314,23 @@ public:
 		delete m_ptr;
 	}
 
-	// A copy constructor that implements move semantics
-	Auto_ptr2(Auto_ptr2&amp; a) // note: not const
+	// 实现移动语义的拷贝构造函数
+	Auto_ptr2(Auto_ptr2&amp; a) // 注意：不是 const
 	{
-		// We don't need to delete m_ptr here.  This constructor is only called when we're creating a new object, and m_ptr can't be set prior to this.
-		m_ptr = a.m_ptr; // transfer our dumb pointer from the source to our local object
-		a.m_ptr = nullptr; // make sure the source no longer owns the pointer
+		// 这里不需要删除 m_ptr。这个构造函数只在创建新对象时调用，此前 m_ptr 不可能已经被设置。
+		m_ptr = a.m_ptr; // 将普通指针从源对象转移到本地对象
+		a.m_ptr = nullptr; // 确保源对象不再拥有指针
 	}
 	
-	// An assignment operator that implements move semantics
-	Auto_ptr2&amp; operator=(Auto_ptr2&amp; a) // note: not const
+	// 实现移动语义的赋值运算符
+	Auto_ptr2&amp; operator=(Auto_ptr2&amp; a) // 注意：不是 const
 	{
 		if (&amp;a == this)
 			return *this;
 
-		delete m_ptr; // make sure we deallocate any pointer the destination is already holding first
-		m_ptr = a.m_ptr; // then transfer our dumb pointer from the source to the local object
-		a.m_ptr = nullptr; // make sure the source no longer owns the pointer
+		delete m_ptr; // 确保先释放目标对象已经持有的指针
+		m_ptr = a.m_ptr; // 然后将普通指针从源对象转移到本地对象
+		a.m_ptr = nullptr; // 确保源对象不再拥有指针
 		return *this;
 	}
 
@@ -349,12 +349,12 @@ public:
 int main()
 {
 	Auto_ptr2&lt;Resource&gt; res1(new Resource());
-	Auto_ptr2&lt;Resource&gt; res2; // Start as nullptr
+	Auto_ptr2&lt;Resource&gt; res2; // 初始值为 nullptr
 
 	std::cout &lt;&lt; "res1 is " &lt;&lt; (res1.isNull() ? "null\n" : "not null\n");
 	std::cout &lt;&lt; "res2 is " &lt;&lt; (res2.isNull() ? "null\n" : "not null\n");
 
-	res2 = res1; // res2 assumes ownership, res1 is set to null
+	res2 = res1; // res2 接管所有权，res1 被设为空
 
 	std::cout &lt;&lt; "Ownership transferred\n";
 

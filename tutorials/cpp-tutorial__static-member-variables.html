@@ -59,7 +59,7 @@
 
 int generateID()
 {
-    static int s_id{ 0 }; // static local variable
+    static int s_id{ 0 }; // 静态局部变量
     return ++s_id;
 }
 
@@ -108,10 +108,10 @@ int main()
 
 struct Something
 {
-    static int s_value; // declare s_value as static (initializer moved below)
+    static int s_value; // 将 s_value 声明为 static，初始化器移到下方
 };
 
-int Something::s_value{ 1 }; // define and initialize s_value to 1 (we'll discuss this section below)
+int Something::s_value{ 1 }; // 定义 s_value 并初始化为 1（下方将讨论此部分）
 
 int main()
 {
@@ -139,14 +139,14 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Something
 {
 public:
-    static int s_value; // declare s_value as static
+    static int s_value; // 将 s_value 声明为 static
 };
 
-int Something::s_value{ 1 }; // define and initialize s_value to 1 (we'll discuss this section below)
+int Something::s_value{ 1 }; // 定义 s_value 并初始化为 1（下方将讨论此部分）
 
 int main()
 {
-    // note: we're not instantiating any objects of type Something
+    // 注意：没有实例化任何 Something 类型的对象
 
     Something::s_value = 2;
     std::cout &lt;&lt; Something::s_value &lt;&lt; '\n';
@@ -159,7 +159,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b21" id="sec-2" style="clear: both">定义和初始化静态成员变量</p>
 <p data-tx-id="b22">在类类型内声明静态成员变量时，我们是在告诉编译器该静态成员变量的存在，但并没有实际定义它（很像前向声明）。由于静态成员变量本质上是全局变量，你必须在类外的全局作用域中显式定义该静态成员，并可选择初始化它。</p>
 <p data-tx-id="b23">在上例中，我们通过以下代码完成这一点：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int Something::s_value{ 1 }; // define and initialize s_value to 1</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int Something::s_value{ 1 }; // 定义 s_value 并初始化为 1</code></pre>
 <p data-tx-id="b24">这一行有两个作用：实例化静态成员变量（就像全局变量一样），并初始化它。这里提供的初始值是 <code>1</code>。如果没有提供初始化器，静态成员变量默认会进行零初始化。</p>
 <p data-tx-id="b25">注意，这个静态成员定义不受访问控制限制：即使它在类中声明为 private（或 protected），也可以定义它并初始化其值，因为定义不被视为一种访问。</p>
 <p data-tx-id="b26">对于非模板类，如果类定义在头文件（.h）中，静态成员定义通常放在与该类对应的代码文件中（例如 <code>Something.cpp</code>）。另一种做法是将该成员定义为 <code>inline</code>，放在头文件中类定义之后（这对仅头文件库很有用）。如果类定义在源（.cpp）文件中，静态成员定义通常紧接在类之后。不要将静态成员定义放在头文件中：与全局变量一样，如果该头文件被多次包含，就会产生多个定义，导致链接器错误。</p>
@@ -169,14 +169,14 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Whatever
 {
 public:
-    static const int s_value{ 4 }; // a static const int can be defined and initialized directly
+    static const int s_value{ 4 }; // static const int 可以直接定义并初始化
 };</code></pre>
 <p data-tx-id="b30">在上例中，由于静态成员变量是 const int，不需要显式的定义行。允许这种简便用法是因为这些特定 const 类型是编译期常量。</p>
 <p data-tx-id="b31">在 <a href="cpp-tutorial__sharing-global-constants-across-multiple-files-using-inline-variables.html">7.10 -- 跨多个文件共享全局常量（使用内联变量）</a> 一课中，我们介绍了允许存在多个定义的 inline 变量。C++17 允许静态成员成为 inline 变量：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Whatever
 {
 public:
-    static inline int s_value{ 4 }; // a static inline variable can be defined and initialized directly
+    static inline int s_value{ 4 }; // static inline 变量可以直接定义并初始化
 };</code></pre>
 <p data-tx-id="b32">无论这类变量是否为常量，都可以在类定义内初始化它们。这是定义和初始化静态成员的首选方法。</p>
 <p data-tx-id="b33">由于 <code>constexpr</code> 成员隐式为 inline（自 C++17 起），static <code>constexpr</code> 成员也可以在类定义内初始化，而无需显式使用 <code>inline</code> 关键字：</p>
@@ -185,8 +185,8 @@ public:
 class Whatever
 {
 public:
-    static constexpr double s_value{ 2.2 }; // ok
-    static constexpr std::string_view s_view{ "Hello" }; // this even works for classes that support constexpr initialization
+    static constexpr double s_value{ 2.2 }; // 可以
+    static constexpr std::string_view s_view{ "Hello" }; // 这甚至适用于支持 constexpr 初始化的类
 };</code></pre>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b34">最佳实践（Best practice）</p>
@@ -202,7 +202,7 @@ private:
     int m_id {};
 
 public:
-    // grab the next value from the id generator
+    // 从 ID 生成器获取下一个值
     Something() : m_id { s_idGenerator++ } 
     {    
     }
@@ -233,16 +233,16 @@ int main()
 <p data-tx-id="b43">静态成员可以使用 <code>auto</code> 从初始化器推导其类型，也可以使用类模板实参推导（CTAD）从初始化器推导模板类型实参。</p>
 <p data-tx-id="b44">非静态成员不能使用 <code>auto</code> 或 CTAD。</p>
 <p data-tx-id="b45">作出这种区分的原因相当复杂，但归根结底是非静态成员的某些情况会产生歧义或不符合直觉的结果，而静态成员不会出现这些情况。因此，非静态成员被限制使用这些功能，静态成员则不受此限制。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::pair&lt;T, U&gt;
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // 用于 std::pair&lt;T, U&gt;
 
 class Foo
 {
 private:
-    auto m_x { 5 };           // auto not allowed for non-static members
-    std::pair m_v { 1, 2.3 }; // CTAD not allowed for non-static members
+    auto m_x { 5 };           // 非静态成员不允许使用 auto
+    std::pair m_v { 1, 2.3 }; // 非静态成员不允许使用 CTAD
 
-    static inline auto s_x { 5 };           // auto allowed for static members
-    static inline std::pair s_v { 1, 2.3 }; // CTAD allowed for static members
+    static inline auto s_x { 5 };           // 静态成员允许使用 auto
+    static inline std::pair s_v { 1, 2.3 }; // 静态成员允许使用 CTAD
 
 public:
     Foo() {};

@@ -110,21 +110,21 @@ int main()
 <li data-tx-id="b33">虽然可以在全局命名空间中定义变量，但通常应当避免这样做（我们在第 <a href="cpp-tutorial__why-non-const-global-variables-are-evil.html">7.8 -- 为什么（非常量）全局变量是有害的</a> 课中讨论原因）。</li>
 </ul>
 <p data-tx-id="b34">例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt; // imports the declaration of std::cout into the global scope
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt; // 将 std::cout 的声明引入全局作用域
 
-// All of the following statements are part of the global namespace
+// 以下所有语句都属于全局命名空间
 
-void foo();    // okay: function forward declaration
-int x;         // compiles but strongly discouraged: non-const global variable definition (without initializer)
-int y { 5 };   // compiles but strongly discouraged: non-const global variable definition (with initializer)
-x = 5;         // compile error: executable statements are not allowed in namespaces
+void foo();    // 可以：函数前向声明
+int x;         // 可以编译但强烈不建议：非 const 全局变量定义（无初始化器）
+int y { 5 };   // 可以编译，但强烈不建议：带初始化器的非 const 全局变量定义
+x = 5;         // 编译错误：命名空间中不允许出现可执行语句
 
-int main()     // okay: function definition
+int main()     // 正确：函数定义
 {
     return 0;
 }
 
-void goo();    // okay: A function forward declaration</code></pre>
+void goo();    // 可以：函数前向声明</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-4" style="clear: both">std 命名空间</p>
 <p data-tx-id="b36">在 C++ 最初设计时，C++ 标准库中的所有标识符（包括 std::cin 和 std::cout）都可以不加 <code>std::</code> 前缀直接使用（它们都属于全局命名空间）。然而，这意味着标准库中的任何标识符都可能与你为自己的标识符（同样定义在全局命名空间中）所起的名字发生冲突。原本工作正常的代码，可能会在你包含标准库的另一个部分时突然出现命名冲突。更糟的是，在某个版本的 C++ 下能编译通过的代码，到了下一个版本的 C++ 下可能就无法编译了，因为标准库新引入的标识符可能会与已有的代码发生命名冲突。因此，C++ 将标准库中的所有功能都移入了一个名为 <code>std</code>（“standard”的缩写）的命名空间中。</p>
 <p data-tx-id="b37">事实证明，<code>std::cout</code> 的名字其实并不是 <code>std::cout</code>。它真正的名字只是 <code>cout</code>，而 <code>std</code> 是标识符 <code>cout</code> 所属的命名空间的名称。因为 <code>cout</code> 定义在 <code>std</code> 命名空间中，所以名称 <code>cout</code> 不会与我们在 <code>std</code> 命名空间之外（例如在全局命名空间中）创建的任何名为 <code>cout</code> 的对象或函数发生冲突。</p>
@@ -138,7 +138,7 @@ void goo();    // okay: A function forward declaration</code></pre>
 
 int main()
 {
-    std::cout &lt;&lt; "Hello world!"; // when we say cout, we mean the cout defined in the std namespace
+    std::cout &lt;&lt; "Hello world!"; // 写 cout 时，指的是 std 命名空间中定义的 cout
     return 0;
 }</code></pre>
 <p data-tx-id="b43"><code>::</code> 符号是一个运算符，称为<strong>作用域解析运算符（scope resolution operator）</strong>。<code>::</code> 符号左侧的标识符指明了右侧名称所在的命名空间。如果 <code>::</code> 符号左侧没有提供标识符，则假定为全局命名空间。</p>
@@ -152,7 +152,7 @@ int main()
 <p data-tx-id="b50">访问命名空间内部标识符的另一种方式是使用 using 指令（using-directive）语句。下面是用 using 指令改写的原始“Hello world”程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-using namespace std; // this is a using-directive that allows us to access names in the std namespace with no namespace prefix
+using namespace std; // 这是 using 指令，允许不带命名空间前缀访问 std 命名空间中的名称
 
 int main()
 {
@@ -162,18 +162,18 @@ int main()
 <p data-tx-id="b51">通过 <strong>using 指令（using directive）</strong>，我们无需使用命名空间前缀即可访问命名空间中的名称。因此，在上述示例中，当编译器解析标识符 <code>cout</code> 时，会将其匹配到 <code>std::cout</code>——由于 using 指令的作用，它现在可以直接以 <code>cout</code> 的形式访问。</p>
 <p data-tx-id="b52">许多教材、教程甚至部分 IDE 都会推荐或在程序顶部使用 using 指令。然而，以这种方式使用它是一种糟糕的实践，强烈不建议这样做。</p>
 <p data-tx-id="b53">请看下面的程序：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt; // imports the declaration of std::cout into the global scope
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt; // 将 std::cout 的声明引入全局作用域
 
-using namespace std; // makes std::cout accessible as "cout"
+using namespace std; // 使 std::cout 能以 "cout" 访问
  
-int cout() // defines our own "cout" function in the global namespace
+int cout() // 在全局命名空间定义自己的 "cout" 函数
 {
     return 5;
 }
  
 int main()
 {
-    cout &lt;&lt; "Hello, world!"; // Compile error!  Which cout do we want here?  The one in the std namespace or the one we defined above?
+    cout &lt;&lt; "Hello, world!"; // 编译错误！这里要用哪个 cout？std 命名空间中的，还是上面定义的？
  
     return 0;
 }</code></pre>
@@ -189,23 +189,23 @@ int main()
 <p data-tx-id="b61">在 C++ 中，花括号常用于界定一个嵌套在另一个作用域区域内部的作用域区域（花括号也用于一些与作用域无关的用途，例如列表初始化）。例如，定义在全局作用域区域内的函数使用花括号将该函数的作用域区域与全局作用域分隔开。</p>
 <p data-tx-id="b62">在某些情况下，定义在花括号外部的标识符仍然可能属于花括号所界定的作用域，而不是外围作用域——函数形参就是一个很好的例子。</p>
 <p data-tx-id="b63">例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt; // imports the declaration of std::cout into the global scope
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt; // 将 std::cout 的声明引入全局作用域
 
-void foo(int x) // foo is defined in the global scope, x is defined within scope of foo()
-{ // braces used to delineate nested scope region for function foo()
+void foo(int x) // foo 定义在全局作用域中，x 定义在 foo() 的作用域内
+{ // 使用花括号界定函数 foo() 的嵌套作用域
     std::cout &lt;&lt; x &lt;&lt; '\n';
-} // x goes out of scope here
+} // x 在此离开作用域
 
 int main()
-{ // braces used to delineate nested scope region for function main()
+{ // 使用花括号界定函数 main() 的嵌套作用域
     foo(5);
 
-    int x { 6 }; // x is defined within the scope of main()
+    int x { 6 }; // x 定义在 main() 的作用域内
     std::cout &lt;&lt; x &lt;&lt; '\n';
  
     return 0;
-} // x goes out of scope here
-// foo and main (and std::cout) go out of scope here (the end of the file)</code></pre>
+} // x 在此离开作用域
+// foo 和 main（以及 std::cout）在此离开作用域（文件末尾）</code></pre>
 <p data-tx-id="b64">位于嵌套作用域区域内的代码按照惯例会缩进一级，既为了提高可读性，也有助于表明它处于一个独立的作用域区域内。</p>
 <p data-tx-id="b65"><code>#include</code> 以及 <code>foo()</code> 和 <code>main()</code> 的函数定义位于全局作用域区域内，因此它们不缩进。每个函数内部的语句位于该函数的嵌套作用域区域内，因此它们缩进一级。</p>
 <div class="prevnext"><div class="prevnext-inline">

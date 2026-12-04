@@ -344,7 +344,7 @@ public:
 		std::cout &lt;&lt; "~D2()\n";
 	}
 
-        // note: no print() function here
+        // 注意：这里没有 print() 函数
 };
 
 int main()
@@ -478,9 +478,9 @@ public:
 
 class Apple: public Fruit
 {
-// The previous constructor we used for Apple had a fixed name ("apple").
-// We need a new constructor for GrannySmith to use to set the name of the fruit
-protected: // protected so only derived classes can access
+// 之前用于 Apple 的构造函数采用固定名称（"apple"）。
+// 需要一个新构造函数，让 GrannySmith 用它设置水果名称
+protected: // 设为 protected，使其仅能由派生类访问
 	Apple(std::string_view name, std::string_view color)
 		: Fruit{ name, color }
 	{
@@ -550,7 +550,7 @@ int main()
 <div class="wpsolution" id="cpp_solution_id_7" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
-#include &lt;string_view&gt; // Requires C++17
+#include &lt;string_view&gt; // 要求 C++17
 
 class Creature
 {
@@ -602,7 +602,7 @@ You have 10 health and are carrying 0 gold.
 <div class="wpsolution" id="cpp_solution_id_8" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
-#include &lt;string_view&gt; // std::string_view requires C++17
+#include &lt;string_view&gt; // std::string_view 需要 C++17
 
 class Creature
 {
@@ -1073,19 +1073,19 @@ public:
     }
 };
  
-// This function handles the player attacking the monster
+// 此函数处理玩家攻击怪物的过程
 void attackMonster(Player&amp; player, Monster&amp; monster)
 {
-    // If the player is dead, we can't attack the monster
+    // 如果玩家已死亡，就不能攻击怪物
     if (player.isDead())
         return;
 
     std::cout &lt;&lt; "You hit the " &lt;&lt; monster.getName() &lt;&lt; " for " &lt;&lt; player.getDamage() &lt;&lt; " damage.\n";
 
-    // Reduce the monster's health by the player's damage
+    // 将怪物的生命值减少玩家造成的伤害
     monster.reduceHealth(player.getDamage());
 
-    // If the monster is now dead, level the player up
+    // 如果怪物现在已死亡，则提升玩家等级
     if (monster.isDead())
     {
         std::cout &lt;&lt; "You killed the " &lt;&lt; monster.getName() &lt;&lt; ".\n";
@@ -1096,26 +1096,26 @@ void attackMonster(Player&amp; player, Monster&amp; monster)
     }
 }
 
-// This function handles the monster attacking the player
+// 此函数处理怪物攻击玩家
 void attackPlayer(const Monster&amp; monster, Player&amp; player)
 {
-    // If the monster is dead, it can't attack the player
+    // 怪物死亡后就无法攻击玩家
     if (monster.isDead())
         return;
 
-    // Reduce the player's health by the monster's damage
+    // 从玩家生命值中扣除怪物造成的伤害
     player.reduceHealth(monster.getDamage());
     std::cout &lt;&lt; "The " &lt;&lt; monster.getName() &lt;&lt; " hit you for " &lt;&lt; monster.getDamage() &lt;&lt; " damage.\n";
 }
 
-// This function handles the entire fight between a player and a randomly generated monster
+// 此函数处理玩家与随机生成的怪物之间的整场战斗
 void fightMonster(Player&amp; player)
 {
-    // First randomly generate a monster
+    // 先随机生成一个怪物
     Monster monster{ Monster::getRandomMonster() };
     std::cout &lt;&lt; "You have encountered a " &lt;&lt; monster.getName() &lt;&lt; " (" &lt;&lt; monster.getSymbol() &lt;&lt; ").\n";
 
-    // While the monster isn't dead and the player isn't dead, the fight continues
+    // 只要怪物和玩家都未死亡，战斗就继续
     while (!monster.isDead() &amp;&amp; !player.isDead())
     {
         std::cout &lt;&lt; "(R)un or (F)ight: ";
@@ -1123,15 +1123,15 @@ void fightMonster(Player&amp; player)
         std::cin &gt;&gt; input;
         if (input == 'R' || input == 'r')
         {
-            // 50% chance of fleeing successfully
+            // 逃跑成功率为 50%
             if (Random::get(1, 2) == 1)
             {
                 std::cout &lt;&lt; "You successfully fled.\n";
-                return; // success ends the encounter
+                return; // 成功则结束本次遭遇
             }
             else
             {
-                // Failure to flee gives the monster a free attack on the player
+                // 逃跑失败时，怪物可以额外攻击玩家一次
                 std::cout &lt;&lt; "You failed to flee.\n";
                 attackPlayer(monster, player);
                 continue;
@@ -1140,7 +1140,7 @@ void fightMonster(Player&amp; player)
 
         if (input == 'F' || input == 'f')
         {
-            // Player attacks first, monster attacks second
+            // 玩家先攻击，怪物后攻击
             attackMonster(player, monster);
             attackPlayer(monster, player);
         }
@@ -1156,11 +1156,11 @@ int main()
     Player player{ playerName };
     std::cout &lt;&lt; "Welcome, " &lt;&lt; player.getName() &lt;&lt; '\n';
 
-    // If the player isn't dead and hasn't won yet, the game continues
+    // 如果玩家尚未死亡且尚未获胜，游戏就继续
     while (!player.isDead() &amp;&amp; !player.hasWon())
         fightMonster(player);
 
-    // At this point, the player is either dead or has won
+    // 此时玩家要么已死亡，要么已获胜
     if (player.isDead())
     {
         std::cout &lt;&lt; "You died at level " &lt;&lt; player.getLevel() &lt;&lt; " and with " &lt;&lt; player.getGold() &lt;&lt; " gold.\n";
@@ -1229,14 +1229,14 @@ Too bad you can't take it with you!
 class Potion
 {
 public:
-    // All possible types of potions
+    // 所有可能的药水类型
     enum Type
     {
         health,
         strength,
         poison,
 
-        // For random potion generation
+        // 用于随机生成药水
         max_type
     };
 
@@ -1264,8 +1264,8 @@ public:
     Type getType() const { return m_type; }
     Size getSize() const { return m_size; }
 
-    // The names of potions are compile-time literals, we can
-    // return a std::string_view.
+    // 药水名称是编译期字面量，我们可以
+    // 返回 std::string_view。
     static std::string_view getPotionTypeName(Type type)
     {
         static constexpr std::string_view names[] {
@@ -1290,15 +1290,15 @@ public:
 
     std::string getName() const
     {
-        // We use a std::stringstream, but this could also be solved using
+        // 我们使用 std::stringstream，但也可以使用
         // std::string.
-        // We first used std::stringstream in lesson 7.13.
+        // 我们首次在第 7.13 课中使用了 std::stringstream。
         std::stringstream result{};
 
         result &lt;&lt; getPotionSizeName(getSize()) &lt;&lt; " potion of " &lt;&lt; getPotionTypeName(getType());
 
-        // We can extract the string from an std::stringstream by using the str()
-        // member function.
+        // 可以通过 std::stringstream 的 str()
+        // 成员函数提取字符串。
         return result.str();
     }
 
@@ -1355,14 +1355,14 @@ public:
         ++m_damage;
     }
 
-    // Applies a potion's effect to the player
+    // 将药水效果应用于玩家
     void drinkPotion(const Potion&amp; potion)
     {
         switch (potion.getType())
         {
         case Potion::health:
-            // Only a health potion's size affects its power. All other
-            // potions are independent of size.
+            // 只有生命药水的大小会影响其效力。所有其他
+            // 药水与大小无关。
             m_health += ((potion.getSize() == Potion::large) ? 5 : 2);
             break;
         case Potion::strength:
@@ -1371,9 +1371,9 @@ public:
         case Potion::poison:
             reduceHealth(1);
             break;
-            // Handle max_type to silence the compiler warning. Don't use default:
-            // because we want the compiler to warn us if we add a new potion but
-            // forget to implement its effect.
+            // 处理 max_type 以消除编译器警告。不要使用 default:
+            // 因为我们希望，如果添加了新药水却
+            // 忘记实现其效果，编译器会发出警告。
         case Potion::max_type:
             break;
         }
@@ -1416,7 +1416,7 @@ public:
     }
 };
 
-// We moved this out of attackMonster() to keep the function shorter.
+// 将这段代码从 attackMonster() 移出，以缩短函数。
 void onMonsterKilled(Player&amp; player, const Monster&amp; monster)
 {
     std::cout &lt;&lt; "You killed the " &lt;&lt; monster.getName() &lt;&lt; ".\n";
@@ -1425,11 +1425,11 @@ void onMonsterKilled(Player&amp; player, const Monster&amp; monster)
     std::cout &lt;&lt; "You found " &lt;&lt; monster.getGold() &lt;&lt; " gold.\n";
     player.addGold(monster.getGold());
 
-    // 30% chance of finding a potion
+    // 有 30% 的概率找到药水
     constexpr int potionChance{ 30 };
     if (Random::get(1, 100) &lt;= potionChance)
     {
-        // Generate a random potion
+        // 生成随机药水
         auto potion{ Potion::getRandomPotion() };
 
         std::cout &lt;&lt; "You found a mythical potion! Do you want to drink it? [y/n]: ";
@@ -1438,54 +1438,54 @@ void onMonsterKilled(Player&amp; player, const Monster&amp; monster)
 
         if (choice == 'Y' || choice == 'y')
         {
-            // Apply the effect
+            // 应用效果
             player.drinkPotion(potion);
-            // Reveal the potion type and size
+            // 揭示药水的类型和大小
             std::cout &lt;&lt; "You drank a " &lt;&lt; potion.getName() &lt;&lt; ".\n";
         }
     }
 }
 
-// This function handles the player attacking the monster
+// 此函数处理玩家攻击怪物的过程
 void attackMonster(Player&amp; player, Monster&amp; monster)
 {
-    // If the player is dead, we can't attack the monster
+    // 如果玩家已死亡，就不能攻击怪物
     if (player.isDead())
         return;
 
     std::cout &lt;&lt; "You hit the " &lt;&lt; monster.getName() &lt;&lt; " for " &lt;&lt; player.getDamage() &lt;&lt; " damage.\n";
 
-    // Reduce the monster's health by the player's damage
+    // 将怪物的生命值减少玩家造成的伤害
     monster.reduceHealth(player.getDamage());
 
-    // If the monster is now dead, level the player up
+    // 如果怪物现在已死亡，则提升玩家等级
     if (monster.isDead())
     {
-        // Reward the player
+        // 奖励玩家
         onMonsterKilled(player, monster);
     }
 }
 
-// This function handles the monster attacking the player
+// 此函数处理怪物攻击玩家
 void attackPlayer(const Monster&amp; monster, Player&amp; player)
 {
-    // If the monster is dead, it can't attack the player
+    // 怪物死亡后就无法攻击玩家
     if (monster.isDead())
         return;
 
-    // Reduce the player's health by the monster's damage
+    // 从玩家生命值中扣除怪物造成的伤害
     player.reduceHealth(monster.getDamage());
     std::cout &lt;&lt; "The " &lt;&lt; monster.getName() &lt;&lt; " hit you for " &lt;&lt; monster.getDamage() &lt;&lt; " damage.\n";
 }
 
-// This function handles the entire fight between a player and a randomly generated monster
+// 此函数处理玩家与随机生成的怪物之间的整场战斗
 void fightMonster(Player&amp; player)
 {
-    // First randomly generate a monster
+    // 先随机生成一个怪物
     Monster monster{ Monster::getRandomMonster() };
     std::cout &lt;&lt; "You have encountered a " &lt;&lt; monster.getName() &lt;&lt; " (" &lt;&lt; monster.getSymbol() &lt;&lt; ").\n";
 
-    // While the monster isn't dead and the player isn't dead, the fight continues
+    // 只要怪物和玩家都未死亡，战斗就继续
     while (!monster.isDead() &amp;&amp; !player.isDead())
     {
         std::cout &lt;&lt; "(R)un or (F)ight: ";
@@ -1493,15 +1493,15 @@ void fightMonster(Player&amp; player)
         std::cin &gt;&gt; input;
         if (input == 'R' || input == 'r')
         {
-            // 50% chance of fleeing successfully
+            // 逃跑成功率为 50%
             if (Random::get(1, 2) == 1)
             {
                 std::cout &lt;&lt; "You successfully fled.\n";
-                return; // success ends the encounter
+                return; // 成功则结束本次遭遇
             }
             else
             {
-                // Failure to flee gives the monster a free attack on the player
+                // 逃跑失败时，怪物可以额外攻击玩家一次
                 std::cout &lt;&lt; "You failed to flee.\n";
                 attackPlayer(monster, player);
                 continue;
@@ -1510,7 +1510,7 @@ void fightMonster(Player&amp; player)
 
         if (input == 'F' || input == 'f')
         {
-            // Player attacks first, monster attacks second
+            // 玩家先攻击，怪物后攻击
             attackMonster(player, monster);
             attackPlayer(monster, player);
         }
@@ -1526,11 +1526,11 @@ int main()
     Player player{ playerName };
     std::cout &lt;&lt; "Welcome, " &lt;&lt; player.getName() &lt;&lt; '\n';
 
-    // If the player isn't dead and hasn't won yet, the game continues
+    // 如果玩家尚未死亡且尚未获胜，游戏就继续
     while (!player.isDead() &amp;&amp; !player.hasWon())
         fightMonster(player);
 
-    // At this point, the player is either dead or has won
+    // 此时玩家要么已死亡，要么已获胜
     if (player.isDead())
     {
         std::cout &lt;&lt; "You died at level " &lt;&lt; player.getLevel() &lt;&lt; " and with " &lt;&lt; player.getGold() &lt;&lt; " gold.\n";

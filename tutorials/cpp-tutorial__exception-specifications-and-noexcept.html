@@ -55,14 +55,14 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">27.9 — 异常规范和 noexcept</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">（感谢读者 Koe 提供本课初稿！）</p>
 <p data-tx-id="b2">查看典型的函数声明，无法确定函数是否可能抛出异常：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int doSomething(); // can this function throw an exception or not?</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int doSomething(); // 这个函数是否可能抛出异常？</code></pre>
 <p data-tx-id="b3">上例中，<code>doSomething()</code> 会抛出异常吗？并不清楚。但在某些上下文中答案很重要。在第 <a href="cpp-tutorial__exception-dangers-and-downsides.html">27.8 课——异常的风险和缺点</a> 中，我们介绍了在栈展开期间从析构函数抛出的异常如何导致程序停止。如果 <code>doSomething()</code> 可能抛出异常，那么从析构函数或其他不希望抛出异常的地方调用它就有风险。虽然可以让析构函数处理 <code>doSomething()</code> 抛出的异常，避免其传播出析构函数，但我们必须记得这样做，还必须确保覆盖所有可能抛出的不同异常类型。</p>
 <p data-tx-id="b4">注释可以说明函数是否抛出异常、会抛出哪些异常，但文档可能过时，编译器也不会检查实现是否符合注释。</p>
 <p data-tx-id="b5"><strong>异常规范（exception specifications）</strong>是一种语言机制，最初用于在函数声明中记录函数可能抛出的异常类型。如今，大多数异常规范已被弃用或移除，但语言中也加入了一种实用的替代机制，本课将介绍它。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">noexcept 说明符</p>
 <p data-tx-id="b7">在 C++ 中，所有函数都分为<em>不抛出异常</em>和<em>可能抛出异常</em>两类。<strong>不抛出异常的函数（non-throwing function）</strong>承诺不让异常传播到调用方；<strong>可能抛出异常的函数（potentially throwing function）</strong>则可能向调用方传播异常。</p>
 <p data-tx-id="b8">要把函数声明为不抛出异常，可以使用 <strong>noexcept 说明符</strong>，也就是在函数声明的参数列表后加上 <code>noexcept</code> 关键字：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething() noexcept; // this function is specified as non-throwing</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething() noexcept; // 此函数被指定为不抛出异常</code></pre>
 <p data-tx-id="b9">注意，<code>noexcept</code> 实际上不会阻止函数抛出异常或调用其他可能抛出的函数。只要 noexcept 函数在内部捕获并处理这些异常，且它们不传出该函数，这就是允许的。</p>
 <p data-tx-id="b10">如果未处理的异常即将传出 noexcept 函数，就会调用 <code>std::terminate</code>，即使调用栈上方存在本来能捕获该异常的处理器也不例外。如果在 noexcept 函数内部调用 <code>std::terminate</code>，是否进行栈展开取决于具体实现和优化；因此，程序终止前，对象不一定会正常析构。</p>
 <div class="cpp-note cpp-lightbluebackground">
@@ -72,7 +72,7 @@
 <p data-tx-id="b14">正如仅返回类型不同的函数无法构成重载，仅异常规范不同的函数也不能重载。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b15" id="sec-1" style="clear: both">展示 noexcept 函数和异常的行为</p>
 <p data-tx-id="b16">以下程序展示了各种情况下 noexcept 函数和异常的行为：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// h/t to reader yellowEmu for the first draft of this program
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 感谢读者 yellowEmu 提供本程序的初稿
 #include &lt;iostream&gt;
 
 class Doomed
@@ -93,7 +93,7 @@ void thrower()
 void pt()
 {
     std::cout &lt;&lt; "pt (potentally throwing) called\n";
-    //This object will be destroyed during stack unwinding (if it occurs)
+    //此对象将在栈展开期间被销毁（如果发生栈展开）
     Doomed doomed{};
     thrower();
     std::cout &lt;&lt; "This never prints\n";
@@ -102,7 +102,7 @@ void pt()
 void nt() noexcept
 {
     std::cout &lt;&lt; "nt (noexcept) called\n";
-    //This object will be destroyed during stack unwinding (if it occurs)
+    //此对象将在栈展开期间被销毁（如果发生栈展开）
     Doomed doomed{};
     thrower();
     std::cout &lt;&lt; "this never prints\n";
@@ -123,8 +123,8 @@ void tester(int c) noexcept
 
 int main()
 {
-    std::cout &lt;&lt; std::unitbuf; // flush buffer after each insertion
-    std::cout &lt;&lt; std::boolalpha; // print boolean as true/false
+    std::cout &lt;&lt; std::unitbuf; // 每次插入后刷新缓冲区
+    std::cout &lt;&lt; std::boolalpha; // 将布尔值打印为 true/false
     tester(1);
     std::cout &lt;&lt; "Test successful\n\n";
     tester(2);
@@ -176,11 +176,11 @@ void boo() {};
 void goo() noexcept {};
 struct S{};
 
-constexpr bool b1{ noexcept(5 + 3) }; // true; ints are non-throwing
-constexpr bool b2{ noexcept(foo()) }; // false; foo() throws an exception
-constexpr bool b3{ noexcept(boo()) }; // false; boo() is implicitly noexcept(false)
-constexpr bool b4{ noexcept(goo()) }; // true; goo() is explicitly noexcept(true)
-constexpr bool b5{ noexcept(S{}) };   // true; a struct's default constructor is noexcept by default</code></pre>
+constexpr bool b1{ noexcept(5 + 3) }; // true；int 不会抛出异常
+constexpr bool b2{ noexcept(foo()) }; // false；foo() 会抛出异常
+constexpr bool b3{ noexcept(boo()) }; // false；boo() 隐式为 noexcept(false)
+constexpr bool b4{ noexcept(goo()) }; // true；goo() 显式声明为 noexcept(true)
+constexpr bool b5{ noexcept(S{}) };   // true；结构体的默认构造函数默认是 noexcept</code></pre>
 <p data-tx-id="b38">noexcept 运算符可以根据代码是否可能抛出异常，决定执行哪一段代码。为了满足某些<strong>异常安全保证</strong>，我们需要这种能力，下一节将进一步介绍。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-5" style="clear: both">异常安全保证</p>
 <p data-tx-id="b40"><strong>异常安全保证（exception safety guarantee）</strong>是一项契约，约定函数或类在发生异常时应当表现如何。它分为四个级别：</p>
@@ -236,9 +236,9 @@ constexpr bool b5{ noexcept(S{}) };   // true; a struct's default constructor is
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b77">选读</p>
 <p data-tx-id="b78">在 C++11 之前以及直到 C++17，使用的是<em>动态异常规范</em>，而不是 <code>noexcept</code>。<strong>动态异常规范</strong> 的语法使用 <code>throw</code> 关键字列出函数可能直接或间接抛出的异常类型：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int doSomething() throw(); // does not throw exceptions
-int doSomething() throw(std::out_of_range, int*); // may throw either std::out_of_range or a pointer to an integer
-int doSomething() throw(...); // may throw anything</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int doSomething() throw(); // 不抛出异常
+int doSomething() throw(std::out_of_range, int*); // 可能抛出 std::out_of_range 或指向整数的指针
+int doSomething() throw(...); // 可能抛出任何异常</code></pre>
 <p data-tx-id="b79">由于编译器实现不完整、与 函数模板存在一些不兼容、人们普遍误解其工作方式，以及标准库基本不使用它等因素，动态异常规范 在 C++11 中被弃用，并在 C++17 和 C++20 中从语言中移除。更多背景参见<a href="http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/p0003r0.html#2.0">这篇论文</a>。</p></div>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__stdmove_if_noexcept.html">

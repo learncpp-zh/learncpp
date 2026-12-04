@@ -59,9 +59,9 @@
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Base
 {
 private:
-    int m_private {}; // can only be accessed by Base members and friends (not derived classes)
+    int m_private {}; // 只能由 Base 的成员和友元访问（派生类不行）
 public:
-    int m_public {}; // can be accessed by anybody
+    int m_public {}; // 任何代码均可访问
 };</code></pre>
 <p data-tx-id="b4">这相当直观，现在你应该已经很熟悉了。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">protected 访问说明符</p>
@@ -70,11 +70,11 @@ public:
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Base
 {
 public:
-    int m_public {}; // can be accessed by anybody
+    int m_public {}; // 任何代码均可访问
 protected:
-    int m_protected {}; // can be accessed by Base members, friends, and derived classes
+    int m_protected {}; // 可由 Base 的成员、友元和派生类访问
 private:
-    int m_private {}; // can only be accessed by Base members and friends (but not derived classes)
+    int m_private {}; // 只能由 Base 的成员和友元访问，派生类无法访问
 };
 
 class Derived: public Base
@@ -82,18 +82,18 @@ class Derived: public Base
 public:
     Derived()
     {
-        m_public = 1; // allowed: can access public base members from derived class
-        m_protected = 2; // allowed: can access protected base members from derived class
-        m_private = 3; // not allowed: can not access private base members from derived class
+        m_public = 1; // 允许：可以从派生类访问基类的公有成员
+        m_protected = 2; // 允许：可以从派生类访问受保护的基类成员
+        m_private = 3; // 不允许：派生类无法访问基类的私有成员
     }
 };
 
 int main()
 {
     Base base;
-    base.m_public = 1; // allowed: can access public members from outside class
-    base.m_protected = 2; // not allowed: can not access protected members from outside class
-    base.m_private = 3; // not allowed: can not access private members from outside class
+    base.m_public = 1; // 允许：可以从类外访问公有成员
+    base.m_protected = 2; // 不允许：不能从类外访问受保护成员
+    base.m_private = 3; // 不允许：不能从类外访问私有成员
 
     return 0;
 }</code></pre>
@@ -109,22 +109,22 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-2" style="clear: both">不同继承类型及其对访问的影响</p>
 <p data-tx-id="b17">首先，类从其他类继承有三种不同方式：public、protected 和 private。</p>
 <p data-tx-id="b18">只需在选择要继承的类时指定所需的访问类型：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Inherit from Base publicly
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 公有继承 Base
 class Pub: public Base
 {
 };
 
-// Inherit from Base protectedly
+// 以 protected 方式继承 Base
 class Pro: protected Base
 {
 };
 
-// Inherit from Base privately
+// 私有继承 Base
 class Pri: private Base
 {
 };
 
-class Def: Base // Defaults to private inheritance
+class Def: Base // 默认为私有继承
 {
 };</code></pre>
 <p data-tx-id="b19">如果没有选择继承类型，C++ 默认使用 private 继承，就像不另行指定时成员默认为 private 访问一样。</p>
@@ -168,33 +168,33 @@ private:
     int m_private {};
 };
 
-class Pub: public Base // note: public inheritance
+class Pub: public Base // 注意：public 继承
 {
-    // Public inheritance means:
-    // Public inherited members stay public (so m_public is treated as public)
-    // Protected inherited members stay protected (so m_protected is treated as protected)
-    // Private inherited members stay inaccessible (so m_private is inaccessible)
+    // 公有继承意味着：
+    // 继承的公有成员保持 public（因此 m_public 被视为 public）
+    // 继承的 protected 成员保持 protected（因此 m_protected 视为 protected）
+    // 继承的私有成员仍不可访问，因此 m_private 不可访问
 public:
     Pub()
     {
-        m_public = 1; // okay: m_public was inherited as public
-        m_protected = 2; // okay: m_protected was inherited as protected
-        m_private = 3; // not okay: m_private is inaccessible from derived class
+        m_public = 1; // 没问题：m_public 以 public 方式继承
+        m_protected = 2; // 正确：m_protected 以 protected 方式继承
+        m_private = 3; // 不可以：派生类无法访问 m_private
     }
 };
 
 int main()
 {
-    // Outside access uses the access specifiers of the class being accessed.
+    // 外部访问使用被访问类的访问说明符。
     Base base;
-    base.m_public = 1; // okay: m_public is public in Base
-    base.m_protected = 2; // not okay: m_protected is protected in Base
-    base.m_private = 3; // not okay: m_private is private in Base
+    base.m_public = 1; // 正确：m_public 在 Base 中是公有的
+    base.m_protected = 2; // 不可以：m_protected 在 Base 中是 protected
+    base.m_private = 3; // 错误：m_private 在 Base 中是私有的
 
     Pub pub;
-    pub.m_public = 1; // okay: m_public is public in Pub
-    pub.m_protected = 2; // not okay: m_protected is protected in Pub
-    pub.m_private = 3; // not okay: m_private is inaccessible in Pub
+    pub.m_public = 1; // 可以：m_public 在 Pub 中是 public
+    pub.m_protected = 2; // 不行：m_protected 在 Pub 中是 protected
+    pub.m_private = 3; // 错误：m_private 在 Pub 中不可访问
 
     return 0;
 }</code></pre>
@@ -237,34 +237,34 @@ private:
     int m_private {};
 };
 
-class Pri: private Base // note: private inheritance
+class Pri: private Base // 注意：私有继承
 {
-    // Private inheritance means:
-    // Public inherited members become private (so m_public is treated as private)
-    // Protected inherited members become private (so m_protected is treated as private)
-    // Private inherited members stay inaccessible (so m_private is inaccessible)
+    // private 继承意味着：
+    // 继承的公有成员变为私有，因此 m_public 被视为 private
+    // 继承的 protected 成员变为 private（因此 m_protected 视为 private）
+    // 继承的私有成员仍不可访问，因此 m_private 不可访问
 public:
     Pri()
     {
-        m_public = 1; // okay: m_public is now private in Pri
-        m_protected = 2; // okay: m_protected is now private in Pri
-        m_private = 3; // not okay: derived classes can't access private members in the base class
+        m_public = 1; // 没问题：m_public 现在在 Pri 中是 private
+        m_protected = 2; // 没问题：m_protected 现在在 Pri 中是 private
+        m_private = 3; // 不可以：派生类无法访问基类的私有成员
     }
 };
 
 int main()
 {
-    // Outside access uses the access specifiers of the class being accessed.
-    // In this case, the access specifiers of base.
+    // 外部访问使用被访问类的访问说明符。
+    // 此处使用的是 base 的访问说明符。
     Base base;
-    base.m_public = 1; // okay: m_public is public in Base
-    base.m_protected = 2; // not okay: m_protected is protected in Base
-    base.m_private = 3; // not okay: m_private is private in Base
+    base.m_public = 1; // 正确：m_public 在 Base 中是公有的
+    base.m_protected = 2; // 不可以：m_protected 在 Base 中是 protected
+    base.m_private = 3; // 错误：m_private 在 Base 中是私有的
 
     Pri pri;
-    pri.m_public = 1; // not okay: m_public is now private in Pri
-    pri.m_protected = 2; // not okay: m_protected is now private in Pri
-    pri.m_private = 3; // not okay: m_private is inaccessible in Pri
+    pri.m_public = 1; // 不行：m_public 现在在 Pri 中是 private
+    pri.m_protected = 2; // 错误：m_protected 在 Pri 中现在是私有的
+    pri.m_private = 3; // 不可以：m_private 在 Pri 中不可访问
 
     return 0;
 }</code></pre>
@@ -300,12 +300,12 @@ private:
 	int m_private {};
 };</code></pre>
 <p data-tx-id="b68">Base 可以不受限制地访问自己的成员。外部只能访问 m_public。派生类可以访问 m_public 和 m_protected。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class D2 : private Base // note: private inheritance
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class D2 : private Base // 注意：私有继承
 {
-	// Private inheritance means:
-	// Public inherited members become private
-	// Protected inherited members become private
-	// Private inherited members stay inaccessible
+	// private 继承意味着：
+	// 继承的公有成员变为 private
+	// 继承的 protected 成员变为 private
+	// 继承的私有成员仍不可访问
 public:
 	int m_public2 {};
 protected:
@@ -316,10 +316,10 @@ private:
 <p data-tx-id="b69">D2 可以不受限制地访问自己的成员，也可以访问 Base 的 m_public 和 m_protected，但不能访问 m_private。由于 D2 以 private 方式继承 Base，通过 D2 访问时，m_public 和 m_protected 现在被视为 private。这意味着外部使用 D2 对象时无法访问这些变量，任何从 D2 派生的类也无法访问。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class D3 : public D2
 {
-	// Public inheritance means:
-	// Public inherited members stay public
-	// Protected inherited members stay protected
-	// Private inherited members stay inaccessible
+	// 公有继承意味着：
+	// 继承的公有成员保持 public
+	// 继承的 protected 成员保持 protected
+	// 继承的私有成员仍不可访问
 public:
 	int m_public3 {};
 protected:

@@ -54,7 +54,7 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.9 — 重载下标运算符</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在处理数组时，我们通常使用下标运算符（[]）来索引数组中的特定元素：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">myArray[0] = 7; // put the value 7 in the first element of the array</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">myArray[0] = 7; // 将值 7 放入数组的第一个元素</code></pre>
 <p data-tx-id="b2">然而，请看下面这个包含数组成员变量的 <code>IntList</code> 类：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class IntList
 {
@@ -65,7 +65,7 @@ private:
 int main()
 {
     IntList list{};
-    // how do we access elements from m_list?
+    // 如何访问 m_list 中的元素？
     return 0;
 }</code></pre>
 <p data-tx-id="b3">由于 m_list 成员变量是私有的，我们无法通过 list 变量直接访问它。这意味着我们没有办法直接读取或设置 m_list 数组中的值。那么该如何向我们的列表获取或存入元素呢？</p>
@@ -122,7 +122,7 @@ public:
 };
 
 /*
-// Can also be implemented outside the class definition
+// 也可以在类定义外实现
 int&amp; IntList::operator[] (int index)
 {
     return m_list[index];
@@ -132,8 +132,8 @@ int&amp; IntList::operator[] (int index)
 int main()
 {
     IntList list{};
-    list[2] = 3; // set a value
-    std::cout &lt;&lt; list[2] &lt;&lt; '\n'; // get a value
+    list[2] = 3; // 设置一个值
+    std::cout &lt;&lt; list[2] &lt;&lt; '\n'; // 获取一个值
 
     return 0;
 }</code></pre>
@@ -158,17 +158,17 @@ int main()
 class IntList
 {
 private:
-    int m_list[10]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // give this class some initial state for this example
+    int m_list[10]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // 为此示例给类设置一些初始状态
 
 public:
-    // For non-const objects: can be used for assignment
+    // 用于非 const 对象：可用于赋值
     int&amp; operator[] (int index)
     {
         return m_list[index];
     }
 
-    // For const objects: can only be used for access
-    // This function could also return by value if the type is cheap to copy
+    // 对于 const 对象：只能用于访问
+    // 如果类型的拷贝成本低，此函数也可以按值返回
     const int&amp; operator[] (int index) const
     {
         return m_list[index];
@@ -178,11 +178,11 @@ public:
 int main()
 {
     IntList list{};
-    list[2] = 3; // okay: calls non-const version of operator[]
+    list[2] = 3; // 可以：调用非 const 版本的 operator[]
     std::cout &lt;&lt; list[2] &lt;&lt; '\n';
 
     const IntList clist{};
-    // clist[2] = 3; // compile error: clist[2] returns const reference, which we can't assign to
+    // clist[2] = 3; // 编译错误：clist[2] 返回 const 引用，不能对其赋值
     std::cout &lt;&lt; clist[2] &lt;&lt; '\n';
 
     return 0;
@@ -201,19 +201,19 @@ int main()
 </ul>
 <p data-tx-id="b31">最终的解决方案大致如下所示：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;utility&gt; // for std::as_const
+#include &lt;utility&gt; // 用于 std::as_const
 
 class IntList
 {
 private:
-    int m_list[10]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // give this class some initial state for this example
+    int m_list[10]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // 为此示例给类设置一些初始状态
 
 public:
     int&amp; operator[] (int index)
     {
-        // use std::as_const to get a const version of `this` (as a reference) 
-        // so we can call the const version of operator[]
-        // then const_cast to discard the const on the returned reference
+        // 使用 std::as_const 获取 const 版本的 `this`（作为引用） 
+        // 以便调用 const 版本的 operator[]
+        // 然后使用 const_cast 移除返回引用上的 const
         return const_cast&lt;int&amp;&gt;(std::as_const(*this)[index]);
     }
 
@@ -226,11 +226,11 @@ public:
 int main()
 {
     IntList list{};
-    list[2] = 3; // okay: calls non-const version of operator[]
+    list[2] = 3; // 可以：调用非 const 版本的 operator[]
     std::cout &lt;&lt; list[2] &lt;&lt; '\n';
 
     const IntList clist{};
-    // clist[2] = 3; // compile error: clist[2] returns const reference, which we can't assign to
+    // clist[2] = 3; // 编译错误：clist[2] 返回 const 引用，不能对其赋值
     std::cout &lt;&lt; clist[2] &lt;&lt; '\n';
 
     return 0;
@@ -244,13 +244,13 @@ int main()
 class IntList
 {
 private:
-    int m_list[10]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // give this class some initial state for this example
+    int m_list[10]{ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }; // 为此示例给类设置一些初始状态
 
 public:
-    // Use an explicit object parameter (self) and auto&amp;&amp; to differentiate const vs non-const
+    // 使用显式对象形参（self）和 auto&amp;&amp; 区分 const 与非 const
     auto&amp;&amp; operator[](this auto&amp;&amp; self, int index)
     {
-        // Complex code goes here
+        // 复杂代码写在这里
         return self.m_list[index];
     }
 };
@@ -258,11 +258,11 @@ public:
 int main()
 {
     IntList list{};
-    list[2] = 3; // okay: calls non-const version of operator[]
+    list[2] = 3; // 可以：调用非 const 版本的 operator[]
     std::cout &lt;&lt; list[2] &lt;&lt; '\n';
 
     const IntList clist{};
-    // clist[2] = 3; // compile error: clist[2] returns const reference, which we can't assign to
+    // clist[2] = 3; // 编译错误：clist[2] 返回 const 引用，不能对其赋值
     std::cout &lt;&lt; clist[2] &lt;&lt; '\n';
 
     return 0;
@@ -271,10 +271,10 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-4" style="clear: both">检测索引有效性</p>
 <p data-tx-id="b36">重载下标运算符的另一个优势是，我们可以让它比直接访问数组更安全。通常在访问数组时，下标运算符不会检查索引是否有效。例如，编译器不会对以下代码报错：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int list[5]{};
-list[7] = 3; // index 7 is out of bounds!</code></pre>
+list[7] = 3; // 索引 7 越界！</code></pre>
 <p data-tx-id="b37">然而，如果我们知道数组的大小，就可以让重载的下标运算符进行检查，确保索引处于有效范围内：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // for assert()
-#include &lt;iterator&gt; // for std::size()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // 用于 assert()
+#include &lt;iterator&gt; // 用于 std::size()
 
 class IntList
 {
@@ -291,7 +291,7 @@ public:
 };</code></pre>
 <p data-tx-id="b38">在上面的示例中，我们使用了 assert() 函数（包含在 &lt;cassert&gt; 头文件中）来确保索引有效。如果 assert 内的表达式求值为 false（这意味着用户传入了无效索引），程序就会伴随错误信息终止，这比另一种后果（破坏内存）要好得多。这可能是此类错误检查最常见的方法。</p>
 <p data-tx-id="b39">如果你不想使用 assert（它在非 debug 构建中会被编译移除），可以改用 if 语句配合你喜欢的错误处理方式（例如抛出异常、调用 <code>std::exit</code> 等）：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iterator&gt; // for std::size()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iterator&gt; // 用于 std::size()
 
 class IntList
 {
@@ -303,7 +303,7 @@ public:
     {
         if (!(index &gt;= 0 &amp;&amp; static_cast&lt;std::size_t&gt;(index) &lt; std::size(m_list))
         {
-            // handle invalid index here
+            // 在此处理无效索引
         }
 
         return m_list[index];
@@ -312,8 +312,8 @@ public:
 <p class="cpp-section cpp-topline" data-tx-id="b40" id="sec-5" style="clear: both">对象指针与重载的 operator[] 不能混用</p>
 <p data-tx-id="b41">如果你尝试在一个对象指针上调用 operator[]，C++ 会认为你正试图索引一个由该类型对象组成的数组。</p>
 <p data-tx-id="b42">请看下面这个例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // for assert()
-#include &lt;iterator&gt; // for std::size()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // 用于 assert()
+#include &lt;iterator&gt; // 用于 std::size()
 
 class IntList
 {
@@ -330,7 +330,7 @@ public:
 int main()
 {
     IntList* list{ new IntList{} };
-    list [2] = 3; // error: this will assume we're accessing index 2 of an array of IntLists
+    list [2] = 3; // 错误：这里会被视为访问 IntList 数组中索引为 2 的元素
     delete list;
 
     return 0;
@@ -344,7 +344,7 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     IntList* list{ new IntList{} };
-    (*list)[2] = 3; // get our IntList object, then call overloaded operator[]
+    (*list)[2] = 3; // 取得 IntList 对象，再调用重载的 operator[]
     delete list;
 
     return 0;
@@ -364,8 +364,8 @@ public:
 	void operator[] (std::string_view index);
 };
 
-// It doesn't make sense to overload operator[] to print something
-// but it is the easiest way to show that the function parameter can be a non-integer
+// 重载 operator[] 来打印内容没有意义
+// 但这是展示函数形参可以不是整数的最简单方法
 void Stupid::operator[] (std::string_view index)
 {
 	std::cout &lt;&lt; index;
@@ -458,8 +458,8 @@ public:
 char&amp; GradeMap::operator[](std::string_view name)
 {
 	auto found{ std::find_if(m_map.begin(), m_map.end(),
-				[name](const auto&amp; student) { // this is a lambda that captures name from the surrounding scope
-					return (student.name == name); // so we can use name here
+				[name](const auto&amp; student) { // 这是一个从外围作用域捕获 name 的 lambda
+					return (student.name == name); // 因此可以在这里使用 name
 				}) };
 
 	if (found != m_map.end())
@@ -467,14 +467,14 @@ char&amp; GradeMap::operator[](std::string_view name)
 		return found-&gt;grade;
 	}
 
-	// otherwise create a new StudentGrade for this student and add
-	// it to the end of our vector.  Then return the grade.
+	// 否则为此学生创建新的 StudentGrade，
+	// 将其添加到 vector 末尾，然后返回成绩。
 
-	// emplace_back version (C++20 onward)
-	// StudentGrade is an aggregate and emplace_back only works with aggregates as of C++20
+	// emplace_back 版本（C++20 起）
+	// StudentGrade 是聚合类型，而 emplace_back 从 C++20 起才适用于聚合类型
 	return m_map.emplace_back(std::string{name}).grade;
 
-	// push_back version (C++17 or older)
+	// push_back 版本（C++17 或更早版本）
 	// m_map.push_back(StudentGrade{std::string{name}});
 	// return m_map.back().grade;
 }
@@ -504,13 +504,13 @@ int main()
 
 int main()
 {
-	// std::map can be initialized
+	// std::map 可以初始化
 	std::map&lt;std::string, char&gt; grades{
 		{ "Joe", 'A' },
 		{ "Frank", 'B' }
 	};
 
-	// and assigned
+	// 并赋值
 	grades["Susan"] = 'C';
 	grades["Tom"] = 'D';
 
@@ -536,10 +536,10 @@ int main()
 {
 	GradeMap grades{};
 
-	char&amp; gradeJoe{ grades["Joe"] }; // does an emplace_back
+	char&amp; gradeJoe{ grades["Joe"] }; // 执行 emplace_back
 	gradeJoe = 'A';
 
-	char&amp; gradeFrank{ grades["Frank"] }; // does a emplace_back
+	char&amp; gradeFrank{ grades["Frank"] }; // 执行 emplace_back
 	gradeFrank = 'B';
 
 	std::cout &lt;&lt; "Joe has a grade of " &lt;&lt; gradeJoe &lt;&lt; '\n';

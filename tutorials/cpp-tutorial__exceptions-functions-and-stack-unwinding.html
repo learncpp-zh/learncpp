@@ -63,15 +63,15 @@
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b7">核心洞见（Key insight）</p>
 <p data-tx-id="b8">try 代码块不仅捕获其内部语句抛出的异常，也捕获从中调用的函数抛出的异常。</p></div>
 <p data-tx-id="b9">这使我们能够以更模块化的方式使用异常处理。下面通过改写上一课的平方根程序、使用模块化函数来演示。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // for sqrt() function
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // 用于 sqrt() 函数
 #include &lt;iostream&gt;
 
-// A modular square root function
+// 模块化的平方根函数
 double mySqrt(double x)
 {
-    // If the user entered a negative number, this is an error condition
+    // 如果用户输入负数，则属于错误情况
     if (x &lt; 0.0)
-        throw "Can not take sqrt of negative number"; // throw exception of type const char*
+        throw "Can not take sqrt of negative number"; // 抛出 const char* 类型的异常
 
     return std::sqrt(x);
 }
@@ -82,12 +82,12 @@ int main()
     double x {};
     std::cin &gt;&gt; x;
 
-    try // Look for exceptions that occur within try block and route to attached catch block(s)
+    try // 查找 try 代码块中的异常，并转交给关联的 catch 代码块
     {
         double d = mySqrt(x);
         std::cout &lt;&lt; "The sqrt of " &lt;&lt; x &lt;&lt; " is " &lt;&lt; d &lt;&lt; '\n';
     }
-    catch (const char* exception) // catch exceptions of type const char*
+    catch (const char* exception) // 捕获 const char* 类型的异常
     {
         std::cerr &lt;&lt; "Error: " &lt;&lt; exception &lt;&lt; std::endl;
     }
@@ -120,24 +120,24 @@ Error: Can not take sqrt of negative number
 <p data-tx-id="b27">为了说明上述过程，让我们看一个使用更大调用栈的复杂示例。虽然程序很长，但相当简单：main() 调用 A()，A() 调用 B()，B() 调用 C()，C() 调用 D()，而 D() 抛出异常。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void D() // called by C()
+void D() // 由 C() 调用
 {
     std::cout &lt;&lt; "Start D\n";
     std::cout &lt;&lt; "D throwing int exception\n";
 
     throw - 1;
 
-    std::cout &lt;&lt; "End D\n"; // skipped over
+    std::cout &lt;&lt; "End D\n"; // 被跳过
 }
 
-void C() // called by B()
+void C() // 由 B() 调用
 {
     std::cout &lt;&lt; "Start C\n";
     D();
     std::cout &lt;&lt; "End C\n";
 }
 
-void B() // called by A()
+void B() // 由 A() 调用
 {
     std::cout &lt;&lt; "Start B\n";
 
@@ -145,7 +145,7 @@ void B() // called by A()
     {
         C();
     }
-    catch (double) // not caught: exception type mismatch
+    catch (double) // 未捕获：异常类型不匹配
     {
         std::cerr &lt;&lt; "B caught double exception\n";
     }
@@ -153,7 +153,7 @@ void B() // called by A()
     try
     {
     }
-    catch (int) // not caught: exception not thrown within try
+    catch (int) // 未捕获：异常不是在 try 中抛出的
     {
         std::cerr &lt;&lt; "B caught int exception\n";
     }
@@ -161,7 +161,7 @@ void B() // called by A()
     std::cout &lt;&lt; "End B\n";
 }
 
-void A() // called by main()
+void A() // 由 main() 调用
 {
     std::cout &lt;&lt; "Start A\n";
 
@@ -169,16 +169,16 @@ void A() // called by main()
     {
         B();
     }
-    catch (int) // exception caught here and handled
+    catch (int) // 在此捕获并处理异常
     {
         std::cerr &lt;&lt; "A caught int exception\n";
     }
-    catch (double) // not called because exception was handled by prior catch block
+    catch (double) // 不会调用，因为异常已经由前一个 catch 代码块处理
     {
         std::cerr &lt;&lt; "A caught double exception\n";
     }
 
-    // execution continues here after the exception is handled
+    // 异常处理完毕后从这里继续执行
     std::cout &lt;&lt; "End A\n";
 }
 
@@ -190,7 +190,7 @@ int main()
     {
         A();
     }
-    catch (int) // not called because exception was handled by A
+    catch (int) // 不会调用，因为异常已由 A 处理
     {
         std::cerr &lt;&lt; "main caught int exception\n";
     }

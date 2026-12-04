@@ -56,7 +56,7 @@
 <p data-tx-id="b1">与指向 non-const 的引用（只能绑定到可修改的 左值）不同，指向 const 的引用可以绑定到可修改的 左值、不可修改的 左值 以及 右值。因此，如果我们将引用形参设为 const，它就能绑定到任何类型的实参：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void printRef(const int&amp; y) // y is a const reference
+void printRef(const int&amp; y) // y 是 const 引用
 {
     std::cout &lt;&lt; y &lt;&lt; '\n';
 }
@@ -64,12 +64,12 @@ void printRef(const int&amp; y) // y is a const reference
 int main()
 {
     int x { 5 };
-    printRef(x);   // ok: x is a modifiable lvalue, y binds to x
+    printRef(x);   // 没问题：x 是可修改的左值，y 绑定到 x
 
     const int z { 5 };
-    printRef(z);   // ok: z is a non-modifiable lvalue, y binds to z
+    printRef(z);   // 可以：z 是不可修改的左值，y 绑定到 z
 
-    printRef(5);   // ok: 5 is rvalue literal, y binds to temporary int object
+    printRef(5);   // 正确：5 是右值字面量，y 绑定到临时 int 对象
 
     return 0;
 }</code></pre>
@@ -77,7 +77,7 @@ int main()
 <p data-tx-id="b3">例如，下面的写法是不允许的，因为 <code>ref</code> 是 const 的：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void addOne(const int&amp; ref)
 {
-    ++ref; // not allowed: ref is const
+    ++ref; // 不允许：ref 是 const
 }</code></pre>
 <p data-tx-id="b4">在绝大多数情况下，我们并不希望函数修改实参的值。</p>
 <div class="cpp-note cpp-lightgreenbackground">
@@ -101,8 +101,8 @@ void printRef(const double&amp; d)
 
 int main()
 {
-    printVal(5); // 5 converted to temporary double, copied to parameter d
-    printRef(5); // 5 converted to temporary double, bound to parameter d
+    printVal(5); // 5 转换为临时 double，再拷贝到形参 d
+    printRef(5); // 5 转换为临时 double，并绑定到形参 d
     
     return 0;
 }</code></pre>
@@ -180,8 +180,8 @@ int main()
 <p data-tx-id="b52">下面的程序定义了一个类函数宏（function-like macro），可据此判断某个类型（或对象）是否属于拷贝开销小：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// Function-like macro that evaluates to true if the type (or object) is equal to or smaller than
-// the size of two memory addresses
+// 函数式宏：以下条件成立时求值为 true——类型（或对象）的大小不超过
+// 两个内存地址的大小
 #define isSmall(T) (sizeof(T) &lt;= 2 * sizeof(void*))
 
 struct S
@@ -193,7 +193,7 @@ struct S
 
 int main()
 {
-    std::cout &lt;&lt; std::boolalpha; // print true or false rather than 1 or 0
+    std::cout &lt;&lt; std::boolalpha; // 打印 true 或 false，而不是 1 或 0
     std::cout &lt;&lt; isSmall(int) &lt;&lt; '\n'; // true
 
     double d {};
@@ -214,7 +214,7 @@ int main()
 <p data-tx-id="b59">现代 C++ 中经常出现一个问题：当编写带有字符串形参的函数时，形参的类型应该用 <code>const std::string&amp;</code> 还是 <code>std::string_view</code>？</p>
 <p data-tx-id="b60">在大多数情况下，<code>std::string_view</code> 是更好的选择，因为它能高效地处理更广泛的实参类型。<code>std::string_view</code> 形参还允许调用方直接传入子串，而无需先将该子串拷贝成独立的字符串。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void doSomething(const std::string&amp;);
-void doSomething(std::string_view);   // prefer this in most cases</code></pre>
+void doSomething(std::string_view);   // 大多数情况下优先采用这种方式</code></pre>
 <p data-tx-id="b61">在少数情况下，使用 <code>const std::string&amp;</code> 形参可能更合适：</p>
 <ul>
 <li data-tx-id="b62">如果你使用的是 C++14 或更早版本，<code>std::string_view</code> 不可用。</li>
@@ -291,16 +291,16 @@ int main()
     std::string s{ "Hello, world" };
     std::string_view sv { s };
 
-    // Pass to `std::string_view` parameter
-    printSV(s);              // ok: inexpensive conversion from std::string to std::string_view
-    printSV(sv);             // ok: inexpensive copy of std::string_view
-    printSV("Hello, world"); // ok: inexpensive conversion of C-style string literal to std::string_view
+    // 传给 `std::string_view` 形参
+    printSV(s);              // 正确：从 std::string 到 std::string_view 的低开销转换
+    printSV(sv);             // 可以：拷贝 std::string_view 的开销很低
+    printSV("Hello, world"); // 没问题：C 风格字符串字面量到 std::string_view 的转换成本低
 
-    // pass to `const std::string&amp;` parameter
-    printS(s);              // ok: inexpensive bind to std::string argument
-    printS(sv);             // compile error: cannot implicit convert std::string_view to std::string
-    printS(static_cast&lt;std::string&gt;(sv)); // bad: expensive creation of std::string temporary
-    printS("Hello, world"); // bad: expensive creation of std::string temporary
+    // 传给 `const std::string&amp;` 形参
+    printS(s);              // 可以：绑定到 std::string 实参的开销很低
+    printS(sv);             // 编译错误：不能将 std::string_view 隐式转换为 std::string
+    printS(static_cast&lt;std::string&gt;(sv)); // 不好：创建临时 std::string 的开销很大
+    printS("Hello, world"); // 不好：创建临时 std::string 的开销很大
 
     return 0;
 }</code></pre>

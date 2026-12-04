@@ -93,15 +93,15 @@ int main()
 {
   std::array&lt;std::string_view, 4&gt; arr{ "apple", "banana", "walnut", "lemon" };
 
-  // Ask the user what to search for.
+  // 询问用户要搜索什么。
   std::cout &lt;&lt; "search for: ";
 
   std::string search{};
   std::cin &gt;&gt; search;
 
   auto found{ std::find_if(arr.begin(), arr.end(), [](std::string_view str) {
-    // Search for @search rather than "nut".
-    return str.find(search) != std::string_view::npos; // Error: search not accessible in this scope
+    // 搜索 @search，而不是 "nut"。
+    return str.find(search) != std::string_view::npos; // 错误：此作用域无法访问 search
   }) };
 
   if (found == arr.end())
@@ -145,7 +145,7 @@ int main()
   std::string search{};
   std::cin &gt;&gt; search;
 
-  // Capture @search                                vvvvvv
+  // 捕获 @search                                vvvvvv
   auto found{ std::find_if(arr.begin(), arr.end(), [search](std::string_view str) {
     return str.find(search) != std::string_view::npos;
   }) };
@@ -190,17 +190,17 @@ int main()
 {
   int ammo{ 10 };
 
-  // Define a lambda and store it in a variable called "shoot".
+  // 定义一个 lambda，并存入名为 "shoot" 的变量。
   auto shoot{
     [ammo]() {
-      // Illegal, ammo cannot be modified.
+      // 不合法，不能修改 ammo。
       --ammo;
 
       std::cout &lt;&lt; "Pew! " &lt;&lt; ammo &lt;&lt; " shot(s) left.\n";
     }
   };
 
-  // Call the lambda
+  // 调用 lambda
   shoot();
 
   std::cout &lt;&lt; ammo &lt;&lt; " shot(s) left\n";
@@ -217,8 +217,8 @@ int main()
   int ammo{ 10 };
 
   auto shoot{
-    [ammo]() mutable { // now mutable
-      // We're allowed to modify ammo now
+    [ammo]() mutable { // 现在为 mutable
+      // 现在允许修改 ammo
       --ammo;
 
       std::cout &lt;&lt; "Pew! " &lt;&lt; ammo &lt;&lt; " shot(s) left.\n";
@@ -254,9 +254,9 @@ int main()
   int ammo{ 10 };
 
   auto shoot{
-    // We don't need mutable anymore
-    [&amp;ammo]() { // &amp;ammo means ammo is captured by reference
-      // Changes to ammo will affect main's ammo
+    // 不再需要 mutable
+    [&amp;ammo]() { // &amp;ammo 表示按引用捕获 ammo
+      // 修改 ammo 会影响 main 中的 ammo
       --ammo;
 
       std::cout &lt;&lt; "Pew! " &lt;&lt; ammo &lt;&lt; " shot(s) left.\n";
@@ -294,12 +294,12 @@ int main()
   int comparisons{ 0 };
 
   std::sort(cars.begin(), cars.end(),
-    // Capture @comparisons by reference.
+    // 按引用捕获 @comparisons。
     [&amp;comparisons](const auto&amp; a, const auto&amp; b) {
-      // We captured comparisons by reference. We can modify it without "mutable".
+      // 按引用捕获 comparisons，无需 "mutable" 即可修改。
       ++comparisons;
 
-      // Sort the cars by their make.
+      // 按品牌对汽车排序。
       return a.make &lt; b.make;
   });
 
@@ -324,7 +324,7 @@ Volkswagen Golf
 int armor{ 100 };
 std::vector&lt;CEnemy&gt; enemies{};
 
-// Capture health and armor by value, and enemies by reference.
+// 按值捕获 health 和 armor，按引用捕获 enemies。
 [health, armor, &amp;enemies](){};</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b46" id="sec-7" style="clear: both">默认捕获（Default captures）</p>
 <p data-tx-id="b47">每次都要显式列出你想捕获的所有变量可能会很繁琐。如果你修改了 lambda，还可能会忘记添加或移除捕获的变量。幸运的是，我们可以借助编译器的帮助来自动生成需要捕获的变量列表。</p>
@@ -347,8 +347,8 @@ int main()
   std::cin &gt;&gt; width &gt;&gt; height;
 
   auto found{ std::find_if(areas.begin(), areas.end(),
-                           [=](int knownArea) { // will default capture width and height by value
-                             return width * height == knownArea; // because they're mentioned here
+                           [=](int knownArea) { // 默认按值捕获 width 和 height
+                             return width * height == knownArea; // 因为这里提到了它们
                            }) };
 
   if (found == areas.end())
@@ -367,25 +367,25 @@ int main()
 int armor{ 100 };
 std::vector&lt;CEnemy&gt; enemies{};
 
-// Capture health and armor by value, and enemies by reference.
+// 按值捕获 health 和 armor，按引用捕获 enemies。
 [health, armor, &amp;enemies](){};
 
-// Capture enemies by reference and everything else by value.
+// 按引用捕获 enemies，其余全部按值捕获。
 [=, &amp;enemies](){};
 
-// Capture armor by value and everything else by reference.
+// 按值捕获 armor，其余全部按引用捕获。
 [&amp;, armor](){};
 
-// Illegal, we already said we want to capture everything by reference.
+// 不合法，已经指定要按引用捕获所有内容。
 [&amp;, &amp;armor](){};
 
-// Illegal, we already said we want to capture everything by value.
+// 非法，已经指定所有内容按值捕获。
 [=, armor](){};
 
-// Illegal, armor appears twice.
+// 不合法，armor 出现了两次。
 [armor, &amp;health, &amp;armor](){};
 
-// Illegal, the default capture has to be the first element in the capture group.
+// 不合法，默认捕获必须是捕获列表中的第一个元素。
 [armor, &amp;](){};</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b52" id="sec-8" style="clear: both">在 lambda 捕获中定义新变量</p>
 <p data-tx-id="b53">有时我们想对某个变量稍作修改后再捕获，或者声明一个仅在 lambda 作用域内可见的新变量。我们可以通过在 lambda 捕获中直接定义一个变量（无需指定其类型）来实现这一点。</p>
@@ -403,11 +403,11 @@ int main()
   std::cout &lt;&lt; "Enter width and height: ";
   std::cin &gt;&gt; width &gt;&gt; height;
 
-  // We store areas, but the user entered width and height.
-  // We need to calculate the area before we can search for it.
+  // 我们保存面积，但用户输入的是宽度和高度。
+  // 必须先计算面积，才能查找它。
   auto found{ std::find_if(areas.begin(), areas.end(),
-                           // Declare a new variable that's visible only to the lambda.
-                           // The type of userArea is automatically deduced to int.
+                           // 声明一个仅对该 lambda 可见的新变量。
+                           // userArea 的类型自动推导为 int。
                            [userArea{ width * height }](int knownArea) {
                              return userArea == knownArea;
                            }) };
@@ -434,22 +434,22 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
-// returns a lambda
+// 返回 lambda
 auto makeWalrus(const std::string&amp; name)
 {
-  // Capture name by reference and return the lambda.
+  // 按引用捕获 name 并返回 lambda。
   return [&amp;]() {
-    std::cout &lt;&lt; "I am a walrus, my name is " &lt;&lt; name &lt;&lt; '\n'; // Undefined behavior
+    std::cout &lt;&lt; "I am a walrus, my name is " &lt;&lt; name &lt;&lt; '\n'; // 未定义行为
   };
 }
 
 int main()
 {
-  // Create a new walrus whose name is Roofus.
-  // sayName is the lambda returned by makeWalrus.
+  // 创建一只名为 Roofus 的新海象。
+  // sayName 是 makeWalrus 返回的 lambda。
   auto sayName{ makeWalrus("Roofus") };
 
-  // Call the lambda function that makeWalrus returned.
+  // 调用 makeWalrus 返回的 lambda 函数。
   sayName();
 
   return 0;
@@ -469,16 +469,16 @@ int main()
 {
   int i{ 0 };
 
-  // Create a new lambda named count
+  // 创建名为 count 的新 lambda
   auto count{ [i]() mutable {
     std::cout &lt;&lt; ++i &lt;&lt; '\n';
   } };
 
-  count(); // invoke count
+  count(); // 调用 count
 
-  auto otherCount{ count }; // create a copy of count
+  auto otherCount{ count }; // 创建 count 的副本
 
-  // invoke both count and the copy
+  // 调用 count 及其副本
   count();
   otherCount();
 
@@ -503,7 +503,7 @@ int main()
 {
     int i{ 0 };
 
-    // Increments and prints its local copy of @i.
+    // 递增并打印它持有的 @i 的局部副本。
     auto count{ [i]() mutable {
       std::cout &lt;&lt; ++i &lt;&lt; '\n';
     } };
@@ -535,14 +535,14 @@ int main()
 {
     int i{ 0 };
 
-    // Increments and prints its local copy of @i.
-    std::function count{ [i]() mutable { // lambda object stored in a std::function
+    // 递增并打印它持有的 @i 的局部副本。
+    std::function count{ [i]() mutable { // 存储在 std::function 中的 lambda 对象
       std::cout &lt;&lt; ++i &lt;&lt; '\n';
     } };
 
-    myInvoke(count); // doesn't create copy when called
-    myInvoke(count); // doesn't create copy when called
-    myInvoke(count); // doesn't create copy when called
+    myInvoke(count); // 调用时不创建副本
+    myInvoke(count); // 调用时不创建副本
+    myInvoke(count); // 调用时不创建副本
 
     return 0;
 }</code></pre>
@@ -554,7 +554,7 @@ int main()
 <p data-tx-id="b76">另一种解决方案是使用引用包装器（reference wrapper）。C++ 提供了一个非常方便的类型（位于 &lt;functional&gt; 头文件中），名为 <code>std::reference_wrapper</code>，它让我们能够像传递引用一样传递普通类型。为了更方便使用，可以通过 <code>std::ref()</code> 函数来创建 <code>std::reference_wrapper</code>。通过将我们的 lambda 包装在 <code>std::reference_wrapper</code> 中，每当有人尝试拷贝我们的 lambda 时，他们实际上拷贝的是 reference_wrapper（从而避免了对 lambda 本身的拷贝）。</p>
 <p data-tx-id="b77">以下是使用 <code>std::ref</code> 更新后的代码：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;functional&gt; // includes std::reference_wrapper and std::ref
+#include &lt;functional&gt; // 包含 std::reference_wrapper 和 std::ref
 
 void myInvoke(const std::function&lt;void()&gt;&amp; fn)
 {
@@ -565,14 +565,14 @@ int main()
 {
     int i{ 0 };
 
-    // Increments and prints its local copy of @i.
+    // 递增并打印它持有的 @i 的局部副本。
     auto count{ [i]() mutable {
       std::cout &lt;&lt; ++i &lt;&lt; '\n';
     } };
 
-    // std::ref(count) ensures count is treated like a reference
-    // thus, anything that tries to copy count will actually copy the reference
-    // ensuring that only one count exists
+    // std::ref(count) 确保将 count 视为引用
+    // 因此，任何试图拷贝 count 的操作实际都会拷贝引用
+    // 确保只存在一个 count
     myInvoke(std::ref(count));
     myInvoke(std::ref(count));
     myInvoke(std::ref(count));
@@ -617,7 +617,7 @@ int main()
   static const int h{ getValue() }; 
 
   [](){
-    // Try to use the variables without explicitly capturing them.
+    // 尝试在不显式捕获的情况下使用这些变量。
     a;
     b;
     c;
@@ -793,7 +793,7 @@ Nice! You found all numbers, good job!
 </ul>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto found{ std::find(/* ... */) };
 
-// Make sure the element was found
+// 确保找到了元素
 
 myVector.erase(found);</code></pre>
 <ul>
@@ -819,8 +819,8 @@ namespace config
     constexpr int multiplierMax{ 6 };
 }
 
-// Generates @count numbers starting at @start*@start and multiplies
-// every square number by @multiplier.
+// 从 @start*@start 开始生成 @count 个数，
+// 并将每个平方数乘以 @multiplier。
 Numbers generateNumbers(int start, int count, int multiplier)
 {
     Numbers numbers(static_cast&lt;std::size_t&gt;(count));
@@ -834,7 +834,7 @@ Numbers generateNumbers(int start, int count, int multiplier)
     return numbers;
 }
 
-// Asks the user to input starting number, then generates array of numbers
+// 要求用户输入起始数，然后生成数字数组
 Numbers setupGame()
 {
     int start{};
@@ -854,7 +854,7 @@ Numbers setupGame()
     return generateNumbers(start, count, multiplier);
 }
 
-// Returns the user's guess
+// 返回用户的猜测
 int getUserGuess()
 {
     int guess{};
@@ -865,8 +865,8 @@ int getUserGuess()
     return guess;
 }
 
-// Searches for the value @guess in @numbers and removes it.
-// Returns true if the value was found. False otherwise.
+// 在 @numbers 中查找并移除值 @guess。
+// 找到该值时返回 true，否则返回 false。
 bool findAndRemove(Numbers&amp; numbers, int guess)
 {
     auto found{ std::find(numbers.begin(), numbers.end(), guess) };
@@ -878,7 +878,7 @@ bool findAndRemove(Numbers&amp; numbers, int guess)
     return true;
 }
 
-// Finds the value in @numbers that is closest to @guess.
+// 在 @numbers 中查找最接近 @guess 的值。
 int findClosestNumber(const Numbers&amp; numbers, int guess)
 {
     return *std::min_element(numbers.begin(), numbers.end(),
@@ -889,7 +889,7 @@ int findClosestNumber(const Numbers&amp; numbers, int guess)
 }
 
 
-// Called when the user guesses a number correctly.
+// 用户猜对数字时调用。
 void printSuccess(const Numbers&amp; numbers)
 {
     std::cout &lt;&lt; "Nice! ";
@@ -904,7 +904,7 @@ void printSuccess(const Numbers&amp; numbers)
     }
 }
 
-// Called when the user guesses a number that is not in the numbers.
+// 用户猜测的数字不在 numbers 中时调用。
 void printFailure(const Numbers&amp; numbers, int guess)
 {
     int closest{ findClosestNumber(numbers, guess) };

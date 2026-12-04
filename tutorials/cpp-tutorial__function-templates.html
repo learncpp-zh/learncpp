@@ -57,7 +57,7 @@
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int max(int x, int y)
 {
     return (x &lt; y) ? y : x;
-    // Note: we use &lt; instead of &gt; because std::max uses &lt;
+    // 注意：使用 &lt; 而非 &gt;，因为 std::max 使用 &lt;
 }</code></pre>
 <p data-tx-id="b2">虽然调用方可以向函数传入不同的值，但参数类型是固定的，因此调用方只能传入 <code>int</code> 值。这意味着该函数实际上只适合整数（以及可以提升为 <code>int</code> 的类型）。</p>
 <p data-tx-id="b3">如果以后想找出两个 <code>double</code> 值中的较大值呢？由于 C++ 要求我们指定所有函数参数的类型，解决方法是创建一个参数类型为 <code>double</code> 的重载版本 <code>max</code>：</p>
@@ -109,14 +109,14 @@
 <p data-tx-id="b35">注意这个函数中使用了三次 <code>int</code> 类型：参数 <code>x</code> 一次，参数 <code>y</code> 一次，函数返回类型一次。</p>
 <p data-tx-id="b36">创建 <code>max()</code> 函数模板时，我们要做两件事。首先，用类型模板参数替换希望稍后指定的所有实际类型。这里由于只有一个需要替换的类型（<code>int</code>），所以只需要一个类型模板参数（命名为 <code>T</code>）：</p>
 <p data-tx-id="b37">下面的新函数只使用一个模板类型：原先使用实际类型 <code>int</code> 的位置，都改用了类型模板参数 <code>T</code>：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">T max(T x, T y) // won't compile because we haven't defined T
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">T max(T x, T y) // 无法编译，因为尚未定义 T
 {
     return (x &lt; y) ? y : x;
 }</code></pre>
 <p data-tx-id="b38">这是一个好的开始——但代码无法编译，因为编译器不知道 <code>T</code> 是什么！而且这仍然是一个普通函数，不是函数模板。</p>
 <p data-tx-id="b39">其次，要告诉编译器这是一个模板，而 <code>T</code> 是可代表任意类型的类型模板参数。这两件事都通过<strong>模板参数声明（template parameter declaration）</strong>完成，它定义了随后将使用的模板参数。模板参数声明的作用域严格限制在紧随其后的函数模板（或类模板）内。因此，每个函数模板或类模板都需要自己的模板参数声明。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt; // this is the template parameter declaration defining T as a type template parameter
-T max(T x, T y) // this is the function template definition for max&lt;T&gt;
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt; // 这是将 T 定义为类型模板形参的模板形参声明
+T max(T x, T y) // 这是 max&lt;T&gt; 的函数模板定义
 {
     return (x &lt; y) ? y : x;
 }</code></pre>
@@ -148,7 +148,7 @@ T max(T x, T y)
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b55">进阶阅读</p>
 <p data-tx-id="b56">例如，标准库中有一个 <code>std::max()</code> 重载，声明如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt; class T, class Compare &gt;
-const T&amp; max( const T&amp; a, const T&amp; b, Compare comp ); // ignore the &amp; for now, we'll cover these in a future lesson</code></pre>
+const T&amp; max( const T&amp; a, const T&amp; b, Compare comp ); // 暂时忽略 &amp;，后续课程会介绍</code></pre>
 <p data-tx-id="b57"><code>a</code> 和 <code>b</code> 的类型都是 <code>T</code>，这表明我们不关心 <code>a</code> 和 <code>b</code> 的具体类型，它们可以是任意类型。而 <code>comp</code> 的类型名是 <code>Compare</code>，这表明 <code>comp</code> 的类型必须满足 <code>Compare</code> 所规定的要求，尽管这里没有说明具体是什么要求。</p>
 <p data-tx-id="b58">实例化函数模板时，编译器会用模板实参替换模板参数，然后编译生成的实例化函数。函数是否能够编译取决于各类型的对象在函数中如何使用。因此，给定模板参数的要求实际上是隐式定义的。</p>
 <p data-tx-id="b59">由于从对象的使用方式推断类型要求可能很困难，这时查阅应当明确列出要求的技术文档就很有帮助。例如，如果想知道 <code>Compare</code> 的要求，可以查阅 <code>std::max</code> 的文档（如 <a href="https://en.cppreference.com/w/cpp/algorithm/max">https://en.cppreference.com/w/cpp/algorithm/max</a>），其中应列出这些要求。</p></div>

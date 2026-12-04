@@ -91,7 +91,7 @@
 
 int main()
 {
-    std::cout &lt;&lt; std::boolalpha; // print bool as true or false rather than 1 or 0
+    std::cout &lt;&lt; std::boolalpha; // 将 bool 打印为 true 或 false，而不是 1 或 0
     std::cout &lt;&lt; "float: " &lt;&lt; std::numeric_limits&lt;float&gt;::is_iec559 &lt;&lt; '\n';
     std::cout &lt;&lt; "double: " &lt;&lt; std::numeric_limits&lt;double&gt;::is_iec559 &lt;&lt; '\n';
     std::cout &lt;&lt; "long double: " &lt;&lt; std::numeric_limits&lt;long double&gt;::is_iec559 &lt;&lt; '\n';
@@ -114,12 +114,12 @@ int main()
 double d;
 long double ld;</code></pre>
 <p data-tx-id="b29">使用浮点字面量时，始终至少包含一位小数，即使小数是 0。这有助于编译器理解这个数字是浮点数而不是整数。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int a { 5 };      // 5 means integer
-double b { 5.0 }; // 5.0 is a floating point literal (no suffix means double type by default)
-float c { 5.0f }; // 5.0 is a floating point literal, f suffix means float type
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int a { 5 };      // 5 表示整数
+double b { 5.0 }; // 5.0 是浮点字面量（没有后缀，默认类型为 double）
+float c { 5.0f }; // 5.0 是浮点字面量，f 后缀表示 float 类型
 
-int d { 0 };      // 0 is an integer
-double e { 0.0 }; // 0.0 is a double</code></pre>
+int d { 0 };      // 0 是整数
+double e { 0.0 }; // 0.0 是 double</code></pre>
 <p data-tx-id="b30">注意，浮点字面量默认属于 double 类型。后缀 <code>f</code> 用于表示 float 类型的字面量。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b31">最佳实践（Best practice）</p>
@@ -211,14 +211,14 @@ int main()
 <p data-tx-id="b71">注意，每个结果都只有 6 位有效数字。</p>
 <p data-tx-id="b72">还要注意，在某些情况下 std::cout 会切换为以科学计数法输出数字。根据编译器不同，指数通常会填充到最小位数。不必担心，9.87654e+006 与 9.87654e6 相同，只是填充了一些 0。显示的指数最小位数由编译器决定：Visual Studio 使用 3 位，其他一些编译器按照 C99 标准使用 2 位。</p>
 <p data-tx-id="b73">我们可以使用名为 <code>std::setprecision()</code> 的 <code>output manipulator</code> 函数覆盖 std::cout 显示的默认精度。<strong>输出操纵器（Output manipulator）</strong>改变数据的输出方式，定义在 <em>iomanip</em> 头文件中。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // for output manipulator std::setprecision()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // 用于输出操纵器 std::setprecision()
 #include &lt;iostream&gt;
 
 int main()
 {
-    std::cout &lt;&lt; std::setprecision(17); // show 17 digits of precision
-    std::cout &lt;&lt; 3.33333333333333333333333333333333333333f &lt;&lt;'\n'; // f suffix means float
-    std::cout &lt;&lt; 3.33333333333333333333333333333333333333 &lt;&lt; '\n'; // no suffix means double
+    std::cout &lt;&lt; std::setprecision(17); // 显示 17 位精度
+    std::cout &lt;&lt; 3.33333333333333333333333333333333333333f &lt;&lt;'\n'; // f 后缀表示 float
+    std::cout &lt;&lt; 3.33333333333333333333333333333333333333 &lt;&lt; '\n'; // 无后缀表示 double
 
     return 0;
 }</code></pre>
@@ -232,13 +232,13 @@ int main()
 <p data-tx-id="b77">输出操纵器和输入操纵器具有持续性：一旦设置，它们会保持设置状态。</p>
 <p data-tx-id="b78">唯一的例外是 <code>std::setw</code>。某些 IO 操作会重置 <code>std::setw</code>，因此每次需要时都应使用 <code>std::setw</code>。</p></div>
 <p data-tx-id="b79">精度问题不仅影响小数，也影响任何有效数字过多的数字。让我们看一个大数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // for std::setprecision()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // 用于 std::setprecision()
 #include &lt;iostream&gt;
 
 int main()
 {
-    float f { 123456789.0f }; // f has 10 significant digits
-    std::cout &lt;&lt; std::setprecision(9); // to show 9 digits in f
+    float f { 123456789.0f }; // f 有 10 位有效数字
+    std::cout &lt;&lt; std::setprecision(9); // 在 f 中显示 9 位数字
     std::cout &lt;&lt; f &lt;&lt; '\n';
 
     return 0;
@@ -254,13 +254,13 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b85" id="sec-6" style="clear: both">舍入误差使浮点比较变得棘手</p>
 <p data-tx-id="b86">浮点数之所以难以处理，是因为二进制（数据的存储方式）和十进制（我们的思维方式）之间存在不明显的差异。考虑分数 1/10。在十进制中，它很容易表示为 0.1，我们习惯于认为 0.1 是一个容易表示、只有 1 位有效数字的数。但在二进制中，十进制值 0.1 由无限序列 0.00011001100110011……表示。因此，将 0.1 赋给浮点数时会遇到精度问题。</p>
 <p data-tx-id="b87">你可以在下面的程序中看到这种影响：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // for std::setprecision()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // 用于 std::setprecision()
 #include &lt;iostream&gt;
 
 int main()
 {
     double d{0.1};
-    std::cout &lt;&lt; d &lt;&lt; '\n'; // use default cout precision of 6
+    std::cout &lt;&lt; d &lt;&lt; '\n'; // 使用 cout 默认的 6 位精度
     std::cout &lt;&lt; std::setprecision(17);
     std::cout &lt;&lt; d &lt;&lt; '\n';
 
@@ -273,7 +273,7 @@ int main()
 <p data-tx-id="b89">第一行中，<code>std::cout</code> 按预期打印 0.1。</p>
 <p data-tx-id="b90">在最后一行，我们让 <code>std::cout</code> 显示 17 位精度，可以看到 <code>d</code> 实际上<em>并不完全</em>是 0.1！这是因为 double 由于内存有限，不得不截断近似值。结果是一个精确到 16 位有效数字（double 类型所保证的精度）的数字，但它并<em>不完全</em>等于 0.1。根据截断发生的位置，舍入误差可能使数字稍小或稍大。</p>
 <p data-tx-id="b91">舍入误差可能产生意外后果：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // for std::setprecision()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // 用于 std::setprecision()
 #include &lt;iostream&gt;
 
 int main()
@@ -283,7 +283,7 @@ int main()
     double d1{ 1.0 };
     std::cout &lt;&lt; d1 &lt;&lt; '\n';
 	
-    double d2{ 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 }; // should equal 1.0
+    double d2{ 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 }; // 应等于 1.0
     std::cout &lt;&lt; d2 &lt;&lt; '\n';
 
     return 0;
@@ -315,19 +315,19 @@ int main()
 {
     double zero { 0.0 };
     
-    double posinf { 5.0 / zero }; // positive infinity
+    double posinf { 5.0 / zero }; // 正无穷
     std::cout &lt;&lt; posinf &lt;&lt; '\n';
 
-    double neginf { -5.0 / zero }; // negative infinity
+    double neginf { -5.0 / zero }; // 负无穷
     std::cout &lt;&lt; neginf &lt;&lt; '\n';
 
-    double z1 { 0.0 / posinf }; // positive zero
+    double z1 { 0.0 / posinf }; // 正零
     std::cout &lt;&lt; z1 &lt;&lt; '\n';
 
-    double z2 { -0.0 / posinf }; // negative zero
+    double z2 { -0.0 / posinf }; // 负零
     std::cout &lt;&lt; z2 &lt;&lt; '\n';
 
-    double nan { zero / zero }; // not a number (mathematically invalid)
+    double nan { zero / zero }; // 非数（数学上无效）
     std::cout &lt;&lt; nan &lt;&lt; '\n';
 
     return 0;

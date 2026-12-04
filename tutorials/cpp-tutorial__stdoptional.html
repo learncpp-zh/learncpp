@@ -67,11 +67,11 @@
 <p data-tx-id="b6">作为后者的示例，下面的 <code>reciprocal()</code> 函数在用户为 <code>x</code> 传入语义无效的实参时返回 <code>0.0</code>（正常情况下绝不会出现该结果）：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// The reciprocal of x is 1/x, returns 0.0 if x=0
+// x 的倒数为 1/x，如果 x=0 则返回 0.0
 double reciprocal(double x)
 {
-    if (x == 0.0) // if x is semantically invalid
-       return 0.0; // return 0.0 as a sentinel to indicate an error occurred
+    if (x == 0.0) // 如果 x 在语义上无效
+       return 0.0; // 返回 0.0 作为哨兵值，表示发生错误
 
     return 1.0 / x;
 }
@@ -103,9 +103,9 @@ int main()
 <p data-tx-id="b11">考虑上面我们的 <code>doIntDivision()</code> 函数。如果用户为 <code>y</code> 传入 <code>0</code>，它能返回什么值呢？我们不能用 <code>0</code>，因为 <code>0</code> 除以任何数都会产生合法结果 <code>0</code>。事实上，没有任何一个值是不会自然出现的。</p>
 <p data-tx-id="b12">那么我们该怎么办呢？</p>
 <p data-tx-id="b13">第一种办法：我们可以挑选一个（希望）不常见的返回值作为哨兵，并用它来表示错误：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;limits&gt; // for std::numeric_limits
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;limits&gt; // 用于 std::numeric_limits
 
-// returns std::numeric_limits&lt;int&gt;::lowest() on failure
+// 失败时返回 std::numeric_limits&lt;int&gt;::lowest()
 int doIntDivision(int x, int y)
 {
     if (y == 0)
@@ -126,21 +126,21 @@ int doIntDivision(int x, int y)
 <p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-0" style="clear: both">返回 <code>std::optional</code></p>
 <p data-tx-id="b23">C++17 引入了 <code>std::optional</code>，这是一个用于实现可选值的类模板类型。也就是说，一个 <code>std::optional&lt;T&gt;</code> 要么包含一个类型 <code>T</code> 的值，要么不包含任何值。我们可以用它来实现上面的第三种方案：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;optional&gt; // for std::optional (C++17)
+#include &lt;optional&gt; // 用于 std::optional（C++17）
 
-// Our function now optionally returns an int value
+// 函数现在可选择返回一个 int 值
 std::optional&lt;int&gt; doIntDivision(int x, int y)
 {
     if (y == 0)
-        return {}; // or return std::nullopt
+        return {}; // 或者返回 std::nullopt
     return x / y;
 }
 
 int main()
 {
     std::optional&lt;int&gt; result1 { doIntDivision(20, 5) };
-    if (result1) // if the function returned a value
-        std::cout &lt;&lt; "Result 1: " &lt;&lt; *result1 &lt;&lt; '\n'; // get the value
+    if (result1) // 如果函数返回了值
+        std::cout &lt;&lt; "Result 1: " &lt;&lt; *result1 &lt;&lt; '\n'; // 获取值
     else
         std::cout &lt;&lt; "Result 1: failed\n";
 
@@ -158,16 +158,16 @@ int main()
 Result 2: failed
 </pre>
 <p data-tx-id="b25">使用 <code>std::optional</code> 非常简单。我们既可以构造带值的 <code>std::optional&lt;T&gt;</code>，也可以构造不带值的：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::optional&lt;int&gt; o1 { 5 };            // initialize with a value
-std::optional&lt;int&gt; o2 {};               // initialize with no value
-std::optional&lt;int&gt; o3 { std::nullopt }; // initialize with no value</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::optional&lt;int&gt; o1 { 5 };            // 用一个值初始化
+std::optional&lt;int&gt; o2 {};               // 初始化为无值状态
+std::optional&lt;int&gt; o3 { std::nullopt }; // 初始化为无值状态</code></pre>
 <p data-tx-id="b26">要检查 <code>std::optional</code> 是否包含值，可以使用以下方式之一：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (o1.has_value()) // call has_value() to check if o1 has a value
-if (o2)             // use implicit conversion to bool to check if o2 has a value</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (o1.has_value()) // 调用 has_value() 检查 o1 是否有值
+if (o2)             // 利用到 bool 的隐式转换检查 o2 是否有值</code></pre>
 <p data-tx-id="b27">要从 <code>std::optional</code> 中获取值，可以使用以下方式之一：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; *o1;             // dereference to get value stored in o1 (undefined behavior if o1 does not have a value)
-std::cout &lt;&lt; o2.value();      // call value() to get value stored in o2 (throws std::bad_optional_access exception if o2 does not have a value)
-std::cout &lt;&lt; o3.value_or(42); // call value_or() to get value stored in o3 (or value `42` if o3 doesn't have a value)</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; *o1;             // 解引用以获取 o1 中存储的值，若 o1 没有值则为未定义行为
+std::cout &lt;&lt; o2.value();      // 调用 value() 获取 o2 中存储的值（若 o2 无值，则抛出 std::bad_optional_access 异常）
+std::cout &lt;&lt; o3.value_or(42); // 调用 value_or() 获取 o3 中的值（若 o3 没有值则得到 `42`）</code></pre>
 <p data-tx-id="b28">注意，<code>std::optional</code> 的使用语法与指针几乎完全一致：</p>
 <div class="cpp-table-wrapper">
 <table class="cpp-table">
@@ -240,10 +240,10 @@ void printIDNumber(const int *id=nullptr)
 
 int main()
 {
-    printIDNumber(); // we don't know the user's ID yet
+    printIDNumber(); // 尚不知道用户的 ID
 
     int userid { 34 };
-    printIDNumber(&amp;userid); // we know the user's ID now
+    printIDNumber(&amp;userid); // 现在知道用户的 ID 了
 
     return 0;
 }</code></pre>
@@ -261,12 +261,12 @@ void printIDNumber(std::optional&lt;const int&gt; id = std::nullopt)
 
 int main()
 {
-    printIDNumber(); // we don't know the user's ID yet
+    printIDNumber(); // 尚不知道用户的 ID
 
     int userid { 34 };
-    printIDNumber(userid); // we know the user's ID now
+    printIDNumber(userid); // 现在知道用户的 ID 了
 
-    printIDNumber(62); // we can also pass an rvalue
+    printIDNumber(62); // 也可以传入右值
     
     return 0;
 }</code></pre>
@@ -280,14 +280,14 @@ int main()
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b71">进阶阅读</p>
 <p data-tx-id="b72">尽管 <code>std::optional</code> 不直接支持引用，但你可以使用 <code>std::reference_wrapper</code>（我们在 <a href="cpp-tutorial__arrays-of-references-via-stdreference_wrapper.html">17.5 -- 通过 std::reference_wrapper 实现引用数组</a> 一课中介绍）来模拟引用。下面看看使用 <code>std::string</code> 类型的 id 和 <code>std::reference_wrapper</code> 改写上述程序是什么样子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;  // for std::reference_wrapper
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;  // 用于 std::reference_wrapper
 #include &lt;iostream&gt;
 #include &lt;optional&gt;
 #include &lt;string&gt;
 
 struct Employee
 {
-    std::string name{}; // expensive to copy
+    std::string name{}; // 拷贝开销大
     int id;
 };
 
@@ -301,10 +301,10 @@ void printEmployeeID(std::optional&lt;std::reference_wrapper&lt;Employee&gt;&gt;
 
 int main()
 {
-    printEmployeeID(); // we don't know the Employee yet
+    printEmployeeID(); // 尚不知道 Employee 是谁
 
     Employee e { "James", 34 };
-    printEmployeeID(e); // we know the Employee's ID now
+    printEmployeeID(e); // 现在知道 Employee 的 ID 了
 
     return 0;
 }</code></pre>
@@ -314,7 +314,7 @@ int main()
 
 struct Employee
 {
-    std::string name{}; // expensive to copy
+    std::string name{}; // 拷贝开销大
     int id;
 };
 
@@ -328,10 +328,10 @@ void printEmployeeID(const Employee* e=nullptr)
 
 int main()
 {
-    printEmployeeID(); // we don't know the Employee yet
+    printEmployeeID(); // 尚不知道 Employee 是谁
 
     Employee e { "James", 34 };
-    printEmployeeID(&amp;e); // we know the Employee's ID now
+    printEmployeeID(&amp;e); // 现在知道 Employee 的 ID 了
 
     return 0;
 }</code></pre>
@@ -343,7 +343,7 @@ int main()
 
 struct Employee
 {
-    std::string name{}; // expensive to copy
+    std::string name{}; // 拷贝开销大
     int id;
 };
 
@@ -359,12 +359,12 @@ void printEmployeeID(const Employee&amp; e)
 
 int main()
 {
-    printEmployeeID(); // we don't know the Employee yet
+    printEmployeeID(); // 尚不知道 Employee 是谁
 
     Employee e { "James", 34 };
-    printEmployeeID(e); // we know the Employee's ID now
+    printEmployeeID(e); // 现在知道 Employee 的 ID 了
 
-    printEmployeeID( { "Dave", 62 } ); // we can even pass rvalues
+    printEmployeeID( { "Dave", 62 } ); // 甚至可以传入右值
 
     return 0;
 }</code></pre>

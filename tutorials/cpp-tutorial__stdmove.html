@@ -60,9 +60,9 @@
 template &lt;typename T&gt;
 void mySwapCopy(T&amp; a, T&amp; b) 
 { 
-	T tmp { a }; // invokes copy constructor
-	a = b; // invokes copy assignment
-	b = tmp; // invokes copy assignment
+	T tmp { a }; // 调用拷贝构造函数
+	a = b; // 调用拷贝赋值
+	b = tmp; // 调用拷贝赋值
 }
 
 int main()
@@ -94,14 +94,14 @@ y: abc
 <p data-tx-id="b8">下面是与上面相同的程序，但使用了一个 mySwapMove() 函数，该函数利用 std::move 将我们的 左值 转换为 右值，从而得以调用移动语义：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
-#include &lt;utility&gt; // for std::move
+#include &lt;utility&gt; // 用于 std::move
 
 template &lt;typename T&gt;
 void mySwapMove(T&amp; a, T&amp; b) 
 { 
-	T tmp { std::move(a) }; // invokes move constructor
-	a = std::move(b); // invokes move assignment
-	b = std::move(tmp); // invokes move assignment
+	T tmp { std::move(a) }; // 调用移动构造函数
+	a = std::move(b); // 调用移动赋值
+	b = std::move(tmp); // 调用移动赋值
 }
 
 int main()
@@ -132,27 +132,27 @@ y: abc
 <p data-tx-id="b14">在下面的程序中，我们首先使用拷贝语义向 vector 添加一个元素，然后使用移动语义向 vector 添加一个元素。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
-#include &lt;utility&gt; // for std::move
+#include &lt;utility&gt; // 用于 std::move
 #include &lt;vector&gt;
 
 int main()
 {
 	std::vector&lt;std::string&gt; v;
 
-	// We use std::string because it is movable (std::string_view is not)
+	// 使用 std::string，因为它支持移动（std::string_view 不支持）
 	std::string str { "Knock" };
 
 	std::cout &lt;&lt; "Copying str\n";
-	v.push_back(str); // calls l-value version of push_back, which copies str into the array element
+	v.push_back(str); // 调用 push_back 的左值版本，将 str 拷贝到数组元素中
 	
 	std::cout &lt;&lt; "str: " &lt;&lt; str &lt;&lt; '\n';
 	std::cout &lt;&lt; "vector: " &lt;&lt; v[0] &lt;&lt; '\n';
 
 	std::cout &lt;&lt; "\nMoving str\n";
 
-	v.push_back(std::move(str)); // calls r-value version of push_back, which moves str into the array element
+	v.push_back(std::move(str)); // 调用 push_back 的右值版本，将 str 移动到数组元素中
 	
-	std::cout &lt;&lt; "str: " &lt;&lt; str &lt;&lt; '\n'; // The result of this is indeterminate
+	std::cout &lt;&lt; "str: " &lt;&lt; str &lt;&lt; '\n'; // 结果是不确定的
 	std::cout &lt;&lt; "vector:" &lt;&lt; v[0] &lt;&lt; ' ' &lt;&lt; v[1] &lt;&lt; '\n';
 
 	return 0;

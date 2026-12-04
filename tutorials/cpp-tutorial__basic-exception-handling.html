@@ -59,11 +59,11 @@
 <p data-tx-id="b4">在 C++ 中，<strong>throw 语句</strong> 用于表示发生了异常或错误情况，可以想象成扔出犯规旗。发出异常已发生的信号也通常称为<strong>引发（raising）</strong> 异常。</p>
 <p data-tx-id="b5">使用 throw 语句时，只需写 throw 关键字，后跟一个你希望用于表示错误发生的任意数据类型的值。该值通常是错误码、问题描述或自定义异常类。</p>
 <p data-tx-id="b6">下面是一些例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">throw -1; // throw a literal integer value
-throw ENUM_INVALID_INDEX; // throw an enum value
-throw "Can not take square root of negative number"; // throw a literal C-style (const char*) string
-throw dX; // throw a double variable that was previously defined
-throw MyException("Fatal Error"); // Throw an object of class MyException</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">throw -1; // 抛出整数字面量值
+throw ENUM_INVALID_INDEX; // 抛出枚举值
+throw "Can not take square root of negative number"; // 抛出一个 C 风格字符串字面量（const char*）
+throw dX; // 抛出之前定义的 double 变量
+throw MyException("Fatal Error"); // 抛出 MyException 类的对象</code></pre>
 <p data-tx-id="b7">这些语句都发出信号，表示发生了某种需要处理的问题。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-1" style="clear: both">查找异常</p>
 <p data-tx-id="b9">抛出异常只是异常处理过程的一部分。回到美式橄榄球的比喻：裁判扔出犯规旗后会怎样？球员注意到犯规并停止比赛，比赛的正常流程被打断。</p>
@@ -71,8 +71,8 @@ throw MyException("Fatal Error"); // Throw an object of class MyException</code>
 <p data-tx-id="b11">下面是 try 代码块的一个例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">try
 {
-    // Statements that may throw exceptions you want to handle go here
-    throw -1; // here's a trivial throw statement
+    // 可能抛出你希望处理的异常的语句放在这里
+    throw -1; // 下面是一条简单的 throw 语句
 }</code></pre>
 <p data-tx-id="b12">注意，try 代码块不定义我们要如何处理异常。它只是告诉程序：“如果这个 try 代码块中的任何语句抛出异常，就捕获它！”</p>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-2" style="clear: both">处理异常</p>
@@ -81,16 +81,16 @@ throw MyException("Fatal Error"); // Throw an object of class MyException</code>
 <p data-tx-id="b16">下面是一个捕获整数异常的 catch 代码块：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">catch (int x)
 {
-    // Handle an exception of type int here
+    // 在此处理 int 类型的异常
     std::cerr &lt;&lt; "We caught an int exception with value" &lt;&lt; x &lt;&lt; '\n';
 }</code></pre>
 <p data-tx-id="b17">try 代码块和 catch 代码块协同工作：try 代码块检测其中语句抛出的异常，并将其转交给类型匹配的 catch 代码块处理。try 代码块后面必须紧跟至少一个 catch 代码块，但也可以依次列出多个 catch 代码块。</p>
 <p data-tx-id="b18">一旦异常被 try 代码块捕获并转交给匹配的 catch 代码块处理，该异常就被视为已处理。匹配的 catch 代码块执行后，程序从最后一个 catch 代码块后的第一条语句开始恢复正常执行。</p>
 <p data-tx-id="b19">catch 参数的工作方式与函数参数相同，在其后的 catch 代码块内可用。基础类型的异常可以按值捕获，但非基础类型的异常应按 const 引用捕获，以避免不必要的复制，并在某些情况下防止对象切片。</p>
 <p data-tx-id="b20">与函数一样，如果 catch 代码块中不使用参数，可以省略变量名：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">catch (double) // note: no variable name since we don't use it in the catch block below
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">catch (double) // 注意：没有变量名，因为下面的 catch 块中不会使用它
 {
-    // Handle exception of type double here
+    // 在此处理 double 类型的异常
     std::cerr &lt;&lt; "We caught an exception of type double\n";
 }</code></pre>
 <p data-tx-id="b21">这有助于避免编译器对未使用变量发出警告。</p>
@@ -104,26 +104,26 @@ int main()
 {
     try
     {
-        // Statements that may throw exceptions you want to handle go here
-        throw -1; // here's a trivial example
+        // 可能抛出你希望处理的异常的语句放在这里
+        throw -1; // 下面是一个简单示例
     }
-    catch (double) // no variable name since we don't use the exception itself in the catch block below
+    catch (double) // 不指定变量名，因为下面的 catch 代码块不使用异常本身
     {
-        // Any exceptions of type double thrown within the above try block get sent here
+        // 上方 try 块中抛出的所有 double 类型异常都会转到这里
         std::cerr &lt;&lt; "We caught an exception of type double\n";
     }
     catch (int x)
     {
-        // Any exceptions of type int thrown within the above try block get sent here
+        // 上述 try 块中抛出的任何 int 类型异常都会被传到这里
         std::cerr &lt;&lt; "We caught an int exception with value: " &lt;&lt; x &lt;&lt; '\n';
     }
-    catch (const std::string&amp;) // catch classes by const reference
+    catch (const std::string&amp;) // 按 const 引用捕获类对象
     {
-        // Any exceptions of type std::string thrown within the above try block get sent here
+        // 上述 try 代码块中抛出的所有 std::string 类型异常都会转到这里
         std::cerr &lt;&lt; "We caught an exception of type std::string\n";
     }
 
-    // Execution continues here after the exception has been handled by any of the above catch blocks
+    // 上述任意 catch 块处理异常后，从这里继续执行
     std::cout &lt;&lt; "Continuing on our merry way\n";
 
     return 0;
@@ -148,10 +148,10 @@ int main()
 {
     try
     {
-        throw 4.5; // throw exception of type double
+        throw 4.5; // 抛出 double 类型的异常
         std::cout &lt;&lt; "This never prints\n";
     }
-    catch (double x) // handle exception of type double
+    catch (double x) // 处理 double 类型的异常
     {
         std::cerr &lt;&lt; "We caught a double of value: " &lt;&lt; x &lt;&lt; '\n';
     }
@@ -165,7 +165,7 @@ int main()
 <p data-tx-id="b38">注意，“This never prints” 永远不会打印，因为异常导致执行路径立即跳转到处理 double 的异常处理程序。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-6" style="clear: both">更贴近实际的例子</p>
 <p data-tx-id="b40">让我们看一个不那么偏理论的例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // for sqrt() function
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // 用于 sqrt() 函数
 #include &lt;iostream&gt;
 
 int main()
@@ -174,16 +174,16 @@ int main()
     double x {};
     std::cin &gt;&gt; x;
 
-    try // Look for exceptions that occur within try block and route to attached catch block(s)
+    try // 查找 try 代码块中的异常，并转交给关联的 catch 代码块
     {
-        // If the user entered a negative number, this is an error condition
+        // 如果用户输入负数，则属于错误情况
         if (x &lt; 0.0)
-            throw "Can not take sqrt of negative number"; // throw exception of type const char*
+            throw "Can not take sqrt of negative number"; // 抛出 const char* 类型的异常
 
-        // Otherwise, print the answer
+        // 否则，打印答案
         std::cout &lt;&lt; "The sqrt of " &lt;&lt; x &lt;&lt; " is " &lt;&lt; std::sqrt(x) &lt;&lt; '\n';
     }
-    catch (const char* exception) // catch exceptions of type const char*
+    catch (const char* exception) // 捕获 const char* 类型的异常
     {
         std::cerr &lt;&lt; "Error: " &lt;&lt; exception &lt;&lt; '\n';
     }

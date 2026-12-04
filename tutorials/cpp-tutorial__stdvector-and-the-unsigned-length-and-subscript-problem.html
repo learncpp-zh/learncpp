@@ -77,8 +77,8 @@ int main()
 {
     int s { 5 };
     
-    [[maybe_unused]] unsigned int u { s }; // compile error: list initialization disallows narrowing conversion
-    foo(s);                                // possible warning: copy initialization allows narrowing conversion
+    [[maybe_unused]] unsigned int u { s }; // 编译错误：列表初始化不允许窄化转换
+    foo(s);                                // 可能的警告：拷贝初始化允许窄化转换
 
     return 0;
 }</code></pre>
@@ -92,9 +92,9 @@ void foo(unsigned int)
 
 int main()
 {
-    constexpr int s { 5 };                 // now constexpr
-    [[maybe_unused]] unsigned int u { s }; // ok: s is constexpr and can be converted safely, not a narrowing conversion
-    foo(s);                                // ok: s is constexpr and can be converted safely, not a narrowing conversion
+    constexpr int s { 5 };                 // 现在是 constexpr
+    [[maybe_unused]] unsigned int u { s }; // 正确：s 为 constexpr 且可以安全转换，不属于窄化转换
+    foo(s);                                // 正确：s 为 constexpr 且可以安全转换，不属于窄化转换
 
     return 0;
 }</code></pre>
@@ -125,7 +125,7 @@ int main()
 int main()
 {
     std::vector prime { 2, 3, 5, 7, 11 };
-    std::cout &lt;&lt; "length: " &lt;&lt; prime.size() &lt;&lt; '\n'; // returns length as type `size_type` (alias for `std::size_t`)
+    std::cout &lt;&lt; "length: " &lt;&lt; prime.size() &lt;&lt; '\n'; // 返回 `size_type` 类型的长度（它是 `std::size_t` 的别名）
     return 0;
 }</code></pre>
 <p data-tx-id="b35">输出如下：</p>
@@ -139,7 +139,7 @@ int main()
 int main()
 {
     std::vector prime { 2, 3, 5, 7, 11 };
-    std::cout &lt;&lt; "length: " &lt;&lt; std::size(prime); // C++17, returns length as type `size_type` (alias for `std::size_t`)
+    std::cout &lt;&lt; "length: " &lt;&lt; std::size(prime); // C++17，以 `size_type` 类型返回长度，该类型是 `std::size_t` 的别名
 
     return 0;
 }</code></pre>
@@ -154,7 +154,7 @@ int main()
 int main()
 {
     std::vector prime { 2, 3, 5, 7, 11 };
-    int length { static_cast&lt;int&gt;(prime.size()) }; // static_cast return value to int
+    int length { static_cast&lt;int&gt;(prime.size()) }; // 使用 static_cast 将返回值转换为 int
     std::cout &lt;&lt; "length: " &lt;&lt; length ;
 
     return 0;
@@ -167,7 +167,7 @@ int main()
 int main()
 {
     std::vector prime{ 2, 3, 5, 7, 11 };
-    std::cout &lt;&lt; "length: " &lt;&lt; std::ssize(prime); // C++20, returns length as a large signed integral type
+    std::cout &lt;&lt; "length: " &lt;&lt; std::ssize(prime); // C++20，以较大的有符号整数类型返回长度
 
     return 0;
 }</code></pre>
@@ -180,7 +180,7 @@ int main()
 int main()
 {
     std::vector prime{ 2, 3, 5, 7, 11 };
-    int length { static_cast&lt;int&gt;(std::ssize(prime)) }; // static_cast return value to int
+    int length { static_cast&lt;int&gt;(std::ssize(prime)) }; // 使用 static_cast 将返回值转换为 int
     std::cout &lt;&lt; "length: " &lt;&lt; length;
 
     return 0;
@@ -192,7 +192,7 @@ int main()
 int main()
 {
     std::vector prime{ 2, 3, 5, 7, 11 };
-    auto length { std::ssize(prime) }; // use auto to deduce signed type, as returned by std::ssize()
+    auto length { std::ssize(prime) }; // 使用 auto 推导 std::ssize() 返回的有符号类型
     std::cout &lt;&lt; "length: " &lt;&lt; length;
 
     return 0;
@@ -206,8 +206,8 @@ int main()
 {
     std::vector prime{ 2, 3, 5, 7, 11 };
 
-    std::cout &lt;&lt; prime[3];  // print the value of element with index 3 (7)
-    std::cout &lt;&lt; prime[9]; // invalid index (undefined behavior)
+    std::cout &lt;&lt; prime[3];  // 打印索引为 3 的元素的值（7）
+    std::cout &lt;&lt; prime[9]; // 无效索引（未定义行为）
 
     return 0;
 }</code></pre>
@@ -221,8 +221,8 @@ int main()
 {
     std::vector prime{ 2, 3, 5, 7, 11 };
 
-    std::cout &lt;&lt; prime.at(3); // print the value of element with index 3
-    std::cout &lt;&lt; prime.at(9); // invalid index (throws exception)
+    std::cout &lt;&lt; prime.at(3); // 打印索引为 3 的元素的值
+    std::cout &lt;&lt; prime.at(9); // 无效索引，抛出异常
 
     return 0;
 }</code></pre>
@@ -241,10 +241,10 @@ int main()
 {
     std::vector prime{ 2, 3, 5, 7, 11 };
 
-    std::cout &lt;&lt; prime[3] &lt;&lt; '\n';     // okay: 3 converted from int to std::size_t, not a narrowing conversion
+    std::cout &lt;&lt; prime[3] &lt;&lt; '\n';     // 正确：3 从 int 转换为 std::size_t，不属于窄化转换
  
     constexpr int index { 3 };         // constexpr
-    std::cout &lt;&lt; prime[index] &lt;&lt; '\n'; // okay: constexpr index implicitly converted to std::size_t, not a narrowing conversion
+    std::cout &lt;&lt; prime[index] &lt;&lt; '\n'; // 可以：constexpr 索引隐式转换为 std::size_t，不属于窄化转换
    
     return 0;
 }</code></pre>
@@ -257,8 +257,8 @@ int main()
 {
     std::vector prime{ 2, 3, 5, 7, 11 };
 
-    std::size_t index { 3 };           // non-constexpr
-    std::cout &lt;&lt; prime[index] &lt;&lt; '\n'; // operator[] expects an index of type std::size_t, no conversion required
+    std::size_t index { 3 };           // 非 constexpr
+    std::cout &lt;&lt; prime[index] &lt;&lt; '\n'; // operator[] 要求 std::size_t 类型的索引，无需转换
    
     return 0;
 }</code></pre>
@@ -271,8 +271,8 @@ int main()
 {
     std::vector prime{ 2, 3, 5, 7, 11 };
 
-    int index { 3 };                   // non-constexpr
-    std::cout &lt;&lt; prime[index] &lt;&lt; '\n'; // possible warning: index implicitly converted to std::size_t, narrowing conversion
+    int index { 3 };                   // 非 constexpr
+    std::cout &lt;&lt; prime[index] &lt;&lt; '\n'; // 可能出现警告：index 隐式转换为 std::size_t，属于窄化转换
    
     return 0;
 }</code></pre>
@@ -290,8 +290,8 @@ int main()
 {
     std::vector prime{ 2, 3, 5, 7, 11 };
 
-    int index { 3 };                          // non-constexpr signed value
-    std::cout &lt;&lt; prime.data()[index] &lt;&lt; '\n'; // okay: no sign conversion warnings
+    int index { 3 };                          // 非 constexpr 有符号值
+    std::cout &lt;&lt; prime.data()[index] &lt;&lt; '\n'; // 没问题：没有符号转换警告
    
     return 0;
 }</code></pre>

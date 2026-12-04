@@ -74,20 +74,20 @@ public:
 };
 
 template&lt;&gt;
-void Storage&lt;double&gt;::print() // fully specialized for type double
+void Storage&lt;double&gt;::print() // 针对 double 类型进行全特化
 {
     std::cout &lt;&lt; std::scientific &lt;&lt; m_value &lt;&lt; '\n';
 }
 
 int main()
 {
-    // Define some storage units
+    // 定义一些存储单元
     Storage i { 5 };
-    Storage d { 6.7 }; // will cause Storage&lt;double&gt; to be implicitly instantiated
+    Storage d { 6.7 }; // 将导致 Storage&lt;double&gt; 被隐式实例化
 
-    // Print out some values
-    i.print(); // calls Storage&lt;int&gt;::print (instantiated from Storage&lt;T&gt;)
-    d.print(); // calls Storage&lt;double&gt;::print (called from explicit specialization of Storage&lt;double&gt;::print())
+    // 打印一些值
+    i.print(); // 调用 Storage&lt;int&gt;::print（从 Storage&lt;T&gt; 实例化）
+    d.print(); // 调用 Storage&lt;double&gt;::print（由 Storage&lt;double&gt;::print() 的显式特化调用）
 }</code></pre>
 <p data-tx-id="b2">但这个类虽然简单，却有一个隐藏缺陷：当 <code>T</code> 是指针类型时，它可以编译但无法正常工作。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
@@ -126,14 +126,14 @@ public:
 };
 
 template&lt;&gt;
-void Storage&lt;double*&gt;::print() // fully specialized for type double*
+void Storage&lt;double*&gt;::print() // 针对 double* 类型进行全特化
 {
     if (m_value)
         std::cout &lt;&lt; std::scientific &lt;&lt; *m_value &lt;&lt; '\n';
 }
 
 template&lt;&gt;
-void Storage&lt;double&gt;::print() // fully specialized for type double (for comparison, not used)
+void Storage&lt;double&gt;::print() // 针对 double 类型的全特化（用于对照，未使用）
 {
     std::cout &lt;&lt; std::scientific &lt;&lt; m_value &lt;&lt; '\n';
 }
@@ -144,7 +144,7 @@ int main()
     double *ptr { &amp;d };
 
     Storage s { ptr };
-    s.print(); // calls Storage&lt;double*&gt;::print()
+    s.print(); // 调用 Storage&lt;double*&gt;::print()
     
     return 0;
 }</code></pre>
@@ -155,7 +155,7 @@ int main()
 <p data-tx-id="b9">我们确实不希望为每种指针类型创建全特化。事实上，这甚至不可能，因为用户始终可以传入指向程序定义类型的指针。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-0" style="clear: both">指针的模板偏特化</p>
 <p data-tx-id="b11">你可能会想尝试创建一个针对 <code>T*</code> 类型重载的 模板函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// doesn't work
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 无法工作
 template&lt;typename T&gt;
 void Storage&lt;T*&gt;::print()
 {
@@ -168,7 +168,7 @@ void Storage&lt;T*&gt;::print()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 template &lt;typename T&gt;
-class Storage // This is our primary template class (same as previous)
+class Storage // 这是我们的主类模板（与前面相同）
 {
 private:
     T m_value {};
@@ -184,8 +184,8 @@ public:
     }
 };
 
-template &lt;typename T&gt; // we still have a type template parameter
-class Storage&lt;T*&gt; // This is partially specialized for T*
+template &lt;typename T&gt; // 仍有一个类型模板形参
+class Storage&lt;T*&gt; // 这是针对 T* 的偏特化
 {
 private:
     T* m_value {};
@@ -199,7 +199,7 @@ public:
 };
 
 template &lt;typename T&gt;
-void Storage&lt;T*&gt;::print() // This is a non-specialized function of partially specialized class Storage&lt;T*&gt;
+void Storage&lt;T*&gt;::print() // 这是偏特化类 Storage&lt;T*&gt; 的未特化函数
 {
     if (m_value)
         std::cout &lt;&lt; std::scientific &lt;&lt; *m_value &lt;&lt; '\n';
@@ -210,8 +210,8 @@ int main()
     double d { 1.2 };
     double *ptr { &amp;d };
 
-    Storage s { ptr }; // instantiates Storage&lt;double*&gt; from partially specialized class
-    s.print(); // calls Storage&lt;double*&gt;::print()
+    Storage s { ptr }; // 从偏特化类实例化 Storage&lt;double*&gt;
+    s.print(); // 调用 Storage&lt;double*&gt;::print()
     
     return 0;
 }</code></pre>
@@ -228,12 +228,12 @@ int main()
 <p data-tx-id="b23">但虽然可以删除重载函数，截至 C++23，C++ 不允许删除类。显而易见的解决方案是偏特化 <code>Storage&lt;T*&gt;</code>，然后在 模板实例化时采取某种措施使其无法编译（如 <code>static_assert</code>）。这种方法有一个主要缺点：<code>std::nullptr_t</code> 不是指针类型，因此 <code>Storage&lt;std::nullptr_t&gt;</code> 不会匹配 <code>Storage&lt;T*&gt;</code>！</p>
 <p data-tx-id="b24">更好的方法是完全避免偏特化，在 主模板 上使用 <code>static_assert</code>，确保 <code>T</code> 是可接受的类型。下面是这种方法的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;type_traits&gt; // for std::is_pointer_v and std::is_null_pointer_v
+#include &lt;type_traits&gt; // 用于 std::is_pointer_v 和 std::is_null_pointer_v
 
 template &lt;typename T&gt;
 class Storage
 {
-    // Make sure T isn't a pointer or a std::nullptr_t
+    // 确保 T 不是指针，也不是 std::nullptr_t
     static_assert(!std::is_pointer_v&lt;T&gt; &amp;&amp; !std::is_null_pointer_v&lt;T&gt;, "Storage&lt;T*&gt; and Storage&lt;nullptr&gt; disallowed");
 
 private:
@@ -255,13 +255,13 @@ int main()
 {
     double d { 1.2 };
 
-    Storage s1 { d }; // ok
+    Storage s1 { d }; // 可以
     s1.print();
 
-    Storage s2 { &amp;d }; // static_assert because T is a pointer
+    Storage s2 { &amp;d }; // 由于 T 是指针，触发 static_assert
     s2.print();
 
-    Storage s3 { nullptr }; // static_assert because T is a nullptr
+    Storage s3 { nullptr }; // 因为 T 是 nullptr，所以使用 static_assert
     s3.print();
     
     return 0;
@@ -270,13 +270,13 @@ int main()
 <li data-tx-id="b25">让 <code>Storage&lt;T*&gt;</code> 在堆上创建对象的副本。如果自行处理所有堆内存管理，需要重载构造函数、拷贝构造函数、拷贝赋值和析构函数。更简单的办法是直接使用 <code>std::unique_ptr</code>（我们在第 <a href="cpp-tutorial__stdunique_ptr.html">22.5 课——std::unique_ptr</a> 中介绍）：</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;type_traits&gt; // for std::is_pointer_v and std::is_null_pointer_v
+#include &lt;type_traits&gt; // 用于 std::is_pointer_v 和 std::is_null_pointer_v
 #include &lt;memory&gt;
 
 template &lt;typename T&gt;
 class Storage
 {
-    // Make sure T isn't a pointer or a std::nullptr_t
+    // 确保 T 不是指针，也不是 std::nullptr_t
     static_assert(!std::is_pointer_v&lt;T&gt; &amp;&amp; !std::is_null_pointer_v&lt;T&gt;, "Storage&lt;T*&gt; and Storage&lt;nullptr&gt; disallowed");
 
 private:
@@ -298,11 +298,11 @@ template &lt;typename T&gt;
 class Storage&lt;T*&gt;
 {
 private:
-    std::unique_ptr&lt;T&gt; m_value {}; // use std::unique_ptr to automatically deallocate when Storage is destroyed
+    std::unique_ptr&lt;T&gt; m_value {}; // 使用 std::unique_ptr，在 Storage 销毁时自动释放
 
 public:
     Storage(T* value)
-      : m_value { std::make_unique&lt;T&gt;(value ? *value : 0) } // or throw exception when !value
+      : m_value { std::make_unique&lt;T&gt;(value ? *value : 0) } // 或在 !value 时抛出异常
     {
     }
 
@@ -317,10 +317,10 @@ int main()
 {
     double d { 1.2 };
 
-    Storage s1 { d }; // ok
+    Storage s1 { d }; // 可以
     s1.print();
 
-    Storage s2 { &amp;d }; // ok, copies d on heap
+    Storage s2 { &amp;d }; // 可以，在堆上拷贝 d
     s2.print();
 
     return 0;

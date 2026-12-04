@@ -118,7 +118,7 @@
 	avg += -10;
 	std::cout &lt;&lt; avg &lt;&lt; '\n'; // (4 + 8 + 24 - 10) / 4 = 6.5
 
-	(avg += 6) += 10; // 2 calls chained together
+	(avg += 6) += 10; // 将 2 次调用串联起来
 	std::cout &lt;&lt; avg &lt;&lt; '\n'; // (4 + 8 + 24 - 10 + 6 + 10) / 6 = 7
 
 	Average copy{ avg };
@@ -138,13 +138,13 @@
 <p data-tx-id="b37"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_4" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;cstdint&gt; // for fixed width integers
+#include &lt;cstdint&gt; // 用于固定宽度整数
 
 class Average
 {
 private:
-	std::int32_t m_total{ 0 }; // the sum of all numbers we've seen so far
-	int m_numbers{ 0 }; // the count of numbers we've seen so far
+	std::int32_t m_total{ 0 }; // 目前遇到的所有数之和
+	int m_numbers{ 0 }; // 目前已经见到的数字数量
 
 public:
 	Average()
@@ -153,29 +153,29 @@ public:
 
 	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Average&amp; average)
 	{
-        // Handle case where we haven't seen any numbers yet
+        // 处理尚未接收到任何数字的情况
 		if (average.m_numbers == 0)
 		{
 			out &lt;&lt; 0;
 			return out;
 		}
 
-		// Our average is the sum of the numbers we've seen divided by the count of the numbers we've seen
-		// We need to remember to do a floating point division here, not an integer division
+		// 平均值等于目前遇到的数的总和除以这些数的数量
+		// 这里要记得执行浮点除法，而不是整数除法
 		out &lt;&lt; static_cast&lt;double&gt;(average.m_total) / average.m_numbers;
 
 		return out;
 	}
 
-	// Because operator+= modifies its left operand, we'll write it as a member
+	// 由于 operator+= 会修改左操作数，我们将其编写为成员函数
 	Average&amp; operator+=(std::int32_t num)
 	{
-		// Increment our total by the new number
+		// 将新数字加到总和中
 		m_total += num;
-		// And increase the count by 1
+		// 并将计数增加 1
 		++m_numbers;
 
-		// return *this in case someone wants to chain +='s together
+		// 返回 *this，以便有人需要将多个 += 链接起来
 		return *this;
 	}
 };
@@ -197,7 +197,7 @@ int main()
 	avg += -10;
 	std::cout &lt;&lt; avg &lt;&lt; '\n';
 
-	(avg += 6) += 10; // 2 calls chained together
+	(avg += 6) += 10; // 将 2 次调用串联起来
 	std::cout &lt;&lt; avg &lt;&lt; '\n';
 
 	Average copy{ avg };
@@ -239,7 +239,7 @@ int main()
 
 	std::cout &lt;&lt; a &lt;&lt; '\n';
 
-	auto&amp; ref{ a }; // we're using this reference to avoid compiler self-assignment errors
+	auto&amp; ref{ a }; // 使用这个引用来避免编译器报告自赋值错误
 	a = ref;
 
 	IntArray b(1);
@@ -258,7 +258,7 @@ int main()
 <p data-tx-id="b47"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_7'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_7" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;cassert&gt; // for assert
+#include &lt;cassert&gt; // 用于 assert
 
 class IntArray
 {
@@ -275,14 +275,14 @@ public:
 		m_array = new int[static_cast&lt;std::size_t&gt;(m_length)] {};
 	}
 
-	// Copy constructor that does a deep copy
+	// 执行深拷贝的拷贝构造函数
 	IntArray(const IntArray&amp; array)
 		: m_length{ array.m_length }
 	{
-		// Allocate a new array
+		// 分配新数组
 		m_array = new int[static_cast&lt;std::size_t&gt;(m_length)] {};
 
-		// Copy elements from original array to new array
+		// 将原数组的元素复制到新数组
 		for (int count{ 0 }; count &lt; array.m_length; ++count)
 			m_array[count] = array.m_array[count];
 	}
@@ -292,7 +292,7 @@ public:
 		delete[] m_array;
 	}
 
-	// If you're getting crazy values here you probably forgot to do a deep copy in your copy constructor
+	// 如果这里出现异常数值，可能是忘记在拷贝构造函数中执行深拷贝
 	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const IntArray&amp; array)
 	{
 		for (int count{ 0 }; count &lt; array.m_length; ++count)
@@ -309,22 +309,22 @@ public:
 		return m_array[index];
 	}
 
-	// Assignment operator that does a deep copy
+	// 执行深拷贝的赋值运算符
 	IntArray&amp; operator= (const IntArray&amp; array)
 	{
-		// self-assignment guard
+		// 自赋值保护
 		if (this == &amp;array)
 			return *this;
 
-		// If this array already exists, delete it so we don't leak memory
+		// 如果该数组已存在，先删除它，以免泄漏内存
 		delete[] m_array;
 
 		m_length = array.m_length;
 
-		// Allocate a new array
+		// 分配新数组
 		m_array = new int[static_cast&lt;std::size_t&gt;(m_length)] {};
 
-		// Copy elements from original array to new array
+		// 将原数组的元素复制到新数组
 		for (int count{ 0 }; count &lt; array.m_length; ++count)
 			m_array[count] = array.m_array[count];
 
@@ -349,19 +349,19 @@ int main()
 {
 	IntArray a{ fillArray() };
 
-	// If you're getting crazy values here you probably forgot to do a deep copy in your copy constructor
+	// 如果这里出现异常数值，可能是忘记在拷贝构造函数中执行深拷贝
 	std::cout &lt;&lt; a &lt;&lt; '\n';
 
-	auto&amp; ref{ a }; // we're using this reference to avoid compiler self-assignment errors
+	auto&amp; ref{ a }; // 使用这个引用来避免编译器报告自赋值错误
 	a = ref;
 
 	IntArray b(1);
 	b = a;
 
-	a[4] = 7; // change value in a, b should not change
+	a[4] = 7; // 修改 a 中的值，b 不应改变
 
-	// If you're getting crazy values here you probably forgot to do self-assignment check
-	// If b ends in 7, you probably forgot to do a deep copy in your copy assignment
+	// 如果这里出现异常数值，可能是忘记检查自赋值
+	// 如果 b 最后为 7，你可能忘了在拷贝赋值中执行深拷贝
 	std::cout &lt;&lt; b &lt;&lt; '\n';
 
 	return 0;
@@ -415,26 +415,26 @@ int main()
 <p data-tx-id="b61"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_9'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_9" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
-#include &lt;cstdint&gt; // for fixed width integers
+#include &lt;cstdint&gt; // 用于固定宽度整数
 #include &lt;iostream&gt;
 
 class FixedPoint2
 {
 private:
-	std::int16_t m_base{}; // here's our non-fractional part
-	std::int8_t m_decimal{}; // here's our factional part
+	std::int16_t m_base{}; // 这是整数部分
+	std::int8_t m_decimal{}; // 这是小数部分
 
 public:
 	FixedPoint2(std::int16_t base = 0, std::int8_t decimal = 0)
 		: m_base{ base }, m_decimal{ decimal }
 	{
-		// If either (or both) of the non-fractional and fractional part of the number are negative, the number should be treated as negative
+		// 如果整数部分或小数部分中任意一个（或两者）为负，整个数都应视为负数
 		if (m_base &lt; 0 || m_decimal &lt; 0)
 		{
-			// Make sure base is negative
+			// 确保 base 为负数
 			if (m_base &gt; 0)
 				m_base = -m_base;
-			// Make sure decimal is negative
+			// 确保 decimal 为负数
 			if (m_decimal &gt; 0)
 				m_decimal = -m_decimal;
 		}
@@ -446,7 +446,7 @@ public:
 	}
 };
 
-// This doesn't require access to the internals of the class, so it can be defined outside the class
+// 这里无需访问类的内部成员，因此可以在类外定义
 std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const FixedPoint2&amp; fp)
 {
 	out &lt;&lt; static_cast&lt;double&gt;(fp);
@@ -491,8 +491,8 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
 #include &lt;iostream&gt;
 
-// You will need to make testDecimal a friend of FixedPoint2
-// so the function can access the private members of FixedPoint2
+// 需要将 testDecimal 设为 FixedPoint2 的友元
+// 以便函数可以访问 FixedPoint2 的私有成员
 bool testDecimal(const FixedPoint2 &amp;fp)
 {
     if (fp.m_base &gt;= 0)
@@ -530,36 +530,36 @@ int main()
 <p data-tx-id="b69"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_10'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_10" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
-#include &lt;cstdint&gt; // for fixed width integers
+#include &lt;cstdint&gt; // 用于固定宽度整数
 #include &lt;iostream&gt;
 
 class FixedPoint2
 {
 private:
-	std::int16_t m_base{}; // here's our non-fractional part
-	std::int8_t m_decimal{}; // here's our factional part
+	std::int16_t m_base{}; // 这是整数部分
+	std::int8_t m_decimal{}; // 这是小数部分
 
 public:
 	FixedPoint2(std::int16_t base = 0, std::int8_t decimal = 0)
 		: m_base{ base }, m_decimal{ decimal }
 	{
-		// If either (or both) of the non-fractional and fractional part of the number are negative, the number should be treated as negative
+		// 如果整数部分或小数部分中任意一个（或两者）为负，整个数都应视为负数
 		if (m_base &lt; 0 || m_decimal &lt; 0)
 		{
-			// Make sure base is negative
+			// 确保 base 为负数
 			if (m_base &gt; 0)
 				m_base = -m_base;
-			// Make sure decimal is negative
+			// 确保 decimal 为负数
 			if (m_decimal &gt; 0)
 				m_decimal = -m_decimal;
 		}
 
-		// If decimal is out of bounds (in either direction),
-		// adjust the decimal so it's in bounds,
-		// and adjust base to account for the number of units removed from the decimal
-		// h/t to reader David Pinheiro for simplifying this
-		m_base += m_decimal / 100;    // integer division
-		m_decimal = m_decimal % 100;  // integer remainder
+		// 如果 decimal 超出任一方向的范围，
+		// 调整 decimal，使其处于范围内，
+		// 并调整 base，计入从小数部分移出的整数单位数量
+		// 感谢读者 David Pinheiro 简化了这段代码
+		m_base += m_decimal / 100;    // 整数除法
+		m_decimal = m_decimal % 100;  // 整数余数
 	}
 
 	explicit operator double() const
@@ -570,15 +570,15 @@ public:
 	friend bool testDecimal(const FixedPoint2 &amp;fp);
 };
 
-// This doesn't require access to the internals of the class, so it can be defined outside the class
+// 这里无需访问类的内部成员，因此可以在类外定义
 std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const FixedPoint2&amp; fp)
 {
 	out &lt;&lt; static_cast&lt;double&gt;(fp);
 	return out;
 }
 
-// You will need to make testDecimal a friend of FixedPoint2
-// so the function can access the private members of FixedPoint2
+// 需要将 testDecimal 设为 FixedPoint2 的友元
+// 以便函数可以访问 FixedPoint2 的私有成员
 bool testDecimal(const FixedPoint2 &amp;fp)
 {
 	if (fp.m_base &gt;= 0)
@@ -623,21 +623,21 @@ int main()
 	FixedPoint2 b{ -0.01 };
 	assert(static_cast&lt;double&gt;(b) == -0.01);
 
-	FixedPoint2 c{ 1.9 }; // make sure we handle single digit decimal
+	FixedPoint2 c{ 1.9 }; // 确保处理只有一位的小数
 	assert(static_cast&lt;double&gt;(c) == 1.9);
     
-	FixedPoint2 d{ 5.01 }; // stored as 5.0099999... so we'll need to round this
+	FixedPoint2 d{ 5.01 }; // 存储为 5.0099999...，因此需要舍入
 	assert(static_cast&lt;double&gt;(d) == 5.01);
 
-	FixedPoint2 e{ -5.01 }; // stored as -5.0099999... so we'll need to round this
+	FixedPoint2 e{ -5.01 }; // 存储为 -5.0099999...，因此需要舍入
 	assert(static_cast&lt;double&gt;(e) == -5.01);
 
-	// Handle case where the argument's decimal rounds to 100 (need to increase base by 1)
-	FixedPoint2 f { 106.9978 }; // should be stored with base 107 and decimal 0
+	// 处理实参的小数部分舍入为 100 的情况（需将 base 加 1）
+	FixedPoint2 f { 106.9978 }; // 应存储为 base 为 107、decimal 为 0
 	assert(static_cast&lt;double&gt;(f) == 107.0);
 
-	// Handle case where the argument's decimal rounds to -100 (need to decrease base by 1)
-	FixedPoint2 g { -106.9978 }; // should be stored with base -107 and decimal 0
+	// 处理实参的小数部分舍入为 -100 的情况（需将 base 减 1）
+	FixedPoint2 g { -106.9978 }; // 应存储为 base 为 -107、decimal 为 0
 	assert(static_cast&lt;double&gt;(g) == -107.0);
 
 	return 0;
@@ -653,39 +653,39 @@ int main()
 <div class="wpsolution" id="cpp_solution_id_11" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
 #include &lt;cmath&gt;
-#include &lt;cstdint&gt; // for fixed width integers
+#include &lt;cstdint&gt; // 用于固定宽度整数
 #include &lt;iostream&gt;
 
 class FixedPoint2
 {
 private:
-	std::int16_t m_base{}; // here's our non-fractional part
-	std::int8_t m_decimal{}; // here's our factional part
+	std::int16_t m_base{}; // 这是整数部分
+	std::int8_t m_decimal{}; // 这是小数部分
 
 public:
 	FixedPoint2(std::int16_t base = 0, std::int8_t decimal = 0)
 		: m_base{ base }, m_decimal{ decimal }
 	{
-		// If either (or both) of the non-fractional and fractional part of the number are negative, the number should be treated as negative
+		// 如果整数部分或小数部分中任意一个（或两者）为负，整个数都应视为负数
 		if (m_base &lt; 0 || m_decimal &lt; 0)
 		{
-			// Make sure base is negative
+			// 确保 base 为负数
 			if (m_base &gt; 0)
 				m_base = -m_base;
-			// Make sure decimal is negative
+			// 确保 decimal 为负数
 			if (m_decimal &gt; 0)
 				m_decimal = -m_decimal;
 		}
 
-		// If decimal is out of bounds (in either direction),
-		// adjust the decimal so it's in bounds,
-		// and adjust base to account for the number of units removed from the decimal
-		// h/t to reader David Pinheiro for simplifying this
-		m_base += m_decimal / 100;    // integer division
-		m_decimal = m_decimal % 100;  // integer remainder
+		// 如果 decimal 超出任一方向的范围，
+		// 调整 decimal，使其处于范围内，
+		// 并调整 base，计入从小数部分移出的整数单位数量
+		// 感谢读者 David Pinheiro 简化了这段代码
+		m_base += m_decimal / 100;    // 整数除法
+		m_decimal = m_decimal % 100;  // 整数余数
 	}
 
-	// We'll delegate to the prior constructor so we don't have to duplicate the negative number and overflow handling logic
+	// 委托给前面的构造函数，以免重复编写负数和溢出的处理逻辑
 	FixedPoint2(double d) :
 		FixedPoint2(
 			static_cast&lt;std::int16_t&gt;(std::trunc(d)),
@@ -700,7 +700,7 @@ public:
 	}
 };
 
-// This doesn't require access to the internals of the class, so it can be defined outside the class
+// 这里无需访问类的内部成员，因此可以在类外定义
 std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const FixedPoint2&amp; fp)
 {
 	out &lt;&lt; static_cast&lt;double&gt;(fp);
@@ -716,21 +716,21 @@ int main()
 	FixedPoint2 b{ -0.01 };
 	assert(static_cast&lt;double&gt;(b) == -0.01);
 
-	FixedPoint2 c{ 1.9 }; // make sure we handle single digit decimal
+	FixedPoint2 c{ 1.9 }; // 确保处理只有一位的小数
 	assert(static_cast&lt;double&gt;(c) == 1.9);
     
-	FixedPoint2 d{ 5.01 }; // stored as 5.0099999... so we'll need to round this
+	FixedPoint2 d{ 5.01 }; // 存储为 5.0099999...，因此需要舍入
 	assert(static_cast&lt;double&gt;(d) == 5.01);
 
-	FixedPoint2 e{ -5.01 }; // stored as -5.0099999... so we'll need to round this
+	FixedPoint2 e{ -5.01 }; // 存储为 -5.0099999...，因此需要舍入
 	assert(static_cast&lt;double&gt;(e) == -5.01);
 
-	// Handle case where the argument's decimal rounds to 100 (need to increase base by 1)
-	FixedPoint2 f { 106.9978 }; // should be stored with base 107 and decimal 0
+	// 处理实参的小数部分舍入为 100 的情况（需将 base 加 1）
+	FixedPoint2 f { 106.9978 }; // 应存储为 base 为 107、decimal 为 0
 	assert(static_cast&lt;double&gt;(f) == 107.0);
 
-	// Handle case where the argument's decimal rounds to -100 (need to decrease base by 1)
-	FixedPoint2 g { -106.9978 }; // should be stored with base -107 and decimal 0
+	// 处理实参的小数部分舍入为 -100 的情况（需将 base 减 1）
+	FixedPoint2 g { -106.9978 }; // 应存储为 base 为 -107、decimal 为 0
 	assert(static_cast&lt;double&gt;(g) == -107.0);
 
 	return 0;
@@ -744,24 +744,24 @@ int main()
 
 int main()
 {
-	assert(FixedPoint2{ 0.75 } == FixedPoint2{ 0.75 });    // Test equality true
-	assert(!(FixedPoint2{ 0.75 } == FixedPoint2{ 0.76 })); // Test equality false
+	assert(FixedPoint2{ 0.75 } == FixedPoint2{ 0.75 });    // 测试相等时为 true
+	assert(!(FixedPoint2{ 0.75 } == FixedPoint2{ 0.76 })); // 测试相等比较结果为 false
     
-	// Test additional cases -- h/t to reader Sharjeel Safdar for these test cases
-	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 1.98 });    // both positive, no decimal overflow
-	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 2.25 });    // both positive, with decimal overflow
-	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -1.98 }); // both negative, no decimal overflow
-	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -2.25 }); // both negative, with decimal overflow
-	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -0.48 });  // second negative, no decimal overflow
-	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -0.75 });  // second negative, possible decimal overflow
-	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 0.48 });   // first negative, no decimal overflow
-	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 0.75 });   // first negative, possible decimal overflow
+	// 测试其他情况——感谢读者 Sharjeel Safdar 提供这些测试用例
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 1.98 });    // 两者均为正，小数部分不溢出
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 2.25 });    // 两者均为正数，小数部分溢出
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -1.98 }); // 两者均为负，小数部分不溢出
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -2.25 }); // 两者均为负，且小数部分溢出
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -0.48 });  // 第二个为负数，小数部分不溢出
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -0.75 });  // 第二个为负，小数部分可能溢出
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 0.48 });   // 第一个为负，小数部分不溢出
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 0.75 });   // 第一个为负数，小数部分可能溢出
     
 	FixedPoint2 a{ -0.48 };
 	assert(static_cast&lt;double&gt;(a) == -0.48);
 	assert(static_cast&lt;double&gt;(-a) == 0.48);
 
-	std::cout &lt;&lt; "Enter a number: "; // enter 5.678
+	std::cout &lt;&lt; "Enter a number: "; // 输入 5.678
 	std::cin &gt;&gt; a;
 	std::cout &lt;&lt; "You entered: " &lt;&lt; a &lt;&lt; '\n';
 	assert(static_cast&lt;double&gt;(a) == 5.68);
@@ -776,36 +776,36 @@ int main()
 <div class="wpsolution" id="cpp_solution_id_12" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
 #include &lt;cmath&gt;
-#include &lt;cstdint&gt; // for fixed width integers
+#include &lt;cstdint&gt; // 用于固定宽度整数
 #include &lt;iostream&gt;
 
 class FixedPoint2
 {
 private:
-	std::int16_t m_base{}; // here's our non-fractional part
-	std::int8_t m_decimal{}; // here's our factional part
+	std::int16_t m_base{}; // 这是整数部分
+	std::int8_t m_decimal{}; // 这是小数部分
 
 public:
 	FixedPoint2(std::int16_t base = 0, std::int8_t decimal = 0)
 		: m_base{ base }, m_decimal{ decimal }
 	{
-		// If either (or both) of the non-fractional and fractional part of the number are negative, the number should be treated as negative
+		// 如果整数部分或小数部分中任意一个（或两者）为负，整个数都应视为负数
 		if (m_base &lt; 0 || m_decimal &lt; 0)
 		{
-			// Make sure base is negative
+			// 确保 base 为负数
 			if (m_base &gt; 0)
 				m_base = -m_base;
-			// Make sure decimal is negative
+			// 确保 decimal 为负数
 			if (m_decimal &gt; 0)
 				m_decimal = -m_decimal;
 		}
 
-		// If decimal is out of bounds (in either direction),
-		// adjust the decimal so it's in bounds,
-		// and adjust base to account for the number of units removed from the decimal
-		// h/t to reader David Pinheiro for simplifying this
-		m_base += m_decimal / 100;    // integer division
-		m_decimal = m_decimal % 100;  // integer remainder
+		// 如果 decimal 超出任一方向的范围，
+		// 调整 decimal，使其处于范围内，
+		// 并调整 base，计入从小数部分移出的整数单位数量
+		// 感谢读者 David Pinheiro 简化了这段代码
+		m_base += m_decimal / 100;    // 整数除法
+		m_decimal = m_decimal % 100;  // 整数余数
 	}
 
 	FixedPoint2(double d) :
@@ -828,13 +828,13 @@ public:
 
 	FixedPoint2 operator-() const
 	{
-		// Cast to double, make the double negative, then convert back to FixedPoint2
-		// h/t to reader EmtyC for this version
+		// 转换为 double，将其取负，再转换回 FixedPoint2
+		// 感谢读者 EmtyC 提供此版本
 		return FixedPoint2{ -static_cast&lt;double&gt;(*this) };
 	}
 };
 
-// This doesn't require access to the internals of the class, so it can be defined outside the class
+// 这里无需访问类的内部成员，因此可以在类外定义
 std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const FixedPoint2&amp; fp)
 {
 	out &lt;&lt; static_cast&lt;double&gt;(fp);
@@ -857,24 +857,24 @@ FixedPoint2 operator+(const FixedPoint2&amp; fp1, const FixedPoint2&amp; fp2)
 
 int main()
 {
-	assert(FixedPoint2{ 0.75 } == FixedPoint2{ 0.75 });    // Test equality true
-	assert(!(FixedPoint2{ 0.75 } == FixedPoint2{ 0.76 })); // Test equality false
+	assert(FixedPoint2{ 0.75 } == FixedPoint2{ 0.75 });    // 测试相等时为 true
+	assert(!(FixedPoint2{ 0.75 } == FixedPoint2{ 0.76 })); // 测试相等比较结果为 false
     
-	// Test additional cases -- h/t to reader Sharjeel Safdar for these test cases
-	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 1.98 });    // both positive, no decimal overflow
-	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 2.25 });    // both positive, with decimal overflow
-	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -1.98 }); // both negative, no decimal overflow
-	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -2.25 }); // both negative, with decimal overflow
-	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -0.48 });  // second negative, no decimal overflow
-	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -0.75 });  // second negative, possible decimal overflow
-	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 0.48 });   // first negative, no decimal overflow
-	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 0.75 });   // first negative, possible decimal overflow
+	// 测试其他情况——感谢读者 Sharjeel Safdar 提供这些测试用例
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 1.98 });    // 两者均为正，小数部分不溢出
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 2.25 });    // 两者均为正数，小数部分溢出
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -1.98 }); // 两者均为负，小数部分不溢出
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -2.25 }); // 两者均为负，且小数部分溢出
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.23 } == FixedPoint2{ -0.48 });  // 第二个为负数，小数部分不溢出
+	assert(FixedPoint2{ 0.75 } + FixedPoint2{ -1.50 } == FixedPoint2{ -0.75 });  // 第二个为负，小数部分可能溢出
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.23 } == FixedPoint2{ 0.48 });   // 第一个为负，小数部分不溢出
+	assert(FixedPoint2{ -0.75 } + FixedPoint2{ 1.50 } == FixedPoint2{ 0.75 });   // 第一个为负数，小数部分可能溢出
     
 	FixedPoint2 a{ -0.48 };
 	assert(static_cast&lt;double&gt;(a) == -0.48);
 	assert(static_cast&lt;double&gt;(-a) == 0.48);
 
-	std::cout &lt;&lt; "Enter a number: "; // enter 5.678
+	std::cout &lt;&lt; "Enter a number: "; // 输入 5.678
 	std::cin &gt;&gt; a;
 	std::cout &lt;&lt; "You entered: " &lt;&lt; a &lt;&lt; '\n';
 	assert(static_cast&lt;double&gt;(a) == 5.68);

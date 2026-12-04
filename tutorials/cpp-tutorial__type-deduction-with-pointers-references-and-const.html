@@ -57,30 +57,30 @@
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     int a { 5 };
-    auto b { a }; // b deduced as an int
+    auto b { a }; // b 推导为 int
 
     return 0;
 }</code></pre>
 <p data-tx-id="b2">我们还提到，默认情况下，类型推导会丢弃类型中的 <code>const</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    const double a { 7.8 }; // a has type const double
-    auto b { a };           // b has type double (const dropped)
+    const double a { 7.8 }; // a 的类型是 const double
+    auto b { a };           // b 的类型为 double（丢弃 const）
 
-    constexpr double c { 7.8 }; // c has type const double (constexpr implicitly applies const)
-    auto d { c };               // d has type double (const dropped)
+    constexpr double c { 7.8 }; // c 的类型为 const double（constexpr 隐式施加 const）
+    auto d { c };               // d 的类型为 double，const 被丢弃
 
     return 0;
 }</code></pre>
 <p data-tx-id="b3">通过在推导类型的定义中添加 <code>const</code>（或 <code>constexpr</code>）限定符，可以重新加上 const（或 constexpr）：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    double a { 7.8 };    // a has type double
-    const auto b { a };  // b has type const double (const applied)
+    double a { 7.8 };    // a 的类型是 double
+    const auto b { a };  // b 的类型为 const double，已加上 const
 
-    constexpr double c { 7.8 }; // c has type const double (constexpr implicitly applies const)
-    const auto d { c };         // d is const double (const dropped, const reapplied)
-    constexpr auto e { c };     // e is constexpr double (const dropped, constexpr reapplied)
+    constexpr double c { 7.8 }; // c 的类型为 const double（constexpr 隐式施加 const）
+    const auto d { c };         // d 是 const double（先丢弃 const，再重新应用）
+    constexpr auto e { c };     // e 是 constexpr double（移除 const，重新加上 constexpr）
 
     return 0;
 }</code></pre>
@@ -88,11 +88,11 @@
 <p data-tx-id="b5">除了丢弃 const 之外，类型推导还会丢弃引用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
-std::string&amp; getRef(); // some function that returns a reference
+std::string&amp; getRef(); // 某个返回引用的函数
 
 int main()
 {
-    auto ref { getRef() }; // type deduced as std::string (not std::string&amp;)
+    auto ref { getRef() }; // 类型推导为 std::string（不是 std::string&amp;）
 
     return 0;
 }</code></pre>
@@ -100,35 +100,35 @@ int main()
 <p data-tx-id="b7">就像处理被丢弃的 <code>const</code> 一样，如果你希望推导出的类型是引用，可以在定义处重新加上引用符号：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
-std::string&amp; getRef(); // some function that returns a reference
+std::string&amp; getRef(); // 某个返回引用的函数
 
 int main()
 {
-    auto ref1 { getRef() };  // std::string (reference dropped)
-    auto&amp; ref2 { getRef() }; // std::string&amp; (reference dropped, reference reapplied)
+    auto ref1 { getRef() };  // std::string（移除引用）
+    auto&amp; ref2 { getRef() }; // std::string&amp;，引用被丢弃后又重新加上
 
     return 0;
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-1" style="clear: both">顶层 const 与底层 const</p>
 <p data-tx-id="b9"><strong>顶层 const（top-level const）</strong>是指作用于对象本身的 const 限定符。例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int x;    // this const applies to x, so it is top-level
-int* const ptr; // this const applies to ptr, so it is top-level
-// references don't have a top-level const syntax, as they are implicitly top-level const</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int x;    // 此 const 作用于 x，因此是顶层 const
+int* const ptr; // 这个 const 限定 ptr，因此是顶层 const
+// 引用没有顶层 const 语法，因为它们隐式具有顶层 const</code></pre>
 <p data-tx-id="b10">与之相对，<strong>底层 const（low-level const）</strong>是指作用于通过引用或指针所访问对象的 const 限定符：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int&amp; ref; // this const applies to the object being referenced, so it is low-level
-const int* ptr; // this const applies to the object being pointed to, so it is low-level</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int&amp; ref; // 此 const 作用于被引用的对象，因此是底层 const
+const int* ptr; // 这个 const 限定所指对象，因此是底层 const</code></pre>
 <p data-tx-id="b11">指向 const 值的引用始终是底层 const。而指针则可以拥有顶层 const、底层 const，或者同时拥有两者：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int* const ptr; // the left const is low-level, the right const is top-level</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int* const ptr; // 左侧 const 是底层 const，右侧 const 是顶层 const</code></pre>
 <p data-tx-id="b12">当我们说类型推导会丢弃 const 限定符时，它只会丢弃顶层 const，而不会丢弃底层 const。我们很快就会看到相关示例。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-2" style="clear: both">类型推导与 const 引用</p>
 <p data-tx-id="b14">如果初始化器是指向 const 的引用，则首先会丢弃引用（如有需要可再重新加上），然后再从结果中丢弃任何顶层 const。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
-const std::string&amp; getConstRef(); // some function that returns a reference to const
+const std::string&amp; getConstRef(); // 某个返回 const 对象引用的函数
 
 int main()
 {
-    auto ref1{ getConstRef() }; // std::string (reference dropped, then top-level const dropped from result)
+    auto ref1{ getConstRef() }; // std::string（先丢弃引用，再丢弃结果的顶层 const）
 
     return 0;
 }</code></pre>
@@ -139,15 +139,15 @@ int main()
 <p data-tx-id="b18">我们可以重新加上引用和/或 const：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
-const std::string&amp; getConstRef(); // some function that returns a const reference
+const std::string&amp; getConstRef(); // 某个返回 const 引用的函数
 
 int main()
 {
-    auto ref1{ getConstRef() };        // std::string (reference and top-level const dropped)
-    const auto ref2{ getConstRef() };  // const std::string (reference dropped, const dropped, const reapplied)
+    auto ref1{ getConstRef() };        // std::string（移除引用与顶层 const）
+    const auto ref2{ getConstRef() };  // const std::string（丢弃引用、丢弃 const，再重新应用 const）
 
-    auto&amp; ref3{ getConstRef() };       // const std::string&amp; (reference dropped and reapplied, low-level const not dropped)
-    const auto&amp; ref4{ getConstRef() }; // const std::string&amp; (reference dropped and reapplied, low-level const not dropped)
+    auto&amp; ref3{ getConstRef() };       // const std::string&amp;，引用被丢弃后重新加上，底层 const 未被丢弃
+    const auto&amp; ref4{ getConstRef() }; // const std::string&amp;，引用被丢弃后重新加上，底层 const 未被丢弃
 
     return 0;
 }</code></pre>
@@ -167,20 +167,20 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string_view&gt;
 #include &lt;iostream&gt;
 
-constexpr std::string_view hello { "Hello" };   // implicitly const
+constexpr std::string_view hello { "Hello" };   // 隐式为 const
 
-constexpr const std::string_view&amp; getConstRef() // function is constexpr, returns a const std::string_view&amp;
+constexpr const std::string_view&amp; getConstRef() // 函数为 constexpr，返回 const std::string_view&amp;
 {
     return hello;
 }
 
 int main()
 {
-    auto ref1{ getConstRef() };                  // std::string_view (reference dropped and top-level const dropped)
-    constexpr auto ref2{ getConstRef() };        // constexpr const std::string_view (reference dropped and top-level const dropped, constexpr applied, implicitly const)
+    auto ref1{ getConstRef() };                  // std::string_view（丢弃引用和顶层 const）
+    constexpr auto ref2{ getConstRef() };        // constexpr const std::string_view，引用和顶层 const 被丢弃，再加上 constexpr，隐式为 const
 
-    auto&amp; ref3{ getConstRef() };                 // const std::string_view&amp; (reference reapplied, low-level const not dropped)
-    constexpr const auto&amp; ref4{ getConstRef() }; // constexpr const std::string_view&amp; (reference reapplied, low-level const not dropped, constexpr applied)
+    auto&amp; ref3{ getConstRef() };                 // const std::string_view&amp;（重新加上引用，不移除底层 const）
+    constexpr const auto&amp; ref4{ getConstRef() }; // constexpr const std::string_view&amp;（重新应用引用、不丢弃底层 const，再应用 constexpr）
     
     return 0;
 }</code></pre>
@@ -188,7 +188,7 @@ int main()
 <p data-tx-id="b31">与引用不同，类型推导不会丢弃指针：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
-std::string* getPtr(); // some function that returns a pointer
+std::string* getPtr(); // 某个返回指针的函数
 
 int main()
 {
@@ -199,7 +199,7 @@ int main()
 <p data-tx-id="b32">我们也可以在指针类型推导时配合星号使用（<code>auto*</code>），以更清楚地表明推导出的类型是一个指针：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
-std::string* getPtr(); // some function that returns a pointer
+std::string* getPtr(); // 某个返回指针的函数
 
 int main()
 {
@@ -220,12 +220,12 @@ int main()
 <p data-tx-id="b41">然而，在实践中 <code>auto</code> 和 <code>auto*</code> 之间存在几点区别。首先，<code>auto*</code> 必须解析为指针类型的初始化器，否则会导致编译错误：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
-std::string* getPtr(); // some function that returns a pointer
+std::string* getPtr(); // 某个返回指针的函数
 
 int main()
 {
-    auto ptr3{ *getPtr() };      // std::string (because we dereferenced getPtr())
-    auto* ptr4{ *getPtr() };     // does not compile (initializer not a pointer)
+    auto ptr3{ *getPtr() };      // std::string（因为解引用了 getPtr()）
+    auto* ptr4{ *getPtr() };     // 无法编译，初始化器不是指针
 
     return 0;
 }</code></pre>
@@ -236,7 +236,7 @@ int main()
 <p data-tx-id="b46">让我们从一个简单的例子开始：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt;
 
-std::string* getPtr(); // some function that returns a pointer
+std::string* getPtr(); // 某个返回指针的函数
 
 int main()
 {
@@ -267,7 +267,7 @@ int main()
     auto* const ptr5{ ptr }; // const std::string* const
     const auto* ptr6{ ptr }; // const std::string*
 
-    const auto const ptr7{ ptr };  // error: const qualifer can not be applied twice
+    const auto const ptr7{ ptr };  // 错误：const 限定符不能应用两次
     const auto* const ptr8{ ptr }; // const std::string* const
 
     return 0;

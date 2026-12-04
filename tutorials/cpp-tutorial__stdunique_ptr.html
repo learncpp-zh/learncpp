@@ -65,9 +65,9 @@ void someFunction()
     std::cin &gt;&gt; x;
  
     if (x == 0)
-        throw 0; // the function returns early, and ptr won’t be deleted!
+        throw 0; // 函数提前返回，ptr 不会被删除！
  
-    // do stuff with ptr here
+    // 在此使用 ptr 执行操作
  
     delete ptr;
 }</code></pre>
@@ -78,7 +78,7 @@ void someFunction()
 <p data-tx-id="b6">std::unique_ptr 是 std::auto_ptr 在 C++11 中的替代品。它应用于管理任何不被多个对象共享的动态分配对象。也就是说，std::unique_ptr 应当完全独占它所管理的对象，而不与其他类共享该所有权。std::unique_ptr 位于 &lt;memory&gt; 头文件中。</p>
 <p data-tx-id="b7">让我们来看一个简单的智能指针示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::unique_ptr
+#include &lt;memory&gt; // 用于 std::unique_ptr
 
 class Resource
 {
@@ -89,16 +89,16 @@ public:
 
 int main()
 {
-	// allocate a Resource object and have it owned by std::unique_ptr
+	// 分配 Resource 对象，并由 std::unique_ptr 拥有它
 	std::unique_ptr&lt;Resource&gt; res{ new Resource() };
 
 	return 0;
-} // res goes out of scope here, and the allocated Resource is destroyed</code></pre>
+} // res 在此离开作用域，已分配的 Resource 被销毁</code></pre>
 <p data-tx-id="b8">因为这里的 std::unique_ptr 是在栈上分配的，所以它保证最终会离开作用域；当它离开作用域时，就会 delete 它所管理的 Resource。</p>
 <p data-tx-id="b9">与 std::auto_ptr 不同，std::unique_ptr 正确地实现了移动语义。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::unique_ptr
-#include &lt;utility&gt; // for std::move
+#include &lt;memory&gt; // 用于 std::unique_ptr
+#include &lt;utility&gt; // 用于 std::move
 
 class Resource
 {
@@ -109,14 +109,14 @@ public:
 
 int main()
 {
-	std::unique_ptr&lt;Resource&gt; res1{ new Resource{} }; // Resource created here
-	std::unique_ptr&lt;Resource&gt; res2{}; // Start as nullptr
+	std::unique_ptr&lt;Resource&gt; res1{ new Resource{} }; // Resource 在这里创建
+	std::unique_ptr&lt;Resource&gt; res2{}; // 初始值为 nullptr
 
 	std::cout &lt;&lt; "res1 is " &lt;&lt; (res1 ? "not null\n" : "null\n");
 	std::cout &lt;&lt; "res2 is " &lt;&lt; (res2 ? "not null\n" : "null\n");
 
-	// res2 = res1; // Won't compile: copy assignment is disabled
-	res2 = std::move(res1); // res2 assumes ownership, res1 is set to null
+	// res2 = res1; // 无法编译：拷贝赋值已禁用
+	res2 = std::move(res1); // res2 接管所有权，res1 被设为空
 
 	std::cout &lt;&lt; "Ownership transferred\n";
 
@@ -124,7 +124,7 @@ int main()
 	std::cout &lt;&lt; "res2 is " &lt;&lt; (res2 ? "not null\n" : "null\n");
 
 	return 0;
-} // Resource destroyed here when res2 goes out of scope</code></pre>
+} // res2 离开作用域时，Resource 在此销毁</code></pre>
 <p data-tx-id="b10">这会输出：</p>
 <pre>Resource acquired
 res1 is not null
@@ -140,7 +140,7 @@ Resource destroyed
 <p data-tx-id="b14">请记住，std::unique_ptr 并不总是管理着一个对象——可能是因为它是空创建的（使用默认构造函数或传入 nullptr 作为实参），也可能是因为它原本管理的资源已被移动给了另一个 std::unique_ptr。因此，在使用这两个运算符中的任何一个之前，我们都应该检查 std::unique_ptr 是否确实持有资源。幸运的是，这很简单：std::unique_ptr 提供了向 bool 的类型转换，如果该 std::unique_ptr 正在管理一个资源，则返回 true。</p>
 <p data-tx-id="b15">下面是一个示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::unique_ptr
+#include &lt;memory&gt; // 用于 std::unique_ptr
 
 class Resource
 {
@@ -159,8 +159,8 @@ int main()
 {
 	std::unique_ptr&lt;Resource&gt; res{ new Resource{} };
 
-	if (res) // use implicit cast to bool to ensure res contains a Resource
-		std::cout &lt;&lt; *res &lt;&lt; '\n'; // print the Resource that res is owning
+	if (res) // 利用到 bool 的隐式转换确保 res 包含 Resource
+		std::cout &lt;&lt; *res &lt;&lt; '\n'; // 打印 res 所拥有的 Resource
 
 	return 0;
 }</code></pre>
@@ -179,7 +179,7 @@ Resource destroyed
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b23" id="sec-3" style="clear: both">std::make_unique</p>
 <p data-tx-id="b24">C++14 新增了一个名为 std::make_unique() 的函数。这个模板函数会构造一个模板类型的对象，并用传入该函数的实参对其初始化。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // for std::unique_ptr and std::make_unique
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // 用于 std::unique_ptr 和 std::make_unique
 #include &lt;iostream&gt;
 
 class Fraction
@@ -204,12 +204,12 @@ public:
 
 int main()
 {
-	// Create a single dynamically allocated Fraction with numerator 3 and denominator 5
-	// We can also use automatic type deduction to good effect here
+	// 创建一个动态分配的 Fraction，分子为 3，分母为 5
+	// 这里也可以很好地利用自动类型推导
 	auto f1{ std::make_unique&lt;Fraction&gt;(3, 5) };
 	std::cout &lt;&lt; *f1 &lt;&lt; '\n';
 
-	// Create a dynamically allocated array of Fractions of length 4
+	// 创建动态分配的 Fraction 数组，长度为 4
 	auto f2{ std::make_unique&lt;Fraction[]&gt;(4) };
 	std::cout &lt;&lt; f2[0] &lt;&lt; '\n';
 
@@ -233,7 +233,7 @@ int main()
 <p data-tx-id="b34">这个问题在 C++17 中已得到修复，因为函数实参的求值不再允许交错进行。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-5" style="clear: both">从函数返回 std::unique_ptr</p>
 <p data-tx-id="b36">std::unique_ptr 可以安全地从函数中按值返回：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // for std::unique_ptr
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // 用于 std::unique_ptr
 
 std::unique_ptr&lt;Resource&gt; createResource()
 {
@@ -244,7 +244,7 @@ int main()
 {
     auto ptr{ createResource() };
 
-    // do whatever
+    // 执行任意操作
 
     return 0;
 }</code></pre>
@@ -253,8 +253,8 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-6" style="clear: both">将 std::unique_ptr 传递给函数</p>
 <p data-tx-id="b40">如果你希望函数接管指针所指向内容的所有权，请按值传递 std::unique_ptr。注意，因为拷贝语义已被禁用，你需要使用 std::move 才能把变量传进去。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::unique_ptr
-#include &lt;utility&gt; // for std::move
+#include &lt;memory&gt; // 用于 std::unique_ptr
+#include &lt;utility&gt; // 用于 std::move
 
 class Resource
 {
@@ -269,19 +269,19 @@ std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Resource&amp;)
 	return out;
 }
 
-// This function takes ownership of the Resource, which isn't what we want
+// 这个函数取得 Resource 的所有权，这不是我们想要的
 void takeOwnership(std::unique_ptr&lt;Resource&gt; res)
 {
      if (res)
           std::cout &lt;&lt; *res &lt;&lt; '\n';
-} // the Resource is destroyed here
+} // Resource 在此销毁
 
 int main()
 {
     auto ptr{ std::make_unique&lt;Resource&gt;() };
 
-//    takeOwnership(ptr); // This doesn't work, need to use move semantics
-    takeOwnership(std::move(ptr)); // ok: use move semantics
+//    takeOwnership(ptr); // 行不通，需要使用移动语义
+    takeOwnership(std::move(ptr)); // 正确：使用移动语义
 
     std::cout &lt;&lt; "Ending program\n";
 
@@ -297,7 +297,7 @@ Ending program
 <p data-tx-id="b43">然而，大多数时候，你并不希望函数接管资源的所有权。</p>
 <p data-tx-id="b44">虽然你可以按 const 引用传递 std::unique_ptr（这样函数就可以使用该对象而不接管所有权），但更好的做法是直接传递资源本身（按指针或按引用，取决于 null 是否为有效实参）。这使得函数无需关心调用者是如何管理其资源的。</p>
 <p data-tx-id="b45">要从 std::unique_ptr 获取原始指针，可以使用 get() 成员函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // for std::unique_ptr
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // 用于 std::unique_ptr
 #include &lt;iostream&gt;
 
 class Resource
@@ -313,7 +313,7 @@ std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Resource&amp;)
 	return out;
 }
 
-// The function only uses the resource, so we'll accept a pointer to the resource, not a reference to the whole std::unique_ptr&lt;Resource&gt;
+// 函数只使用资源，因此接收资源指针，而非整个 std::unique_ptr&lt;Resource&gt; 的引用
 void useResource(const Resource* res)
 {
 	if (res)
@@ -326,12 +326,12 @@ int main()
 {
 	auto ptr{ std::make_unique&lt;Resource&gt;() };
 
-	useResource(ptr.get()); // note: get() used here to get a pointer to the Resource
+	useResource(ptr.get()); // 注意：这里使用 get() 获取指向 Resource 的指针
 
 	std::cout &lt;&lt; "Ending program\n";
 
 	return 0;
-} // The Resource is destroyed here</code></pre>
+} // Resource 在此销毁</code></pre>
 <p data-tx-id="b46">上述程序输出：</p>
 <pre>Resource acquired
 I am a resource
@@ -398,7 +398,7 @@ int main()
 }</code></pre>
 <p data-tx-id="b59"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_0" style="display:none">
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // for std::unique_ptr
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;memory&gt; // 用于 std::unique_ptr
 #include &lt;iostream&gt;
 
 class Fraction
@@ -420,8 +420,8 @@ public:
 	}
 };
 
-// This function uses a Fraction object, so we just pass the Fraction itself
-// That way we don't have to worry about what kind of smart pointer (if any) the caller may be using
+// 此函数使用 Fraction 对象，因此直接传递 Fraction 本身
+// 这样就无需关心调用方是否使用智能指针，以及使用哪种智能指针
 void printFraction(const Fraction* ptr)
 {
 	if (ptr)

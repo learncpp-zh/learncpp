@@ -76,7 +76,7 @@ public:
         m_length = length;
     }
 
-    // We don't want to allow copies of IntArray to be created.
+    // 我们不希望允许创建 IntArray 的副本。
     IntArray(const IntArray&amp;) = delete;
     IntArray&amp; operator=(const IntArray&amp;) = delete;
 
@@ -88,8 +88,8 @@ public:
     void erase()
     {
         delete[] m_data;
-        // We need to make sure we set m_data to 0 here, otherwise it will
-        // be left pointing at deallocated memory!
+        // 这里必须确保将 m_data 设为 0，否则它
+        // 仍然指向已经释放的内存！
         m_data = nullptr;
         m_length = 0;
     }
@@ -136,8 +136,8 @@ public:
     void erase()
     {
         delete[] m_data;
-        // We need to make sure we set m_data to 0 here, otherwise it will
-        // be left pointing at deallocated memory!
+        // 这里必须确保将 m_data 设为 0，否则它
+        // 仍然指向已经释放的内存！
         m_data = nullptr;
         m_length = 0;
     }
@@ -160,19 +160,19 @@ public:
 
 #include &lt;cassert&gt;
 
-template &lt;typename T&gt; // added
+template &lt;typename T&gt; // 新增
 class Array
 {
 private:
     int m_length{};
-    T* m_data{}; // changed type to T
+    T* m_data{}; // 将类型改为 T
 
 public:
 
     Array(int length)
     {
         assert(length &gt; 0);
-        m_data = new T[length]{}; // allocated an array of objects of type T
+        m_data = new T[length]{}; // 分配了一个 T 类型对象的数组
         m_length = length;
     }
 
@@ -187,21 +187,21 @@ public:
     void erase()
     {
         delete[] m_data;
-        // We need to make sure we set m_data to 0 here, otherwise it will
-        // be left pointing at deallocated memory!
+        // 这里必须确保将 m_data 设为 0，否则它
+        // 仍然指向已经释放的内存！
         m_data = nullptr;
         m_length = 0;
     }
 
-    // templated operator[] function defined below
-    T&amp; operator[](int index); // now returns a T&amp;
+    // 模板化的 operator[] 函数定义在下方
+    T&amp; operator[](int index); // 现在返回 T&amp;
 
     int getLength() const { return m_length; }
 };
 
-// member functions defined outside the class need their own template declaration
+// 在类外定义的成员函数需要各自的模板声明
 template &lt;typename T&gt;
-T&amp; Array&lt;T&gt;::operator[](int index) // now returns a T&amp;
+T&amp; Array&lt;T&gt;::operator[](int index) // 现在返回 T&amp;
 {
     assert(index &gt;= 0 &amp;&amp; index &lt; m_length);
     return m_data[index];
@@ -256,19 +256,19 @@ int main()
 
 #include &lt;cassert&gt;
 
-template &lt;typename T&gt; // added
+template &lt;typename T&gt; // 新增
 class Array
 {
 private:
     int m_length{};
-    T* m_data{}; // changed type to T
+    T* m_data{}; // 将类型改为 T
 
 public:
 
     Array(int length)
     {
         assert(length &gt; 0);
-        m_data = new T[length]{}; // allocated an array of objects of type T
+        m_data = new T[length]{}; // 分配了一个 T 类型对象的数组
         m_length = length;
     }
 
@@ -283,27 +283,27 @@ public:
     void erase()
     {
         delete[] m_data;
-        // We need to make sure we set m_data to 0 here, otherwise it will
-        // be left pointing at deallocated memory!
+        // 这里必须确保将 m_data 设为 0，否则它
+        // 仍然指向已经释放的内存！
         m_data = nullptr;
         m_length = 0;
     }
 
-    // templated operator[] function defined below
-    T&amp; operator[](int index); // now returns a T&amp;
+    // 模板化的 operator[] 函数定义在下方
+    T&amp; operator[](int index); // 现在返回 T&amp;
 
     int getLength() const { return m_length; }
 };
 
-// Definition of Array&lt;T&gt;::operator[] moved into Array.cpp below
+// Array&lt;T&gt;::operator[] 的定义移到下方 Array.cpp 中
 
 #endif</code></pre>
 <p data-tx-id="b18">Array.cpp：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "Array.h"
 
-// member functions defined outside the class need their own template declaration
+// 在类外定义的成员函数需要各自的模板声明
 template &lt;typename T&gt;
-T&amp; Array&lt;T&gt;::operator[](int index) // now returns a T&amp;
+T&amp; Array&lt;T&gt;::operator[](int index) // 现在返回 T&amp;
 {
     assert(index &gt;= 0 &amp;&amp; index &lt; m_length);
     return m_data[index];
@@ -346,16 +346,16 @@ int main()
 <p data-tx-id="b31">其他解决方案涉及通过 #include 包含 .cpp 文件，但我们不推荐，因为这不是 #include 的标准用法。</p>
 <p data-tx-id="b32">另一种选择是使用三个文件：模板类定义放在头文件中，模板类成员函数放在代码文件中。然后添加第三个文件，包含所需的<em>所有</em>实例化类：</p>
 <p data-tx-id="b33">templates.cpp：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Ensure the full Array template definition can be seen
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 确保可以看到完整的 Array 模板定义
 #include "Array.h"
-#include "Array.cpp" // we're breaking best practices here, but only in this one place
+#include "Array.cpp" // 这里违反了最佳实践，但仅在这一处
 
-// #include other .h and .cpp template definitions you need here
+// 在此 #include 其他所需的 .h 和 .cpp 模板定义
 
-template class Array&lt;int&gt;; // Explicitly instantiate template Array&lt;int&gt;
-template class Array&lt;double&gt;; // Explicitly instantiate template Array&lt;double&gt;
+template class Array&lt;int&gt;; // 显式实例化模板 Array&lt;int&gt;
+template class Array&lt;double&gt;; // 显式实例化模板 Array&lt;double&gt;
 
-// instantiate other templates here</code></pre>
+// 在此实例化其他模板</code></pre>
 <p data-tx-id="b34">“template class”命令会使编译器显式实例化类模板。在上例中，编译器会在 templates.cpp 中生成 Array&lt;int&gt; 和 Array&lt;double&gt; 的定义。其他需要使用这些类型的代码文件可以包含 Array.h，以满足编译器的要求；链接器则会从 template.cpp 链接这些显式类型定义。</p>
 <p data-tx-id="b35">这种方法可能更高效，取决于编译器和链接器如何处理模板及重复定义，但需要为每个程序维护 templates.cpp 文件。</p>
 <div class="prevnext"><div class="prevnext-inline">

@@ -121,13 +121,13 @@ The remainder is: 2
 <p data-tx-id="b16">在第一个操作数可能为负的情况下，必须注意余数也可能是负数。例如，你可能会想这样写一个函数来判断数字是否为奇数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool isOdd(int x)
 {
-    return (x % 2) == 1; // fails when x is -5
+    return (x % 2) == 1; // x 为 -5 时失败
 }</code></pre>
 <p data-tx-id="b17">然而，当 x 为负奇数（例如 <code>-5</code>）时，这段代码就会出错，因为 <code>-5 % 2</code> 的结果是 -1，而 -1 != 1。</p>
 <p data-tx-id="b18">因此，如果你要比较取余运算的结果，最好与 0 进行比较，这样就不会有正负数符号问题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool isOdd(int x)
 {
-    return (x % 2) != 0; // could also write return (x % 2)
+    return (x % 2) != 0; // 也可以写成 return (x % 2)
 }</code></pre>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b19">最佳实践（Best practice）</p>
@@ -138,27 +138,27 @@ The remainder is: 2
 <p data-tx-id="b23">要在 C++ 中进行幂运算，请 #include &lt;cmath&gt; 头文件，并使用 pow() 函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt;
 
-double x{ std::pow(3.0, 4.0) }; // 3 to the 4th power</code></pre>
+double x{ std::pow(3.0, 4.0) }; // 3 的 4 次方</code></pre>
 <p data-tx-id="b24">注意，pow() 函数的形参（以及返回值）都是 double 类型。由于浮点数的舍入误差，pow() 的结果可能并不精确（即使你传入的是整数）。</p>
 <p data-tx-id="b25">如果你想进行整数幂运算，最好自己编写一个函数来实现。下面的函数实现了整数幂运算（为了效率，使用了不太直观的“快速幂（exponentiation by squaring）”算法）：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // for assert
-#include &lt;cstdint&gt; // for std::int64_t
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // 用于 assert
+#include &lt;cstdint&gt; // 用于 std::int64_t
 #include &lt;iostream&gt;
 
-// note: exp must be non-negative
-// note: does not perform range/overflow checking, use with caution
+// 注意：exp 必须非负
+// 注意：不检查范围或溢出，请谨慎使用
 constexpr std::int64_t powint(std::int64_t base, int exp)
 {
 	assert(exp &gt;= 0 &amp;&amp; "powint: exp parameter has negative value");
 
-	// Handle 0 case
+	// 处理 0 的情况
 	if (base == 0)
 		return (exp == 0) ? 1 : 0;
 
 	std::int64_t result{ 1 };
 	while (exp &gt; 0)
 	{
-		if (exp &amp; 1)  // if exp is odd
+		if (exp &amp; 1)  // 如果 exp 是奇数
 			result *= base;
 		exp /= 2;
 		base *= base;
@@ -169,7 +169,7 @@ constexpr std::int64_t powint(std::int64_t base, int exp)
 
 int main()
 {
-	std::cout &lt;&lt; powint(7, 12) &lt;&lt; '\n'; // 7 to the 12th power
+	std::cout &lt;&lt; powint(7, 12) &lt;&lt; '\n'; // 7 的 12 次方
 
 	return 0;
 }</code></pre>
@@ -190,26 +190,26 @@ int main()
 <p data-tx-id="b33">在绝大多数情况下，整数幂运算都会导致整型溢出（overflow）。这很可能就是标准库最初没有包含此类函数的原因。
 </p></div>
 <p data-tx-id="b34">下面是上述幂运算函数的一个更安全的版本，它会检查溢出：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // for assert
-#include &lt;cstdint&gt; // for std::int64_t
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt; // 用于 assert
+#include &lt;cstdint&gt; // 用于 std::int64_t
 #include &lt;iostream&gt;
-#include &lt;limits&gt; // for std::numeric_limits
+#include &lt;limits&gt; // 用于 std::numeric_limits
 
-// A safer (but slower) version of powint() that checks for overflow
-// note: exp must be non-negative
-// Returns std::numeric_limits&lt;std::int64_t&gt;::max() if overflow occurs
+// powint() 的更安全但更慢的版本，会检查溢出
+// 注意：exp 必须非负
+// 溢出时返回 std::numeric_limits&lt;std::int64_t&gt;::max()
 constexpr std::int64_t powint_safe(std::int64_t base, int exp)
 {
     assert(exp &gt;= 0 &amp;&amp; "powint_safe: exp parameter has negative value");
 
-    // Handle 0 case
+    // 处理 0 的情况
     if (base == 0)
         return (exp == 0) ? 1 : 0;
 
     std::int64_t result { 1 };
 
-    // To make the range checks easier, we'll ensure base is positive
-    // We'll flip the result at the end if needed
+    // 为便于范围检查，确保 base 为正数
+    // 如有需要，最后对结果取负
     bool negativeResult{ false };
 
     if (base &lt; 0)
@@ -220,9 +220,9 @@ constexpr std::int64_t powint_safe(std::int64_t base, int exp)
 
     while (exp &gt; 0)
     {
-        if (exp &amp; 1) // if exp is odd
+        if (exp &amp; 1) // 如果 exp 是奇数
         {
-            // Check if result will overflow when multiplied by base
+            // 检查 result 乘以 base 时是否溢出
             if (result &gt; std::numeric_limits&lt;std::int64_t&gt;::max() / base)
             {
                 std::cerr &lt;&lt; "powint_safe(): result overflowed\n";
@@ -234,13 +234,13 @@ constexpr std::int64_t powint_safe(std::int64_t base, int exp)
 
         exp /= 2;
 
-        // If we're done, get out here
+        // 如果已经完成，则在此退出
         if (exp &lt;= 0)
             break;
 
-        // The following only needs to execute if we're going to iterate again
+        // 只有还要进行下一次迭代时，才需要执行以下内容
 
-        // Check if base will overflow when multiplied by base
+        // 检查 base 乘以 base 时是否溢出
         if (base &gt; std::numeric_limits&lt;std::int64_t&gt;::max() / base)
         {
             std::cerr &lt;&lt; "powint_safe(): base overflowed\n";
@@ -258,8 +258,8 @@ constexpr std::int64_t powint_safe(std::int64_t base, int exp)
 
 int main()
 {
-	std::cout &lt;&lt; powint_safe(7, 12) &lt;&lt; '\n'; // 7 to the 12th power
-	std::cout &lt;&lt; powint_safe(70, 12) &lt;&lt; '\n'; // 70 to the 12th power (will return the max 64-bit int value)
+	std::cout &lt;&lt; powint_safe(7, 12) &lt;&lt; '\n'; // 7 的 12 次方
+	std::cout &lt;&lt; powint_safe(70, 12) &lt;&lt; '\n'; // 70 的 12 次方（将返回最大的 64 位 int 值）
 
 	return 0;
 }</code></pre>
@@ -286,7 +286,7 @@ int main()
 
 constexpr bool isEven(int x)
 {
-    // if x % 2 == 0, 2 divides evenly into our number, which means it must be an even number
+    // 如果 x % 2 == 0，说明该数能被 2 整除，因此必定是偶数
     return (x % 2) == 0;
 }
 
@@ -315,9 +315,9 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr bool isEven(int x)
 {
     bool isEven = (x % 2) == 0;
-    if (isEven) // isEven is true
+    if (isEven) // isEven 为 true
         return true;
-    else // isEven is false
+    else // isEven 为 false
         return false;
 }</code></pre>
 <p data-tx-id="b49">现在注意，上面的 if 语句本质上是在说“如果 isEven 为 true，则返回 true；否则如果 isEven 为 false，则返回 false”。既然如此，我们直接返回 isEven 即可：</p>

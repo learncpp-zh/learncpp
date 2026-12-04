@@ -54,7 +54,7 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.13 — 多维 std::array</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在上一节（<a href="cpp-tutorial__multidimensional-c-style-arrays.html">17.12 — 多维 C 风格数组</a>）中，我们讨论了 C 风格多维数组。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // C-style 2d array
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // C 风格二维数组
     int arr[3][4] { 
         { 1, 2, 3, 4 },
         { 5, 6, 7, 8 },
@@ -65,7 +65,7 @@
 <p data-tx-id="b5"><code>std::array</code> 是一维数组。那么，标准库里有没有专门的多维数组类呢？答案是……没有。真遗憾。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-1" style="clear: both">二维 <code>std::array</code></p>
 <p data-tx-id="b7">使用 <code>std::array</code> 创建二维数组的标准方法是创建一个 <code>std::array</code>，其模板类型实参是另一个 <code>std::array</code>。结果大致如下：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::array&lt;std::array&lt;int, 4&gt;, 3&gt; arr {{  // note double braces
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::array&lt;std::array&lt;int, 4&gt;, 3&gt; arr {{  // 注意双重花括号
         { 1, 2, 3, 4 },
         { 5, 6, 7, 8 },
         { 9, 10, 11, 12 }}};</code></pre>
@@ -76,7 +76,7 @@
 <li data-tx-id="b11">由于模板嵌套的方式，数组维度顺序反了。我们想要一个 3 行、每行 4 个元素的数组，自然会想到 <code>arr[3][4]</code>，但 <code>std::array&lt;std::array&lt;int, 4&gt;, 3&gt;</code> 的顺序相反。</li>
 </ul>
 <p data-tx-id="b12">索引二维 <code>std::array</code> 元素的方式与索引二维 C 风格数组一样：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; arr[1][2]; // print the element in row 1, column 2</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; arr[1][2]; // 打印行索引为 1、列索引为 2 的元素</code></pre>
 <p data-tx-id="b13">我们也可以像传递一维 <code>std::array</code> 一样将二维 <code>std::array</code> 传给函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
@@ -84,9 +84,9 @@
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 void printArray(const std::array&lt;std::array&lt;T, Col&gt;, Row&gt; &amp;arr)
 {
-    for (const auto&amp; arow: arr)   // get each array row
+    for (const auto&amp; arow: arr)   // 获取数组的每一行
     {
-        for (const auto&amp; e: arow) // get each element of the row
+        for (const auto&amp; e: arow) // 获取该行中的每个元素
             std::cout &lt;&lt; e &lt;&lt; ' ';
 
         std::cout &lt;&lt; '\n';
@@ -110,7 +110,7 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using Array2dint34 = std::array&lt;std::array&lt;int, 4&gt;, 3&gt;;</code></pre>
 <p data-tx-id="b17">这样，我们可以在任何需要 3×4 的 <code>int</code> 二维 std::array 的地方使用 <code>Array2dint34</code>。但请注意，每种需要使用的元素类型与维度组合，都需要一个这样的别名！</p>
 <p data-tx-id="b18">这里正适合使用别名模板：它允许通过模板实参来指定类型别名所需的元素类型、行数和列数！</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// An alias template for a two-dimensional std::array
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 二维 std::array 的别名模板
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 using Array2d = std::array&lt;std::array&lt;T, Col&gt;, Row&gt;;</code></pre>
 <p data-tx-id="b19">这样就可以在任何需要 3×4 的 <code>int</code> 二维 std::array 的地方使用 <code>Array2d&lt;int, 3, 4&gt;</code>。好多了！</p>
@@ -118,17 +118,17 @@ using Array2d = std::array&lt;std::array&lt;T, Col&gt;, Row&gt;;</code></pre>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
-// An alias template for a two-dimensional std::array
+// 二维 std::array 的别名模板
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 using Array2d = std::array&lt;std::array&lt;T, Col&gt;, Row&gt;;
 
-// When using Array2d as a function parameter, we need to respecify the template parameters
+// 将 Array2d 用作函数形参时，需要重新指定模板参数
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 void printArray(const Array2d&lt;T, Row, Col&gt; &amp;arr)
 {
-    for (const auto&amp; arow: arr)   // get each array row
+    for (const auto&amp; arow: arr)   // 获取数组的每一行
     {
-        for (const auto&amp; e: arow) // get each element of the row
+        for (const auto&amp; e: arow) // 获取该行中的每个元素
             std::cout &lt;&lt; e &lt;&lt; ' ';
 
         std::cout &lt;&lt; '\n';
@@ -137,7 +137,7 @@ void printArray(const Array2d&lt;T, Row, Col&gt; &amp;arr)
 
 int main()
 {
-    // Define a two-dimensional array of int with 3 rows and 4 columns
+    // 定义一个 3 行 4 列的 int 二维数组
     Array2d&lt;int, 3, 4&gt; arr {{
         { 1, 2, 3, 4 },
         { 5, 6, 7, 8 },
@@ -150,7 +150,7 @@ int main()
 <p data-tx-id="b21">这样写简洁多了，使用起来也更方便！</p>
 <p data-tx-id="b22">别名模板的一个优点是可以按任何喜欢的顺序定义模板参数。由于 <code>std::array</code> 先指定元素类型再指定维度，我们也遵循这个约定。但我们可以灵活地先定义 <code>Row</code> 或 <code>Col</code>。由于 C 风格数组定义先写行，我们在别名模板中也将 <code>Row</code> 写在 <code>Col</code> 之前。</p>
 <p data-tx-id="b23">这种方法也能很好地扩展到更高维的 <code>std::array</code>：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// An alias template for a three-dimensional std::array
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 三维 std::array 的别名模板
 template &lt;typename T, std::size_t Row, std::size_t Col, std::size_t Depth&gt;
 using Array3d = std::array&lt;std::array&lt;std::array&lt;T, Depth&gt;, Col&gt;, Row&gt;;</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-3" style="clear: both">获取二维数组各维度的长度</p>
@@ -159,20 +159,20 @@ using Array3d = std::array&lt;std::array&lt;std::array&lt;T, Depth&gt;, Col&gt;,
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
-// An alias template for a two-dimensional std::array
+// 二维 std::array 的别名模板
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 using Array2d = std::array&lt;std::array&lt;T, Col&gt;, Row&gt;;
 
 int main()
 {
-    // Define a two-dimensional array of int with 3 rows and 4 columns
+    // 定义一个 3 行 4 列的 int 二维数组
     Array2d&lt;int, 3, 4&gt; arr {{
         { 1, 2, 3, 4 },
         { 5, 6, 7, 8 },
         { 9, 10, 11, 12 }}};
 
-    std::cout &lt;&lt; "Rows: " &lt;&lt; arr.size() &lt;&lt; '\n';    // get length of first dimension (rows)
-    std::cout &lt;&lt; "Cols: " &lt;&lt; arr[0].size() &lt;&lt; '\n'; // get length of second dimension (cols), undefined behavior if length of first dimension is zero!
+    std::cout &lt;&lt; "Rows: " &lt;&lt; arr.size() &lt;&lt; '\n';    // 获取第一维的长度（行数）
+    std::cout &lt;&lt; "Cols: " &lt;&lt; arr[0].size() &lt;&lt; '\n'; // 获取第二维的长度（列数）；如果第一维长度为零，会导致未定义行为！
 
     return 0;
 }</code></pre>
@@ -182,34 +182,34 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
-// An alias template for a two-dimensional std::array
+// 二维 std::array 的别名模板
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 using Array2d = std::array&lt;std::array&lt;T, Col&gt;, Row&gt;;
 
-// Fetch the number of rows from the Row non-type template parameter
+// 从非类型模板形参 Row 获取行数
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
-constexpr int rowLength(const Array2d&lt;T, Row, Col&gt;&amp;) // you can return std::size_t if you prefer
+constexpr int rowLength(const Array2d&lt;T, Row, Col&gt;&amp;) // 也可以按需返回 std::size_t
 {
     return Row;
 }
 
-// Fetch the number of cols from the Col non-type template parameter
+// 从非类型模板形参 Col 获取列数
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
-constexpr int colLength(const Array2d&lt;T, Row, Col&gt;&amp;) // you can return std::size_t if you prefer
+constexpr int colLength(const Array2d&lt;T, Row, Col&gt;&amp;) // 也可以按需返回 std::size_t
 {
     return Col;
 }
 
 int main()
 {
-    // Define a two-dimensional array of int with 3 rows and 4 columns
+    // 定义一个 3 行 4 列的 int 二维数组
     Array2d&lt;int, 3, 4&gt; arr {{
         { 1, 2, 3, 4 },
         { 5, 6, 7, 8 },
         { 9, 10, 11, 12 }}};
 
-    std::cout &lt;&lt; "Rows: " &lt;&lt; rowLength(arr) &lt;&lt; '\n'; // get length of first dimension (rows)
-    std::cout &lt;&lt; "Cols: " &lt;&lt; colLength(arr) &lt;&lt; '\n'; // get length of second dimension (cols)
+    std::cout &lt;&lt; "Rows: " &lt;&lt; rowLength(arr) &lt;&lt; '\n'; // 获取第一维的长度（行数）
+    std::cout &lt;&lt; "Cols: " &lt;&lt; colLength(arr) &lt;&lt; '\n'; // 获取第二维的长度，即列数
 
     return 0;
 }</code></pre>
@@ -229,19 +229,19 @@ int main()
 #include &lt;iostream&gt;
 #include &lt;functional&gt;
 
-// An alias template to allow us to define a one-dimensional std::array using two dimensions
+// 别名模板，让我们可以用两个维度定义一维 std::array
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 using ArrayFlat2d = std::array&lt;T, Row * Col&gt;;
 
-// A modifiable view that allows us to work with an ArrayFlat2d using two dimensions
-// This is a view, so the ArrayFlat2d being viewed must stay in scope
+// 可修改视图，使我们能够以二维方式操作 ArrayFlat2d
+// 这是视图，因此被查看的 ArrayFlat2d 必须保持在作用域内
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 class ArrayView2d
 {
 private:
-    // You might be tempted to make m_arr a reference to an ArrayFlat2d,
-    // but this makes the view non-copy-assignable since references can't be reseated.
-    // Using std::reference_wrapper gives us reference semantics and copy assignability.
+    // 你可能想让 m_arr 成为 ArrayFlat2d 的引用，
+    // 但这使视图无法进行拷贝赋值，因为引用不能重新绑定
+    // 使用 std::reference_wrapper 可获得引用语义和拷贝赋值能力。
     std::reference_wrapper&lt;ArrayFlat2d&lt;T, Row, Col&gt;&gt; m_arr {};
 
 public:
@@ -249,15 +249,15 @@ public:
         : m_arr { arr }
     {}
 
-    // Get element via single subscript (using operator[])
+    // 通过单个下标获取元素（使用 operator[]）
     T&amp; operator[](int i) { return m_arr.get()[static_cast&lt;std::size_t&gt;(i)]; }
     const T&amp; operator[](int i) const { return m_arr.get()[static_cast&lt;std::size_t&gt;(i)]; }
 
-    // Get element via 2d subscript (using operator(), since operator[] doesn't support multiple dimensions prior to C++23)
+    // 通过二维下标获取元素，使用 operator()，因为 C++23 之前 operator[] 不支持多个维度
     T&amp; operator()(int row, int col) { return m_arr.get()[static_cast&lt;std::size_t&gt;(row * cols() + col)]; }
     const T&amp; operator()(int row, int col) const { return m_arr.get()[static_cast&lt;std::size_t&gt;(row * cols() + col)]; }
 
-    // in C++23, you can uncomment these since multidimensional operator[] is supported
+    // 在 C++23 中可以取消这些行的注释，因为支持多维 operator[]
 //    T&amp; operator[](int row, int col) { return m_arr.get()[static_cast&lt;std::size_t&gt;(row * cols() + col)]; }
 //    const T&amp; operator[](int row, int col) const { return m_arr.get()[static_cast&lt;std::size_t&gt;(row * cols() + col)]; }
 
@@ -268,26 +268,26 @@ public:
 
 int main()
 {
-    // Define a one-dimensional std::array of int (with 3 rows and 4 columns)
+    // 定义一维 int std::array（对应 3 行 4 列）
     ArrayFlat2d&lt;int, 3, 4&gt; arr {
         1, 2, 3, 4,
         5, 6, 7, 8,
         9, 10, 11, 12 };
 
-    // Define a two-dimensional view into our one-dimensional array
+    // 为一维数组定义二维视图
     ArrayView2d&lt;int, 3, 4&gt; arrView { arr };
 
-    // print array dimensions
+    // 打印数组维度
     std::cout &lt;&lt; "Rows: " &lt;&lt; arrView.rows() &lt;&lt; '\n';
     std::cout &lt;&lt; "Cols: " &lt;&lt; arrView.cols() &lt;&lt; '\n';
 
-    // print array using a single dimension
+    // 按一维形式打印数组
     for (int i=0; i &lt; arrView.length(); ++i)
         std::cout &lt;&lt; arrView[i] &lt;&lt; ' ';
 
     std::cout &lt;&lt; '\n';
 
-    // print array using two dimensions
+    // 按二维方式打印数组
     for (int row=0; row &lt; arrView.rows(); ++row)
     {
         for (int col=0; col &lt; arrView.cols(); ++col)
@@ -323,39 +323,39 @@ Cols: 4
 #include &lt;iostream&gt;
 #include &lt;mdspan&gt;
 
-// An alias template to allow us to define a one-dimensional std::array using two dimensions
+// 别名模板，让我们可以用两个维度定义一维 std::array
 template &lt;typename T, std::size_t Row, std::size_t Col&gt;
 using ArrayFlat2d = std::array&lt;T, Row * Col&gt;;
 
 int main()
 {
-    // Define a one-dimensional std::array of int (with 3 rows and 4 columns)
+    // 定义一维 int std::array（对应 3 行 4 列）
     ArrayFlat2d&lt;int, 3, 4&gt; arr {
         1, 2, 3, 4,
         5, 6, 7, 8,
         9, 10, 11, 12 };
 
-    // Define a two-dimensional span into our one-dimensional array
-    // We must pass std::mdspan a pointer to the sequence of elements
-    // which we can do via the data() member function of std::array or std::vector
+    // 为一维数组定义二维 span
+    // 必须向 std::mdspan 传入指向元素序列的指针
+    // 可以通过 std::array 或 std::vector 的 data() 成员函数做到这一点
     std::mdspan mdView { arr.data(), 3, 4 };
 
-    // print array dimensions
-    // std::mdspan calls these extents
+    // 打印数组维度
+    // std::mdspan 将这些称为 extent
     std::size_t rows { mdView.extents().extent(0) };
     std::size_t cols { mdView.extents().extent(1) };
     std::cout &lt;&lt; "Rows: " &lt;&lt; rows &lt;&lt; '\n';
     std::cout &lt;&lt; "Cols: " &lt;&lt; cols &lt;&lt; '\n';
 
-    // print array in 1d
-    // The data_handle() member gives us a pointer to the sequence of elements
-    // which we can then index
+    // 以一维形式打印数组
+    // data_handle() 成员返回指向元素序列的指针
+    // 随后便可用下标访问
     for (std::size_t i=0; i &lt; mdView.size(); ++i)
         std::cout &lt;&lt; mdView.data_handle()[i] &lt;&lt; ' ';
     std::cout &lt;&lt; '\n';
 
-    // print array in 2d
-    // We use multidimensional [] to access elements
+    // 以二维形式打印数组
+    // 使用多维 [] 访问元素
     for (std::size_t row=0; row &lt; rows; ++row)
     {
         for (std::size_t col=0; col &lt; cols; ++col)

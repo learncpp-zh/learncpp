@@ -174,7 +174,7 @@ std::cin &gt;&gt; age;</code></pre>
 <p data-tx-id="b62">我们来做一个简单的字符串验证例子，要求用户输入姓名。验证条件是用户只能输入字母或空格。如果遇到任何其他内容，就拒绝输入。</p>
 <p data-tx-id="b63">对于可变长度的输入，验证字符串的最好方法（除了使用正则表达式库）是逐个检查字符串中的字符，确保它们满足验证条件。这正是我们这里要做的；更准确地说，是 <code>std::all_of</code> 为我们做的。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // std::all_of
-#include &lt;cctype&gt; // std::isalpha, std::isspace
+#include &lt;cctype&gt; // 用于 std::isalpha 和 std::isspace
 #include &lt;iostream&gt;
 #include &lt;ranges&gt;
 #include &lt;string&gt;
@@ -186,7 +186,7 @@ bool isValidName(std::string_view name)
     return std::isalpha(ch) || std::isspace(ch);
   });
 
-  // Before C++20, without ranges
+  // C++20 之前，不使用 ranges
   // return std::all_of(name.begin(), name.end(), [](char ch) {
   //    return std::isalpha(ch) || std::isspace(ch);
   // });
@@ -199,7 +199,7 @@ int main()
   do
   {
     std::cout &lt;&lt; "Enter your name: ";
-    std::getline(std::cin, name); // get the entire line, including spaces
+    std::getline(std::cin, name); // 获取整行，包括空格
   } while (!isValidName(name));
 
   std::cout &lt;&lt; "Hello " &lt;&lt; name &lt;&lt; "!\n";
@@ -227,8 +227,8 @@ bool inputMatches(std::string_view input, std::string_view pattern)
         return false;
     }
 
-    // This table defines all special symbols that can match a range of user input
-    // Each symbol is mapped to a function that determines whether the input is valid for that symbol
+    // 此表定义了所有可匹配用户输入范围的特殊符号
+    // 每个符号映射到一个函数，用来判断输入对该符号是否有效
     static const std::map&lt;char, int (*)(int)&gt; validators{
       { '#', &amp;std::isdigit },
       { '_', &amp;std::isspace },
@@ -236,7 +236,7 @@ bool inputMatches(std::string_view input, std::string_view pattern)
       { '?', [](int) { return 1; } }
     };
 
-    // Before C++20, use
+    // C++20 之前，使用
     // return std::equal(input.begin(), input.end(), pattern.begin(), [](char ch, char mask) -&gt; bool {
     // ...
 
@@ -245,15 +245,15 @@ bool inputMatches(std::string_view input, std::string_view pattern)
         
         if (found != validators.end())
         {
-            // The pattern's current element was found in the validators. Call the
-            // corresponding function.
+            // 在 validators 中找到了模式的当前元素。调用
+            // 对应的函数。
             return (*found-&gt;second)(ch);
         }
 
-        // The pattern's current element was not found in the validators. The
-        // characters have to be an exact match.
+        // 在 validators 中未找到当前模式元素，因此
+        // 字符必须完全匹配。
         return ch == mask;
-        }); // end of lambda
+        }); // lambda 结束
 }
 
 int main()
@@ -284,14 +284,14 @@ int main()
         std::cout &lt;&lt; "Enter your age: ";
         std::cin &gt;&gt; age;
 
-        if (std::cin.fail()) // no extraction took place
+        if (std::cin.fail()) // 未发生提取
         {
-            std::cin.clear(); // reset the state bits back to goodbit so we can use ignore()
-            std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // clear out the bad input from the stream
-            continue; // try again
+            std::cin.clear(); // 将状态位重置为 goodbit，以便使用 ignore()
+            std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // 清除流中的无效输入
+            continue; // 重试
         }
 
-        if (age &lt;= 0) // make sure age is positive
+        if (age &lt;= 0) // 确保 age 为正数
             continue;
 
         break;
@@ -319,16 +319,16 @@ int main()
         std::cout &lt;&lt; "Enter your age: ";
         std::cin &gt;&gt; age;
 
-        if (std::cin.fail()) // no extraction took place
+        if (std::cin.fail()) // 未发生提取
         {
-            std::cin.clear(); // reset the state bits back to goodbit so we can use ignore()
-            std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // clear out the bad input from the stream
-            continue; // try again
+            std::cin.clear(); // 将状态位重置为 goodbit，以便使用 ignore()
+            std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // 清除流中的无效输入
+            continue; // 重试
         }
 
-        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // clear out any additional input from the stream
+        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // 清除流中的所有额外输入
 
-        if (age &lt;= 0) // make sure age is positive
+        if (age &lt;= 0) // 确保 age 为正数
             continue;
 
       break;
@@ -349,20 +349,20 @@ int main()
         std::cout &lt;&lt; "Enter your age: ";
         std::cin &gt;&gt; age;
 
-        if (std::cin.fail()) // no extraction took place
+        if (std::cin.fail()) // 未发生提取
         {
-            std::cin.clear(); // reset the state bits back to goodbit so we can use ignore()
-            std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // clear out the bad input from the stream
-            continue; // try again
+            std::cin.clear(); // 将状态位重置为 goodbit，以便使用 ignore()
+            std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // 清除流中的无效输入
+            continue; // 重试
         }
 
-        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // clear out any additional input from the stream
-        if (std::cin.gcount() &gt; 1) // if we cleared out more than one additional character
+        std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // 清除流中的所有额外输入
+        if (std::cin.gcount() &gt; 1) // 如果清除了超过一个额外字符
         {
-            continue; // we'll consider this input to be invalid
+            continue; // 将这个输入视为无效
         }
 
-        if (age &lt;= 0) // make sure age is positive
+        if (age &lt;= 0) // 确保 age 为正数
         {
             continue;
         }
@@ -381,25 +381,25 @@ int main()
 #include &lt;string&gt;
 #include &lt;string_view&gt;
 
-// std::optional&lt;int&gt; returns either an int or nothing
+// std::optional&lt;int&gt; 返回一个 int，或不返回任何值
 std::optional&lt;int&gt; extractAge(std::string_view age)
 {
     int result{};
-    const auto end{ age.data() + age.length() }; // get end iterator of underlying C-style string
+    const auto end{ age.data() + age.length() }; // 获取底层 C 风格字符串的结束迭代器
 
-    // Try to parse an int from age
-    // If we got an error of some kind...
+    // 尝试从 age 解析一个 int
+    // 如果发生某种错误……
     if (std::from_chars(age.data(), end, result).ec != std::errc{})
     {
-        return {}; // return nothing
+        return {}; // 不返回任何内容
     }
 
-    if (result &lt;= 0) // make sure age is positive
+    if (result &lt;= 0) // 确保 age 为正数
     {
-        return {}; // return nothing
+        return {}; // 不返回任何内容
     }
 
-    return result; // return an int value
+    return result; // 返回 int 值
 }
 
 int main()
@@ -411,23 +411,23 @@ int main()
         std::cout &lt;&lt; "Enter your age: ";
         std::string strAge{};
 
-        // Try to get a line of input
+        // 尝试获取一行输入
         if (!std::getline(std::cin &gt;&gt; std::ws, strAge))
         {
-            // If we failed, clean up and try again
+            // 如果失败，清理后重试
             std::cin.clear();
             std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');    
             continue;
         }
 
-        // Try to extract the age
+        // 尝试提取年龄
         auto extracted{ extractAge(strAge) };
 
-        // If we failed, try again
+        // 如果失败，则重试
         if (!extracted)
             continue;
 
-        age = *extracted; // get the value
+        age = *extracted; // 获取值
         break;
     }
 

@@ -73,9 +73,9 @@ enum StudentNames
 
 int main()
 {
-    constexpr std::array testScores { 78, 94, 66, 77 }; // oops, only 4 values
+    constexpr std::array testScores { 78, 94, 66, 77 }; // 糟糕，只有 4 个值
 
-    std::cout &lt;&lt; "Cartman got a score of " &lt;&lt; testScores[StudentNames::cartman] &lt;&lt; '\n'; // undefined behavior due to invalid index
+    std::cout &lt;&lt; "Cartman got a score of " &lt;&lt; testScores[StudentNames::cartman] &lt;&lt; '\n'; // 无效索引导致未定义行为
 
     return 0;
 }</code></pre>
@@ -97,8 +97,8 @@ int main()
 {
     constexpr std::array testScores { 78, 94, 66, 77 };
 
-    // Ensure the number of test scores is the same as the number of students
-    static_assert(std::size(testScores) == max_students); // compile error: static_assert condition failed
+    // 确保考试成绩的数量与学生人数相同
+    static_assert(std::size(testScores) == max_students); // 编译错误：static_assert 条件不成立
 
     std::cout &lt;&lt; "Cartman got a score of " &lt;&lt; testScores[StudentNames::cartman] &lt;&lt; '\n';
 
@@ -151,52 +151,52 @@ namespace Color
         max_colors
     };
 
-    // use sv suffix so std::array will infer type as std::string_view
-    using namespace std::string_view_literals; // for sv suffix
+    // 使用 sv 后缀，让 std::array 将类型推导为 std::string_view
+    using namespace std::string_view_literals; // 用于 sv 后缀
     constexpr std::array colorName { "black"sv, "red"sv, "blue"sv };
 
-    // Make sure we've defined strings for all our colors
+    // 确保为所有颜色都定义了字符串
     static_assert(std::size(colorName) == max_colors);
 };
 
 constexpr std::string_view getColorName(Color::Type color)
 {
-    // We can index the array using the enumerator to get the name of the enumerator
+    // 可以使用枚举项索引数组，获取该枚举项的名称
     return Color::colorName[static_cast&lt;std::size_t&gt;(color)];
 }
 
-// Teach operator&lt;&lt; how to print a Color
-// std::ostream is the type of std::cout
-// The return type and parameter type are references (to prevent copies from being made)!
+// 让 operator&lt;&lt; 知道如何打印 Color
+// std::ostream 是 std::cout 的类型
+// 返回类型和形参类型都是引用，以避免产生拷贝！
 std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, Color::Type color)
 {
     return out &lt;&lt; getColorName(color);
 }
 
-// Teach operator&gt;&gt; how to input a Color by name
-// We pass color by non-const reference so we can have the function modify its value
+// 让 operator&gt;&gt; 知道如何按名称输入 Color
+// 按非 const 引用传递 color，让函数能够修改它的值
 std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Color::Type&amp; color)
 {
     std::string input {};
     std::getline(in &gt;&gt; std::ws, input);
 
-    // Iterate through the list of names to see if we can find a matching name
+    // 遍历姓名列表，检查能否找到匹配的姓名
     for (std::size_t index=0; index &lt; Color::colorName.size(); ++index)
     {
         if (input == Color::colorName[index])
         {
-            // If we found a matching name, we can get the enumerator value based on its index
+            // 如果找到匹配名称，可以根据其索引取得枚举项的值
             color = static_cast&lt;Color::Type&gt;(index);
             return in;
         }
     }
 
-    // We didn't find a match, so input must have been invalid
-    // so we will set input stream to fail state
+    // 未找到匹配，因此输入必定无效
+    // 因此将输入流设为失败状态
     in.setstate(std::ios_base::failbit);
 
-    // On an extraction failure, operator&gt;&gt; zero-initializes fundamental types
-    // Uncomment the following line to make this operator do the same thing
+    // 提取失败时，operator&gt;&gt; 会对基础类型进行零初始化
+    // 取消下一行的注释，使此运算符执行相同操作
     // color = {};
     return in;
 }
@@ -236,11 +236,11 @@ namespace Color
         max_colors
     };
 
-    // use sv suffix so std::array will infer type as std::string_view
-    using namespace std::string_view_literals; // for sv suffix
+    // 使用 sv 后缀，让 std::array 将类型推导为 std::string_view
+    using namespace std::string_view_literals; // 用于 sv 后缀
     constexpr std::array colorName { "black"sv, "red"sv, "blue"sv };
 
-    // Make sure we've defined strings for all our colors
+    // 确保为所有颜色都定义了字符串
     static_assert(std::size(colorName) == max_colors);
 };
 
@@ -249,9 +249,9 @@ constexpr std::string_view getColorName(Color::Type color)
     return Color::colorName[color];
 }
 
-// Teach operator&lt;&lt; how to print a Color
-// std::ostream is the type of std::cout
-// The return type and parameter type are references (to prevent copies from being made)!
+// 让 operator&lt;&lt; 知道如何打印 Color
+// std::ostream 是 std::cout 的类型
+// 返回类型和形参类型都是引用，以避免产生拷贝！
 std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, Color::Type color)
 {
     return out &lt;&lt; getColorName(color);
@@ -259,7 +259,7 @@ std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, Color::Type color)
 
 int main()
 {
-    // Use a for loop to iterate through all our colors
+    // 使用 for 循环遍历所有颜色
     for (int i=0; i &lt; Color::max_colors; ++i )
         std::cout &lt;&lt; static_cast&lt;Color::Type&gt;(i) &lt;&lt; '\n';
 
@@ -280,11 +280,11 @@ namespace Color
         max_colors
     };
 
-    // use sv suffix so std::array will infer type as std::string_view
-    using namespace std::string_view_literals; // for sv suffix
+    // 使用 sv 后缀，让 std::array 将类型推导为 std::string_view
+    using namespace std::string_view_literals; // 用于 sv 后缀
     constexpr std::array colorName { "black"sv, "red"sv, "blue"sv };
 
-    // Make sure we've defined strings for all our colors
+    // 确保为所有颜色都定义了字符串
     static_assert(std::size(colorName) == max_colors);
 };
 
@@ -293,9 +293,9 @@ constexpr std::string_view getColorName(Color::Type color)
     return Color::colorName[color];
 }
 
-// Teach operator&lt;&lt; how to print a Color
-// std::ostream is the type of std::cout
-// The return type and parameter type are references (to prevent copies from being made)!
+// 让 operator&lt;&lt; 知道如何打印 Color
+// std::ostream 是 std::cout 的类型
+// 返回类型和形参类型都是引用，以避免产生拷贝！
 std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, Color::Type color)
 {
     return out &lt;&lt; getColorName(color);
@@ -303,7 +303,7 @@ std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, Color::Type color)
 
 int main()
 {
-    for (auto c: Color::Type) // compile error: can't traverse enumeration
+    for (auto c: Color::Type) // 编译错误：不能遍历枚举
         std::cout &lt;&lt; c &lt; '\n';
 
     return 0;
@@ -323,11 +323,11 @@ namespace Color
         max_colors // 3
     };
 
-    using namespace std::string_view_literals; // for sv suffix
+    using namespace std::string_view_literals; // 用于 sv 后缀
     constexpr std::array colorName { "black"sv, "red"sv, "blue"sv };
     static_assert(std::size(colorName) == max_colors);
 
-    constexpr std::array types { black, red, blue }; // A std::array containing all our enumerators
+    constexpr std::array types { black, red, blue }; // 包含所有枚举项的 std::array
     static_assert(std::size(types) == max_colors);
 };
 
@@ -336,9 +336,9 @@ constexpr std::string_view getColorName(Color::Type color)
     return Color::colorName[color];
 }
 
-// Teach operator&lt;&lt; how to print a Color
-// std::ostream is the type of std::cout
-// The return type and parameter type are references (to prevent copies from being made)!
+// 让 operator&lt;&lt; 知道如何打印 Color
+// std::ostream 是 std::cout 的类型
+// 返回类型和形参类型都是引用，以避免产生拷贝！
 std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, Color::Type color)
 {
     return out &lt;&lt; getColorName(color);
@@ -346,7 +346,7 @@ std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, Color::Type color)
 
 int main()
 {
-    for (auto c: Color::types) // ok: we can do a range-based for on a std::array
+    for (auto c: Color::types) // 可以：可以对 std::array 使用基于范围的 for 循环
         std::cout &lt;&lt; c &lt;&lt; '\n';
 
     return 0;
@@ -424,14 +424,14 @@ namespace Animal
     static_assert(std::size(data) == max_animals);
 }
 
-// Teach operator&gt;&gt; how to input an Animal by name
-// We pass animal by non-const reference so we can have the function modify its value
+// 让 operator&gt;&gt; 学会根据名称输入 Animal
+// 按非 const 引用传递 animal，以便函数修改其值
 std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Animal::Type&amp; animal)
 {
     std::string input {};
     std::getline(in &gt;&gt; std::ws, input);
 
-    // See if we can find a match
+    // 检查能否找到匹配项
     for (std::size_t index=0; index &lt; Animal::data.size(); ++index)
     {
         if (input == Animal::data[index].name)
@@ -441,8 +441,8 @@ std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Animal::Type&amp; anim
         }
     }
 
-    // We didn't find a match, so input must have been invalid
-    // so we will set input stream to fail state
+    // 未找到匹配，因此输入必定无效
+    // 因此将输入流设为失败状态
     in.setstate(std::ios_base::failbit);
     return in;
 }
@@ -459,12 +459,12 @@ int main()
     Animal::Type type{};
     std::cin &gt;&gt; type;
 
-    // If users input didn't match
+    // 如果用户的输入不匹配
     if (!std::cin)
     {
         std::cin.clear();
         std::cout &lt;&lt; "That animal couldn't be found.\n";
-        type = Animal::max_animals; // set to invalid option so we don't match below
+        type = Animal::max_animals; // 设为无效选项，使下面不会匹配
     }
     else
         printAnimalData(type);

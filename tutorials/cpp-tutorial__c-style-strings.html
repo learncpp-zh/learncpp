@@ -54,17 +54,17 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">17.10 — C 风格字符串</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在 <a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 — C 风格数组简介</a> 中，我们介绍了 C 风格数组，它允许我们定义一组按顺序排列的元素：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int testScore[30] {}; // an array of 30 ints, indices 0 through 29</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int testScore[30] {}; // 包含 30 个 int 的数组，索引为 0 到 29</code></pre>
 <p data-tx-id="b2">在 <a href="cpp-tutorial__literals.html">5.2 — 字面量</a> 中，我们将字符串定义为一组按顺序排列的字符（例如 “Hello, world!”），并介绍了 C 风格字符串字面量。我们还提到 C 风格字符串字面量 “Hello, world!” 的类型为 <code>const char[14]</code>，包含 13 个显式字符和 1 个隐藏的空终止符字符。</p>
 <p data-tx-id="b3">如果你之前还没把这些联系起来，现在应该很明显了：C 风格字符串就是元素类型为 <code>char</code> 或 <code>const char</code> 的 C 风格数组！</p>
 <p data-tx-id="b4">虽然在代码中使用 C 风格字符串字面量没有问题，但 C 风格字符串对象因为难用且危险，在现代 C++ 中已不再受青睐；<code>std::string</code> 和 <code>std::string_view</code> 是现代替代品。尽管如此，你仍可能在旧代码中遇到 C 风格字符串对象，我们不能完全不介绍它们。</p>
 <p data-tx-id="b5">因此，本节将介绍在现代 C++ 中使用 C 风格字符串对象时最需要了解的几点。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b6" id="sec-0" style="clear: both">定义 C 风格字符串</p>
 <p data-tx-id="b7">要定义 C 风格字符串变量，只需声明一个 <code>char</code>（或 <code>const char</code>／<code>constexpr char</code>）的 C 风格数组变量：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char str1[8]{};                    // an array of 8 char, indices 0 through 7
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char str1[8]{};                    // 包含 8 个 char 的数组，索引为 0 到 7
 
-const char str2[]{ "string" };     // an array of 7 char, indices 0 through 6
-constexpr char str3[] { "hello" }; // an array of 6 const char, indices 0 through 5</code></pre>
+const char str2[]{ "string" };     // 包含 7 个 char 的数组，索引为 0 到 6
+constexpr char str3[] { "hello" }; // 包含 6 个 const char 的数组，索引为 0 到 5</code></pre>
 <p data-tx-id="b8">记住，需要额外预留一个字符的位置来存放隐式空终止符。</p>
 <p data-tx-id="b9">定义并初始化 C 风格字符串时，我们强烈建议省略数组长度，让编译器自动计算。这样，以后修改初始化器时，就不必再手动更新长度，也不会因为忘记为空终止符多留一个元素而出错。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b10" id="sec-1" style="clear: both">C 风格字符串会退化</p>
@@ -76,13 +76,13 @@ constexpr char str3[] { "hello" }; // an array of 6 const char, indices 0 throug
 
 void print(char ptr[])
 {
-    std::cout &lt;&lt; ptr &lt;&lt; '\n'; // output string
+    std::cout &lt;&lt; ptr &lt;&lt; '\n'; // 输出字符串
 }
 
 int main()
 {
     char str[]{ "string" };
-    std::cout &lt;&lt; str &lt;&lt; '\n'; // outputs string
+    std::cout &lt;&lt; str &lt;&lt; '\n'; // 输出字符串
 
     print(str);
 
@@ -96,7 +96,7 @@ int main()
 
 int main()
 {
-    char rolls[255] {}; // declare array large enough to hold 254 characters + null terminator
+    char rolls[255] {}; // 声明足以容纳 254 个字符及空终止符的数组
     std::cout &lt;&lt; "Enter your rolls: ";
     std::cin &gt;&gt; rolls;
     std::cout &lt;&lt; "You entered: " &lt;&lt; rolls &lt;&lt; '\n';
@@ -110,11 +110,11 @@ int main()
 <p data-tx-id="b22">在 C++20 中，<code>operator&gt;&gt;</code> 被修改为只支持向未退化的 C 风格字符串输入。这使 <code>operator&gt;&gt;</code> 只提取 C 风格字符串长度允许的字符数量，从而防止溢出。但这也意味着不能再使用 <code>operator&gt;&gt;</code> 向退化后的 C 风格字符串输入。</p>
 <p data-tx-id="b23">使用 <code>std::cin</code> 读取 C 风格字符串的推荐方式如下：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;iterator&gt; // for std::size
+#include &lt;iterator&gt; // 用于 std::size
 
 int main()
 {
-    char rolls[255] {}; // declare array large enough to hold 254 characters + null terminator
+    char rolls[255] {}; // 声明足以容纳 254 个字符及空终止符的数组
     std::cout &lt;&lt; "Enter your rolls: ";
     std::cin.getline(rolls, std::size(rolls));
     std::cout &lt;&lt; "You entered: " &lt;&lt; rolls &lt;&lt; '\n';
@@ -125,8 +125,8 @@ int main()
 <p data-tx-id="b25">在现代 C++ 中，保存用户输入的文本时，使用 <code>std::string</code> 更安全，因为 <code>std::string</code> 会自动调整以容纳所需数量的字符。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b26" id="sec-4" style="clear: both">修改 C 风格字符串</p>
 <p data-tx-id="b27">需要注意的一个重点是，C 风格字符串遵循与 C 风格数组相同的规则。这意味着可以在创建时初始化字符串，但之后不能使用赋值运算符对它赋值！</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char str[]{ "string" }; // ok
-str = "rope";           // not ok!</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char str[]{ "string" }; // 可以
+str = "rope";           // 不可以！</code></pre>
 <p data-tx-id="b28">这使 C 风格字符串的使用有些不便。</p>
 <p data-tx-id="b29">由于 C 风格字符串是数组，可以使用 [] 运算符修改其中的单个字符：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -154,25 +154,25 @@ spring
 
 int main()
 {
-    char str[255]{ "string" }; // 6 characters + null terminator
-    std::cout &lt;&lt; "length = " &lt;&lt; std::size(str) &lt;&lt; '\n'; // prints length = 255
+    char str[255]{ "string" }; // 6 个字符加空终止符
+    std::cout &lt;&lt; "length = " &lt;&lt; std::size(str) &lt;&lt; '\n'; // 打印 length = 255
 
     char *ptr { str };
-    std::cout &lt;&lt; "length = " &lt;&lt; std::size(ptr) &lt;&lt; '\n'; // compile error
+    std::cout &lt;&lt; "length = " &lt;&lt; std::size(ptr) &lt;&lt; '\n'; // 编译错误
 
     return 0;
 }</code></pre>
 <p data-tx-id="b35">另一种方法是使用位于 <code>&lt;cstring&gt;</code> 头文件中的 <code>strlen()</code> 函数。<code>strlen()</code> 可用于退化后的数组，返回所保存字符串的长度，不包括空终止符：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstring&gt; // for std::strlen
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstring&gt; // 用于 std::strlen
 #include &lt;iostream&gt;
 
 int main()
 {
-    char str[255]{ "string" }; // 6 characters + null terminator
-    std::cout &lt;&lt; "length = " &lt;&lt; std::strlen(str) &lt;&lt; '\n'; // prints length = 6
+    char str[255]{ "string" }; // 6 个字符加空终止符
+    std::cout &lt;&lt; "length = " &lt;&lt; std::strlen(str) &lt;&lt; '\n'; // 打印 length = 6
 
     char *ptr { str };
-    std::cout &lt;&lt; "length = " &lt;&lt; std::strlen(ptr) &lt;&lt; '\n';   // prints length = 6
+    std::cout &lt;&lt; "length = " &lt;&lt; std::strlen(ptr) &lt;&lt; '\n';   // 打印 length = 6
 
     return 0;
 }</code></pre>
@@ -200,18 +200,18 @@ int main()
 <div class="wpsolution" id="cpp_solution_id_0" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// str will point to the first letter of the C-style string.
-// Note that str points to a const char, so we can not change the values it points to.
-// However, we can point str at something else.  This does not change the value of the argument.
+// str 将指向 C 风格字符串的第一个字母。
+// 注意，str 指向 const char，因此不能修改其所指向的值。
+// 不过，可以让 str 指向其他对象。这不会改变实参的值。
 void printCString(const char str[])
 {
-    // While we haven't encountered a null terminator
+    // 只要尚未遇到空终止符
     while (*str != '\0')
     {
-        // print the current character
+        // 打印当前字符
         std::cout &lt;&lt; *str;
 
-        // and use pointer arithmetic to move str to the next character
+        // 使用指针算术将 str 移到下一个字符
         ++str;
     }
 }
@@ -233,15 +233,15 @@ int main()
 
 void printCStringBackwards(const char str[])
 {
-    // We can't modify str this time (we need it later)
-    // So we'll define a new pointer with the same address as str
+    // 这次不能修改 str（稍后还要使用它）
+    // 因此，定义一个与 str 保存相同地址的新指针
     const char *ptr{ str };
 
-    // Find the null terminator
+    // 找到空终止符
     while (*ptr != '\0')
         ++ptr;
 
-    // Now walk backwards and print characters until ptr reaches str again
+    // 现在向后遍历并打印字符，直到 ptr 再次到达 str
     while (ptr-- != str)
     {
         std::cout &lt;&lt; *ptr;

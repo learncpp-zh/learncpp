@@ -63,10 +63,10 @@ constexpr int greater(int x, int y)
 
 int main()
 {
-    std::cout &lt;&lt; greater(5, 6) &lt;&lt; '\n'; // greater(5, 6) may be evaluated at compile-time or runtime
+    std::cout &lt;&lt; greater(5, 6) &lt;&lt; '\n'; // greater(5, 6) 可以在编译期或运行时求值
 
-    constexpr int g { greater(5, 6) };  // greater(5, 6) must be evaluated at compile-time
-    std::cout &lt;&lt; g &lt;&lt; '\n';             // prints 6
+    constexpr int g { greater(5, 6) };  // greater(5, 6) 必须在编译期求值
+    std::cout &lt;&lt; g &lt;&lt; '\n';             // 打印 6
 
     return 0;
 }</code></pre>
@@ -87,10 +87,10 @@ struct Pair
 
 int main()
 {
-    Pair p { 5, 6 };                  // inputs are constexpr values
-    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // p.greater() evaluates at runtime
+    Pair p { 5, 6 };                  // 输入为 constexpr 值
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // p.greater() 在运行时求值
 
-    constexpr int g { p.greater() };  // compile error: greater() not constexpr
+    constexpr int g { p.greater() };  // 编译错误：greater() 不是 constexpr
     std::cout &lt;&lt; g &lt;&lt; '\n';
 
     return 0;
@@ -106,7 +106,7 @@ struct Pair
     int m_x {};
     int m_y {};
 
-    constexpr int greater() const // can evaluate at either compile-time or runtime
+    constexpr int greater() const // 可以在编译期或运行时求值
     {
         return (m_x &gt; m_y  ? m_x : m_y);
     }
@@ -115,9 +115,9 @@ struct Pair
 int main()
 {
     Pair p { 5, 6 };
-    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // okay: p.greater() evaluates at runtime
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // 可以：p.greater() 在运行时求值
 
-    constexpr int g { p.greater() };  // compile error: p not constexpr
+    constexpr int g { p.greater() };  // 编译错误：p 不是 constexpr
     std::cout &lt;&lt; g &lt;&lt; '\n';
 
     return 0;
@@ -129,7 +129,7 @@ int main()
 <p data-tx-id="b12">好吧，既然需要 <code>p</code> 是 constexpr，那我们就直接把它设为 constexpr：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-struct Pair // Pair is an aggregate
+struct Pair // Pair 是聚合类型
 {
     int m_x {};
     int m_y {};
@@ -142,10 +142,10 @@ struct Pair // Pair is an aggregate
 
 int main()
 {
-    constexpr Pair p { 5, 6 };        // now constexpr
-    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // p.greater() evaluates at runtime or compile-time
+    constexpr Pair p { 5, 6 };        // 现在是 constexpr
+    std::cout &lt;&lt; p.greater() &lt;&lt; '\n'; // p.greater() 在运行时或编译期求值
 
-    constexpr int g { p.greater() };  // p.greater() must evaluate at compile-time
+    constexpr int g { p.greater() };  // p.greater() 必须在编译期求值
     std::cout &lt;&lt; g &lt;&lt; '\n';
 
     return 0;
@@ -158,7 +158,7 @@ int main()
 <p data-tx-id="b17">现在让我们把 <code>Pair</code> 变成非聚合类型：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-class Pair // Pair is no longer an aggregate
+class Pair // Pair 不再是聚合类型
 {
 private:
     int m_x {};
@@ -175,7 +175,7 @@ public:
 
 int main()
 {
-    constexpr Pair p { 5, 6 };       // compile error: p is not a literal type
+    constexpr Pair p { 5, 6 };       // 编译错误：p 不是字面量类型
     std::cout &lt;&lt; p.greater() &lt;&lt; '\n';
 
     constexpr int g { p.greater() };
@@ -207,7 +207,7 @@ private:
     int m_y {};
 
 public:
-    constexpr Pair(int x, int y): m_x { x }, m_y { y } {} // now constexpr
+    constexpr Pair(int x, int y): m_x { x }, m_y { y } {} // 现在是 constexpr
 
     constexpr int greater() const
     {
@@ -255,13 +255,13 @@ public:
 
 constexpr int init()
 {
-    Pair p { 5, 6 };    // requires constructor to be constexpr when evaluated at compile-time
-    return p.greater(); // requires greater() to be constexpr when evaluated at compile-time
+    Pair p { 5, 6 };    // 在编译期求值时，要求构造函数为 constexpr
+    return p.greater(); // 在编译期求值时，要求 greater() 为 constexpr
 }
 
 int main()
 {
-    constexpr int g { init() }; // init() evaluated in compile-time context
+    constexpr int g { init() }; // init() 在编译期上下文中求值
     std::cout &lt;&lt; g &lt;&lt; '\n';
 
     return 0;
@@ -288,40 +288,40 @@ private:
 public:
     constexpr Pair(int x, int y): m_x { x }, m_y { y } {}
 
-    constexpr int greater() const // constexpr and const
+    constexpr int greater() const // constexpr 且 const
     {
         return (m_x &gt; m_y  ? m_x : m_y);
     }
 
-    constexpr void reset() // constexpr but non-const
+    constexpr void reset() // 是 constexpr 但不是 const
     {
-        m_x = m_y = 0; // non-const member function can change members
+        m_x = m_y = 0; // 非 const 成员函数可以修改成员
     }
 
     constexpr const int&amp; getX() const { return m_x; }
 };
 
-// This function is constexpr
+// 这个函数是 constexpr
 constexpr Pair zero()
 {
-    Pair p { 1, 2 }; // p is non-const
-    p.reset();       // okay to call non-const member function on non-const object
+    Pair p { 1, 2 }; // p 不是 const
+    p.reset();       // 可以在非 const 对象上调用非 const 成员函数
     return p;
 }
 
 int main()
 {
     Pair p1 { 3, 4 };
-    p1.reset();                     // okay to call non-const member function on non-const object
-    std::cout &lt;&lt; p1.getX() &lt;&lt; '\n'; // prints 0
+    p1.reset();                     // 可以在非 const 对象上调用非 const 成员函数
+    std::cout &lt;&lt; p1.getX() &lt;&lt; '\n'; // 打印 0
     
-    Pair p2 { zero() };             // zero() will be evaluated at runtime
-    p2.reset();                     // okay to call non-const member function on non-const object
-    std::cout &lt;&lt; p2.getX() &lt;&lt; '\n'; // prints 0
+    Pair p2 { zero() };             // zero() 将在运行时求值
+    p2.reset();                     // 可以在非 const 对象上调用非 const 成员函数
+    std::cout &lt;&lt; p2.getX() &lt;&lt; '\n'; // 打印 0
 
-    constexpr Pair p3 { zero() };   // zero() will be evaluated at compile-time
-//    p3.reset();                   // Compile error: can't call non-const member function on const object
-    std::cout &lt;&lt; p3.getX() &lt;&lt; '\n'; // prints 0
+    constexpr Pair p3 { zero() };   // zero() 将在编译期求值
+//    p3.reset();                   // 编译错误：不能在 const 对象上调用非 const 成员函数
+    std::cout &lt;&lt; p3.getX() &lt;&lt; '\n'; // 打印 0
 
     return 0;
 }</code></pre>

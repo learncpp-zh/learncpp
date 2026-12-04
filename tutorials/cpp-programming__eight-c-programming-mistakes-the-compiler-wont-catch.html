@@ -62,9 +62,9 @@
 <h3 data-tx-id="b5" id="sec-0">1）未初始化的变量</h3>
 <p data-tx-id="b6">未初始化变量是 C++ 中常见的最隐蔽错误之一。分配给 C++ 变量的内存在分配时不会被清除或清零。因此，未初始化的变量会有某个值，但无法预测它实际是什么。此外，变量的值可能在每次执行程序时变化。这可能造成间歇性问题，特别难以追踪。请看以下代码片段：</p>
 <pre>if (bValue)
-    // do A
+    // 执行 A
 else
-    // do B
+    // 执行 B
 </pre>
 <p data-tx-id="b7">如果 bValue 未初始化，它可能求值为 true 或 false，任一分支都可能被执行。</p>
 <p data-tx-id="b8">在一些基本情况下，编译器能够提示变量未初始化。下面的代码在大多数编译器上会产生警告：</p>
@@ -101,16 +101,16 @@ public:
 
 Foo::Foo()
 {
-    // Oops, we forget to initialize m_nValue
+    // 糟糕，我们忘记初始化 m_nValue
 }
 
 int main()
 {
     Foo cFoo;
     if (cFoo.GetValue() &amp;gt; 0)
-        // do something
+        // 执行某项操作
     else
-        // do something else
+        // 执行其他操作
 }
 </pre>
 <p data-tx-id="b12">注意，m_nValue 从未被初始化。因此 GetValue() 返回垃圾值，任一分支都可能执行。</p>
@@ -138,13 +138,13 @@ int nValue = nX / nY; // nValue = 3
 int nY = 2;
 float fValue = fX / nY;
 
-// nY is promoted to float, floating point division used
+// 将 nY 提升为 float，使用浮点除法
 // fValue = 3.5
 </pre>
 <p data-tx-id="b22">许多新程序员尝试这样做：</p>
 <pre>int nX = 7;
 int nY = 2;
-float fValue = nX / nY;  // fValue = 3 (not 3.5!)
+float fValue = nX / nY;  // fValue = 3（不是 3.5！）
 </pre>
 <p data-tx-id="b23">这里隐含的假设是：既然结果要赋给浮点变量，nX / nY 就会执行浮点除法。但实际并非如此。程序先对 nX / nY 求值，得到整数结果，再将其提升为 float 并赋给 fValue；到了这一步，小数部分早已丢失。</p>
 <p data-tx-id="b24">要强制两个整数使用浮点除法，应将其中一个值转换为浮点值：</p>
@@ -154,20 +154,20 @@ float fValue = static_cast&amp;lt;float&amp;gt;(nX) / nY; // fValue = 3.5
 </pre>
 <p data-tx-id="b25">由于 nX 被显式转换为 float，nY 将隐式提升为 float，使除法运算符执行浮点除法，得到 3.5。</p>
 <p data-tx-id="b26">通常很难一眼看出某个除法操作执行的是整数除法还是浮点除法：</p>
-<pre>z = x / y; // is this integer or floating point division?
+<pre>z = x / y; // 这是整数除法还是浮点除法？
 </pre>
 <p data-tx-id="b27">但使用匈牙利命名法有助于区分并防止错误：</p>
-<pre>int nZ = nX / nY; // integer division
-double dZ = dX / dY; // floating point division
+<pre>int nZ = nX / nY; // 整数除法
+double dZ = dX / dY; // 浮点除法
 </pre>
 <p data-tx-id="b28">整数除法的另一个有趣问题是，C++ 没有定义一个操作数为负数时如何截断结果。因此，编译器可以向上或向下截断！例如，-5 / 2 可以求值为 -3 或 -2，取决于编译器是向下舍入还是向 0 舍入。大多数现代编译器向 0 舍入。</p>
 <hr/>
 <h3 data-tx-id="b29" id="sec-2">3）= 与 ==</h3>
 <p data-tx-id="b30">这是一个老生常谈但很典型的问题。许多 C++ 初学者混淆赋值运算符（=）和相等运算符（==）的含义。但即使知道区别的程序员也可能输错，产生意料之外的结果：</p>
-<pre>// if nValue is 0, return 1, otherwise return nValue
+<pre>// 如果 nValue 为 0，返回 1，否则返回 nValue
 int foo(int nValue)
 {
-    if (nValue = 0) // TYPO!
+    if (nValue = 0) // 拼写错误！
         return 1;
     else
         return nValue;
@@ -194,7 +194,7 @@ int main()
 <h3 data-tx-id="b35" id="sec-3">4）混用有符号值和无符号值</h3>
 <p data-tx-id="b36">正如整数除法一节中所述，C++ 中大多数二元运算符要求两个操作数类型相同。如果类型不同，其中一个会被提升以匹配另一个的类型。</p>
 <p data-tx-id="b37">混用有符号值和无符号值时，这可能导致非常出乎意料的结果！请看下面的情况：</p>
-<pre>cout &amp;lt;&amp;lt; 10 - 15u; // 15u is unsigned
+<pre>cout &amp;lt;&amp;lt; 10 - 15u; // 15u 是无符号数
 </pre>
 <p data-tx-id="b38">人们会期望答案是 -5。但由于 10 是有符号整数，而 15 是无符号整数，类型提升规则会在此生效。C++ 类型提升所用的层级如下：</p>
 <p data-tx-id="b39">long double（最高）<br/>double<br/>float<br/>unsigned long int<br/>long int<br/>unsigned int<br/>int（最低）</p>
@@ -204,7 +204,7 @@ int main()
 </pre>
 <p data-tx-id="b42">棘手的地方来了。因为两个变量都是无符号整数，运算结果也是无符号整数！10u - 15u = -5u。但无符号变量不能保存负数，因此 -5 被解释为 4,294,967,291（假设整数为 32 位）。</p>
 <p data-tx-id="b43">因此，下面的程序：</p>
-<pre>cout &amp;lt;&amp;lt; 10 - 15u; // 15u is unsigned
+<pre>cout &amp;lt;&amp;lt; 10 - 15u; // 15u 是无符号数
 </pre>
 <p data-tx-id="b44">打印 4,294,967,291，而不是 -5。</p>
 <p data-tx-id="b45">这种情况可能以更隐蔽的形式出现：</p>
@@ -212,7 +212,7 @@ int main()
 unsigned int nY;
 
 if (nX - nY &amp;lt; 0)
-    // do something
+    // 执行某项操作
 </pre>
 <p data-tx-id="b46">由于类型转换，这个 if 语句总是求值为 false，这显然不是程序员的意图！</p>
 <hr/>
@@ -268,7 +268,7 @@ int main()
 <p data-tx-id="b63">由于 C++ 运算符的操作数求值顺序没有定义（对大多数运算符而言，少数情况例外），这也可能打印 30 或 36，取决于先对左操作数还是右操作数求值。</p>
 <p data-tx-id="b64">再看下面的复合表达式：</p>
 <pre>if (x == 1 &amp;amp;&amp;amp; ++y == 2)
-    // do something
+    // 执行某项操作
 </pre>
 <p data-tx-id="b65">程序员的意图可能是“如果 x 为 1，并且预递增后的 y 值为 2，则执行某些操作”。但如果 x 不等于 1，C++ 会使用短路求值，这意味着 ++y 永远不会被求值！因此，只有当 x 求值为 1 时 y 才会递增，这可能不是程序员的意图！</p>
 <p data-tx-id="b66">一条好的经验法则是将任何产生副作用的运算符放在自己的独立语句中。</p>
@@ -310,7 +310,7 @@ public:
         m_nID = ClassID();
     }
 
-    // ClassID returns a class-specific ID number
+    // ClassID 返回特定于类的 ID 编号
     virtual int ClassID() { return 1; }
 
     int GetID() { return m_nID; }
@@ -329,7 +329,7 @@ public:
 int main()
 {
     Derived cDerived;
-    cout &amp;lt;&amp;lt; cDerived.GetID(); // prints 1, not 2!
+    cout &amp;lt;&amp;lt; cDerived.GetID(); // 打印 1，而不是 2！
     return 0;
 }
 </pre>

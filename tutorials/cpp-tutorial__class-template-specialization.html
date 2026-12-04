@@ -77,7 +77,7 @@ public:
 
 int main()
 {
-    // Define a Storage8 for integers
+    // 定义一个用于整数的 Storage8
     Storage8&lt;int&gt; intStorage;
 
     for (int count{ 0 }; count &lt; 8; ++count)
@@ -86,7 +86,7 @@ int main()
     for (int count{ 0 }; count &lt; 8; ++count)
         std::cout &lt;&lt; intStorage.get(count) &lt;&lt; '\n';
 
-    // Define a Storage8 for bool
+    // 定义用于 bool 的 Storage8
     Storage8&lt;bool&gt; boolStorage;
     for (int count{ 0 }; count &lt; 8; ++count)
         boolStorage.set(count, count &amp; 3);
@@ -127,7 +127,7 @@ true
 <p data-tx-id="b10">下面是特化的 <code>Storage8&lt;bool&gt;</code> 类的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstdint&gt;
 
-// First define our non-specialized class template
+// 首先定义未特化的类模板
 template &lt;typename T&gt;
 class Storage8
 {
@@ -146,43 +146,43 @@ public:
     }
 };
 
-// Now define our specialized class template
-template &lt;&gt; // the following is a template class with no templated parameters
-class Storage8&lt;bool&gt; // we're specializing Storage8 for bool
+// 现在定义特化后的类模板
+template &lt;&gt; // 以下是一个没有模板参数的模板类
+class Storage8&lt;bool&gt; // 针对 bool 特化 Storage8
 {
-// What follows is just standard class implementation details
+// 下面只是普通的类实现细节
 
 private:
     std::uint8_t m_data{};
 
 public:
-    // Don't worry about the details of the implementation of these functions
+    // 不必关注这些函数的实现细节
     void set(int index, bool value)
     {
-        // Figure out which bit we're setting/unsetting
-        // This will put a 1 in the bit we're interested in turning on/off
+        // 确定要设置或清除哪一位
+        // 这会在我们要开启或关闭的位上放一个 1
         auto mask{ 1 &lt;&lt; index };
 
-        if (value)  // If we're setting a bit
-            m_data |= mask;   // use bitwise-or to turn that bit on
-        else  // if we're turning a bit off
-            m_data &amp;= ~mask;  // bitwise-and the inverse mask to turn that bit off
+        if (value)  // 如果要将某位置为 1
+            m_data |= mask;   // 使用按位或开启该位
+        else  // 如果要将某位关闭
+            m_data &amp;= ~mask;  // 与反转后的掩码进行按位与运算，将该位置为 0
 	}
 	
     bool get(int index)
     {
-        // Figure out which bit we're getting
+        // 确定要获取哪一位
         auto mask{ 1 &lt;&lt; index };
-        // bitwise-and to get the value of the bit we're interested in
-        // Then implicit cast to boolean
+        // 通过按位与获取所关注位的值
+        // 然后隐式转换为布尔值
         return (m_data &amp; mask);
     }
 };
 
-// Same example as before
+// 与之前相同的示例
 int main()
 {
-    // Define a Storage8 for integers (instantiates Storage8&lt;T&gt;, where T = int)
+    // 为整数定义 Storage8（实例化 Storage8&lt;T&gt;，其中 T = int）
     Storage8&lt;int&gt; intStorage;
 
     for (int count{ 0 }; count &lt; 8; ++count)
@@ -195,7 +195,7 @@ int main()
         std::cout &lt;&lt; intStorage.get(count) &lt;&lt; '\n';
     }
 
-    // Define a Storage8 for bool  (instantiates Storage8&lt;bool&gt; specialization)
+    // 定义一个用于 bool 的 Storage8，实例化 Storage8&lt;bool&gt; 特化
     Storage8&lt;bool&gt; boolStorage;
     
     for (int count{ 0 }; count &lt; 8; ++count)
@@ -258,11 +258,11 @@ public:
 
 int main()
 {
-    // Define some storage units
+    // 定义一些存储单元
     Storage i { 5 };
     Storage d { 6.7 };
 
-    // Print out some values
+    // 打印一些值
     i.print();
     d.print();
 }</code></pre>
@@ -286,8 +286,8 @@ public:
     }
 };
 
-// Explicit class template specialization for Storage&lt;double&gt;
-// Note how redundant this is
+// Storage&lt;double&gt; 的显式类模板特化
+// 注意这有多冗余
 template &lt;&gt;
 class Storage&lt;double&gt;
 {
@@ -302,8 +302,8 @@ public:
     void print();
 };
 
-// We're going to define this outside the class for reasons that will become obvious shortly
-// This is a normal (non-specialized) member function definition (for member function print of specialized class Storage&lt;double&gt;)
+// 稍后会解释为什么要将它定义在类外
+// 这是普通的非特化成员函数定义，用于特化类 Storage&lt;double&gt; 的 print 成员函数
 void Storage&lt;double&gt;::print()
 {
     std::cout &lt;&lt; std::scientific &lt;&lt; m_value &lt;&lt; '\n';
@@ -311,13 +311,13 @@ void Storage&lt;double&gt;::print()
 
 int main()
 {
-    // Define some storage units
+    // 定义一些存储单元
     Storage i { 5 };
-    Storage d { 6.7 }; // uses explicit specialization Storage&lt;double&gt;
+    Storage d { 6.7 }; // 使用显式特化 Storage&lt;double&gt;
 
-    // Print out some values
-    i.print(); // calls Storage&lt;int&gt;::print (instantiated from Storage&lt;T&gt;)
-    d.print(); // calls Storage&lt;double&gt;::print (called from explicit specialization of Storage&lt;double&gt;)
+    // 打印一些值
+    i.print(); // 调用 Storage&lt;int&gt;::print（从 Storage&lt;T&gt; 实例化）
+    d.print(); // 调用 Storage&lt;double&gt;::print（从 Storage&lt;double&gt; 的显式特化中调用）
 }</code></pre>
 <p data-tx-id="b20">但注意这里有多少重复：我们复制了整个类定义，只是为了修改一个成员函数！</p>
 <p data-tx-id="b21">幸运的是，我们可以做得更好。C++ 不要求显式特化 <code>Storage&lt;double&gt;</code> 才能显式特化 <code>Storage&lt;double&gt;::print()</code>。我们可以让编译器从 <code>Storage&lt;T&gt;</code> 隐式特化 <code>Storage&lt;double&gt;</code>，然后只提供 <code>Storage&lt;double&gt;::print()</code> 的显式特化！具体如下：</p>
@@ -340,8 +340,8 @@ public:
     }
 };
 
-// This is a specialized member function definition
-// Explicit function specializations are not implicitly inline, so make this inline if put in header file
+// 这是特化的成员函数定义
+// 显式函数特化不会隐式成为 inline，若放在头文件中，应将其设为 inline
 template&lt;&gt;
 void Storage&lt;double&gt;::print()
 {
@@ -350,13 +350,13 @@ void Storage&lt;double&gt;::print()
 
 int main()
 {
-    // Define some storage units
+    // 定义一些存储单元
     Storage i { 5 };
-    Storage d { 6.7 }; // will cause Storage&lt;double&gt; to be implicitly instantiated
+    Storage d { 6.7 }; // 将导致 Storage&lt;double&gt; 被隐式实例化
 
-    // Print out some values
-    i.print(); // calls Storage&lt;int&gt;::print (instantiated from Storage&lt;T&gt;)
-    d.print(); // calls Storage&lt;double&gt;::print (called from explicit specialization of Storage&lt;double&gt;::print())
+    // 打印一些值
+    i.print(); // 调用 Storage&lt;int&gt;::print（从 Storage&lt;T&gt; 实例化）
+    d.print(); // 调用 Storage&lt;double&gt;::print（由 Storage&lt;double&gt;::print() 的显式特化调用）
 }</code></pre>
 <p data-tx-id="b22">这样就完成了！</p>
 <p data-tx-id="b23">如上一课（<a href="cpp-tutorial__function-template-specialization.html">26.3 — 函数模板特化</a>）所述，显式函数特化不会隐式成为 inline，因此如果在头文件中定义 <code>Storage&lt;double&gt;::print()</code> 的特化，应将其标记为 inline。</p>

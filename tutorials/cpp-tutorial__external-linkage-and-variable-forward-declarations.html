@@ -72,16 +72,16 @@
 <p data-tx-id="b11">a.cpp：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void sayHi() // this function has external linkage, and can be seen by other files
+void sayHi() // 此函数具有外部链接性，其他文件可见
 {
     std::cout &lt;&lt; "Hi!\n";
 }</code></pre>
 <p data-tx-id="b12">main.cpp：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void sayHi(); // forward declaration for function sayHi, makes sayHi accessible in this file
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void sayHi(); // 函数 sayHi 的前向声明，使 sayHi 在此文件中可访问
 
 int main()
 {
-    sayHi(); // call to function defined in another file, linker will connect this call to the function definition
+    sayHi(); // 调用另一个文件中定义的函数，链接器会将此调用连接到函数定义
 
     return 0;
 }</code></pre>
@@ -92,10 +92,10 @@ int main()
 <p data-tx-id="b15">如果函数 <code>sayHi()</code> 具有内部链接性，链接器就无法将函数调用连接到函数定义，从而导致链接错误。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b16" id="sec-1" style="clear: both">具有外部链接性的全局变量</p>
 <p data-tx-id="b17">具有外部链接性的全局变量有时称为<strong>外部变量（external variables）</strong>。要使一个全局变量成为外部变量（从而可以被其他文件访问），我们可以使用 <code>extern</code> 关键字：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int g_x { 2 }; // non-constant globals are external by default (no need to use extern)
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int g_x { 2 }; // 非常量全局变量默认具有外部链接性，无需使用 extern
 
-extern const int g_y { 3 }; // const globals can be defined as extern, making them external
-extern constexpr int g_z { 3 }; // constexpr globals can be defined as extern, making them external (but this is pretty useless, see the warning in the next section)
+extern const int g_y { 3 }; // const 全局变量可以定义为 extern，使其具有外部链接性
+extern constexpr int g_z { 3 }; // constexpr 全局变量可以定义为 extern，从而具有外部链接性（但这几乎没什么用，见下一节警告）
 
 int main()
 {
@@ -108,20 +108,20 @@ int main()
 <p data-tx-id="b22">main.cpp：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-extern int g_x;       // this extern is a forward declaration of a variable named g_x that is defined somewhere else
-extern const int g_y; // this extern is a forward declaration of a const variable named g_y that is defined somewhere else
+extern int g_x;       // 此 extern 是名为 g_x 的变量的前向声明，该变量定义在别处
+extern const int g_y; // 这里的 extern 是对名为 g_y 的 const 变量的前向声明，该变量在别处定义
 
 int main()
 {
-    std::cout &lt;&lt; g_x &lt;&lt; ' ' &lt;&lt; g_y &lt;&lt; '\n'; // prints 2 3
+    std::cout &lt;&lt; g_x &lt;&lt; ' ' &lt;&lt; g_y &lt;&lt; '\n'; // 打印 2 3
 
     return 0;
 }</code></pre>
 <p data-tx-id="b23">以下是这些变量的定义：</p>
 <p data-tx-id="b24">a.cpp：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// global variable definitions
-int g_x { 2 };              // non-constant globals have external linkage by default
-extern const int g_y { 3 }; // this extern gives g_y external linkage</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 全局变量定义
+int g_x { 2 };              // 非常量全局变量默认具有外部链接性
+extern const int g_y { 3 }; // 此 extern 使 g_y 具有外部链接性</code></pre>
 <p data-tx-id="b25">在上面的例子中，<code>a.cpp</code> 和 <code>main.cpp</code> 都引用了同一个名为 <code>g_x</code> 的全局变量。因此，即使 <code>g_x</code> 是在 <code>a.cpp</code> 中定义并初始化的，我们也能通过 <code>g_x</code> 的前向声明在 <code>main.cpp</code> 中使用它的值。</p>
 <p data-tx-id="b26">注意，<code>extern</code> 关键字在不同的上下文中有不同的含义。在某些上下文中，<code>extern</code> 的意思是“赋予这个变量外部链接性”。在另一些上下文中，<code>extern</code> 的意思是“这是一个定义在别处的外部变量的前向声明”。是的，这确实容易让人困惑，因此我们在课程 <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- 作用域、存储期与链接性总结</a> 中汇总了所有这些用法。</p>
 <div class="cpp-note cpp-lightredbackground">
@@ -134,18 +134,18 @@ extern const int g_y { 3 }; // this extern gives g_y external linkage</code></pr
 <p data-tx-id="b31">不过，你可以将一个 constexpr 变量前向声明为 const，编译器会将其视为运行时 const。这通常没有太大用处。
 </p></div>
 <p data-tx-id="b32">注意，函数前向声明不需要 <code>extern</code> 关键字——编译器能够根据你是否提供函数体来判断你是在定义一个新函数还是在做前向声明。而变量前向声明<em>确实</em>需要 <code>extern</code> 关键字，以帮助区分未初始化的变量定义和变量前向声明（否则它们看起来一模一样）：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// non-constant 
-int g_x;        // variable definition (no initializer)
-int g_x { 1 };  // variable definition (w/ initializer)
-extern int g_x; // forward declaration (no initializer)
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 非常量 
+int g_x;        // 变量定义（没有初始化器）
+int g_x { 1 };  // 变量定义，带初始化器
+extern int g_x; // 前向声明（无初始化器）
 
-// constant
-extern const int g_y { 1 }; // variable definition (const requires initializers)
-extern const int g_y;       // forward declaration (no initializer)</code></pre>
+// 常量
+extern const int g_y { 1 }; // 变量定义，const 要求初始化器
+extern const int g_y;       // 前向声明（无初始化器）</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b33" id="sec-3" style="clear: both">避免对带有初始化器的非常量全局变量使用 <code>extern</code></p>
 <p data-tx-id="b34">下面两行代码在语义上是等价的：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int g_x { 1 };        // extern by default
-extern int g_x { 1 }; // explicitly extern (may cause compiler warning)</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int g_x { 1 };        // 默认具有 extern 链接性
+extern int g_x { 1 }; // 显式 extern（可能产生编译器警告）</code></pre>
 <p data-tx-id="b35">然而，你的编译器可能会对后一条语句发出警告，尽管从技术上讲它是合法的。</p>
 <p data-tx-id="b36">还记得我们说过编译器有权对它认为可疑的代码发出诊断信息吗？这就是其中一种情况。按照惯例，当我们想要一个前向声明时，才会对非常量变量使用 <code>extern</code>。然而，加上初始化器会使该语句变成一个定义，而不再只是前向声明。编译器是在提醒你似乎有些不对劲。要修正它，要么去掉初始化器（如果你本意是前向声明），要么去掉 <code>extern</code>（如果你本意是定义）。</p>
 <div class="cpp-note cpp-lightgreenbackground">
@@ -154,18 +154,18 @@ extern int g_x { 1 }; // explicitly extern (may cause compiler warning)</code></
 不要对非常量全局变量定义使用 <code>extern</code>（它们隐式就是 <code>extern</code> 的）。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-4" style="clear: both">快速总结</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Global variable forward declarations (extern w/ no initializer):
-extern int g_y;                 // forward declaration for non-constant global variable
-extern const int g_y;           // forward declaration for const global variable
-extern constexpr int g_y;       // not allowed: constexpr variables can't be forward declared
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 全局变量的前向声明：extern，不带初始化器
+extern int g_y;                 // 非常量全局变量的前向声明
+extern const int g_y;           // const 全局变量的前向声明
+extern constexpr int g_y;       // 不允许：constexpr 变量不能前向声明
 
-// External global variable definitions (no extern)
-int g_x;                        // defines non-initialized external global variable (zero initialized by default)
-int g_x { 1 };                  // defines initialized external global variable
+// 外部全局变量定义（无 extern）
+int g_x;                        // 定义未显式初始化的外部全局变量（默认零初始化）
+int g_x { 1 };                  // 定义已初始化的外部全局变量
 
-// External const global variable definitions (extern w/ initializer)
-extern const int g_x { 2 };     // defines initialized const external global variable
-extern constexpr int g_x { 3 }; // defines initialized constexpr external global variable</code></pre>
+// 具有外部链接性的 const 全局变量定义：extern，带初始化器
+extern const int g_x { 2 };     // 定义已初始化的 const 外部全局变量
+extern constexpr int g_x { 3 }; // 定义已初始化的 constexpr 外部全局变量</code></pre>
 <p data-tx-id="b40">我们在课程 <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- 作用域、存储期与链接性总结</a> 中提供了全面的总结。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b41" id="sec-5" style="clear: both">测验时间（Quiz time）</p>
 <div class="quiz" style="clear: both">

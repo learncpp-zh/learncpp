@@ -117,7 +117,7 @@ cout &lt;&lt; "My point is: " &lt;&lt; point &lt;&lt; " in Cartesian space.\n";<
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">重载 <code>operator&lt;&lt;</code></p>
 <p data-tx-id="b9">重载 <code>operator&lt;&lt;</code> 与重载 operator+ 非常相似（它们都是二元运算符），唯一的区别在于形参类型不同。</p>
 <p data-tx-id="b10">考虑表达式 <code>std::cout &lt;&lt; point</code>。如果运算符是 <code>&lt;&lt;</code>，那么它的操作数是什么？左操作数是 <code>std::cout</code> 对象，右操作数是你的 <code>Point</code> 类对象。<code>std::cout</code> 实际上是一个 <code>std::ostream</code> 类型的对象。因此，我们的重载函数看起来像这样：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// std::ostream is the type for object std::cout
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// std::ostream 是对象 std::cout 的类型
 friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point);</code></pre>
 <p data-tx-id="b11">为我们的 <code>Point</code> 类实现 <code>operator&lt;&lt;</code> 相当直接——因为 C++ 已经知道如何使用 <code>operator&lt;&lt;</code> 输出 double，而且我们的成员全都是 double，所以我们只需直接用 <code>operator&lt;&lt;</code> 输出 <code>Point</code> 的数据成员即可。下面是添加了重载 <code>operator&lt;&lt;</code> 的 <code>Point</code> 类：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -140,10 +140,10 @@ public:
 
 std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point)
 {
-    // Since operator&lt;&lt; is a friend of the Point class, we can access Point's members directly.
-    out &lt;&lt; "Point(" &lt;&lt; point.m_x &lt;&lt; ", " &lt;&lt; point.m_y &lt;&lt; ", " &lt;&lt; point.m_z &lt;&lt; ')'; // actual output done here
+    // 由于 operator&lt;&lt; 是 Point 类的友元，可以直接访问 Point 的成员。
+    out &lt;&lt; "Point(" &lt;&lt; point.m_x &lt;&lt; ", " &lt;&lt; point.m_y &lt;&lt; ", " &lt;&lt; point.m_z &lt;&lt; ')'; // 在此执行实际输出
 
-    return out; // return std::ostream so we can chain calls to operator&lt;&lt;
+    return out; // 返回 std::ostream，以便链式调用 operator&lt;&lt;
 }
 
 int main()
@@ -181,7 +181,7 @@ public:
 
 std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point)
 {
-    // Since operator&lt;&lt; is a friend of the Point class, we can access Point's members directly.
+    // 由于 operator&lt;&lt; 是 Point 类的友元，可以直接访问 Point 的成员。
     out &lt;&lt; "Point(" &lt;&lt; point.m_x &lt;&lt; ", " &lt;&lt; point.m_y &lt;&lt; ", " &lt;&lt; point.m_z &lt;&lt; ')';
 
     return out;
@@ -223,16 +223,16 @@ public:
 
 std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Point&amp; point)
 {
-    // Since operator&lt;&lt; is a friend of the Point class, we can access Point's members directly.
+    // 由于 operator&lt;&lt; 是 Point 类的友元，可以直接访问 Point 的成员。
     out &lt;&lt; "Point(" &lt;&lt; point.m_x &lt;&lt; ", " &lt;&lt; point.m_y &lt;&lt; ", " &lt;&lt; point.m_z &lt;&lt; ')';
 
     return out;
 }
 
-// note that point must be non-const so we can modify the object
+// 注意 point 必须为非 const，才能修改该对象
 std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
 {
-    // This version subject to partial extraction issues (see below)
+    // 这个版本存在部分提取问题，见下文
     in &gt;&gt; point.m_x &gt;&gt; point.m_y &gt;&gt; point.m_z;
 
     return in;
@@ -242,7 +242,7 @@ int main()
 {
     std::cout &lt;&lt; "Enter a point: ";
 
-    Point point{ 1.0, 2.0, 3.0 }; // non-zero test data
+    Point point{ 1.0, 2.0, 3.0 }; // 非零测试数据
     std::cin &gt;&gt; point;
 
     std::cout &lt;&lt; "You entered: " &lt;&lt; point &lt;&lt; '\n';
@@ -275,16 +275,16 @@ int main()
 <p data-tx-id="b36">最终结果只有两种可能：要么转账彻底失败且账户余额保持不变，要么转账成功且两个账户余额都相应更新。
 </p></div>
 <p data-tx-id="b37">让我们将重载的 <code>Point</code> <code>operator&gt;&gt;</code> 重新实现为事务性操作：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// note that point must be non-const so we can modify the object
-// note that this implementation is a non-friend
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 注意 point 必须为非 const，才能修改该对象
+// 注意，此实现不是友元
 std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
 {
     double x{};
     double y{};
     double z{};
     
-    if (in &gt;&gt; x &gt;&gt; y &gt;&gt; z)      // if all extractions succeeded
-        point = Point{x, y, z}; // overwrite our existing point
+    if (in &gt;&gt; x &gt;&gt; y &gt;&gt; z)      // 如果所有提取都成功
+        point = Point{x, y, z}; // 覆盖现有的 point
         
     return in;
 }</code></pre>
@@ -307,8 +307,8 @@ std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
 </div>
 <p data-tx-id="b46">虽然上述 <code>operator&gt;&gt;</code> 防止了部分提取，但它的行为与基本类型的 <code>operator&gt;&gt;</code> 不一致。当向基本类型对象提取失败时，该对象并不会保持原样——它会被拷贝赋值为 <code>0</code>（这确保了万一对象在提取尝试前未初始化，它也能拥有一个一致的值）。因此，为了保持一致性，你可能希望在提取失败时将对象重置为其默认状态（至少在存在默认状态的情况下）。</p>
 <p data-tx-id="b47">下面是 <code>operator&gt;&gt;</code> 的另一个版本，如果任何提取失败，它会将 <code>Point</code> 重置为默认状态：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// note that point must be non-const so we can modify the object
-// note that this implementation is a non-friend
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 注意 point 必须为非 const，才能修改该对象
+// 注意，此实现不是友元
 std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
 {
     double x{};
@@ -337,8 +337,8 @@ std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
     double z{};
     
     in &gt;&gt; x &gt;&gt; y &gt;&gt; z;
-    if (x &lt; 0.0 || y &lt; 0.0 || z &lt; 0.0)       // if any extractable input is negative
-        in.setstate(std::ios_base::failbit); // set failure mode manually
+    if (x &lt; 0.0 || y &lt; 0.0 || z &lt; 0.0)       // 如果任何可提取的输入为负数
+        in.setstate(std::ios_base::failbit); // 手动设置失败状态
     point = in ? Point{x, y, z} : Point{};
        
     return in;
@@ -359,7 +359,7 @@ std::istream&amp; operator&gt;&gt; (std::istream&amp; in, Point&amp; point)
 	std::cout &lt;&lt; "Enter fraction 2: ";
 	std::cin &gt;&gt; f2;
 
-	std::cout &lt;&lt; f1 &lt;&lt; " * " &lt;&lt; f2 &lt;&lt; " is " &lt;&lt; f1 * f2 &lt;&lt; '\n'; // note: The result of f1 * f2 is an r-value
+	std::cout &lt;&lt; f1 &lt;&lt; " * " &lt;&lt; f2 &lt;&lt; " is " &lt;&lt; f1 * f2 &lt;&lt; '\n'; // 注意：f1 * f2 的结果是右值
 
 	return 0;
 }</code></pre>
@@ -370,7 +370,7 @@ Enter fraction 2: 3/8
 </pre>
 <p data-tx-id="b63">以下是 Fraction 类：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;numeric&gt; // for std::gcd
+#include &lt;numeric&gt; // 用于 std::gcd
  
 class Fraction
 {
@@ -382,8 +382,8 @@ public:
 	Fraction(int numerator=0, int denominator=1):
 		m_numerator{numerator}, m_denominator{denominator}
 	{
-		// We put reduce() in the constructor to ensure any new fractions we make get reduced!
-		// Any fractions that are overwritten will need to be re-reduced
+		// 将 reduce() 放在构造函数中，确保创建的所有新分数都被约分！
+		// 被覆盖的任何分数都需要重新约分
 		reduce();
 	}
 
@@ -431,7 +431,7 @@ int gcd(int a, int b) {
 <div class="wpsolution" id="cpp_solution_id_0" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;limits&gt;
-#include &lt;numeric&gt; // for std::gcd
+#include &lt;numeric&gt; // 用于 std::gcd
 
 class Fraction
 {
@@ -443,8 +443,8 @@ public:
     Fraction(int numerator=0, int denominator = 1) :
         m_numerator{ numerator }, m_denominator{ denominator }
     {
-        // We put reduce() in the constructor to ensure any new fractions we make get reduced!
-        // Any fractions that are overwritten will need to be re-reduced
+        // 将 reduce() 放在构造函数中，确保创建的所有新分数都被约分！
+        // 被覆盖的任何分数都需要重新约分
         reduce();
     }
 
@@ -498,10 +498,10 @@ std::istream&amp; operator&gt;&gt;(std::istream&amp; in, Fraction&amp; f1)
     int denominator {};
     
     in &gt;&gt; numerator &gt;&gt; ignore &gt;&gt; denominator;
-    if (denominator == 0)                       // if our denominator is semantically invalid
-        in.setstate(std::ios_base::failbit);    // set failure mode manually
-    if (in)                                     // if we're not in failure mode
-        f1 = Fraction {numerator, denominator}; // update our object to the extracted values
+    if (denominator == 0)                       // 如果分母在语义上无效
+        in.setstate(std::ios_base::failbit);    // 手动设置失败状态
+    if (in)                                     // 如果当前不处于失败状态
+        f1 = Fraction {numerator, denominator}; // 将对象更新为提取出的值
 
     return in;
 }
@@ -516,7 +516,7 @@ int main()
     std::cout &lt;&lt; "Enter fraction 2: ";
     std::cin &gt;&gt; f2;
 
-    std::cout &lt;&lt; f1 &lt;&lt; " * " &lt;&lt; f2 &lt;&lt; " is " &lt;&lt; f1 * f2 &lt;&lt; '\n'; // note: The result of f1 * f2 is an r-value
+    std::cout &lt;&lt; f1 &lt;&lt; " * " &lt;&lt; f2 &lt;&lt; " is " &lt;&lt; f1 * f2 &lt;&lt; '\n'; // 注意：f1 * f2 的结果是右值
 
     return 0;
 }</code></pre>

@@ -57,7 +57,7 @@
 <p data-tx-id="b2">这意味着可以让多个 std::shared_ptr 指向同一个资源。在内部，std::shared_ptr 会追踪当前有多少个 std::shared_ptr 正在共享该资源。只要至少还有一个 std::shared_ptr 指向该资源，即使个别的 std::shared_ptr 销毁了，该资源也不会被释放。一旦最后一个管理该资源的 std::shared_ptr 离开作用域（或被重新赋值指向其他对象），该资源就会立即释放。</p>
 <p data-tx-id="b3">与 std::unique_ptr 一样，std::shared_ptr 位于 &lt;memory&gt; 头文件中。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::shared_ptr
+#include &lt;memory&gt; // 用于 std::shared_ptr
 
 class Resource
 {
@@ -68,19 +68,19 @@ public:
 
 int main()
 {
-	// allocate a Resource object and have it owned by std::shared_ptr
+	// 分配一个 Resource 对象，并由 std::shared_ptr 持有它
 	Resource* res { new Resource };
 	std::shared_ptr&lt;Resource&gt; ptr1{ res };
 	{
-		std::shared_ptr&lt;Resource&gt; ptr2 { ptr1 }; // make another std::shared_ptr pointing to the same thing
+		std::shared_ptr&lt;Resource&gt; ptr2 { ptr1 }; // 创建另一个指向同一对象的 std::shared_ptr
 
 		std::cout &lt;&lt; "Killing one shared pointer\n";
-	} // ptr2 goes out of scope here, but nothing happens
+	} // ptr2 在此离开作用域，但什么也不发生
 
 	std::cout &lt;&lt; "Killing another shared pointer\n";
 
 	return 0;
-} // ptr1 goes out of scope here, and the allocated Resource is destroyed</code></pre>
+} // ptr1 在这里离开作用域，分配的 Resource 被销毁</code></pre>
 <p data-tx-id="b4">这会输出：</p>
 <pre>Resource acquired
 Killing one shared pointer
@@ -90,7 +90,7 @@ Resource destroyed
 <p data-tx-id="b5">在上面的代码中，我们创建了一个动态的 Resource 对象，并设置一个名为 ptr1 的 std::shared_ptr 来管理它。在嵌套代码块内部，我们使用拷贝构造函数创建了第二个指向同一 Resource 的 std::shared_ptr（ptr2）。当 ptr2 离开作用域时，Resource 并不会被释放，因为 ptr1 仍然指向该 Resource。当 ptr1 离开作用域时，ptr1 发现不再有其他 std::shared_ptr 管理该 Resource，于是它释放了该 Resource。</p>
 <p data-tx-id="b6">请注意，我们是从第一个共享指针拷贝创建了第二个共享指针。这一点非常重要。请看下面这个类似的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::shared_ptr
+#include &lt;memory&gt; // 用于 std::shared_ptr
 
 class Resource
 {
@@ -104,15 +104,15 @@ int main()
 	Resource* res { new Resource };
 	std::shared_ptr&lt;Resource&gt; ptr1 { res };
 	{
-		std::shared_ptr&lt;Resource&gt; ptr2 { res }; // create ptr2 directly from res (instead of ptr1)
+		std::shared_ptr&lt;Resource&gt; ptr2 { res }; // 直接从 res（而非 ptr1）创建 ptr2
 
 		std::cout &lt;&lt; "Killing one shared pointer\n";
-	} // ptr2 goes out of scope here, and the allocated Resource is destroyed
+	} // ptr2 在此离开作用域，分配的 Resource 被销毁
 
 	std::cout &lt;&lt; "Killing another shared pointer\n";
 
 	return 0;
-} // ptr1 goes out of scope here, and the allocated Resource is destroyed again</code></pre>
+} // ptr1 在此离开作用域，已分配的 Resource 再次被销毁</code></pre>
 <p data-tx-id="b7">该程序输出：</p>
 <pre>Resource acquired
 Killing one shared pointer
@@ -132,7 +132,7 @@ Resource destroyed
 <p data-tx-id="b15">就像在 C++14 中可以使用 std::make_unique() 来创建 std::unique_ptr 一样，我们也可以（且应该）使用 std::make_shared() 来创建 std::shared_ptr。std::make_shared() 自 C++11 起即可使用。</p>
 <p data-tx-id="b16">下面是我们最初的示例，改用 std::make_shared()：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::shared_ptr
+#include &lt;memory&gt; // 用于 std::shared_ptr
 
 class Resource
 {
@@ -143,18 +143,18 @@ public:
 
 int main()
 {
-	// allocate a Resource object and have it owned by std::shared_ptr
+	// 分配一个 Resource 对象，并由 std::shared_ptr 持有它
 	auto ptr1 { std::make_shared&lt;Resource&gt;() };
 	{
-		auto ptr2 { ptr1 }; // create ptr2 using copy of ptr1
+		auto ptr2 { ptr1 }; // 使用 ptr1 的副本创建 ptr2
 
 		std::cout &lt;&lt; "Killing one shared pointer\n";
-	} // ptr2 goes out of scope here, but nothing happens
+	} // ptr2 在此离开作用域，但什么也不发生
 
 	std::cout &lt;&lt; "Killing another shared pointer\n";
 
 	return 0;
-} // ptr1 goes out of scope here, and the allocated Resource is destroyed</code></pre>
+} // ptr1 在这里离开作用域，分配的 Resource 被销毁</code></pre>
 <p data-tx-id="b17">使用 std::make_shared() 的原因与使用 std::make_unique() 相同——std::make_shared() 更简洁且更安全（使用这种方法绝不可能创建出两个指向同一资源却彼此不知情的独立 std::shared_ptr）。此外，std::make_shared() 的性能也比不使用它更高。其原因在于 std::shared_ptr 追踪“有多少个指针指向给定资源”的方式。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-1" style="clear: both">深入探究 std::shared_ptr</p>
 <p data-tx-id="b19">与内部只使用单个指针的 std::unique_ptr 不同，std::shared_ptr 内部使用两个指针。一个指针指向被管理的资源；另一个指针指向一个“控制块（control block）”，这是一个动态分配的对象，用于追踪一系列信息，包括当前有多少个 std::shared_ptr 指向该资源。当通过 std::shared_ptr 构造函数创建 std::shared_ptr 时，被管理对象的内存（通常由外部传入）和控制块的内存（由构造函数创建）是分开两次分配的。而使用 std::make_shared() 时，这可以优化为单次内存分配，从而带来更好的性能。</p>

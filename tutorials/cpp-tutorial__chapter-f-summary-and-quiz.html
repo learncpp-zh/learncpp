@@ -60,7 +60,7 @@
 <p data-tx-id="b5">给下面的程序添加 <code>const</code> 和/或 <code>constexpr</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// gets tower height from user and returns it
+// 从用户获取塔高并返回
 double getTowerHeight()
 {
 	std::cout &lt;&lt; "Enter the height of the tower in meters: ";
@@ -69,19 +69,19 @@ double getTowerHeight()
 	return towerHeight;
 }
 
-// Returns ball height from ground after "seconds" seconds
+// 返回经过 "seconds" 秒后球距地面的高度
 double calculateBallHeight(double towerHeight, int seconds)
 {
 	double gravity{ 9.8 };
 
-	// Using formula: [ s = u * t + (a * t^2) / 2 ], here u(initial velocity) = 0
+	// 使用公式：[ s = u * t + (a * t^2) / 2 ]，此处 u（初速度）= 0
 	double distanceFallen{ (gravity * (seconds * seconds)) / 2.0 };
 	double currentHeight{ towerHeight - distanceFallen };
 
 	return currentHeight;
 }
 
-// Prints ball height above ground
+// 打印球距地面的高度
 void printBallHeight(double ballHeight, int seconds)
 {
 	if (ballHeight &gt; 0.0)
@@ -90,8 +90,8 @@ void printBallHeight(double ballHeight, int seconds)
 		std::cout &lt;&lt; "At " &lt;&lt; seconds &lt;&lt; " seconds, the ball is on the ground.\n";
 }
 
-// Calculates the current ball height and then prints it
-// This is a helper function to make it easier to do this
+// 计算球当前的高度并打印
+// 这是一个辅助函数，用于简化此操作
 void printCalculatedBallHeight(double towerHeight, int seconds)
 {
 	double ballHeight{ calculateBallHeight(towerHeight, seconds) };
@@ -115,8 +115,8 @@ int main()
 <div class="wpsolution" id="cpp_solution_id_0" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// This function should not be made constexpr because output and input can only be done at runtime.
-// The versions of `operator&lt;&lt;` and `operator&gt;&gt;` that do output and input don't support constexpr.
+// 这个函数不应设为 constexpr，因为输入输出只能在运行时执行。
+// 用于输入和输出的 `operator&lt;&lt;` 和 `operator&gt;&gt;` 版本不支持 constexpr。
 double getTowerHeight()
 {
 	std::cout &lt;&lt; "Enter the height of the tower in meters: ";
@@ -125,28 +125,28 @@ double getTowerHeight()
 	return towerHeight;
 }
 
-// Returns height from ground after "seconds" seconds
-// This function is made constepxr because it just calculates a value from its inputs and return it.
-// Arithmetic can be done at compile-time, and no non-constexpr functions are called.
-// Reminder: A constexpr function can be evaluated at compile-time or runtime.
-//   If its arguments are constexpr, it can be called at compile-time.
-//   In this case, it's called at runtime because the argument for towerHeight isn't constexpr.
-// If a function can be made constexpr, it should be.
-// Remember: function parameters are not constexpr, even in a constexpr function
+// 返回经过 "seconds" 秒后的离地高度
+// 此函数设为 constepxr，因为它只根据输入计算一个值并将其返回。
+// 算术运算可在编译期执行，且没有调用非 constexpr 函数。
+// 提醒：constexpr 函数可以在编译期或运行时求值。
+//   如果实参为 constexpr，就可以在编译期调用。
+//   在此情况下，它在运行时调用，因为 towerHeight 的实参不是 constexpr。
+// 如果函数可以设为 constexpr，就应这样做。
+// 记住：函数形参不是 constexpr，即使在 constexpr 函数中也是如此
 constexpr double calculateBallHeight(double towerHeight, int seconds)
 {
-	constexpr double gravity{ 9.8 }; // constexpr because it's a compile-time constant
+	constexpr double gravity{ 9.8 }; // 使用 constexpr，因为它是编译期常量
 
-	// Using formula: [ s = u * t + (a * t^2) / 2 ], here u(initial velocity) = 0
-	// These variables can't be constexpr since their initializers aren't constant expressions
+	// 使用公式：[ s = u * t + (a * t^2) / 2 ]，此处 u（初速度）= 0
+	// 这些变量不能是 constexpr，因为其初始化器不是常量表达式
 	const double distanceFallen{ (gravity * (seconds * seconds)) / 2.0 };
 	const double currentHeight{ towerHeight - distanceFallen };
 
 	return currentHeight;
 }
 
-// This function should not be made constexpr because output and input can only be done at runtime.
-// The versions of `operator&lt;&lt;` and `operator&gt;&gt;` that do output and input don't support constexpr.
+// 这个函数不应设为 constexpr，因为输入输出只能在运行时执行。
+// 用于输入和输出的 `operator&lt;&lt;` 和 `operator&gt;&gt;` 版本不支持 constexpr。
 void printBallHeight(double ballHeight, int seconds)
 {
 	if (ballHeight &gt; 0.0)
@@ -155,18 +155,18 @@ void printBallHeight(double ballHeight, int seconds)
 		std::cout &lt;&lt; "At " &lt;&lt; seconds &lt;&lt; " seconds, the ball is on the ground.\n";
 }
 
-// This function should not be made constexpr because output and input can only be done at runtime.
-// The versions of `operator&lt;&lt;` and `operator&gt;&gt;` that do output and input don't support constexpr.
+// 这个函数不应设为 constexpr，因为输入输出只能在运行时执行。
+// 用于输入和输出的 `operator&lt;&lt;` 和 `operator&gt;&gt;` 版本不支持 constexpr。
 void printCalculatedBallHeight(double towerHeight, int seconds)
 {
-	// height can only be const (not constexpr) because its initializer is not a constant expression
+	// height 只能是 const（不能是 constexpr），因为其初始化器不是常量表达式
 	const double ballHeight{ calculateBallHeight(towerHeight, seconds) };
 	printBallHeight(ballHeight, seconds);
 }
 
 int main()
 {
-	// towerHeight can only be const (not constexpr) because its initializer is not a constant expression
+	// towerHeight 只能是 const，不能是 constexpr，因为其初始化器不是常量表达式
 	const double towerHeight{ getTowerHeight() };
 
 	printCalculatedBallHeight(towerHeight, 0);

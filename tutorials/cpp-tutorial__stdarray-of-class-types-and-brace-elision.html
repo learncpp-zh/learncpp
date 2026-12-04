@@ -113,7 +113,7 @@ struct House
 
 int main()
 {
-    constexpr std::array houses { // use CTAD to deduce template arguments &lt;House, 3&gt;
+    constexpr std::array houses { // 使用 CTAD 推导模板实参 &lt;House, 3&gt;
             House{ 13, 1, 7 },
             House{ 14, 2, 5 },
             House{ 15, 2, 4 }
@@ -132,20 +132,20 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b12" id="sec-2" style="clear: both">初始化时不为每个初始化器显式指定元素类型</p>
 <p data-tx-id="b13">注意，在上例中，每个初始化器都需要列出元素类型：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    constexpr std::array houses {
-            House{ 13, 1, 7 }, // we mention House here
-            House{ 14, 2, 5 }, // and here
-            House{ 15, 2, 4 }  // and here
+            House{ 13, 1, 7 }, // 这里使用了 House
+            House{ 14, 2, 5 }, // 这里也是
+            House{ 15, 2, 4 }  // 这里也是
         };</code></pre>
 <p data-tx-id="b14">但在赋值时，我们不需要这样做：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // The compiler knows that each element of houses is a House
-    // so it will implicitly convert the right hand side of each assignment to a House
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // 编译器知道 houses 的每个元素都是 House
+    // 因此会将每次赋值的右侧隐式转换为 House
     houses[0] = { 13, 1, 7 };
     houses[1] = { 14, 2, 5 };
     houses[2] = { 15, 2, 4 };</code></pre>
 <p data-tx-id="b15">因此，你可能会尝试这样写：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // doesn't work
-    constexpr std::array&lt;House, 3&gt; houses { // we're telling the compiler that each element is a House
-            { 13, 1, 7 }, // but not mentioning it here
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // 无法工作
+    constexpr std::array&lt;House, 3&gt; houses { // 告诉编译器每个元素都是 House
+            { 13, 1, 7 }, // 但这里没有提及它
             { 14, 2, 5 },
             { 15, 2, 4 } 
         };</code></pre>
@@ -154,27 +154,27 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt;typename T, std::size_t N&gt;
 struct array
 {
-    T implementation_defined_name[N]; // a C-style array with N elements of type T
+    T implementation_defined_name[N]; // 包含 N 个 T 类型元素的 C 风格数组
 }</code></pre>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b18">作者注</p>
 <p data-tx-id="b19">我们尚未介绍 C 风格数组，但就本节而言，你只需要知道 <code>T implementation_defined_name[N];</code> 是一个包含 N 个 T 类型元素的 固定大小的数组，与 <code>std::array&lt;T, N&gt; implementation_defined_name;</code> 一样。</p>
 <p data-tx-id="b20">我们会在后续课程 <a href="cpp-tutorial__introduction-to-c-style-arrays.html">17.7 — C 风格数组简介</a> 中介绍 C 风格数组。</p></div>
 <p data-tx-id="b21">因此，当我们按上面的方式初始化 <code>houses</code> 时，编译器会这样理解初始化过程：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Doesn't work
-constexpr std::array&lt;House, 3&gt; houses { // initializer for houses
-    { 13, 1, 7 }, // initializer for C-style array member with implementation_defined_name
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 行不通
+constexpr std::array&lt;House, 3&gt; houses { // houses 的初始化器
+    { 13, 1, 7 }, // 名为 implementation_defined_name 的 C 风格数组成员的初始化器
     { 14, 2, 5 }, // ?
     { 15, 2, 4 }  // ?
 };</code></pre>
 <p data-tx-id="b22">编译器会将 <code>{ 13, 1, 7 }</code> 理解为 <code>houses</code> 第一个成员的初始化器，即那个名称由实现定义的 C 风格数组。这会用 <code>{ 13, 1, 7 }</code> 初始化 C 风格数组的元素 0，其余成员进行零初始化。随后编译器发现我们还提供了另外两个初始值（<code>{ 14, 2, 7 }</code> 和 <code>{ 15, 2, 5 }</code>），于是产生编译错误，提示初始值过多。</p>
 <p data-tx-id="b23">正确的初始化方式是再添加一对花括号，如下所示：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// This works as expected
-constexpr std::array&lt;House, 3&gt; houses { // initializer for houses
-    { // extra set of braces to initialize the C-style array member with implementation_defined_name
-        { 13, 4, 30 }, // initializer for array element 0
-        { 14, 3, 10 }, // initializer for array element 1
-        { 15, 3, 40 }, // initializer for array element 2
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 这按预期工作
+constexpr std::array&lt;House, 3&gt; houses { // houses 的初始化器
+    { // 额外一层花括号，用于初始化名为 implementation_defined_name 的 C 风格数组成员
+        { 13, 4, 30 }, // 数组元素 0 的初始化器
+        { 14, 3, 10 }, // 数组元素 1 的初始化器
+        { 15, 3, 40 }, // 数组元素 2 的初始化器
      }
 };</code></pre>
 <p data-tx-id="b24">注意所需的额外花括号，用于开始初始化 <code>std::array </code> 结构体内部的 C 风格数组成员。在这对花括号内，我们就可以逐个初始化每个元素，并分别用一对花括号括起来。</p>
@@ -196,7 +196,7 @@ struct House
 
 int main()
 {
-    constexpr std::array&lt;House, 3&gt; houses {{ // note double braces
+    constexpr std::array&lt;House, 3&gt; houses {{ // 注意双重花括号
         { 13, 1, 7 },
         { 14, 2, 5 },
         { 15, 2, 4 }
@@ -218,7 +218,7 @@ int main()
 
 int main()
 {
-    constexpr std::array&lt;int, 5&gt; arr { 1, 2, 3, 4, 5 }; // single braces
+    constexpr std::array&lt;int, 5&gt; arr { 1, 2, 3, 4, 5 }; // 单层花括号
 
     for (const auto n : arr)
         std::cout &lt;&lt; n &lt;&lt; '\n';
@@ -231,7 +231,7 @@ int main()
 
 int main()
 {
-    constexpr std::array&lt;int, 5&gt; arr {{ 1, 2, 3, 4, 5 }}; // double braces
+    constexpr std::array&lt;int, 5&gt; arr {{ 1, 2, 3, 4, 5 }}; // 双层花括号
 
     for (const auto n : arr)
         std::cout &lt;&lt; n &lt;&lt; '\n';
@@ -246,26 +246,26 @@ int main()
 #include &lt;iostream&gt;
 #include &lt;string_view&gt;
 
-// Each student has an id and a name
+// 每名学生有 id 和 name
 struct Student
 {
 	int id{};
 	std::string_view name{};
 };
 
-// Our array of 3 students (single braced since we mention Student with each initializer)
+// 包含 3 个学生的数组，每个初始化器都写了 Student，因此使用单层花括号
 constexpr std::array students{ Student{0, "Alex"}, Student{ 1, "Joe" }, Student{ 2, "Bob" } };
 
 const Student* findStudentById(int id)
 {
-	// Look through all the students
+	// 遍历所有学生
 	for (auto&amp; s : students)
 	{
-		// Return student with matching id
+		// 返回 ID 匹配的学生
 		if (s.id == id) return &amp;s;
 	}
 
-	// No matching id found
+	// 未找到匹配的 id
 	return nullptr;
 }
 
@@ -320,7 +320,7 @@ void printStore(const std::array&lt;Item, N&gt;&amp; arr)
 
 int main()
 {
-    constexpr std::array store { // CTAD, single braces due to brace elision
+    constexpr std::array store { // CTAD，由于花括号省略，可以使用单层花括号
         Item { "sword",    5 },
         Item { "dagger",   3 },
         Item { "club",     2 },
@@ -355,7 +355,7 @@ void printStore(const std::array&lt;Item, N&gt;&amp; arr)
 
 int main()
 {
-    constexpr std::array&lt;Item, 4&gt; store {{ // No CTAD, must use double braces
+    constexpr std::array&lt;Item, 4&gt; store {{ // 不使用 CTAD，必须使用双重花括号
         { "sword",    5 },
         { "dagger",   3 },
         { "club",     2 },

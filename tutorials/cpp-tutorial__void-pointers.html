@@ -54,7 +54,7 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">19.5 — void 指针</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1"><strong>void 指针（void pointer）</strong>，也称为泛型指针（generic pointer），是一种特殊的指针类型，它可以指向任意数据类型的对象！void 指针的声明方式与普通指针相同，只需使用 void 关键字作为指针的类型即可：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void* ptr {}; // ptr is a void pointer</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void* ptr {}; // ptr 是 void 指针</code></pre>
 <p data-tx-id="b2">void 指针可以指向任意数据类型的对象：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int nValue {};
 float fValue {};
@@ -68,18 +68,18 @@ struct Something
 Something sValue {};
 
 void* ptr {};
-ptr = &amp;nValue; // valid
-ptr = &amp;fValue; // valid
-ptr = &amp;sValue; // valid</code></pre>
+ptr = &amp;nValue; // 有效
+ptr = &amp;fValue; // 有效
+ptr = &amp;sValue; // 有效</code></pre>
 <p data-tx-id="b3">然而，由于 void 指针并不知道它所指向的对象是什么类型，直接对 void 指针解引用是非法的。必须先将 void 指针强制转换（cast）为另一种指针类型，然后才能进行解引用。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int value{ 5 };
 void* voidPtr{ &amp;value };
 
-// std::cout &lt;&lt; *voidPtr &lt;&lt; '\n'; // illegal: dereference of void pointer
+// std::cout &lt;&lt; *voidPtr &lt;&lt; '\n'; // 不合法：解引用 void 指针
 
-int* intPtr{ static_cast&lt;int*&gt;(voidPtr) }; // however, if we cast our void pointer to an int pointer...
+int* intPtr{ static_cast&lt;int*&gt;(voidPtr) }; // 不过，如果将 void 指针转换为 int 指针……
 
-std::cout &lt;&lt; *intPtr &lt;&lt; '\n'; // then we can dereference the result</code></pre>
+std::cout &lt;&lt; *intPtr &lt;&lt; '\n'; // 然后可以解引用结果</code></pre>
 <p data-tx-id="b4">该程序的输出为：</p>
 <pre>5
 </pre>
@@ -90,7 +90,7 @@ std::cout &lt;&lt; *intPtr &lt;&lt; '\n'; // then we can dereference the result<
 
 enum class Type
 {
-    tInt, // note: we can't use "int" here because it's a keyword, so we'll use "tInt" instead
+    tInt, // 注意：这里不能使用 "int"，因为它是关键字，所以改用 "tInt"
     tFloat,
     tCString
 };
@@ -100,15 +100,15 @@ void printValue(void* ptr, Type type)
     switch (type)
     {
     case Type::tInt:
-        std::cout &lt;&lt; *static_cast&lt;int*&gt;(ptr) &lt;&lt; '\n'; // cast to int pointer and perform indirection
+        std::cout &lt;&lt; *static_cast&lt;int*&gt;(ptr) &lt;&lt; '\n'; // 转换为 int 指针并进行间接访问
         break;
     case Type::tFloat:
-        std::cout &lt;&lt; *static_cast&lt;float*&gt;(ptr) &lt;&lt; '\n'; // cast to float pointer and perform indirection
+        std::cout &lt;&lt; *static_cast&lt;float*&gt;(ptr) &lt;&lt; '\n'; // 转换为 float 指针并解引用
         break;
     case Type::tCString:
-        std::cout &lt;&lt; static_cast&lt;char*&gt;(ptr) &lt;&lt; '\n'; // cast to char pointer (no indirection)
-        // std::cout will treat char* as a C-style string
-        // if we were to perform indirection through the result, then we'd just print the single char that ptr is pointing to
+        std::cout &lt;&lt; static_cast&lt;char*&gt;(ptr) &lt;&lt; '\n'; // 转换为 char 指针（不进行间接访问）
+        // std::cout 将 char* 视为 C 风格字符串
+        // 如果对结果执行间接访问，就只会打印 ptr 所指向的单个 char
         break;
     default:
         std::cerr &lt;&lt; "printValue(): invalid type provided\n"; 
@@ -136,7 +136,7 @@ Mollie
 </pre>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">void 指针的其他注意事项</p>
 <p data-tx-id="b9">void 指针可以设置为 null 值：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void* ptr{ nullptr }; // ptr is a void pointer that is currently a null pointer</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void* ptr{ nullptr }; // ptr 是 void 指针，当前为空指针</code></pre>
 <p data-tx-id="b10">由于 void 指针不知道它指向的对象是什么类型，直接 delete 一个 void 指针会导致未定义行为（undefined behavior）。如果你确实需要 delete 一个 void 指针，请先用 <code>static_cast</code> 将其转换回适当的类型。</p>
 <p data-tx-id="b11">无法对 void 指针执行指针算术（pointer arithmetic）。这是因为指针算术要求指针知道它所指向对象的大小，才能正确地递增或递减指针。</p>
 <p data-tx-id="b12">请注意，C++ 中不存在 void 引用（void reference）。因为 void 引用的类型将是 void &amp;，而它无法知道自己所引用的值是什么类型。</p>

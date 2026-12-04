@@ -106,8 +106,8 @@
 <p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-1" style="clear: both">右值引用</p>
 <p data-tx-id="b32">C++11 新增了一种称为 右值引用的引用类型。右值引用是一种专门设计用于（且仅用于）由 右值 初始化的引用。左值引用使用单个与号创建，而 右值引用则使用双与号创建：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x{ 5 };
-int&amp; lref{ x }; // l-value reference initialized with l-value x
-int&amp;&amp; rref{ 5 }; // r-value reference initialized with r-value 5</code></pre>
+int&amp; lref{ x }; // 用左值 x 初始化左值引用
+int&amp;&amp; rref{ 5 }; // 用右值 5 初始化右值引用</code></pre>
 <p data-tx-id="b33">右值引用不能用 左值 初始化。</p>
 <div class="cpp-table-wrapper"><p></p><p></p><table class="cpp-table">
 <tbody><tr>
@@ -178,13 +178,13 @@ public:
  
 int main()
 {
-	auto&amp;&amp; rref{ Fraction{ 3, 5 } }; // r-value reference to temporary Fraction
+	auto&amp;&amp; rref{ Fraction{ 3, 5 } }; // 对临时 Fraction 的右值引用
 	
-	// f1 of operator&lt;&lt; binds to the temporary, no copies are created.
+	// operator&lt;&lt; 的 f1 绑定到临时对象，不产生拷贝。
 	std::cout &lt;&lt; rref &lt;&lt; '\n';
  
 	return 0;
-} // rref (and the temporary Fraction) goes out of scope here</code></pre>
+} // rref（及临时 Fraction）在此离开作用域</code></pre>
 <p data-tx-id="b60">该程序输出：</p>
 <pre>3/5
 </pre>
@@ -194,7 +194,7 @@ int main()
 
 int main()
 {
-    int&amp;&amp; rref{ 5 }; // because we're initializing an r-value reference with a literal, a temporary with value 5 is created here
+    int&amp;&amp; rref{ 5 }; // 由于用字面量初始化右值引用，这里会创建一个值为 5 的临时对象
     rref = 10;
     std::cout &lt;&lt; rref &lt;&lt; '\n';
 
@@ -209,12 +209,12 @@ int main()
 <p data-tx-id="b67">右值引用更常作为函数形参使用。当你想在函数重载中针对 左值 实参和 右值 实参提供不同的行为时，这非常有用。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void fun(const int&amp; lref) // l-value arguments will select this function
+void fun(const int&amp; lref) // 左值实参将选择此函数
 {
 	std::cout &lt;&lt; "l-value reference to const: " &lt;&lt; lref &lt;&lt; '\n';
 }
 
-void fun(int&amp;&amp; rref) // r-value arguments will select this function
+void fun(int&amp;&amp; rref) // 右值实参将选中此函数
 {
 	std::cout &lt;&lt; "r-value reference: " &lt;&lt; rref &lt;&lt; '\n';
 }
@@ -222,8 +222,8 @@ void fun(int&amp;&amp; rref) // r-value arguments will select this function
 int main()
 {
 	int x{ 5 };
-	fun(x); // l-value argument calls l-value version of function
-	fun(5); // r-value argument calls r-value version of function
+	fun(x); // 左值实参调用函数的左值版本
+	fun(5); // 右值实参调用函数的右值版本
 
 	return 0;
 }</code></pre>
@@ -251,14 +251,14 @@ r-value reference: 5
 {
 	int x{};
 
-	// l-value references
+	// 左值引用
 	int&amp; ref1{ x }; // A
 	int&amp; ref2{ 5 }; // B
 
 	const int&amp; ref3{ x }; // C
 	const int&amp; ref4{ 5 }; // D
 
-	// r-value references
+	// 右值引用
 	int&amp;&amp; ref5{ x }; // E
 	int&amp;&amp; ref6{ 5 }; // F
 

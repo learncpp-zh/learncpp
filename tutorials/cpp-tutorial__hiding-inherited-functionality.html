@@ -82,17 +82,17 @@ public:
     {
     }
 
-    // Base::printValue was inherited as protected, so the public has no access
-    // But we're changing it to public via a using declaration
-    using Base::printValue; // note: no parenthesis here
+    // Base::printValue 以 protected 方式继承，因此外部无法访问
+    // 但通过 using 声明将其改为 public
+    using Base::printValue; // 注意：这里没有圆括号
 };</code></pre>
 <p data-tx-id="b6">这意味着以下代码现在可以工作：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     Derived derived { 7 };
 
-    // printValue is public in Derived, so this is okay
-    derived.printValue(); // prints 7
+    // printValue 在 Derived 中是 public，因此没问题
+    derived.printValue(); // 打印 7
     return 0;
 }</code></pre>
 <p data-tx-id="b7">只能改变派生类通常能够访问的基类成员的访问说明符。因此，永远无法将基类成员的访问说明符从 private 改为 protected 或 public，因为派生类无法访问基类的 private 成员。</p>
@@ -121,10 +121,10 @@ public:
 int main()
 {
 	Derived derived{ 7 };
-	std::cout &lt;&lt; derived.m_value; // error: m_value is private in Derived
+	std::cout &lt;&lt; derived.m_value; // 错误：m_value 在 Derived 中是私有的
 
 	Base&amp; base{ derived };
-	std::cout &lt;&lt; base.m_value; // okay: m_value is public in Base
+	std::cout &lt;&lt; base.m_value; // 可以：m_value 在 Base 中是 public
 
 	return 0;
 }</code></pre>
@@ -156,8 +156,8 @@ private:
 int main()
 {
     B b {};
-    b.fun();                  // compile error: not allowed as B::fun() is private
-    static_cast&lt;A&amp;&gt;(b).fun(); // okay: A::fun() is public, resolves to private B::fun() at runtime
+    b.fun();                  // 编译错误：不允许，因为 B::fun() 是 private
+    static_cast&lt;A&amp;&gt;(b).fun(); // 正确：A::fun() 是公有的，运行时解析为私有的 B::fun()
 
     return 0;
 }</code></pre>
@@ -177,7 +177,7 @@ public:
 class Derived : public Base
 {
 private:
-	using Base::getValue; // make ALL getValue functions private
+	using Base::getValue; // 将所有 getValue 函数设为 private
 
 public:
 	Derived(int value) : Base { value }
@@ -188,8 +188,8 @@ public:
 int main()
 {
 	Derived derived{ 7 };
-	std::cout &lt;&lt; derived.getValue();  // error: getValue() is private in Derived
-	std::cout &lt;&lt; derived.getValue(5); // error: getValue(int) is private in Derived
+	std::cout &lt;&lt; derived.getValue();  // 错误：getValue() 在 Derived 中是 private
+	std::cout &lt;&lt; derived.getValue(5); // 错误：getValue(int) 在 Derived 中是 private
 
 	return 0;
 }</code></pre>
@@ -219,14 +219,14 @@ public:
 	}
 
 
-	int getValue() const = delete; // mark this function as inaccessible
+	int getValue() const = delete; // 将此函数标记为不可访问
 };
 
 int main()
 {
 	Derived derived { 7 };
 
-	// The following won't work because getValue() has been deleted!
+	// 下面这样不行，因为 getValue() 已被删除！
 	std::cout &lt;&lt; derived.getValue();
 
 	return 0;
@@ -236,10 +236,10 @@ int main()
 {
 	Derived derived { 7 };
 
-	// We can call the Base::getValue() function directly
+	// 可以直接调用 Base::getValue() 函数
 	std::cout &lt;&lt; derived.Base::getValue();
 
-	// Or we can upcast Derived to a Base reference and getValue() will resolve to Base::getValue()
+	// 也可以将 Derived 向上转型为 Base 引用，getValue() 将解析为 Base::getValue()
 	std::cout &lt;&lt; static_cast&lt;Base&amp;&gt;(derived).getValue();
 
 	return 0;

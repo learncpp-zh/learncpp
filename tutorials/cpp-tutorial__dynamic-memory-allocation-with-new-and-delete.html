@@ -68,10 +68,10 @@
 <p data-tx-id="b9">大多数情况下，这完全没问题。然而，你会遇到其中一种或两种限制带来麻烦的场景，尤其是在处理外部（用户或文件）输入时。</p>
 <p data-tx-id="b10">例如，我们可能想用字符串保存某人的姓名，但在用户输入之前并不知道姓名有多长；或者我们想从磁盘读取若干条记录，但事先不知道共有多少条记录；再或者我们在制作一款游戏，试图击杀玩家的怪物数量是动态变化的（随着一些怪物死亡、另一些新怪物生成而不断变化）。</p>
 <p data-tx-id="b11">如果必须在编译期声明所有内容的大小，我们能做的最好办法就是猜测所需变量的最大尺寸，并祈祷它够用：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char name[25]; // let's hope their name is less than 25 chars!
-Record record[500]; // let's hope there are less than 500 records!
-Monster monster[40]; // 40 monsters maximum
-Polygon rendering[30000]; // this 3d rendering better not have more than 30,000 polygons!</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char name[25]; // 希望用户的姓名少于 25 个字符！
+Record record[500]; // 希望记录数少于 500！
+Monster monster[40]; // 最多 40 个怪物
+Polygon rendering[30000]; // 这次 3D 渲染最好别超过 30,000 个多边形！</code></pre>
 <p data-tx-id="b12">这是一个糟糕的解决方案，至少有四个原因：</p>
 <p data-tx-id="b13">第一，如果分配的空间没有被实际使用，会造成内存浪费。例如，如果我们为每个姓名分配 25 个字符，而姓名平均只有 12 个字符长，所用内存就超过了实际需求的两倍。或者看看上面的渲染数组：如果一次渲染只用到 10,000 个多边形，就会有 20,000 个多边形的内存处于闲置状态！</p>
 <p data-tx-id="b14">第二，我们如何判断哪些内存块正在被实际使用？对于字符串来说很简单：以 \0 开头的字符串显然未被使用。但 monster[24] 呢？它现在是活的还是死的？甚至它一开始有没有被初始化？这就迫使我们必须想办法追踪每个怪物的状态，不仅增加了复杂度，还可能消耗额外内存。</p>
@@ -79,19 +79,19 @@ Polygon rendering[30000]; // this 3d rendering better not have more than 30,000 
 <p data-tx-id="b16">在 Visual Studio 中运行下面这个程序，就能看到这种情况发生：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    int array[1000000]; // allocate 1 million integers (probably 4MB of memory)
+    int array[1000000]; // 分配 100 万个整数，可能需要 4 MB 内存
 }</code></pre>
 <p data-tx-id="b17">被限制在区区 1MB 的内存中会给许多程序带来麻烦，尤其是处理图形的程序。</p>
 <p data-tx-id="b18">第四，也是最重要的一点，这会导致人为的容量限制和/或数组越界溢出。当用户试图从磁盘读取 600 条记录，而我们只分配了最多容纳 500 条记录的内存时，会发生什么？我们要么只能向用户报错，要么只读取前 500 条记录，要么（在最坏情况下，如果根本没做边界处理）直接溢出记录数组，眼睁睁看着程序出严重问题。</p>
 <p data-tx-id="b19">幸运的是，这些问题可以通过动态内存分配轻松解决。<strong>动态内存分配（Dynamic memory allocation）</strong>是运行中的程序在需要时向操作系统请求内存的一种方式。这块内存并不来自程序有限的栈内存——相反，它分配自操作系统管理的一块大得多的内存池，称为<strong>堆（heap）</strong>。在现代机器上，堆的大小可以达到数 GB。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b20" id="sec-1" style="clear: both">动态分配单个变量</p>
 <p data-tx-id="b21">要动态分配<em>单个</em>变量，我们使用标量（非数组）形式的 <strong>new</strong> 运算符：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">new int; // dynamically allocate an integer (and discard the result)</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">new int; // 动态分配一个整数（并丢弃结果）</code></pre>
 <p data-tx-id="b22">在上面的代码中，我们向操作系统请求一个整型大小的内存。new 运算符会利用这块内存创建对象，然后返回一个包含所分配内存<i>地址</i>的指针。</p>
 <p data-tx-id="b23">最常见的做法是将返回值赋给我们自己的指针变量，以便后续访问这块分配的内存。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr{ new int }; // dynamically allocate an integer and assign the address to ptr so we can access it later</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr{ new int }; // 动态分配一个整数，并将地址赋给 ptr，以便之后访问</code></pre>
 <p data-tx-id="b24">然后我们可以对该指针解引用（dereference）来访问这块内存：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">*ptr = 7; // assign value of 7 to allocated memory</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">*ptr = 7; // 给已分配的内存赋值 7</code></pre>
 <p data-tx-id="b25">如果之前还不清楚指针有什么用，现在至少应该明白指针的一个重要用途了。没有指针来保存刚分配的内存地址，我们就无法访问刚刚为我们分配出来的内存！</p>
 <p data-tx-id="b26">请注意，访问堆上分配的对象通常比访问栈上分配的对象慢。因为编译器知道栈上对象的地址，可以直接前往该地址获取值；而堆上分配的对象通常通过指针访问，这需要两步：一步从指针获取对象的地址，另一步再去获取该地址上的值。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-2" style="clear: both">动态内存分配是如何工作的？</p>
@@ -106,13 +106,13 @@ Polygon rendering[30000]; // this 3d rendering better not have more than 30,000 
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b35" id="sec-3" style="clear: both">初始化动态分配的变量</p>
 <p data-tx-id="b36">动态分配变量时，你也可以使用直接初始化（direct-initialization）或统一初始化（uniform initialization）对其进行初始化：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr1{ new int (5) }; // use direct initialization
-int* ptr2{ new int { 6 } }; // use uniform initialization</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr1{ new int (5) }; // 使用直接初始化
+int* ptr2{ new int { 6 } }; // 使用统一初始化</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b37" id="sec-4" style="clear: both">删除单个变量</p>
 <p data-tx-id="b38">当我们用完动态分配的变量后，需要显式通知 C++ 释放该内存以便重用。对于单个变量，这通过标量（非数组）形式的 <strong>delete</strong> 运算符来完成：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// assume ptr has previously been allocated with operator new
-delete ptr; // return the memory pointed to by ptr to the operating system
-ptr = nullptr; // set ptr to be a null pointer</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 假定 ptr 之前已经通过 operator new 分配
+delete ptr; // 将 ptr 所指的内存归还给操作系统
+ptr = nullptr; // 将 ptr 设为空指针</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-5" style="clear: both">删除内存意味着什么？</p>
 <p data-tx-id="b40">delete 运算符<em>实际上</em>并不会删除任何东西。它只是将指针所指向的内存归还给操作系统。随后，操作系统就可以自由地将该内存重新分配给其他应用程序（或者稍后再次分配给当前程序）。</p>
 <p data-tx-id="b41">虽然语法看起来像是在删除一个<em>变量</em>，但事实并非如此！该指针变量的作用域仍然和以前一样，并且可以像其他任何变量一样被赋予新值（例如 <code>nullptr</code>）。</p>
@@ -124,13 +124,13 @@ ptr = nullptr; // set ptr to be a null pointer</code></pre>
 
 int main()
 {
-    int* ptr{ new int }; // dynamically allocate an integer
-    *ptr = 7; // put a value in that memory location
+    int* ptr{ new int }; // 动态分配一个整数
+    *ptr = 7; // 在该内存位置存入一个值
 
-    delete ptr; // return the memory to the operating system.  ptr is now a dangling pointer.
+    delete ptr; // 将内存归还操作系统。ptr 现在是悬垂指针。
 
-    std::cout &lt;&lt; *ptr; // Dereferencing a dangling pointer will cause undefined behavior
-    delete ptr; // trying to deallocate the memory again will also lead to undefined behavior.
+    std::cout &lt;&lt; *ptr; // 解引用悬垂指针将导致未定义行为
+    delete ptr; // 再次尝试释放该内存也会导致未定义行为。
 
     return 0;
 }</code></pre>
@@ -140,13 +140,13 @@ int main()
 
 int main()
 {
-    int* ptr{ new int{} }; // dynamically allocate an integer
-    int* otherPtr{ ptr }; // otherPtr is now pointed at that same memory location
+    int* ptr{ new int{} }; // 动态分配一个整数
+    int* otherPtr{ ptr }; // otherPtr 现在指向同一个内存位置
 
-    delete ptr; // return the memory to the operating system.  ptr and otherPtr are now dangling pointers.
-    ptr = nullptr; // ptr is now a nullptr
+    delete ptr; // 将内存归还操作系统。ptr 和 otherPtr 现在都是悬垂指针。
+    ptr = nullptr; // ptr 现在为 nullptr
 
-    // however, otherPtr is still a dangling pointer!
+    // 但是，otherPtr 仍然是悬垂指针！
 
     return 0;
 }</code></pre>
@@ -161,25 +161,25 @@ int main()
 <p data-tx-id="b54">在向操作系统请求内存时，极少数情况下，操作系统可能没有足够的内存来满足请求。</p>
 <p data-tx-id="b55">默认情况下，如果 new 失败，会抛出一个 <em>bad_alloc</em> 异常。如果该异常未被妥善处理（由于我们尚未学习异常及异常处理，这里暂时不会处理），程序将直接因未捕获异常错误而终止（崩溃）。</p>
 <p data-tx-id="b56">在许多情况下，我们不希望 new 抛出异常（或导致程序崩溃），因此可以使用 new 的另一种形式，指示 new 在无法分配内存时返回空指针（null pointer）。只需在 new 关键字和分配类型之间加上常量 std::nothrow 即可：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* value { new (std::nothrow) int }; // value will be set to a null pointer if the integer allocation fails</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* value { new (std::nothrow) int }; // 如果整数分配失败，value 将被设为空指针</code></pre>
 <p data-tx-id="b57">在上面的例子中，如果 new 分配内存失败，它将返回一个空指针，而不是已分配内存的地址。</p>
 <p data-tx-id="b58">注意，如果你随后尝试解引用这个空指针，就会导致未定义行为（很可能会导致程序崩溃）。因此，最佳实践是在使用分配的内存前，检查所有内存请求以确保其确实成功。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* value { new (std::nothrow) int{} }; // ask for an integer's worth of memory
-if (!value) // handle case where new returned null
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* value { new (std::nothrow) int{} }; // 申请足以存放一个整数的内存
+if (!value) // 处理 new 返回空指针的情况
 {
-    // Do error handling here
+    // 在此处理错误
     std::cerr &lt;&lt; "Could not allocate memory\n";
 }</code></pre>
 <p data-tx-id="b59">由于向 new 请求内存很少失败（在开发环境中几乎从不失败），人们很容易忘记做这项检查！</p>
 <p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-8" style="clear: both">空指针与动态内存分配</p>
 <p data-tx-id="b61">空指针（设置为 nullptr 的指针）在处理动态内存分配时特别有用。在动态内存分配的语境下，空指针基本上表示“尚未给该指针分配任何内存”。这使得我们可以按条件分配内存，例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// If ptr isn't already allocated, allocate it
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 如果 ptr 尚未分配，则进行分配
 if (!ptr)
     ptr = new int;</code></pre>
 <p data-tx-id="b62">删除空指针没有任何效果。因此，完全不需要写成下面这样：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (ptr) // if ptr is not a null pointer
-    delete ptr; // delete it
-// otherwise do nothing</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (ptr) // 如果 ptr 不是空指针
+    delete ptr; // 删除它
+// 否则不做任何事</code></pre>
 <p data-tx-id="b63">相反，你可以直接写：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">delete ptr;</code></pre>
 <p data-tx-id="b64">如果 ptr 非空，动态分配的内存就会被释放；如果 ptr 为空，则什么也不会发生。</p>
@@ -199,16 +199,16 @@ if (!ptr)
 <p data-tx-id="b72">内存泄漏会在程序运行期间不断蚕食空闲内存，不仅减少本程序可用的内存，也减少其他程序可用的内存。存在严重内存泄漏问题的程序甚至可能耗尽所有可用内存，导致整台机器运行缓慢甚至崩溃。只有在你的程序终止后，操作系统才能清理并“回收”所有泄漏的内存。</p>
 <p data-tx-id="b73">虽然指针离开作用域可能导致内存泄漏，但还有其他方式也会引发内存泄漏。例如，如果把另一个值赋给保存着动态分配内存地址的指针，也会发生内存泄漏：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int value = 5;
-int* ptr{ new int{} }; // allocate memory
-ptr = &amp;value; // old address lost, memory leak results</code></pre>
+int* ptr{ new int{} }; // 分配内存
+ptr = &amp;value; // 旧地址丢失，造成内存泄漏</code></pre>
 <p data-tx-id="b74">可以通过在重新赋值前先 delete 该指针来修复这个问题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int value{ 5 };
-int* ptr{ new int{} }; // allocate memory
-delete ptr; // return memory back to operating system
-ptr = &amp;value; // reassign pointer to address of value</code></pre>
+int* ptr{ new int{} }; // 分配内存
+delete ptr; // 将内存归还操作系统
+ptr = &amp;value; // 将指针重新赋值为 value 的地址</code></pre>
 <p data-tx-id="b75">类似地，通过二次分配也可能导致内存泄漏：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr{ new int{} };
-ptr = new int{}; // old address lost, memory leak results</code></pre>
+ptr = new int{}; // 旧地址丢失，造成内存泄漏</code></pre>
 <p data-tx-id="b76">第二次分配返回的地址覆盖了第一次分配的地址。结果，第一次分配的内存就成了内存泄漏！</p>
 <p data-tx-id="b77">同样地，通过在重新赋值前确保先 delete 指针，即可避免这种情况。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b78" id="sec-10" style="clear: both">总结</p>

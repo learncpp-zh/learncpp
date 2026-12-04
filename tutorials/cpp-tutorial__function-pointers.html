@@ -61,28 +61,28 @@
 }</code></pre>
 <p data-tx-id="b3">标识符 <code>foo()</code> 是函数的名称。但这个函数是什么类型呢？函数有自己的函数类型——在这个例子中，它是一个不接受参数并返回整数的函数类型。就像变量一样，函数也位于内存中分配的某个地址处（因此它们也是 左值）。</p>
 <p data-tx-id="b4">当调用一个函数时（通过 <code>operator()</code>），程序执行流会跳转到被调用函数的地址：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int foo() // code for foo starts at memory address 0x002717f0
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int foo() // foo 的代码从内存地址 0x002717f0 开始
 {
     return 5;
 }
 
 int main()
 {
-    foo(); // jump to address 0x002717f0
+    foo(); // 跳转到地址 0x002717f0
 
     return 0;
 }</code></pre>
 <p data-tx-id="b5">在你的编程生涯中的某个时刻（如果你还没遇到过的话），你很可能会犯这样一个简单的错误：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-int foo() // code starts at memory address 0x002717f0
+int foo() // 代码从内存地址 0x002717f0 开始
 {
     return 5;
 }
 
 int main()
 {
-    std::cout &lt;&lt; foo &lt;&lt; '\n'; // we meant to call foo(), but instead we're printing foo itself!
+    std::cout &lt;&lt; foo &lt;&lt; '\n'; // 我们本想调用 foo()，却打印了 foo 本身！
 
     return 0;
 }</code></pre>
@@ -98,14 +98,14 @@ int main()
 <p data-tx-id="b10">如果你的平台没有打印函数地址而你希望打印它，可以尝试将函数强制转换为 void 指针然后再打印：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-int foo() // code starts at memory address 0x002717f0
+int foo() // 代码从内存地址 0x002717f0 开始
 {
     return 5;
 }
 
 int main()
 {
-    std::cout &lt;&lt; reinterpret_cast&lt;void*&gt;(foo) &lt;&lt; '\n'; // Tell C++ to interpret function foo as a void pointer (implementation-defined behavior)
+    std::cout &lt;&lt; reinterpret_cast&lt;void*&gt;(foo) &lt;&lt; '\n'; // 告诉 C++ 将函数 foo 解释为 void 指针（由实现定义的行为）
 
     return 0;
 }</code></pre>
@@ -114,7 +114,7 @@ int main()
 <p data-tx-id="b12">就像可以声明指向普通变量的非 const 指针一样，也可以声明指向函数的非 const 指针。在本课剩余部分，我们将探讨这些函数指针及其用途。函数指针是一个相当进阶的主题，对于只关注 C++ 基础知识的读者来说，本课的其余内容可以放心跳过或略读。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-0" style="clear: both">指向函数的指针</p>
 <p data-tx-id="b14">创建非 const 函数指针的语法是你在 C++ 中能见到的最丑陋的语法之一：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// fcnPtr is a pointer to a function that takes no arguments and returns an integer
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// fcnPtr 是指向不接受实参并返回整数的函数的指针
 int (*fcnPtr)();</code></pre>
 <p data-tx-id="b15">在上面的代码片段中，fcnPtr 是一个指向“不带参数且返回整数的函数”的指针。fcnPtr 可以指向任何匹配该类型的函数。</p>
 <p data-tx-id="b16">由于运算符优先级的原因，*fcnPtr 周围的圆括号是必需的，因为 <code>int* fcnPtr()</code> 会被编译器解析为一个名为 fcnPtr、不带参数且返回整数指针的函数的前向声明（forward declaration）。</p>
@@ -145,8 +145,8 @@ int goo()
 
 int main()
 {
-    int (*fcnPtr)(){ &amp;foo }; // fcnPtr points to function foo
-    fcnPtr = &amp;goo; // fcnPtr now points to function goo
+    int (*fcnPtr)(){ &amp;foo }; // fcnPtr 指向函数 foo
+    fcnPtr = &amp;goo; // fcnPtr 现在指向函数 goo
 
     return 0;
 }</code></pre>
@@ -154,26 +154,26 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">fcnPtr = goo();</code></pre>
 <p data-tx-id="b26">这会尝试将调用 goo() 函数的返回值（类型为 <code>int</code>）赋值给 fcnPtr（它期望的是 <code>int(*)()</code> 类型的值），这并不是我们想要的。我们希望把函数 goo 的地址赋给 fcnPtr，而不是调用 goo() 的返回值。因此这里不需要圆括号。</p>
 <p data-tx-id="b27">请注意，函数指针的类型（形参列表和返回类型）必须与函数的类型完全匹配。下面是一些示例：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// function prototypes
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 函数原型
 int foo();
 double goo();
 int hoo(int x);
 
-// function pointer initializers
-int (*fcnPtr1)(){ &amp;foo };    // okay
-int (*fcnPtr2)(){ &amp;goo };    // wrong -- return types don't match!
-double (*fcnPtr4)(){ &amp;goo }; // okay
-fcnPtr1 = &amp;hoo;              // wrong -- fcnPtr1 has no parameters, but hoo() does
-int (*fcnPtr3)(int){ &amp;hoo }; // okay</code></pre>
+// 函数指针初始化器
+int (*fcnPtr1)(){ &amp;foo };    // 正确
+int (*fcnPtr2)(){ &amp;goo };    // 错误——返回类型不匹配！
+double (*fcnPtr4)(){ &amp;goo }; // 正确
+fcnPtr1 = &amp;hoo;              // 错误：fcnPtr1 没有形参，但 hoo() 有
+int (*fcnPtr3)(int){ &amp;hoo }; // 正确</code></pre>
 <p data-tx-id="b28">与基本类型不同，C++ <em>会</em>在需要时隐式地将函数转换为函数指针（因此你不需要使用取地址运算符（&amp;）来获取函数地址）。不过，函数指针不能转换为 void 指针，反之亦然（尽管 Visual Studio 等部分编译器可能会允许这样做）。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	// function prototypes
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	// 函数原型
 	int foo();
 
-	// function initializations
-	int (*fcnPtr5)() { foo }; // okay, foo implicitly converts to function pointer to foo
-	void* vPtr { foo };       // not okay, though some compilers may allow</code></pre>
+	// 函数初始化
+	int (*fcnPtr5)() { foo }; // 没问题，foo 隐式转换为指向 foo 的函数指针
+	void* vPtr { foo };       // 不可以，但有些编译器可能允许</code></pre>
 <p data-tx-id="b29">函数指针也可以用 nullptr 进行初始化或赋值：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int (*fcnptr)() { nullptr }; // okay</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int (*fcnptr)() { nullptr }; // 正确</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b30" id="sec-2" style="clear: both">通过函数指针调用函数</p>
 <p data-tx-id="b31">你可以对函数指针做的另一件主要事情，就是用它来实际调用该函数。有两种调用方式。第一种是通过显式解引用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int foo(int x)
@@ -183,8 +183,8 @@ int (*fcnPtr3)(int){ &amp;hoo }; // okay</code></pre>
 
 int main()
 {
-    int (*fcnPtr)(int){ &amp;foo }; // Initialize fcnPtr with function foo
-    (*fcnPtr)(5); // call function foo(5) through fcnPtr.
+    int (*fcnPtr)(int){ &amp;foo }; // 用函数 foo 初始化 fcnPtr
+    (*fcnPtr)(5); // 通过 fcnPtr 调用函数 foo(5)。
 
     return 0;
 }</code></pre>
@@ -196,8 +196,8 @@ int main()
 
 int main()
 {
-    int (*fcnPtr)(int){ &amp;foo }; // Initialize fcnPtr with function foo
-    fcnPtr(5); // call function foo(5) through fcnPtr.
+    int (*fcnPtr)(int){ &amp;foo }; // 用函数 foo 初始化 fcnPtr
+    fcnPtr(5); // 通过 fcnPtr 调用函数 foo(5)。
 
     return 0;
 }</code></pre>
@@ -210,9 +210,9 @@ int main()
 
 int main()
 {
-    int (*fcnPtr)(int){ &amp;foo }; // Initialize fcnPtr with function foo
-    if (fcnPtr) // make sure fcnPtr isn't a null pointer    
-        fcnPtr(5); // otherwise this will lead to undefined behavior
+    int (*fcnPtr)(int){ &amp;foo }; // 用函数 foo 初始化 fcnPtr
+    if (fcnPtr) // 确保 fcnPtr 不是空指针    
+        fcnPtr(5); // 否则会导致未定义行为
 
     return 0;
 }</code></pre>
@@ -238,15 +238,15 @@ void print(int x, int y = 10)
 
 int main()
 {
-//    print(1); // ambiguous function call
+//    print(1); // 函数调用有歧义
 
-    // Deconstructed method
-    using vnptr = void(*)(int); // define a type alias for a function pointer to a void(int) function
-    vnptr pi { print }; // initialize our function pointer with function print
-    pi(1); // call the print(int) function through the function pointer
+    // 分解后的方法
+    using vnptr = void(*)(int); // 为指向 void(int) 函数的函数指针定义类型别名
+    vnptr pi { print }; // 用函数 print 初始化函数指针
+    pi(1); // 通过函数指针调用 print(int) 函数
 
-    // Concise method
-    static_cast&lt;void(*)(int)&gt;(print)(1); // call void(int) version of print with argument 1
+    // 简洁的方法
+    static_cast&lt;void(*)(int)&gt;(print)(1); // 以实参 1 调用 void(int) 版本的 print
     
     return 0;
 }</code></pre>
@@ -255,65 +255,65 @@ int main()
 <p data-tx-id="b43">设想这样一种情况：你正在编写一个执行某项任务（例如对数组排序）的函数，但你希望用户能够自定义该任务中某个特定部分的执行方式（例如数组是按升序还是降序排列）。让我们具体以排序问题为例来深入研究，这个思路同样可以推广到其他类似问题。</p>
 <p data-tx-id="b44">许多基于比较的排序算法都基于相似的思路：排序算法遍历数字列表，对成对的数字进行比较，并根据比较结果重新排列数字。因此，通过改变比较方式，我们可以在不改动其余排序代码的情况下改变算法的排序方式。</p>
 <p data-tx-id="b45">这是我们在前面课程中编写的选择排序例程：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::swap
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // 用于 std::swap
 
 void SelectionSort(int* array, int size)
 {
     if (!array)
         return;
 
-    // Step through each element of the array
+    // 逐个遍历数组元素
     for (int startIndex{ 0 }; startIndex &lt; (size - 1); ++startIndex)
     {
-        // smallestIndex is the index of the smallest element we've encountered so far.
+        // smallestIndex 是目前遇到的最小元素的索引。
         int smallestIndex{ startIndex };
  
-        // Look for smallest element remaining in the array (starting at startIndex+1)
+        // 查找数组中剩余的最小元素（从 startIndex+1 开始）
         for (int currentIndex{ startIndex + 1 }; currentIndex &lt; size; ++currentIndex)
         {
-            // If the current element is smaller than our previously found smallest
-            if (array[smallestIndex] &gt; array[currentIndex]) // COMPARISON DONE HERE
+            // 如果当前元素小于此前找到的最小值
+            if (array[smallestIndex] &gt; array[currentIndex]) // 在这里进行比较
             {
-                // This is the new smallest number for this iteration
+                // 这是本次迭代新找到的最小数
                 smallestIndex = currentIndex;
             }
         }
  
-        // Swap our start element with our smallest element
+        // 交换起始元素与最小元素
         std::swap(array[startIndex], array[smallestIndex]);
     }
 }</code></pre>
 <p data-tx-id="b46">让我们用一个负责比较的函数来替换这里的比较表达式。因为我们的比较函数需要比较两个整数并返回一个布尔值，以指示两个元素是否应该交换，所以它大概长这样：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool ascending(int x, int y)
 {
-    return x &gt; y; // swap if the first element is greater than the second
+    return x &gt; y; // 如果第一个元素大于第二个，则交换
 }</code></pre>
 <p data-tx-id="b47">下面是使用 ascending() 函数进行比较的选择排序例程：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::swap
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // 用于 std::swap
 
 void SelectionSort(int* array, int size)
 {
     if (!array)
         return;
 
-    // Step through each element of the array
+    // 逐个遍历数组元素
     for (int startIndex{ 0 }; startIndex &lt; (size - 1); ++startIndex)
     {
-        // smallestIndex is the index of the smallest element we've encountered so far.
+        // smallestIndex 是目前遇到的最小元素的索引。
         int smallestIndex{ startIndex };
  
-        // Look for smallest element remaining in the array (starting at startIndex+1)
+        // 查找数组中剩余的最小元素（从 startIndex+1 开始）
         for (int currentIndex{ startIndex + 1 }; currentIndex &lt; size; ++currentIndex)
         {
-            // If the current element is smaller than our previously found smallest
-            if (ascending(array[smallestIndex], array[currentIndex])) // COMPARISON DONE HERE
+            // 如果当前元素小于此前找到的最小值
+            if (ascending(array[smallestIndex], array[currentIndex])) // 在这里进行比较
             {
-                // This is the new smallest number for this iteration
+                // 这是本次迭代新找到的最小数
                 smallestIndex = currentIndex;
             }
         }
  
-        // Swap our start element with our smallest element
+        // 交换起始元素与最小元素
         std::swap(array[startIndex], array[smallestIndex]);
     }
 }</code></pre>
@@ -322,51 +322,51 @@ void SelectionSort(int* array, int size)
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool (*comparisonFcn)(int, int);</code></pre>
 <p data-tx-id="b50">因此，我们将让调用者把指向所需比较函数的指针作为第三个实参传给我们的排序例程，然后我们使用调用者提供的函数来进行比较。</p>
 <p data-tx-id="b51">下面是一个完整示例，展示使用函数指针形参执行用户自定义比较的选择排序，以及如何调用它：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::swap
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // 用于 std::swap
 #include &lt;iostream&gt;
 
-// Note our user-defined comparison is the third parameter
+// 注意，用户自定义的比较函数是第三个形参
 void selectionSort(int* array, int size, bool (*comparisonFcn)(int, int))
 {
     if (!array || !comparisonFcn)
         return;
 
-    // Step through each element of the array
+    // 逐个遍历数组元素
     for (int startIndex{ 0 }; startIndex &lt; (size - 1); ++startIndex)
     {
-        // bestIndex is the index of the smallest/largest element we've encountered so far.
+        // bestIndex 是目前遇到的最小／最大元素的索引。
         int bestIndex{ startIndex };
  
-        // Look for smallest/largest element remaining in the array (starting at startIndex+1)
+        // 查找数组剩余部分中的最小/最大元素（从 startIndex+1 开始）
         for (int currentIndex{ startIndex + 1 }; currentIndex &lt; size; ++currentIndex)
         {
-            // If the current element is smaller/larger than our previously found smallest
-            if (comparisonFcn(array[bestIndex], array[currentIndex])) // COMPARISON DONE HERE
+            // 如果当前元素小于或大于此前找到的最小值
+            if (comparisonFcn(array[bestIndex], array[currentIndex])) // 在这里进行比较
             {
-                // This is the new smallest/largest number for this iteration
+                // 这是本次迭代新找到的最小／最大数
                 bestIndex = currentIndex;
             }
         }
  
-        // Swap our start element with our smallest/largest element
+        // 将起始元素与最小/最大元素交换
         std::swap(array[startIndex], array[bestIndex]);
     }
 }
 
-// Here is a comparison function that sorts in ascending order
-// (Note: it's exactly the same as the previous ascending() function)
+// 下面是用于升序排序的比较函数
+// 注意：与前面的 ascending() 函数完全相同
 bool ascending(int x, int y)
 {
-    return x &gt; y; // swap if the first element is greater than the second
+    return x &gt; y; // 如果第一个元素大于第二个，则交换
 }
 
-// Here is a comparison function that sorts in descending order
+// 这是按降序排序的比较函数
 bool descending(int x, int y)
 {
-    return x &lt; y; // swap if the second element is greater than the first
+    return x &lt; y; // 如果第二个元素大于第一个，就交换
 }
 
-// This function prints out the values in the array
+// 此函数打印数组中的值
 void printArray(int* array, int size)
 {
     if (!array)
@@ -384,11 +384,11 @@ int main()
 {
     int array[9]{ 3, 7, 9, 5, 6, 1, 8, 2, 4 };
 
-    // Sort the array in descending order using the descending() function
+    // 使用 descending() 函数按降序排列数组
     selectionSort(array, 9, descending);
     printArray(array, 9);
 
-    // Sort the array in ascending order using the ascending() function
+    // 使用 ascending() 函数对数组进行升序排序
     selectionSort(array, 9, ascending);
     printArray(array, 9);
 
@@ -402,15 +402,15 @@ int main()
 <p data-tx-id="b54">调用者甚至可以定义自己的“奇特”比较函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool evensFirst(int x, int y)
 {
-	// if x is even and y is odd, x goes first (no swap needed)
+	// 如果 x 为偶数而 y 为奇数，x 排在前面（不需要交换）
 	if ((x % 2 == 0) &amp;&amp; !(y % 2 == 0))
 		return false;
  
-	// if x is odd and y is even, y goes first (swap needed)
+	// 如果 x 为奇数且 y 为偶数，y 排在前面（需要交换）
 	if (!(x % 2 == 0) &amp;&amp; (y % 2 == 0))
 		return true;
 
-        // otherwise sort in ascending order
+        // 否则按升序排序
 	return ascending(x, y);
 }
 
@@ -432,12 +432,12 @@ int main()
 <p data-tx-id="b58">可以等价地写成：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void selectionSort(int* array, int size, bool comparisonFcn(int, int))</code></pre>
 <p data-tx-id="b59">这仅适用于函数形参，因此用途比较有限。在非函数形参的位置上，后者会被解析为前向声明：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    bool (*ptr)(int, int); // definition of function pointer ptr
-    bool fcn(int, int);    // forward declaration of function fcn</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    bool (*ptr)(int, int); // 函数指针 ptr 的定义
+    bool fcn(int, int);    // 函数 fcn 的前向声明</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b60" id="sec-5" style="clear: both">提供默认函数</p>
 <p data-tx-id="b61">如果你打算让调用者将函数作为实参传入，通常最好同时提供一些标准函数，方便调用者直接使用。例如，在上面的选择排序示例中，将 ascending() 和 descending() 函数随 selectionSort() 一起提供会极大地方便调用者，因为他们不必每次想用的时候都重新编写 ascending() 或 descending()。</p>
 <p data-tx-id="b62">你甚至可以将其中一个设为默认实参：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Default the sort to ascending sort
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 默认使用升序排序
 void selectionSort(int* array, int size, bool (*comparisonFcn)(int, int) = ascending);</code></pre>
 <p data-tx-id="b63">在这种情况下，只要用户正常调用 selectionSort（而不是通过函数指针调用），comparisonFcn 形参就会默认使用 ascending。你需要确保在此之前已经声明了 <code>ascending</code> 函数，否则编译器会抱怨它不知道 <code>ascending</code> 是什么。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b64" id="sec-6" style="clear: both">使用类型别名（type alias）美化函数指针</p>
@@ -445,13 +445,13 @@ void selectionSort(int* array, int size, bool (*comparisonFcn)(int, int) = ascen
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using ValidateFunction = bool(*)(int, int);</code></pre>
 <p data-tx-id="b66">这定义了一个名为 “ValidateFunction” 的类型别名，它是一个指向“接受两个 int 并返回 bool 的函数”的指针。</p>
 <p data-tx-id="b67">现在无需再这样写：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool validate(int x, int y, bool (*fcnPtr)(int, int)); // ugly</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool validate(int x, int y, bool (*fcnPtr)(int, int)); // 难看</code></pre>
 <p data-tx-id="b68">你可以这样写：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool validate(int x, int y, ValidateFunction pfcn) // clean</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool validate(int x, int y, ValidateFunction pfcn) // 简洁</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b69" id="sec-7" style="clear: both">使用 std::function</p>
 <p data-tx-id="b70">另一种定义和存储函数指针的方法是使用 std::function，它位于标准库 &lt;functional&gt; 头文件中。要使用该方法定义函数指针，可以像这样声明一个 std::function 对象：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;
-bool validate(int x, int y, std::function&lt;bool(int, int)&gt; fcn); // std::function method that returns a bool and takes two int parameters</code></pre>
+bool validate(int x, int y, std::function&lt;bool(int, int)&gt; fcn); // 使用 std::function 的方式，返回 bool 并接受两个 int 形参</code></pre>
 <p data-tx-id="b71">正如你所见，返回类型和形参列表都放在尖括号内，其中形参列表放在圆括号内。如果没有形参，圆括号可以留空。</p>
 <p data-tx-id="b72">使用 std::function 更新我们之前的示例：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;
@@ -469,17 +469,17 @@ int goo()
 
 int main()
 {
-    std::function&lt;int()&gt; fcnPtr{ &amp;foo }; // declare function pointer that returns an int and takes no parameters
-    fcnPtr = &amp;goo; // fcnPtr now points to function goo
-    std::cout &lt;&lt; fcnPtr() &lt;&lt; '\n'; // call the function just like normal
+    std::function&lt;int()&gt; fcnPtr{ &amp;foo }; // 声明一个返回 int 且不接收形参的函数指针
+    fcnPtr = &amp;goo; // fcnPtr 现在指向函数 goo
+    std::cout &lt;&lt; fcnPtr() &lt;&lt; '\n'; // 像平常一样调用函数
 
-    std::function fcnPtr2{ &amp;foo }; // can also use CTAD to infer template arguments
+    std::function fcnPtr2{ &amp;foo }; // 也可以使用 CTAD 推导模板实参
 
     return 0;
 }</code></pre>
 <p data-tx-id="b73">为 std::function 定义类型别名有助于提高可读性：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using ValidateFunctionRaw = bool(*)(int, int); // type alias to raw function pointer
-using ValidateFunction = std::function&lt;bool(int, int)&gt;; // type alias to std::function</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using ValidateFunctionRaw = bool(*)(int, int); // 原始函数指针的类型别名
+using ValidateFunction = std::function&lt;bool(int, int)&gt;; // std::function 的类型别名</code></pre>
 <p data-tx-id="b74">还要注意，std::function 只允许通过隐式解引用（例如 <code>fcnPtr()</code>）来调用函数，而不允许显式解引用（例如 <code>(*fcnPtr)()</code>）。</p>
 <p data-tx-id="b75">定义类型别名时，必须显式指定所有模板实参。在这种情况下不能使用 CTAD，因为没有初始化器可供推导模板实参。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b76" id="sec-8" style="clear: both">函数指针的类型推导</p>

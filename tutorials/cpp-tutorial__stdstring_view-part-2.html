@@ -81,7 +81,7 @@
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
-void printString(std::string str) // str makes a copy of its initializer
+void printString(std::string str) // str 复制其初始化器
 {
     std::cout &lt;&lt; str &lt;&lt; '\n';
 }
@@ -116,20 +116,20 @@ int main()
 #include &lt;string&gt;
 #include &lt;string_view&gt;
 
-void printSV(std::string_view str) // now a std::string_view, creates a view of the argument
+void printSV(std::string_view str) // 现在是 std::string_view，创建实参的视图
 {
     std::cout &lt;&lt; str &lt;&lt; '\n';
 }
 
 int main()
 {
-    printSV("Hello, world!"); // call with C-style string literal
+    printSV("Hello, world!"); // 用 C 风格字符串字面量调用
 
     std::string s2{ "Hello, world!" };
-    printSV(s2); // call with std::string
+    printSV(s2); // 用 std::string 调用
 
     std::string_view s3 { s2 };
-    printSV(s3); // call with std::string_view
+    printSV(s3); // 以 std::string_view 调用
        
     return 0;
 }</code></pre>
@@ -147,12 +147,12 @@ int main()
 {
     std::string_view sv{};
 
-    { // create a nested block
-        std::string s{ "Hello, world!" }; // create a std::string local to this nested block
-        sv = s; // sv is now viewing s
-    } // s is destroyed here, so sv is now viewing an invalid string
+    { // 创建嵌套代码块
+        std::string s{ "Hello, world!" }; // 创建仅属于此嵌套块的 std::string 局部变量
+        sv = s; // sv 现在查看 s
+    } // s 在这里销毁，因此 sv 现在查看的是无效字符串
 
-    std::cout &lt;&lt; sv &lt;&lt; '\n'; // undefined behavior
+    std::cout &lt;&lt; sv &lt;&lt; '\n'; // 未定义行为
 
     return 0;
 }</code></pre>
@@ -170,8 +170,8 @@ std::string getName()
 
 int main()
 {
-  std::string_view name { getName() }; // name initialized with return value of function
-  std::cout &lt;&lt; name &lt;&lt; '\n'; // undefined behavior
+  std::string_view name { getName() }; // name 用函数返回值初始化
+  std::cout &lt;&lt; name &lt;&lt; '\n'; // 未定义行为
 
   return 0;
 }</code></pre>
@@ -185,8 +185,8 @@ int main()
 int main()
 {
     using namespace std::string_literals;
-    std::string_view name { "Alex"s }; // "Alex"s creates a temporary std::string
-    std::cout &lt;&lt; name &lt;&lt; '\n'; // undefined behavior
+    std::string_view name { "Alex"s }; // "Alex"s 创建一个临时 std::string
+    std::cout &lt;&lt; name &lt;&lt; '\n'; // 未定义行为
 
     return 0;
 }</code></pre>
@@ -203,10 +203,10 @@ int main()
 int main()
 {
     std::string s { "Hello, world!" };
-    std::string_view sv { s }; // sv is now viewing s
+    std::string_view sv { s }; // sv 现在查看 s
 
-    s = "Hello, a!";    // modifies s, which invalidates sv (s is still valid)
-    std::cout &lt;&lt; sv &lt;&lt; '\n';   // undefined behavior
+    s = "Hello, a!";    // 修改 s，使 sv 失效，s 仍然有效
+    std::cout &lt;&lt; sv &lt;&lt; '\n';   // 未定义行为
 
     return 0;
 }</code></pre>
@@ -231,13 +231,13 @@ int main()
 int main()
 {
     std::string s { "Hello, world!" };
-    std::string_view sv { s }; // sv is now viewing s
+    std::string_view sv { s }; // sv 现在查看 s
 
-    s = "Hello, universe!";    // modifies s, which invalidates sv (s is still valid)
-    std::cout &lt;&lt; sv &lt;&lt; '\n';   // undefined behavior
+    s = "Hello, universe!";    // 修改 s，使 sv 失效，s 仍然有效
+    std::cout &lt;&lt; sv &lt;&lt; '\n';   // 未定义行为
 
-    sv = s;                    // revalidate sv: sv is now viewing s again
-    std::cout &lt;&lt; sv &lt;&lt; '\n';   // prints "Hello, universe!"
+    sv = s;                    // 使 sv 重新有效：sv 现在再次查看 s
+    std::cout &lt;&lt; sv &lt;&lt; '\n';   // 打印 "Hello, universe!"
 
     return 0;
 }</code></pre>
@@ -251,18 +251,18 @@ int main()
 
 std::string_view getBoolName(bool b)
 {
-    std::string t { "true" };  // local variable
-    std::string f { "false" }; // local variable
+    std::string t { "true" };  // 局部变量
+    std::string f { "false" }; // 局部变量
 
     if (b)
-        return t;  // return a std::string_view viewing t
+        return t;  // 返回查看 t 的 std::string_view
 
-    return f; // return a std::string_view viewing f
-} // t and f are destroyed at the end of the function
+    return f; // 返回查看 f 的 std::string_view
+} // t 和 f 在函数结束时销毁
 
 int main()
 {
-    std::cout &lt;&lt; getBoolName(true) &lt;&lt; ' ' &lt;&lt; getBoolName(false) &lt;&lt; '\n'; // undefined behavior
+    std::cout &lt;&lt; getBoolName(true) &lt;&lt; ' ' &lt;&lt; getBoolName(false) &lt;&lt; '\n'; // 未定义行为
 
     return 0;
 }</code></pre>
@@ -275,14 +275,14 @@ int main()
 std::string_view getBoolName(bool b)
 {
     if (b)
-        return "true";  // return a std::string_view viewing "true"
+        return "true";  // 返回查看 "true" 的 std::string_view
 
-    return "false"; // return a std::string_view viewing "false"
-} // "true" and "false" are not destroyed at the end of the function
+    return "false"; // 返回查看 "false" 的 std::string_view
+} // "true" 和 "false" 不会在函数结束时销毁
 
 int main()
 {
-    std::cout &lt;&lt; getBoolName(true) &lt;&lt; ' ' &lt;&lt; getBoolName(false) &lt;&lt; '\n'; // ok
+    std::cout &lt;&lt; getBoolName(true) &lt;&lt; ' ' &lt;&lt; getBoolName(false) &lt;&lt; '\n'; // 可以
 
     return 0;
 }</code></pre>
@@ -307,7 +307,7 @@ int main()
     std::string a { "World" };
     std::string b { "Hello" };
 
-    std::cout &lt;&lt; firstAlphabetical(a, b) &lt;&lt; '\n'; // prints "Hello"
+    std::cout &lt;&lt; firstAlphabetical(a, b) &lt;&lt; '\n'; // 打印 "Hello"
 
     return 0;
 }</code></pre>
@@ -332,15 +332,15 @@ int main()
 	std::string_view str{ "Peach" };
 	std::cout &lt;&lt; str &lt;&lt; '\n';
 
-	// Remove 1 character from the left side of the view
+	// 从视图左侧移除 1 个字符
 	str.remove_prefix(1);
 	std::cout &lt;&lt; str &lt;&lt; '\n';
 
-	// Remove 2 characters from the right side of the view
+	// 从视图右侧移除 2 个字符
 	str.remove_suffix(2);
 	std::cout &lt;&lt; str &lt;&lt; '\n';
 
-	str = "Peach"; // reset the view
+	str = "Peach"; // 重置视图
 	std::cout &lt;&lt; str &lt;&lt; '\n';
 
 	return 0;

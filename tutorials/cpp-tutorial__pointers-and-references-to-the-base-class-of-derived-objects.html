@@ -115,8 +115,8 @@ int main()
 {
     Derived derived{ 5 };
 
-    // These are both legal!
-    Base&amp; rBase{ derived }; // rBase is an lvalue reference (not an rvalue reference)
+    // 这两种写法都合法！
+    Base&amp; rBase{ derived }; // rBase 是左值引用，不是右值引用
     Base* pBase{ &amp;derived };
 
     std::cout &lt;&lt; "derived is a " &lt;&lt; derived.getName() &lt;&lt; " and has value " &lt;&lt; derived.getValue() &lt;&lt; '\n';
@@ -143,15 +143,15 @@ class Animal
 protected:
     std::string m_name;
 
-    // We're making this constructor protected because
-    // we don't want people creating Animal objects directly,
-    // but we still want derived classes to be able to use it.
+    // 将此构造函数设为 protected，是因为
+    // 我们不希望直接创建 Animal 对象，
+    // 但仍希望派生类能够使用它。
     Animal(std::string_view name)
         : m_name{ name }
     {
     }
     
-    // To prevent slicing (covered later)
+    // 防止对象切片，后面会介绍
     Animal(const Animal&amp;) = delete;
     Animal&amp; operator=(const Animal&amp;) = delete;
 
@@ -243,14 +243,14 @@ void report(const T&amp; rAnimal)
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
-// Cat and Dog from the example above
+// 上例中的 Cat 和 Dog
 
 int main()
 {
     const auto&amp; cats{ std::to_array&lt;Cat&gt;({{ "Fred" }, { "Misty" }, { "Zeke" }}) };
     const auto&amp; dogs{ std::to_array&lt;Dog&gt;({{ "Garbo" }, { "Pooky" }, { "Truffle" }}) };
     
-    // Before C++20
+    // C++20 之前
     // const std::array&lt;Cat, 3&gt; cats{{ { "Fred" }, { "Misty" }, { "Zeke" } }};
     // const std::array&lt;Dog, 3&gt; dogs{{ { "Garbo" }, { "Pooky" }, { "Truffle" } }};
 
@@ -271,7 +271,7 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
-// Cat and Dog from the example above
+// 上例中的 Cat 和 Dog
 
 int main()
 {
@@ -283,10 +283,10 @@ int main()
     const Dog pooky{ "Pooky" };
     const Dog truffle{ "Truffle" };
 
-    // Set up an array of pointers to animals, and set those pointers to our Cat and Dog objects
+    // 创建动物指针数组，并让这些指针指向 Cat 和 Dog 对象
     const auto animals{ std::to_array&lt;const Animal*&gt;({&amp;fred, &amp;garbo, &amp;misty, &amp;pooky, &amp;truffle, &amp;zeke }) };
     
-    // Before C++20, with the array size being explicitly specified
+    // C++20 之前，显式指定数组大小
     // const std::array&lt;const Animal*, 6&gt; animals{ &amp;fred, &amp;garbo, &amp;misty, &amp;pooky, &amp;truffle, &amp;zeke };
     
     for (const auto animal : animals)
@@ -325,10 +325,10 @@ int main()
     const Dog pooky{ "Pooky" };
     const Dog truffle{ "Truffle" };
 
-    // Set up an array of pointers to animals, and set those pointers to our Cat and Dog objects
+    // 创建动物指针数组，并让这些指针指向 Cat 和 Dog 对象
     const auto animals{ std::to_array&lt;const Animal*&gt;({ &amp;fred, &amp;garbo, &amp;misty, &amp;pooky, &amp;truffle, &amp;zeke }) };
     
-    // Before C++20, with the array size being explicitly specified
+    // C++20 之前，显式指定数组大小
     // const std::array&lt;const Animal*, 6&gt; animals{ &amp;fred, &amp;garbo, &amp;misty, &amp;pooky, &amp;truffle, &amp;zeke };
     
     for (const auto animal : animals)
@@ -351,15 +351,15 @@ protected:
     std::string m_name;
     std::string m_speak;
 
-    // We're making this constructor protected because
-    // we don't want people creating Animal objects directly,
-    // but we still want derived classes to be able to use it.
+    // 将此构造函数设为 protected，是因为
+    // 我们不希望直接创建 Animal 对象，
+    // 但仍希望派生类能够使用它。
     Animal(std::string_view name, std::string_view speak)
         : m_name{ name }, m_speak{ speak }
     {
     }
     
-    // To prevent slicing (covered later)
+    // 防止对象切片，后面会介绍
     Animal(const Animal&amp;) = delete;
     Animal&amp; operator=(const Animal&amp;) = delete;
 
@@ -396,13 +396,13 @@ int main()
     const Dog pooky{ "Pooky" };
     const Dog truffle{ "Truffle" };
 
-    // Set up an array of pointers to animals, and set those pointers to our Cat and Dog objects
+    // 创建动物指针数组，并让这些指针指向 Cat 和 Dog 对象
     const auto animals{ std::to_array&lt;const Animal*&gt;({ &amp;fred, &amp;garbo, &amp;misty, &amp;pooky, &amp;truffle, &amp;zeke }) };
     
-    // Before C++20, with the array size being explicitly specified
+    // C++20 之前，显式指定数组大小
     // const std::array&lt;const Animal*, 6&gt; animals{ &amp;fred, &amp;garbo, &amp;misty, &amp;pooky, &amp;truffle, &amp;zeke };
     
-    // animal is not a reference, because we're looping over pointers
+    // animal 不是引用，因为遍历的是指针
     for (const auto animal : animals)
     {
         std::cout &lt;&lt; animal-&gt;getName() &lt;&lt; " says " &lt;&lt; animal-&gt;speak() &lt;&lt; '\n';

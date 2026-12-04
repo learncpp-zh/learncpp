@@ -72,7 +72,7 @@ int main()
 {
 	Derived d{};
 	Base&amp; b{ d };
-	b.print(); // will call Derived::print()
+	b.print(); // 将调用 Derived::print()
 
 	return 0;
 }</code></pre>
@@ -86,13 +86,13 @@ int main()
 	Base&amp; b{ d };
 
 	std::cout &lt;&lt; "b is a ";
-	b.print(); // messy, we have to break our print statement to call this function
+	b.print(); // 很繁琐，必须拆开打印语句才能调用此函数
 	std::cout &lt;&lt; '\n';
 
 	return 0;
 }</code></pre>
 <p data-tx-id="b4">本节将看看如何为使用继承的类覆写 operator&lt;&lt;，以便按预期使用 operator&lt;&lt;，像这样：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; "b is a " &lt;&lt; b &lt;&lt; '\n'; // much better</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; "b is a " &lt;&lt; b &lt;&lt; '\n'; // 好多了</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">operator&lt;&lt; 的难题</p>
 <p data-tx-id="b6">首先按通常方式重载 operator&lt;&lt;：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -164,16 +164,16 @@ Derived
 class Base
 {
 public:
-	// Here's our overloaded operator&lt;&lt;
+	// 下面是重载的 operator&lt;&lt;
 	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Base&amp; b)
 	{
-		// Call virtual function identify() to get the string to be printed
+		// 调用虚函数 identify()，获取要打印的字符串
 		out &lt;&lt; b.identify();
 		return out;
 	}
 
-	// We'll rely on member function identify() to return the string to be printed
-	// Because identify() is a normal member function, it can be virtualized
+	// 依靠成员函数 identify() 返回要打印的字符串
+	// 因为 identify() 是普通成员函数，所以可以设为虚函数
 	virtual std::string identify() const
 	{
 		return "Base";
@@ -183,7 +183,7 @@ public:
 class Derived : public Base
 {
 public:
-	// Here's our override identify() function to handle the Derived case
+	// 这是处理 Derived 情况的 identify() 覆盖函数
 	std::string identify() const override
 	{
 		return "Derived";
@@ -196,7 +196,7 @@ int main()
 	std::cout &lt;&lt; b &lt;&lt; '\n';
 
 	Derived d{};
-	std::cout &lt;&lt; d &lt;&lt; '\n'; // note that this works even with no operator&lt;&lt; that explicitly handles Derived objects
+	std::cout &lt;&lt; d &lt;&lt; '\n'; // 注意，即使没有专门处理 Derived 对象的 operator&lt;&lt;，这里仍能工作
 
 	Base&amp; bref{ d };
 	std::cout &lt;&lt; bref &lt;&lt; '\n';
@@ -229,15 +229,15 @@ Derived
 class Base
 {
 public:
-	// Here's our overloaded operator&lt;&lt;
+	// 下面是重载的 operator&lt;&lt;
 	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Base&amp; b)
 	{
-		// Delegate printing responsibility for printing to virtual member function print()
+		// 将打印职责委托给虚成员函数 print()
 		return b.print(out);
 	}
 
-	// We'll rely on member function print() to do the actual printing
-	// Because print() is a normal member function, it can be virtualized
+	// 依靠成员函数 print() 执行实际打印
+	// 因为 print() 是普通成员函数，所以可以设为虚函数
 	virtual std::ostream&amp; print(std::ostream&amp; out) const
 	{
 		out &lt;&lt; "Base";
@@ -245,7 +245,7 @@ public:
 	}
 };
 
-// Some class or struct with an overloaded operator&lt;&lt;
+// 某个具有重载 operator&lt;&lt; 的类或结构体
 struct Employee
 {
 	std::string name{};
@@ -261,7 +261,7 @@ struct Employee
 class Derived : public Base
 {
 private:
-	Employee m_e{}; // Derived now has an Employee member
+	Employee m_e{}; // Derived 现在有一个 Employee 成员
 
 public:
 	Derived(const Employee&amp; e)
@@ -269,12 +269,12 @@ public:
 	{
 	}
 
-	// Here's our override print() function to handle the Derived case
+	// 下面是用于处理 Derived 情况的覆写 print() 函数
 	std::ostream&amp; print(std::ostream&amp; out) const override
 	{
 		out &lt;&lt; "Derived: ";
 
-		// Print the Employee member using the stream object
+		// 使用流对象打印 Employee 成员
 		out &lt;&lt; m_e;
 
 		return out;
@@ -287,7 +287,7 @@ int main()
 	std::cout &lt;&lt; b &lt;&lt; '\n';
 
 	Derived d{ Employee{"Jim", 4}};
-	std::cout &lt;&lt; d &lt;&lt; '\n'; // note that this works even with no operator&lt;&lt; that explicitly handles Derived objects
+	std::cout &lt;&lt; d &lt;&lt; '\n'; // 注意，即使没有专门处理 Derived 对象的 operator&lt;&lt;，这里仍能工作
 
 	Base&amp; bref{ d };
 	std::cout &lt;&lt; bref &lt;&lt; '\n';

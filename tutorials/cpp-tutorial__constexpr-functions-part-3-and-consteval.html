@@ -65,20 +65,20 @@
 <p data-tx-id="b9">C++20 引入了关键字 <strong>consteval</strong>，用于表明函数<em>必须</em>在编译时求值，否则会产生编译错误。这种函数称为 <strong>立即函数（immediate function）</strong>。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-consteval int greater(int x, int y) // function is now consteval
+consteval int greater(int x, int y) // 函数现在是 consteval
 {
     return (x &gt; y ? x : y);
 }
 
 int main()
 {
-    constexpr int g { greater(5, 6) };              // ok: will evaluate at compile-time
+    constexpr int g { greater(5, 6) };              // 没问题：将在编译期求值
     std::cout &lt;&lt; g &lt;&lt; '\n';
 
-    std::cout &lt;&lt; greater(5, 6) &lt;&lt; " is greater!\n"; // ok: will evaluate at compile-time
+    std::cout &lt;&lt; greater(5, 6) &lt;&lt; " is greater!\n"; // 没问题：将在编译期求值
 
-    int x{ 5 }; // not constexpr
-    std::cout &lt;&lt; greater(x, 6) &lt;&lt; " is greater!\n"; // error: consteval functions must evaluate at compile-time
+    int x{ 5 }; // 不是 constexpr
+    std::cout &lt;&lt; greater(x, 6) &lt;&lt; " is greater!\n"; // 错误：consteval 函数必须在编译期求值
 
     return 0;
 }</code></pre>
@@ -93,11 +93,11 @@ int main()
 <p data-tx-id="b17">这两个功能都不能告诉你函数调用是在编译时还是运行时求值。</p>
 <p data-tx-id="b18"><code>std::is_constant_evaluated()</code>（定义在 &lt;type_traits&gt; 头文件中）返回一个 <code>bool</code>，表示当前函数是否在常量求值上下文中执行。<strong>常量求值上下文（constant-evaluated context）</strong>（也称为 <strong>常量上下文（constant context）</strong>）定义为要求常量表达式的上下文，例如初始化 constexpr 变量。因此，在编译器必须于编译时对常量表达式求值的情况下，<code>std::is_constant_evaluated()</code> 会按预期返回 <code>true</code>。</p>
 <p data-tx-id="b19">其目的是允许你这样做：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt; // for std::is_constant_evaluated()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt; // 用于 std::is_constant_evaluated()
 
 constexpr int someFunction()
 {
-    if (std::is_constant_evaluated()) // if evaluating in constant context
+    if (std::is_constant_evaluated()) // 如果在常量上下文中求值
         doSomething();
     else
         doSomethingElse();
@@ -117,12 +117,12 @@ constexpr int someFunction()
 <p data-tx-id="b29">下面的例子展示如何做到这一点：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-#define CONSTEVAL(...) [] consteval { return __VA_ARGS__; }()               // C++20 version per Jan Scultke (https://stackoverflow.com/a/77107431/460250)
-#define CONSTEVAL11(...) [] { constexpr auto _ = __VA_ARGS__; return _; }() // C++11 version per Justin (https://stackoverflow.com/a/63637573/460250)
+#define CONSTEVAL(...) [] consteval { return __VA_ARGS__; }()               // Jan Scultke 提供的 C++20 版本（https://stackoverflow.com/a/77107431/460250）
+#define CONSTEVAL11(...) [] { constexpr auto _ = __VA_ARGS__; return _; }() // Justin 提供的 C++11 版本 (https://stackoverflow.com/a/63637573/460250)
 
-// This function returns the greater of the two numbers if executing in a constant context
-// and the lesser of the two numbers otherwise
-constexpr int compare(int x, int y) // function is constexpr
+// 在常量上下文中执行时，此函数返回两个数中的较大值
+// 否则返回两个数中较小的那个
+constexpr int compare(int x, int y) // 函数为 constexpr
 {
     if (std::is_constant_evaluated())
         return (x &gt; y ? x : y);
@@ -133,10 +133,10 @@ constexpr int compare(int x, int y) // function is constexpr
 int main()
 {
     int x { 5 };
-    std::cout &lt;&lt; compare(x, 6) &lt;&lt; '\n';                  // will execute at runtime and return 5
+    std::cout &lt;&lt; compare(x, 6) &lt;&lt; '\n';                  // 将在运行时执行并返回 5
 
-    std::cout &lt;&lt; compare(5, 6) &lt;&lt; '\n';                  // may or may not execute at compile-time, but will always return 5
-    std::cout &lt;&lt; CONSTEVAL(compare(5, 6)) &lt;&lt; '\n';       // will always execute at compile-time and return 6
+    std::cout &lt;&lt; compare(5, 6) &lt;&lt; '\n';                  // 可能在编译期执行，也可能不在，但始终返回 5
+    std::cout &lt;&lt; CONSTEVAL(compare(5, 6)) &lt;&lt; '\n';       // 始终在编译期执行并返回 6
     
 
     return 0;
@@ -150,17 +150,17 @@ int main()
 <p data-tx-id="b34">GCC 14 及更新版本存在一个 bug，启用任何级别优化时会导致下面的示例产生错误答案。</p></div>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// Uses abbreviated function template (C++20) and `auto` return type to make this function work with any type of value
-// See 'related content' box below for more info (you don't need to know how these work to use this function)
-// We've opted to use an uppercase name here for consistency with the prior example, but it also makes it easier to see the call
+// 使用简写函数模板（C++20）与 `auto` 返回类型，使此函数适用于任意类型的值
+// 更多信息见下方“相关内容”框（无需理解它们的工作方式即可使用此函数）
+// 这里选择大写名称以与前例保持一致，也让调用更容易辨认
 consteval auto CONSTEVAL(auto value)
 {
     return value;
 }
 
-// This function returns the greater of the two numbers if executing in a constant context
-// and the lesser of the two numbers otherwise
-constexpr int compare(int x, int y) // function is constexpr
+// 在常量上下文中执行时，此函数返回两个数中的较大值
+// 否则返回两个数中较小的那个
+constexpr int compare(int x, int y) // 函数为 constexpr
 {
     if (std::is_constant_evaluated())
         return (x &gt; y ? x : y);
@@ -170,7 +170,7 @@ constexpr int compare(int x, int y) // function is constexpr
 
 int main()
 {
-    std::cout &lt;&lt; CONSTEVAL(compare(5, 6)) &lt;&lt; '\n';       // will execute at compile-time
+    std::cout &lt;&lt; CONSTEVAL(compare(5, 6)) &lt;&lt; '\n';       // 将在编译期执行
 
     return 0;
 }</code></pre>

@@ -55,13 +55,13 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">22.7 — std::shared_ptr 的循环依赖问题与 std::weak_ptr</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在上一课中，我们看到了如何通过 std::shared_ptr 让多个智能指针共同拥有同一资源。然而，在某些情况下，这会引发问题。请看下面这个示例，其中两个独立对象内部的共享指针互相指向对方：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::shared_ptr
+#include &lt;memory&gt; // 用于 std::shared_ptr
 #include &lt;string&gt;
 
 class Person
 {
 	std::string m_name;
-	std::shared_ptr&lt;Person&gt; m_partner; // initially created empty
+	std::shared_ptr&lt;Person&gt; m_partner; // 初始创建为空
 
 public:
 		
@@ -90,10 +90,10 @@ public:
 
 int main()
 {
-	auto lucy { std::make_shared&lt;Person&gt;("Lucy") }; // create a Person named "Lucy"
-	auto ricky { std::make_shared&lt;Person&gt;("Ricky") }; // create a Person named "Ricky"
+	auto lucy { std::make_shared&lt;Person&gt;("Lucy") }; // 创建名为 "Lucy" 的 Person
+	auto ricky { std::make_shared&lt;Person&gt;("Ricky") }; // 创建名为 "Ricky" 的 Person
 
-	partnerUp(lucy, ricky); // Make "Lucy" point to "Ricky" and vice-versa
+	partnerUp(lucy, ricky); // 让 "Lucy" 指向 "Ricky"，反之亦然
 
 	return 0;
 }</code></pre>
@@ -116,12 +116,12 @@ Lucy is now partnered with Ricky
 <p class="cpp-section cpp-topline" data-tx-id="b14" id="sec-1" style="clear: both">一个极简案例</p>
 <p data-tx-id="b15">事实证明，这种循环引用问题甚至在只有一个 std::shared_ptr 时也会发生——一个引用了包含它自身对象的 std::shared_ptr 依然是一个环（只是个极简版本）。虽然在实践中几乎不太可能这样写，但我们还是展示出来以加深理解：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::shared_ptr
+#include &lt;memory&gt; // 用于 std::shared_ptr
 
 class Resource
 {
 public:
-	std::shared_ptr&lt;Resource&gt; m_ptr {}; // initially created empty
+	std::shared_ptr&lt;Resource&gt; m_ptr {}; // 初始创建为空
 	
 	Resource() { std::cout &lt;&lt; "Resource acquired\n"; }
 	~Resource() { std::cout &lt;&lt; "Resource destroyed\n"; }
@@ -131,7 +131,7 @@ int main()
 {
 	auto ptr1 { std::make_shared&lt;Resource&gt;() };
 
-	ptr1-&gt;m_ptr = ptr1; // m_ptr is now sharing the Resource that contains it
+	ptr1-&gt;m_ptr = ptr1; // m_ptr 现在共享包含它自身的 Resource
 
 	return 0;
 }</code></pre>
@@ -144,13 +144,13 @@ int main()
 <p data-tx-id="b20">std::weak_ptr 正是为了解决上述“循环所有权（cyclical ownership）”问题而设计的。std::weak_ptr 是一个观察者（observer）——它可以观察并访问与 std::shared_ptr（或其他 std::weak_ptr）相同的对象，但它不被视为拥有者。请记住，当一个 std::shared_ptr 离开作用域时，它只关心是否还有其他 std::shared_ptr 在共同拥有该对象。std::weak_ptr 并不计入其中！</p>
 <p data-tx-id="b21">让我们用 std::weak_ptr 来解决我们的 Person 问题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::shared_ptr and std::weak_ptr
+#include &lt;memory&gt; // 用于 std::shared_ptr 和 std::weak_ptr
 #include &lt;string&gt;
 
 class Person
 {
 	std::string m_name;
-	std::weak_ptr&lt;Person&gt; m_partner; // note: This is now a std::weak_ptr
+	std::weak_ptr&lt;Person&gt; m_partner; // 注意：现在这是 std::weak_ptr
 
 public:
 		
@@ -197,13 +197,13 @@ Lucy destroyed
 <p class="cpp-section cpp-topline" data-tx-id="b24" id="sec-3" style="clear: both">使用 std::weak_ptr</p>
 <p data-tx-id="b25">std::weak_ptr 的一个缺点是它不能直接解引用使用（它们没有重载 operator-&gt;）。要使用 std::weak_ptr，你必须先将其转换为 std::shared_ptr，然后才能使用该 std::shared_ptr。要将 std::weak_ptr 转换为 std::shared_ptr，可以使用 lock() 成员函数。下面是更新后的上述示例，演示了这一用法：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::shared_ptr and std::weak_ptr
+#include &lt;memory&gt; // 用于 std::shared_ptr 和 std::weak_ptr
 #include &lt;string&gt;
 
 class Person
 {
 	std::string m_name;
-	std::weak_ptr&lt;Person&gt; m_partner; // note: This is now a std::weak_ptr
+	std::weak_ptr&lt;Person&gt; m_partner; // 注意：现在这是 std::weak_ptr
 
 public:
 
@@ -229,7 +229,7 @@ public:
 		return true;
 	}
 
-	std::shared_ptr&lt;Person&gt; getPartner() const { return m_partner.lock(); } // use lock() to convert weak_ptr to shared_ptr
+	std::shared_ptr&lt;Person&gt; getPartner() const { return m_partner.lock(); } // 使用 lock() 将 weak_ptr 转换为 shared_ptr
 	const std::string&amp; getName() const { return m_name; }
 };
 
@@ -240,7 +240,7 @@ int main()
 
 	partnerUp(lucy, ricky);
 
-	auto partner = ricky-&gt;getPartner(); // get shared_ptr to Ricky's partner
+	auto partner = ricky-&gt;getPartner(); // 获取指向 Ricky 的伙伴的 shared_ptr
 	std::cout &lt;&lt; ricky-&gt;getName() &lt;&lt; "'s partner is: " &lt;&lt; partner-&gt;getName() &lt;&lt; '\n';
 
 	return 0;
@@ -259,7 +259,7 @@ Lucy destroyed
 <p data-tx-id="b30">因为 std::weak_ptr 不会维持所指向资源的存活，所以同样有可能出现 std::weak_ptr 指向一个已被 std::shared_ptr 释放的资源的情况。不过，std::weak_ptr 藏着一个巧妙的绝招——因为它可以访问对象的引用计数，所以能够判断自己是否指向一个有效的对象！如果引用计数非零，则资源仍然有效；如果引用计数为零，则资源已经被销毁。</p>
 <p data-tx-id="b31">测试 std::weak_ptr 是否有效的最简单方法是使用 <code>expired()</code> 成员函数：如果 std::weak_ptr 指向一个无效对象，它返回 <code>true</code>，否则返回 <code>false</code>。</p>
 <p data-tx-id="b32">下面是一个展示这种行为差异的简单示例：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// h/t to reader Waldo for an early version of this example
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 感谢读者 Waldo 提供这个示例的早期版本
 #include &lt;iostream&gt;
 #include &lt;memory&gt;
 
@@ -270,19 +270,19 @@ public:
 	~Resource() { std::cerr &lt;&lt; "Resource destroyed\n"; }
 };
 
-// Returns a std::weak_ptr to an invalid object
+// 返回指向无效对象的 std::weak_ptr
 std::weak_ptr&lt;Resource&gt; getWeakPtr()
 {
 	auto ptr{ std::make_shared&lt;Resource&gt;() };
 	return std::weak_ptr&lt;Resource&gt;{ ptr };
-} // ptr goes out of scope, Resource destroyed
+} // ptr 离开作用域，Resource 被销毁
 
-// Returns a dumb pointer to an invalid object
+// 返回指向无效对象的普通指针
 Resource* getDumbPtr()
 {
 	auto ptr{ std::make_unique&lt;Resource&gt;() };
 	return ptr.get();
-} // ptr goes out of scope, Resource destroyed
+} // ptr 离开作用域，Resource 被销毁
 
 int main()
 {
@@ -315,12 +315,12 @@ Our weak ptr is: expired
 </ol>
 <p data-tx-id="b43">为方便参考，下面再次给出该程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::shared_ptr
+#include &lt;memory&gt; // 用于 std::shared_ptr
 
 class Resource
 {
 public:
-	std::shared_ptr&lt;Resource&gt; m_ptr {}; // initially created empty
+	std::shared_ptr&lt;Resource&gt; m_ptr {}; // 初始创建为空
 	
 	Resource() { std::cout &lt;&lt; "Resource acquired\n"; }
 	~Resource() { std::cout &lt;&lt; "Resource destroyed\n"; }
@@ -330,19 +330,19 @@ int main()
 {
 	auto ptr1 { std::make_shared&lt;Resource&gt;() };
 
-	ptr1-&gt;m_ptr = ptr1; // m_ptr is now sharing the Resource that contains it
+	ptr1-&gt;m_ptr = ptr1; // m_ptr 现在共享包含它自身的 Resource
 
 	return 0;
 }</code></pre>
 <p data-tx-id="b44"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_0" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;memory&gt; // for std::shared_ptr and std::weak_ptr
+#include &lt;memory&gt; // 用于 std::shared_ptr 和 std::weak_ptr
 
 class Resource
 {
 public:
-	std::weak_ptr&lt;Resource&gt; m_ptr {}; // use std::weak_ptr so m_ptr doesn't keep the Resource alive
+	std::weak_ptr&lt;Resource&gt; m_ptr {}; // 使用 std::weak_ptr，使 m_ptr 不会维持 Resource 的存活
 	
 	Resource() { std::cout &lt;&lt; "Resource acquired\n"; }
 	~Resource() { std::cout &lt;&lt; "Resource destroyed\n"; }
@@ -352,7 +352,7 @@ int main()
 {
 	auto ptr1 { std::make_shared&lt;Resource&gt;() };
 
-	ptr1-&gt;m_ptr = ptr1; // m_ptr is now sharing the Resource that contains it
+	ptr1-&gt;m_ptr = ptr1; // m_ptr 现在共享包含它自身的 Resource
 
 	return 0;
 }</code></pre>

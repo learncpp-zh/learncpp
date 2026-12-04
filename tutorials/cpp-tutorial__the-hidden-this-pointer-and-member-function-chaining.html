@@ -107,7 +107,7 @@ public:
     int getID() const { return m_id; }
     void setID(int id) { m_id = id; }
 
-    void print() const { std::cout &lt;&lt; this-&gt;m_id; } // use `this` pointer to access the implicit object and operator-&gt; to select member m_id
+    void print() const { std::cout &lt;&lt; this-&gt;m_id; } // 使用 `this` 指针访问隐式对象，并使用 operator-&gt; 选择成员 m_id
 };
 
 int main()
@@ -123,8 +123,8 @@ int main()
 <pre>2
 </pre>
 <p data-tx-id="b10">请注意，前面两个示例中的 <code>print()</code> 成员函数所做的事情完全一样：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    void print() const { std::cout &lt;&lt; m_id; }       // implicit use of this
-    void print() const { std::cout &lt;&lt; this-&gt;m_id; } // explicit use of this</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    void print() const { std::cout &lt;&lt; m_id; }       // 隐式使用 this
+    void print() const { std::cout &lt;&lt; this-&gt;m_id; } // 显式使用 this</code></pre>
 <p data-tx-id="b11">事实上，前者是后者的简写。编译程序时，编译器会隐式地为引用隐式对象的每个成员加上 <code>this-&gt;</code> 前缀。这使代码更加简洁，避免了一遍遍显式编写 <code>this-&gt;</code>。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b12">提醒</p>
@@ -134,7 +134,7 @@ int main()
 <p data-tx-id="b16">让我们仔细看看这个函数调用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    simple.setID(2);</code></pre>
 <p data-tx-id="b17">虽然调用 <code>setID(2)</code> 看起来只有一个实参，实际上却有两个！编译时，编译器会将表达式 <code>simple.setID(2);</code> 改写成下面的形式：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    Simple::setID(&amp;simple, 2); // note that simple has been changed from an object prefix to a function argument!</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    Simple::setID(&amp;simple, 2); // 注意，simple 从对象前缀变成了函数实参！</code></pre>
 <p data-tx-id="b18">注意，现在这只是一个普通函数调用；对象 <code>simple</code> 原本是对象前缀，现在则以地址的方式作为实参传给函数。</p>
 <p data-tx-id="b19">但这只是答案的一半。由于函数调用新增了一个实参，成员函数的定义也需要修改，以便将这个实参作为参数接收并使用。下面是 <code>setID()</code> 原本的成员函数定义：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    void setID(int id) { m_id = id; }</code></pre>
@@ -158,10 +158,10 @@ int main()
 <p data-tx-id="b32">初学者有时会对存在多少个 <code>this</code> 指针感到困惑。每个成员函数都有一个 <code>this</code> 指针参数，指向隐式对象。请看：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    Simple a{1}; // this = &amp;a inside the Simple constructor
-    Simple b{2}; // this = &amp;b inside the Simple constructor
-    a.setID(3); // this = &amp;a inside member function setID()
-    b.setID(4); // this = &amp;b inside member function setID()
+    Simple a{1}; // 在 Simple 构造函数内，this = &amp;a
+    Simple b{2}; // 在 Simple 构造函数内部，this = &amp;b
+    a.setID(3); // 在成员函数 setID() 内，this = &amp;a
+    b.setID(4); // 成员函数 setID() 内部 this = &amp;b
 
     return 0;
 }</code></pre>
@@ -172,11 +172,11 @@ int main()
 <p data-tx-id="b37">首先，如果成员函数的参数与数据成员同名，可以使用 <code>this</code> 来消除歧义：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Something
 {
-    int data{}; // not using m_ prefix because this is a struct
+    int data{}; // 不使用 m_ 前缀，因为这是结构体
 
     void setData(int data)
     {
-        this-&gt;data = data; // this-&gt;data is the member, data is the local parameter
+        this-&gt;data = data; // this-&gt;data 是成员，data 是局部形参
     }
 };</code></pre>
 <p data-tx-id="b38">这个 <code>Something</code> 类有一个名为 <code>data</code> 的成员。函数 <code>setData()</code> 的形参也叫 <code>data</code>。在 <code>setData()</code> 内，<code>data</code> 指的是函数形参（因为它遮蔽了数据成员）；因此，如果想引用 <code>data</code> 成员，就要使用 <code>this-&gt;data</code>。</p>
@@ -213,9 +213,9 @@ public:
 int main()
 {
     Calc calc{};
-    calc.add(5); // returns void
-    calc.sub(3); // returns void
-    calc.mult(4); // returns void
+    calc.add(5); // 返回 void
+    calc.sub(3); // 返回 void
+    calc.mult(4); // 返回 void
 
     std::cout &lt;&lt; calc.getValue() &lt;&lt; '\n';
 
@@ -240,7 +240,7 @@ public:
 int main()
 {
     Calc calc{};
-    calc.add(5).sub(3).mult(4); // method chaining
+    calc.add(5).sub(3).mult(4); // 方法链式调用
 
     std::cout &lt;&lt; calc.getValue() &lt;&lt; '\n';
 
@@ -257,7 +257,7 @@ int main()
 <p data-tx-id="b60">将类重置为默认状态的最佳方法是创建一个 <code>reset()</code> 成员函数，让它使用默认构造函数创建新对象，然后将新对象赋值给当前隐式对象，如下所示：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    void reset()
     {
-        *this = {}; // value initialize a new object and overwrite the implicit object
+        *this = {}; // 对新对象进行值初始化，并覆盖隐式对象
     }</code></pre>
 <p data-tx-id="b61">下面是一个完整程序，演示这个 <code>reset()</code> 函数的实际用法：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -283,11 +283,11 @@ int main()
     Calc calc{};
     calc.add(5).sub(3).mult(4);
 
-    std::cout &lt;&lt; calc.getValue() &lt;&lt; '\n'; // prints 8
+    std::cout &lt;&lt; calc.getValue() &lt;&lt; '\n'; // 打印 8
 
     calc.reset();
     
-    std::cout &lt;&lt; calc.getValue() &lt;&lt; '\n'; // prints 0
+    std::cout &lt;&lt; calc.getValue() &lt;&lt; '\n'; // 打印 0
 
     return 0;
 }</code></pre>

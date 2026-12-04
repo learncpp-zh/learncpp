@@ -71,9 +71,9 @@
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto someFcn(bool b)
 {
     if (b)
-        return 5; // return type int
+        return 5; // 返回类型为 int
     else
-        return 6.7; // return type double
+        return 6.7; // 返回类型为 double
 }</code></pre>
 <p data-tx-id="b8">在上述函数中，两个 return 语句返回了不同类型的值，因此编译器会报错。</p>
 <p data-tx-id="b9">如果出于某种原因需要这种情况，可以显式指定函数的返回类型（此时编译器会尝试将不匹配的返回表达式隐式转换为显式指定的返回类型），或者显式地将所有 return 语句转换为相同类型。在上面的例子中，后者可以通过将 <code>5</code> 改为 <code>5.0</code> 实现；对于非字面量类型，也可以使用 <code>static_cast</code>。</p>
@@ -81,7 +81,7 @@
 <p data-tx-id="b11">返回类型推导最大的优点是，让编译器推导函数返回类型可以消除返回类型不匹配的风险，从而防止意外转换。</p>
 <p data-tx-id="b12">当函数的返回类型易变时（例如实现改变时返回类型很可能改变），这尤其有用。此时，如果显式指定返回类型，就需要在实现发生相关变化时更新所有相关返回类型。幸运的话，编译器会一直报错，直到我们更新相关返回类型；不幸的话，就可能发生我们不希望出现的隐式转换。</p>
 <p data-tx-id="b13">在其他情况下，函数的返回类型可能既长又复杂，或者不太容易确定。此时可以使用 <code>auto</code> 来简化：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// let compiler determine the return type of unsigned short + char
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 让编译器确定 unsigned short + char 的返回类型
 auto add(unsigned short x, char y)
 {
     return x + y;
@@ -98,7 +98,7 @@ auto foo();
 
 int main()
 {
-    std::cout &lt;&lt; foo() &lt;&lt; '\n'; // the compiler has only seen a forward declaration at this point
+    std::cout &lt;&lt; foo() &lt;&lt; '\n'; // 编译器此时只见过前向声明
 
     return 0;
 }
@@ -135,10 +135,10 @@ auto foo()
 <ol start="1">
 <li data-tx-id="b30">对于返回类型复杂的函数，尾置返回类型可以使函数更容易阅读：</li>
 </ol>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt; // for std::common_type
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt; // 用于 std::common_type
 
-std::common_type_t&lt;int, double&gt; compare(int, double);         // harder to read (where is the name of the function in this mess?)
-auto compare(int, double) -&gt; std::common_type_t&lt;int, double&gt;; // easier to read (we don't have to read the return type unless we care)</code></pre>
+std::common_type_t&lt;int, double&gt; compare(int, double);         // 更难阅读，函数名在这堆东西里的哪里？
+auto compare(int, double) -&gt; std::common_type_t&lt;int, double&gt;; // 更易读（除非关心，否则不必阅读返回类型）</code></pre>
 <ol start="2">
 <li data-tx-id="b31">尾置返回类型语法可以让函数名称对齐，使连续的函数声明更容易阅读：</li>
 </ol>
@@ -152,10 +152,10 @@ auto generateSubstring(const std::string &amp;s, int start, int len) -&gt; std::
 <li data-tx-id="b33">如果函数的返回类型必须根据函数参数的类型推导，普通返回类型就不够用，因为此时编译器尚未看到这些参数。</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt;
-// note: decltype(x) evaluates to the type of x
+// 注意：decltype(x) 求值为 x 的类型
 
-std::common_type_t&lt;decltype(x), decltype(y)&gt; add(int x, double y);         // Compile error: compiler hasn't seen definitions of x and y yet
-auto add(int x, double y) -&gt; std::common_type_t&lt;decltype(x), decltype(y)&gt;; // ok</code></pre>
+std::common_type_t&lt;decltype(x), decltype(y)&gt; add(int x, double y);         // 编译错误：编译器尚未看到 x 和 y 的定义
+auto add(int x, double y) -&gt; std::common_type_t&lt;decltype(x), decltype(y)&gt;; // 可以</code></pre>
 <ol start="4">
 <li data-tx-id="b34">某些 C++ 高级功能也需要尾置返回语法，例如 lambda（在第 <a href="cpp-tutorial__introduction-to-lambdas-anonymous-functions.html">20.6 课——lambda 简介（匿名函数）</a> 中介绍）。</li>
 </ol>
@@ -172,8 +172,8 @@ void addAndPrint(auto x, auto y)
 
 int main()
 {
-    addAndPrint(2, 3); // case 1: call addAndPrint with int parameters
-    addAndPrint(4.5, 6.7); // case 2: call addAndPrint with double parameters
+    addAndPrint(2, 3); // 情况 1：以 int 参数调用 addAndPrint
+    addAndPrint(4.5, 6.7); // 情况 2：使用 double 参数调用 addAndPrint
 
     return 0;
 }</code></pre>

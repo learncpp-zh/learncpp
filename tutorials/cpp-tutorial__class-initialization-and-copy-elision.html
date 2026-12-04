@@ -54,14 +54,14 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.15 — 类初始化与拷贝消除</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">早在 <a href="cpp-tutorial__variable-assignment-and-initialization.html">1.4 -- 变量赋值与初始化</a> 一课中，我们讨论过基本类型对象的 6 种基本初始化方式：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int a;         // no initializer (default initialization)
-int b = 5;     // initializer after equals sign (copy initialization)
-int c( 6 );    // initializer in parentheses (direct initialization)
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int a;         // 无初始化器（默认初始化）
+int b = 5;     // 初始化器位于等号后（拷贝初始化）
+int c( 6 );    // 初始化器位于圆括号内，直接初始化
 
-// List initialization methods (C++11)
-int d { 7 };   // initializer in braces (direct list initialization)
-int e = { 8 }; // initializer in braces after equals sign (copy list initialization)
-int f {};      // initializer is empty braces (value initialization)</code></pre>
+// 列表初始化方式（C++11）
+int d { 7 };   // 初始化器位于花括号内（直接列表初始化）
+int e = { 8 }; // 初始化器位于等号后的花括号内，拷贝列表初始化
+int f {};      // 初始化器为空花括号（值初始化）</code></pre>
 <p data-tx-id="b2">所有这些初始化方式对于类类型的对象同样有效：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
@@ -69,19 +69,19 @@ class Foo
 {
 public:
     
-    // Default constructor
+    // 默认构造函数
     Foo()
     {
         std::cout &lt;&lt; "Foo()\n";
     }
 
-    // Normal constructor
+    // 普通构造函数
     Foo(int x)
     {
         std::cout &lt;&lt; "Foo(int) " &lt;&lt; x &lt;&lt; '\n';
     }
 
-    // Copy constructor
+    // 拷贝构造函数
     Foo(const Foo&amp;)
     {
         std::cout &lt;&lt; "Foo(const Foo&amp;)\n";
@@ -90,21 +90,21 @@ public:
 
 int main()
 {
-    // Calls Foo() default constructor
-    Foo f1;           // default initialization
-    Foo f2{};         // value initialization (preferred)
+    // 调用 Foo() 默认构造函数
+    Foo f1;           // 默认初始化
+    Foo f2{};         // 值初始化，推荐使用
     
-    // Calls foo(int) normal constructor
-    Foo f3 = 3;       // copy initialization (non-explicit constructors only)
-    Foo f4(4);        // direct initialization
-    Foo f5{ 5 };      // direct list initialization (preferred)
-    Foo f6 = { 6 };   // copy list initialization (non-explicit constructors only)
+    // 调用 foo(int) 普通构造函数
+    Foo f3 = 3;       // 拷贝初始化（仅限非 explicit 构造函数）
+    Foo f4(4);        // 直接初始化
+    Foo f5{ 5 };      // 直接列表初始化（推荐）
+    Foo f6 = { 6 };   // 拷贝列表初始化，仅限非 explicit 构造函数
 
-    // Calls foo(const Foo&amp;) copy constructor
-    Foo f7 = f3;      // copy initialization
-    Foo f8(f3);       // direct initialization
-    Foo f9{ f3 };     // direct list initialization (preferred)
-    Foo f10 = { f3 }; // copy list initialization
+    // 调用 foo(const Foo&amp;) 拷贝构造函数
+    Foo f7 = f3;      // 拷贝初始化
+    Foo f8(f3);       // 直接初始化
+    Foo f9{ f3 };     // 直接列表初始化（推荐）
+    Foo f10 = { f3 }; // 拷贝列表初始化
 
     return 0;
 }</code></pre>
@@ -150,7 +150,7 @@ public:
 
 int main()
 {
-    Something s { Something { 5 } }; // focus on this line
+    Something s { Something { 5 } }; // 重点看这一行
     s.print();
 
     return 0;
@@ -162,7 +162,7 @@ Copy constructor
 Something(5)
 </pre>
 <p data-tx-id="b17">然而，这个程序毫无必要地低效，因为我们不得不调用了两次构造函数：一次 <code>Something(int)</code>，一次 <code>Something(const Something&amp;)</code>。注意，上述代码的最终结果与我们直接写成下面这样完全一样：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Something s { 5 }; // only invokes Something(int), no copy constructor</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Something s { 5 }; // 只调用 Something(int)，不调用拷贝构造函数</code></pre>
 <p data-tx-id="b18">这个版本产生相同的结果，但更高效，因为它只调用了一次 <code>Something(int)</code>（不需要拷贝构造函数）。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-1" style="clear: both">拷贝消除（Copy elision）</p>
 <p data-tx-id="b20">既然编译器可以自由重写语句以进行优化，人们自然会问：编译器能否把这次不必要的拷贝优化掉，把 <code>Something s { Something{5} };</code> 当作我们一开始就写了 <code>Something s { 5 }</code> 来处理呢？</p>
@@ -192,22 +192,22 @@ public:
 
 Something rvo()
 {
-	return Something{}; // calls Something() and copy constructor
+	return Something{}; // 调用 Something() 和拷贝构造函数
 }
 
 Something nrvo()
 {
-	Something s{}; // calls Something()
-	return s;      // calls copy constructor
+	Something s{}; // 调用 Something()
+	return s;      // 调用拷贝构造函数
 }
 
 int main()
 {
 	std::cout &lt;&lt; "Initializing s1\n";
-	Something s1 { rvo() }; // calls copy constructor
+	Something s1 { rvo() }; // 调用拷贝构造函数
 
 	std::cout &lt;&lt; "Initializing s2\n";
-	Something s2 { nrvo() }; // calls copy constructor
+	Something s2 { nrvo() }; // 调用拷贝构造函数
 
         return 0;
 }</code></pre>

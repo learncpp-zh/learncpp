@@ -133,22 +133,22 @@ constexpr std::string_view getColorName(Color color)
     }
 }
 
-// Teach operator&lt;&lt; how to print a Color
-// std::ostream is the type of std::cout, std::cerr, etc...
-// The return type and parameter type are references (to prevent copies from being made)
+// 让 operator&lt;&lt; 知道如何打印 Color
+// std::ostream 是 std::cout、std::cerr 等对象的类型
+// 返回类型和形参类型均为引用（避免产生拷贝）
 std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, Color color)
 {
-    out &lt;&lt; getColorName(color); // print our color's name to whatever output stream out 
-    return out;                 // operator&lt;&lt; conventionally returns its left operand
+    out &lt;&lt; getColorName(color); // 将颜色名称打印到 out 所代表的任意输出流 
+    return out;                 // 按惯例，operator&lt;&lt; 返回其左操作数
 
-    // The above can be condensed to the following single line:
+    // 上述代码可精简为下面这一行：
     // return out &lt;&lt; getColorName(color)
 }
 
 int main()
 {
 	Color shirt{ blue };
-	std::cout &lt;&lt; "Your shirt is " &lt;&lt; shirt &lt;&lt; '\n'; // it works!
+	std::cout &lt;&lt; "Your shirt is " &lt;&lt; shirt &lt;&lt; '\n'; // 成功了！
 
 	return 0;
 }</code></pre>
@@ -198,25 +198,25 @@ constexpr std::optional&lt;Pet&gt; getPetFromString(std::string_view sv)
     return {};
 }
 
-// pet is an in/out parameter
+// pet 是输入输出形参
 std::istream&amp; operator&gt;&gt;(std::istream&amp; in, Pet&amp; pet)
 {
     std::string s{};
-    in &gt;&gt; s; // get input string from user
+    in &gt;&gt; s; // 从用户获取输入字符串
 
     std::optional&lt;Pet&gt; match { getPetFromString(s) };
-    if (match) // if we found a match
+    if (match) // 如果找到匹配
     {
-        pet = *match; // dereference std::optional to get matching enumerator
+        pet = *match; // 解引用 std::optional，获取匹配的枚举项
         return in;
     }
 
-    // We didn't find a match, so input must have been invalid
-    // so we will set input stream to fail state
+    // 未找到匹配，因此输入必定无效
+    // 因此将输入流设为失败状态
     in.setstate(std::ios_base::failbit);
     
-    // On an extraction failure, operator&gt;&gt; zero-initializes fundamental types
-    // Uncomment the following line to make this operator do the same thing
+    // 提取失败时，operator&gt;&gt; 会对基础类型进行零初始化
+    // 取消下一行的注释，使此运算符执行相同操作
     // pet = {};
 
     return in;
@@ -228,11 +228,11 @@ int main()
     Pet pet{};
     std::cin &gt;&gt; pet;
         
-    if (std::cin) // if we found a match
+    if (std::cin) // 如果找到匹配
         std::cout &lt;&lt; "You chose: " &lt;&lt; getPetName(pet) &lt;&lt; '\n';
     else
     {
-        std::cin.clear(); // reset the input stream to good
+        std::cin.clear(); // 将输入流恢复为正常状态
         std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
         std::cout &lt;&lt; "Your pet was not valid\n";
     }

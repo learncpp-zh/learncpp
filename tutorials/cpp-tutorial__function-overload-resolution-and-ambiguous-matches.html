@@ -71,8 +71,8 @@ void print(double d)
 
 int main()
 {
-     print(5); // 5 is an int, so this matches print(int)
-     print(6.7); // 6.7 is a double, so this matches print(double)
+     print(5); // 5 是 int，因此匹配 print(int)
+     print(6.7); // 6.7 是 double，因此匹配 print(double)
 
      return 0;
 }</code></pre>
@@ -91,8 +91,8 @@ void print(double d)
 
 int main()
 {
-     print('a'); // char does not match int or double, so what happens?
-     print(5L); // long does not match int or double, so what happens?
+     print('a'); // char 与 int 或 double 都不匹配，会发生什么？
+     print(5L); // long 与 int 或 double 都不匹配，会发生什么？
 
      return 0;
 }</code></pre>
@@ -119,8 +119,8 @@ void foo(double)
 
 int main()
 {
-    foo(0);   // exact match with foo(int)
-    foo(3.4); // exact match with foo(double)
+    foo(0);   // 精确匹配 foo(int)
+    foo(3.4); // 完全匹配 foo(double)
 
     return 0;
 }</code></pre>
@@ -136,17 +136,17 @@ int main()
 {
 }
 
-void foo(const double&amp;) // double&amp; is a reference to a double
+void foo(const double&amp;) // double&amp; 是对 double 的引用
 {
 }
 
 int main()
 {
     int x { 1 };
-    foo(x); // x trivially converted from int to const int
+    foo(x); // x 从 int 平凡转换为 const int
 
     double d { 2.3 };
-    foo(d); // d trivially converted from double to const double&amp; (non-ref to ref conversion)
+    foo(d); // d 从 double 平凡转换为 const double&amp;（非引用到引用的转换）
 
     return 0;
 }</code></pre>
@@ -159,14 +159,14 @@ int main()
 {
 }
 
-void foo(const int&amp;) // int&amp; is a reference to a int
+void foo(const int&amp;) // int&amp; 是对 int 的引用
 {
 }
 
 int main()
 {
     int x { 1 };
-    foo(x); // ambiguous match with foo(int) and foo(const int&amp;)
+    foo(x); // foo(int) 和 foo(const int&amp;) 的匹配存在歧义
 
     return 0;
 }</code></pre>
@@ -182,16 +182,16 @@ void foo(double)
 
 int main()
 {
-    foo('a');  // promoted to match foo(int)
-    foo(true); // promoted to match foo(int)
-    foo(4.5f); // promoted to match foo(double)
+    foo('a');  // 通过提升匹配 foo(int)
+    foo(true); // 通过提升匹配 foo(int)
+    foo(4.5f); // 经提升后匹配 foo(double)
 
     return 0;
 }</code></pre>
 <p data-tx-id="b29">对于 <code>foo('a')</code>，由于上一步没有找到 <code>foo(char)</code> 的完全匹配，编译器会将 char <code>'a'</code> 提升为 <code>int</code>，然后查找匹配。这匹配 <code>foo(int)</code>，因此函数调用解析到 <code>foo(int)</code>。</p>
 <p data-tx-id="b30">步骤 3）如果通过数值提升没有找到匹配，编译器尝试对实参应用数值转换（<a href="cpp-tutorial__numeric-conversions.html">10.3 — 数值转换</a>）来查找匹配。</p>
 <p data-tx-id="b31">例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt; // for std::string
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;string&gt; // 用于 std::string
 
 void foo(double)
 {
@@ -203,7 +203,7 @@ void foo(std::string)
 
 int main()
 {
-    foo('a'); // 'a' converted to match foo(double)
+    foo('a'); // 'a' 经过转换以匹配 foo(double)
 
     return 0;
 }</code></pre>
@@ -212,11 +212,11 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b33">核心洞见（Key insight）</p>
 <p data-tx-id="b34">通过数值提升得到的匹配优先于通过数值转换得到的任何匹配。</p></div>
 <p data-tx-id="b35">步骤 4）如果通过数值转换没有找到匹配，编译器尝试通过用户定义的转换查找匹配。虽然我们还没有介绍用户定义的转换，但某些类型（例如类）可以定义到其他类型的转换，并可隐式调用。下面是一个仅用于说明的例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// We haven't covered classes yet, so don't worry if this doesn't make sense
-class X // this defines a new type called X
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 我们尚未介绍类，如果不理解也不必担心
+class X // 定义名为 X 的新类型
 {
 public:
-    operator int() { return 0; } // Here's a user-defined conversion from X to int
+    operator int() { return 0; } // 这是从 X 到 int 的用户定义转换
 };
 
 void foo(int)
@@ -229,8 +229,8 @@ void foo(double)
 
 int main()
 {
-    X x; // Here, we're creating an object of type X (named x)
-    foo(x); // x is converted to type int using the user-defined conversion from X to int
+    X x; // 这里创建 X 类型的对象，名为 x
+    foo(x); // 通过从 X 到 int 的用户自定义转换，将 x 转换为 int 类型
 
     return 0;
 }</code></pre>
@@ -255,8 +255,8 @@ int main()
 
 int main()
 {
-     foo(); // okay: match found
-     goo(); // compile error: no match found
+     foo(); // 没问题：找到匹配
+     goo(); // 编译错误：未找到匹配
 
      return 0;
 }</code></pre>
@@ -272,7 +272,7 @@ void foo(double)
 
 int main()
 {
-    foo(5L); // 5L is type long
+    foo(5L); // 5L 的类型是 long
 
     return 0;
 }</code></pre>
@@ -298,8 +298,8 @@ void foo(float)
 
 int main()
 { 
-    foo(0);       // int can be numerically converted to unsigned int or to float
-    foo(3.14159); // double can be numerically converted to unsigned int or to float
+    foo(0);       // int 可以数值转换为 unsigned int 或 float
+    foo(3.14159); // double 可以通过数值转换变为 unsigned int 或 float
 
     return 0;
 }</code></pre>
@@ -315,11 +315,11 @@ int main()
 <li data-tx-id="b63">另一种方法是显式转换有歧义的实参，使其匹配想调用的函数的类型。例如，要让上例中的 <code>foo(0)</code> 匹配 <code>foo(unsigned int)</code>，可以这样做：</li>
 </ol>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x{ 0 };
-foo(static_cast&lt;unsigned int&gt;(x)); // will call foo(unsigned int)</code></pre>
+foo(static_cast&lt;unsigned int&gt;(x)); // 将调用 foo(unsigned int)</code></pre>
 <ol start="3">
 <li data-tx-id="b64">如果实参是字面量，可以使用字面量后缀确保它被解释为正确的类型：</li>
 </ol>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">foo(0u); // will call foo(unsigned int) since 'u' suffix is unsigned int, so this is now an exact match</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">foo(0u); // 将调用 foo(unsigned int)，因为 'u' 后缀表示 unsigned int，现在为精确匹配</code></pre>
 <p data-tx-id="b65">最常用后缀的列表可在第 <a href="cpp-tutorial__literals.html">5.2 课——字面量</a> 中找到。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b66" id="sec-4" style="clear: both">具有多个实参的函数匹配</p>
 <p data-tx-id="b67">如果有多个实参，编译器会依次将匹配规则应用于每个实参。所选函数的每个实参的匹配程度必须至少与其他所有函数一样好，并且至少有一个实参的匹配程度优于所有其他函数。换句话说，所选函数至少在一个参数上必须比所有其他候选函数匹配得更好，且在其他所有参数上都不能更差。</p>

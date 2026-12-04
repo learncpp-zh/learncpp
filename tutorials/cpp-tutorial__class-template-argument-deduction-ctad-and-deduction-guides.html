@@ -55,22 +55,22 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">13.14 — 类模板实参推导（CTAD）与推导指引</h1><div class="entry-content" itemprop="articleBody">
 <p class="cpp-section" data-tx-id="b1" id="sec-0"><a name="CTAD"></a>类模板实参推导（CTAD） <span class="cpp-section-pill cpp-section-standard">C++17</span> <a href="#CTAD"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
 <p data-tx-id="b2">从 C++17 开始，当从类模板实例化对象时，编译器可以根据对象初始化器的类型推导出模板类型（这称为 <strong>类模板实参推导（class template argument deduction）</strong>，简称 <strong>CTAD</strong>）。例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::pair
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // 用于 std::pair
 
 int main()
 {
-    std::pair&lt;int, int&gt; p1{ 1, 2 }; // explicitly specify class template std::pair&lt;int, int&gt; (C++11 onward)
-    std::pair p2{ 1, 2 };           // CTAD used to deduce std::pair&lt;int, int&gt; from the initializers (C++17)
+    std::pair&lt;int, int&gt; p1{ 1, 2 }; // 显式指定类模板 std::pair&lt;int, int&gt;（C++11 起）
+    std::pair p2{ 1, 2 };           // 使用 CTAD 根据初始化器推导 std::pair&lt;int, int&gt;，C++17
 
     return 0;
 }</code></pre>
 <p data-tx-id="b3">仅当不存在模板实参列表时才会执行 CTAD。因此，下面两种写法都是错误的：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::pair
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // 用于 std::pair
 
 int main()
 {
-    std::pair&lt;&gt; p1 { 1, 2 };    // error: too few template arguments, both arguments not deduced
-    std::pair&lt;int&gt; p2 { 3, 4 }; // error: too few template arguments, second argument not deduced
+    std::pair&lt;&gt; p1 { 1, 2 };    // 错误：模板实参太少，两个实参均未推导
+    std::pair&lt;int&gt; p2 { 3, 4 }; // 错误：模板实参太少，无法推导第二个实参
 
     return 0;
 }</code></pre>
@@ -78,19 +78,19 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b4">作者注</p>
 <p data-tx-id="b5">本网站后续的许多课程都会用到 CTAD。如果你使用 C++14（或更早）标准编译这些示例，将会收到缺少模板实参的报错。你需要显式地为示例补上这些实参才能通过编译。</p></div>
 <p data-tx-id="b6">由于 CTAD 是一种类型推导，我们可以使用字面量后缀来改变推导出的类型：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::pair
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // 用于 std::pair
 
 int main()
 {
-    std::pair p1 { 3.4f, 5.6f }; // deduced to pair&lt;float, float&gt;
-    std::pair p2 { 1u, 2u };     // deduced to pair&lt;unsigned int, unsigned int&gt;
+    std::pair p1 { 3.4f, 5.6f }; // 推导为 pair&lt;float, float&gt;
+    std::pair p2 { 1u, 2u };     // 推导为 pair&lt;unsigned int, unsigned int&gt;
 
     return 0;
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-1" style="clear: both"><a name="DeductionGuide"></a>模板实参推导指引 <span class="cpp-section-pill cpp-section-standard">C++17</span> <a href="#DeductionGuide"><i class="fa fa-link" style="font-size: 0.8em;"></i></a></p>
 <p data-tx-id="b8">在大多数情况下，CTAD 开箱即用。然而在某些情况下，编译器可能需要一点额外协助才能正确推导模板实参。</p>
 <p data-tx-id="b9">你可能会惊讶地发现，下面这个程序（与上面使用 <code>std::pair</code> 的例子几乎完全相同）仅在 C++17 中无法通过编译：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// define our own Pair type
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 定义自己的 Pair 类型
 template &lt;typename T, typename U&gt;
 struct Pair
 {
@@ -100,8 +100,8 @@ struct Pair
 
 int main()
 {
-    Pair&lt;int, int&gt; p1{ 1, 2 }; // ok: we're explicitly specifying the template arguments
-    Pair p2{ 1, 2 };           // compile error in C++17 (okay in C++20)
+    Pair&lt;int, int&gt; p1{ 1, 2 }; // 正确：我们显式指定了模板实参
+    Pair p2{ 1, 2 };           // 在 C++17 中编译错误，在 C++20 中可以
 
     return 0;
 }</code></pre>
@@ -114,22 +114,22 @@ struct Pair
     U second{};
 };
 
-// Here's a deduction guide for our Pair (needed in C++17 only)
-// Pair objects initialized with arguments of type T and U should deduce to Pair&lt;T, U&gt;
+// 这是 Pair 的推导指引（仅 C++17 需要）
+// 使用 T 和 U 类型实参初始化的 Pair 对象应推导为 Pair&lt;T, U&gt;
 template &lt;typename T, typename U&gt;
 Pair(T, U) -&gt; Pair&lt;T, U&gt;;
     
 int main()
 {
-    Pair&lt;int, int&gt; p1{ 1, 2 }; // explicitly specify class template Pair&lt;int, int&gt; (C++11 onward)
-    Pair p2{ 1, 2 };           // CTAD used to deduce Pair&lt;int, int&gt; from the initializers (C++17)
+    Pair&lt;int, int&gt; p1{ 1, 2 }; // 显式指定类模板 Pair&lt;int, int&gt;，C++11 起
+    Pair p2{ 1, 2 };           // 使用 CTAD 从初始化器推导 Pair&lt;int, int&gt;（C++17）
 
     return 0;
 }</code></pre>
 <p data-tx-id="b12">这个示例在 C++17 下应当能够通过编译。</p>
 <p data-tx-id="b13">我们为 <code>Pair</code> 类编写的推导指引相当简单，但让我们仔细看看它是如何工作的。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Here's a deduction guide for our Pair (needed in C++17 only)
-// Pair objects initialized with arguments of type T and U should deduce to Pair&lt;T, U&gt;
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 这是 Pair 的推导指引（仅 C++17 需要）
+// 使用 T 和 U 类型实参初始化的 Pair 对象应推导为 Pair&lt;T, U&gt;
 template &lt;typename T, typename U&gt;
 Pair(T, U) -&gt; Pair&lt;T, U&gt;;</code></pre>
 <p data-tx-id="b14">首先，我们使用了与 <code>Pair</code> 类中相同的模板类型定义。这很合理，因为既然推导指引要告诉编译器如何为 <code>Pair&lt;T, U&gt;</code> 推导类型，我们就必须先定义 <code>T</code> 和 <code>U</code> 是什么（模板类型）。其次，在箭头右侧，是我们希望编译器推导出的类型。在本例中，我们希望编译器能为 <code>Pair&lt;T, U&gt;</code> 类型的对象推导模板实参，因此这里写的就是它。最后，在箭头左侧，我们告诉编译器要匹配什么样的声明。在本例中，我们让它查找名为 <code>Pair</code>、带有两个实参（一个为 <code>T</code> 类型，另一个为 <code>U</code> 类型）的对象声明。我们也可以写成 <code>Pair(T t, U u)</code>（其中 <code>t</code> 和 <code>u</code> 是形参名，但由于用不到 <code>t</code> 和 <code>u</code>，所以无需命名）。</p>
@@ -143,15 +143,15 @@ struct Pair
     T second{};
 };
 
-// Here's a deduction guide for our Pair (needed in C++17 only)
-// Pair objects initialized with arguments of type T and T should deduce to Pair&lt;T&gt;
+// 这是 Pair 的推导指引（仅 C++17 需要）
+// 用 T 和 T 类型实参初始化的 Pair 对象应推导为 Pair&lt;T&gt;
 template &lt;typename T&gt;
 Pair(T, T) -&gt; Pair&lt;T&gt;;
 
 int main()
 {
-    Pair&lt;int&gt; p1{ 1, 2 }; // explicitly specify class template Pair&lt;int&gt; (C++11 onward)
-    Pair p2{ 1, 2 };      // CTAD used to deduce Pair&lt;int&gt; from the initializers (C++17)
+    Pair&lt;int&gt; p1{ 1, 2 }; // 显式指定类模板 Pair&lt;int&gt;（C++11 起）
+    Pair p2{ 1, 2 };      // 使用 CTAD 从初始化器推导 Pair&lt;int&gt;（C++17）
 
     return 0;
 }</code></pre>
@@ -167,7 +167,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b25" id="sec-2" style="clear: both">带默认值的类型模板形参</p>
 <p data-tx-id="b26">就像函数形参可以有默认实参一样，模板形参也可以指定默认值。当模板形参既没有显式指定又无法被推导时，就会使用这些默认值。</p>
 <p data-tx-id="b27">下面是对上述 <code>Pair&lt;T, U&gt;</code> 类模板程序的修改，其中类型模板形参 <code>T</code> 和 <code>U</code> 的默认类型均为 <code>int</code>：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T=int, typename U=int&gt; // default T and U to type int
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T=int, typename U=int&gt; // 将 T 和 U 的默认类型设为 int
 struct Pair
 {
     T first{};
@@ -179,27 +179,27 @@ Pair(T, U) -&gt; Pair&lt;T, U&gt;;
 
 int main()
 {
-    Pair&lt;int, int&gt; p1{ 1, 2 }; // explicitly specify class template Pair&lt;int, int&gt; (C++11 onward)
-    Pair p2{ 1, 2 };           // CTAD used to deduce Pair&lt;int, int&gt; from the initializers (C++17)
+    Pair&lt;int, int&gt; p1{ 1, 2 }; // 显式指定类模板 Pair&lt;int, int&gt;，C++11 起
+    Pair p2{ 1, 2 };           // 使用 CTAD 从初始化器推导 Pair&lt;int, int&gt;（C++17）
 
-    Pair p3;                   // uses default Pair&lt;int, int&gt;
+    Pair p3;                   // 使用默认的 Pair&lt;int, int&gt;
 
     return 0;
 }</code></pre>
 <p data-tx-id="b28">我们对 <code>p3</code> 的定义既没有显式指定类型模板形参的类型，也没有提供可用于推导这些类型的初始化器。因此，编译器会使用默认值中指定的类型，这意味着 <code>p3</code> 的类型将是 <code>Pair&lt;int, int&gt;</code>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b29" id="sec-3" style="clear: both">CTAD 不适用于非静态成员初始化</p>
 <p data-tx-id="b30">使用非静态成员初始化来初始化类类型成员时，CTAD 在此上下文中不会生效。所有模板实参都必须显式指定：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // for std::pair
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;utility&gt; // 用于 std::pair
 
 struct Foo
 {
-    std::pair&lt;int, int&gt; p1{ 1, 2 }; // ok, template arguments explicitly specified
-    std::pair p2{ 1, 2 };           // compile error, CTAD can't be used in this context
+    std::pair&lt;int, int&gt; p1{ 1, 2 }; // 没问题，显式指定了模板实参
+    std::pair p2{ 1, 2 };           // 编译错误：这里不能使用 CTAD
 };
 
 int main()
 {
-    std::pair p3{ 1, 2 };           // ok, CTAD can be used here
+    std::pair p3{ 1, 2 };           // 正确，这里可以使用 CTAD
     return 0;
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b31" id="sec-4" style="clear: both">CTAD 不适用于函数形参</p>
@@ -208,14 +208,14 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;utility&gt;
 
-void print(std::pair p) // compile error, CTAD can't be used here
+void print(std::pair p) // 编译错误，不能在这里使用 CTAD
 {
     std::cout &lt;&lt; p.first &lt;&lt; ' ' &lt;&lt; p.second &lt;&lt; '\n';
 }
 
 int main()
 {
-    std::pair p { 1, 2 }; // p deduced to std::pair&lt;int, int&gt;
+    std::pair p { 1, 2 }; // p 推导为 std::pair&lt;int, int&gt;
     print(p);
 
     return 0;
@@ -232,7 +232,7 @@ void print(std::pair&lt;T, U&gt; p)
 
 int main()
 {
-    std::pair p { 1, 2 }; // p deduced to std::pair&lt;int, int&gt;
+    std::pair p { 1, 2 }; // p 推导为 std::pair&lt;int, int&gt;
     print(p);
 
     return 0;

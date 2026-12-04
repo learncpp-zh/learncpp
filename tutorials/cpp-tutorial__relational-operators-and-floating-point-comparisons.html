@@ -157,8 +157,8 @@ Enter another integer: 5
 
 int main()
 {
-    constexpr double d1{ 100.0 - 99.99 }; // should equal 0.01 mathematically
-    constexpr double d2{ 10.0 - 9.99 }; // should equal 0.01 mathematically
+    constexpr double d1{ 100.0 - 99.99 }; // 数学上应等于 0.01
+    constexpr double d2{ 10.0 - 9.99 }; // 数学上应等于 0.01
 
     if (d1 == d2)
         std::cout &lt;&lt; "d1 == d2" &lt;&lt; '\n';
@@ -188,7 +188,7 @@ int main()
 
 int main()
 {
-    std::cout &lt;&lt; std::boolalpha &lt;&lt; (0.3 == 0.2 + 0.1); // prints false
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (0.3 == 0.2 + 0.1); // 打印 false
 
     return 0;
 }</code></pre>
@@ -200,12 +200,12 @@ int main()
 <p data-tx-id="b58">上述规则有一个值得注意的例外情况：将一个浮点字面量与一个用同类型字面量初始化的同类型变量进行比较是安全的，只要每个字面量中的有效数字位数不超过该类型的最小精度。float 的最小精度为 6 位有效数字，double 的最小精度为 15 位有效数字。</p>
 <p data-tx-id="b59">我们在课程 <a href="cpp-tutorial__floating-point-numbers.html">4.8 -- 浮点数</a> 中介绍了不同类型的精度。</p>
 <p data-tx-id="b60">例如，你偶尔可能会看到一个返回浮点字面量（通常是 <code>0.0</code>，有时是 <code>1.0</code>）的函数。在这种情况下，直接与相同类型的相同字面量值进行比较是安全的：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (someFcn() == 0.0) // okay if someFcn() returns 0.0 as a literal only
-    // do something</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (someFcn() == 0.0) // 仅当 someFcn() 将 0.0 作为字面量返回时才可以
+    // 执行某项操作</code></pre>
 <p data-tx-id="b61">除了字面量，我们也可以与用字面量值初始化的 const 或 constexpr 浮点变量进行比较：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr double gravity { 9.8 };
-if (gravity == 9.8) // okay if gravity was initialized with a literal
-    // we're on earth</code></pre>
+if (gravity == 9.8) // 如果 gravity 使用字面量初始化，则没问题
+    // 我们在地球上</code></pre>
 <p data-tx-id="b62">比较不同类型的浮点字面量通常是不安全的。例如，将 <code>9.8f</code> 与 <code>9.8</code> 进行比较会返回 false。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b63">小贴士（Tip）</p>
@@ -216,12 +216,12 @@ if (gravity == 9.8) // okay if gravity was initialized with a literal
 <p data-tx-id="b67">那么我们该如何合理地比较两个浮点操作数，以判断它们是否相等呢？</p>
 <p data-tx-id="b68">进行浮点数相等比较最常见的方法，是使用一个函数来检查两个数是否<em>几乎</em>相同。如果它们“足够接近”，我们就认为它们相等。用于表示“足够接近”的阈值传统上称为 <strong>epsilon</strong>。Epsilon 通常定义为一个很小的正数（例如 0.00000001，有时写作 1e-8）。</p>
 <p data-tx-id="b69">新手开发者经常会尝试自己编写像下面这样的“足够接近”函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // for std::abs()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cmath&gt; // 用于 std::abs()
 
-// absEpsilon is an absolute value
+// absEpsilon 是绝对值
 bool approximatelyEqualAbs(double a, double b, double absEpsilon)
 {
-    // if the distance between a and b is less than or equal to absEpsilon, then a and b are "close enough"
+    // 如果 a 和 b 之间的距离小于或等于 absEpsilon，则两者“足够接近”
     return std::abs(a - b) &lt;= absEpsilon;
 }</code></pre>
 <p data-tx-id="b70">std::abs() 是 &lt;cmath&gt; 头文件中的一个函数，用于返回其实参的绝对值。因此 <code>std::abs(a - b) &lt;= absEpsilon</code> 用于检查 <em>a</em> 和 <em>b</em> 之间的距离是否小于或等于传入的表示“足够接近”的 epsilon 值。如果 <em>a</em> 和 <em>b</em> 足够接近，函数返回 true 表示它们相等；否则返回 false。</p>
@@ -240,10 +240,10 @@ bool approximatelyEqualAbs(double a, double b, double absEpsilon)
 </div>
 <p data-tx-id="b77">这意味着每次调用这个函数时，我们都必须为输入挑选一个合适的 epsilon。既然我们知道必须按输入数量级的比例来缩放 epsilon，不如直接修改函数，让它替我们完成这件事。</p>
 <p data-tx-id="b78">著名计算机科学家 <a href="https://en.wikipedia.org/wiki/Donald_Knuth">Donald Knuth</a> 在他的著作《计算机程序设计艺术（第 2 卷）：半数值算法（Addison-Wesley, 1969）》中提出了以下方法：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::max
-#include &lt;cmath&gt;     // for std::abs
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // 用于 std::max
+#include &lt;cmath&gt;     // 用于 std::abs
 
-// Return true if the difference between a and b is within epsilon percent of the larger of a and b
+// 如果 a 和 b 的差在两者较大值的 epsilon 百分比范围内，则返回 true
 bool approximatelyEqualRel(double a, double b, double relEpsilon)
 {
 	return (std::abs(a - b) &lt;= (std::max(std::abs(a), std::abs(b)) * relEpsilon));
@@ -255,11 +255,11 @@ bool approximatelyEqualRel(double a, double b, double relEpsilon)
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (!approximatelyEqualRel(a, b, 0.001))
     std::cout &lt;&lt; a &lt;&lt; " is not equal to " &lt;&lt; b &lt;&lt; '\n';</code></pre>
 <p data-tx-id="b83">请注意，虽然 approximatelyEqualRel() 函数在大多数情况下都能正常工作，但它并不完美，尤其是当数字接近零时：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::max
-#include &lt;cmath&gt;     // for std::abs
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // 用于 std::max
+#include &lt;cmath&gt;     // 用于 std::abs
 #include &lt;iostream&gt;
 
-// Return true if the difference between a and b is within epsilon percent of the larger of a and b
+// 如果 a 和 b 的差在两者较大值的 epsilon 百分比范围内，则返回 true
 bool approximatelyEqualRel(double a, double b, double relEpsilon)
 {
 	return (std::abs(a - b) &lt;= (std::max(std::abs(a), std::abs(b)) * relEpsilon));
@@ -267,18 +267,18 @@ bool approximatelyEqualRel(double a, double b, double relEpsilon)
 
 int main()
 {
-    // a is really close to 1.0, but has rounding errors
+    // a 非常接近 1.0，但存在舍入误差
     constexpr double a{ 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 };
 
     constexpr double relEps { 1e-8 };
     constexpr double absEps { 1e-12 };
 
-    std::cout &lt;&lt; std::boolalpha; // print true or false instead of 1 or 0
+    std::cout &lt;&lt; std::boolalpha; // 打印 true 或 false，而不是 1 或 0
     
-    // First, let's compare a (almost 1.0) to 1.0.
+    // 首先比较 a（接近 1.0）与 1.0。
     std::cout &lt;&lt; approximatelyEqualRel(a, 1.0, relEps) &lt;&lt; '\n';
  
-    // Second, let's compare a-1.0 (almost 0.0) to 0.0
+    // 其次，将 a-1.0（接近 0.0）与 0.0 比较
     std::cout &lt;&lt; approximatelyEqualRel(a-1.0, 0.0, relEps) &lt;&lt; '\n';
 
     return 0;
@@ -289,54 +289,54 @@ false
 </pre>
 <p data-tx-id="b85">第二次调用的结果不符合预期。这种计算在接近零时失效了。</p>
 <p data-tx-id="b86">避免这种情况的一种方法是同时使用绝对 epsilon（就像我们在第一种方法中所做的）和相对 epsilon（就像我们在 Knuth 的方法中所做的）：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Return true if the difference between a and b is less than or equal to absEpsilon, or within relEpsilon percent of the larger of a and b
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 如果 a 和 b 的差小于等于 absEpsilon，或处于两者较大值的 relEpsilon 百分比范围内，则返回 true
 bool approximatelyEqualAbsRel(double a, double b, double absEpsilon, double relEpsilon)
 {
-    // Check if the numbers are really close -- needed when comparing numbers near zero.
+    // 检查两个数是否极为接近，比较接近零的数时需要此检查。
     if (std::abs(a - b) &lt;= absEpsilon)
         return true;
 
-    // Otherwise fall back to Knuth's algorithm
+    // 否则回退到 Knuth 算法
     return approximatelyEqualRel(a, b, relEpsilon);
 }</code></pre>
 <p data-tx-id="b87">在这个算法中，我们首先检查 <em>a</em> 和 <em>b</em> 按绝对误差衡量是否足够接近，这处理了 <em>a</em> 和 <em>b</em> 都接近零的情况。<em>absEpsilon</em> 形参应设置为一个非常小的值（例如 1e-12）。如果这一步不满足，再回退到使用相对 epsilon 的 Knuth 算法。</p>
 <p data-tx-id="b88">下面是我们之前测试这两种算法的代码：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::max
-#include &lt;cmath&gt;     // for std::abs
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // 用于 std::max
+#include &lt;cmath&gt;     // 用于 std::abs
 #include &lt;iostream&gt;
 
-// Return true if the difference between a and b is within epsilon percent of the larger of a and b
+// 如果 a 和 b 的差在两者较大值的 epsilon 百分比范围内，则返回 true
 bool approximatelyEqualRel(double a, double b, double relEpsilon)
 {
 	return (std::abs(a - b) &lt;= (std::max(std::abs(a), std::abs(b)) * relEpsilon));
 }
 
-// Return true if the difference between a and b is less than or equal to absEpsilon, or within relEpsilon percent of the larger of a and b
+// 如果 a 和 b 的差小于等于 absEpsilon，或处于两者较大值的 relEpsilon 百分比范围内，则返回 true
 bool approximatelyEqualAbsRel(double a, double b, double absEpsilon, double relEpsilon)
 {
-    // Check if the numbers are really close -- needed when comparing numbers near zero.
+    // 检查两个数是否极为接近，比较接近零的数时需要此检查。
     if (std::abs(a - b) &lt;= absEpsilon)
         return true;
 
-    // Otherwise fall back to Knuth's algorithm
+    // 否则回退到 Knuth 算法
     return approximatelyEqualRel(a, b, relEpsilon);
 }
 
 int main()
 {
-    // a is really close to 1.0, but has rounding errors
+    // a 非常接近 1.0，但存在舍入误差
     constexpr double a{ 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 };
 
     constexpr double relEps { 1e-8 };
     constexpr double absEps { 1e-12 };
 
-    std::cout &lt;&lt; std::boolalpha; // print true or false instead of 1 or 0
+    std::cout &lt;&lt; std::boolalpha; // 打印 true 或 false，而不是 1 或 0
 
-    std::cout &lt;&lt; approximatelyEqualRel(a, 1.0, relEps) &lt;&lt; '\n';     // compare "almost 1.0" to 1.0
-    std::cout &lt;&lt; approximatelyEqualRel(a-1.0, 0.0, relEps) &lt;&lt; '\n'; // compare "almost 0.0" to 0.0
+    std::cout &lt;&lt; approximatelyEqualRel(a, 1.0, relEps) &lt;&lt; '\n';     // 将“接近 1.0”的值与 1.0 比较
+    std::cout &lt;&lt; approximatelyEqualRel(a-1.0, 0.0, relEps) &lt;&lt; '\n'; // 比较“接近 0.0”的值与 0.0
 
-    std::cout &lt;&lt; approximatelyEqualAbsRel(a, 1.0, absEps, relEps) &lt;&lt; '\n';     // compare "almost 1.0" to 1.0
-    std::cout &lt;&lt; approximatelyEqualAbsRel(a-1.0, 0.0, absEps, relEps) &lt;&lt; '\n'; // compare "almost 0.0" to 0.0
+    std::cout &lt;&lt; approximatelyEqualAbsRel(a, 1.0, absEps, relEps) &lt;&lt; '\n';     // 将“接近 1.0”的值与 1.0 比较
+    std::cout &lt;&lt; approximatelyEqualAbsRel(a-1.0, 0.0, absEps, relEps) &lt;&lt; '\n'; // 比较“接近 0.0”的值与 0.0
 
     return 0;
 }</code></pre>
@@ -349,24 +349,24 @@ true
 <p data-tx-id="b90">浮点数的比较是一个棘手的话题，并没有一种“放之四海而皆准”的算法能适用于所有情况。不过，使用 absEpsilon 为 1e-12、relEpsilon 为 1e-8 的 approximatelyEqualAbsRel() 函数，应该足以应对你将遇到的大多数情况。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b91" id="sec-5" style="clear: both">将 <code>approximatelyEqual</code> 函数设为 constexpr <span class="cpp-section-pill cpp-section-advanced">进阶</span></p>
 <p data-tx-id="b92">在 C++23 中，可以通过添加 <code>constexpr</code> 关键字将两个 <code>approximatelyEqual</code> 函数设为 constexpr：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// C++23 version
-#include &lt;algorithm&gt; // for std::max
-#include &lt;cmath&gt;     // for std::abs (constexpr in C++23)
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// C++23 版本
+#include &lt;algorithm&gt; // 用于 std::max
+#include &lt;cmath&gt;     // 用于 std::abs（C++23 中为 constexpr）
 
-// Return true if the difference between a and b is within epsilon percent of the larger of a and b
+// 如果 a 和 b 的差在两者较大值的 epsilon 百分比范围内，则返回 true
 constexpr bool approximatelyEqualRel(double a, double b, double relEpsilon)
 {
 	return (std::abs(a - b) &lt;= (std::max(std::abs(a), std::abs(b)) * relEpsilon));
 }
 
-// Return true if the difference between a and b is less than or equal to absEpsilon, or within relEpsilon percent of the larger of a and b
+// 如果 a 和 b 的差小于等于 absEpsilon，或处于两者较大值的 relEpsilon 百分比范围内，则返回 true
 constexpr bool approximatelyEqualAbsRel(double a, double b, double absEpsilon, double relEpsilon)
 {
-    // Check if the numbers are really close -- needed when comparing numbers near zero.
+    // 检查两个数是否极为接近，比较接近零的数时需要此检查。
     if (std::abs(a - b) &lt;= absEpsilon)
         return true;
 
-    // Otherwise fall back to Knuth's algorithm
+    // 否则回退到 Knuth 算法
     return approximatelyEqualRel(a, b, relEpsilon);
 }</code></pre>
 <div class="cpp-note cpp-lightgraybackground">
@@ -376,60 +376,60 @@ constexpr bool approximatelyEqualAbsRel(double a, double b, double absEpsilon, d
 <p data-tx-id="b95">然而，在 C++23 之前，我们会遇到一个问题。如果在常量表达式中调用这些 constexpr 函数，它们会编译失败：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    // a is really close to 1.0, but has rounding errors
+    // a 非常接近 1.0，但存在舍入误差
     constexpr double a{ 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 };
 
     constexpr double relEps { 1e-8 };
     constexpr double absEps { 1e-12 };
 
-    std::cout &lt;&lt; std::boolalpha; // print true or false instead of 1 or 0
+    std::cout &lt;&lt; std::boolalpha; // 打印 true 或 false，而不是 1 或 0
 
-    constexpr bool same { approximatelyEqualAbsRel(a, 1.0, absEps, relEps) }; // compile error: must be initialized by a constant expression
+    constexpr bool same { approximatelyEqualAbsRel(a, 1.0, absEps, relEps) }; // 编译错误：必须使用常量表达式初始化
     std::cout &lt;&lt; same &lt;&lt; '\n';
 
     return 0;
 }</code></pre>
 <p data-tx-id="b96">这是因为用于常量表达式中的 constexpr 函数不能调用非 constexpr 函数，而 <code>std::abs</code> 直到 C++23 才成为 constexpr。</p>
 <p data-tx-id="b97">不过这很容易解决——我们可以抛弃 <code>std::abs</code>，自己编写一个 constexpr 的绝对值实现。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// C++14/17/20 version
-#include &lt;algorithm&gt; // for std::max
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// C++14/17/20 版本
+#include &lt;algorithm&gt; // 用于 std::max
 #include &lt;iostream&gt;
 
-// Our own constexpr implementation of std::abs (for use in C++14/17/20)
-// In C++23, use std::abs
-// constAbs() can be called like a normal function, but can handle different types of values (e.g. int, double, etc...)
+// 自行实现的 constexpr std::abs（供 C++14/17/20 使用）
+// C++23 中使用 std::abs
+// constAbs() 可像普通函数一样调用，但能处理不同类型的值，例如 int、double 等
 template &lt;typename T&gt;
 constexpr T constAbs(T x)
 {
     return (x &lt; 0 ? -x : x);
 }
 
-// Return true if the difference between a and b is within epsilon percent of the larger of a and b
+// 如果 a 和 b 的差在两者较大值的 epsilon 百分比范围内，则返回 true
 constexpr bool approximatelyEqualRel(double a, double b, double relEpsilon)
 {
     return (constAbs(a - b) &lt;= (std::max(constAbs(a), constAbs(b)) * relEpsilon));
 }
 
-// Return true if the difference between a and b is less than or equal to absEpsilon, or within relEpsilon percent of the larger of a and b
+// 如果 a 和 b 的差小于等于 absEpsilon，或处于两者较大值的 relEpsilon 百分比范围内，则返回 true
 constexpr bool approximatelyEqualAbsRel(double a, double b, double absEpsilon, double relEpsilon)
 {
-    // Check if the numbers are really close -- needed when comparing numbers near zero.
+    // 检查两个数是否极为接近，比较接近零的数时需要此检查。
     if (constAbs(a - b) &lt;= absEpsilon)
         return true;
 
-    // Otherwise fall back to Knuth's algorithm
+    // 否则回退到 Knuth 算法
     return approximatelyEqualRel(a, b, relEpsilon);
 }
 
 int main()
 {
-    // a is really close to 1.0, but has rounding errors
+    // a 非常接近 1.0，但存在舍入误差
     constexpr double a{ 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 + 0.1 };
 
     constexpr double relEps { 1e-8 };
     constexpr double absEps { 1e-12 };
 
-    std::cout &lt;&lt; std::boolalpha; // print true or false instead of 1 or 0
+    std::cout &lt;&lt; std::boolalpha; // 打印 true 或 false，而不是 1 或 0
 
     constexpr bool same { approximatelyEqualAbsRel(a, 1.0, absEps, relEps) };
     std::cout &lt;&lt; same &lt;&lt; '\n';

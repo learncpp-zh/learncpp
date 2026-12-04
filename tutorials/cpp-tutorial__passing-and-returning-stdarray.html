@@ -58,14 +58,14 @@
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
-void passByRef(const std::array&lt;int, 5&gt;&amp; arr) // we must explicitly specify &lt;int, 5&gt; here
+void passByRef(const std::array&lt;int, 5&gt;&amp; arr) // 这里必须显式指定 &lt;int, 5&gt;
 {
     std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
 }
 
 int main()
 {
-    std::array arr{ 9, 7, 5, 3, 1 }; // CTAD deduces type std::array&lt;int, 5&gt;
+    std::array arr{ 9, 7, 5, 3, 1 }; // CTAD 推导出 std::array&lt;int, 5&gt; 类型
     passByRef(arr);
 
     return 0;
@@ -77,30 +77,30 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b6">相关内容</p>
 <p data-tx-id="b7">我们在 <a href="cpp-tutorial__function-templates.html">11.6 — 函数模板</a> 中介绍函数模板。</p></div>
 <p data-tx-id="b8">由于 <code>std::array</code> 如下定义：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt;typename T, std::size_t N&gt; // N is a non-type template parameter
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template&lt;typename T, std::size_t N&gt; // N 是非类型模板形参
 struct array;</code></pre>
 <p data-tx-id="b9">我们可以创建一个使用相同模板参数声明的函数模板：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
-template &lt;typename T, std::size_t N&gt; // note that this template parameter declaration matches the one for std::array
+template &lt;typename T, std::size_t N&gt; // 注意，此模板形参声明与 std::array 的声明一致
 void passByRef(const std::array&lt;T, N&gt;&amp; arr)
 {
-    static_assert(N != 0); // fail if this is a zero-length std::array
+    static_assert(N != 0); // 如果这是零长度 std::array，就失败
 
     std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
 }
 
 int main()
 {
-    std::array arr{ 9, 7, 5, 3, 1 }; // use CTAD to infer std::array&lt;int, 5&gt;
-    passByRef(arr);  // ok: compiler will instantiate passByRef(const std::array&lt;int, 5&gt;&amp; arr)
+    std::array arr{ 9, 7, 5, 3, 1 }; // 使用 CTAD 推导 std::array&lt;int, 5&gt;
+    passByRef(arr);  // 没问题：编译器将实例化 passByRef(const std::array&lt;int, 5&gt;&amp; arr)
 
-    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // use CTAD to infer std::array&lt;int, 6&gt;
-    passByRef(arr2); // ok: compiler will instantiate passByRef(const std::array&lt;int, 6&gt;&amp; arr)
+    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // 使用 CTAD 推导 std::array&lt;int, 6&gt;
+    passByRef(arr2); // 正确：编译器将实例化 passByRef(const std::array&lt;int, 6&gt;&amp; arr)
 
-    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // use CTAD to infer std::array&lt;double, 5&gt;
-    passByRef(arr3); // ok: compiler will instantiate passByRef(const std::array&lt;double, 5&gt;&amp; arr)
+    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // 使用 CTAD 推导 std::array&lt;double, 5&gt;
+    passByRef(arr3); // 没问题：编译器将实例化 passByRef(const std::array&lt;double, 5&gt;&amp; arr)
 
     return 0;
 }</code></pre>
@@ -114,24 +114,24 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
-template &lt;std::size_t N&gt; // note: only the length has been templated here
-void passByRef(const std::array&lt;int, N&gt;&amp; arr) // we've defined the element type as int
+template &lt;std::size_t N&gt; // 注意：这里只有长度被模板化
+void passByRef(const std::array&lt;int, N&gt;&amp; arr) // 已将元素类型定义为 int
 {
-    static_assert(N != 0); // fail if this is a zero-length std::array
+    static_assert(N != 0); // 如果这是零长度 std::array，就失败
 
     std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
 }
 
 int main()
 {
-    std::array arr{ 9, 7, 5, 3, 1 }; // use CTAD to infer std::array&lt;int, 5&gt;
-    passByRef(arr);  // ok: compiler will instantiate passByRef(const std::array&lt;int, 5&gt;&amp; arr)
+    std::array arr{ 9, 7, 5, 3, 1 }; // 使用 CTAD 推导 std::array&lt;int, 5&gt;
+    passByRef(arr);  // 没问题：编译器将实例化 passByRef(const std::array&lt;int, 5&gt;&amp; arr)
 
-    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // use CTAD to infer std::array&lt;int, 6&gt;
-    passByRef(arr2); // ok: compiler will instantiate passByRef(const std::array&lt;int, 6&gt;&amp; arr)
+    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // 使用 CTAD 推导 std::array&lt;int, 6&gt;
+    passByRef(arr2); // 正确：编译器将实例化 passByRef(const std::array&lt;int, 6&gt;&amp; arr)
 
-    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // use CTAD to infer std::array&lt;double, 5&gt;
-    passByRef(arr3); // error: compiler can't find matching function
+    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // 使用 CTAD 推导 std::array&lt;double, 5&gt;
+    passByRef(arr3); // 错误：编译器找不到匹配函数
 
     return 0;
 }</code></pre>
@@ -141,24 +141,24 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
 #include &lt;iostream&gt;
 
-template &lt;typename T, auto N&gt; // now using auto to deduce type of N
+template &lt;typename T, auto N&gt; // 现在使用 auto 推导 N 的类型
 void passByRef(const std::array&lt;T, N&gt;&amp; arr)
 {
-    static_assert(N != 0); // fail if this is a zero-length std::array
+    static_assert(N != 0); // 如果这是零长度 std::array，就失败
 
     std::cout &lt;&lt; arr[0] &lt;&lt; '\n';
 }
 
 int main()
 {
-    std::array arr{ 9, 7, 5, 3, 1 }; // use CTAD to infer std::array&lt;int, 5&gt;
-    passByRef(arr);  // ok: compiler will instantiate passByRef(const std::array&lt;int, 5&gt;&amp; arr)
+    std::array arr{ 9, 7, 5, 3, 1 }; // 使用 CTAD 推导 std::array&lt;int, 5&gt;
+    passByRef(arr);  // 没问题：编译器将实例化 passByRef(const std::array&lt;int, 5&gt;&amp; arr)
 
-    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // use CTAD to infer std::array&lt;int, 6&gt;
-    passByRef(arr2); // ok: compiler will instantiate passByRef(const std::array&lt;int, 6&gt;&amp; arr)
+    std::array arr2{ 1, 2, 3, 4, 5, 6 }; // 使用 CTAD 推导 std::array&lt;int, 6&gt;
+    passByRef(arr2); // 正确：编译器将实例化 passByRef(const std::array&lt;int, 6&gt;&amp; arr)
 
-    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // use CTAD to infer std::array&lt;double, 5&gt;
-    passByRef(arr3); // ok: compiler will instantiate passByRef(const std::array&lt;double, 5&gt;&amp; arr)
+    std::array arr3{ 1.2, 3.4, 5.6, 7.8, 9.9 }; // 使用 CTAD 推导 std::array&lt;double, 5&gt;
+    passByRef(arr3); // 没问题：编译器将实例化 passByRef(const std::array&lt;double, 5&gt;&amp; arr)
 
     return 0;
 }</code></pre>
@@ -189,12 +189,12 @@ int main()
 template &lt;typename T, std::size_t N&gt;
 void printElement3(const std::array&lt;T, N&gt;&amp; arr)
 {
-    std::cout &lt;&lt; arr[3] &lt;&lt; '\n'; // invalid index
+    std::cout &lt;&lt; arr[3] &lt;&lt; '\n'; // 无效索引
 }
 
 int main()
 {
-    std::array arr{ 9, 7 }; // a 2-element array (valid indexes 0 and 1)
+    std::array arr{ 9, 7 }; // 包含 2 个元素的数组（有效索引为 0 和 1）
     printElement3(arr);
 
     return 0;
@@ -208,16 +208,16 @@ int main()
 template &lt;typename T, std::size_t N&gt;
 void printElement3(const std::array&lt;T, N&gt;&amp; arr)
 {
-    std::cout &lt;&lt; std::get&lt;3&gt;(arr) &lt;&lt; '\n'; // checks that index 3 is valid at compile-time
+    std::cout &lt;&lt; std::get&lt;3&gt;(arr) &lt;&lt; '\n'; // 在编译期检查索引 3 是否有效
 }
 
 int main()
 {
     std::array arr{ 9, 7, 5, 3, 1 };
-    printElement3(arr); // okay
+    printElement3(arr); // 正确
 
     std::array arr2{ 9, 7 };
-    printElement3(arr2); // compile error
+    printElement3(arr2); // 编译错误
 
     return 0;
 }</code></pre>
@@ -232,10 +232,10 @@ int main()
 template &lt;typename T, std::size_t N&gt;
 void printElement3(const std::array&lt;T, N&gt;&amp; arr)
 {
-    // precondition: array length must be greater than 3 so element 3 exists
+    // 前置条件：数组长度必须大于 3，才能存在元素 3
     static_assert (N &gt; 3);
 
-    // we can assume the array length is greater than 3 beyond this point
+    // 在此之后，可以假定数组长度大于 3
 
     std::cout &lt;&lt; arr[3] &lt;&lt; '\n';
 }
@@ -243,10 +243,10 @@ void printElement3(const std::array&lt;T, N&gt;&amp; arr)
 int main()
 {
     std::array arr{ 9, 7, 5, 3, 1 };
-    printElement3(arr); // okay
+    printElement3(arr); // 正确
 
     std::array arr2{ 9, 7 };
-    printElement3(arr2); // compile error
+    printElement3(arr2); // 编译错误
 
     return 0;
 }</code></pre>
@@ -269,9 +269,9 @@ int main()
 #include &lt;iostream&gt;
 #include &lt;limits&gt;
 
-// return by value
+// 按值返回
 template &lt;typename T, std::size_t N&gt;
-std::array&lt;T, N&gt; inputArray() // return by value
+std::array&lt;T, N&gt; inputArray() // 按值返回
 {
 	std::array&lt;T, N&gt; arr{};
 	std::size_t index { 0 };
@@ -280,7 +280,7 @@ std::array&lt;T, N&gt; inputArray() // return by value
 		std::cout &lt;&lt; "Enter value #" &lt;&lt; index &lt;&lt; ": ";
 		std::cin &gt;&gt; arr[index];
 
-		if (!std::cin) // handle bad input
+		if (!std::cin) // 处理无效输入
 		{
 			std::cin.clear();
 			std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
@@ -318,7 +318,7 @@ int main()
 #include &lt;iostream&gt;
 
 template &lt;typename T, std::size_t N&gt;
-void inputArray(std::array&lt;T, N&gt;&amp; arr) // pass by non-const reference
+void inputArray(std::array&lt;T, N&gt;&amp; arr) // 按非 const 引用传递
 {
 	std::size_t index { 0 };
 	while (index &lt; N)
@@ -326,7 +326,7 @@ void inputArray(std::array&lt;T, N&gt;&amp; arr) // pass by non-const reference
 		std::cout &lt;&lt; "Enter value #" &lt;&lt; index &lt;&lt; ": ";
 		std::cin &gt;&gt; arr[index];
 
-		if (!std::cin) // handle bad input
+		if (!std::cin) // 处理无效输入
 		{
 			std::cin.clear();
 			std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');

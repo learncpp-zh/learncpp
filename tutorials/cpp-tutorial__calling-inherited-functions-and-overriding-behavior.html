@@ -153,7 +153,7 @@ public:
 int main()
 {
 	Derived derived {};
-	derived.print(); // calls derived::print(), which is public
+	derived.print(); // 调用公有的 derived::print()
 	return 0;
 }</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b17" id="sec-2" style="clear: both">扩展现有功能</p>
@@ -177,7 +177,7 @@ public:
     void identify() const
     {
         std::cout &lt;&lt; "Derived::identify()\n";
-        Base::identify(); // note call to Base::identify() here
+        Base::identify(); // 注意这里对 Base::identify() 的调用
     }
 };
 
@@ -216,7 +216,7 @@ public:
     void identify() const
     {
         std::cout &lt;&lt; "Derived::identify()\n";
-        identify(); // no scope resolution results in self-call and infinite recursion
+        identify(); // 未使用作用域解析会导致调用自身并无限递归
     }
 };
 
@@ -255,7 +255,7 @@ public:
  	friend std::ostream&amp; operator&lt;&lt; (std::ostream&amp; out, const Derived&amp; d)
 	{
 		out &lt;&lt; "In Derived\n";
-		// static_cast Derived to a Base object, so we call the right version of operator&lt;&lt;
+		// 用 static_cast 将 Derived 转为 Base 对象，以调用正确版本的 operator&lt;&lt;
 		out &lt;&lt; static_cast&lt;const Base&amp;&gt;(d); 
 		return out;
     }
@@ -295,7 +295,7 @@ public:
 int main()
 {
     Derived d{};
-    d.print(5); // calls Base::print(int)
+    d.print(5); // 调用 Base::print(int)
 
     return 0;
 }</code></pre>
@@ -313,14 +313,14 @@ public:
 class Derived: public Base
 {
 public:
-    void print(double) { std::cout &lt;&lt; "Derived::print(double)"; } // this function added
+    void print(double) { std::cout &lt;&lt; "Derived::print(double)"; } // 新增了这个函数
 };
 
 
 int main()
 {
     Derived d{};
-    d.print(5); // calls Derived::print(double), not Base::print(int)
+    d.print(5); // 调用 Derived::print(double)，而不是 Base::print(int)
 
     return 0;
 }</code></pre>
@@ -339,14 +339,14 @@ public:
 class Derived: public Base
 {
 public:
-    void print(int n) { Base::print(n); } // works but not great, as we have to define 
+    void print(int n) { Base::print(n); } // 可以工作，但不太理想，因为我们必须定义 
     void print(double) { std::cout &lt;&lt; "Derived::print(double)"; }
 };
 
 int main()
 {
     Derived d{};
-    d.print(5); // calls Derived::print(int), which calls Base::print(int)
+    d.print(5); // 调用 Derived::print(int)，后者调用 Base::print(int)
 
     return 0;
 }</code></pre>
@@ -364,7 +364,7 @@ public:
 class Derived: public Base
 {
 public:
-    using Base::print; // make all Base::print() functions eligible for overload resolution
+    using Base::print; // 使所有 Base::print() 函数都有资格参与重载决议
     void print(double) { std::cout &lt;&lt; "Derived::print(double)"; }
 };
 
@@ -372,7 +372,7 @@ public:
 int main()
 {
     Derived d{};
-    d.print(5); // calls Base::print(int), which is the best matching function visible in Derived
+    d.print(5); // 调用 Base::print(int)，它是 Derived 中可见的最佳匹配函数
 
     return 0;
 }</code></pre>

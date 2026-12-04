@@ -97,8 +97,8 @@ private:
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef INTARRAY_H
 #define INTARRAY_H
 
-#include &lt;cassert&gt; // for assert()
-#include &lt;cstddef&gt; // for std::size_t
+#include &lt;cassert&gt; // 用于 assert()
+#include &lt;cstddef&gt; // 用于 std::size_t
 
 class IntArray
 {
@@ -124,15 +124,15 @@ public:
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    ~IntArray()
     {
         delete[] m_data;
-        // we don't need to set m_data to null or m_length to 0 here, since the object will be destroyed immediately after this function anyway
+        // 这里不需要将 m_data 设为空或将 m_length 设为 0，因为函数结束后对象马上就会销毁
     }
 
     void erase()
     {
         delete[] m_data;
 
-        // We need to make sure we set m_data to nullptr here, otherwise it will
-        // be left pointing at deallocated memory!
+        // 这里必须确保将 m_data 设为 nullptr，否则它
+        // 仍然指向已经释放的内存！
         m_data = nullptr;
         m_length = 0;
     }</code></pre>
@@ -140,8 +140,8 @@ public:
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef INTARRAY_H
 #define INTARRAY_H
 
-#include &lt;cassert&gt; // for assert()
-#include &lt;cstddef&gt; // for std::size_t
+#include &lt;cassert&gt; // 用于 assert()
+#include &lt;cstddef&gt; // 用于 std::size_t
 
 class IntArray
 {
@@ -164,14 +164,14 @@ public:
     ~IntArray()
     {
         delete[] m_data;
-        // we don't need to set m_data to null or m_length to 0 here, since the object will be destroyed immediately after this function anyway
+        // 这里不需要将 m_data 设为空或将 m_length 设为 0，因为函数结束后对象马上就会销毁
     }
 
     void erase()
     {
         delete[] m_data;
-        // We need to make sure we set m_data to nullptr here, otherwise it will
-        // be left pointing at deallocated memory!
+        // 这里必须确保将 m_data 设为 nullptr，否则它
+        // 仍然指向已经释放的内存！
         m_data = nullptr;
         m_length = 0;
     }
@@ -189,102 +189,102 @@ public:
 <p data-tx-id="b23">到这里，我们已经拥有了一个可以使用的 IntArray 类。我们可以分配指定大小的 IntArray，也可以用 [] 运算符读取或修改元素的值。</p>
 <p data-tx-id="b24">不过，我们的 IntArray 还有几件事情做不到：我们仍然无法改变它的大小、无法插入或删除元素，也无法对它排序。此外，拷贝该数组还会引发问题，因为默认拷贝会对数据指针进行浅拷贝。</p>
 <p data-tx-id="b25">首先，让我们编写一些代码来调整数组的大小。我们将编写两个不同的函数来完成这件事：第一个函数 reallocate() 在调整大小时会销毁数组中所有现有元素，但速度很快；第二个函数 resize() 在调整大小时会保留数组中所有现有元素，但速度较慢。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::copy_n
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // 用于 std::copy_n
 
-    // reallocate resizes the array.  Any existing elements will be destroyed.  This function operates quickly.
+    // reallocate 调整数组大小。所有现有元素都会被销毁。此函数执行较快。
     void reallocate(int newLength)
     {
-        // First we delete any existing elements
+        // 首先删除所有现有元素
         erase();
 
-        // If our array is going to be empty now, return here
+        // 如果数组现在将变为空数组，就在此返回
         if (newLength &lt;= 0)
             return;
 
-        // Then we have to allocate new elements
+        // 然后必须分配新元素
         m_data = new int[static_cast&lt;std::size_t&gt;(newLength)];
         m_length = newLength;
     }
 
-    // resize resizes the array.  Any existing elements will be kept.  This function operates slowly.
+    // resize 调整数组大小。所有现有元素都会保留。此函数执行较慢。
     void resize(int newLength)
     {
-        // if the array is already the right length, we're done
+        // 如果数组长度已经正确，就完成了
         if (newLength == m_length)
             return;
 
-        // If we are resizing to an empty array, do that and return
+        // 如果要调整为空数组，则执行并返回
         if (newLength &lt;= 0)
         {
             erase();
             return;
         }
 
-        // Now we can assume newLength is at least 1 element.  This algorithm
-        // works as follows: First we are going to allocate a new array.  Then we
-        // are going to copy elements from the existing array to the new array.
-        // Once that is done, we can destroy the old array, and make m_data
-        // point to the new array.
+        // 现在可以假定 newLength 至少为 1 个元素。此算法
+        // 工作过程如下：首先分配一个新数组，然后我们
+        // 将把现有数组的元素复制到新数组。
+        // 完成之后，就可以销毁旧数组，并让 m_data
+        // 指向新数组。
 
-        // First we have to allocate a new array
+        // 首先必须分配新数组
         int* data{ new int[static_cast&lt;std::size_t&gt;(newLength)] };
 
-        // Then we have to figure out how many elements to copy from the existing
-        // array to the new array.  We want to copy as many elements as there are
-        // in the smaller of the two arrays.
+        // 然后需要确定从现有数组复制到新数组的元素数量。
+        // 要复制的数量，应与两个数组中较小的那个
+        // 所含的元素数量相同。
         if (m_length &gt; 0)
         {
             int elementsToCopy{ (newLength &gt; m_length) ? m_length : newLength };
-            std::copy_n(m_data, elementsToCopy, data); // copy the elements
+            std::copy_n(m_data, elementsToCopy, data); // 复制元素
         }
  
-        // Now we can delete the old array because we don't need it any more
+        // 现在可以删除旧数组，因为不再需要它
         delete[] m_data;
 
-        // And use the new array instead!  Note that this simply makes m_data point
-        // to the same address as the new array we dynamically allocated.  Because
-        // data was dynamically allocated, it won't be destroyed when it goes out of scope.
+        // 改用新数组！注意，这只是让 m_data 指向
+        // 我们动态分配的新数组的地址。由于
+        // data 是动态分配的，离开作用域时不会被销毁。
         m_data = data;
         m_length = newLength;
     }</code></pre>
 <p data-tx-id="b26">呼！这稍微有点绕！</p>
 <p data-tx-id="b27">让我们也添加一个拷贝构造函数和赋值运算符，以便能够拷贝该数组。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    IntArray(const IntArray&amp; a): IntArray(a.getLength()) // use normal constructor to set size of array appropriately
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    IntArray(const IntArray&amp; a): IntArray(a.getLength()) // 使用普通构造函数正确设置数组大小
     {
-        std::copy_n(a.m_data, m_length, m_data); // copy the elements
+        std::copy_n(a.m_data, m_length, m_data); // 复制元素
     }
 
     IntArray&amp; operator=(const IntArray&amp; a)
     {
-        // Self-assignment check
+        // 自赋值检查
         if (&amp;a == this)
             return *this;
 
-        // Set the size of the new array appropriately
+        // 适当设置新数组的大小
         reallocate(a.getLength());
-        std::copy_n(a.m_data, m_length, m_data); // copy the elements
+        std::copy_n(a.m_data, m_length, m_data); // 复制元素
 
         return *this;
     }</code></pre>
 <p data-tx-id="b28">许多数组容器类到这里就结束了。不过，以防你想了解插入和删除功能是如何实现的，我们也把它们一并写出来。这两个算法都与 resize() 非常相似。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">   void insertBefore(int value, int index)
     {
-        // Sanity check our index value
+        // 检查索引值是否合理
         assert(index &gt;= 0 &amp;&amp; index &lt;= m_length);
 
-        // First create a new array one element larger than the old array
+        // 首先创建一个比旧数组多一个元素的新数组
         int* data{ new int[static_cast&lt;std::size_t&gt;(m_length+1)] };
 
-        // Copy all of the elements up to the index
+        // 复制索引之前的所有元素
         std::copy_n(m_data, index, data); 
 
-        // Insert our new element into the new array
+        // 将新元素插入新数组
         data[index] = value;
 
-        // Copy all of the values after the inserted element
+        // 复制插入元素之后的所有值
         std::copy_n(m_data + index, m_length - index, data + index + 1);
 
-        // Finally, delete the old array, and use the new array instead
+        // 最后删除旧数组，改用新数组
         delete[] m_data;
         m_data = data;
         ++m_length;
@@ -292,26 +292,26 @@ public:
 
     void remove(int index)
     {
-        // Sanity check our index value
+        // 检查索引值是否合理
         assert(index &gt;= 0 &amp;&amp; index &lt; m_length);
 
-        // If this is the last remaining element in the array, set the array to empty and bail out
+        // 如果这是数组中最后一个元素，将数组置空并返回
         if (m_length == 1)
         {
             erase();
             return;
         }
 
-        // First create a new array one element smaller than the old array
+        // 首先创建一个比旧数组少一个元素的新数组
         int* data{ new int[static_cast&lt;std::size_t&gt;(m_length-1)] };
 
-        // Copy all of the elements up to the index
+        // 复制索引之前的所有元素
         std::copy_n(m_data, index, data); 
 
-        // Copy all of the values after the removed element
+        // 复制被删除元素之后的所有值
         std::copy_n(m_data + index + 1, m_length - index - 1, data + index); 
 
-        // Finally, delete the old array, and use the new array instead
+        // 最后删除旧数组，改用新数组
         delete[] m_data;
         m_data = data;
         --m_length;
@@ -321,9 +321,9 @@ public:
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef INTARRAY_H
 #define INTARRAY_H
 
-#include &lt;algorithm&gt; // for std::copy_n
-#include &lt;cassert&gt; // for assert()
-#include &lt;cstddef&gt; // for std::size_t
+#include &lt;algorithm&gt; // 用于 std::copy_n
+#include &lt;cassert&gt; // 用于 assert()
+#include &lt;cstddef&gt; // 用于 std::size_t
 
 class IntArray
 {
@@ -346,23 +346,23 @@ public:
     ~IntArray()
     {
         delete[] m_data;
-        // we don't need to set m_data to null or m_length to 0 here, since the object will be destroyed immediately after this function anyway
+        // 这里不需要将 m_data 设为空或将 m_length 设为 0，因为函数结束后对象马上就会销毁
     }
 
-    IntArray(const IntArray&amp; a): IntArray(a.getLength()) // use normal constructor to set size of array appropriately
+    IntArray(const IntArray&amp; a): IntArray(a.getLength()) // 使用普通构造函数正确设置数组大小
     {
-        std::copy_n(a.m_data, m_length, m_data); // copy the elements
+        std::copy_n(a.m_data, m_length, m_data); // 复制元素
     }
 
     IntArray&amp; operator=(const IntArray&amp; a)
     {
-        // Self-assignment check
+        // 自赋值检查
         if (&amp;a == this)
             return *this;
 
-        // Set the size of the new array appropriately
+        // 适当设置新数组的大小
         reallocate(a.getLength());
-        std::copy_n(a.m_data, m_length, m_data); // copy the elements
+        std::copy_n(a.m_data, m_length, m_data); // 复制元素
 
         return *this;
     }
@@ -370,8 +370,8 @@ public:
     void erase()
     {
         delete[] m_data;
-        // We need to make sure we set m_data to nullptr here, otherwise it will
-        // be left pointing at deallocated memory!
+        // 这里必须确保将 m_data 设为 nullptr，否则它
+        // 仍然指向已经释放的内存！
         m_data = nullptr;
         m_length = 0;
     }
@@ -383,81 +383,81 @@ public:
     }
 
 
-    // reallocate resizes the array.  Any existing elements will be destroyed.  This function operates quickly.
+    // reallocate 调整数组大小。所有现有元素都会被销毁。此函数执行较快。
     void reallocate(int newLength)
     {
-        // First we delete any existing elements
+        // 首先删除所有现有元素
         erase();
 
-        // If our array is going to be empty now, return here
+        // 如果数组现在将变为空数组，就在此返回
         if (newLength &lt;= 0)
             return;
 
-        // Then we have to allocate new elements
+        // 然后必须分配新元素
         m_data = new int[static_cast&lt;std::size_t&gt;(newLength)];
         m_length = newLength;
     }
 
-    // resize resizes the array.  Any existing elements will be kept.  This function operates slowly.
+    // resize 调整数组大小。所有现有元素都会保留。此函数执行较慢。
     void resize(int newLength)
     {
-        // if the array is already the right length, we're done
+        // 如果数组长度已经正确，就完成了
         if (newLength == m_length)
             return;
 
-        // If we are resizing to an empty array, do that and return
+        // 如果要调整为空数组，则执行并返回
         if (newLength &lt;= 0)
         {
             erase();
             return;
         }
 
-        // Now we can assume newLength is at least 1 element.  This algorithm
-        // works as follows: First we are going to allocate a new array.  Then we
-        // are going to copy elements from the existing array to the new array.
-        // Once that is done, we can destroy the old array, and make m_data
-        // point to the new array.
+        // 现在可以假定 newLength 至少为 1 个元素。此算法
+        // 工作过程如下：首先分配一个新数组，然后我们
+        // 将把现有数组的元素复制到新数组。
+        // 完成之后，就可以销毁旧数组，并让 m_data
+        // 指向新数组。
 
-        // First we have to allocate a new array
+        // 首先必须分配新数组
         int* data{ new int[static_cast&lt;std::size_t&gt;(newLength)] };
 
-        // Then we have to figure out how many elements to copy from the existing
-        // array to the new array.  We want to copy as many elements as there are
-        // in the smaller of the two arrays.
+        // 然后需要确定从现有数组复制到新数组的元素数量。
+        // 要复制的数量，应与两个数组中较小的那个
+        // 所含的元素数量相同。
         if (m_length &gt; 0)
         {
             int elementsToCopy{ (newLength &gt; m_length) ? m_length : newLength };
-            std::copy_n(m_data, elementsToCopy, data); // copy the elements
+            std::copy_n(m_data, elementsToCopy, data); // 复制元素
         }
  
-        // Now we can delete the old array because we don't need it any more
+        // 现在可以删除旧数组，因为不再需要它
         delete[] m_data;
 
-        // And use the new array instead!  Note that this simply makes m_data point
-        // to the same address as the new array we dynamically allocated.  Because
-        // data was dynamically allocated, it won't be destroyed when it goes out of scope.
+        // 改用新数组！注意，这只是让 m_data 指向
+        // 我们动态分配的新数组的地址。由于
+        // data 是动态分配的，离开作用域时不会被销毁。
         m_data = data;
         m_length = newLength;
     }
 
     void insertBefore(int value, int index)
     {
-        // Sanity check our index value
+        // 检查索引值是否合理
         assert(index &gt;= 0 &amp;&amp; index &lt;= m_length);
 
-        // First create a new array one element larger than the old array
+        // 首先创建一个比旧数组多一个元素的新数组
         int* data{ new int[static_cast&lt;std::size_t&gt;(m_length+1)] };
 
-        // Copy all of the elements up to the index
+        // 复制索引之前的所有元素
         std::copy_n(m_data, index, data); 
 
-        // Insert our new element into the new array
+        // 将新元素插入新数组
         data[index] = value;
 
-        // Copy all of the values after the inserted element
+        // 复制插入元素之后的所有值
         std::copy_n(m_data + index, m_length - index, data + index + 1);
 
-        // Finally, delete the old array, and use the new array instead
+        // 最后删除旧数组，改用新数组
         delete[] m_data;
         m_data = data;
         ++m_length;
@@ -465,32 +465,32 @@ public:
 
     void remove(int index)
     {
-        // Sanity check our index value
+        // 检查索引值是否合理
         assert(index &gt;= 0 &amp;&amp; index &lt; m_length);
 
-        // If this is the last remaining element in the array, set the array to empty and bail out
+        // 如果这是数组中最后一个元素，将数组置空并返回
         if (m_length == 1)
         {
             erase();
             return;
         }
 
-        // First create a new array one element smaller than the old array
+        // 首先创建一个比旧数组少一个元素的新数组
         int* data{ new int[static_cast&lt;std::size_t&gt;(m_length-1)] };
 
-        // Copy all of the elements up to the index
+        // 复制索引之前的所有元素
         std::copy_n(m_data, index, data); 
 
-        // Copy all of the values after the removed element
+        // 复制被删除元素之后的所有值
         std::copy_n(m_data + index + 1, m_length - index - 1, data + index); 
 
-        // Finally, delete the old array, and use the new array instead
+        // 最后删除旧数组，改用新数组
         delete[] m_data;
         m_data = data;
         --m_length;
     }
 
-    // A couple of additional functions just for convenience
+    // 另外几个仅为方便使用而提供的函数
     void insertAtBeginning(int value) { insertBefore(value, 0); }
     void insertAtEnd(int value) { insertBefore(value, m_length); }
 
@@ -504,28 +504,28 @@ public:
 
 int main()
 {
-    // Declare an array with 10 elements
+    // 声明包含 10 个元素的数组
     IntArray array(10);
 
-    // Fill the array with numbers 1 through 10
+    // 用 1 到 10 填充数组
     for (int i{ 0 }; i&lt;10; ++i)
         array[i] = i+1;
 
-    // Resize the array to 8 elements
+    // 将数组大小调整为 8 个元素
     array.resize(8);
 
-    // Insert the number 20 before element with index 5
+    // 在索引为 5 的元素之前插入数字 20
     array.insertBefore(20, 5);
 
-    // Remove the element with index 3
+    // 删除索引为 3 的元素
     array.remove(3);
 
-    // Add 30 and 40 to the end and beginning
+    // 将 30 和 40 分别添加到末尾和开头
     array.insertAtEnd(30);
     array.insertAtBeginning(40);
 
-    // A few more tests to ensure copy constructing / assigning arrays
-    // doesn't break things
+    // 再做一些测试，确保数组的拷贝构造和赋值
+    // 不会破坏已有行为
     {
         IntArray b{ array };
         b = array;
@@ -533,7 +533,7 @@ int main()
         array = array;
     }
 
-    // Print out all the numbers
+    // 打印所有数字
     for (int i{ 0 }; i&lt;array.getLength(); ++i)
         std::cout &lt;&lt; array[i] &lt;&lt; ' ';
 

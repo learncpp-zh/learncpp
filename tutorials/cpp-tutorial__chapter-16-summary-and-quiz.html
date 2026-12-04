@@ -68,8 +68,8 @@
 <p data-tx-id="b13"><code>operator[]</code> 不进行<strong>边界检查（bounds checking）</strong>，也就是不检查索引是否在 0 到 N-1（含两端）的范围内。向 <code>operator[]</code> 传入无效索引会导致未定义行为。</p>
 <p data-tx-id="b14">数组是少数支持<strong>随机访问（random access）</strong>的容器类型之一。无论容器里有多少元素，都可以直接访问其中任意元素，访问速度也相同。</p>
 <p data-tx-id="b15">构造类类型对象时，匹配的列表构造函数会优先于其他匹配的构造函数。如果初始化器表示的不是元素值，那么构造容器或其他具有列表构造函数的类型时，应使用直接初始化。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector v1 { 5 }; // defines a 1 element vector containing value `5`.
-std::vector v2 ( 5 ); // defines a 5 element vector where elements are value-initialized.</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector v1 { 5 }; // 定义包含 1 个元素的 vector，元素值为 `5`。
+std::vector v2 ( 5 ); // 定义包含 5 个元素的 vector，各元素进行值初始化。</code></pre>
 <p data-tx-id="b16"><code>std::vector</code> 可以设为 const，但不能设为 constexpr。</p>
 <p data-tx-id="b17">标准库的每个容器类都定义了一个嵌套的 typedef 成员 <code>size_type</code>，有时写作 <code>T::size_type</code>。它是用于表示容器长度的类型别名；如果容器支持索引，也用它表示索引。<code>size_type</code> 几乎总是 <code>std::size_t</code> 的别名，只有极少数情况会改用其他类型。因此，通常可以把 <code>size_type</code> 视为 <code>std::size_t</code> 的别名。</p>
 <p data-tx-id="b18">访问容器类的 <code>size_type</code> 成员时，必须使用该容器类的完整模板名称进行作用域限定，例如 <code>std::vector&lt;int&gt;::size_type</code>。</p>
@@ -118,13 +118,13 @@ std::vector v2 ( 5 ); // defines a 5 element vector where elements are value-ini
 <p data-tx-id="b56">b) 使用值 <code>1.2</code>、<code>3.4</code>、<code>5.6</code> 和 <code>7.8</code> 初始化的 const <code>std::vector</code>。</p>
 <p data-tx-id="b57"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_1" style="display:none">
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::vector d { 1.2, 3.4, 5.6, 7.8 }; // reminder: std::vector can't be constexpr</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::vector d { 1.2, 3.4, 5.6, 7.8 }; // 提醒：std::vector 不能是 constexpr</code></pre>
 </div>
 <p data-tx-id="b58">c) 一个元素类型为 <code>std::string_view</code> 的 const <code>std::vector</code>，用名字“Alex”、“Brad”、“Charles”和“Dave”初始化。</p>
 <p data-tx-id="b59"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_2" style="display:none">
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using namespace std::literals::string_view_literals; // for sv suffix
-const std::vector names { "Alex"sv, "Brad"sv, "Charles"sv, "Dave"sv }; // sv suffix needed for CTAD to infer std::string_view</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using namespace std::literals::string_view_literals; // 用于 sv 后缀
+const std::vector names { "Alex"sv, "Brad"sv, "Charles"sv, "Dave"sv }; // 需要 sv 后缀，CTAD 才能推导出 std::string_view</code></pre>
 </div>
 <p data-tx-id="b60">d) 包含单个元素值 <code>12</code> 的 <code>std::vector</code>。</p>
 <p data-tx-id="b61"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
@@ -162,7 +162,7 @@ namespace Items
     };
 }
 
-// Inventory items should have integral quantities, so we don't need a function template here
+// 物品栏中的物品数量应为整数，因此这里不需要函数模板
 int countTotalItems(const std::vector&lt;int&gt;&amp; inventory)
 {
     int sum { 0 };
@@ -174,7 +174,7 @@ int countTotalItems(const std::vector&lt;int&gt;&amp; inventory)
 int main()
 {
     std::vector inventory { 1, 5, 10 };
-    assert(std::size(inventory) == Items::max_items); // make sure our inventory has the correct number of initializers
+    assert(std::size(inventory) == Items::max_items); // 确保 inventory 的初始化器数量正确
 
     std::cout &lt;&lt; "You have " &lt;&lt; countTotalItems(inventory) &lt;&lt; " total items\n";
     
@@ -194,7 +194,7 @@ You have 16 total items
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cassert&gt;
 #include &lt;iostream&gt;
 #include &lt;string_view&gt;
-#include &lt;type_traits&gt; // for std::is_integral and std::is_enum
+#include &lt;type_traits&gt; // 用于 std::is_integral 和 std::is_enum
 #include &lt;vector&gt;
 
 namespace Items
@@ -232,12 +232,12 @@ std::string_view getItemNameSingular(Items::Type type)
     }
 }
 
-// Helper function to convert `value` into an object of type std::size_t
-// UZ is the suffix for literals of type std::size_t.
+// 将 `value` 转换为 std::size_t 类型对象的辅助函数
+// UZ 是 std::size_t 类型字面量的后缀。
 template &lt;typename T&gt;
 constexpr std::size_t toUZ(T value)
 {
-    // make sure T is an integral type
+    // 确保 T 是整型
     static_assert(std::is_integral&lt;T&gt;() || std::is_enum&lt;T&gt;());
     
     return static_cast&lt;std::size_t&gt;(value);
@@ -251,7 +251,7 @@ void printInventoryItem(const std::vector&lt;int&gt;&amp; inventory, Items::Type
     std::cout &lt;&lt; (plural ? getItemNamePlural(type) : getItemNameSingular(type)) &lt;&lt; '\n';
 }
 
-// Inventory items should have integral quantities, so we don't need a function template here
+// 物品栏中的物品数量应为整数，因此这里不需要函数模板
 int countTotalItems(const std::vector&lt;int&gt;&amp; inventory)
 {
     int sum { 0 };
@@ -263,9 +263,9 @@ int countTotalItems(const std::vector&lt;int&gt;&amp; inventory)
 int main()
 {
     std::vector inventory { 1, 5, 10 };
-    assert(std::size(inventory) == Items::max_items); // make sure our inventory has the correct number of initializers
+    assert(std::size(inventory) == Items::max_items); // 确保 inventory 的初始化器数量正确
 
-    // Since we can't iterate over an enumerated type using a ranged-for, we'll need to use a traditional for-loop here
+    // 由于不能用基于范围的 for 循环遍历枚举类型，这里需要使用传统 for 循环
     for (int i=0; i &lt; Items::max_items; ++i)
     {
         auto item { static_cast&lt;Items::Type&gt;(i) };
@@ -298,11 +298,11 @@ The max element has index 5 and value 8.8
 template &lt;typename T&gt;
 std::pair&lt;std::size_t, std::size_t&gt; findMinMaxIndices(const std::vector&lt;T&gt;&amp; v)
 {
-    // Assume element 0 is the minimum and the maximum
+    // 假设元素 0 既是最小值也是最大值
     std::size_t minIndex { 0 };
     std::size_t maxIndex { 0 };
 
-    // Look through the remaining elements to see if we can find a smaller or larger element
+    // 检查剩余元素，看能否找到更小或更大的元素
     for (std::size_t index { 1 }; index &lt; v.size(); ++index)
     {
         if (v[index] &lt; v[minIndex])
@@ -370,11 +370,11 @@ The max element has index 1 and value 8
 template &lt;typename T&gt;
 std::pair&lt;std::size_t, std::size_t&gt; findMinMaxIndices(const std::vector&lt;T&gt;&amp; v)
 {
-    // Assume element 0 is the minimum and the maximum
+    // 假设元素 0 既是最小值也是最大值
     std::size_t minIndex { 0 };
     std::size_t maxIndex { 0 };
 
-    // Look through the remaining elements to see if we can find a smaller or larger element
+    // 检查剩余元素，看能否找到更小或更大的元素
     for (std::size_t index { 1 }; index &lt; v.size(); ++index)
     {
         if (v[index] &lt; v[minIndex])
@@ -414,17 +414,17 @@ int main()
         if (input == -1)
             break;
 
-        if (!std::cin) // if the previous extraction failed
+        if (!std::cin) // 如果上一次提取失败
         {
-            std::cin.clear(); // put us back in 'normal' operation mode
-            std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // and remove the bad input
+            std::cin.clear(); // 恢复“正常”运行模式
+            std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n'); // 并移除无效输入
             continue;
         }
 
         v1.push_back(input);
     }
 
-    // If the array is empty
+    // 如果数组为空
     if (v1.size() == 0)
     {
         std::cout &lt;&lt; "The array has no elements\n";
@@ -533,7 +533,7 @@ The word is: broccoli
 
 namespace WordList
 {
-    // Define your list of words here
+    // 在此定义单词列表
     std::vector&lt;std::string_view&gt; words { "mystery", "broccoli" , "account", "almost", "spaghetti", "opinion", "beautiful", "distance", "luggage" };
 
     std::string_view getRandomWord()
@@ -585,7 +585,7 @@ You entered: a
 
 namespace WordList
 {
-    // Define your list of words here
+    // 在此定义单词列表
     std::vector&lt;std::string_view&gt; words { "mystery", "broccoli" , "account", "almost", "spaghetti", "opinion", "beautiful", "distance", "luggage" };
 
     std::string_view getRandomWord()
@@ -597,7 +597,7 @@ namespace WordList
 class Session
 {
 private:
-    // Game session data
+    // 游戏会话数据
     std::string_view m_word { WordList::getRandomWord() };
 
 public:
@@ -609,7 +609,7 @@ void draw(const Session&amp; s)
     std::cout &lt;&lt; '\n';
 
     std::cout &lt;&lt; "The word: ";
-    for ([[maybe_unused]] auto c: s.getWord()) // step through each letter of word
+    for ([[maybe_unused]] auto c: s.getWord()) // 逐个遍历 word 中的字母
     {
         std::cout &lt;&lt; '_';
     }
@@ -626,20 +626,20 @@ char getGuess()
         char c{};
         std::cin &gt;&gt; c;
 
-        // If user did something bad, try again
+        // 如果用户操作有误，则重试
         if (!std::cin)
         {
-            // Fix it
+            // 修复它
             std::cin.clear();
             std::cout &lt;&lt; "That wasn't a valid input.  Try again.\n";
             std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
             continue;
         }
         
-        // Clear out any extraneous input
+        // 清除所有多余输入
         std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
 
-        // If the user entered an invalid char, try again
+        // 如果用户输入了无效字符，重试
         if (c &lt; 'a' || c &gt; 'z')
         {
             std::cout &lt;&lt; "That wasn't a valid input.  Try again.\n";
@@ -723,7 +723,7 @@ Enter your next letter: g
 
 namespace WordList
 {
-    // Define your list of words here
+    // 在此定义单词列表
     std::vector&lt;std::string_view&gt; words { "mystery", "broccoli" , "account", "almost", "spaghetti", "opinion", "beautiful", "distance", "luggage" };
 
     std::string_view getRandomWord()
@@ -735,7 +735,7 @@ namespace WordList
 class Session
 {
 private:
-    // Game session data
+    // 游戏会话数据
     std::string_view m_word { WordList::getRandomWord() };
     std::vector&lt;bool&gt; m_letterGuessed { std::vector&lt;bool&gt;(26) };
 
@@ -753,7 +753,7 @@ void draw(const Session&amp; s)
     std::cout &lt;&lt; '\n';
 
     std::cout &lt;&lt; "The word: ";
-    for (auto c: s.getWord()) // step through each letter of word
+    for (auto c: s.getWord()) // 逐个遍历 word 中的字母
     {
         if (s.isLetterGuessed(c))
             std::cout &lt;&lt; c;
@@ -773,34 +773,34 @@ char getGuess(const Session&amp; s)
         char c{};
         std::cin &gt;&gt; c;
 
-        // If user did something bad, try again
+        // 如果用户操作有误，则重试
         if (!std::cin)
         {
-            // Fix it
+            // 修复它
             std::cin.clear();
             std::cout &lt;&lt; "That wasn't a valid input.  Try again.\n";
             std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
             continue;
         }
         
-        // Clear out any extraneous input
+        // 清除所有多余输入
         std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
 
-        // If the user entered an invalid char, try again
+        // 如果用户输入了无效字符，重试
         if (c &lt; 'a' || c &gt; 'z')
         {
             std::cout &lt;&lt; "That wasn't a valid input.  Try again.\n";
             continue;
         }
 
-        // If the letter was already guessed, try again
+        // 如果该字母已经猜过，则重试
         if (s.isLetterGuessed(c))
         {
             std::cout &lt;&lt; "You already guessed that.  Try again.\n";
             continue;
         }
 
-        // If we got here, this must be a valid guess
+        // 如果执行到这里，这一定是有效的猜测
         return c;
     }
 }
@@ -820,7 +820,7 @@ int main()
         s.setLetterGuessed(c);
     }
 
-    // Draw the final state of the game
+    // 显示游戏的最终状态
     draw(s);
     
     return 0;
@@ -848,7 +848,7 @@ namespace Settings
 
 namespace WordList
 {
-    // Define your list of words here
+    // 在此定义单词列表
     std::vector&lt;std::string_view&gt; words { "mystery", "broccoli" , "account", "almost", "spaghetti", "opinion", "beautiful", "distance", "luggage" };
 
     std::string_view getRandomWord()
@@ -860,7 +860,7 @@ namespace WordList
 class Session
 {
 private:
-    // Game session data
+    // 游戏会话数据
     std::string_view m_word { WordList::getRandomWord() };
     int m_wrongGuessesLeft { Settings::wrongGuessesAllowed };
     std::vector&lt;bool&gt; m_letterGuessed { std::vector&lt;bool&gt;(26) };
@@ -878,7 +878,7 @@ public:
 
     bool isLetterInWord(char c) const
     {
-        for (auto ch: m_word) // step through each letter of word
+        for (auto ch: m_word) // 逐个遍历 word 中的字母
         {
             if (ch == c)
                 return true;
@@ -889,7 +889,7 @@ public:
 
     bool won()
     {
-        for (auto c: m_word) // step through each letter of word
+        for (auto c: m_word) // 逐个遍历 word 中的字母
         {
             if (!isLetterGuessed(c))
                 return false;
@@ -904,7 +904,7 @@ void draw(const Session&amp; s)
     std::cout &lt;&lt; '\n';
 
     std::cout &lt;&lt; "The word: ";
-    for (auto c: s.getWord()) // step through each letter of word
+    for (auto c: s.getWord()) // 逐个遍历 word 中的字母
     {
         if (s.isLetterGuessed(c))
             std::cout &lt;&lt; c;
@@ -933,34 +933,34 @@ char getGuess(const Session&amp; s)
         char c{};
         std::cin &gt;&gt; c;
 
-        // If user did something bad, try again
+        // 如果用户操作有误，则重试
         if (!std::cin)
         {
-            // Fix it
+            // 修复它
             std::cin.clear();
             std::cout &lt;&lt; "That wasn't a valid input.  Try again.\n";
             std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
             continue;
         }
         
-        // Clear out any extraneous input
+        // 清除所有多余输入
         std::cin.ignore(std::numeric_limits&lt;std::streamsize&gt;::max(), '\n');
 
-        // If the user entered an invalid char, try again
+        // 如果用户输入了无效字符，重试
         if (c &lt; 'a' || c &gt; 'z')
         {
             std::cout &lt;&lt; "That wasn't a valid input.  Try again.\n";
             continue;
         }
 
-        // If the letter was already guessed, try again
+        // 如果该字母已经猜过，则重试
         if (s.isLetterGuessed(c))
         {
             std::cout &lt;&lt; "You already guessed that.  Try again.\n";
             continue;
         }
 
-        // If we got here, this must be a valid guess
+        // 如果执行到这里，这一定是有效的猜测
         return c;
     }
 }
@@ -993,7 +993,7 @@ int main()
         handleGuess(s, c);
     }
 
-    // Draw the final state of the game
+    // 显示游戏的最终状态
     draw(s);
 
     if (!s.wrongGuessesLeft())

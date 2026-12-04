@@ -58,13 +58,13 @@
 <p data-tx-id="b3">举个有点傻气的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-consteval int doSomething(int x, int y) // function is consteval
+consteval int doSomething(int x, int y) // 函数为 consteval
 {
-    x = x + 2;       // we can modify the value of non-const function parameters
+    x = x + 2;       // 可以修改非 const 函数形参的值
 
-    int z { x + y }; // we can instantiate non-const local variables
+    int z { x + y }; // 可以实例化非 const 局部变量
     if (x &gt; y)
-        z = z - 1;   // and then modify their values
+        z = z - 1;   // 然后修改它们的值
 
     return z;
 }
@@ -82,14 +82,14 @@ int main()
 <p data-tx-id="b7">constexpr 或 consteval 函数竟然可以把自身的形参（并非 constexpr），甚至局部变量（可能连 const 都不是），作为调用 constexpr 函数的实参。这是因为，在对 constexpr 或 consteval 函数进行编译期求值时，编译器必须知道所有形参和局部变量的值，否则便无法完成求值。因此，在这一特定上下文中，C++ 允许将这些值传给 constexpr 函数，而被调用的 constexpr 函数仍可在编译期求值。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-constexpr int goo(int c) // goo() is now constexpr
+constexpr int goo(int c) // goo() 现在是 constexpr
 {
     return c;
 }
 
-constexpr int foo(int b) // b is not a constant expression within foo()
+constexpr int foo(int b) // b 在 foo() 内部不是常量表达式
 {
-    return goo(b);       // if foo() is resolved at compile-time, then `goo(b)` can also be resolved at compile-time
+    return goo(b);       // 如果 foo() 在编译期求值，那么 `goo(b)` 也可以在编译期求值
 }
 
 int main()
@@ -102,11 +102,11 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-2" style="clear: both">constexpr 函数可以调用非 constexpr 函数吗？</p>
 <p data-tx-id="b10">答案是可以，但仅限于 constexpr 函数在非常量上下文中求值时。constexpr 函数在常量上下文中求值时不能调用非 constexpr 函数，因为这样 constexpr 函数就无法产生编译时常量值，而且会产生编译错误。</p>
 <p data-tx-id="b11">允许调用非 constexpr 函数，是为了让 constexpr 函数能够这样做：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt; // for std::is_constant_evaluated
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;type_traits&gt; // 用于 std::is_constant_evaluated
 
 constexpr int someFunction()
 {
-    if (std::is_constant_evaluated()) // if evaluating in constant context
+    if (std::is_constant_evaluated()) // 如果在常量上下文中求值
         return someConstexprFcn();
     else
         return someNonConstexprFcn();

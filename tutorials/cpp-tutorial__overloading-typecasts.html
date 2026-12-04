@@ -55,7 +55,7 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">21.11 — 重载类型转换</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在第 <a href="cpp-tutorial__explicit-type-conversion-casting-and-static-cast.html">10.6 -- 显式类型转换与 static_cast</a> 课中，你学到过 C++ 允许你将一种数据类型转换为另一种数据类型。下面的示例展示了将 int 转换为 double：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int n{ 5 };
-auto d{ static_cast&lt;double&gt;(n) }; // int cast to a double</code></pre>
+auto d{ static_cast&lt;double&gt;(n) }; // 将 int 转换为 double</code></pre>
 <p data-tx-id="b2">C++ 已经知道如何在内置数据类型之间进行转换。然而，默认情况下，C++ 并不知道如何转换我们自己定义的任何程序自定义类。</p>
 <p data-tx-id="b3">在第 <a href="cpp-tutorial__converting-constructors-and-the-explicit-keyword.html">14.16 -- 转换构造函数与 explicit 关键字</a> 课中，我们展示了如何使用转换构造函数（converting constructor）从另一种类型的对象创建类类型对象。但这仅在目标类型是一个可修改的类类型（可以添加此类构造函数）时才有效。如果不是这种情况呢？</p>
 <p data-tx-id="b4">请看下面这个类：</p>
@@ -101,7 +101,7 @@ void printInt(int value)
 int main()
 {
     Cents cents{ 7 };
-    printInt(cents.getCents()); // print 7
+    printInt(cents.getCents()); // 打印 7
 
     std::cout &lt;&lt; '\n';
 
@@ -122,7 +122,7 @@ public:
     {
     }
 
-    // Overloaded int cast
+    // 重载的 int 转换
     operator int() const { return m_cents; }
 
     int getCents() const { return m_cents; }
@@ -144,7 +144,7 @@ public:
 int main()
 {
     Cents cents{ 7 };
-    printInt(cents); // print 7
+    printInt(cents); // 打印 7
 
     std::cout &lt;&lt; '\n';
 
@@ -165,7 +165,7 @@ public:
     {
     }
 
-     // Allow us to convert Dollars into Cents
+     // 允许将 Dollars 转换为 Cents
      operator Cents() const { return Cents{ m_dollars * 100 }; }
 };</code></pre>
 <p data-tx-id="b28">这使我们能够将 <code>Dollars</code> 对象直接转换为 <code>Cents</code> 对象！你可以像下面这样使用：</p>
@@ -181,7 +181,7 @@ public:
     {
     }
 
-    // Overloaded int cast
+    // 重载的 int 转换
     operator int() const { return m_cents; }
 
     int getCents() const { return m_cents; }
@@ -198,19 +198,19 @@ public:
     {
     }
 
-    // Allow us to convert Dollars into Cents
+    // 允许将 Dollars 转换为 Cents
     operator Cents() const { return Cents { m_dollars * 100 }; }
 };
 
 void printCents(Cents cents)
 {
-    std::cout &lt;&lt; cents; // cents will be implicitly cast to an int here
+    std::cout &lt;&lt; cents; // 这里将 cents 隐式转换为 int
 }
 
 int main()
 {
     Dollars dollars{ 9 };
-    printCents(dollars); // dollars will be implicitly cast to a Cents here
+    printCents(dollars); // dollars 在这里将隐式转换为 Cents
 
     std::cout &lt;&lt; '\n';
 
@@ -235,7 +235,7 @@ public:
     {
     }
 
-    explicit operator int() const { return m_cents; } // now marked as explicit
+    explicit operator int() const { return m_cents; } // 现在标记为 explicit
 
     int getCents() const { return m_cents; }
     void setCents(int cents) { m_cents = cents; }
@@ -256,14 +256,14 @@ public:
 
 void printCents(Cents cents)
 {
-//  std::cout &lt;&lt; cents;                   // no longer works because cents won't implicit convert to an int
-    std::cout &lt;&lt; static_cast&lt;int&gt;(cents); // we can use an explicit cast instead
+//  std::cout &lt;&lt; cents;                   // 不再有效，因为 cents 不会隐式转换为 int
+    std::cout &lt;&lt; static_cast&lt;int&gt;(cents); // 可以改用显式转换
 }
 
 int main()
 {
     Dollars dollars{ 9 };
-    printCents(dollars); // implicit conversion from Dollars to Cents okay because its not marked as explicit
+    printCents(dollars); // 允许从 Dollars 隐式转换为 Cents，因为它未标记为 explicit
 
     std::cout &lt;&lt; '\n';
 

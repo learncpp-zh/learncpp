@@ -103,25 +103,25 @@ int main()
 <p data-tx-id="b17">就函数而言，这允许我们在定义函数体之前，就先告诉编译器某个函数的存在。这样一来，当编译器遇到对该函数的调用时，它就会明白我们正在发起一次函数调用，并能够检查以确保我们正确地调用了该函数——即便它还不知道该函数是如何或在何处定义的。</p>
 <p data-tx-id="b18">要为函数编写前向声明，我们使用<strong>函数声明（function declaration）</strong>语句（也称为<strong>函数原型，function prototype</strong>）。函数声明由函数的返回类型、名称和形参类型组成，并以分号结尾。形参的名称可以按需选择是否包含。声明中不包含函数体。</p>
 <p data-tx-id="b19">下面是 <em>add</em> 函数的函数声明：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y); // function declaration includes return type, name, parameters, and semicolon.  No function body!</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y); // 函数声明包含返回类型、名称、形参和分号。没有函数体！</code></pre>
 <p data-tx-id="b20">现在，下面是使用函数声明作为函数 <em>add</em> 的前向声明后，我们原本无法编译的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-int add(int x, int y); // forward declaration of add() (using a function declaration)
+int add(int x, int y); // add() 的前向声明（使用函数声明）
 
 int main()
 {
-    std::cout &lt;&lt; "The sum of 3 and 4 is: " &lt;&lt; add(3, 4) &lt;&lt; '\n'; // this works because we forward declared add() above
+    std::cout &lt;&lt; "The sum of 3 and 4 is: " &lt;&lt; add(3, 4) &lt;&lt; '\n'; // 这样能工作，因为上面已对 add() 进行前向声明
     return 0;
 }
 
-int add(int x, int y) // even though the body of add() isn't defined until here
+int add(int x, int y) // 尽管 add() 的函数体直到这里才定义
 {
     return x + y;
 }</code></pre>
 <p data-tx-id="b21">现在当编译器到达 main 中对 <em>add</em> 的调用时，它就已经知道 <em>add</em> 长什么样（一个接收两个整型形参并返回一个整数的函数），也就不会再报错了。</p>
 <p data-tx-id="b22">值得注意的是，函数声明不需要指定形参的名称（因为它们不被视为函数声明的一部分）。在上面的代码中，你也可以像这样前向声明你的函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int, int); // valid function declaration</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int, int); // 有效的函数声明</code></pre>
 <p data-tx-id="b23">然而，我们更倾向于为形参命名（使用与实际函数相同的名称）。这让你只看声明就能理解各个函数形参代表什么。例如，如果你看到声明 <code>void doSomething(int, int, int)</code>，你或许以为自己记得每个形参代表什么，但也完全有可能记错。</p>
 <p data-tx-id="b24">此外，许多自动化文档生成工具会根据头文件的内容生成文档，而声明通常就放在头文件中。我们将在第 <a href="cpp-tutorial__header-files.html">2.11 -- 头文件</a> 课中讨论头文件与声明。</p>
 <div class="cpp-note cpp-lightgreenbackground">
@@ -141,7 +141,7 @@ int add(int x, int y) // even though the body of add() isn't defined until here
 <p data-tx-id="b37">请看下面的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-int add(int x, int y); // forward declaration of add()
+int add(int x, int y); // add() 的前向声明
 
 int main()
 {
@@ -149,7 +149,7 @@ int main()
     return 0;
 }
 
-// note: No definition for function add</code></pre>
+// 注意：没有函数 add 的定义</code></pre>
 <p data-tx-id="b38">在这个程序中，我们前向声明了 <em>add</em>，也调用了 <em>add</em>，但我们从未在任何地方定义 <em>add</em>。当我们尝试编译这个程序时，Visual Studio 会产生以下信息：</p>
 <pre>Compiling...
 add.cpp
@@ -163,19 +163,19 @@ add.exe : fatal error LNK1120: 1 unresolved externals
 <p class="cpp-section cpp-topline" data-tx-id="b42" id="sec-5" style="clear: both">声明（Declarations）与定义（Definitions）</p>
 <p data-tx-id="b43">在 C++ 中，你会经常听到“声明（declaration）”和“定义（definition）”这两个词，而且它们经常被混用。它们究竟是什么意思？你现在已经掌握了足够的基础知识来理解这两者之间的区别。</p>
 <p data-tx-id="b44"><strong>声明（declaration）</strong>告诉<em>编译器</em>某个标识符的<em>存在</em>及其关联的类型信息。以下是一些声明的例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y); // tells the compiler about a function named "add" that takes two int parameters and returns an int.  No body!
-int x;                 // tells the compiler about an integer variable named x</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int add(int x, int y); // 告诉编译器有一个名为 "add" 的函数，接收两个 int 形参并返回 int。没有函数体！
+int x;                 // 告诉编译器有一个名为 x 的整数变量</code></pre>
 <p data-tx-id="b45"><strong>定义（definition）</strong>是一种实际实现（对于函数和类型）或实例化（对于变量）该标识符的声明。</p>
 <p data-tx-id="b46">以下是一些定义的例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// because this function has a body, it is an implementation of function add()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 由于这个函数有函数体，因此它是函数 add() 的实现
 int add(int x, int y)
 {
-    int z{ x + y };   // instantiates variable z
+    int z{ x + y };   // 实例化变量 z
 
     return z;
 }
 
-int x;                // instantiates variable x</code></pre>
+int x;                // 实例化变量 x</code></pre>
 <p data-tx-id="b47">在 C++ 中，所有的定义都是声明。因此，<code>int x;</code> 既是定义也是声明。</p>
 <p data-tx-id="b48">反过来，并非所有的声明都是定义。不是定义的声明称为<strong>纯声明（pure declarations）</strong>。纯声明的类型包括函数、变量和类型的前向声明。</p>
 <div class="cpp-note cpp-lightgraybackground">
@@ -238,7 +238,7 @@ int x;                // instantiates variable x</code></pre>
      return x + y;
 }
 
-int add(int x, int y) // violation of ODR, we've already defined function add(int, int)
+int add(int x, int y) // 违反 ODR，我们已经定义了函数 add(int, int)
 {
      return x + y;
 }
@@ -246,7 +246,7 @@ int add(int x, int y) // violation of ODR, we've already defined function add(in
 int main()
 {
     int x{};
-    int x{ 5 }; // violation of ODR, we've already defined x
+    int x{ 5 }; // 违反 ODR，x 已经定义过了
 }</code></pre>
 <p data-tx-id="b83">在这个例子中，函数 <code>add(int, int)</code> 被定义了两次（在全局作用域中），局部变量 <code>int x</code> 也被定义了两次（在 <code>main()</code> 的作用域中）。因此 Visual Studio 编译器会发出以下编译错误：</p>
 <pre>project3.cpp(9): error C2084: function 'int add(int,int)' already has a body
@@ -282,7 +282,7 @@ project3.cpp(15): note: see declaration of 'x'
 }</code></pre>
 <p data-tx-id="b102"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_3" style="display:none">
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Do not forget the semicolon at the end, since these are statements.
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 这些是语句，别忘了末尾的分号。
 int doMath(int first, int second, int third, int fourth);</code></pre>
 </div>
 <p class="cpp-quiz-question cpp-topline" data-tx-id="b103" style="clear: both">问题 #5</p>
@@ -345,7 +345,7 @@ int main()
     return 0;
 }
 
-int add(int z, int y, int x) // names don't match the declaration
+int add(int z, int y, int x) // 名称与声明不一致
 {
     return x + y + z;
 }</code></pre>
@@ -353,7 +353,7 @@ int add(int z, int y, int x) // names don't match the declaration
 <div class="wpsolution" id="cpp_solution_id_7" style="display:none"><p data-tx-id="b116">编译并链接成功。函数调用 add() 中的类型与前向声明匹配，add() 的定义也匹配。形参名称与声明不匹配并不影响，因为声明中的形参名称是可选的（如果提供了，也会被编译器忽略）。</p></div>
 <p data-tx-id="b117">e)</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-int add(int, int, int); // no parameter names
+int add(int, int, int); // 无形参名
 
 int main()
 {

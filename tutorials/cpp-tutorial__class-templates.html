@@ -56,14 +56,14 @@
 <p data-tx-id="b1">在 <a href="cpp-tutorial__function-templates.html">11.6 -- 函数模板</a> 一课中，我们介绍了需要为想要处理的每一组不同类型分别创建（重载）函数的难题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// function to calculate the greater of two int values
+// 计算两个 int 值中较大值的函数
 int max(int x, int y)
 {
     return (x &lt; y) ? y : x;
 }
 
-// almost identical function to calculate the greater of two double values
-// the only difference is the type information
+// 几乎相同的函数，用于计算两个 double 值中的较大值
+// 唯一的区别是类型信息
 double max(double x, double y)
 {
     return (x &lt; y) ? y : x;
@@ -71,16 +71,16 @@ double max(double x, double y)
 
 int main()
 {
-    std::cout &lt;&lt; max(5, 6);     // calls max(int, int)
+    std::cout &lt;&lt; max(5, 6);     // 调用 max(int, int)
     std::cout &lt;&lt; '\n';
-    std::cout &lt;&lt; max(1.2, 3.4); // calls max(double, double)
+    std::cout &lt;&lt; max(1.2, 3.4); // 调用 max(double, double)
 
     return 0;
 }</code></pre>
 <p data-tx-id="b2">针对这个问题的解决方案是创建一个函数模板（function template），让编译器能根据需要为我们实例化出任意类型组合的普通函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// a single function template for max
+// 用于 max 的单个函数模板
 template &lt;typename T&gt;
 T max(T x, T y)
 {
@@ -89,9 +89,9 @@ T max(T x, T y)
 
 int main()
 {
-    std::cout &lt;&lt; max(5, 6);     // instantiates and calls max&lt;int&gt;(int, int)
+    std::cout &lt;&lt; max(5, 6);     // 实例化并调用 max&lt;int&gt;(int, int)
     std::cout &lt;&lt; '\n';
-    std::cout &lt;&lt; max(1.2, 3.4); // instantiates and calls max&lt;double&gt;(double, double)
+    std::cout &lt;&lt; max(1.2, 3.4); // 实例化并调用 max&lt;double&gt;(double, double)
 
     return 0;
 }</code></pre>
@@ -109,7 +109,7 @@ struct Pair
     int second{};
 };
 
-constexpr int max(Pair p) // pass by value because Pair is small
+constexpr int max(Pair p) // 由于 Pair 很小，按值传递
 {
     return (p.first &lt; p.second ? p.second : p.first);
 }
@@ -130,7 +130,7 @@ struct Pair
     int second{};
 };
 
-struct Pair // compile error: erroneous redefinition of Pair
+struct Pair // 编译错误：错误地重复定义 Pair
 {
     double first{};
     double second{};
@@ -141,7 +141,7 @@ constexpr int max(Pair p)
     return (p.first &lt; p.second ? p.second : p.first);
 }
 
-constexpr double max(Pair p) // compile error: overloaded function differs only by return type
+constexpr double max(Pair p) // 编译错误：重载函数仅返回类型不同
 {
     return (p.first &lt; p.second ? p.second : p.first);
 }
@@ -187,13 +187,13 @@ struct Pair
 
 int main()
 {
-    Pair&lt;int&gt; p1{ 5, 6 };        // instantiates Pair&lt;int&gt; and creates object p1
+    Pair&lt;int&gt; p1{ 5, 6 };        // 实例化 Pair&lt;int&gt; 并创建对象 p1
     std::cout &lt;&lt; p1.first &lt;&lt; ' ' &lt;&lt; p1.second &lt;&lt; '\n';
 
-    Pair&lt;double&gt; p2{ 1.2, 3.4 }; // instantiates Pair&lt;double&gt; and creates object p2
+    Pair&lt;double&gt; p2{ 1.2, 3.4 }; // 实例化 Pair&lt;double&gt; 并创建对象 p2
     std::cout &lt;&lt; p2.first &lt;&lt; ' ' &lt;&lt; p2.second &lt;&lt; '\n';
 
-    Pair&lt;double&gt; p3{ 7.8, 9.0 }; // creates object p3 using prior definition for Pair&lt;double&gt;
+    Pair&lt;double&gt; p3{ 7.8, 9.0 }; // 使用先前的 Pair&lt;double&gt; 定义创建对象 p3
     std::cout &lt;&lt; p3.first &lt;&lt; ' ' &lt;&lt; p3.second &lt;&lt; '\n';
 
     return 0;
@@ -205,21 +205,21 @@ int main()
 <p data-tx-id="b25">下面展示的是与上面相同的例子在所有模板实例化完成之后编译器实际编译的代码：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// A declaration for our Pair class template
-// (we don't need the definition any more since it's not used)
+// Pair 类模板的声明
+// 由于不再使用，因此不再需要该定义
 template &lt;typename T&gt;
 struct Pair;
 
-// Explicitly define what Pair&lt;int&gt; looks like
-template &lt;&gt; // tells the compiler this is a template type with no template parameters
+// 显式定义 Pair&lt;int&gt; 的形式
+template &lt;&gt; // 告诉编译器这是没有模板形参的模板类型
 struct Pair&lt;int&gt;
 {
     int first{};
     int second{};
 };
 
-// Explicitly define what Pair&lt;double&gt; looks like
-template &lt;&gt; // tells the compiler this is a template type with no template parameters
+// 显式定义 Pair&lt;double&gt; 的形式
+template &lt;&gt; // 告诉编译器这是没有模板形参的模板类型
 struct Pair&lt;double&gt;
 {
     double first{};
@@ -228,13 +228,13 @@ struct Pair&lt;double&gt;
 
 int main()
 {
-    Pair&lt;int&gt; p1{ 5, 6 };        // instantiates Pair&lt;int&gt; and creates object p1
+    Pair&lt;int&gt; p1{ 5, 6 };        // 实例化 Pair&lt;int&gt; 并创建对象 p1
     std::cout &lt;&lt; p1.first &lt;&lt; ' ' &lt;&lt; p1.second &lt;&lt; '\n';
 
-    Pair&lt;double&gt; p2{ 1.2, 3.4 }; // instantiates Pair&lt;double&gt; and creates object p2
+    Pair&lt;double&gt; p2{ 1.2, 3.4 }; // 实例化 Pair&lt;double&gt; 并创建对象 p2
     std::cout &lt;&lt; p2.first &lt;&lt; ' ' &lt;&lt; p2.second &lt;&lt; '\n';
 
-    Pair&lt;double&gt; p3{ 7.8, 9.0 }; // creates object p3 using prior definition for Pair&lt;double&gt;
+    Pair&lt;double&gt; p3{ 7.8, 9.0 }; // 使用先前的 Pair&lt;double&gt; 定义创建对象 p3
     std::cout &lt;&lt; p3.first &lt;&lt; ' ' &lt;&lt; p3.second &lt;&lt; '\n';
 
     return 0;
@@ -250,7 +250,7 @@ int main()
     return (p.first &lt; p.second ? p.second : p.first);
 }
 
-constexpr double max(Pair&lt;double&gt; p) // okay: overloaded function differentiated by parameter type
+constexpr double max(Pair&lt;double&gt; p) // 没问题：通过形参类型区分重载函数
 {
     return (p.first &lt; p.second ? p.second : p.first);
 }</code></pre>
@@ -274,10 +274,10 @@ constexpr T max(Pair&lt;T&gt; p)
 int main()
 {
     Pair&lt;int&gt; p1{ 5, 6 };
-    std::cout &lt;&lt; max&lt;int&gt;(p1) &lt;&lt; " is larger\n"; // explicit call to max&lt;int&gt;
+    std::cout &lt;&lt; max&lt;int&gt;(p1) &lt;&lt; " is larger\n"; // 显式调用 max&lt;int&gt;
 
     Pair&lt;double&gt; p2{ 1.2, 3.4 };
-    std::cout &lt;&lt; max(p2) &lt;&lt; " is larger\n"; // call to max&lt;double&gt; using template argument deduction (prefer this)
+    std::cout &lt;&lt; max(p2) &lt;&lt; " is larger\n"; // 使用模板实参推导调用 max&lt;double&gt;（推荐）
 
     return 0;
 }</code></pre>
@@ -294,8 +294,8 @@ constexpr int max(Pair&lt;int&gt; p)
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt;
 struct Foo
 {
-    T first{};    // first will have whatever type T is replaced with
-    int second{}; // second will always have type int, regardless of what type T is
+    T first{};    // first 的类型是替换 T 的类型
+    int second{}; // 无论 T 是什么类型，second 都始终为 int 类型
 };</code></pre>
 <p data-tx-id="b38">这完全符合你的预期：<code>first</code> 将是模板类型 <code>T</code> 所代表的任意类型，而 <code>second</code> 始终是 <code>int</code>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b39" id="sec-4" style="clear: both">拥有多个模板类型的类模板</p>
@@ -317,9 +317,9 @@ void print(Pair&lt;T, U&gt; p)
 
 int main()
 {
-    Pair&lt;int, double&gt; p1{ 1, 2.3 }; // a pair holding an int and a double
-    Pair&lt;double, int&gt; p2{ 4.5, 6 }; // a pair holding a double and an int
-    Pair&lt;int, int&gt; p3{ 7, 8 };      // a pair holding two ints
+    Pair&lt;int, double&gt; p1{ 1, 2.3 }; // 保存一个 int 和一个 double 的 pair
+    Pair&lt;double, int&gt; p2{ 4.5, 6 }; // 保存一个 double 和一个 int 的 pair
+    Pair&lt;int, int&gt; p3{ 7, 8 };      // 保存两个 int 的配对
 
     print(p2);
 
@@ -352,20 +352,20 @@ struct Point
 };
 
 template &lt;typename T&gt;
-void print(T p) // type template parameter will match anything
+void print(T p) // 类型模板参数可以匹配任何类型
 {
-    std::cout &lt;&lt; '[' &lt;&lt; p.first &lt;&lt; ", " &lt;&lt; p.second &lt;&lt; ']'; // will only compile if type has first and second members
+    std::cout &lt;&lt; '[' &lt;&lt; p.first &lt;&lt; ", " &lt;&lt; p.second &lt;&lt; ']'; // 只有该类型具有 first 和 second 成员时才能编译
 }
 
 int main()
 {
     Pair&lt;double, int&gt; p1{ 4.5, 6 };
-    print(p1); // matches print(Pair&lt;double, int&gt;)
+    print(p1); // 匹配 print(Pair&lt;double, int&gt;)
 
     std::cout &lt;&lt; '\n';
 
     Point p2 { 7, 8 };
-    print(p2); // matches print(Point)
+    print(p2); // 匹配 print(Point)
 
     std::cout &lt;&lt; '\n';
     
@@ -374,14 +374,14 @@ int main()
 <p data-tx-id="b47">上例中，我们重写了 <code>print()</code>，使其仅有一个类型模板形参（<code>T</code>），这将匹配任何类型。只要某个类类型拥有 <code>first</code> 和 <code>second</code> 成员，该函数体就能成功编译。我们分别用 <code>Pair&lt;double, int&gt;</code> 类型的对象和 <code>Point</code> 类型的对象调用 <code>print()</code> 演示了这一点。</p>
 <p data-tx-id="b48">有一种情况可能会造成误导。来看下面这个版本的 <code>print()</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T, typename U&gt;
-struct Pair // defines a class type named Pair
+struct Pair // 定义一个名为 Pair 的类类型
 {
     T first{};
     U second{};
 };
 
-template &lt;typename Pair&gt; // defines a type template parameter named Pair (shadows Pair class type)
-void print(Pair p)       // this refers to template parameter Pair, not class type Pair
+template &lt;typename Pair&gt; // 定义名为 Pair 的类型模板形参（遮蔽 Pair 类类型）
+void print(Pair p)       // 这里指的是模板参数 Pair，而不是类类型 Pair
 {
     std::cout &lt;&lt; '[' &lt;&lt; p.first &lt;&lt; ", " &lt;&lt; p.second &lt;&lt; ']';
 }</code></pre>
@@ -395,15 +395,15 @@ void print(Pair p)       // this refers to template parameter Pair, not class ty
 template &lt;typename T, typename U&gt;
 void print(std::pair&lt;T, U&gt; p)
 {
-    // the members of std::pair have predefined names `first` and `second`
+    // std::pair 的成员有预定义名称 `first` 和 `second`
     std::cout &lt;&lt; '[' &lt;&lt; p.first &lt;&lt; ", " &lt;&lt; p.second &lt;&lt; ']';
 }
 
 int main()
 {
-    std::pair&lt;int, double&gt; p1{ 1, 2.3 }; // a pair holding an int and a double
-    std::pair&lt;double, int&gt; p2{ 4.5, 6 }; // a pair holding a double and an int
-    std::pair&lt;int, int&gt; p3{ 7, 8 };      // a pair holding two ints
+    std::pair&lt;int, double&gt; p1{ 1, 2.3 }; // 保存一个 int 和一个 double 的 pair
+    std::pair&lt;double, int&gt; p2{ 4.5, 6 }; // 保存一个 double 和一个 int 的 pair
+    std::pair&lt;int, int&gt; p3{ 7, 8 };      // 保存两个 int 的配对
 
     print(p2);
 
@@ -443,7 +443,7 @@ void foo()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "pair.h"
 #include &lt;iostream&gt;
 
-void foo(); // forward declaration for function foo()
+void foo(); // 函数 foo() 的前向声明
 
 int main()
 {

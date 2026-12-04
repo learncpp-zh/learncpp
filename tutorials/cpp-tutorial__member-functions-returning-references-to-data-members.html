@@ -55,10 +55,10 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">14.7 — 返回数据成员引用的成员函数</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在 <a href="cpp-tutorial__return-by-reference-and-return-by-address.html">12.12 -- 按引用返回与按地址返回</a> 一课中，我们讲解了按引用返回。特别地，我们提到“按引用返回的对象必须在函数返回后依然存在”。这意味着我们不应按引用返回局部变量，因为在局部变量销毁后该引用就会变成悬垂引用。不过，按引用返回按引用传入的函数形参，或按引用返回具有静态存储期的变量（静态局部变量或全局变量）通常是安全的，因为它们在函数返回后通常不会被销毁。</p>
 <p data-tx-id="b2">例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Takes two std::string objects, returns the one that comes first alphabetically
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 接受两个 std::string 对象，返回按字母顺序排在前面的一个
 const std::string&amp; firstAlphabetical(const std::string&amp; a, const std::string&amp; b)
 {
-	return (a &lt; b) ? a : b; // We can use operator&lt; on std::string to determine which comes first alphabetically
+	return (a &lt; b) ? a : b; // 可以对 std::string 使用 operator&lt;，判断哪个按字母顺序排在前面
 }
 
 int main()
@@ -66,7 +66,7 @@ int main()
 	std::string hello { "Hello" };
 	std::string world { "World" };
 
-	std::cout &lt;&lt; firstAlphabetical(hello, world); // either hello or world will be returned by reference
+	std::cout &lt;&lt; firstAlphabetical(hello, world); // 将按引用返回 hello 或 world
 
 	return 0;
 }</code></pre>
@@ -83,7 +83,7 @@ class Employee
 
 public:
 	void setName(std::string_view name) { m_name = name; }
-	std::string getName() const { return m_name; } //  getter returns by value
+	std::string getName() const { return m_name; } //  读取函数按值返回
 };
 
 int main()
@@ -109,15 +109,15 @@ class Employee
 
 public:
 	void setName(std::string_view name) { m_name = name; }
-	const std::string&amp; getName() const { return m_name; } //  getter returns by const reference
+	const std::string&amp; getName() const { return m_name; } //  getter 按 const 引用返回
 };
 
 int main()
 {
-	Employee joe{}; // joe exists until end of function
+	Employee joe{}; // joe 一直存在到函数结束
 	joe.setName("Joe");
 
-	std::cout &lt;&lt; joe.getName(); // returns joe.m_name by reference
+	std::cout &lt;&lt; joe.getName(); // 按引用返回 joe.m_name
 
 	return 0;
 }</code></pre>
@@ -142,15 +142,15 @@ class Employee
 
 public:
 	void setName(std::string_view name) { m_name = name; }
-	const auto&amp; getName() const { return m_name; } // uses `auto` to deduce return type from m_name
+	const auto&amp; getName() const { return m_name; } // 使用 `auto` 从 m_name 推导返回类型
 };
 
 int main()
 {
-	Employee joe{}; // joe exists until end of function
+	Employee joe{}; // joe 一直存在到函数结束
 	joe.setName("Joe");
 
-	std::cout &lt;&lt; joe.getName(); // returns joe.m_name by reference
+	std::cout &lt;&lt; joe.getName(); // 按引用返回 joe.m_name
 
 	return 0;
 }</code></pre>
@@ -158,7 +158,7 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b23">相关内容</p>
 <p data-tx-id="b24">我们在 <a href="cpp-tutorial__type-deduction-for-functions.html">10.9 -- 函数的类型推导</a> 一课中讲解 <code>auto</code> 返回类型。</p></div>
 <p data-tx-id="b25">不过，从文档可读性的角度来看，使用 <code>auto</code> 返回类型会隐藏 getter 的具体返回类型。例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	const auto&amp; getName() const { return m_name; } // uses `auto` to deduce return type from m_name</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	const auto&amp; getName() const { return m_name; } // 使用 `auto` 从 m_name 推导返回类型</code></pre>
 <p data-tx-id="b26">一眼看去并不清楚这个函数到底返回哪种字符串（它可能是 <code>std::string</code>、<code>std::string_view</code>、<code>C-style string</code>，或者完全是别的类型！）。</p>
 <p data-tx-id="b27">出于这个原因，我们通常更倾向于使用显式返回类型。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b28" id="sec-3" style="clear: both">右值 隐式对象与按引用返回</p>
@@ -183,10 +183,10 @@ class Employee
 
 public:
 	void setName(std::string_view name) { m_name = name; }
-	const std::string&amp; getName() const { return m_name; } //  getter returns by const reference
+	const std::string&amp; getName() const { return m_name; } //  getter 按 const 引用返回
 };
 
-// createEmployee() returns an Employee by value (which means the returned value is an rvalue)
+// createEmployee() 按值返回 Employee，因此返回值是右值
 Employee createEmployee(std::string_view name)
 {
 	Employee e;
@@ -196,16 +196,16 @@ Employee createEmployee(std::string_view name)
 
 int main()
 {
-	// Case 1: okay: use returned reference to member of rvalue class object in same expression
+	// 情况 1：正确，在同一表达式内使用返回的右值类对象成员引用
 	std::cout &lt;&lt; createEmployee("Frank").getName();
 
-	// Case 2: bad: save returned reference to member of rvalue class object for use later
-	const std::string&amp; ref { createEmployee("Garbo").getName() }; // reference becomes dangling when return value of createEmployee() is destroyed
-	std::cout &lt;&lt; ref; // undefined behavior
+	// 情况 2：不佳：保存返回的右值类对象成员的引用，留待以后使用
+	const std::string&amp; ref { createEmployee("Garbo").getName() }; // createEmployee() 的返回值销毁时，引用变为悬垂引用
+	std::cout &lt;&lt; ref; // 未定义行为
 
-	// Case 3: okay: copy referenced value to local variable for use later
-	std::string val { createEmployee("Hans").getName() }; // makes copy of referenced member
-	std::cout &lt;&lt; val; // okay: val is independent of referenced member
+	// 情况 3：正确，将引用的值拷贝到局部变量，供稍后使用
+	std::string val { createEmployee("Hans").getName() }; // 复制被引用的成员
+	std::cout &lt;&lt; val; // 可以：val 独立于被引用的成员
 
 	return 0;
 }</code></pre>
@@ -236,17 +236,17 @@ int main()
 class Foo
 {
 private:
-    int m_value{ 4 }; // private member
+    int m_value{ 4 }; // 私有成员
 
 public:
-    int&amp; value() { return m_value; } // returns a non-const reference (don't do this)
+    int&amp; value() { return m_value; } // 返回非 const 引用（不要这样做）
 };
 
 int main()
 {
-    Foo f{};                // f.m_value is initialized to default value 4
-    f.value() = 5;          // The equivalent of m_value = 5
-    std::cout &lt;&lt; f.value(); // prints 5
+    Foo f{};                // f.m_value 初始化为默认值 4
+    f.value() = 5;          // 等价于 m_value = 5
+    std::cout &lt;&lt; f.value(); // 打印 5
 
     return 0;
 }</code></pre>

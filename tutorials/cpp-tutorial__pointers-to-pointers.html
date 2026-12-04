@@ -57,76 +57,76 @@
 <p data-tx-id="b2">指向指针的指针（pointer to a pointer）正如你所想的那样：它是一个保存着另一个指针地址的指针。</p>
 <p data-tx-id="b3"><strong>指向指针的指针</strong></p>
 <p data-tx-id="b4">一个指向 int 的普通指针使用单个星号声明：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr; // pointer to an int, one asterisk</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr; // 指向 int 的指针，使用一个星号</code></pre>
 <p data-tx-id="b5">一个指向 int 指针的指针使用两个星号声明：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** ptrptr; // pointer to a pointer to an int, two asterisks</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** ptrptr; // 指向 int 指针的指针，使用两个星号</code></pre>
 <p data-tx-id="b6">指向指针的指针的工作方式与普通指针完全一样——你可以对它解引用，以获取它所指向的值。又因为该值本身也是一个指针，你可以再次对其解引用，以获取底层的值。这些解引用操作可以连续进行：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int value { 5 };
 
 int* ptr { &amp;value };
-std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // Dereference pointer to int to get int value
+std::cout &lt;&lt; *ptr &lt;&lt; '\n'; // 解引用 int 指针，获取 int 值
 
 int** ptrptr { &amp;ptr };
-std::cout &lt;&lt; **ptrptr &lt;&lt; '\n'; // dereference to get pointer to int, dereference again to get int value</code></pre>
+std::cout &lt;&lt; **ptrptr &lt;&lt; '\n'; // 解引用得到 int 指针，再次解引用得到 int 值</code></pre>
 <p data-tx-id="b7">上述程序的输出为：</p>
 <pre>5
 5
 </pre>
 <p data-tx-id="b8">请注意，你不能将指向指针的指针直接设置为指向一个值：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int value { 5 };
-int** ptrptr { &amp;&amp;value }; // not valid</code></pre>
+int** ptrptr { &amp;&amp;value }; // 无效</code></pre>
 <p data-tx-id="b9">这是因为取地址运算符（operator&amp;）需要一个左值（lvalue），而 &amp;value 是一个右值（rvalue）。</p>
 <p data-tx-id="b10">不过，指向指针的指针可以被设置为 null：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** ptrptr { nullptr };</code></pre>
 <p data-tx-id="b11"><strong>指针数组</strong></p>
 <p data-tx-id="b12">指向指针的指针有几种用途。最常见的用途是动态分配一个指针数组：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** array { new int*[10] }; // allocate an array of 10 int pointers</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** array { new int*[10] }; // 分配包含 10 个 int 指针的数组</code></pre>
 <p data-tx-id="b13">这与标准的动态分配数组的工作方式完全相同，只不过数组元素的类型是“指向整数的指针”而不是整数。</p>
 <p data-tx-id="b14"><strong>动态分配的二维数组</strong></p>
 <p data-tx-id="b15">指向指针的指针的另一个常见用途是实现动态分配的多维数组（关于多维数组的回顾，请参阅第 <a href="cpp-tutorial__multidimensional-c-style-arrays.html">17.12 -- 多维 C 风格数组</a> 课）。</p>
 <p data-tx-id="b16">与可以像下面这样轻松声明的二维固定数组不同：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int array[10][5];</code></pre>
 <p data-tx-id="b17">动态分配二维数组要稍微更具挑战性。你可能会想尝试像下面这样写：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** array { new int[10][5] }; // won’t work!</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** array { new int[10][5] }; // 无法工作！</code></pre>
 <p data-tx-id="b18">但这样是行不通的。</p>
 <p data-tx-id="b19">这里有两种可能的解决方案。如果最右侧的数组维度是 constexpr，你可以这样做：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 7 }; // non-constant
-int (*array)[5] { new int[x][5] }; // rightmost dimension must be constexpr</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 7 }; // 非常量
+int (*array)[5] { new int[x][5] }; // 最右侧维度必须为 constexpr</code></pre>
 <p data-tx-id="b20">这里的圆括号是必需的，以便让编译器知道我们希望 <code>array</code> 是一个指向包含 5 个 <code>int</code> 的数组的指针（在本例中，它代表一个 7 行多维数组的第一行）。如果没有圆括号，编译器会将其解析为 <code>int* array[5]</code>，即一个包含 5 个 <code>int*</code> 的数组。</p>
 <p data-tx-id="b21">这里非常适合使用自动类型推导（automatic type deduction）：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 7 }; // non-constant
-auto array { new int[x][5] }; // so much simpler!</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 7 }; // 非常量
+auto array { new int[x][5] }; // 简单多了！</code></pre>
 <p data-tx-id="b22">遗憾的是，如果最右侧的数组维度不是编译期常量，这种相对简单的方案就无法使用了。在这种情况下，我们必须采用稍微复杂一点的方法。首先，我们分配一个指针数组（如上所示）；然后遍历这个指针数组，为每个数组元素分别分配一个动态数组。我们的动态二维数组本质上就是一个“由动态一维数组组成的动态一维数组”！</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** array { new int*[10] }; // allocate an array of 10 int pointers — these are our rows
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** array { new int*[10] }; // 分配包含 10 个 int 指针的数组——它们代表各行
 for (int count { 0 }; count &lt; 10; ++count)
-    array[count] = new int[5]; // these are our columns</code></pre>
+    array[count] = new int[5]; // 这些是列</code></pre>
 <p data-tx-id="b23">随后我们就可以像平常一样访问这个数组了：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">array[9][4] = 3; // This is the same as (array[9])[4] = 3;</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">array[9][4] = 3; // 这与 (array[9])[4] = 3; 相同</code></pre>
 <p data-tx-id="b24">使用这种方法时，由于每一列（或每一行子数组）都是独立动态分配的，因此可以创建非矩形的动态二维数组。例如，我们可以创建一个三角形数组：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** array { new int*[10] }; // allocate an array of 10 int pointers — these are our rows
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** array { new int*[10] }; // 分配包含 10 个 int 指针的数组——它们代表各行
 for (int count { 0 }; count &lt; 10; ++count)
-    array[count] = new int[count+1]; // these are our columns</code></pre>
+    array[count] = new int[count+1]; // 这些是列</code></pre>
 <p data-tx-id="b25">在上面的示例中，注意 array[0] 是长度为 1 的数组，array[1] 是长度为 2 的数组，依此类推……</p>
 <p data-tx-id="b26">使用这种方法释放动态分配的二维数组同样需要一个循环：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">for (int count { 0 }; count &lt; 10; ++count)
     delete[] array[count];
-delete[] array; // this needs to be done last</code></pre>
+delete[] array; // 这一步需要最后执行</code></pre>
 <p data-tx-id="b27">请注意，我们释放数组的顺序与创建时的顺序相反（先释放内部元素数组，再释放外层指针数组本身）。如果我们在释放内部子数组之前就释放了 array 本身，那么为了释放子数组就必须访问已经释放的内存，从而导致未定义行为（undefined behavior）。</p>
 <p data-tx-id="b28">由于分配和释放二维数组既复杂又容易出错，通常更简单的做法是将二维数组（大小为 x * y）“展平（flatten）”为一个大小为 x * y 的一维数组：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Instead of this:
-int** array { new int*[10] }; // allocate an array of 10 int pointers — these are our rows
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 不用这种写法：
+int** array { new int*[10] }; // 分配包含 10 个 int 指针的数组——它们代表各行
 for (int count { 0 }; count &lt; 10; ++count)
-    array[count] = new int[5]; // these are our columns
+    array[count] = new int[5]; // 这些是列
 
-// Do this
-int *array { new int[50] }; // a 10x5 array flattened into a single array</code></pre>
+// 这样做
+int *array { new int[50] }; // 将 10x5 数组展平为单个数组</code></pre>
 <p data-tx-id="b29">然后只需通过简单的数学计算，就可以将矩形二维数组的行、列索引转换为一维数组的单一索引：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getSingleIndex(int row, int col, int numberOfColumnsInArray)
 {
      return (row * numberOfColumnsInArray) + col;
 }
 
-// set array[9,4] to 3 using our flattened array
+// 使用展平的数组将 array[9,4] 设为 3
 array[getSingleIndex(9, 4, 5)] = 3;</code></pre>
 <p data-tx-id="b30"><strong>按地址传递指针</strong></p>
 <p data-tx-id="b31">正如我们可以用指针形参来修改传入实参的实际值一样，我们也可以向函数传递一个指向指针的指针，并用它来修改它所指向的那个指针的值（是不是已经有点绕了？）。</p>

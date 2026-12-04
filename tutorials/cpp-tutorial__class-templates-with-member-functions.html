@@ -54,8 +54,8 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">15.5 — 带成员函数的类模板</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在 <a href="cpp-tutorial__function-templates.html">11.6 -- 函数模板</a> 一课中，我们介绍了函数模板：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt; // this is the template parameter declaration
-T max(T x, T y) // this is the function template definition for max&lt;T&gt;
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt; // 这是模板参数声明
+T max(T x, T y) // 这是 max&lt;T&gt; 的函数模板定义
 {
     return (x &lt; y) ? y : x;
 }</code></pre>
@@ -70,20 +70,20 @@ struct Pair
     T second{};
 };
 
-// Here's a deduction guide for our Pair (required in C++17 or older)
-// Pair objects initialized with arguments of type T and T should deduce to Pair&lt;T&gt;
+// 这是 Pair 的推导指引（C++17 或更早版本需要）
+// 用 T 和 T 类型实参初始化的 Pair 对象应推导为 Pair&lt;T&gt;
 template &lt;typename T&gt;
 Pair(T, T) -&gt; Pair&lt;T&gt;;
 
 int main()
 {
-    Pair&lt;int&gt; p1{ 5, 6 };        // instantiates Pair&lt;int&gt; and creates object p1
+    Pair&lt;int&gt; p1{ 5, 6 };        // 实例化 Pair&lt;int&gt; 并创建对象 p1
     std::cout &lt;&lt; p1.first &lt;&lt; ' ' &lt;&lt; p1.second &lt;&lt; '\n';
 
-    Pair&lt;double&gt; p2{ 1.2, 3.4 }; // instantiates Pair&lt;double&gt; and creates object p2
+    Pair&lt;double&gt; p2{ 1.2, 3.4 }; // 实例化 Pair&lt;double&gt; 并创建对象 p2
     std::cout &lt;&lt; p2.first &lt;&lt; ' ' &lt;&lt; p2.second &lt;&lt; '\n';
 
-    Pair&lt;double&gt; p3{ 7.8, 9.0 }; // creates object p3 using prior definition for Pair&lt;double&gt;
+    Pair&lt;double&gt; p3{ 7.8, 9.0 }; // 使用先前的 Pair&lt;double&gt; 定义创建对象 p3
     std::cout &lt;&lt; p3.first &lt;&lt; ' ' &lt;&lt; p3.second &lt;&lt; '\n';
 
     return 0;
@@ -95,7 +95,7 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b7" id="sec-0" style="clear: both">成员函数中的类型模板参数</p>
 <p data-tx-id="b8">作为类模板参数声明一部分定义的类型模板形参，既可以用作数据成员的类型，也可以用作成员函数形参的类型。</p>
 <p data-tx-id="b9">在下面的示例中，我们改写上面的 <code>Pair</code> 类模板，将其从结构体改为类：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;ios&gt;       // for std::boolalpha
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;ios&gt;       // 用于 std::boolalpha
 #include &lt;iostream&gt;
 
 template &lt;typename T&gt;
@@ -106,8 +106,8 @@ private:
     T m_second{};
 
 public:
-    // When we define a member function inside the class definition,
-    // the template parameter declaration belonging to the class applies
+    // 当在类定义内部定义成员函数时，
+    // 使用所属类的模板形参声明
     Pair(const T&amp; first, const T&amp; second)
         : m_first{ first }
         , m_second{ second }
@@ -117,8 +117,8 @@ public:
     bool isEqual(const Pair&lt;T&gt;&amp; pair);
 };
 
-// When we define a member function outside the class definition,
-// we need to resupply a template parameter declaration
+// 当在类定义外定义成员函数时，
+// 需要再次提供模板参数声明
 template &lt;typename T&gt;
 bool Pair&lt;T&gt;::isEqual(const Pair&lt;T&gt;&amp; pair)
 {
@@ -127,7 +127,7 @@ bool Pair&lt;T&gt;::isEqual(const Pair&lt;T&gt;&amp; pair)
 
 int main()
 {
-    Pair p1{ 5, 6 }; // uses CTAD to infer type Pair&lt;int&gt;
+    Pair p1{ 5, 6 }; // 使用 CTAD 推导出 Pair&lt;int&gt; 类型
     std::cout &lt;&lt; std::boolalpha &lt;&lt; "isEqual(5, 6): " &lt;&lt; p1.isEqual( Pair{5, 6} ) &lt;&lt; '\n';
     std::cout &lt;&lt; std::boolalpha &lt;&lt; "isEqual(5, 7): " &lt;&lt; p1.isEqual( Pair{5, 7} ) &lt;&lt; '\n';
 
@@ -152,7 +152,7 @@ bool Pair&lt;T&gt;::isEqual(const Pair&lt;T&gt;&amp; pair)
 <p data-tx-id="b21">由于 <code>Pair</code> 是 <code>Pair&lt;T&gt;</code> 的注入类名，在 <code>Pair&lt;T&gt;</code> 类模板的作用域内，任何使用 <code>Pair</code> 的地方都会被视为使用了 <code>Pair&lt;T&gt;</code>。因此，虽然我们将构造函数命名为 <code>Pair</code>，编译器会将其视为 <code>Pair&lt;T&gt;</code>。现在名称一致了！</p>
 <p data-tx-id="b22">这意味着，我们也可以像这样定义 <code>isEqual()</code> 成员函数：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt;
-bool Pair&lt;T&gt;::isEqual(const Pair&amp; pair) // note the parameter has type Pair, not Pair&lt;T&gt;
+bool Pair&lt;T&gt;::isEqual(const Pair&amp; pair) // 注意形参类型是 Pair，而不是 Pair&lt;T&gt;
 {
     return m_first == pair.m_first &amp;&amp; m_second == pair.m_second;
 }</code></pre>

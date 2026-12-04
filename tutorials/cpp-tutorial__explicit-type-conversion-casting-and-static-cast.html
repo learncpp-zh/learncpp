@@ -55,14 +55,14 @@
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">10.6 — 显式类型转换（casting）和 static_cast</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1">在 <a href="cpp-tutorial__implicit-type-conversion.html">10.1 -- 隐式类型转换</a> 一课中，我们讨论了编译器如何使用隐式类型转换将值从一种数据类型转换为另一种。当你想将值从一种数据类型进行数值提升到更宽的数据类型时，使用隐式类型转换没有问题。</p>
 <p data-tx-id="b2">许多 C++ 初学者会尝试这样的代码：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d = 10 / 4; // does integer division, initializes d with value 2.0</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d = 10 / 4; // 执行整数除法，将 d 初始化为 2.0</code></pre>
 <p data-tx-id="b3">由于 <code>10</code> 和 <code>4</code> 都是 <code>int</code> 类型，因此执行整数除法，表达式求值为 <code>int</code> 值 <code>2</code>。然后该值经过数值转换变为 <code>double</code> 值 <code>2.0</code>，再用来初始化变量 <code>d</code>。这很可能不是预期结果。</p>
 <p data-tx-id="b4">使用字面量操作数时，将一个或两个整数字面量替换为 double 字面量，就可以改为执行浮点除法：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d = 10.0 / 4.0; // does floating point division, initializes d with value 2.5</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d = 10.0 / 4.0; // 执行浮点除法，将 d 初始化为 2.5</code></pre>
 <p data-tx-id="b5">但如果使用的是变量而不是字面量呢？考虑这种情况：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 10 };
 int y { 4 };
-double d = x / y; // does integer division, initializes d with value 2.0</code></pre>
+double d = x / y; // 执行整数除法，将 d 初始化为 2.0</code></pre>
 <p data-tx-id="b6">由于这里使用了整数除法，变量 <code>d</code> 最终的值将为 <code>2.0</code>。在这种情况下，如何告诉编译器我们想用浮点除法而不是整数除法？字面量后缀不能用于变量。我们需要某种方式将一个（或两个）变量操作数转换为浮点类型，从而使用浮点除法。</p>
 <p data-tx-id="b7">幸运的是，C++ 提供了多种<strong>类型强制转换运算符（type casting operators）</strong>（更常称为 <strong>casts</strong>），程序员可以用它们让编译器执行类型转换。由于 cast 是程序员显式提出的请求，这种类型转换通常称为<strong>显式类型转换（explicit type conversion）</strong>，与编译器自动进行的隐式类型转换相对应。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">类型强制转换</p>
@@ -123,13 +123,13 @@ int main()
     int x { 10 };
     int y { 4 };
 
-    std::cout &lt;&lt; (double)x / y &lt;&lt; '\n'; // C-style cast of x to double
+    std::cout &lt;&lt; (double)x / y &lt;&lt; '\n'; // 将 x 以 C 风格转换为 double
 
     return 0;
 }</code></pre>
 <p data-tx-id="b39">在上面的程序中，我们使用 C 风格转换 告诉编译器将 <code>x</code> 转换为 <code>double</code>。由于 <code>operator/</code> 的左操作数现在求值为浮点值，右操作数也会被转换为浮点值，除法将使用浮点除法，而不是整数除法。</p>
 <p data-tx-id="b40">C++ 还提供另一种称为<strong>函数式转换（function-style cast）</strong>的 C 风格转换，它看起来像函数调用：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; double(x) / y &lt;&lt; '\n'; //  // function-style cast of x to double</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; double(x) / y &lt;&lt; '\n'; //  // 使用函数风格转换将 x 转为 double</code></pre>
 <p data-tx-id="b41">函数式转换 让人稍微更容易看出被转换的是什么（因为它看起来像标准的函数实参）。</p>
 <p data-tx-id="b42">现代 C++ 通常避免使用 C 风格转换，有几个重要原因。</p>
 <p data-tx-id="b43">首先，尽管 C 风格转换 看起来是单一的转换，但实际上它可能根据使用方式执行多种不同的转换，包括 静态转换、const 转换 或 重新解释转换（其中后两者是上面提到应避免使用的）。C 风格转换 无法清晰表明实际将执行哪种转换，这不仅让代码更难理解，也容易导致无意的误用：你以为自己正在进行简单转换，最终却做了危险的操作。这往往导致直到运行时才被发现的错误。</p>
@@ -157,7 +157,7 @@ int main()
 int main()
 {
     char c { 'a' };
-    std::cout &lt;&lt; static_cast&lt;int&gt;(c) &lt;&lt; '\n'; // prints 97 rather than a
+    std::cout &lt;&lt; static_cast&lt;int&gt;(c) &lt;&lt; '\n'; // 打印 97，而不是 a
 
     return 0;
 }</code></pre>
@@ -170,16 +170,16 @@ int main()
     int x { 10 };
     int y { 4 };
 
-    // static cast x to a double so we get floating point division
-    std::cout &lt;&lt; static_cast&lt;double&gt;(x) / y &lt;&lt; '\n'; // prints 2.5
+    // 使用静态转换将 x 转为 double，以执行浮点除法
+    std::cout &lt;&lt; static_cast&lt;double&gt;(x) / y &lt;&lt; '\n'; // 打印 2.5
 
     return 0;
 }</code></pre>
 <p data-tx-id="b61"><code>static_cast&lt;double&gt;(x)</code> 返回一个包含转换后值 <code>10.0</code> 的临时 <code>double</code> 对象。然后该临时对象被用作浮点除法的左操作数。</p>
 <p data-tx-id="b62"><code>static_cast</code> 有两个重要特性。</p>
 <p data-tx-id="b63">第一，<code>static_cast</code> 提供编译时类型检查。如果尝试将值转换为某个类型，而编译器不知道如何执行该转换，就会得到编译错误。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // a C-style string literal can't be converted to an int, so the following is an invalid conversion
-    int x { static_cast&lt;int&gt;("Hello") }; // invalid: will produce compilation error</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // C 风格字符串字面量不能转换为 int，因此下面的转换无效
+    int x { static_cast&lt;int&gt;("Hello") }; // 无效：将导致编译错误</code></pre>
 <p data-tx-id="b64">第二，<code>static_cast</code> 的能力（有意设计得）比 C 风格转换 弱，因为它会阻止某些危险转换（如需要重新解释或丢弃 const 的转换）。</p>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b65">最佳实践（Best practice）</p>
@@ -190,12 +190,12 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b69" id="sec-3" style="clear: both">使用 <code>static_cast</code> 显式进行窄化转换</p>
 <p data-tx-id="b70">执行潜在不安全的隐式类型转换（窄化转换）时，编译器通常会发出警告。例如，请看以下代码片段：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int i { 48 };
-char ch = i; // implicit narrowing conversion</code></pre>
+char ch = i; // 隐式窄化转换</code></pre>
 <p data-tx-id="b71">将 <code>int</code>（2 或 4 字节）转换为 <code>char</code>（1 字节）可能不安全，因为编译器无法判断整数值是否会超出 <code>char</code> 的范围，因此通常会打印警告。如果使用列表初始化，编译器会报错。</p>
 <p data-tx-id="b72">为了解决这个问题，可以使用 静态转换 将整数显式转换为 <code>char</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int i { 48 };
 
-// explicit conversion from int to char, so that a char is assigned to variable ch
+// 从 int 显式转换为 char，以便将 char 赋给变量 ch
 char ch { static_cast&lt;char&gt;(i) };</code></pre>
 <p data-tx-id="b73">这样做时，我们明确告诉编译器该转换是有意的，并由我们承担后果（例如值超出 <code>char</code> 的范围）。由于 静态转换 的输出类型为 <code>char</code>，初始化变量 <code>ch</code> 时不会出现类型不匹配，因此也不会有警告或错误。</p>
 <p data-tx-id="b74">下面是另一个例子，编译器通常会警告将 <code>double</code> 转换为 <code>int</code> 可能导致数据丢失：</p>
@@ -226,8 +226,8 @@ int main()
     int x { 10 };
     int y { 4 };
 
-    // We want to do floating point division, so one of the operands needs to be a floating point type
-    std::cout &lt;&lt; double{x} / y &lt;&lt; '\n'; // okay if int is 32-bit, narrowing if x is 64-bit
+    // 我们希望执行浮点除法，因此至少一个操作数需要是浮点类型
+    std::cout &lt;&lt; double{x} / y &lt;&lt; '\n'; // 如果 int 为 32 位则没问题，如果 x 为 64 位则是窄化转换
 }</code></pre>
 <p data-tx-id="b86">在这个例子中，我们决定将 <code>x</code> 转换为 <code>double</code>，以便执行浮点除法而不是整数除法。在 32 位架构上，这可以正常工作（因为 <code>double</code> 可以表示 32 位 <code>int</code> 中能存储的所有值，因此这不是窄化转换）。但在 64 位架构上并非如此，将 64 位 <code>int</code> 转换为 <code>double</code> 是窄化转换。由于列表初始化禁止窄化转换，该代码在 <code>int</code> 为 64 位的架构上无法编译。</p>
 <ol start="2">

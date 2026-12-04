@@ -64,20 +64,20 @@ public:
 
 int main()
 {
-    std::cout &lt;&lt; Something::s_value; // s_value is public, we can access it directly
+    std::cout &lt;&lt; Something::s_value; // s_value 是 public，可以直接访问
 }</code></pre>
 <p data-tx-id="b2">但如果静态成员变量是 private 的呢？请看下面的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 class Something
 {
-private: // now private
+private: // 现在为私有
     static inline int s_value { 1 };
 };
 
 int main()
 {
-    std::cout &lt;&lt; Something::s_value; // error: s_value is private and can't be accessed directly outside the class
+    std::cout &lt;&lt; Something::s_value; // 错误：s_value 是私有的，不能在类外直接访问
 }</code></pre>
 <p data-tx-id="b3">在这种情况下，我们不能从 <code>main()</code> 直接访问 <code>Something::s_value</code>，因为它是 private 的。通常我们通过 public 成员函数访问 private 成员。虽然可以创建一个普通的 public 成员函数来访问 <code>s_value</code>，但这样就必须实例化一个该类类型的对象才能使用这个函数！</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
@@ -94,7 +94,7 @@ public:
 int main()
 {
     Something s{};
-    std::cout &lt;&lt; s.getValue(); // works, but requires us to instantiate an object to call getValue()
+    std::cout &lt;&lt; s.getValue(); // 能够工作，但需要实例化一个对象才能调用 getValue()
 }</code></pre>
 <p data-tx-id="b4">我们可以做得更好。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b5" id="sec-0" style="clear: both">静态成员函数</p>
@@ -107,7 +107,7 @@ private:
     static inline int s_value { 1 };
 
 public:
-    static int getValue() { return s_value; } // static member function
+    static int getValue() { return s_value; } // 静态成员函数
 };
 
 int main()
@@ -128,10 +128,10 @@ private:
     static inline int s_nextID { 1 };
 
 public:
-     static int getNextID(); // Here's the declaration for a static function
+     static int getNextID(); // 这是静态函数的声明
 };
 
-// Here's the definition of the static function outside of the class.  Note we don't use the static keyword here.
+// 这是类外的静态函数定义。注意这里不使用 static 关键字。
 int IDGenerator::getNextID() { return s_nextID++; } 
 
 int main()
@@ -174,12 +174,12 @@ struct Chars
 
 struct MyClass
 {
-	static inline Chars s_mychars { 'a', 'e', 'i', 'o', 'u' }; // initialize static variable at point of definition
+	static inline Chars s_mychars { 'a', 'e', 'i', 'o', 'u' }; // 在定义处初始化静态变量
 };
 
 int main()
 {
-    std::cout &lt;&lt; MyClass::s_mychars.third; // print i
+    std::cout &lt;&lt; MyClass::s_mychars.third; // 打印 i
 
     return 0;
 }</code></pre>
@@ -200,23 +200,23 @@ class MyClass
 private:
     static Chars generate()
     {
-        Chars c{}; // create an object
-        c.first = 'a'; // fill it with values however you like
+        Chars c{}; // 创建对象
+        c.first = 'a'; // 按需填入各种值
         c.second = 'e';
         c.third = 'i';
         c.fourth = 'o';
         c.fifth = 'u';
         
-        return c; // return the object
+        return c; // 返回对象
     }
 
 public:
-	static inline Chars s_mychars { generate() }; // copy the returned object into s_mychars
+	static inline Chars s_mychars { generate() }; // 将返回的对象复制到 s_mychars
 };
 
 int main()
 {
-    std::cout &lt;&lt; MyClass::s_mychars.third; // print i
+    std::cout &lt;&lt; MyClass::s_mychars.third; // 打印 i
 
     return 0;
 }</code></pre>
@@ -237,7 +237,7 @@ namespace Random
 	{
 		std::random_device rd{};
 
-		// Create seed_seq with high-res clock and 7 random numbers from std::random_device
+		// 使用高精度时钟和 std::random_device 的 7 个随机数创建 seed_seq
 		std::seed_seq ss{
 			static_cast&lt;std::seed_seq::result_type&gt;(std::chrono::steady_clock::now().time_since_epoch().count()),
 				rd(), rd(), rd(), rd(), rd(), rd(), rd() };
@@ -245,9 +245,9 @@ namespace Random
 		return std::mt19937{ ss };
 	}
 
-	inline std::mt19937 mt{ generate() }; // generates a seeded std::mt19937 and copies it into our global object
+	inline std::mt19937 mt{ generate() }; // 生成已设置种子的 std::mt19937，并将其复制到全局对象
 
-	// Generate a random int between [min, max] (inclusive)
+	// 生成 [min, max] 范围内的随机 int，包含两个端点
 	inline int get(int min, int max)
 	{
 		return std::uniform_int_distribution{min, max}(mt);
@@ -256,7 +256,7 @@ namespace Random
 
 int main()
 {
-	// Print a bunch of random numbers
+	// 打印一组随机数
 	for (int count{ 1 }; count &lt;= 10; ++count)
 		std::cout &lt;&lt; Random::get(1, 6) &lt;&lt; '\t';
 
@@ -272,12 +272,12 @@ int main()
 
 class Random
 {
-private: // could be public if we want these to be accessible
+private: // 如果希望它们可访问，也可以设为 public
 	static std::mt19937 generate()
 	{
 		std::random_device rd{};
 
-		// Create seed_seq with high-res clock and 7 random numbers from std::random_device
+		// 使用高精度时钟和 std::random_device 的 7 个随机数创建 seed_seq
 		std::seed_seq ss{
 			static_cast&lt;std::seed_seq::result_type&gt;(std::chrono::steady_clock::now().time_since_epoch().count()),
 				rd(), rd(), rd(), rd(), rd(), rd(), rd() };
@@ -285,10 +285,10 @@ private: // could be public if we want these to be accessible
 		return std::mt19937{ ss };
 	}
 
-	static inline std::mt19937 mt{ generate() }; // generates a seeded std::mt19937 and copies it into our global object
+	static inline std::mt19937 mt{ generate() }; // 生成已设置种子的 std::mt19937，并将其复制到全局对象
 
 public:
-	// Generate a random int between [min, max] (inclusive)
+	// 生成 [min, max] 范围内的随机 int，包含两个端点
 	static int get(int min, int max)
 	{
 		return std::uniform_int_distribution{min, max}(mt);
@@ -297,7 +297,7 @@ public:
 
 int main()
 {
-	// Print a bunch of random numbers
+	// 打印一组随机数
 	for (int count{ 1 }; count &lt;= 10; ++count)
 		std::cout &lt;&lt; Random::get(1, 6) &lt;&lt; '\t';
 

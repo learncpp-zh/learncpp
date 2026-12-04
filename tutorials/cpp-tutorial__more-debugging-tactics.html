@@ -86,7 +86,7 @@ std::cerr &lt;&lt; "main() called\n";
 <p data-tx-id="b10">一种更便于在整个程序中启用或禁用调试的方法，是利用预处理指令（preprocessor directives）让调试语句有条件地编译：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
  
-#define ENABLE_DEBUG // comment out to disable debugging
+#define ENABLE_DEBUG // 注释掉即可禁用调试
 
 int getUserInput()
 {
@@ -116,13 +116,13 @@ std::cerr &lt;&lt; "main() called\n";
 <p data-tx-id="b15">日志文件有几个优点。由于写入日志文件的信息与程序输出分开，可以避免正常输出和调试输出混杂造成的混乱。日志文件也很容易发送给其他人进行诊断：如果使用你的软件的人遇到问题，你可以请对方发送日志文件，它可能有助于提供问题所在的线索。</p>
 <p data-tx-id="b16">C++ 包含一个名为 <code>std::clog</code> 的输出流，供写入日志信息使用。不过，默认情况下 <code>std::clog</code> 写入标准错误流，与 <code>std::cerr</code> 相同。虽然你可以将其重定向到文件，但在这方面，通常最好使用现有的众多第三方日志工具之一。具体使用哪一个由你决定。</p>
 <p data-tx-id="b17">为了说明，我们用 <a href="https://github.com/SergiusTheBest/plog">plog</a> 日志工具展示向日志工具输出内容的方式。Plog 以一组头文件实现，因此很容易在需要的地方包含它，而且它轻量、易用。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;plog/Log.h&gt; // Step 1: include the logger headers
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;plog/Log.h&gt; // 步骤 1：包含日志工具的头文件
 #include &lt;plog/Initializers/RollingFileInitializer.h&gt;
 #include &lt;iostream&gt;
 
 int getUserInput()
 {
-	PLOGD &lt;&lt; "getUserInput() called"; // PLOGD is defined by the plog library
+	PLOGD &lt;&lt; "getUserInput() called"; // PLOGD 由 plog 库定义
 
 	std::cout &lt;&lt; "Enter a number: ";
 	int x{};
@@ -132,9 +132,9 @@ int getUserInput()
 
 int main()
 {
-	plog::init(plog::debug, "Logfile.txt"); // Step 2: initialize the logger
+	plog::init(plog::debug, "Logfile.txt"); // 第 2 步：初始化日志器
 
-	PLOGD &lt;&lt; "main() called"; // Step 3: Output to the log as if you were writing to the console
+	PLOGD &lt;&lt; "main() called"; // 步骤 3：像写入控制台一样输出到日志
 
 	int x{ getUserInput() };
 	std::cout &lt;&lt; "You entered: " &lt;&lt; x &lt;&lt; '\n';
@@ -147,7 +147,7 @@ int main()
 </pre>
 <p data-tx-id="b19">如何包含、初始化和使用日志工具，取决于你选择的具体工具。</p>
 <p data-tx-id="b20">请注意，这种方法也不需要条件编译指令，因为大多数日志工具都提供减少或停止写入日志的方法。这使代码更易读，因为条件编译行会带来大量杂乱内容。使用 plog 时，只需将初始化语句改为以下形式即可暂时禁用日志：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	plog::init(plog::none , "Logfile.txt"); // plog::none eliminates writing of most messages, essentially turning logging off</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">	plog::init(plog::none , "Logfile.txt"); // plog::none 停止写入大部分消息，实际上关闭了日志</code></pre>
 <p data-tx-id="b21">我们在后续课程中不会使用 plog，所以你不必专门学习它。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b22">顺带一提……</p>

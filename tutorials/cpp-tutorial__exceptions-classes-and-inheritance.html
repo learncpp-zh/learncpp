@@ -111,7 +111,7 @@ public:
 	
 	~A()
 	{
-		std::cerr &lt;&lt; "~A\n"; // should not be called
+		std::cerr &lt;&lt; "~A\n"; // 不应被调用
 	}
 };
 
@@ -140,15 +140,15 @@ Oops
 <p data-tx-id="b16">例如，不要这样做：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Foo
 private:
-    int* ptr; // Foo will handle allocation/deallocation</code></pre>
+    int* ptr; // Foo 将处理分配/释放</code></pre>
 <p data-tx-id="b17">而应这样做：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class Foo
 private:
-    std::unique_ptr&lt;int&gt; ptr; // std::unique_ptr will handle allocation/deallocation</code></pre>
+    std::unique_ptr&lt;int&gt; ptr; // std::unique_ptr 将处理分配／释放</code></pre>
 <p data-tx-id="b18">前一种情况中，如果 Foo 的构造函数在 ptr 分配动态内存后失败，Foo 需要负责清理，这可能很有挑战。后一种情况中，如果 Foo 的构造函数在 ptr 分配动态内存后失败，ptr 的析构函数会执行并将内存归还系统。将资源处理委托给符合 RAII 的成员时，Foo 不需要进行任何显式清理！</p>
 <p class="cpp-section cpp-topline" data-tx-id="b19" id="sec-1" style="clear: both">异常类</p>
 <p data-tx-id="b20">使用基本数据类型（如 int）作为异常类型的一个主要问题是它们本身含义模糊。更大的问题是，当 try 代码块中有多个语句或函数调用时，难以区分异常的含义。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Using the IntArray overloaded operator[] above
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 使用上面 IntArray 重载的 operator[]
 
 try
 {
@@ -156,7 +156,7 @@ try
 }
 catch (int value)
 {
-    // What are we catching here?
+    // 这里捕获的是什么？
 }</code></pre>
 <p data-tx-id="b21">在这个例子中，如果捕获了 int 异常，究竟能知道什么？是某个数组索引越界了？operator+ 导致了整数溢出？还是 operator new 因内存不足而失败？遗憾的是，此时没有简单的方法区分。虽然可以抛出 const char* 异常来解决识别出错内容的问题，但仍无法据此区别处理来自不同来源的异常。</p>
 <p data-tx-id="b22">解决这个问题的一种方法是使用异常类。<strong>异常类</strong> 是专门设计用于作为异常抛出的普通类。让我们设计一个简单的异常类，供 IntArray 类使用：</p>
@@ -198,7 +198,7 @@ public:
 class IntArray
 {
 private:
-	int m_data[3]{}; // assume array is length 3 for simplicity
+	int m_data[3]{}; // 为简单起见，假定数组长度为 3
 
 public:
 	IntArray() {}
@@ -221,7 +221,7 @@ int main()
 
 	try
 	{
-		int value{ array[5] }; // out of range subscript
+		int value{ array[5] }; // 下标越界
 	}
 	catch (const ArrayException&amp; exception)
 	{
@@ -313,22 +313,22 @@ int main()
 <p data-tx-id="b39">标准库中的许多类和运算符在失败时会抛出异常类。例如，如果无法分配足够内存，operator new 可以抛出 std::bad_alloc；失败的 dynamic_cast 会抛出 std::bad_cast，等等。截至 C++20，有 28 种不同的可抛出异常类，后续每个语言标准还在添加更多。</p>
 <p data-tx-id="b40">好消息是，所有这些异常类都派生自名为 <strong>std::exception</strong> 的同一个类（定义在 &lt;exception&gt; 头文件中）。std::exception 是一个小型接口类，旨在作为 C++ 标准库抛出的任何异常的基类。</p>
 <p data-tx-id="b41">很多时候，标准库抛出异常时，我们并不关心它是分配失败、转换失败还是其他问题。我们只关心发生了严重错误，程序正在崩溃。借助 std::exception，可以设置一个捕获 std::exception 类型的异常处理程序，从而在同一处同时捕获 std::exception 及其所有派生异常。很简单！</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt; // for std::size_t
-#include &lt;exception&gt; // for std::exception
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt; // 用于 std::size_t
+#include &lt;exception&gt; // 用于 std::exception
 #include &lt;iostream&gt;
 #include &lt;limits&gt;
-#include &lt;string&gt; // for this example
+#include &lt;string&gt; // 用于此示例
 
 int main()
 {
     try
     {
-        // Your code using standard library goes here
-        // We'll trigger one of these exceptions intentionally for the sake of the example
+        // 在此编写使用标准库的代码
+        // 为演示示例，将有意触发其中一个异常
         std::string s;
-        s.resize(std::numeric_limits&lt;std::size_t&gt;::max()); // will trigger a std::length_error or allocation exception
+        s.resize(std::numeric_limits&lt;std::size_t&gt;::max()); // 将触发 std::length_error 或分配异常
     }
-    // This handler will catch std::exception and all the derived exceptions too
+    // 这个处理程序会捕获 std::exception 及其所有派生异常
     catch (const std::exception&amp; exception)
     {
         std::cerr &lt;&lt; "Standard exception: " &lt;&lt; exception.what() &lt;&lt; '\n';
@@ -343,15 +343,15 @@ int main()
 <p data-tx-id="b44">有时我们希望区别处理某种特定类型的异常。此时可以为该类型添加处理程序，让其他所有类型继续落到基类处理程序。考虑：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">try
 {
-     // code using standard library goes here
+     // 在此编写使用标准库的代码
 }
-// This handler will catch std::length_error (and any exceptions derived from it) here
+// 这个处理器会在这里捕获 std::length_error（及其派生异常）
 catch (const std::length_error&amp; exception)
 {
     std::cerr &lt;&lt; "You ran out of memory!" &lt;&lt; '\n';
 }
-// This handler will catch std::exception (and any exception derived from it) that fall
-// through here
+// 此处理程序将捕获 std::exception 及由它派生的所有异常，
+// 只要它们继续传播到了这里。
 catch (const std::exception&amp; exception)
 {
     std::cerr &lt;&lt; "Standard exception: " &lt;&lt; exception.what() &lt;&lt; '\n';
@@ -361,9 +361,9 @@ catch (const std::exception&amp; exception)
 <p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-4" style="clear: both">直接使用标准异常</p>
 <p data-tx-id="b48">没有任何内容直接抛出 std::exception，你也不应这样做。但如果标准库中的其他标准异常类能充分表达你的需求，可以放心抛出它们。所有标准异常的列表可在 <a href="http://en.cppreference.com/w/cpp/error/exception">cppreference</a> 找到。</p>
 <p data-tx-id="b49">std::runtime_error（包含在 stdexcept 头文件中）是常见选择，因为它名称通用，其构造函数接受自定义消息：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;exception&gt; // for std::exception
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;exception&gt; // 用于 std::exception
 #include &lt;iostream&gt;
-#include &lt;stdexcept&gt; // for std::runtime_error
+#include &lt;stdexcept&gt; // 用于 std::runtime_error
 
 int main()
 {
@@ -371,7 +371,7 @@ int main()
 	{
 		throw std::runtime_error("Bad things happened");
 	}
-	// This handler will catch std::exception and all the derived exceptions too
+	// 这个处理程序会捕获 std::exception 及其所有派生异常
 	catch (const std::exception&amp; exception)
 	{
 		std::cerr &lt;&lt; "Standard exception: " &lt;&lt; exception.what() &lt;&lt; '\n';
@@ -384,7 +384,7 @@ int main()
 </pre>
 <p class="cpp-section cpp-topline" data-tx-id="b51" id="sec-5" style="clear: both">从 std::exception 或 std::runtime_error 派生自己的类</p>
 <p data-tx-id="b52">当然，你可以从 std::exception 派生自己的类，并覆写虚成员函数 what() const。下面是与上面相同的程序，但 ArrayException 派生自 std::exception：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;exception&gt; // for std::exception
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;exception&gt; // 用于 std::exception
 #include &lt;iostream&gt;
 #include &lt;string&gt;
 #include &lt;string_view&gt;
@@ -392,7 +392,7 @@ int main()
 class ArrayException : public std::exception
 {
 private:
-	std::string m_error{}; // handle our own string
+	std::string m_error{}; // 自行管理字符串
 
 public:
 	ArrayException(std::string_view error)
@@ -400,14 +400,14 @@ public:
 	{
 	}
 
-	// std::exception::what() returns a const char*, so we must as well
+	// std::exception::what() 返回 const char*，因此我们也必须如此
 	const char* what() const noexcept override { return m_error.c_str(); }
 };
 
 class IntArray
 {
 private:
-	int m_data[3] {}; // assume array is length 3 for simplicity
+	int m_data[3] {}; // 为简单起见，假定数组长度为 3
 
 public:
 	IntArray() {}
@@ -432,7 +432,7 @@ int main()
 	{
 		int value{ array[5] };
 	}
-	catch (const ArrayException&amp; exception) // derived catch blocks go first
+	catch (const ArrayException&amp; exception) // 派生类的 catch 代码块放在前面
 	{
 		std::cerr &lt;&lt; "An array exception occurred (" &lt;&lt; exception.what() &lt;&lt; ")\n";
 	}
@@ -444,29 +444,29 @@ int main()
 <p data-tx-id="b53">注意虚函数 what() 带有 noexcept 说明符，意味着函数承诺自身不抛出异常。因此，我们的覆写版本也应带有 noexcept 说明符。</p>
 <p data-tx-id="b54">由于 std::runtime_error 已具有字符串处理能力，它也是派生异常类常用的基类。std::runtime_error 可以接受 C 风格字符串参数，或 <code>const std::string&amp;</code> 参数。</p>
 <p data-tx-id="b55">下面是改为从 std::runtime_error 派生的相同例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;exception&gt; // for std::exception
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;exception&gt; // 用于 std::exception
 #include &lt;iostream&gt;
-#include &lt;stdexcept&gt; // for std::runtime_error
+#include &lt;stdexcept&gt; // 用于 std::runtime_error
 #include &lt;string&gt;
 
 class ArrayException : public std::runtime_error
 {
 public:
-	// std::runtime_error takes either a null-terminated const char* or a const std::string&amp;.
-	// We will follow their lead and take a const std::string&amp;
+	// std::runtime_error 接受以空字符结尾的 const char* 或 const std::string&amp;。
+	// 遵循同样的做法，接收 const std::string&amp;
 	ArrayException(const std::string&amp; error)
-		: std::runtime_error{ error } // std::runtime_error will handle the string
+		: std::runtime_error{ error } // std::runtime_error 会处理字符串
 	{
 	}
 
 
-        // no need to override what() since we can just use std::runtime_error::what()
+        // 无需覆写 what()，因为可以直接使用 std::runtime_error::what()
 };
 
 class IntArray
 {
 private:
-	int m_data[3]{}; // assume array is length 3 for simplicity
+	int m_data[3]{}; // 为简单起见，假定数组长度为 3
 
 public:
 	IntArray() {}
@@ -491,7 +491,7 @@ int main()
 	{
 		int value{ array[5] };
 	}
-	catch (const ArrayException&amp; exception) // derived catch blocks go first
+	catch (const ArrayException&amp; exception) // 派生类的 catch 代码块放在前面
 	{
 		std::cerr &lt;&lt; "An array exception occurred (" &lt;&lt; exception.what() &lt;&lt; ")\n";
 	}
@@ -522,7 +522,7 @@ class Derived : public Base
 public:
     Derived() {}
 
-    Derived(const Derived&amp;) = delete; // not copyable
+    Derived(const Derived&amp;) = delete; // 不可拷贝
 };
 
 int main()
@@ -531,7 +531,7 @@ int main()
 
     try
     {
-        throw d; // compile error: Derived copy constructor was deleted
+        throw d; // 编译错误：Derived 的拷贝构造函数已被删除
     }
     catch (const Derived&amp; derived)
     {

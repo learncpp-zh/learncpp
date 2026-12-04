@@ -66,7 +66,7 @@ private:
     int m_denominator { 1 };
  
 public:
-    // Default constructor
+    // 默认构造函数
     Fraction(int numerator = 0, int denominator = 1)
         : m_numerator{ numerator }
         , m_denominator{ denominator }
@@ -93,7 +93,7 @@ private:
     int m_denominator { 1 };
  
 public:
-    // Default constructor
+    // 默认构造函数
     Fraction(int numerator = 0, int denominator = 1)
         : m_numerator{ numerator }
         , m_denominator{ denominator }
@@ -101,25 +101,25 @@ public:
         assert(denominator != 0);
     }
  
-    // Possible implementation of implicit copy constructor
+    // 隐式拷贝构造函数的一种可能实现
     Fraction(const Fraction&amp; f)
         : m_numerator{ f.m_numerator }
         , m_denominator{ f.m_denominator }
     {
     }
 
-    // Possible implementation of implicit assignment operator
+    // 隐式赋值运算符的可能实现
     Fraction&amp; operator= (const Fraction&amp; fraction)
     {
-        // self-assignment guard
+        // 自赋值保护
         if (this == &amp;fraction)
             return *this;
  
-        // do the copy
+        // 执行拷贝
         m_numerator = fraction.m_numerator;
         m_denominator = fraction.m_denominator;
  
-        // return the existing object so we can chain this operator
+        // 返回现有对象，以便链式使用此运算符
         return *this;
     }
 
@@ -132,8 +132,8 @@ public:
 <p data-tx-id="b5">请注意，因为这些默认版本在拷贝这个类时工作得很好，所以在这种情况下完全没有必要自己编写这些函数。</p>
 <p data-tx-id="b6">然而，在设计处理动态分配内存的类时，逐成员（浅）拷贝会给我们带来很大的麻烦！这是因为对指针进行浅拷贝仅仅是拷贝了指针保存的地址——它既没有分配任何新内存，也没有拷贝指针所指向的内容！</p>
 <p data-tx-id="b7">让我们看一个这样的例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstring&gt; // for strlen()
-#include &lt;cassert&gt; // for assert()
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstring&gt; // 用于 strlen()
+#include &lt;cassert&gt; // 用于 assert()
 
 class MyString
 {
@@ -144,23 +144,23 @@ private:
 public:
     MyString(const char* source = "" )
     {
-        assert(source); // make sure source isn't a null string
+        assert(source); // 确保 source 不是空指针
 
-        // Find the length of the string
-        // Plus one character for a terminator
+        // 获取字符串长度
+        // 再留一个字符给终止符
         m_length = std::strlen(source) + 1;
         
-        // Allocate a buffer equal to this length
+        // 分配长度相同的缓冲区
         m_data = new char[m_length];
         
-        // Copy the parameter string into our internal buffer
+        // 将形参字符串复制到内部缓冲区
         for (int i{ 0 }; i &lt; m_length; ++i)
             m_data[i] = source[i];
     }
  
-    ~MyString() // destructor
+    ~MyString() // 析构函数
     {
-        // We need to deallocate our string
+        // 需要释放字符串
         delete[] m_data;
     }
  
@@ -181,10 +181,10 @@ int main()
 {
     MyString hello{ "Hello, world!" };
     {
-        MyString copy{ hello }; // use default copy constructor
-    } // copy is a local variable, so it gets destroyed here.  The destructor deletes copy's string, which leaves hello with a dangling pointer
+        MyString copy{ hello }; // 使用默认拷贝构造函数
+    } // copy 是局部变量，在此销毁。析构函数删除 copy 的字符串，使 hello 留下悬垂指针
 
-    std::cout &lt;&lt; hello.getString() &lt;&lt; '\n'; // this will have undefined behavior
+    std::cout &lt;&lt; hello.getString() &lt;&lt; '\n'; // 这会产生未定义行为
 
     return 0;
 }</code></pre>
@@ -192,32 +192,32 @@ int main()
 <p data-tx-id="b12">让我们逐行拆解这个例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    MyString hello{ "Hello, world!" };</code></pre>
 <p data-tx-id="b13">这一行看起来很正常。它调用 MyString 构造函数，分配一些内存，将 hello.m_data 指向它，然后把字符串 “Hello, world!” 拷贝进去。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    MyString copy{ hello }; // use default copy constructor</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    MyString copy{ hello }; // 使用默认拷贝构造函数</code></pre>
 <p data-tx-id="b14">这一行看起来似乎也很无害，但它实际上正是我们问题的根源！当这一行求值时，C++ 会使用默认拷贝构造函数（因为我们没有提供自己的版本）。这个拷贝构造函数会执行浅拷贝，将 copy.m_data 初始化为与 hello.m_data 相同的地址。结果就是，copy.m_data 和 hello.m_data 现在指向了同一块内存！</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">} // copy gets destroyed here</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">} // copy 在这里销毁</code></pre>
 <p data-tx-id="b15">当 copy 离开作用域时，会在 copy 上调用 MyString 的析构函数。析构函数会 delete 掉 copy.m_data 和 hello.m_data 共同指向的那块动态分配内存！结果，通过销毁 copy，我们也（无意中）影响了 hello。随后变量 copy 被销毁，而 hello.m_data 却依然指向那块已被删除（无效）的内存！</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; hello.getString() &lt;&lt; '\n'; // this will have undefined behavior</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    std::cout &lt;&lt; hello.getString() &lt;&lt; '\n'; // 这会产生未定义行为</code></pre>
 <p data-tx-id="b16">现在你就能明白为什么这个程序存在未定义行为。我们删除了 hello 所指向的字符串，而现在却试图打印一块不再被分配的内存中的值。</p>
 <p data-tx-id="b17">这个问题的根源在于拷贝构造函数所做的浅拷贝——在拷贝构造函数或重载赋值运算符中对指针值进行浅拷贝几乎总是在自找麻烦。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-1" style="clear: both">深拷贝（Deep copying）</p>
 <p data-tx-id="b19">解决这个问题的一个办法是对被拷贝的任何非空指针执行深拷贝。<strong>深拷贝（deep copy）</strong>会为副本分配独立的内存，然后再拷贝实际的值，从而使副本位于与源对象完全不同的内存中。这样一来，副本和源对象彼此独立，不会以任何方式相互影响。实现深拷贝需要我们编写自己的拷贝构造函数和重载赋值运算符。</p>
 <p data-tx-id="b20">让我们来演示如何为我们的 MyString 类实现这一点：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// assumes m_data is initialized
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 假定 m_data 已初始化
 void MyString::deepCopy(const MyString&amp; source)
 {
-    // first we need to deallocate any value that this string is holding!
+    // 首先需要释放此字符串当前保存的值！
     delete[] m_data;
 
-    // because m_length is not a pointer, we can shallow copy it
+    // 由于 m_length 不是指针，可以对它进行浅拷贝
     m_length = source.m_length;
 
-    // m_data is a pointer, so we need to deep copy it if it is non-null
+    // m_data 是指针，因此非空时需要对它进行深拷贝
     if (source.m_data)
     {
-        // allocate memory for our copy
+        // 为副本分配内存
         m_data = new char[m_length];
 
-        // do the copy
+        // 执行拷贝
         for (int i{ 0 }; i &lt; m_length; ++i)
             m_data[i] = source.m_data[i];
     }
@@ -225,20 +225,20 @@ void MyString::deepCopy(const MyString&amp; source)
         m_data = nullptr;
 }
 
-// Copy constructor
+// 拷贝构造函数
 MyString::MyString(const MyString&amp; source)
 {
     deepCopy(source);
 }</code></pre>
 <p data-tx-id="b21">正如你所见，这比简单的浅拷贝要复杂得多！首先，我们必须检查并确保 source 确实持有字符串（第 11 行）。如果持有，我们就分配足够的内存来容纳该字符串的副本（第 14 行）。最后，我们必须手动拷贝该字符串（第 17 和 18 行）。</p>
 <p data-tx-id="b22">现在让我们编写重载的赋值运算符。重载赋值运算符稍微棘手一些：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Assignment operator
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 赋值运算符
 MyString&amp; MyString::operator=(const MyString&amp; source)
 {
-    // check for self-assignment
+    // 检查自赋值
     if (this != &amp;source)
     {
-        // now do the deep copy
+        // 现在执行深拷贝
         deepCopy(source);
     }
 

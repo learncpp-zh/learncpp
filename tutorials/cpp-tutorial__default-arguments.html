@@ -54,7 +54,7 @@
     <main class="local-container">
       <article class="local-article"><h1 class="entry-title" data-tx-id="b0" itemprop="headline">11.5 — 默认实参</h1><div class="entry-content" itemprop="articleBody">
 <p data-tx-id="b1"><strong>默认实参（default argument）</strong>是为函数参数提供的默认值。例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int x, int y=10) // 10 is the default argument
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int x, int y=10) // 10 是默认实参
 {
     std::cout &lt;&lt; "x: " &lt;&lt; x &lt;&lt; '\n';
     std::cout &lt;&lt; "y: " &lt;&lt; y &lt;&lt; '\n';
@@ -63,7 +63,7 @@
 <p data-tx-id="b3">请看下面的程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void print(int x, int y=4) // 4 is the default argument
+void print(int x, int y=4) // 4 是默认实参
 {
     std::cout &lt;&lt; "x: " &lt;&lt; x &lt;&lt; '\n';
     std::cout &lt;&lt; "y: " &lt;&lt; y &lt;&lt; '\n';
@@ -71,8 +71,8 @@ void print(int x, int y=4) // 4 is the default argument
 
 int main()
 {
-    print(1, 2); // y will use user-supplied argument 2
-    print(3); // y will use default argument 4, as if we had called print(3, 4)
+    print(1, 2); // y 使用用户提供的实参 2
+    print(3); // y 将使用默认实参 4，就像调用了 print(3, 4)
 
     return 0;
 }</code></pre>
@@ -84,9 +84,9 @@ y: 4
 </pre>
 <p data-tx-id="b5">第一次函数调用中，调用方为两个参数都提供了显式实参，因此使用这些实参值。第二次函数调用中，调用方省略了第二个实参，因此使用默认值 <code>4</code>。</p>
 <p data-tx-id="b6">指定默认实参时必须使用等号，不能使用圆括号初始化或大括号初始化：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int x = 5);   // ok
-void goo(int x ( 5 )); // compile error
-void boo(int x { 5 }); // compile error</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void foo(int x = 5);   // 可以
+void goo(int x ( 5 )); // 编译错误
+void boo(int x { 5 }); // 编译错误</code></pre>
 <p data-tx-id="b7">可能令人意外的是，默认实参由编译器在调用点处理。在上面的例子中，编译器看到 <code>print(3)</code> 时，会将该函数调用改写为 <code>print(3, 4)</code>，使实参数量与参数数量匹配。改写后的函数调用随后照常工作。</p>
 <div class="cpp-note cpp-lightbluebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b8">核心洞见（Key insight）</p>
@@ -112,10 +112,10 @@ void print(int x=10, int y=20, int z=30)
 
 int main()
 {
-    print(1, 2, 3); // all explicit arguments
-    print(1, 2); // rightmost argument defaulted
-    print(1); // two rightmost arguments defaulted
-    print(); // all arguments defaulted
+    print(1, 2, 3); // 所有实参均显式提供
+    print(1, 2); // 最右侧实参使用默认值
+    print(1); // 最右侧的两个实参使用默认值
+    print(); // 所有实参均使用默认值
 
     return 0;
 }</code></pre>
@@ -134,9 +134,9 @@ Values: 10 20 30
 
 int main()
 {
-    print();           // okay: both arguments defaulted
-    print("Macaroni"); // okay: d defaults to 10.0
-    print(20.0);       // error: does not match above function (cannot skip argument for sv)
+    print();           // 正确：两个实参都有默认值
+    print("Macaroni"); // 可以：d 默认为 10.0
+    print(20.0);       // 错误：不匹配上面的函数（不能跳过 sv 的实参）
 
     return 0;
 }</code></pre>
@@ -144,7 +144,7 @@ int main()
 <li data-tx-id="b23">如果给某个参数提供了默认实参，那么其后（右侧）的所有参数也必须提供默认实参。</li>
 </ol>
 <p data-tx-id="b24">以下写法不被允许：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int x=10, int y); // not allowed</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int x=10, int y); // 不允许</code></pre>
 <div class="cpp-note cpp-lightpurplebackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b25">规则</p>
 <p data-tx-id="b26">如果给某个参数提供了默认实参，那么其后（右侧）的所有参数也必须提供默认实参。</p></div>
@@ -155,9 +155,9 @@ int main()
 <p data-tx-id="b29">默认实参一旦声明，就不能在同一翻译单元中再次声明。这意味着对于既有前向声明又有函数定义的函数，默认实参可以在前向声明或函数定义中声明，但不能两处都声明。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void print(int x, int y=4); // forward declaration
+void print(int x, int y=4); // 前向声明
 
-void print(int x, int y=4) // compile error: redefinition of default argument
+void print(int x, int y=4) // 编译错误：重复定义默认实参
 {
     std::cout &lt;&lt; "x: " &lt;&lt; x &lt;&lt; '\n';
     std::cout &lt;&lt; "y: " &lt;&lt; y &lt;&lt; '\n';
@@ -165,11 +165,11 @@ void print(int x, int y=4) // compile error: redefinition of default argument
 <p data-tx-id="b30">此外，默认实参必须先在翻译单元中声明，才能使用：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void print(int x, int y); // forward declaration, no default argument
+void print(int x, int y); // 前向声明，不含默认实参
 
 int main()
 {
-    print(3); // compile error: default argument for y hasn't been defined yet
+    print(3); // 编译错误：尚未定义 y 的默认实参
 
     return 0;    
 }
@@ -222,17 +222,17 @@ void print(char c = ' ')
 
 int main()
 {
-    print("Hello, world"); // resolves to print(std::string_view)
-    print('a');            // resolves to print(char)
-    print();               // resolves to print(char)
+    print("Hello, world"); // 解析为 print(std::string_view)
+    print('a');            // 解析为 print(char)
+    print();               // 解析为 print(char)
 
     return 0;
 }</code></pre>
 <p data-tx-id="b39">对 <code>print()</code> 的函数调用实际调用的是 <code>print(char)</code>，其行为与用户显式调用 <code>print(' ')</code> 相同。</p>
 <p data-tx-id="b40">再看下面这种情况：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int x);                  // signature print(int)
-void print(int x, int y = 10);      // signature print(int, int)
-void print(int x, double y = 20.5); // signature print(int, double) </code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int x);                  // 签名 print(int)
+void print(int x, int y = 10);      // 签名为 print(int, int)
+void print(int x, double y = 20.5); // 签名 print(int, double) </code></pre>
 <p data-tx-id="b41">默认值不属于函数签名，因此这些声明对应的是可以区分的不同重载。</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b42">相关内容</p>
@@ -249,21 +249,21 @@ void foo(double d = 0.0)
 
 int main()
 {
-    foo(); // ambiguous function call
+    foo(); // 函数调用存在歧义
 
     return 0;
 }</code></pre>
 <p data-tx-id="b46">在这个例子中，编译器无法判断 <code>foo()</code> 应解析到 <code>foo(0)</code> 还是 <code>foo(0.0)</code>。</p>
 <p data-tx-id="b47">下面是一个稍微复杂一些的例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int x);                  // signature print(int)
-void print(int x, int y = 10);      // signature print(int, int)
-void print(int x, double y = 20.5); // signature print(int, double) 
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void print(int x);                  // 签名 print(int)
+void print(int x, int y = 10);      // 签名为 print(int, int)
+void print(int x, double y = 20.5); // 签名 print(int, double) 
 
 int main()
 {
-    print(1, 2);   // will resolve to print(int, int)
-    print(1, 2.5); // will resolve to print(int, double) 
-    print(1);      // ambiguous function call
+    print(1, 2);   // 将解析为 print(int, int)
+    print(1, 2.5); // 将解析为 print(int, double) 
+    print(1);      // 函数调用存在歧义
 
     return 0;
 }</code></pre>

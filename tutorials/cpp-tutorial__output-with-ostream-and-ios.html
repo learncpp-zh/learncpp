@@ -60,51 +60,51 @@
 <p data-tx-id="b5"><strong>格式化</strong></p>
 <p data-tx-id="b6">更改格式选项有两种方式：标志和操纵器（manipulator）。可以将<strong>标志（flag）</strong>看作能打开或关闭的布尔变量。<strong>操纵器（manipulator）</strong>是放入流中、影响输入输出方式的对象。</p>
 <p data-tx-id="b7">要打开标志，可以使用 <strong>setf()</strong> 函数，并将相应标志作为参数。例如，默认情况下，C++ 不会在正数前打印 + 号。但我们可以通过 std::ios::showpos 标志改变这一行为：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.setf(std::ios::showpos); // turn on the std::ios::showpos flag
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.setf(std::ios::showpos); // 开启 std::ios::showpos 标志
 std::cout &lt;&lt; 27 &lt;&lt; '\n';</code></pre>
 <p data-tx-id="b8">输出结果如下：</p>
 <pre>+27
 </pre>
 <p data-tx-id="b9">可以使用按位或（|）运算符一次打开多个 ios 标志：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.setf(std::ios::showpos | std::ios::uppercase); // turn on the std::ios::showpos and std::ios::uppercase flag
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.setf(std::ios::showpos | std::ios::uppercase); // 开启 std::ios::showpos 和 std::ios::uppercase 标志
 std::cout &lt;&lt; 1234567.89f &lt;&lt; '\n';</code></pre>
 <p data-tx-id="b10">输出：</p>
 <pre>+1.23457E+06
 </pre>
 <p data-tx-id="b11">要关闭标志，可以使用 <strong>unsetf()</strong> 函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.setf(std::ios::showpos); // turn on the std::ios::showpos flag
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.setf(std::ios::showpos); // 开启 std::ios::showpos 标志
 std::cout &lt;&lt; 27 &lt;&lt; '\n';
-std::cout.unsetf(std::ios::showpos); // turn off the std::ios::showpos flag
+std::cout.unsetf(std::ios::showpos); // 关闭 std::ios::showpos 标志
 std::cout &lt;&lt; 28 &lt;&lt; '\n';</code></pre>
 <p data-tx-id="b12">输出结果如下：</p>
 <pre>+27
 28
 </pre>
 <p data-tx-id="b13">使用 setf() 时还有一个值得一提的细节。许多标志属于某个组，称为格式组。<strong>格式组（format group）</strong>是一组执行类似格式选项的标志（有时这些选项互斥）。例如，名为“basefield”的格式组包含“oct”、“dec”和“hex”标志，用于控制整数值的进制。默认情况下，“dec”标志处于开启状态。因此，如果这样做：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.setf(std::ios::hex); // try to turn on hex output
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.setf(std::ios::hex); // 尝试开启十六进制输出
 std::cout &lt;&lt; 27 &lt;&lt; '\n';</code></pre>
 <p data-tx-id="b14">得到以下输出：</p>
 <pre>27
 </pre>
 <p data-tx-id="b15">没有成功！原因是 setf() 只会打开标志，它不够智能，无法关闭互斥的标志。因此，当我们打开 std::hex 时，std::ios::dec 仍然开启，而 std::ios::dec 显然具有优先级。有两种方法可以解决这个问题。</p>
 <p data-tx-id="b16">第一种方法是关闭 std::ios::dec，使只有 std::hex 被设置：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.unsetf(std::ios::dec); // turn off decimal output
-std::cout.setf(std::ios::hex); // turn on hexadecimal output
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.unsetf(std::ios::dec); // 关闭十进制输出
+std::cout.setf(std::ios::hex); // 启用十六进制输出
 std::cout &lt;&lt; 27 &lt;&lt; '\n';</code></pre>
 <p data-tx-id="b17">现在得到预期的输出：</p>
 <pre>1b
 </pre>
 <p data-tx-id="b18">第二种方法是使用另一种接受两个参数的 setf()：第一个参数是要设置的标志，第二个参数是它所属的格式组。使用这种形式的 setf() 时，属于该组的所有标志都会被关闭，只有传入的标志会被打开。例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Turn on std::ios::hex as the only std::ios::basefield flag
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 仅开启 std::ios::basefield 组中的 std::ios::hex 标志
 std::cout.setf(std::ios::hex, std::ios::basefield);
 std::cout &lt;&lt; 27 &lt;&lt; '\n';</code></pre>
 <p data-tx-id="b19">这也会产生预期的输出：</p>
 <pre>1b
 </pre>
 <p data-tx-id="b20">使用 setf() 和 unsetf() 往往比较繁琐，因此 C++ 提供了更改格式选项的第二种方式：操纵器。操纵器 的好处是它足够智能，能够打开和关闭适当的标志。下面是使用一些 操纵器 更改进制的例子：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; std::hex &lt;&lt; 27 &lt;&lt; '\n'; // print 27 in hex
-std::cout &lt;&lt; 28 &lt;&lt; '\n'; // we're still in hex
-std::cout &lt;&lt; std::dec &lt;&lt; 29 &lt;&lt; '\n'; // back to decimal</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; std::hex &lt;&lt; 27 &lt;&lt; '\n'; // 以十六进制打印 27
+std::cout &lt;&lt; 28 &lt;&lt; '\n'; // 仍然使用十六进制
+std::cout &lt;&lt; std::dec &lt;&lt; 29 &lt;&lt; '\n'; // 恢复十进制</code></pre>
 <p data-tx-id="b21">该程序产生以下输出：</p>
 <pre>1b
 1c
@@ -595,11 +595,11 @@ std::cout &lt;&lt; std::setprecision(7) &lt;&lt; 123.456 &lt;&lt; '\n';</code></
 </tr>
 </tbody></table></div>
 <p data-tx-id="b224">要使用这些格式化工具，首先必须设置字段宽度。可以通过 width(int) 成员函数或 setw() 操纵器 来设置。注意，默认是右对齐。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; -12345 &lt;&lt; '\n'; // print default value with no field width
-std::cout &lt;&lt; std::setw(10) &lt;&lt; -12345 &lt;&lt; '\n'; // print default with field width
-std::cout &lt;&lt; std::setw(10) &lt;&lt; std::left &lt;&lt; -12345 &lt;&lt; '\n'; // print left justified
-std::cout &lt;&lt; std::setw(10) &lt;&lt; std::right &lt;&lt; -12345 &lt;&lt; '\n'; // print right justified
-std::cout &lt;&lt; std::setw(10) &lt;&lt; std::internal &lt;&lt; -12345 &lt;&lt; '\n'; // print internally justified</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; -12345 &lt;&lt; '\n'; // 不设置字段宽度，打印默认值
+std::cout &lt;&lt; std::setw(10) &lt;&lt; -12345 &lt;&lt; '\n'; // 使用默认格式和指定字段宽度打印
+std::cout &lt;&lt; std::setw(10) &lt;&lt; std::left &lt;&lt; -12345 &lt;&lt; '\n'; // 左对齐打印
+std::cout &lt;&lt; std::setw(10) &lt;&lt; std::right &lt;&lt; -12345 &lt;&lt; '\n'; // 右对齐打印
+std::cout &lt;&lt; std::setw(10) &lt;&lt; std::internal &lt;&lt; -12345 &lt;&lt; '\n'; // 按内部对齐方式打印</code></pre>
 <p data-tx-id="b225">产生的结果：</p>
 <pre>-12345
     -12345
@@ -610,11 +610,11 @@ std::cout &lt;&lt; std::setw(10) &lt;&lt; std::internal &lt;&lt; -12345 &lt;&lt;
 <p data-tx-id="b226">需要注意，setw() 和 width() 只影响下一条输出语句。它们不像某些其他标志或 操纵器 那样持续生效。</p>
 <p data-tx-id="b227">现在设置一个填充字符，再运行同样的例子：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout.fill('*');
-std::cout &lt;&lt; -12345 &lt;&lt; '\n'; // print default value with no field width
-std::cout &lt;&lt; std::setw(10) &lt;&lt; -12345 &lt;&lt; '\n'; // print default with field width
-std::cout &lt;&lt; std::setw(10) &lt;&lt; std::left &lt;&lt; -12345 &lt;&lt; '\n'; // print left justified
-std::cout &lt;&lt; std::setw(10) &lt;&lt; std::right &lt;&lt; -12345 &lt;&lt; '\n'; // print right justified
-std::cout &lt;&lt; std::setw(10) &lt;&lt; std::internal &lt;&lt; -12345 &lt;&lt; '\n'; // print internally justified</code></pre>
+std::cout &lt;&lt; -12345 &lt;&lt; '\n'; // 不设置字段宽度，打印默认值
+std::cout &lt;&lt; std::setw(10) &lt;&lt; -12345 &lt;&lt; '\n'; // 使用默认格式和指定字段宽度打印
+std::cout &lt;&lt; std::setw(10) &lt;&lt; std::left &lt;&lt; -12345 &lt;&lt; '\n'; // 左对齐打印
+std::cout &lt;&lt; std::setw(10) &lt;&lt; std::right &lt;&lt; -12345 &lt;&lt; '\n'; // 右对齐打印
+std::cout &lt;&lt; std::setw(10) &lt;&lt; std::internal &lt;&lt; -12345 &lt;&lt; '\n'; // 按内部对齐方式打印</code></pre>
 <p data-tx-id="b228">产生以下输出：</p>
 <pre>-12345
 ****-12345

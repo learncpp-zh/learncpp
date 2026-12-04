@@ -73,8 +73,8 @@ int main()
     Color color { red };
     Fruit fruit { banana };
 
-    if (color == fruit) // The compiler will compare color and fruit as integers
-        std::cout &lt;&lt; "color and fruit are equal\n"; // and find they are equal!
+    if (color == fruit) // 编译器会将 color 和 fruit 作为整数比较
+        std::cout &lt;&lt; "color and fruit are equal\n"; // 并发现它们相等！
     else
         std::cout &lt;&lt; "color and fruit are not equal\n";
 
@@ -93,22 +93,22 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 int main()
 {
-    enum class Color // "enum class" defines this as a scoped enumeration rather than an unscoped enumeration
+    enum class Color // "enum class" 将其定义为有作用域枚举，而非无作用域枚举
     {
-        red, // red is considered part of Color's scope region
+        red, // red 被视为 Color 作用域区域的一部分
         blue,
     };
 
     enum class Fruit
     {
-        banana, // banana is considered part of Fruit's scope region
+        banana, // banana 被视为 Fruit 作用域的一部分
         apple,
     };
 
-    Color color { Color::red }; // note: red is not directly accessible, we have to use Color::red
-    Fruit fruit { Fruit::banana }; // note: banana is not directly accessible, we have to use Fruit::banana
+    Color color { Color::red }; // 注意：red 不能直接访问，必须使用 Color::red
+    Fruit fruit { Fruit::banana }; // 注意：不能直接访问 banana，必须使用 Fruit::banana
 	
-    if (color == fruit) // compile error: the compiler doesn't know how to compare different types Color and Fruit
+    if (color == fruit) // 编译错误：编译器不知道如何比较 Color 和 Fruit 这两种不同类型
         std::cout &lt;&lt; "color and fruit are equal\n";
     else
         std::cout &lt;&lt; "color and fruit are not equal\n";
@@ -127,16 +127,16 @@ int main()
 
 int main()
 {
-    enum class Color // "enum class" defines this as a scoped enum rather than an unscoped enum
+    enum class Color // "enum class" 将其定义为有作用域枚举，而非无作用域枚举
     {
-        red, // red is considered part of Color's scope region
+        red, // red 被视为 Color 作用域区域的一部分
         blue,
     };
 
-    std::cout &lt;&lt; red &lt;&lt; '\n';        // compile error: red not defined in this scope region
-    std::cout &lt;&lt; Color::red &lt;&lt; '\n'; // compile error: std::cout doesn't know how to print this (will not implicitly convert to int)
+    std::cout &lt;&lt; red &lt;&lt; '\n';        // 编译错误：red 未在此作用域区域中定义
+    std::cout &lt;&lt; Color::red &lt;&lt; '\n'; // 编译错误：std::cout 不知道如何打印它（不会隐式转换为 int）
 
-    Color color { Color::blue }; // okay
+    Color color { Color::blue }; // 正确
 
     return 0;
 }</code></pre>
@@ -155,7 +155,7 @@ int main()
 
     Color shirt { Color::red };
 
-    if (shirt == Color::red) // this Color to Color comparison is okay
+    if (shirt == Color::red) // 这种 Color 与 Color 的比较是允许的
         std::cout &lt;&lt; "The shirt is red!\n";
     else if (shirt == Color::blue)
         std::cout &lt;&lt; "The shirt is blue!\n";
@@ -164,7 +164,7 @@ int main()
 }</code></pre>
 <p data-tx-id="b21">偶尔也会有需要将有作用域枚举项当作整数值使用的情况。在这些情况下，你可以使用 <code>static_cast</code> 将有作用域枚举项显式转换为整数。在 C++23 中，更好的选择是使用 <code>std::to_underlying()</code>（定义在 &lt;utility&gt; 头文件中），它可以将枚举项转换为该枚举底层类型的值。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;utility&gt; // for std::to_underlying() (C++23)
+#include &lt;utility&gt; // 用于 std::to_underlying()，C++23
 
 int main()
 {
@@ -176,9 +176,9 @@ int main()
 
     Color color { Color::blue };
 
-    std::cout &lt;&lt; color &lt;&lt; '\n'; // won't work, because there's no implicit conversion to int
-    std::cout &lt;&lt; static_cast&lt;int&gt;(color) &lt;&lt; '\n';   // explicit conversion to int, will print 1
-    std::cout &lt;&lt; std::to_underlying(color) &lt;&lt; '\n'; // convert to underlying type, will print 1 (C++23)
+    std::cout &lt;&lt; color &lt;&lt; '\n'; // 不能工作，因为没有到 int 的隐式转换
+    std::cout &lt;&lt; static_cast&lt;int&gt;(color) &lt;&lt; '\n';   // 显式转换为 int，将打印 1
+    std::cout &lt;&lt; std::to_underlying(color) &lt;&lt; '\n'; // 转换为底层类型，将打印 1（C++23）
 
     return 0;
 }</code></pre>
@@ -189,24 +189,24 @@ int main()
 {
     enum class Pet
     {
-        cat, // assigned 0
-        dog, // assigned 1
-        pig, // assigned 2
-        whale, // assigned 3
+        cat, // 赋值为 0
+        dog, // 赋值为 1
+        pig, // 赋值为 2
+        whale, // 赋值为 3
     };
 
     std::cout &lt;&lt; "Enter a pet (0=cat, 1=dog, 2=pig, 3=whale): ";
 
     int input{};
-    std::cin &gt;&gt; input; // input an integer
+    std::cin &gt;&gt; input; // 输入一个整数
 
-    Pet pet{ static_cast&lt;Pet&gt;(input) }; // static_cast our integer to a Pet
+    Pet pet{ static_cast&lt;Pet&gt;(input) }; // 使用 static_cast 将整数转换为 Pet
 
     return 0;
 }</code></pre>
 <p data-tx-id="b23">自 C++17 起，你可以直接使用整数值对有作用域枚举进行列表初始化，而无需使用 static_cast（而且与无作用域枚举不同，你不需要显式指定基类型）：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">   // using enum class Pet from prior example
-   Pet pet { 1 }; // okay</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">   // 使用前例中的枚举类 Pet
+   Pet pet { 1 }; // 正确</code></pre>
 <div class="cpp-note cpp-lightgreenbackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b24">最佳实践（Best practice）</p>
 <p data-tx-id="b25">除非有充分的理由，否则请优先使用有作用域枚举，而非无作用域枚举。</p></div>
@@ -215,7 +215,7 @@ int main()
 <p data-tx-id="b28">有作用域枚举很好用，但缺少到整数的隐式转换有时会带来不便。如果我们需要频繁将有作用域枚举转换为整数（例如想把有作用域枚举项用作数组下标），每次转换都不得不写 static_cast 会让代码变得非常杂乱。</p>
 <p data-tx-id="b29">如果你需要更方便地将有作用域枚举项转换为整数，一个实用的技巧是重载一元 <code>operator+</code> 来执行这种转换：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;type_traits&gt; // for std::underlying_type_t
+#include &lt;type_traits&gt; // 用于 std::underlying_type_t
 
 enum class Animals
 {
@@ -229,9 +229,9 @@ enum class Animals
     maxAnimals,
 };
 
-// Overload the unary + operator to convert an enum to the underlying type
-// adapted from https://stackoverflow.com/a/42198760, thanks to Pixelchemist for the idea
-// In C++23, you can #include &lt;utility&gt; and return std::to_underlying(a) instead
+// 重载一元 + 运算符，将枚举转换为底层类型
+// 改编自 https://stackoverflow.com/a/42198760，感谢 Pixelchemist 的思路
+// 在 C++23 中，可以 #include &lt;utility&gt;，改为返回 std::to_underlying(a)
 template &lt;typename T&gt;
 constexpr auto operator+(T a) noexcept
 {
@@ -240,7 +240,7 @@ constexpr auto operator+(T a) noexcept
 
 int main()
 {
-    std::cout &lt;&lt; +Animals::elephant &lt;&lt; '\n'; // convert Animals::elephant to an integer using unary operator+
+    std::cout &lt;&lt; +Animals::elephant &lt;&lt; '\n'; // 使用一元 operator+ 将 Animals::elephant 转换为整数
 
     return 0;
 }</code></pre>
@@ -263,12 +263,12 @@ enum class Color
 
 constexpr std::string_view getColor(Color color)
 {
-    using enum Color; // bring all Color enumerators into current scope (C++20)
-    // We can now access the enumerators of Color without using a Color:: prefix
+    using enum Color; // 将 Color 的所有枚举项引入当前作用域，C++20
+    // 现在可以不使用 Color:: 前缀就访问 Color 的枚举项
 
     switch (color)
     {
-    case black: return "black"; // note: black instead of Color::black
+    case black: return "black"; // 注意：使用 black 而非 Color::black
     case red:   return "red";
     case blue:  return "blue";
     default:    return "???";
@@ -295,7 +295,7 @@ A chicken has 2 legs.
 <div class="wpsolution" id="cpp_solution_id_0" style="display:none">
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string_view&gt; // C++17
-//#include &lt;string&gt; // for C++14
+//#include &lt;string&gt; // 用于 C++14
 
 enum class Animal
 {
@@ -310,7 +310,7 @@ enum class Animal
 constexpr std::string_view getAnimalName(Animal animal) // C++17
 // const std::string getAnimalName(Animal animal) // C++14
 {
-    // If C++20 capable, could use `using enum Animal` here to reduce Animal prefix redundancy
+    // 支持 C++20 时，可在这里使用 `using enum Animal` 减少 Animal 前缀的重复
     switch (animal)
     {
         case Animal::chicken:
@@ -335,7 +335,7 @@ void printNumberOfLegs(Animal animal)
 {
     std::cout &lt;&lt; "A " &lt;&lt; getAnimalName(animal) &lt;&lt; " has ";
 
-    // If C++20 capable, could use `using enum Animal` here to reduce Animal prefix redundancy
+    // 支持 C++20 时，可在这里使用 `using enum Animal` 减少 Animal 前缀的重复
     switch (animal)
     {
         case Animal::chicken:

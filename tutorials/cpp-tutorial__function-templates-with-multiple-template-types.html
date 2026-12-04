@@ -64,8 +64,8 @@ T max(T x, T y)
 
 int main()
 {
-    std::cout &lt;&lt; max(1, 2) &lt;&lt; '\n';   // will instantiate max(int, int)
-    std::cout &lt;&lt; max(1.5, 2.5) &lt;&lt; '\n'; // will instantiate max(double, double)
+    std::cout &lt;&lt; max(1, 2) &lt;&lt; '\n';   // 将实例化 max(int, int)
+    std::cout &lt;&lt; max(1.5, 2.5) &lt;&lt; '\n'; // 将实例化 max(double, double)
 
     return 0;
 }</code></pre>
@@ -80,7 +80,7 @@ T max(T x, T y)
 
 int main()
 {
-    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n';  // compile error
+    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n';  // 编译错误
 
     return 0;
 }</code></pre>
@@ -111,7 +111,7 @@ T max(T x, T y)
 
 int main()
 {
-    std::cout &lt;&lt; max(static_cast&lt;double&gt;(2), 3.5) &lt;&lt; '\n'; // convert our int to a double so we can call max(double, double)
+    std::cout &lt;&lt; max(static_cast&lt;double&gt;(2), 3.5) &lt;&lt; '\n'; // 将 int 转换为 double，以调用 max(double, double)
 
     return 0;
 }</code></pre>
@@ -128,7 +128,7 @@ double max(double x, double y)
 
 int main()
 {
-    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n'; // the int argument will be converted to a double
+    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n'; // int 实参将被转换为 double
 
     return 0;
 }</code></pre>
@@ -143,7 +143,7 @@ T max(T x, T y)
 
 int main()
 {
-    // we've explicitly specified type double, so the compiler won't use template argument deduction
+    // 已显式指定 double 类型，因此编译器不会使用模板实参推导
     std::cout &lt;&lt; max&lt;double&gt;(2, 3.5) &lt;&lt; '\n';
 
     return 0;
@@ -155,15 +155,15 @@ int main()
 <p data-tx-id="b21">解决这个问题的最佳方法是重写函数模板，使参数能够解析为不同类型。我们不再使用一个类型模板参数 <code>T</code>，而是使用两个（<code>T</code> 和 <code>U</code>）：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-template &lt;typename T, typename U&gt; // We're using two template type parameters named T and U
-T max(T x, U y) // x can resolve to type T, and y can resolve to type U
+template &lt;typename T, typename U&gt; // 我们使用两个名为 T 和 U 的模板类型形参
+T max(T x, U y) // x 可以解析为类型 T，y 可以解析为类型 U
 {
-    return (x &lt; y) ? y : x; // uh oh, we have a narrowing conversion problem here
+    return (x &lt; y) ? y : x; // 糟糕，这里存在窄化转换问题
 }
 
 int main()
 {
-    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n'; // resolves to max&lt;int, double&gt;
+    std::cout &lt;&lt; max(2, 3.5) &lt;&lt; '\n'; // 解析为 max&lt;int, double&gt;
 
     return 0;
 }</code></pre>
@@ -182,7 +182,7 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 template &lt;typename T, typename U&gt;
-auto max(T x, U y) // ask compiler can figure out what the relevant return type is
+auto max(T x, U y) // 让编译器推导相应的返回类型
 {
     return (x &lt; y) ? y : x;
 }
@@ -198,10 +198,10 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b32">进阶阅读</p>
 <p data-tx-id="b33">如果需要可以进行前向声明的函数，就必须显式指定返回类型。由于返回类型需要是 <code>T</code> 和 <code>U</code> 的公共类型，可以使用 <code>std::common_type_t</code>（在第 <a href="cpp-tutorial__arithmetic-conversions.html">10.5 课——算术转换</a> 中讨论）获取 <code>T</code> 和 <code>U</code> 的公共类型，作为显式返回类型：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;type_traits&gt; // for std::common_type_t
+#include &lt;type_traits&gt; // 用于 std::common_type_t
 
 template &lt;typename T, typename U&gt;
-auto max(T x, U y) -&gt; std::common_type_t&lt;T, U&gt;; // returns the common type of T and U
+auto max(T x, U y) -&gt; std::common_type_t&lt;T, U&gt;; // 返回 T 和 U 的公共类型
 
 int main()
 {
@@ -233,7 +233,7 @@ auto max(T x, U y)
 <p data-tx-id="b39">当希望每个类型模板参数都是独立类型时，推荐这种形式，因为省略模板参数声明行会让代码更简洁、易读。</p>
 <p data-tx-id="b40">如果希望多个 auto 参数具有相同类型，就没有简单的简写函数模板语法可用。也就是说，下面这种函数模板无法方便地改写为简写形式：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename T&gt;
-T max(T x, T y) // two parameters of the same type
+T max(T x, T y) // 两个相同类型的形参
 {
     return (x &lt; y) ? y : x;
 }</code></pre>
@@ -244,23 +244,23 @@ T max(T x, T y) // two parameters of the same type
 <p data-tx-id="b44">与函数可以重载一样，函数模板也可以重载。这些重载的模板类型数量和（或）函数参数的数量或类型可以不同：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-// Add two values with matching types
+// 将两个类型相同的值相加
 template &lt;typename T&gt;
 auto add(T x, T y)
 {
     return x + y;
 }
 
-// Add two values with non-matching types
-// As of C++20 we could also use auto add(auto x, auto y)
+// 将两个类型不匹配的值相加
+// 从 C++20 起，也可以使用 auto add(auto x, auto y)
 template &lt;typename T, typename U&gt;
 auto add(T x, U y)
 {
     return x + y;
 }
 
-// Add three values with any type
-// As of C++20 we could also use auto add(auto x, auto y, auto z)
+// 将三个任意类型的值相加
+// 从 C++20 起，也可以使用 auto add(auto x, auto y, auto z)
 template &lt;typename T, typename U, typename V&gt;
 auto add(T x, U y, V z)
 {
@@ -269,9 +269,9 @@ auto add(T x, U y, V z)
 
 int main()
 {
-    std::cout &lt;&lt; add(1.2, 3.4) &lt;&lt; '\n'; // instantiates and calls add&lt;double&gt;()
-    std::cout &lt;&lt; add(5.6, 7) &lt;&lt; '\n';   // instantiates and calls add&lt;double, int&gt;()
-    std::cout &lt;&lt; add(8, 9, 10) &lt;&lt; '\n'; // instantiates and calls add&lt;int, int, int&gt;()
+    std::cout &lt;&lt; add(1.2, 3.4) &lt;&lt; '\n'; // 实例化并调用 add&lt;double&gt;()
+    std::cout &lt;&lt; add(5.6, 7) &lt;&lt; '\n';   // 实例化并调用 add&lt;double, int&gt;()
+    std::cout &lt;&lt; add(8, 9, 10) &lt;&lt; '\n'; // 实例化并调用 add&lt;int, int, int&gt;()
 
     return 0;
 }</code></pre>

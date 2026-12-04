@@ -63,32 +63,32 @@
 <p data-tx-id="b6"><strong>省略号示例</strong></p>
 <p data-tx-id="b7">学习省略号最好的方法就是通过示例。让我们编写一个使用省略号的简单程序。假设我们要编写一个计算一组整数平均值的函数，可以这样实现：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;cstdarg&gt; // needed to use ellipsis
+#include &lt;cstdarg&gt; // 使用省略号所需
 
-// The ellipsis must be the last parameter
-// count is how many additional arguments we're passing
+// 省略号必须是最后一个形参
+// count 是我们传入的额外实参数量
 double findAverage(int count, ...)
 {
     int sum{ 0 };
 
-    // We access the ellipsis through a va_list, so let's declare one
+    // 通过 va_list 访问省略号实参，因此先声明一个
     std::va_list list;
 
-    // We initialize the va_list using va_start.  The first argument is
-    // the list to initialize.  The second argument is the last non-ellipsis
-    // parameter.
+    // 使用 va_start 初始化 va_list。第一个实参是
+    // 要初始化的列表。第二个实参是最后一个非省略号
+    // 形参。
     va_start(list, count);
 
-    // Loop through all the ellipsis values
+    // 遍历省略号传入的所有值
     for (int arg{ 0 }; arg &lt; count; ++arg)
     {
-         // We use va_arg to get values out of our ellipsis
-         // The first argument is the va_list we're using
-         // The second argument is the type of the value
+         // 使用 va_arg 获取省略号中的值
+         // 第一个实参是所使用的 va_list
+         // 第二个实参是该值的类型
          sum += va_arg(list, int);
     }
 
-    // Cleanup the va_list when we're done.
+    // 完成后清理 va_list。
     va_end(list);
 
     return static_cast&lt;double&gt;(sum) / count;
@@ -149,32 +149,32 @@ int main()
 <p data-tx-id="b39"><strong>方法 2：使用哨兵值（sentinel value）</strong></p>
 <p data-tx-id="b40">方法 2 是使用哨兵值。<strong>哨兵（sentinel）</strong>是一个特殊值，用于在循环中遇到它时终止循环。例如，在字符串中，空终止符（null terminator）就被用作表示字符串结束的哨兵值。对于省略号，哨兵通常作为最后一个参数传入。下面是改写后的 findAverage() 示例，使用 -1 作为哨兵值：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;cstdarg&gt; // needed to use ellipsis
+#include &lt;cstdarg&gt; // 使用省略号所需
 
-// The ellipsis must be the last parameter
+// 省略号必须是最后一个形参
 double findAverage(int first, ...)
 {
-	// We have to deal with the first number specially
+	// 需要单独处理第一个数
 	int sum{ first };
 
-	// We access the ellipsis through a va_list, so let's declare one
+	// 通过 va_list 访问省略号实参，因此先声明一个
 	std::va_list list;
 
-	// We initialize the va_list using va_start.  The first argument is
-	// the list to initialize.  The second argument is the last non-ellipsis
-	// parameter.
+	// 使用 va_start 初始化 va_list。第一个实参是
+	// 要初始化的列表。第二个实参是最后一个非省略号
+	// 形参。
 	va_start(list, first);
 
 	int count{ 1 };
-	// Loop indefinitely
+	// 无限循环
 	while (true)
 	{
-		// We use va_arg to get values out of our ellipsis
-		// The first argument is the va_list we're using
-		// The second argument is the type of the value
+		// 使用 va_arg 获取省略号中的值
+		// 第一个实参是所使用的 va_list
+		// 第二个实参是该值的类型
 		int arg{ va_arg(list, int) };
 
-		// If this parameter is our sentinel value, stop looping
+		// 如果这个参数是哨兵值，就停止循环
 		if (arg == -1)
 			break;
 
@@ -182,7 +182,7 @@ double findAverage(int first, ...)
 		++count;
 	}
 
-	// Cleanup the va_list when we're done.
+	// 完成后清理 va_list。
 	va_end(list);
 
 	return static_cast&lt;double&gt;(sum) / count;
@@ -203,19 +203,19 @@ int main()
 <p data-tx-id="b46">方法 3 涉及传入一个“解码字符串”，告诉程序如何解释这些参数。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string_view&gt;
-#include &lt;cstdarg&gt; // needed to use ellipsis
+#include &lt;cstdarg&gt; // 使用省略号所需
 
-// The ellipsis must be the last parameter
+// 省略号必须是最后一个形参
 double findAverage(std::string_view decoder, ...)
 {
 	double sum{ 0 };
 
-	// We access the ellipsis through a va_list, so let's declare one
+	// 通过 va_list 访问省略号实参，因此先声明一个
 	std::va_list list;
 
-	// We initialize the va_list using va_start.  The first argument is
-	// the list to initialize.  The second argument is the last non-ellipsis
-	// parameter.
+	// 使用 va_start 初始化 va_list。第一个实参是
+	// 要初始化的列表。第二个实参是最后一个非省略号
+	// 形参。
 	va_start(list, decoder);
 
 	for (auto codetype: decoder)
@@ -232,7 +232,7 @@ double findAverage(std::string_view decoder, ...)
 		}
 	}
 
-	// Cleanup the va_list when we're done.
+	// 完成后清理 va_list。
 	va_end(list);
 
 	return sum / std::size(decoder);

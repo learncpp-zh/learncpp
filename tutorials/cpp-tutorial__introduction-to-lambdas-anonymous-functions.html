@@ -59,12 +59,12 @@
 #include &lt;iostream&gt;
 #include &lt;string_view&gt;
 
-// Our function will return true if the element matches
+// 如果元素匹配，此函数将返回 true
 bool containsNut(std::string_view str)
 {
-    // std::string_view::find returns std::string_view::npos if it doesn't find
-    // the substring. Otherwise it returns the index where the substring occurs
-    // in str.
+    // 如果 std::string_view::find 未找到子串，
+    // 则返回 std::string_view::npos；否则返回该子串
+    // 在 str 中出现位置的索引。
     return str.find("nut") != std::string_view::npos;
 }
 
@@ -72,7 +72,7 @@ int main()
 {
     constexpr std::array&lt;std::string_view, 4&gt; arr{ "apple", "banana", "walnut", "lemon" };
 
-    // Scan our array to see if any elements contain the "nut" substring
+    // 扫描数组，检查是否有元素包含子串 "nut"
     auto found{ std::find_if(arr.begin(), arr.end(), containsNut) };
 
     if (found == arr.end())
@@ -115,7 +115,7 @@ int main()
 
 int main()
 {
-  [] {}; // a lambda with an omitted return type, no captures, and omitted parameters.
+  [] {}; // 省略返回类型、无捕获且省略形参的 lambda。
 
   return 0;
 }</code></pre>
@@ -130,9 +130,9 @@ int main()
 {
   constexpr std::array&lt;std::string_view, 4&gt; arr{ "apple", "banana", "walnut", "lemon" };
 
-  // Define the function right where we use it.
+  // 直接在使用处定义函数。
   auto found{ std::find_if(arr.begin(), arr.end(),
-                           [](std::string_view str) // here's our lambda, no capture clause
+                           [](std::string_view str) // 下面是 lambda，没有捕获子句
                            {
                              return str.find("nut") != std::string_view::npos;
                            }) };
@@ -160,10 +160,10 @@ int main()
 <p data-tx-id="b20">在上面的示例中，我们直接在需要的地方定义了一个 lambda。这种用法有时被称为<strong>函数字面量（function literal）</strong>。</p>
 <p data-tx-id="b21">不过，把 lambda 写在使用它的同一行有时会降低代码的可读性。就像我们可以用字面量值（或函数指针）初始化一个变量以备后用一样，我们也可以用 lambda 定义来初始化一个 lambda 变量，然后再在后面使用它。带有清晰名称的具名 lambda 可以让代码更易读。</p>
 <p data-tx-id="b22">例如，在下面的代码片段中，我们使用 <code>std::all_of</code> 检查数组中的所有元素是否都是偶数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Bad: We have to read the lambda to understand what's happening.
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 不好：必须阅读 lambda 才能理解发生了什么。
 return std::all_of(array.begin(), array.end(), [](int i){ return ((i % 2) == 0); });</code></pre>
 <p data-tx-id="b23">我们可以像下面这样提升它的可读性：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Good: Instead, we can store the lambda in a named variable and pass it to the function.
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 好做法：可以将 lambda 保存到具名变量中，再传给函数。
 auto isEven{
   [](int i)
   {
@@ -189,7 +189,7 @@ return std::all_of(array.begin(), array.end(), isEven);</code></pre>
 
 int main()
 {
-  // A regular function pointer. Only works with an empty capture clause (empty []).
+  // 普通函数指针。仅适用于空捕获子句，即空的 []。
   double (*addNumbers1)(double, double){
     [](double a, double b) {
       return a + b;
@@ -198,8 +198,8 @@ int main()
 
   addNumbers1(1, 2);
 
-  // Using std::function. The lambda could have a non-empty capture clause (discussed next lesson).
-  std::function addNumbers2{ // note: pre-C++17, use std::function&lt;double(double, double)&gt; instead
+  // 使用 std::function。lambda 可以具有非空捕获子句（下一课讨论）。
+  std::function addNumbers2{ // 注意：C++17 之前应改用 std::function&lt;double(double, double)&gt;
     [](double a, double b) {
       return a + b;
     }
@@ -207,7 +207,7 @@ int main()
 
   addNumbers2(3, 4);
 
-  // Using auto. Stores the lambda with its real type.
+  // 使用 auto，以 lambda 的真实类型存储它。
   auto addNumbers3{
     [](double a, double b) {
       return a + b;
@@ -223,14 +223,14 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;
 #include &lt;iostream&gt;
 
-// Case 1: use a `std::function` parameter
+// 情况 1：使用 `std::function` 形参
 void repeat1(int repetitions, const std::function&lt;void(int)&gt;&amp; fn)
 {
     for (int i{ 0 }; i &lt; repetitions; ++i)
         fn(i);
 }
 
-// Case 2: use a function template with a type template parameter
+// 情况 2：使用带类型模板参数的函数模板
 template &lt;typename T&gt;
 void repeat2(int repetitions, const T&amp; fn)
 {
@@ -238,14 +238,14 @@ void repeat2(int repetitions, const T&amp; fn)
         fn(i);
 }
 
-// Case 3: use the abbreviated function template syntax (C++20)
+// 情况 3：使用简写函数模板语法，C++20
 void repeat3(int repetitions, const auto&amp; fn)
 {
     for (int i{ 0 }; i &lt; repetitions; ++i)
         fn(i);
 }
 
-// Case 4: use function pointer (only for lambda with no captures)
+// 情况 4：使用函数指针（仅适用于无捕获的 lambda）
 void repeat4(int repetitions, void (*fn)(int))
 {
     for (int i{ 0 }; i &lt; repetitions; ++i)
@@ -297,7 +297,7 @@ int main()
 
 int main()
 {
-  constexpr std::array months{ // pre-C++17 use std::array&lt;const char*, 12&gt;
+  constexpr std::array months{ // C++17 之前使用 std::array&lt;const char*, 12&gt;
     "January",
     "February",
     "March",
@@ -312,16 +312,16 @@ int main()
     "December"
   };
 
-  // Search for two consecutive months that start with the same letter.
+  // 查找以相同字母开头的连续两个月。
   const auto sameLetter{ std::adjacent_find(months.begin(), months.end(),
                                       [](const auto&amp; a, const auto&amp; b) {
                                         return a[0] == b[0];
                                       }) };
 
-  // Make sure that two months were found.
+  // 确保找到了两个月份。
   if (sameLetter != months.end())
   {
-    // std::next returns the next iterator after sameLetter
+    // std::next 返回 sameLetter 之后的下一个迭代器
     std::cout &lt;&lt; *sameLetter &lt;&lt; " and " &lt;&lt; *std::next(sameLetter)
               &lt;&lt; " start with the same letter\n";
   }
@@ -340,7 +340,7 @@ int main()
 
 int main()
 {
-  constexpr std::array months{ // pre-C++17 use std::array&lt;const char*, 12&gt;
+  constexpr std::array months{ // C++17 之前使用 std::array&lt;const char*, 12&gt;
     "January",
     "February",
     "March",
@@ -355,7 +355,7 @@ int main()
     "December"
   };
 
-  // Count how many months consist of 5 letters
+  // 统计有多少个月份名称由 5 个字母组成
   const auto fiveLetterMonths{ std::count_if(months.begin(), months.end(),
                                        [](std::string_view str) {
                                          return str.length() == 5;
@@ -393,7 +393,7 @@ int main()
 
 int main()
 {
-  // Print a value and count how many times @print has been called.
+  // 打印一个值，并统计 @print 被调用了多少次。
   auto print{
     [](auto value) {
       static int callCount{ 0 };
@@ -428,11 +428,11 @@ int main()
 
 int main()
 {
-  auto divide{ [](int x, int y, bool intDivision) { // note: no specified return type
+  auto divide{ [](int x, int y, bool intDivision) { // 注意：未指定返回类型
     if (intDivision)
-      return x / y; // return type is int
+      return x / y; // 返回类型为 int
     else
-      return static_cast&lt;double&gt;(x) / y; // ERROR: return type doesn't match previous return type
+      return static_cast&lt;double&gt;(x) / y; // 错误：返回类型与先前的返回类型不匹配
   } };
 
   std::cout &lt;&lt; divide(3, 2, true) &lt;&lt; '\n';
@@ -453,10 +453,10 @@ int main()
 
 int main()
 {
-  // note: explicitly specifying this returns a double
+  // 注意：显式指定返回 double
   auto divide{ [](int x, int y, bool intDivision) -&gt; double {
     if (intDivision)
-      return x / y; // will do an implicit conversion of result to double
+      return x / y; // 将结果隐式转换为 double
     else
       return static_cast&lt;double&gt;(x) / y;
   } };
@@ -476,7 +476,7 @@ int main()
 
 bool greater(int a, int b)
 {
-  // Order @a before @b if @a is greater than @b.
+  // 如果 @a 大于 @b，就将 @a 排在 @b 之前。
   return a &gt; b;
 }
 
@@ -484,7 +484,7 @@ int main()
 {
   std::array arr{ 13, 90, 99, 5, 40, 80 };
 
-  // Pass greater to std::sort
+  // 将 greater 传给 std::sort
   std::sort(arr.begin(), arr.end(), greater);
 
   for (int i : arr)
@@ -503,14 +503,14 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
 #include &lt;array&gt;
 #include &lt;iostream&gt;
-#include &lt;functional&gt; // for std::greater
+#include &lt;functional&gt; // 用于 std::greater
 
 int main()
 {
   std::array arr{ 13, 90, 99, 5, 40, 80 };
 
-  // Pass std::greater to std::sort
-  std::sort(arr.begin(), arr.end(), std::greater{}); // note: need curly braces to instantiate object
+  // 将 std::greater 传给 std::sort
+  std::sort(arr.begin(), arr.end(), std::greater{}); // 注意：需要使用花括号实例化对象
 
   for (int i : arr)
   {
@@ -536,7 +536,7 @@ int main()
   { { "Albert", 3 },
     { "Ben", 5 },
     { "Christine", 2 },
-    { "Dan", 8 }, // Dan has the most points (8).
+    { "Dan", 8 }, // Dan 的分数最高，为 8。
     { "Enchilada", 4 },
     { "Francis", 1 },
     { "Greg", 3 },
@@ -571,10 +571,10 @@ int main()
   };
 
   const auto best{
-    std::max_element(arr.begin(), arr.end(), /* lambda */) // returns an iterator
+    std::max_element(arr.begin(), arr.end(), /* lambda */) // 返回迭代器
   };
 
-  std::cout &lt;&lt; best-&gt;name &lt;&lt; " is the best student\n"; // must dereference iterator to get element
+  std::cout &lt;&lt; best-&gt;name &lt;&lt; " is the best student\n"; // 必须解引用迭代器才能获取元素
 
   return 0;
 }</code></pre></div>
@@ -604,13 +604,13 @@ int main()
       { "Hagrid", 5 } }
   };
 
-  const auto best { // returns an iterator
+  const auto best { // 返回迭代器
     std::max_element(arr.begin(), arr.end(), [](const auto&amp; a, const auto&amp; b) {
       return a.points &lt; b.points;
     })
   };
 
-  std::cout &lt;&lt; best-&gt;name &lt;&lt; " is the best student\n"; // must dereference iterator to get element
+  std::cout &lt;&lt; best-&gt;name &lt;&lt; " is the best student\n"; // 必须解引用迭代器才能获取元素
 
   return 0;
 }</code></pre>
@@ -640,7 +640,7 @@ int main()
   };
 
   /*
-   * Use std::sort here
+   * 在此使用 std::sort
    */
 
   for (const auto&amp; season : seasons)
@@ -678,8 +678,8 @@ int main()
       { "Winter", 263.0 } }
   };
 
-  // We can compare averageTemperature of the two arguments to
-  // sort the array.
+  // 可以比较两个实参的 averageTemperature，以
+  // 对数组排序。
   std::sort(seasons.begin(), seasons.end(),
             [](const auto&amp; a, const auto&amp; b) {
               return a.averageTemperature &lt; b.averageTemperature;

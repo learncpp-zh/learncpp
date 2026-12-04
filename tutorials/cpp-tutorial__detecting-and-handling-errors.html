@@ -84,7 +84,7 @@
 <p data-tx-id="b23">如果可能的话，最佳策略是在发生错误的函数内部直接从错误中恢复，从而在不影响外部代码的情况下控制并修正问题。这里有两种选择：重试直到成功，或取消正在执行的操作。</p>
 <p data-tx-id="b24">如果错误是由于程序无法控制的因素造成的，程序可以重试直到成功。例如，如果程序需要互联网连接，而用户断开了连接，程序可以显示警告，然后用循环定期重新检查网络连接。又如，如果用户输入无效，程序可以要求用户重试，并循环直到用户成功输入有效内容。下一课（<a href="cpp-tutorial__stdcin-and-handling-invalid-input.html">9.5 — std::cin 与无效输入的处理</a>）会展示处理无效输入和使用循环重试的例子。</p>
 <p data-tx-id="b25">另一种策略是直接忽略错误和（或）取消操作。例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Silent failure if y=0
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 如果 y=0，则静默失败
 void printIntDivision(int x, int y)
 {
     if (y != 0)
@@ -131,15 +131,15 @@ void printIntDivision(int x, int y)
 }</code></pre>
 <p data-tx-id="b35">这样，调用方就可以检查返回值，判断函数是否因某种原因失败。</p>
 <p data-tx-id="b36">如果函数返回普通值，情况就稍微复杂一些。在某些情况下，返回值的完整范围并未被用到。此时可以用正常情况下不可能出现的返回值表示错误。例如，请看以下函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// The reciprocal of x is 1/x
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// x 的倒数为 1/x
 double reciprocal(double x)
 {
     return 1.0 / x;
 }</code></pre>
 <p data-tx-id="b37">某个数 <code>x</code> 的倒数定义为 <code>1/x</code>，一个数乘以其倒数等于 1。</p>
 <p data-tx-id="b38">但是，如果用户以 <code>reciprocal(0.0)</code> 调用该函数，会发生什么？我们会遇到 <code>divide by zero</code> 错误并导致程序崩溃，因此显然应该防范这种情况。但函数必须返回一个 double 值，那么应该返回什么？事实证明，该函数永远不会将 <code>0.0</code> 作为合法结果，所以我们可以返回 <code>0.0</code> 来表示错误。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// The reciprocal of x is 1/x, returns 0.0 if x=0
-constexpr double error_no_reciprocal { 0.0 }; // could also be placed in namespace
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// x 的倒数为 1/x，如果 x=0 则返回 0.0
+constexpr double error_no_reciprocal { 0.0 }; // 也可以放在命名空间中
 
 double reciprocal(double x)
 {

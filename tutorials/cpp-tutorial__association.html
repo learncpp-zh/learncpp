@@ -75,7 +75,7 @@
 #include &lt;string_view&gt;
 #include &lt;vector&gt;
 
-// Since Doctor and Patient have a circular dependency, we're going to forward declare Patient
+// 由于 Doctor 和 Patient 相互依赖，我们先对 Patient 进行前向声明
 class Patient;
 
 class Doctor
@@ -92,7 +92,7 @@ public:
 
 	void addPatient(Patient&amp; patient);
 	
-	// We'll implement this function below Patient since we need Patient to be defined at that point
+	// 我们将在 Patient 之后实现此函数，因为此处需要 Patient 已有定义
 	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Doctor&amp; doctor);
 
 	const std::string&amp; getName() const { return m_name; }
@@ -102,10 +102,10 @@ class Patient
 {
 private:
 	std::string m_name{};
-	std::vector&lt;std::reference_wrapper&lt;const Doctor&gt;&gt; m_doctor{}; // so that we can use it here
+	std::vector&lt;std::reference_wrapper&lt;const Doctor&gt;&gt; m_doctor{}; // 以便我们在这里使用它
 
-	// We're going to make addDoctor private because we don't want the public to use it.
-	// They should use Doctor::addPatient() instead, which is publicly exposed
+	// 将 addDoctor 设为 private，因为我们不希望外部代码使用它。
+	// 应改用公开提供的 Doctor::addPatient()
 	void addDoctor(const Doctor&amp; doctor)
 	{
 		m_doctor.push_back(doctor);
@@ -117,21 +117,21 @@ public:
 	{
 	}
 
-	// We'll implement this function below to parallel operator&lt;&lt;(std::ostream&amp;, const Doctor&amp;)
+	// 我们将在下方实现此函数，使其与 operator&lt;&lt;(std::ostream&amp;, const Doctor&amp;) 对应
 	friend std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Patient&amp; patient);
 
 	const std::string&amp; getName() const { return m_name; }
 
-	// We'll friend Doctor::addPatient() so it can access the private function Patient::addDoctor()
+	// 将 Doctor::addPatient() 声明为友元，使其可以访问私有函数 Patient::addDoctor()
 	friend void Doctor::addPatient(Patient&amp; patient);
 };
 
 void Doctor::addPatient(Patient&amp; patient)
 {
-	// Our doctor will add this patient
+	// 我们的医生会添加这位患者
 	m_patient.push_back(patient);
 
-	// and the patient will also add this doctor
+	// 患者也会添加这名医生
 	patient.addDoctor(*this);
 }
 
@@ -167,7 +167,7 @@ std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Patient&amp; pat
 
 int main()
 {
-	// Create a Patient outside the scope of the Doctor
+	// 在 Doctor 的作用域之外创建一位患者
 	Patient dave{ "Dave" };
 	Patient frank{ "Frank" };
 	Patient betsy{ "Betsy" };
@@ -238,8 +238,8 @@ public:
 	int getId() const { return m_id; }
 };
 
-// Our CarLot is essentially just a static array of Cars and a lookup function to retrieve them.
-// Because it's static, we don't need to allocate an object of type CarLot to use it
+// CarLot 本质上只是一个静态 Car 数组，以及一个用于获取车辆的查找函数。
+// 因为它是静态的，我们无需分配 CarLot 类型对象就能使用它
 namespace CarLot
 {
     Car carLot[4] { { "Prius", 4 }, { "Corolla", 17 }, { "Accord", 84 }, { "Matrix", 62 } };
@@ -262,7 +262,7 @@ class Driver
 {
 private:
 	std::string m_name{};
-	int m_carId{}; // we're associated with the Car by ID rather than pointer
+	int m_carId{}; // 通过 ID 而非指针与 Car 关联
 
 public:
 	Driver(std::string_view name, int carId)
@@ -276,9 +276,9 @@ public:
 
 int main()
 {
-	Driver d{ "Franz", 17 }; // Franz is driving the car with ID 17
+	Driver d{ "Franz", 17 }; // Franz 正在驾驶 ID 为 17 的车
 
-	Car* car{ CarLot::getCar(d.getCarId()) }; // Get that car from the car lot
+	Car* car{ CarLot::getCar(d.getCarId()) }; // 从停车场获取该汽车
 	
 	if (car)
 		std::cout &lt;&lt; d.getName() &lt;&lt; " is driving a " &lt;&lt; car-&gt;getName() &lt;&lt; '\n';

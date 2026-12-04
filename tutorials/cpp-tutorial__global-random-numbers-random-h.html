@@ -64,20 +64,20 @@
 #include &lt;chrono&gt;
 #include &lt;random&gt;
 
-// This header-only Random namespace implements a self-seeding Mersenne Twister.
-// Requires C++17 or newer.
-// It can be #included into as many code files as needed (The inline keyword avoids ODR violations)
-// Freely redistributable, courtesy of learncpp.com (https://www.learncpp.com/cpp-tutorial/global-random-numbers-random-h/)
+// 这个仅含头文件的 Random 命名空间实现了自动设置种子的梅森旋转算法。
+// 需要 C++17 或更新版本。
+// 可根据需要被任意多个代码文件 #include，inline 关键字避免违反 ODR
+// 由 learncpp.com 提供，可自由再分发（https://www.learncpp.com/cpp-tutorial/global-random-numbers-random-h/）
 namespace Random
 {
-	// Returns a seeded Mersenne Twister
-	// Note: we'd prefer to return a std::seed_seq (to initialize a std::mt19937), but std::seed can't be copied, so it can't be returned by value.
-	// Instead, we'll create a std::mt19937, seed it, and then return the std::mt19937 (which can be copied).
+	// 返回已设定种子的 Mersenne Twister
+	// 注意：我们更希望返回 std::seed_seq（用于初始化 std::mt19937），但 std::seed 不能拷贝，因此不能按值返回。
+	// 我们改为创建 std::mt19937，为其设定种子，再返回该 std::mt19937（它可以拷贝）。
 	inline std::mt19937 generate()
 	{
 		std::random_device rd{};
 
-		// Create seed_seq with clock and 7 random numbers from std::random_device
+		// 使用时钟和 std::random_device 的 7 个随机数创建 seed_seq
 		std::seed_seq ss{
 			static_cast&lt;std::seed_seq::result_type&gt;(std::chrono::steady_clock::now().time_since_epoch().count()),
 				rd(), rd(), rd(), rd(), rd(), rd(), rd() };
@@ -85,43 +85,43 @@ namespace Random
 		return std::mt19937{ ss };
 	}
 
-	// Here's our global std::mt19937 object.
-	// The inline keyword means we only have one global instance for our whole program.
-	inline std::mt19937 mt{ generate() }; // generates a seeded std::mt19937 and copies it into our global object
+	// 下面是全局 std::mt19937 对象。
+	// inline 关键字意味着整个程序只有一个全局实例。
+	inline std::mt19937 mt{ generate() }; // 生成已设置种子的 std::mt19937，并将其复制到全局对象
 
-	// Generate a random int between [min, max] (inclusive)
-        // * also handles cases where the two arguments have different types but can be converted to int
+	// 生成 [min, max] 范围内的随机 int，包含两个端点
+        // * 也处理两个实参类型不同但可以转换为 int 的情况
 	inline int get(int min, int max)
 	{
 		return std::uniform_int_distribution{min, max}(mt);
 	}
 
-	// The following function templates can be used to generate random numbers in other cases
+	// 以下函数模板可用于其他情况下的随机数生成
 
-	// See https://www.learncpp.com/cpp-tutorial/function-template-instantiation/
-	// You can ignore these if you don't understand them
+	// 参见 https://www.learncpp.com/cpp-tutorial/function-template-instantiation/
+	// 如果不理解，可以忽略这些内容
 
-	// Generate a random value between [min, max] (inclusive)
-	// * min and max must have the same type
-	// * return value has same type as min and max
-	// * Supported types:
+	// 生成 [min, max] 范围内的随机值，包含两个端点
+	// * min 和 max 的类型必须相同
+	// * 返回值与 min 和 max 的类型相同
+	// * 支持的类型：
 	// *    short, int, long, long long
-	// *    unsigned short, unsigned int, unsigned long, or unsigned long long
-	// Sample call: Random::get(1L, 6L);             // returns long
-	// Sample call: Random::get(1u, 6u);             // returns unsigned int
+	// *    unsigned short、unsigned int、unsigned long 或 unsigned long long
+	// 调用示例：Random::get(1L, 6L);             // 返回 long
+	// 示例调用：Random::get(1u, 6u);             // 返回 unsigned int
 	template &lt;typename T&gt;
 	T get(T min, T max)
 	{
 		return std::uniform_int_distribution&lt;T&gt;{min, max}(mt);
 	}
 
-	// Generate a random value between [min, max] (inclusive)
-	// * min and max can have different types
-        // * return type must be explicitly specified as a template argument
-	// * min and max will be converted to the return type
-	// Sample call: Random::get&lt;std::size_t&gt;(0, 6);  // returns std::size_t
-	// Sample call: Random::get&lt;std::size_t&gt;(0, 6u); // returns std::size_t
-	// Sample call: Random::get&lt;std::int&gt;(0, 6u);    // returns int
+	// 生成 [min, max] 范围内的随机值，包含两个端点
+	// * min 和 max 可以具有不同类型
+        // * 必须以模板实参显式指定返回类型
+	// * min 和 max 将转换为返回类型
+	// 调用示例：Random::get&lt;std::size_t&gt;(0, 6);  // 返回 std::size_t
+	// 调用示例：Random::get&lt;std::size_t&gt;(0, 6u); // 返回 std::size_t
+	// 示例调用：Random::get&lt;std::int&gt;(0, 6u);    // 返回 int
 	template &lt;typename R, typename S, typename T&gt;
 	R get(S min, T max)
 	{
@@ -142,30 +142,30 @@ namespace Random
 </ol>
 <p data-tx-id="b11">下面是一个演示 Random.h 不同用法的示例程序：</p>
 <p data-tx-id="b12">main.cpp：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "Random.h" // defines Random::mt, Random::get(), and Random::generate()
-#include &lt;cstddef&gt; // for std::size_t
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "Random.h" // 定义 Random::mt、Random::get() 和 Random::generate()
+#include &lt;cstddef&gt; // 用于 std::size_t
 #include &lt;iostream&gt;
 
 int main()
 {
-	// We can call Random::get() to generate random integral values
-	// If the two arguments have the same type, the returned value will have that same type.
-	std::cout &lt;&lt; Random::get(1, 6) &lt;&lt; '\n';   // returns int between 1 and 6
-	std::cout &lt;&lt; Random::get(1u, 6u) &lt;&lt; '\n'; // returns unsigned int between 1 and 6
+	// 可以调用 Random::get() 生成随机整数值
+	// 如果两个实参类型相同，返回值也具有该类型。
+	std::cout &lt;&lt; Random::get(1, 6) &lt;&lt; '\n';   // 返回 1 到 6 之间的 int
+	std::cout &lt;&lt; Random::get(1u, 6u) &lt;&lt; '\n'; // 返回 1 到 6 之间的 unsigned int
 
-        // In cases where we have two arguments with different types
-        // and/or if we want the return type to be different than the argument types
-        // We must specify the return type using a template type argument (between the angled brackets)
-	// See https://www.learncpp.com/cpp-tutorial/function-template-instantiation/
-	std::cout &lt;&lt; Random::get&lt;std::size_t&gt;(1, 6u) &lt;&lt; '\n'; // returns std::size_t between 1 and 6
+        // 两个实参类型不同时
+        // 和／或希望返回类型与实参类型不同
+        // 必须通过模板类型实参指定返回类型（位于尖括号之间）
+	// 参见 https://www.learncpp.com/cpp-tutorial/function-template-instantiation/
+	std::cout &lt;&lt; Random::get&lt;std::size_t&gt;(1, 6u) &lt;&lt; '\n'; // 返回 1 到 6 之间的 std::size_t
 
-	// If we have our own distribution, we can access Random::mt directly
+	// 如果有自定义分布，可以直接访问 Random::mt
 
-	// Let's create a reusable random number generator that generates uniform numbers between 1 and 6
-	std::uniform_int_distribution die6{ 1, 6 }; // for C++14, use std::uniform_int_distribution&lt;&gt; die6{ 1, 6 };
+	// 创建可复用的随机数生成器，生成 1 到 6 之间均匀分布的数
+	std::uniform_int_distribution die6{ 1, 6 }; // C++14 请使用 std::uniform_int_distribution&lt;&gt; die6{ 1, 6 };
 	for (int count{ 1 }; count &lt;= 10; ++count)
 	{
-		std::cout &lt;&lt; die6(Random::mt) &lt;&lt; '\t'; // generate a roll of the die here
+		std::cout &lt;&lt; die6(Random::mt) &lt;&lt; '\t'; // 在这里生成一次掷骰结果
 	}
 
 	std::cout &lt;&lt; '\n';

@@ -60,7 +60,7 @@
 
 int main()
 {
-    std::cout &lt;&lt; 2 + 3 &lt;&lt; '\n'; // The expression 2 + 3 produces the value 5
+    std::cout &lt;&lt; 2 + 3 &lt;&lt; '\n'; // 表达式 2 + 3 产生值 5
 
     return 0;
 }</code></pre>
@@ -71,8 +71,8 @@ int main()
 int main()
 {
     int x { 5 };
-    ++x; // This expression statement has the side-effect of incrementing x
-    std::cout &lt;&lt; x &lt;&lt; '\n'; // prints 6
+    ++x; // 此表达式语句具有递增 x 的副作用
+    std::cout &lt;&lt; x &lt;&lt; '\n'; // 打印 6
 
     return 0;
 }</code></pre>
@@ -101,7 +101,7 @@ void print(int x)
 
 int main()
 {
-    print("foo"); // error: print() was expecting an int argument, we tried to pass in a string literal
+    print("foo"); // 错误：print() 期望 int 实参，却传入了字符串字面量
 
     return 0;
 }</code></pre>
@@ -113,8 +113,8 @@ int main()
 {
     int x{};
 
-    x = 5; // valid: we can assign 5 to x
-    5 = x; // error: can not assign value of x to literal value 5
+    x = 5; // 有效：可以将 5 赋给 x
+    5 = x; // 错误：不能将 x 的值赋给字面量值 5
 
     return 0;
 }</code></pre>
@@ -132,7 +132,7 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     int x { 5 };
-    int y { x }; // x is an lvalue expression
+    int y { x }; // x 是左值表达式
 
     return 0;
 }</code></pre>
@@ -143,8 +143,8 @@ int main()
     int x{};
     const double d{};
 
-    int y { x }; // x is a modifiable lvalue expression
-    const double e { d }; // d is a non-modifiable lvalue expression
+    int y { x }; // x 是可修改的左值表达式
+    const double e { d }; // d 是不可修改的左值表达式
 
     return 0;
 }</code></pre>
@@ -156,15 +156,15 @@ int main()
 
 int main()
 {
-    int x{ 5 }; // 5 is an rvalue expression
-    const double d{ 1.2 }; // 1.2 is an rvalue expression
+    int x{ 5 }; // 5 是右值表达式
+    const double d{ 1.2 }; // 1.2 是右值表达式
 
-    int y { x }; // x is a modifiable lvalue expression
-    const double e { d }; // d is a non-modifiable lvalue expression
-    int z { return5() }; // return5() is an rvalue expression (since the result is returned by value)
+    int y { x }; // x 是可修改的左值表达式
+    const double e { d }; // d 是不可修改的左值表达式
+    int z { return5() }; // return5() 是右值表达式（因为结果按值返回）
 
-    int w { x + 1 }; // x + 1 is an rvalue expression
-    int q { static_cast&lt;int&gt;(d) }; // the result of static casting d to an int is an rvalue expression
+    int w { x + 1 }; // x + 1 是右值表达式
+    int q { static_cast&lt;int&gt;(d) }; // 将 d 静态转换为 int 的结果是右值表达式
 
     return 0;
 }</code></pre>
@@ -180,7 +180,7 @@ int main()
 
 int main()
 {
-    std::cout &lt;&lt; 1 + 2; // 1 and 2 are rvalues, operator+ returns an rvalue
+    std::cout &lt;&lt; 1 + 2; // 1 和 2 是右值，operator+ 返回右值
 
     return 0;
 }</code></pre>
@@ -190,9 +190,9 @@ int main()
 {
     int x{};
 
-    // Assignment requires the left operand to be a modifiable lvalue expression and the right operand to be an rvalue expression
-    x = 5; // valid: x is a modifiable lvalue expression and 5 is an rvalue expression
-    5 = x; // error: 5 is an rvalue expression and x is a modifiable lvalue expression
+    // 赋值要求左操作数是可修改的左值表达式，右操作数是右值表达式
+    x = 5; // 有效：x 是可修改的左值表达式，5 是右值表达式
+    5 = x; // 错误：5 是右值表达式，而 x 是可修改的左值表达式
 
     return 0;
 }</code></pre>
@@ -203,7 +203,7 @@ int main()
     int x{ 1 };
     int y{ 2 };
 
-    x = y; // y is not an rvalue, but this is legal
+    x = y; // y 不是右值，但这合法
 
     return 0;
 }</code></pre>
@@ -244,35 +244,35 @@ int main()
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;string&gt;
 
-// T&amp; is an lvalue reference, so this overload will be preferred for lvalues
+// T&amp; 是左值引用，因此对于左值会优先选择此重载
 template &lt;typename T&gt;
 constexpr bool is_lvalue(T&amp;)
 {
     return true;
 }
 
-// T&amp;&amp; is an rvalue reference, so this overload will be preferred for rvalues
+// T&amp;&amp; 是右值引用，因此对于右值优先选择此重载
 template &lt;typename T&gt;
 constexpr bool is_lvalue(T&amp;&amp;)
 {
     return false;
 }
 
-// A helper macro (#expr prints whatever is passed in for expr as text)
+// 辅助宏（#expr 将传入 expr 的内容打印为文本）
 #define PRINTVCAT(expr) { std::cout &lt;&lt; #expr &lt;&lt; " is an " &lt;&lt; (is_lvalue(expr) ? "lvalue\n" : "rvalue\n"); }
 
 int getint() { return 5; }
 
 int main()
 {
-    PRINTVCAT(5);        // rvalue
-    PRINTVCAT(getint()); // rvalue
+    PRINTVCAT(5);        // 右值
+    PRINTVCAT(getint()); // 右值
     int x { 5 };
-    PRINTVCAT(x);        // lvalue
-    PRINTVCAT(std::string {"Hello"}); // rvalue
-    PRINTVCAT("Hello");  // lvalue
-    PRINTVCAT(++x);      // lvalue
-    PRINTVCAT(x++);      // rvalue
+    PRINTVCAT(x);        // 左值
+    PRINTVCAT(std::string {"Hello"}); // 右值
+    PRINTVCAT("Hello");  // 左值
+    PRINTVCAT(++x);      // 左值
+    PRINTVCAT(x++);      // 右值
 } </code></pre>
 <p data-tx-id="b57">输出如下：</p>
 <pre>5 is an rvalue

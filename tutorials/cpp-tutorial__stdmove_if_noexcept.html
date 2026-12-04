@@ -60,8 +60,8 @@
 <p data-tx-id="b5">考虑正在复制某个对象，而复制因某种原因失败（例如机器内存不足）的情况。此时被复制对象不会受到任何损害，因为创建副本不需要修改源对象。我们可以丢弃失败的副本并继续，强异常保证（<code>strong exception guarantee</code>） 得到了保持。</p>
 <p data-tx-id="b6">现在考虑改为移动对象的情况。移动操作将给定资源的所有权从源对象转移到目标对象。如果所有权转移后移动操作被异常中断，源对象就会处于已修改状态。如果源对象是临时对象且移动后本来就会丢弃，这没有问题；但对于非临时对象，我们已经损坏了源对象。为了遵守 强异常保证（<code>strong exception guarantee</code>），需要将资源移回源对象，但如果第一次移动失败，也无法保证移回会成功。</p>
 <p data-tx-id="b7">如何让移动构造函数提供强异常保证（<code>strong exception guarantee</code>）？不在函数体内主动抛出异常并不难，但移动构造函数还可能调用其他“可能抛出异常”（<code>potentially throwing</code>）的构造函数。例如，<code>std::pair</code> 的移动构造函数需要尝试将源 pair 中的每个子对象移动到新的 pair 对象中。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Example move constructor definition for std::pair
-// Take in an 'old' pair, and then move construct the new pair's 'first' and 'second' subobjects from the 'old' ones
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// std::pair 的移动构造函数定义示例
+// 接收一个 'old' pair，再从其子对象移动构造新 pair 的 'first' 和 'second' 子对象
 template &lt;typename T1, typename T2&gt;
 pair&lt;T1,T2&gt;::pair(pair&amp;&amp; old)
   : first(std::move(old.first)),
@@ -69,7 +69,7 @@ pair&lt;T1,T2&gt;::pair(pair&amp;&amp; old)
 {}</code></pre>
 <p data-tx-id="b8">现在使用两个类：<code>MoveClass</code> 和 <code>CopyClass</code>，将它们组合为 <code>pair</code>，以演示移动构造函数的 强异常保证（<code>strong exception guarantee</code>） 问题：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
-#include &lt;utility&gt; // For std::pair, std::make_pair, std::move, std::move_if_noexcept
+#include &lt;utility&gt; // 用于 std::pair、std::make_pair、std::move、std::move_if_noexcept
 #include &lt;stdexcept&gt; // std::runtime_error
 
 class MoveClass
@@ -84,17 +84,17 @@ public:
     : m_resource{ new int{ resource } }
   {}
 
-  // Copy constructor
+  // 拷贝构造函数
   MoveClass(const MoveClass&amp; that)
   {
-    // deep copy
+    // 深拷贝
     if (that.m_resource != nullptr)
     {
       m_resource = new int{ *that.m_resource };
     }
   }
 
-  // Move constructor
+  // 移动构造函数
   MoveClass(MoveClass&amp;&amp; that) noexcept
     : m_resource{ that.m_resource }
   {
@@ -135,8 +135,8 @@ public:
 
   CopyClass() = default;
 
-  // Copy constructor throws an exception when copying from
-  // a CopyClass object where its m_throw is 'true'
+  // 当从 m_throw 为 'true' 的 CopyClass 对象拷贝时，
+  // 拷贝构造函数会抛出异常。
   CopyClass(const CopyClass&amp; that)
     : m_throw{ that.m_throw }
   {
@@ -149,21 +149,21 @@ public:
 
 int main()
 {
-  // We can make a std::pair without any problems:
+  // 可以顺利创建 std::pair：
   std::pair my_pair{ MoveClass{ 13 }, CopyClass{} };
 
   std::cout &lt;&lt; "my_pair.first: " &lt;&lt; my_pair.first &lt;&lt; '\n';
 
-  // But the problem arises when we try to move that pair into another pair.
+  // 但尝试将这个 pair 移动到另一个 pair 时，问题就出现了。
   try
   {
-    my_pair.second.m_throw = true; // To trigger copy constructor exception
+    my_pair.second.m_throw = true; // 用于触发拷贝构造函数异常
 
-    // The following line will throw an exception
-    std::pair moved_pair{ std::move(my_pair) }; // We'll comment out this line later
-    // std::pair moved_pair{ std::move_if_noexcept(my_pair) }; // We'll uncomment this later
+    // 下一行会抛出异常
+    std::pair moved_pair{ std::move(my_pair) }; // 稍后会注释掉这一行
+    // std::pair moved_pair{ std::move_if_noexcept(my_pair) }; // 稍后会取消此行注释
 
-    std::cout &lt;&lt; "moved pair exists\n"; // Never prints
+    std::cout &lt;&lt; "moved pair exists\n"; // 永远不会打印
   }
   catch (const std::exception&amp; ex)
   {
@@ -197,8 +197,8 @@ destroying MoveClass(empty)
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b21">核心洞见（Key insight）</p>
 <p data-tx-id="b22">如果对象具有 noexcept 移动构造函数，<code>std::move_if_noexcept</code> 返回可移动的 右值；否则返回可复制的 左值。我们可以将 <code>noexcept</code> 说明符与 <code>std::move_if_noexcept</code> 结合，仅在存在强异常保证时使用移动语义，否则使用拷贝语义。</p></div>
 <p data-tx-id="b23">让我们按如下方式更新前面示例中的代码：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">//std::pair moved_pair{std::move(my_pair)}; // comment out this line now
-std::pair moved_pair{std::move_if_noexcept(my_pair)}; // and uncomment this line</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">//std::pair moved_pair{std::move(my_pair)}; // 现在注释掉这一行
+std::pair moved_pair{std::move_if_noexcept(my_pair)}; // 并取消这一行的注释</code></pre>
 <p data-tx-id="b24">再次运行程序，打印：</p>
 <pre>destroying MoveClass(empty)
 my_pair.first: MoveClass(13)

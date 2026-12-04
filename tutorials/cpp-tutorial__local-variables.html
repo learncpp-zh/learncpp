@@ -64,24 +64,24 @@
 </p></div>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    int i { 5 }; // i enters scope here
-    double d { 4.0 }; // d enters scope here
+    int i { 5 }; // i 在此进入作用域
+    double d { 4.0 }; // d 在此进入作用域
 
     return 0;
-} // d and i go out of scope here</code></pre>
+} // d 和 i 在这里离开作用域</code></pre>
 <p data-tx-id="b8">虽然函数形参不是定义在函数体内部，但对于普通函数而言，它们可以被视为函数体语句块作用域的一部分。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int max(int x, int y) // x and y enter scope here
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int max(int x, int y) // x 和 y 在此进入作用域
 {
-    // assign the greater of x or y to max
-    int max{ (x &gt; y) ? x : y }; // max enters scope here
+    // 将 x 和 y 中较大的值赋给 max
+    int max{ (x &gt; y) ? x : y }; // max 在这里进入作用域
 
     return max;
-} // max, y, and x leave scope here</code></pre>
+} // max、y 和 x 在此离开作用域</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b9" id="sec-1" style="clear: both">同一作用域内的所有变量名必须唯一</p>
 <p data-tx-id="b10">在给定的作用域内，变量名必须唯一，否则对该名称的任何引用都会产生歧义。来看下面这个程序：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void someFunction(int x)
 {
-    int x{}; // compilation failure due to name collision with function parameter
+    int x{}; // 与函数形参发生命名冲突，导致编译失败
 }
 
 int main()
@@ -98,56 +98,56 @@ int main()
 <p data-tx-id="b16">例如，局部变量具有<strong>自动存储期（automatic storage duration）</strong>，这意味着它们在定义点创建，并在所在语句块的末尾销毁。例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    int i { 5 }; // i created and initialized here
-    double d { 4.0 }; // d created and initialized here
+    int i { 5 }; // i 在这里创建并初始化
+    double d { 4.0 }; // d 在此创建并初始化
 
     return 0;
-} // d and i are destroyed here</code></pre>
+} // d 和 i 在此销毁</code></pre>
 <p data-tx-id="b17">因此，局部变量有时也被称为<strong>自动变量（automatic variables）</strong>。</p>
 <p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-3" style="clear: both">嵌套语句块中的局部变量</p>
 <p data-tx-id="b19">局部变量可以定义在嵌套语句块内部。这与函数体语句块中的局部变量工作方式完全相同：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main() // outer block
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main() // 外层语句块
 {
-    int x { 5 }; // x enters scope and is created here
+    int x { 5 }; // x 在这里进入作用域并创建
 
-    { // nested block
-        int y { 7 }; // y enters scope and is created here
-    } // y goes out of scope and is destroyed here
+    { // 嵌套块
+        int y { 7 }; // y 在此进入作用域并创建
+    } // y 在此离开作用域并被销毁
 
-    // y can not be used here because it is out of scope in this block
+    // 这里不能使用 y，因为它不在这个语句块的作用域内
 
     return 0;
-} // x goes out of scope and is destroyed here</code></pre>
+} // x 在此离开作用域并销毁</code></pre>
 <p data-tx-id="b20">在上面的例子中，变量 <code>y</code> 定义在一个嵌套语句块内部。它的作用域被限制在从其定义点到该嵌套语句块末尾的范围内，其生命周期也相同。由于变量 <code>y</code> 的作用域仅限于定义它的内层块，因此在外层块的任何地方都无法访问它。</p>
 <p data-tx-id="b21">注意，嵌套语句块被视为定义它的外层块作用域的一部分。因此，在外层块中定义的变量<em>可以</em>在嵌套语句块内部被看到：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
 int main()
-{ // outer block
+{ // 外层语句块
 
-    int x { 5 }; // x enters scope and is created here
+    int x { 5 }; // x 在这里进入作用域并创建
 
-    { // nested block
-        int y { 7 }; // y enters scope and is created here
+    { // 嵌套块
+        int y { 7 }; // y 在此进入作用域并创建
 
-        // x and y are both in scope here
+        // x 和 y 在此都位于作用域内
         std::cout &lt;&lt; x &lt;&lt; " + " &lt;&lt; y &lt;&lt; " = " &lt;&lt; x + y &lt;&lt; '\n';
-    } // y goes out of scope and is destroyed here
+    } // y 在此离开作用域并被销毁
 
-    // y can not be used here because it is out of scope in this block
+    // 这里不能使用 y，因为它不在这个语句块的作用域内
 
     return 0;
-} // x goes out of scope and is destroyed here</code></pre>
+} // x 在此离开作用域并销毁</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b22" id="sec-4" style="clear: both">局部变量没有链接性</p>
 <p data-tx-id="b23">标识符还有另一个称为<em>链接性（linkage）</em>的属性。标识符的<strong>链接性（linkage）</strong>决定了在不同作用域中对该同一标识符的声明是否指向同一个对象（或函数）。</p>
 <p data-tx-id="b24">局部变量没有链接性（no linkage）。没有链接性的标识符的每一次声明都指向一个独立且唯一的对象或函数。</p>
 <p data-tx-id="b25">例如：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    int x { 2 }; // local variable, no linkage
+    int x { 2 }; // 局部变量，无链接性
 
     {
-        int x { 3 }; // this declaration of x refers to a different object than the previous x
+        int x { 3 }; // 这次 x 的声明与之前的 x 指向不同对象
     }
 
     return 0;
@@ -164,15 +164,15 @@ int main()
 
 int main()
 {
-    // do not define y here
+    // 不要在这里定义 y
 
     {
-        // y is only used inside this block, so define it here
+        // y 只在此语句块内使用，因此在此定义
         int y { 5 };
         std::cout &lt;&lt; y &lt;&lt; '\n';
     }
 
-    // otherwise y could still be used here, where it's not needed
+    // 否则 y 在这里仍然可用，尽管已经不需要它
 
     return 0;
 }</code></pre>
@@ -182,18 +182,18 @@ int main()
 
 int main()
 {
-    int y { 5 }; // we're declaring y here because we need it in this outer block later
+    int y { 5 }; // 在这里声明 y，因为稍后在这个外层语句块中需要使用
 
     {
         int x{};
         std::cin &gt;&gt; x;
 
-        // if we declared y here, immediately before its actual first use...
+        // 如果在这里声明 y，紧邻首次实际使用之前……
         if (x == 4)
             y = 4;
-    } // ... it would be destroyed here
+    } // ……它将在这里销毁
 
-    std::cout &lt;&lt; y; // and we need y to exist here
+    std::cout &lt;&lt; y; // 这里也需要 y 存在
 
     return 0;
 }</code></pre>
@@ -228,28 +228,28 @@ int main()
     int larger{};
     std::cin &gt;&gt; larger;
 
-    // if user did it wrong
+    // 如果用户操作有误
     if (smaller &gt; larger)
     {
-        // swap values of smaller and larger
+        // 交换 smaller 和 larger 的值
         std::cout &lt;&lt; "Swapping the values\n";
 
         int temp{ larger };
         larger = smaller;
         smaller = temp;
-    } // temp dies here
+    } // temp 在此销毁
 
     std::cout &lt;&lt; "The smaller value is: " &lt;&lt; smaller &lt;&lt; '\n';
     std::cout &lt;&lt; "The larger value is: " &lt;&lt; larger &lt;&lt; '\n';
 
     return 0;
-} // smaller and larger die here</code></pre>
+} // smaller 和 larger 在这里销毁</code></pre>
 <p data-tx-id="b43">今后，你可以使用 <code>&lt;utility&gt;</code> 头文件中的 <code>std::swap()</code> 来交换两个变量的值。例如</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int temp{ larger };
 larger = smaller;
 smaller = temp;
 
-// is the same as
+// 等同于
 std::swap(larger, smaller);</code></pre>
 </div>
 </div>

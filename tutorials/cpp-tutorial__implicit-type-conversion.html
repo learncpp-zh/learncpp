@@ -69,7 +69,7 @@
 <p data-tx-id="b11">对象的值以一系列 bit 的形式存储，对象的数据类型告诉编译器如何将这些 bit 解释为有意义的值。不同数据类型可能以不同方式表示“相同”的值。例如，整数值 <code>3</code> 可能存储为二进制 <code>0000 0000 0000 0000 0000 0000 0000 0011</code>，而浮点值 <code>3.0</code> 可能存储为二进制 <code>0100 0000 0100 0000 0000 0000 0000 0000</code>。</p>
 <p style="clear: both"></p> <!-- break around image -->
 <p data-tx-id="b12">那么，执行下面这样的操作时会发生什么？</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">float f{ 3 }; // initialize floating point variable with int 3</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">float f{ 3 }; // 用 int 值 3 初始化浮点变量</code></pre>
 <p data-tx-id="b13">在这种情况下，编译器不能直接将表示 <code>int</code> 值 <code>3</code> 的 bit 复制到为 <code>float</code> 变量 <code>f</code> 分配的内存中。如果这样做，那么对 <code>f</code>（类型为 <code>float</code>）求值时，这些 bit 会被解释为 <code>float</code> 而不是 <code>int</code>，谁知道最终会得到什么 <code>float</code> 值！</p>
 <div class="cpp-note cpp-lightgraybackground">
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b14">顺带一提……</p>
@@ -79,10 +79,10 @@
 
 int main()
 {
-    int n { 3 };                        // here's int value 3
-    float f {};                         // here's our float variable
-    std::memcpy(&amp;f, &amp;n, sizeof(float)); // copy the bits from n into f
-    std::cout &lt;&lt; f &lt;&lt; '\n';             // print f (containing the bits from n)
+    int n { 3 };                        // 这是 int 值 3
+    float f {};                         // 下面是 float 变量
+    std::memcpy(&amp;f, &amp;n, sizeof(float)); // 将 n 的比特复制到 f
+    std::cout &lt;&lt; f &lt;&lt; '\n';             // 打印 f（包含来自 n 的位）
 
     return 0;
 }</code></pre>
@@ -94,17 +94,17 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b18" id="sec-1" style="clear: both">何时发生隐式类型转换</p>
 <p data-tx-id="b19">当某种类型的表达式出现在期望其他类型的上下文中时，编译器会自动执行<strong>隐式类型转换（implicit type conversion）</strong>（也称为<strong>自动类型转换（automatic type conversion）</strong>或<strong>强制转换（coercion）</strong>）。C++ 中绝大多数类型转换都是隐式类型转换。例如，以下情况都会发生隐式类型转换：</p>
 <p data-tx-id="b20">使用不同数据类型的值初始化变量（或向变量赋值）时：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d{ 3 }; // int value 3 implicitly converted to type double
-d = 6; // int value 6 implicitly converted to type double</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double d{ 3 }; // int 值 3 隐式转换为 double 类型
+d = 6; // int 值 6 隐式转换为 double 类型</code></pre>
 <p data-tx-id="b21">返回值的类型与函数声明的返回类型不同时：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">float doSomething()
 {
-    return 3.0; // double value 3.0 implicitly converted to type float
+    return 3.0; // double 值 3.0 隐式转换为 float 类型
 }</code></pre>
 <p data-tx-id="b22">对不同类型的操作数使用某些二元运算符时：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double division{ 4.0 / 3 }; // int value 3 implicitly converted to type double</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double division{ 4.0 / 3 }; // int 值 3 隐式转换为 double 类型</code></pre>
 <p data-tx-id="b23">在 if 语句中使用非布尔值时：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (5) // int value 5 implicitly converted to type bool
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (5) // int 值 5 隐式转换为 bool 类型
 {
 }</code></pre>
 <p data-tx-id="b24">传给函数的实参类型与函数参数不同时：</p>
@@ -112,7 +112,7 @@ d = 6; // int value 6 implicitly converted to type double</code></pre>
 {
 }
 
-doSomething(3); // int value 3 implicitly converted to type long</code></pre>
+doSomething(3); // int 值 3 隐式转换为 long 类型</code></pre>
 <p data-tx-id="b25">那么，编译器究竟如何知道怎样将值转换为不同类型呢？</p>
 <p class="cpp-section cpp-topline" data-tx-id="b26" id="sec-2" style="clear: both">标准转换</p>
 <p data-tx-id="b27">作为核心语言的一部分，C++ 标准定义了一组称为“标准转换（standard conversions）”的转换规则。<strong>标准转换</strong>规定了各种基础类型（以及包括数组、引用、指针和枚举在内的某些复合类型）如何转换为同组中的其他类型。</p>
@@ -263,7 +263,7 @@ doSomething(3); // int value 3 implicitly converted to type long</code></pre>
 }</code></pre>
 <p data-tx-id="b108">由于不存在从字符串字面量 “14” 到 <code>int</code> 的标准转换，编译器会产生错误。例如，GCC 产生的错误为：<code>prog.cc:3:13: error: invalid conversion from 'const char*' to 'int' [-fpermissive]</code>。</p>
 <p data-tx-id="b109">在其他情况下，特定语言特性可能禁止某些类别的转换。例如：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 3.5 }; // brace-initialization disallows conversions that result in data loss</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x { 3.5 }; // 花括号初始化不允许导致数据丢失的转换</code></pre>
 <p data-tx-id="b110">尽管编译器知道如何将 <code>double</code> 值转换为 <code>int</code> 值，使用花括号初始化时仍禁止窄化转换。</p>
 <p data-tx-id="b111">还有一些情况，编译器可能无法确定多个可用类型转换中哪一个最合适。我们将在第 <a href="cpp-tutorial__function-overload-resolution-and-ambiguous-matches.html">11.3 课——函数重载决议与有歧义的匹配</a> 中看到相关例子。</p>
 <p data-tx-id="b112">描述类型转换工作方式的完整规则既冗长又复杂，而大多数时候类型转换“自然就能工作”。在接下来的几课中，我们会介绍有关标准转换最重要的知识。如果某些不常见情况需要更精细的细节，可以参阅<a href="https://en.cppreference.com/w/cpp/language/implicit_conversion">隐式转换技术参考文档</a>中的完整规则。</p>

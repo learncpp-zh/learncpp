@@ -56,12 +56,12 @@
 <p data-tx-id="b1">在编写代码时，有时你会遇到不确定哪种方法性能更好的情况。那么该如何判断呢？</p>
 <p data-tx-id="b2">一种简单的方法是为代码计时，看看它运行需要多长时间。C++11 在 chrono 库中提供了一些用于计时的功能。不过，直接使用 chrono 库稍微有些晦涩。好消息是，我们可以轻松地将所需的计时功能封装到一个类中，然后在自己的程序中直接使用。</p>
 <p data-tx-id="b3">以下是这个类的实现：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;chrono&gt; // for std::chrono functions
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;chrono&gt; // 用于 std::chrono 函数
 
 class Timer
 {
 private:
-	// Type aliases to make accessing nested type easier
+	// 使用类型别名简化对嵌套类型的访问
 	using Clock = std::chrono::steady_clock;
 	using Second = std::chrono::duration&lt;double, std::ratio&lt;1&gt; &gt;;
 	
@@ -85,7 +85,7 @@ int main()
 {
     Timer t;
 
-    // Code to time goes here
+    // 要计时的代码放在这里
 
     std::cout &lt;&lt; "Time elapsed: " &lt;&lt; t.elapsed() &lt;&lt; " seconds\n";
 
@@ -93,17 +93,17 @@ int main()
 }</code></pre>
 <p data-tx-id="b5">现在，让我们在一个实际示例中使用它：对一个包含 10000 个元素的数组进行排序。首先，使用我们在前面章节中编写的选择排序算法：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
-#include &lt;chrono&gt; // for std::chrono functions
-#include &lt;cstddef&gt; // for std::size_t
+#include &lt;chrono&gt; // 用于 std::chrono 函数
+#include &lt;cstddef&gt; // 用于 std::size_t
 #include &lt;iostream&gt;
-#include &lt;numeric&gt; // for std::iota
+#include &lt;numeric&gt; // 用于 std::iota
 
 const int g_arrayElements { 10000 };
 
 class Timer
 {
 private:
-    // Type aliases to make accessing nested type easier
+    // 使用类型别名简化对嵌套类型的访问
     using Clock = std::chrono::steady_clock;
     using Second = std::chrono::duration&lt;double, std::ratio&lt;1&gt; &gt;;
 
@@ -125,27 +125,27 @@ public:
 void sortArray(std::array&lt;int, g_arrayElements&gt;&amp; array)
 {
 
-    // Step through each element of the array
-    // (except the last one, which will already be sorted by the time we get there)
+    // 逐个遍历数组元素
+    // 最后一个除外，因为轮到它时，它已经有序
     for (std::size_t startIndex{ 0 }; startIndex &lt; (g_arrayElements - 1); ++startIndex)
     {
-        // smallestIndex is the index of the smallest element we’ve encountered this iteration
-        // Start by assuming the smallest element is the first element of this iteration
+        // smallestIndex 是本次迭代中已找到的最小元素的索引
+        // 先假定本次迭代的第一个元素是最小元素
         std::size_t smallestIndex{ startIndex };
 
-        // Then look for a smaller element in the rest of the array
+        // 然后在数组剩余部分中查找更小的元素
         for (std::size_t currentIndex{ startIndex + 1 }; currentIndex &lt; g_arrayElements; ++currentIndex)
         {
-            // If we've found an element that is smaller than our previously found smallest
+            // 如果找到比之前发现的最小元素更小的元素
             if (array[currentIndex] &lt; array[smallestIndex])
             {
-                // then keep track of it
+                // 然后记录它
                 smallestIndex = currentIndex;
             }
         }
 
-        // smallestIndex is now the smallest element in the remaining array
-        // swap our start element with our smallest element (this sorts it into the correct place)
+        // smallestIndex 现在是数组剩余部分中最小的元素
+        // 交换起始元素与最小元素，将其放到正确的位置
         std::swap(array[startIndex], array[smallestIndex]);
     }
 }
@@ -153,7 +153,7 @@ void sortArray(std::array&lt;int, g_arrayElements&gt;&amp; array)
 int main()
 {
     std::array&lt;int, g_arrayElements&gt; array;
-    std::iota(array.rbegin(), array.rend(), 1); // fill the array with values 10000 to 1
+    std::iota(array.rbegin(), array.rend(), 1); // 用 10000 到 1 的值填充数组
 
     Timer t;
 
@@ -165,19 +165,19 @@ int main()
 }</code></pre>
 <p data-tx-id="b6">在作者的机器上，三次运行得到的耗时分别为 0.0507、0.0506 和 0.0498 秒。因此大约在 0.05 秒左右。</p>
 <p data-tx-id="b7">现在，让我们使用标准库中的 std::sort 进行相同的测试。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // for std::sort
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt; // 用于 std::sort
 #include &lt;array&gt;
-#include &lt;chrono&gt; // for std::chrono functions
-#include &lt;cstddef&gt; // for std::size_t
+#include &lt;chrono&gt; // 用于 std::chrono 函数
+#include &lt;cstddef&gt; // 用于 std::size_t
 #include &lt;iostream&gt;
-#include &lt;numeric&gt; // for std::iota
+#include &lt;numeric&gt; // 用于 std::iota
 
 const int g_arrayElements { 10000 };
 
 class Timer
 {
 private:
-    // Type aliases to make accessing nested type easier
+    // 使用类型别名简化对嵌套类型的访问
     using Clock = std::chrono::steady_clock;
     using Second = std::chrono::duration&lt;double, std::ratio&lt;1&gt; &gt;;
 
@@ -199,12 +199,12 @@ public:
 int main()
 {
     std::array&lt;int, g_arrayElements&gt; array;
-    std::iota(array.rbegin(), array.rend(), 1); // fill the array with values 10000 to 1
+    std::iota(array.rbegin(), array.rend(), 1); // 用 10000 到 1 的值填充数组
 
     Timer t;
 
-    std::ranges::sort(array); // Since C++20
-    // If your compiler isn't C++20-capable
+    std::ranges::sort(array); // 从 C++20 起
+    // 如果编译器不支持 C++20
     // std::sort(array.begin(), array.end());
 
     std::cout &lt;&lt; "Time taken: " &lt;&lt; t.elapsed() &lt;&lt; " seconds\n";

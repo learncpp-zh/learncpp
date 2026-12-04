@@ -60,12 +60,12 @@ std::cout &lt;&lt; 5 &lt;&lt; '\n';</code></pre>
 <p data-tx-id="b3">在前面的 <a href="cpp-tutorial__the-as-if-rule-and-compile-time-optimization.html">5.4 节——as-if 规则与编译期优化</a>中，我们讨论了 as-if 规则，以及编译器如何通过将工作从运行时转移到编译期来优化程序。根据 as-if 规则，编译器可以选择在运行时或编译期对某些表达式求值：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const double x { 1.2 };
 const double y { 3.4 };
-const double z { x + y }; // x + y may evaluate at runtime or compile-time</code></pre>
+const double z { x + y }; // x + y 可以在运行时或编译期求值</code></pre>
 <p data-tx-id="b4">表达式 <code>x + y</code> 通常会在运行时求值，但由于 <code>x</code> 和 <code>y</code> 的值在编译期已知，编译器可以选择进行编译期求值，并使用编译期计算出的值 <code>4.6</code> 初始化 <code>z</code>。</p>
 <p data-tx-id="b5">在另外少数情况下，C++ 语言要求使用可在编译期求值的表达式。例如，constexpr 变量要求初始化器可以在编译期求值：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
-    constexpr int x { expr }; // Because variable x is constexpr, expr must be evaluatable at compile-time
+    constexpr int x { expr }; // 由于变量 x 是 constexpr，expr 必须能够在编译期求值
 }</code></pre>
 <p data-tx-id="b6">在要求常量表达式却未提供的情况下，编译器会报错并停止编译。</p>
 <p data-tx-id="b7">我们将在下一节（<a href="cpp-tutorial__constexpr-variables.html">5.6 节——Constexpr 变量</a>）介绍 constexpr 变量。</p>
@@ -167,50 +167,50 @@ int getNumber()
 {
     std::cout &lt;&lt; "Enter a number: ";
     int y{};
-    std::cin &gt;&gt; y; // can only execute at runtime
+    std::cin &gt;&gt; y; // 只能在运行时执行
 
-    return y;      // this return expression is a runtime expression
+    return y;      // 此 return 表达式是运行时表达式
 }
 
-// The return value of a non-constexpr function is a runtime expression
-// even when the return expression is a constant expression
+// 非 constexpr 函数的返回值是运行时表达式
+// 即使返回表达式是常量表达式
 int five()
 {
-    return 5;      // this return expression is a constant expression
+    return 5;      // 此 return 表达式是常量表达式
 }
 
 int main()
 {
-    // Literals can be used in constant expressions
-    5;                           // constant expression            
-    1.2;                         // constant expression
-    "Hello world!";              // constant expression
+    // 字面量可以用于常量表达式
+    5;                           // 常量表达式            
+    1.2;                         // 常量表达式
+    "Hello world!";              // 常量表达式
 
-    // Most operators that have constant expression operands can be used in constant expressions
-    5 + 6;                       // constant expression
-    1.2 * 3.4;                   // constant expression
-    8 - 5.6;                     // constant expression (even though operands have different types)
-    sizeof(int) + 1;             // constant expression (sizeof can be determined at compile-time)
+    // 大多数操作数为常量表达式的运算符可以用于常量表达式
+    5 + 6;                       // 常量表达式
+    1.2 * 3.4;                   // 常量表达式
+    8 - 5.6;                     // 常量表达式，尽管操作数类型不同
+    sizeof(int) + 1;             // 常量表达式（sizeof 可以在编译期确定）
 
-    // The return values of non-constexpr functions can only be used in runtime expressions
-    getNumber();                 // runtime expression
-    five();                      // runtime expression (even though the return expression is a constant expression)
+    // 非 constexpr 函数的返回值只能用于运行时表达式
+    getNumber();                 // 运行时表达式
+    five();                      // 运行时表达式（尽管 return 表达式是常量表达式）
 
-    // Operators without constant expression operands can only be used in runtime expressions
-    std::cout &lt;&lt; 5;              // runtime expression (std::cout isn't a constant expression operand)
+    // 操作数不是常量表达式的运算符只能用于运行时表达式
+    std::cout &lt;&lt; 5;              // 运行时表达式（std::cout 不是常量表达式操作数）
 
     return 0;
 }</code></pre>
 <p data-tx-id="b75">在下面的代码片段中，我们定义一些变量，并指出它们是否可以用于常量表达式：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // Const integral variables with a constant expression initializer can be used in constant expressions:
-    const int a { 5 };           // a is usable in constant expressions
-    const int b { a };           // b is usable in constant expressions (a is a constant expression per the prior statement)
-    const long c { a + 2 };      // c is usable in constant expressions (operator+ has constant expression operands)
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    // 以常量表达式初始化的 const 整型变量可以用于常量表达式：
+    const int a { 5 };           // a 可用于常量表达式
+    const int b { a };           // b 可用于常量表达式（根据上一条语句，a 是常量表达式）
+    const long c { a + 2 };      // c 可用于常量表达式（operator+ 的操作数为常量表达式）
 
-    // Other variables cannot be used in constant expressions (even when they have a constant expression initializer):
-    int d { 5 };                 // d is not usable in constant expressions (d is non-const)
-    const int e { d };           // e is not usable in constant expressions (initializer is not a constant expression)
-    const double f { 1.2 };      // f is not usable in constant expressions (not a const integral variable)</code></pre>
+    // 其他变量不能用于常量表达式，即使其初始化器是常量表达式：
+    int d { 5 };                 // d 不可用于常量表达式（d 不是 const）
+    const int e { d };           // e 不可用于常量表达式（初始化器不是常量表达式）
+    const double f { 1.2 };      // f 不能用于常量表达式，因为它不是 const 整型变量</code></pre>
 <p class="cpp-section cpp-topline" data-tx-id="b76" id="sec-4" style="clear: both">常量表达式何时在编译期求值</p>
 <p data-tx-id="b77">由于常量表达式总是能够在编译期求值，你可能以为它们总是在编译期求值。反直觉的是，情况并非如此。</p>
 <p data-tx-id="b78">只有在<em>要求</em>常量表达式的上下文中，编译器才<em>必须</em>在编译期对常量表达式求值。</p>
@@ -218,8 +218,8 @@ int main()
 <p class="cpp-note-title cpp-bottomline" data-tx-id="b79">术语说明（Nomenclature）</p>
 <p data-tx-id="b80">必须在编译期求值的表达式的技术名称是 <strong>明确要求进行常量求值的表达式（manifestly constant-evaluated expression）</strong>。你可能只会在技术文档中遇到这个术语。</p></div>
 <p data-tx-id="b81">在不要求常量表达式的上下文中，编译器可以选择在编译期或运行时对常量表达式求值。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int x { 3 + 4 }; // constant expression 3 + 4 must be evaluated at compile-time
-int y { 3 + 4 };       // constant expression 3 + 4 may be evaluated at compile-time or runtime</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int x { 3 + 4 }; // 常量表达式 3 + 4 必须在编译期求值
+int y { 3 + 4 };       // 常量表达式 3 + 4 可以在编译期或运行时求值</code></pre>
 <p data-tx-id="b82">变量 <code>x</code> 的类型是 <code>const int</code>，且具有常量表达式初始化器，因此 <code>x</code> 可以用于常量表达式。其初始化器必须在编译期求值，否则 <code>x</code> 的值在编译期不会已知，<code>x</code> 也不能用于常量表达式。另一方面，变量 <code>y</code> 是非 const，因此 <code>y</code> 不能用于常量表达式。即使其初始化器是常量表达式，编译器也可以决定在编译期还是运行时对其求值。</p>
 <p data-tx-id="b83">即使没有要求，在启用优化时，现代编译器<em>通常</em>也会在编译期对常量表达式求值。</p>
 <div class="cpp-note cpp-lightbluebackground">
@@ -251,10 +251,10 @@ int y { 3 + 4 };       // constant expression 3 + 4 may be evaluated at compile-
 int main()
 {
     int x { 5 };
-    // x is known to the compiler at this point
+    // 此时编译器已知 x 的值
 
-    std::cin &gt;&gt; x; // read in value of x from user
-    // x is no longer known to the compiler
+    std::cin &gt;&gt; x; // 从用户读取 x 的值
+    // 编译器不再知道 x 的值
 
     return 0;
 }</code></pre>
@@ -285,22 +285,22 @@ int main()
 <p data-tx-id="b115"><code>'5.0'</code> 是常量表达式，因为它是字面量。<br/><code>c</code> 是非常量表达式，因为它被定义为 <code>const</code>，但不是 整型。</p>
 <p data-tx-id="b116">根据编译期常量的定义，只有具有常量表达式初始化器的 const <em>整型</em> 变量才是编译期常量。<code>c</code> 是 double，不是 整型，因此不符合这个定义。</p></div>
 <p data-tx-id="b117">d)</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    const int d { a * 2 }; // a defined as char a { 'q' };</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    const int d { a * 2 }; // a 定义为 char a { 'q' };</code></pre>
 <p data-tx-id="b118"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_3" style="display:none">
 <p data-tx-id="b119"><code>a</code> 不是常量表达式，因此 <code>a * 2</code> 是非常量表达式。<br/><code>d</code> 是非常量表达式，因为初始化器不是常量表达式。</p></div>
 <p data-tx-id="b120">e)</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int e { c + 1.0 }; // c defined as const double c { 5.0 };</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    int e { c + 1.0 }; // c 定义为 const double c { 5.0 };</code></pre>
 <p data-tx-id="b121"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_4" style="display:none">
 <p data-tx-id="b122"><code>c</code> 是非常量表达式，因此 <code>c + 1.0</code> 是非常量表达式。<br/><code>e</code> 是非常量表达式，因为它没有定义为 <code>const</code>，也没有常量表达式初始化器。</p></div>
 <p data-tx-id="b123">f)</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    const int f { d * 2 }; // d defined as const int d { 0 };</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    const int f { d * 2 }; // d 定义为 const int d { 0 };</code></pre>
 <p data-tx-id="b124"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_5" style="display:none">
 <p data-tx-id="b125"><code>d</code> 和 <code>2</code> 都是常量表达式，因此 <code>d * 2</code> 是常量表达式。<br/><code>f</code> 是常量表达式，因为它是具有常量表达式初始化器的 <code>const</code> 整型。</p></div>
 <p data-tx-id="b126">g)</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    const int g { getNumber() }; // getNumber returns an int by value</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">    const int g { getNumber() }; // getNumber 按值返回 int</code></pre>
 <p data-tx-id="b127"><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_6" style="display:none">
 <p data-tx-id="b128"><code>getNumber()</code> 返回非常量值，因此它是非常量表达式。<br/><code>g</code> 是非常量表达式，因为初始化器是非常量表达式。</p></div>

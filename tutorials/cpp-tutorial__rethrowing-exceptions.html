@@ -62,14 +62,14 @@
     try
     {
         d = new Database{};
-        d-&gt;open(filename); // assume this throws an int exception on failure
+        d-&gt;open(filename); // 假设失败时会抛出 int 异常
         return d;
     }
     catch (int exception)
     {
-        // Database creation failed
+        // 数据库创建失败
         delete d;
-        // Write an error to some global logfile
+        // 将错误写入某个全局日志文件
         g_log.logError("Creation of Database failed");
     }
 
@@ -83,15 +83,15 @@
 
     try
     {
-        return d-&gt;getIntValue(table, key); // throws int exception on failure
+        return d-&gt;getIntValue(table, key); // 失败时抛出 int 异常
     }
     catch (int exception)
     {
-        // Write an error to some global logfile
+        // 将错误写入某个全局日志文件
         g_log.logError("getIntValueFromDatabase failed");
 
-        // However, we haven't actually handled this error
-        // So what do we do here?
+        // 但实际上我们尚未处理此错误
+        // 这里该怎么办？
     }
 }</code></pre>
 <p data-tx-id="b5">该函数成功时返回整数值，而任何整数都可能是有效值。</p>
@@ -104,14 +104,14 @@
 
     try
     {
-        return d-&gt;getIntValue(table, key); // throws int exception on failure
+        return d-&gt;getIntValue(table, key); // 失败时抛出 int 异常
     }
     catch (int exception)
     {
-        // Write an error to some global logfile
+        // 将错误写入某个全局日志文件
         g_log.logError("getIntValueFromDatabase failed");
 
-        // Throw char exception 'q' up the stack to be handled by caller
+        // 沿调用栈向上抛出 char 异常 'q'，交由调用方处理
         throw 'q'; 
     }
 }</code></pre>
@@ -125,11 +125,11 @@
 
     try
     {
-        return d-&gt;getIntValue(table, key); // throws int exception on failure
+        return d-&gt;getIntValue(table, key); // 失败时抛出 int 异常
     }
     catch (int exception)
     {
-        // Write an error to some global logfile
+        // 将错误写入某个全局日志文件
         g_log.logError("getIntValueFromDatabase failed");
 
         throw exception;
@@ -143,14 +143,14 @@
 
     try
     {
-        return d-&gt;getIntValue(table, key); // throws Derived exception on failure
+        return d-&gt;getIntValue(table, key); // 失败时抛出 Derived 异常
     }
     catch (Base&amp; exception)
     {
-        // Write an error to some global logfile
+        // 将错误写入某个全局日志文件
         g_log.logError("getIntValueFromDatabase failed");
 
-        throw exception; // Danger: this throws a Base object, not a Derived object
+        throw exception; // 危险：这里抛出 Base 对象，而不是 Derived 对象
     }
 }</code></pre>
 <p data-tx-id="b15">这里 getIntValue() 抛出一个 Derived 对象，但 catch 代码块捕获的是 Base 引用。这没有问题，因为我们知道可以用 Base 引用指向 Derived 对象。但抛出异常时，被抛出的异常是从变量 exception 拷贝初始化创建的。变量 exception 的类型是 Base，因此拷贝初始化的异常类型也是 Base，而不是 Derived！换句话说，我们的 Derived 对象被切片了！</p>
@@ -183,7 +183,7 @@ int main()
             std::cout &lt;&lt; "Caught Base b, which is actually a ";
             b.print();
             std::cout &lt;&lt; '\n';
-            throw b; // the Derived object gets sliced here
+            throw b; // Derived 对象在此被切片
         }
     }
     catch (Base&amp; b)
@@ -230,7 +230,7 @@ int main()
             std::cout &lt;&lt; "Caught Base b, which is actually a ";
             b.print();
             std::cout &lt;&lt; '\n';
-            throw; // note: We're now rethrowing the object here
+            throw; // 注意：这里现在重新抛出该对象
         }
     }
     catch (Base&amp; b)

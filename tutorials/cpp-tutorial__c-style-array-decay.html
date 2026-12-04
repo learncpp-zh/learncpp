@@ -75,12 +75,12 @@ int main()
 
 void printElementZero(int arr[1000])
 {
-    std::cout &lt;&lt; arr[0]; // print the value of the first element
+    std::cout &lt;&lt; arr[0]; // 打印第一个元素的值
 }
 
 int main()
 {
-    int x[1000] { 5 };   // define an array with 1000 elements, x[0] is initialized to 5
+    int x[1000] { 5 };   // 定义一个包含 1000 个元素的数组，x[0] 初始化为 5
     printElementZero(x);
 
     return 0;
@@ -92,15 +92,15 @@ int main()
 <p data-tx-id="b9">C 语言设计者提出了一个巧妙方案，解决了这两个问题；C++ 为了兼容性继承了这一方案：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void printElementZero(int arr[1000]) // doesn't make a copy
+void printElementZero(int arr[1000]) // 不进行拷贝
 {
-    std::cout &lt;&lt; arr[0]; // print the value of the first element
+    std::cout &lt;&lt; arr[0]; // 打印第一个元素的值
 }
 
 int main()
 {
-    int x[7] { 5 };      // define an array with 7 elements
-    printElementZero(x); // somehow works!
+    int x[7] { 5 };      // 定义包含 7 个元素的数组
+    printElementZero(x); // 竟然能工作！
 
     return 0;
 }</code></pre>
@@ -110,19 +110,19 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b13" id="sec-1" style="clear: both">数组到指针的转换（数组退化）</p>
 <p data-tx-id="b14">大多数情况下，在表达式中使用 C 风格数组时，数组会隐式转换为指向其元素类型的指针，并用第一个元素（索引为 0）的地址初始化该指针。这通常称为 <strong>数组退化（array decay）</strong>，也简称为 <strong>退化（decay）</strong>。</p>
 <p data-tx-id="b15">可以在下面的程序中看到这一点：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // for std::boolalpha
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iomanip&gt; // 用于 std::boolalpha
 #include &lt;iostream&gt;
 
 int main()
 {
-    int arr[5]{ 9, 7, 5, 3, 1 }; // our array has elements of type int
+    int arr[5]{ 9, 7, 5, 3, 1 }; // 数组的元素类型为 int
 
-    // First, let's prove that arr decays into an int* pointer
+    // 首先证明 arr 会退化为 int* 指针
 
-    auto ptr{ arr }; // evaluation causes arr to decay, type deduction should deduce type int*
-    std::cout &lt;&lt; std::boolalpha &lt;&lt; (typeid(ptr) == typeid(int*)) &lt;&lt; '\n'; // Prints true if the type of ptr is int*
+    auto ptr{ arr }; // 求值使 arr 退化，类型推导应推导出 int*
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (typeid(ptr) == typeid(int*)) &lt;&lt; '\n'; // 如果 ptr 的类型是 int*，则打印 true
 
-    // Now let's prove that the pointer holds the address of the first element of the array
+    // 现在证明该指针保存着数组第一个元素的地址
 
     std::cout &lt;&lt; std::boolalpha &lt;&lt; (&amp;arr[0] == ptr) &lt;&lt; '\n';
 
@@ -156,7 +156,7 @@ true
 int main()
 {
     const int arr[] { 9, 7, 5, 3, 1 };
-    std::cout &lt;&lt; arr[2]; // subscript decayed array to get element 2, prints 5
+    std::cout &lt;&lt; arr[2]; // 对退化后的数组使用下标获取元素 2，打印 5
 
     return 0;
 }</code></pre>
@@ -167,8 +167,8 @@ int main()
 {
     const int arr[] { 9, 7, 5, 3, 1 };
     
-    const int* ptr{ arr };  // arr decays into a pointer
-    std::cout &lt;&lt; ptr[2];    // subscript ptr to get element 2, prints 5
+    const int* ptr{ arr };  // arr 退化为指针
+    std::cout &lt;&lt; ptr[2];    // 对 ptr 使用下标获取元素 2，打印 5
 
     return 0;
 }</code></pre>
@@ -190,7 +190,7 @@ int main()
 </ul>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void printElementZero(const int* arr) // pass by const address
+void printElementZero(const int* arr) // 按指向 const 对象的地址传递
 {
     std::cout &lt;&lt; arr[0];
 }
@@ -200,8 +200,8 @@ int main()
     const int prime[] { 2, 3, 5, 7, 11 };
     const int squares[] { 1, 4, 9, 25, 36, 49, 64, 81 };
 
-    printElementZero(prime);   // prime decays to an const int* pointer
-    printElementZero(squares); // squares decays to an const int* pointer
+    printElementZero(prime);   // prime 退化为 const int* 指针
+    printElementZero(squares); // squares 退化为 const int* 指针
 
     return 0;
 }</code></pre>
@@ -217,7 +217,7 @@ int main()
 <p data-tx-id="b50">将函数参数声明为 <code>int* arr</code> 的一个问题是，无法明显看出 <code>arr</code> 应是指向一组值的数组的指针，还是指向单个整数的指针。因此，传递 C 风格数组时，最好使用另一种声明形式 <code>int arr[]</code>：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-void printElementZero(const int arr[]) // treated the same as const int*
+void printElementZero(const int arr[]) // 与 const int* 按相同方式处理
 {
     std::cout &lt;&lt; arr[0];
 }
@@ -227,8 +227,8 @@ int main()
     const int prime[] { 2, 3, 5, 7, 11 };
     const int squares[] { 1, 4, 9, 25, 36, 49, 64, 81 };
 
-    printElementZero(prime);  // prime decays to a pointer
-    printElementZero(squares); // squares decays to a pointer
+    printElementZero(prime);  // prime 退化为指针
+    printElementZero(squares); // squares 退化为指针
 
     return 0;
 }</code></pre>
@@ -244,14 +244,14 @@ int main()
 
 void printArraySize(int arr[])
 {
-    std::cout &lt;&lt; sizeof(arr) &lt;&lt; '\n'; // prints 4 (assuming 32-bit addresses)
+    std::cout &lt;&lt; sizeof(arr) &lt;&lt; '\n'; // 打印 4，假设地址为 32 位
 }
 
 int main()
 {
     int arr[]{ 3, 2, 1 };
 
-    std::cout &lt;&lt; sizeof(arr) &lt;&lt; '\n'; // prints 12 (assuming 4 byte ints)
+    std::cout &lt;&lt; sizeof(arr) &lt;&lt; '\n'; // 打印 12（假设 int 为 4 字节）
 
     printArraySize(arr);
 
@@ -264,14 +264,14 @@ int main()
 
 int printArrayLength(int arr[])
 {
-    std::cout &lt;&lt; std::size(arr) &lt;&lt; '\n'; // compile error: std::size() won't work on a pointer
+    std::cout &lt;&lt; std::size(arr) &lt;&lt; '\n'; // 编译错误：std::size() 不适用于指针
 }
 
 int main()
 {
     int arr[]{ 3, 2, 1 };
 
-    std::cout &lt;&lt; std::size(arr) &lt;&lt; '\n'; // prints 3
+    std::cout &lt;&lt; std::size(arr) &lt;&lt; '\n'; // 打印 3
 
     printArrayLength(arr);
 
@@ -283,20 +283,20 @@ int main()
 
 void printElement2(int arr[])
 {
-    // How do we ensure that arr has at least three elements?
+    // 如何确保 arr 至少包含三个元素？
     std::cout &lt;&lt; arr[2] &lt;&lt; '\n';
 }
 
 int main()
 {
     int a[]{ 3, 2, 1 };
-    printElement2(a);  // ok
+    printElement2(a);  // 可以
 
     int b[]{ 7, 6 };
-    printElement2(b);  // compiles but produces undefined behavior
+    printElement2(b);  // 可以编译，但会产生未定义行为
 
     int c{ 9 };
-    printElement2(&amp;c); // compiles but produces undefined behavior
+    printElement2(&amp;c); // 可以编译，但会产生未定义行为
 
     return 0;
 }</code></pre>
@@ -310,7 +310,7 @@ int main()
 
 void printElement2(const int arr[], int length)
 {
-    assert(length &gt; 2 &amp;&amp; "printElement2: Array too short"); // can't static_assert on length
+    assert(length &gt; 2 &amp;&amp; "printElement2: Array too short"); // 无法对 length 使用 static_assert
 
     std::cout &lt;&lt; arr[2] &lt;&lt; '\n';
 }
@@ -318,10 +318,10 @@ void printElement2(const int arr[], int length)
 int main()
 {
     constexpr int a[]{ 3, 2, 1 };
-    printElement2(a, static_cast&lt;int&gt;(std::size(a)));  // ok
+    printElement2(a, static_cast&lt;int&gt;(std::size(a)));  // 可以
 
     constexpr int b[]{ 7, 6 };
-    printElement2(b, static_cast&lt;int&gt;(std::size(b)));  // will trigger assert
+    printElement2(b, static_cast&lt;int&gt;(std::size(b)));  // 将触发断言
 
     return 0;
 }</code></pre>

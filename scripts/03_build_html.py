@@ -9,6 +9,8 @@ from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup
 
+from code_comments import CommentTranslations
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 CLEAN_DIR = BASE_DIR / "cleaned_html"
 EXTRACTED_DIR = BASE_DIR / "extracted"
@@ -31,7 +33,7 @@ THEME_BUTTON = """<button id="local-theme-toggle" class="local-btn" type="button
       </button>"""
 
 
-def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map: dict | None = None) -> dict:
+def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map: dict | None = None, comment_translations: CommentTranslations | None = None) -> dict:
     clean_path = CLEAN_DIR / fname
     ext_path = EXTRACTED_DIR / (Path(fname).stem + ".json")
     if not clean_path.exists() or not ext_path.exists():
@@ -50,6 +52,9 @@ def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map:
             body = frag.body or frag
             for child in list(body.contents):
                 el.append(child)
+
+    # 原始代码模板保持英文，仅在生成页面时应用已审译的说明性注释。
+    (comment_translations or CommentTranslations()).apply(soup)
 
     # 仅替换与目标课程原始标题一致的完整链接，避免改变自定义链接文字。
     for link in soup.select('.entry-content a[href]'):
@@ -286,9 +291,10 @@ def main() -> None:
 
     url_map = {item["filename"]: item["url"] for item in manifest.get("all_urls", [])}
 
+    comment_translations = CommentTranslations()
     page_status = {}
     for clean_file in sorted(CLEAN_DIR.glob("*.html")):
-        st = build_page(clean_file.name, stylesheets, lesson_titles, url_map)
+        st = build_page(clean_file.name, stylesheets, lesson_titles, url_map, comment_translations)
         page_status[clean_file.name] = st
 
     build_index(manifest, page_status)

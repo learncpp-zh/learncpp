@@ -107,7 +107,7 @@ ptr is a Derived and has value 5
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     Derived derived{ 5 };
-    Base base{ derived }; // what happens here?
+    Base base{ derived }; // 这里会发生什么？
     std::cout &lt;&lt; "base is a " &lt;&lt; base.getName() &lt;&lt; " and has value " &lt;&lt; base.getValue() &lt;&lt; '\n';
 
     return 0;
@@ -121,7 +121,7 @@ ptr is a Derived and has value 5
 <p class="cpp-section cpp-topline" data-tx-id="b8" id="sec-0" style="clear: both">切片与函数</p>
 <p data-tx-id="b9">你可能觉得上面的示例有些傻：为什么要那样将 derived 赋值给 base？你大概不会这样做。不过，在函数中切片更容易意外发生。</p>
 <p data-tx-id="b10">请看以下函数：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printName(const Base base) // note: base passed by value, not reference
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printName(const Base base) // 注意：base 按值传递，而非按引用传递
 {
     std::cout &lt;&lt; "I am a " &lt;&lt; base.getName() &lt;&lt; '\n';
 }</code></pre>
@@ -129,7 +129,7 @@ ptr is a Derived and has value 5
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
 {
     Derived d{ 5 };
-    printName(d); // oops, didn't realize this was pass by value on the calling end
+    printName(d); // 糟糕，在调用处没有意识到这里是按值传递
 
     return 0;
 }</code></pre>
@@ -137,7 +137,7 @@ ptr is a Derived and has value 5
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">I am a Base</code></pre>
 <p data-tx-id="b13">在这里发生了什么很明显，但如果函数没有像这样实际打印任何标识信息，定位错误可能很困难。</p>
 <p data-tx-id="b14">当然，只需将函数参数改为引用，而不是按值传递，就可以轻松避免这里的切片。这也是通过引用而不是按值传递类的另一个好理由。</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printName(const Base&amp; base) // note: base now passed by reference
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printName(const Base&amp; base) // 注意：base 现在按引用传递
 {
     std::cout &lt;&lt; "I am a " &lt;&lt; base.getName() &lt;&lt; '\n';
 }
@@ -159,10 +159,10 @@ int main()
 int main()
 {
 	std::vector&lt;Base&gt; v{};
-	v.push_back(Base{ 5 });    // add a Base object to our vector
-	v.push_back(Derived{ 6 }); // add a Derived object to our vector
+	v.push_back(Base{ 5 });    // 向 vector 添加一个 Base 对象
+	v.push_back(Derived{ 6 }); // 向 vector 添加一个 Derived 对象
 
-        // Print out all of the elements in our vector
+        // 打印 vector 中的所有元素
 	for (const auto&amp; element : v)
 		std::cout &lt;&lt; "I am a " &lt;&lt; element.getName() &lt;&lt; " with value " &lt;&lt; element.getValue() &lt;&lt; '\n';
 
@@ -184,13 +184,13 @@ int main()
 {
 	std::vector&lt;Base*&gt; v{};
 	
-	Base b{ 5 }; // b and d can't be anonymous objects
+	Base b{ 5 }; // b 和 d 不能是匿名对象
 	Derived d{ 6 };
 
-	v.push_back(&amp;b); // add a Base object to our vector
-	v.push_back(&amp;d); // add a Derived object to our vector
+	v.push_back(&amp;b); // 向 vector 添加一个 Base 对象
+	v.push_back(&amp;d); // 向 vector 添加一个 Derived 对象
 
-	// Print out all of the elements in our vector
+	// 打印 vector 中的所有元素
 	for (const auto* element : v)
 		std::cout &lt;&lt; "I am a " &lt;&lt; element-&gt;getName() &lt;&lt; " with value " &lt;&lt; element-&gt;getValue() &lt;&lt; '\n';
 
@@ -202,7 +202,7 @@ I am a Derived with value 6
 </pre>
 <p data-tx-id="b24">这样就可以工作了！对此有几点说明。首先，nullptr 现在是有效选项，这可能符合也可能不符合需求。其次，现在必须处理指针语义，可能有些别扭。但好处是使用指针可以将动态分配的对象放入 vector，只是不要忘记显式删除它们。</p>
 <p data-tx-id="b25">另一个选择是使用 std::reference_wrapper，它是一个模拟可重新绑定引用的类：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt; // for std::reference_wrapper
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt; // 用于 std::reference_wrapper
 #include &lt;iostream&gt;
 #include &lt;string_view&gt;
 #include &lt;vector&gt;
@@ -236,17 +236,17 @@ public:
 
 int main()
 {
-	std::vector&lt;std::reference_wrapper&lt;Base&gt;&gt; v{}; // a vector of reassignable references to Base
+	std::vector&lt;std::reference_wrapper&lt;Base&gt;&gt; v{}; // 可重新绑定的 Base 引用组成的 vector
 
-	Base b{ 5 }; // b and d can't be anonymous objects
+	Base b{ 5 }; // b 和 d 不能是匿名对象
 	Derived d{ 6 };
 
-	v.push_back(b); // add a Base object to our vector
-	v.push_back(d); // add a Derived object to our vector
+	v.push_back(b); // 向 vector 添加一个 Base 对象
+	v.push_back(d); // 向 vector 添加一个 Derived 对象
 
-	// Print out all of the elements in our vector
-	// we use .get() to get our element out of the std::reference_wrapper
-	for (const auto&amp; element : v) // element has type const std::reference_wrapper&lt;Base&gt;&amp;
+	// 打印 vector 中的所有元素
+	// 使用 .get() 从 std::reference_wrapper 中取出元素
+	for (const auto&amp; element : v) // element 的类型是 const std::reference_wrapper&lt;Base&gt;&amp;
 		std::cout &lt;&lt; "I am a " &lt;&lt; element.get().getName() &lt;&lt; " with value " &lt;&lt; element.get().getValue() &lt;&lt; '\n';
 
 	return 0;
@@ -260,7 +260,7 @@ int main()
     Derived d2{ 6 };
     Base&amp; b{ d2 };
 
-    b = d1; // this line is problematic
+    b = d1; // 这一行有问题
 
     return 0;
 }</code></pre>

@@ -69,10 +69,10 @@
 <p data-tx-id="b10">要使非常量全局变量成为内部变量，我们使用 <code>static</code> 关键字。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-static int g_x{}; // non-constant globals have external linkage by default, but can be given internal linkage via the static keyword
+static int g_x{}; // 非常量全局变量默认具有外部链接性，但可通过 static 关键字赋予内部链接性
 
-const int g_y{ 1 }; // const globals have internal linkage by default
-constexpr int g_z{ 2 }; // constexpr globals have internal linkage by default
+const int g_y{ 1 }; // const 全局变量默认具有内部链接性
+constexpr int g_z{ 2 }; // constexpr 全局变量默认具有内部链接性
 
 int main()
 {
@@ -82,15 +82,15 @@ int main()
 <p data-tx-id="b11">const 和 constexpr 全局变量默认具有内部链接性（因此不需要 <code>static</code> 关键字——即使加上了也会被忽略）。</p>
 <p data-tx-id="b12">下面是一个多个文件使用内部变量的示例：</p>
 <p data-tx-id="b13">a.cpp：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">[[maybe_unused]] constexpr int g_x { 2 }; // this internal g_x is only accessible within a.cpp</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">[[maybe_unused]] constexpr int g_x { 2 }; // 这个具有内部链接性的 g_x 只能在 a.cpp 内访问</code></pre>
 <p data-tx-id="b14">main.cpp：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-static int g_x { 3 }; // this separate internal g_x is only accessible within main.cpp
+static int g_x { 3 }; // 这个独立的内部变量 g_x 仅在 main.cpp 中可访问
 
 int main()
 {
-    std::cout &lt;&lt; g_x &lt;&lt; '\n'; // uses main.cpp's g_x, prints 3
+    std::cout &lt;&lt; g_x &lt;&lt; '\n'; // 使用 main.cpp 中的 g_x，打印 3
 
     return 0;
 }</code></pre>
@@ -119,8 +119,8 @@ int main()
 <p class="cpp-section cpp-topline" data-tx-id="b27" id="sec-1" style="clear: both">具有内部链接性的函数</p>
 <p data-tx-id="b28">如前所述，函数标识符也具有链接性。函数默认具有外部链接性（我们将在下一课介绍），但可以通过 <code>static</code> 关键字将其设置为内部链接性：</p>
 <p data-tx-id="b29">add.cpp：</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// This function is declared as static, and can now be used only within this file
-// Attempts to access it from another file via a function forward declaration will fail
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 此函数声明为 static，现在只能在此文件内使用
+// 尝试通过函数前向声明从另一个文件访问它将失败
 [[maybe_unused]] static int add(int x, int y)
 {
     return x + y;
@@ -128,7 +128,7 @@ int main()
 <p data-tx-id="b30">main.cpp：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 
-int add(int x, int y); // forward declaration for function add
+int add(int x, int y); // 函数 add 的前向声明
 
 int main()
 {
@@ -159,15 +159,15 @@ int main()
 <p data-tx-id="b46">考虑为所有不希望被其他文件访问的标识符赋予内部链接性（为此可以使用未命名命名空间）。
 </p></div>
 <p class="cpp-section cpp-topline" data-tx-id="b47" id="sec-5" style="clear: both">快速总结</p>
-<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// Internal global variables definitions:
-static int g_x;          // defines non-initialized internal global variable (zero initialized by default)
-static int g_x{ 1 };     // defines initialized internal global variable
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 内部全局变量定义：
+static int g_x;          // 定义未显式初始化的内部全局变量（默认零初始化）
+static int g_x{ 1 };     // 定义已初始化的内部全局变量
 
-const int g_y { 2 };     // defines initialized internal global const variable
-constexpr int g_y { 3 }; // defines initialized internal global constexpr variable
+const int g_y { 2 };     // 定义已初始化、具有内部链接性的全局 const 变量
+constexpr int g_y { 3 }; // 定义已初始化的内部全局 constexpr 变量
 
-// Internal function definitions:
-static int foo() {};     // defines internal function</code></pre>
+// 内部函数定义：
+static int foo() {};     // 定义具有内部链接性的函数</code></pre>
 <p data-tx-id="b48">我们在课程 <a href="cpp-tutorial__scope-duration-and-linkage-summary.html">7.12 -- 作用域、存储期与链接性总结</a> 中提供了全面的总结。</p>
 <div class="prevnext"><div class="prevnext-inline">
 <a class="nav-link" href="cpp-tutorial__external-linkage-and-variable-forward-declarations.html">
