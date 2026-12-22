@@ -1,0 +1,126 @@
+<p>上一课中，我们只记录了学生的分数。如果把这些分数排序，再交给老师，他恐怕很难把成绩填回到各个学生的名下。</p>
+<p>让我们把学生的姓名和分数放在同一个结构体中：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Student
+{
+    std::string_view name{};
+    int score{};
+};</code></pre>
+<p>假设老师希望按分数从低到高查看成绩。和 <a href="cpp-tutorial__introduction-to-standard-library-algorithms.html">18.3 — 标准库算法简介</a> 中一样，我们可以给 <code>std::sort</code> 提供一个比较函数。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Student
+{
+    std::string_view name{};
+    int score{};
+};
+
+bool hasLowerScore(const Student&amp; a, const Student&amp; b)
+{
+    return a.score &lt; b.score;
+}
+
+int main()
+{
+    std::array students{ Student{ "Joe", 83 }, Student{ "Dan", 59 },
+                         Student{ "Sue", 75 }, Student{ "Ann", 91 } };
+
+    std::sort(students.begin(), students.end(), hasLowerScore);
+
+    for (const auto&amp; student : students)
+        std::cout &lt;&lt; student.name &lt;&lt; ' ' &lt;&lt; student.score &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>这会打印：</p>
+<pre>Dan 59
+Sue 75
+Joe 83
+Ann 91</pre>
+<p>虽然比较函数只查看分数，<code>std::sort</code> 重新排列的却是整个 <code>Student</code> 对象。姓名和分数仍然一一对应。</p>
+<p class="cpp-section cpp-topline" style="clear: both">比较函数与等价元素</p>
+<p>老师发现 Joe 有一道题被多扣了 8 分。更正后，Joe 和 Ann 现在都是 91 分。让我们看看比较函数是如何处理这种情况的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const Student joe{ "Joe", 91 };
+const Student ann{ "Ann", 91 };
+
+std::cout &lt;&lt; std::boolalpha;
+std::cout &lt;&lt; hasLowerScore(joe, ann) &lt;&lt; '\n';
+std::cout &lt;&lt; hasLowerScore(ann, joe) &lt;&lt; '\n';</code></pre>
+<p>输出如下：</p>
+<pre>false
+false</pre>
+<p>第一次调用返回 <code>false</code>，表示 Joe 的分数不比 Ann 低。这并不意味着他的分数就比 Ann 高。我们把两个实参交换了一下，这次也得到了 <code>false</code>。</p>
+<p>如果比较函数在两个方向上都返回 <code>false</code>，就称这两个元素在该比较规则下是<strong>等价的（equivalent）</strong>。两名学生可以按分数比较时等价，按姓名比较时却不等价。</p>
+<p>假设 Joe 的试卷原来排在 Ann 前面，我们希望排序后仍然如此。把比较函数中的 <code>&lt;</code> 改为 <code>&lt;=</code> 能保证这一点吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool hasLowerScore(const Student&amp; a, const Student&amp; b)
+{
+    return a.score &lt;= b.score; // 不能将这个函数用作排序的比较函数！
+}</code></pre>
+<p>这样一来，只要分数相同，比较函数就会说先传入的那名学生应该排在前面。可惜，先传入的学生并不一定是数组中原先排在前面的那名学生。由排序算法决定拿哪两个元素来比较，以及先传入哪一个。</p>
+<p>更糟的是，现在 Joe 应该排在 Ann 之前，Ann 也应该排在 Joe 之前。甚至 Joe 还得排在自己之前！</p>
+<p class="cpp-section cpp-topline" style="clear: both">严格弱序</p>
+<p>标准库要求我们为排序提供的比较规则构成<strong>严格弱序（strict weak ordering）</strong>。这个名字有点吓人，不过用学生的分数来理解这些要求并不困难。</p>
+<p>首先，没有人的分数比他自己的低。如果 Joe 的分数比 Ann 的低，那么 Ann 的分数就不能比 Joe 的低。</p>
+<p>其次，如果 Dan 的分数比 Sue 的低，Sue 的分数又比 Joe 的低，那么 Dan 的分数也必须比 Joe 的低。这称为传递性（transitivity）。</p>
+<p>等价关系也必须具有传递性。例如，把相差不超过 1 分的成绩视为同分，80 分就与 81 分等价，81 分又与 82 分等价，可是 80 分却与 82 分不等价。这样的规则不适合用来排序。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>如果传给 <code>std::sort</code> 或 <code>std::stable_sort</code> 的比较函数不满足严格弱序的要求，就会产生未定义行为。即使你的程序碰巧打印出了正确的结果，也不能使用上面那个带有 <code>&lt;=</code> 的版本。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">稳定排序</p>
+<p>让我们把比较函数中的 <code>&lt;=</code> 改回 <code>&lt;</code>，这一次只改动调用排序算法的那一行。</p>
+<p>如果一个排序算法保证等价元素的相对顺序保持不变，就称这种排序为<strong>稳定排序（stable sort）</strong>。<code>std::sort</code> 不提供这项保证，而同样定义在 <code>&lt;algorithm&gt;</code> 中的 <code>std::stable_sort</code> 提供。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Student
+{
+    std::string_view name{};
+    int score{};
+};
+
+bool hasLowerScore(const Student&amp; a, const Student&amp; b)
+{
+    return a.score &lt; b.score;
+}
+
+int main()
+{
+    std::array students{ Student{ "Joe", 91 }, Student{ "Dan", 59 },
+                         Student{ "Sue", 75 }, Student{ "Ann", 91 } };
+
+    std::stable_sort(students.begin(), students.end(), hasLowerScore);
+
+    for (const auto&amp; student : students)
+        std::cout &lt;&lt; student.name &lt;&lt; ' ' &lt;&lt; student.score &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>这次程序打印：</p>
+<pre>Dan 59
+Sue 75
+Joe 91
+Ann 91</pre>
+<p>Joe 还是排在 Ann 前面，尽管他已经从第一个位置移到了第三个位置。稳定排序保留的是相对顺序，而不是原来的下标。</p>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>现在老师希望分数相同时按姓名的字母顺序排列，而不管试卷是按什么顺序交上来的。我们还能使用 <code>std::sort</code> 吗？请编写相应的比较函数。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>可以。只有当分数相同时，我们才需要比较姓名：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool comesBefore(const Student&amp; a, const Student&amp; b)
+{
+    if (a.score != b.score)
+        return a.score &lt; b.score;
+
+    return a.name &lt; b.name;
+}</code></pre>
+<p>对于示例中这些首字母大写的英文名，按字符串的字典序比较即可。现在 <code>comesBefore(ann, joe)</code> 返回 <code>true</code>，而 <code>comesBefore(joe, ann)</code> 返回 <code>false</code>。既然两人不再等价，<code>std::sort</code> 也必须将 Ann 排在 Joe 前面。</p>
+</div>
+
+</div>

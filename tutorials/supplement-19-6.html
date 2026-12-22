@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>19.6 — 存储期和对象的生命周期 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">19.6 — 存储期和对象的生命周期</h1>
+<div class="entry-content" itemprop="articleBody"><p>在 <a href="cpp-tutorial__static-local-variables.html">7.11 — 静态局部变量</a> 中，我们编写了一个名为 <code>incrementAndPrint()</code> 的函数。每次调用这个函数时，它都会将一个整数的值递增，然后打印该值。</p>
+<p>让我们把那个静态局部变量换成一个动态分配的整数，仍然连续调用这个函数三次：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void incrementAndPrint()
+{
+    int* ptr{ new int{ 1 } };
+    ++(*ptr);
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n';
+    delete ptr;
+}
+
+int main()
+{
+    incrementAndPrint();
+    incrementAndPrint();
+    incrementAndPrint();
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>2
+2
+2</pre>
+<p>每次调用 <code>incrementAndPrint()</code> 时，我们都会创建一个初始值为 <code>1</code> 的整数。将它递增到 <code>2</code> 并打印后，我们就销毁了它。</p>
+<p>假设去掉 <code>delete ptr;</code>，使这个整数在函数返回后仍然存在。第二次调用函数时，程序会打印 <code>3</code> 吗？</p>
+<p>不会。程序仍然打印三个 <code>2</code>，还多了三处内存泄漏。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">指针和它所指向的对象</p>
+<p>请再看一下函数的第一行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr{ new int{ 1 } };</code></pre>
+<p>这里定义了一个名为 <code>ptr</code> 的局部变量。和大多数局部变量一样，<code>ptr</code> 具有自动存储期，每次执行到这个定义时都会创建一个新的指针变量。当函数返回时，这个指针变量就被销毁了。</p>
+<p>初始化器中的 <code>new int{ 1 }</code> 又创建了一个对象。这个整数具有动态存储期。它没有名字，我们通过保存在 <code>ptr</code> 中的地址来访问它。</p>
+<p>如果省略了 <code>delete ptr;</code>，函数返回时，整数还在，但保存它的地址的那个变量已经不存在了。下次进入函数时，我们又执行了一次 <code>new int{ 1 }</code>。我们并没有要求 <code>new</code> 去找上次创建的那个整数。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">提醒</p>
+<p>在表达式 <code>++(*ptr)</code> 中，我们递增的是整数。如果写成 <code>++ptr</code>，递增的就是指针了。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">让指针先离开作用域</p>
+<p>只要另一个指针仍然保存着这个地址，我们就可以在原来的指针被销毁之后继续使用这个整数。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int* ptr{};
+
+    {
+        int* otherPtr{ new int{ 1 } };
+        ptr = otherPtr;
+    } // otherPtr 在此销毁
+
+    ++(*ptr);
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n';
+    delete ptr;
+
+    return 0;
+}</code></pre>
+<p>这段程序能正常工作，并打印 <code>2</code>。注意，赋值语句只拷贝了一个地址。离开内层语句块时，既没有销毁那个整数，也没有把它从一个地方搬到另一个地方。</p>
+<p>执行完 <code>delete ptr;</code> 后，情况正好反过来了。这次留下来的是指针变量 <code>ptr</code>。我们可以给它赋一个新值，但不能再通过它访问刚才的整数了。</p>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">作用域、存储期和生命周期</p>
+<p>当我们说一个标识符的作用域（scope）时，讨论的是在源代码的哪些地方可以使用这个名字。例如，在上面的程序中，即使我们知道 <code>otherPtr</code> 保存的地址，也不能在内层语句块之外使用名字 <code>otherPtr</code>。</p>
+<p>存储期（storage duration）描述的是为对象提供的存储空间能保留多久。而对象的生命周期（lifetime）是程序执行期间这个对象存在的那段时间。对于我们使用的大多数简单局部变量，这两个时间段几乎重合，所以到目前为止，我们很少有必要区分它们。</p>
+<p>静态局部变量是一个有趣的例子。让我们把原来的函数改回去，并加上一条输出语句：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getInitialValue()
+{
+    std::cout &lt;&lt; "Initializing\n";
+    return 1;
+}
+
+void incrementAndPrint()
+{
+    static int s_value{ getInitialValue() };
+    std::cout &lt;&lt; ++s_value &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Calling the function\n";
+    incrementAndPrint();
+    incrementAndPrint();
+    incrementAndPrint();
+
+    return 0;
+}</code></pre>
+<p>输出如下：</p>
+<pre>Calling the function
+Initializing
+2
+3
+4</pre>
+<p>我们为 <code>s_value</code> 保留了整个程序运行期间都可用的存储空间。不过，直到第一次执行到它的定义时，才调用 <code>getInitialValue()</code>。以后每次调用 <code>incrementAndPrint()</code> 时，都会跳过这次初始化，使用同一个整数。</p>
+<p>如果你只是想让一个整数记住上次调用结束时的值，用静态局部变量就可以了。为了做到这一点而去动态分配一个整数，实在有些麻烦。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">顺带一提……</p>
+<p>除了自动、静态和动态存储期，C++ 还支持线程存储期（thread storage duration）。用 <code>thread_local</code> 声明的变量在每个线程中都有各自的一份，所用的存储空间会保留到相应线程结束。我们暂时用不到它。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">指针的存储位置</p>
+<p>在本课第一个程序的常见实现中，局部指针变量可以存放在栈上，而动态分配的整数通常存放在堆上。编译器也可能干脆把地址放在寄存器中。仅仅知道一个变量的类型是 <code>int*</code>，不足以回答这个问题。</p>
+<p>我们会在 <a href="cpp-tutorial__the-stack-and-the-heap.html">20.2 — 栈与堆</a> 中进一步讨论这两个内存区域。</p>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>试着只给本课第一个程序中的指针加上 <code>static</code>，保留原来的 <code>delete</code> 语句。下面是修改后的函数。请不要运行它。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void incrementAndPrint()
+{
+    static int* s_ptr{ new int{ 1 } };
+    ++(*s_ptr);
+    std::cout &lt;&lt; *s_ptr &lt;&lt; '\n';
+    delete s_ptr;
+}</code></pre>
+<p>第二次调用该函数时，哪一行首先出了问题？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>是 <code>++(*s_ptr);</code>。第一次调用结束前，<code>delete</code> 已经销毁了那个整数。第二次调用时，静态局部变量的初始化被跳过了，所以没有创建新的整数。我们试图通过悬垂指针递增一个已经不存在的整数，这会导致未定义行为。</p>
+<p>如果你打算把 <code>s_ptr</code> 在删除后设为 <code>nullptr</code>，请注意，这只会使第二次调用变成解引用空指针。我们真正想要保留下来的是整数！</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>有人提出，再把第一个例子中的 <code>delete</code> 去掉就可以了。这样确实能连续打印 <code>2</code>、<code>3</code>、<code>4</code>。不用指针也能做到这一点吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void incrementAndPrint()
+{
+    static int s_value{ 1 };
+    std::cout &lt;&lt; ++s_value &lt;&lt; '\n';
+}</code></pre>
+<p>这正是第 7.11 课中的做法。我们希望同一个整数能一直用到程序结束。直接让整数具有静态存储期，就不需要再考虑由谁调用 <code>delete</code> 了。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-19-7.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">19.7</span>分配存储空间与构造对象</div>
+</div></div></a><a class="nav-link" href="cpp-tutorial__void-pointers.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">19.5</span>void 指针</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

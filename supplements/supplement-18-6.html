@@ -1,0 +1,105 @@
+<p>在上一课中，我们想找到数组中的第二个 <code>5</code>。如果我们想找的是最后一个 <code>5</code> 呢？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::array arr{ 13, 90, 99, 5, 40, 5, 80 };</code></pre>
+<p>在这个特定的数组中，这两个问题碰巧有相同的答案。不过，只要把最后的 <code>80</code> 改成 <code>5</code>，上一课的程序就帮不上什么忙了。</p>
+<p>我们可以从头到尾查找，记住每次找到的 <code>5</code> 的位置。另一种做法是从末尾开始查找。这样一来，找到第一个 <code>5</code> 时就可以停下来了。</p>
+<p class="cpp-section cpp-topline" style="clear: both">反向遍历数组</p>
+<p>把传给 <code>std::find()</code> 的两个迭代器交换一下，看起来似乎就能达到这个目的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 不要这样做！
+// auto found{ std::find(arr.end(), arr.begin(), 5) };</code></pre>
+<p>这里有两个问题。首先，对于上面这个非空数组，<code>std::find()</code> 要检查的第一个位置是 <code>arr.end()</code>，而那里根本没有元素。其次，<code>std::find()</code> 仍然会使用 <code>++</code> 移到下一个位置。无论递增多少次，我们也无法从数组的尾后位置合法地走回开头。传入这样的无效区间会导致未定义行为。</p>
+<p>幸运的是，<code>std::array</code> 和 <code>std::vector</code> 都提供了另一对成员函数：<code>rbegin()</code> 和 <code>rend()</code>。其中的 <code>r</code> 代表反向（reverse）。让我们用它们打印数组：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::array arr{ 13, 90, 99, 5, 40, 5, 80 };
+
+    for (auto it{ arr.rbegin() }; it != arr.rend(); ++it)
+        std::cout &lt;&lt; *it &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>80 5 40 5 99 90 13</pre>
+<p>注意循环中的 <code>++it</code>。这可不是笔误。</p>
+<p>对于非空数组，<code>rbegin()</code> 返回一个指向最后一个元素的<strong>反向迭代器（reverse iterator）</strong>。递增这个迭代器会让它从 <code>80</code> 移到 <code>5</code>，再移到 <code>40</code>，依此类推。访问完 <code>13</code> 后，再递增一次就会到达 <code>rend()</code>。与 <code>end()</code> 一样，我们不能对 <code>rend()</code> 解引用。</p>
+<p>由于 <code>std::find()</code> 恰好也是使用 <code>++</code> 的，我们已经知道如何解决本课开头的问题了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::array arr{ 13, 90, 99, 5, 40, 5, 80 };
+
+    auto found{ std::find(arr.rbegin(), arr.rend(), 5) };
+    if (found != arr.rend())
+        *found = 234;
+
+    for (int element : arr)
+        std::cout &lt;&lt; element &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>13 90 99 5 40 234 80</pre>
+<p>我们从后往前查找，又从前往后打印。数组中的元素并没有因为我们使用了反向迭代器而颠倒顺序。</p>
+<p class="cpp-section cpp-topline" style="clear: both">从反向迭代器获取正向迭代器</p>
+<p>假设我们想从刚才找到的那个 <code>5</code> 开始，正向打印数组中剩下的元素。我们需要一个正向迭代器，而 <code>found</code> 是个反向迭代器。</p>
+<p>标准库的 <code>std::reverse_iterator</code> 在内部存储了一个普通的迭代器。我们可以调用它的 <code>base()</code> 成员函数来获取这个迭代器的副本。不过，下面这个程序的输出可能会让你有些意外：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::array arr{ 13, 90, 99, 5, 40, 5, 80 };
+    auto rit{ arr.rbegin() };
+    ++rit; // 现在指向最后一个 5
+
+    std::cout &lt;&lt; *rit &lt;&lt; '\n';
+    std::cout &lt;&lt; *rit.base() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<pre>5
+80</pre>
+<p>为什么差了一个元素？</p>
+<p>考虑一下我们需要用哪个正向迭代器来表示反向遍历的结束位置。如果让它指向第一个元素之前，那么对于一个 C 风格数组，我们就得构造一个指向数组开头之前的指针。指针算术不允许我们这么做。不过，指向数组末尾之后一个位置的指针倒是完全合法的。</p>
+<p>因此，反向迭代器使用的是下面这两个现成的边界：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; std::boolalpha;
+std::cout &lt;&lt; (arr.rbegin().base() == arr.end()) &lt;&lt; '\n'; // true
+std::cout &lt;&lt; (arr.rend().base() == arr.begin()) &lt;&lt; '\n'; // true</code></pre>
+<p>当我们对反向迭代器解引用时，访问的是它所存储的正向迭代器的前一个元素。这样，<code>arr.rbegin()</code> 虽然存储了 <code>arr.end()</code>，解引用时却能让我们访问最后一个元素。</p>
+<p>现在我们可以从最后一个 <code>5</code> 开始，按原来的顺序打印余下的元素了。下面这段代码用的是尚未替换过 <code>5</code> 的数组。除了 <code>&lt;array&gt;</code> 和 <code>&lt;iostream&gt;</code>，还需要为 <code>std::find()</code> 包含 <code>&lt;algorithm&gt;</code>，为 <code>std::prev()</code> 包含 <code>&lt;iterator&gt;</code>。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto found{ std::find(arr.rbegin(), arr.rend(), 5) };
+if (found != arr.rend())
+{
+    for (auto it{ std::prev(found.base()) }; it != arr.end(); ++it)
+        std::cout &lt;&lt; *it &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+}</code></pre>
+<pre>5 80</pre>
+<p>如果我们只想打印这个 <code>5</code> 之后的元素，那么 <code>found.base()</code> 本身就恰好是我们想要的起始位置。</p>
+<p class="cpp-section cpp-topline" style="clear: both">只读迭代器</p>
+<p>回想一下指向常量的指针和常量指针之间的区别。迭代器也有类似的区别。请看下面这两个声明：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::array arr{ 1, 2, 3 };
+
+const auto it{ arr.begin() };
+auto cit{ arr.cbegin() };</code></pre>
+<p>第一个声明中的 <code>const</code> 应用于迭代器本身。既然 <code>it</code> 是常量，我们就不能递增它。不过，<code>arr</code> 并不是常量，我们仍然可以通过 <code>it</code> 修改数组元素。</p>
+<p>第二个声明使用了 <code>cbegin()</code>。它返回一个只读迭代器（<code>const_iterator</code>），即使数组不是常量，我们也不能通过这个迭代器修改元素。不过，迭代器本身可以移动：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">*it = 7;     // 正确
+// ++it;     // 编译错误
+
+++cit;       // 正确
+// *cit = 8; // 编译错误</code></pre>
+<p>如果 <code>arr</code> 本来就是常量，调用 <code>arr.begin()</code> 也会得到只读迭代器。相应地，<code>cend()</code> 提供只读的结束迭代器。</p>
+<p class="cpp-section cpp-topline" style="clear: both">只读的反向迭代器</p>
+<p>把本课第一个循环中的 <code>rbegin()</code> 和 <code>rend()</code> 分别换成 <code>crbegin()</code> 和 <code>crend()</code>，就可以从后往前读取一个非常量数组，而不必担心在循环中意外地修改它：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">for (auto it{ arr.crbegin() }; it != arr.crend(); ++it)
+    std::cout &lt;&lt; *it &lt;&lt; ' ';
+std::cout &lt;&lt; '\n';</code></pre>
+<p>试着在循环体中把输出语句换成 <code>*it = 0;</code>。编译器会拒绝这条赋值语句。再换回 <code>rbegin()</code>，并把 <code>auto it</code> 改成 <code>const auto it</code>。这一次，编译器抱怨的却是 <code>++it</code>。</p>

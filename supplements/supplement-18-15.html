@@ -1,0 +1,131 @@
+<p>下面这段程序有一个很容易忽略的错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::array first{ 75, 52, 91 };
+std::array second{ 59, 60, 99 };
+auto found{ std::find(first.begin(), second.end(), 91) };</code></pre>
+<p>如果把两个数组分别改名为 <code>mathScores</code> 和 <code>historyScores</code>，最后一行就成了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto found{ std::find(mathScores.begin(), historyScores.end(), 91) }; // 错误</code></pre>
+<p>我们从数学成绩开始查找，却把历史成绩的末尾作为结束位置。这两个迭代器的类型相同，编译器未必会报错，但它们并不构成有效的区间。即使要找的分数就在第一个数组里，这样做也会导致未定义行为。</p>
+<p class="cpp-section cpp-topline" style="clear: both">将整个范围传递给算法</p>
+<p>在 <a href="cpp-tutorial__introduction-to-standard-library-algorithms.html">18.3 — 标准库算法简介</a> 的末尾，我们简短地提到了 C++20 引入的范围库。这一课需要开启 C++20 支持。如果你的标准库还不支持下面的示例，可以暂时跳过本课。下一章不需要用到这些内容。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    constexpr std::array first{ 75, 52, 91 };
+    auto found{ std::ranges::find(first, 91) };
+    if (found != first.end())
+        std::cout &lt;&lt; *found &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre>91</pre>
+<p>只要能取得一段序列的起点和终点，我们就可以把它当作一个<strong>范围（range）</strong>来遍历。我们熟悉的 <code>std::array</code>、<code>std::vector</code> 和内置数组都是范围。上面的 <code>std::ranges::find()</code> 可以自己从 <code>first</code> 取得那两个位置。和以前一样，使用返回的迭代器之前，我们得先检查有没有找到。</p>
+<p>这里我们仍然包含的是 <code>&lt;algorithm&gt;</code>。如果要在数组的一部分中查找，也可以照旧传入两个迭代器：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto found{ std::ranges::find(first.begin() + 1, first.end(), 91) };</code></pre>
+<p class="cpp-section cpp-topline" style="clear: both">投影</p>
+<p>在 <a href="supplement-18-10.html">18.10 — 自定义排序规则</a> 中，我们定义了一个比较函数，用来比较两名学生的分数。如果只是想按某个成员排序，范围算法还提供了另一种做法：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+struct Student
+{
+    std::string_view name{};
+    int score{};
+};
+
+int main()
+{
+    std::array students{ Student{ "Alex", 75 }, Student{ "Betty", 52 }, Student{ "Chris", 91 } };
+    std::ranges::sort(students, {}, &amp;Student::score);
+    for (const auto&amp; student : students)
+        std::cout &lt;&lt; student.name &lt;&lt; ' ' &lt;&lt; student.score &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre>Betty 52
+Alex 75
+Chris 91</pre>
+<p>第二个实参 <code>{}</code> 表示采用默认的比较方式。第三个实参 <code>&amp;Student::score</code> 是一个指向数据成员的指针。它没有指定某一名学生。给定一个 <code>Student</code> 对象，排序算法可以借助这个指针取得该对象的 <code>score</code> 成员。这样，在比较两名学生时，实际比较的就是两个 <code>int</code>。在比较前从元素中选取或计算一个值的操作叫作<strong>投影（projection）</strong>。</p>
+<p>试着把第三个实参改成 <code>&amp;Student::name</code>。这次 Alex 会回到第一行，他的分数仍然是 75。投影只决定比较时看哪个成员，并不限制排序时移动哪些成员。</p>
+<p class="cpp-section cpp-topline" style="clear: both">使用视图筛选和反向遍历元素</p>
+<p>在 <a href="supplement-18-12.html">18.12</a> 中，我们把不及格的分数复制到了另一个容器里。如果老师只打算看一眼这些分数，我们也可以直接写一个带 <code>if</code> 的循环。现在老师又想看一遍，不过这次他希望从最后一张试卷往前看。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;ranges&gt;
+
+bool didFail(int score)
+{
+    return score &lt; 60;
+}
+
+int main()
+{
+    std::array scores{ 75, 52, 91, 59, 60, 43 };
+    auto failed{ scores | std::views::filter(didFail) };
+
+    for (int score : failed)
+        std::cout &lt;&lt; score &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    for (int score : failed | std::views::reverse)
+        std::cout &lt;&lt; score &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre>52 59 43
+43 59 52</pre>
+<p>这次我们包含了 <code>&lt;ranges&gt;</code>。变量 <code>failed</code> 是一个<strong>视图（view）</strong>。这里的视图记下了去哪个数组里找分数，以及如何判断一个分数是否及格。它没有把这三个不及格的分数另存一份。</p>
+<p>如果你还记得按位或运算符，可能会觉得上面那条竖线很眼熟。这里的 <code>|</code> 并没有对分数执行按位或。对于这些类型，标准库为这个运算符提供了另一种含义（我们会在第 21 章介绍运算符重载）。下面两种写法任选其一：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto failed{ std::views::filter(scores, didFail) };
+// 或者：
+// auto failed{ scores | std::views::filter(didFail) };</code></pre>
+<p>从左往右读第二个循环的范围表达式：取出不及格的分数，反过来看。<code>std::views::reverse</code> 并没有像上一课的 <code>std::reverse()</code> 那样把数组中的元素调换位置。</p>
+<p class="cpp-section cpp-topline" style="clear: both">转换视图与惰性求值</p>
+<p>下面是第 18.12 课中给每个分数加 2 分的函数。我们在其中添加了一条输出语句，以便观察调用的时机。请在运行程序前猜一猜，第一行输出会是什么？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;ranges&gt;
+
+int adjustScore(int score)
+{
+    std::cout &lt;&lt; "Adjusting " &lt;&lt; score &lt;&lt; '\n';
+    return std::min(score + 2, 100);
+}
+
+int main()
+{
+    std::array scores{ 75, 52, 91 };
+    auto adjusted{ scores | std::views::transform(adjustScore) };
+    std::cout &lt;&lt; "Ready\n";
+    scores[0] = 80;
+    for (int score : adjusted)
+    {
+        std::cout &lt;&lt; score &lt;&lt; '\n';
+        break;
+    }
+    return 0;
+}</code></pre>
+<pre>Ready
+Adjusting 80
+82</pre>
+<p>如果创建 <code>adjusted</code> 时就算好了所有分数，那么第一行应该是 <code>Adjusting 75</code>。实际上，直到循环需要第一个值时，才调用了 <code>adjustScore()</code>，那时第一个分数已经是 <code>80</code> 了。因为我们随即跳出了循环，后两个分数根本没有加过分。这种等到需要时才计算的做法叫作<strong>惰性求值（lazy evaluation）</strong>。</p>
+<p>再把这个循环复制一份，紧接着第一个循环执行。即使中间没有修改任何分数，我们还是会再看到一次 <code>Adjusting 80</code>。转换视图并没有把上次算好的 <code>82</code> 保存起来。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>上例中的视图引用了 <code>scores</code>。如果把这两行定义搬进一个函数，然后按值返回 <code>adjusted</code>，返回的视图仍然引用那个已经销毁的局部数组。按值返回视图并没有复制数组。如果调用者需要独立持有调整后的成绩，可以像第 18.12 课那样把结果写入一个 <code>std::vector</code>，再按值返回它。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>对成绩 <code>{ 75, 52, 91, 59, 60, 43 }</code> 加分后，老师要通知仍然不及格的同学。请使用本课的 <code>didFail()</code> 和去掉调试输出后的 <code>adjustScore()</code>，分别遍历下面两个视图，打印其中的分数。哪个视图给出了老师需要的结果？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto a{ scores | std::views::filter(didFail) | std::views::transform(adjustScore) };
+auto b{ scores | std::views::transform(adjustScore) | std::views::filter(didFail) };</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p><code>a</code> 先选出原先不及格的 3 个分数，再给它们加分，得到 <code>54 61 45</code>。<code>b</code> 用调整后的分数判断是否及格，得到 <code>54 45</code>。老师要的是 <code>b</code>。得了 59 分的那位同学大概也希望老师选 <code>b</code>。</p><p>如果只需要打印一次，用循环逐个给分数加分，再用 <code>if</code> 判断也很好。那样做还有个好处：每个分数只需计算一次。第二个视图在筛选和取出符合条件的值时，可能会对同一个分数计算两次。</p>
+</div>
+
+</div>

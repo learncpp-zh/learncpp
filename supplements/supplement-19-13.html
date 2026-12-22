@@ -1,0 +1,133 @@
+<p>在<a href="cpp-tutorial__dynamically-allocating-arrays.html">第 19.2 课（动态分配数组）</a>的测验中，我们让用户输入姓名，把它们按字母顺序排列，然后打印出来。那个程序问的第一个问题是：</p>
+<pre>How many names would you like to enter?</pre>
+<p>在输入第一个姓名之前，我们就得知道该为多少个 <code>std::string</code> 分配空间。对于手头只有五个姓名的人来说，这不是什么麻烦事。要是你正拿着一叠报名表，恐怕不想为了运行这个程序先数一遍报名表。</p>
+<p class="cpp-section cpp-topline" style="clear: both">用 std::vector 保存输入的姓名</p>
+<p>让我们稍微改一下要求。用户每行输入一个姓名，输入一个空行表示名单结束。我们可以用第 16 章中的 <code>std::vector</code> 来完成这项工作：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+std::vector&lt;std::string&gt; getNames()
+{
+    std::vector&lt;std::string&gt; names{};
+
+    std::string name{};
+    while (std::getline(std::cin, name) &amp;&amp; !name.empty())
+        names.push_back(name);
+
+    return names;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Enter the names (blank line to finish):\n";
+    auto names{ getNames() };
+
+    std::sort(names.begin(), names.end());
+    std::cout &lt;&lt; "Class size: " &lt;&lt; names.size() &lt;&lt; '\n';
+    for (const auto&amp; name : names)
+        std::cout &lt;&lt; name &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>运行示例：</p>
+<pre>Enter the names (blank line to finish):
+Jason
+Mark
+Alex
+Chris
+John
+
+Class size: 5
+Alex
+Chris
+Jason
+John
+Mark</pre>
+<p>和第 19.2 课一样，我们仍然可以输入带空格的姓名，例如 <code>John Smith</code>。不过，如果你沿用那一课的写法，把 <code>std::cin</code> 换成 <code>std::cin &gt;&gt; std::ws</code>，就会发现单按回车键没法结束输入了。</p>
+<p>请比较这两次调用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 第 19.2 课中，先用 &gt;&gt; 读取了姓名的个数
+std::getline(std::cin &gt;&gt; std::ws, names[i]);
+
+// 这一课中，空行表示输入结束
+std::getline(std::cin, name);</code></pre>
+<p>在第一个程序中，<code>std::cin &gt;&gt; length</code> 把换行符留在了输入流中。正如我们在 <a href="cpp-tutorial__introduction-to-stdstring.html">5.7 — std::string 简介</a> 中看到的，<code>std::ws</code> 会跳过开头的空白字符，包括那个换行符。</p>
+<p>现在我们从一开始就用 <code>std::getline()</code> 读取整行。用户单独按下回车键时，我们需要读到一个空字符串，才能让 <code>!name.empty()</code> 变成 <code>false</code>。如果仍然使用 <code>std::ws</code>，它会跳过这个换行符，接着等下一个姓名。</p>
+<p>这个程序并没有停止使用动态内存。每当已有容量不够时，<code>std::vector</code> 就会为元素分配更多空间。只是现在我们不用自己计算容量、拷贝姓名或删除旧数组了。</p>
+<p class="cpp-section cpp-topline" style="clear: both">按值返回局部对象</p>
+<p><code>getNames()</code> 的最后一条语句是 <code>return names;</code>。局部变量离开作用域就会被销毁，为什么 <code>main()</code> 还能对这份名单排序？</p>
+<p>先看看一个返回整数的函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getClassSize()
+{
+    int size{ 5 };
+    return size;
+}</code></pre>
+<p>你大概不会担心局部变量 <code>size</code> 被销毁后，调用者得到的那个 <code>5</code> 也会跟着消失。<code>getNames()</code> 同样是按值返回的。调用者得到的是一个拥有自己那份姓名的 <code>std::vector</code>，而非指向一个已经销毁的局部对象的引用。</p>
+<p>这并不意味着每次返回都要把每个学生的名字再抄一遍。编译器可以直接在调用者提供的位置构造结果（拷贝消除）。即使没有进行这项优化，在这个例子中，也可以把管理元素所用的存储空间交给返回的对象。我们会在第 22 章中讨论这是如何做到的。</p>
+<p>如果还要保留原来的报名顺序，那就确实需要两份名单了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto names{ getNames() };
+const auto original{ names };
+std::sort(names.begin(), names.end()); // 不改变 original 中的顺序</code></pre>
+<p>我们可以像使用整数一样，按值返回名单，或者拷贝一份，修改其中一份而不影响另一份。这种行为通常称为<strong>值语义（value semantics）</strong>。至于保存这些值需要多少次内存分配，那是另一个问题。</p>
+<p class="cpp-section cpp-topline" style="clear: both">保存一个值与保存一个地址</p>
+<p>假设要请 Alex 帮忙点名，我们想等报名结束后再打印他的姓名。下面的代码在接收第四个姓名之前，保存了指向第三个姓名的指针：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector&lt;std::string&gt; names{ "Jason", "Mark", "Alex" };
+const std::string* helper{ &amp;names[2] };
+
+names.push_back("Chris");
+std::cout &lt;&lt; *helper &lt;&lt; '\n'; // 这样做安全吗？</code></pre>
+<p>如果添加 Chris 导致 <code>names</code> 重新分配存储空间，<code>helper</code> 就会失效（参见<a href="cpp-tutorial__stdvector-resizing-and-capacity.html">第 16.10 课</a>）。如果我们只想记下当时的姓名，拷贝一个字符串就够了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::string helper{ names[2] }; // 记下姓名，而不是它的地址</code></pre>
+<p>打印时把 <code>*helper</code> 改为 <code>helper</code>。现在即使清空名单，也仍然能打印 <code>Alex</code>。</p>
+<p>这和保留一份原始成绩单的情形一样。副本不会跟着原件改变。如果稍后有人把名单上的 Alex 更正为 Alexander，我们保存的姓名仍然是 Alex。</p>
+<p class="cpp-section cpp-topline" style="clear: both">需要保持对象地址不变时</p>
+<p>如果只在名单末尾添加姓名，我们可以记下下标 <code>2</code>，在需要时使用 <code>names[2]</code>。不过，如果名单还要经常重新排序，排在第三位的就未必是 Alex 了。</p>
+<p>下面是另一种办法。我们把每个姓名单独动态分配，再把指向它们的指针放进数组中。这样，即使数组需要重新分配内存，需要搬家的也是指针，而非它们指向的姓名。</p>
+<p>下面我们提前用一下<a href="cpp-tutorial__stdunique_ptr.html">第 22.5 课</a>中将要介绍的 <code>std::unique_ptr</code>。它是一个智能指针，独自拥有所管理的对象，并在自己被销毁时删除该对象。<code>std::make_unique&lt;std::string&gt;("Alex")</code> 创建一个动态分配的 <code>std::string</code>，用 <code>"Alex"</code> 初始化它，并返回拥有它的智能指针。两者都定义在 <code>&lt;memory&gt;</code> 中。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt; // 用于 std::swap
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector&lt;std::unique_ptr&lt;std::string&gt;&gt; names{};
+    names.push_back(std::make_unique&lt;std::string&gt;("Jason"));
+    names.push_back(std::make_unique&lt;std::string&gt;("Mark"));
+    names.push_back(std::make_unique&lt;std::string&gt;("Alex"));
+
+    const std::string* helper{ names[2].get() };
+
+    names.push_back(std::make_unique&lt;std::string&gt;("Chris"));
+    std::swap(names[0], names[2]); // 现在 Alex 排在第一位
+    *names[0] = "Alexander";
+
+    std::cout &lt;&lt; *helper &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>这会打印：</p>
+<pre>Alexander</pre>
+<p><code>get()</code> 返回智能指针所保存的普通指针，并没有把所有权交给 <code>helper</code>。交换两个智能指针之后，原来的字符串仍在原处。用 <code>*names[0]</code> 访问的是这个字符串，因此 <code>helper</code> 也能看到改过的名字。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>如果从名单中删除第一个姓名，就不再有智能指针拥有这个字符串了。字符串会被销毁，此后不能再通过 <code>helper</code> 访问它。不要对 <code>helper</code> 使用 <code>delete</code>。</p>
+</div>
+<p>如果只想把报名者的姓名按字母顺序打印出来，本课开头的 <code>std::vector&lt;std::string&gt;</code> 就足够了。最后这个程序多做的工作，是为了在名单扩容、交换位置和更正姓名之后，还能通过同一个地址访问那个字符串。</p>
+<p>本章花了相当多的篇幅讲解如何使用 <code>new</code> 和 <code>delete</code>。现在回过头来，你会发现，早在知道这两个运算符之前，你就已经能编写使用动态内存的程序了。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>优先直接定义对象。需要可变长度的数组时，考虑使用 <code>std::vector</code>。确实需要单独动态分配一个对象，并且它只有一个所有者时，优先使用 <code>std::make_unique</code>。至于几个对象确实需要共享所有权的情形，我们会留到第 22 章再讨论。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>如果把最后一个程序中的 <code>*names[0] = "Alexander";</code> 替换为下面这行，接下来的输出语句仍然安全吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">names[0] = std::make_unique&lt;std::string&gt;("Alexander");</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>不安全。原来的语句给一个已有的字符串赋了新值。这条语句则创建了另一个字符串，并让 <code>names[0]</code> 改为拥有它。原来那个存有 <code>"Alex"</code> 的字符串被删除了，而 <code>helper</code> 仍然指向它原来的位置。解引用这个悬垂指针会导致未定义行为。</p>
+</div>
+
+</div>

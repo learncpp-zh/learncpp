@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18.14 — 累加、生成序列与算法的工作量 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">18.14 — 累加、生成序列与算法的工作量</h1>
+<div class="entry-content" itemprop="articleBody"><p>假设我们骑自行车旅行了一个星期，下面的数组记录了每天骑行的公里数。要算出这趟旅行一共骑了多远，用一个基于范围的 for 循环就可以了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">constexpr std::array distances{ 75, 52, 91, 59, 60, 99, 100 };
+int total{};
+for (int distance : distances)
+    total += distance;</code></pre>
+<p>如果你在 <code>&lt;algorithm&gt;</code> 中找了半天也没找到用来求和的函数，这倒不能怪你。我们要找的函数叫作 <code>std::accumulate()</code>（累加），而且它定义在另一个头文件 <code>&lt;numeric&gt;</code> 中。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;numeric&gt;
+
+int main()
+{
+    constexpr std::array distances{ 75, 52, 91, 59, 60, 99, 100 };
+    auto total{ std::accumulate(distances.begin(), distances.end(), 0) };
+    std::cout &lt;&lt; total &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre>536</pre>
+<p>前两个实参指定了要相加的区间。第三个实参对应于循环开始之前 <code>total</code> 的值。</p>
+<p>如果出发时里程表上已经有了 460 公里，我们也可以直接算出一周后里程表的读数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto reading{ std::accumulate(distances.begin(), distances.end(), 460) }; // 996</code></pre>
+<p>如果起点和终点迭代器相等，就没有里程可加。<code>std::accumulate()</code> 会原样返回 <code>460</code>。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">初值的类型</p>
+<p>到目前为止，我们把每天的里程都记成了整数。现在用 <code>double</code> 记录前三天的里程，并用一个 <code>double</code> 保存总数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;numeric&gt;
+
+int main()
+{
+    constexpr std::array distances{ 75.5, 52.5, 91.5 };
+    double total = std::accumulate(distances.begin(), distances.end(), 0);
+    std::cout &lt;&lt; total &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>218</pre>
+<p>这三个数加起来应该是 <code>219.5</code>。即使把总和的小数部分去掉，也应该得到 <code>219</code>。另外那一公里到哪儿去了？</p>
+<p>让我们把这次调用改写成一个大致等价的循环：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto sum{ 0 }; // 从第三个实参推导出 int
+for (double distance : distances)
+    sum = static_cast&lt;int&gt;(sum + distance);
+double total = sum;</code></pre>
+<p>第一天，<code>75.5</code> 存回 <code>sum</code> 时只剩下 <code>75</code>。第二天我们算的是 <code>75 + 52.5</code>，存回去的是 <code>127</code>。第三天又丢了半公里。等到把结果赋给 <code>total</code> 时，已经少算了整整一公里半。</p>
+<p>如果你使用的是 C++17，试着把上面的定义改为直接列表初始化：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double total{ std::accumulate(distances.begin(), distances.end(), 0) };</code></pre>
+<p>编译器会指出这里有一个从 <code>int</code> 到 <code>double</code> 的窄化转换。返回类型竟然是 <code>int</code>，这倒给了我们一条很有用的线索。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">顺带一提……</p>
+<p>从 C++20 起，<code>std::accumulate()</code> 可以用于常量表达式。本例的数组是 <code>constexpr</code>，计算出的整数 <code>218</code> 又能用 <code>double</code> 精确表示，所以这个版本可以通过编译。可惜，允许把 <code>218</code> 转换为 <code>218.0</code> 并不能找回那一公里半。</p>
+</div>
+<p>让我们把第三个实参改成 <code>0.0</code>，再试一次：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">double total{ std::accumulate(distances.begin(), distances.end(), 0.0) }; // 219.5</code></pre>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p>
+<p><code>std::accumulate()</code> 用初值的类型来确定存储中间结果的类型和返回类型。把返回值赋给一个更大的类型，并不能挽回计算过程中已经丢掉的部分。累加很多整数时，也要为总和选择足够大的类型。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">给 std::accumulate() 提供自己的函数</p>
+<p>如果一条路线全长 100 公里，骑过了 2 公里、5 公里和 1 公里三段路，我们可以把它们加起来，再从 100 中减去总和。也可以每骑完一段，就从剩余里程中扣掉这一段的长度。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;numeric&gt;
+
+int deduct(int remaining, int distance)
+{
+    return remaining - distance;
+}
+
+int main()
+{
+    constexpr std::array legs{ 2, 5, 1 };
+    std::cout &lt;&lt; std::accumulate(legs.begin(), legs.end(), 100, deduct) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre>92</pre>
+<p>第四个实参指定了一个函数。每次调用时，第一个实参是上次计算的结果（第一次是初值），第二个实参是当前元素。上面的三次调用依次是 <code>deduct(100, 2)</code>、<code>deduct(98, 5)</code> 和 <code>deduct(93, 1)</code>。</p>
+<p>如果你把函数中的 <code>remaining - distance</code> 写成 <code>distance - remaining</code>，第一次调用就会得到 <code>-98</code>。尽管两个形参的类型相同，算法传入这两个值的顺序却不能颠倒。</p>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">使用 std::iota() 生成连续的整数</p>
+<p>我们想按从近到远的时间顺序打印这一周的记录，即从第 7 天到第 1 天。用反向迭代器遍历原数组就可以了。如果还想把这些天的编号保存下来，可以这样做：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;numeric&gt;
+
+int main()
+{
+    std::array&lt;int, 7&gt; numbers{};
+    std::iota(numbers.begin(), numbers.end(), 1);
+    std::reverse(numbers.begin(), numbers.end());
+    for (int n : numbers)
+        std::cout &lt;&lt; n &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre>7 6 5 4 3 2 1</pre>
+<p><code>std::iota()</code> 把第三个实参写入第一个元素，然后递增这个值，写入第二个元素，依此类推。它不会向容器中添加元素。<code>std::reverse()</code> 将已有元素的次序颠倒过来。和使用反向迭代器打印不同，即使我们不打印任何东西，数组的第一个元素现在也是 <code>7</code>。</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">比较算法的工作量</p>
+<p>在 <a href="cpp-tutorial__timing-your-code.html">18.4 — 为代码计时</a> 中，我们学会了测量一段代码运行了多久。对于这 7 个整数，计时器可能还没来得及给我们一个有用的读数，程序就已经算完了。我们倒是可以很容易地数一数做了多少次加法。</p>
+<p>7 天的记录要加 7 次，700 天的记录要加 700 次。我们说加法次数随元素个数 <code>n</code> <strong>线性</strong>增长，常写成 <code>O(n)</code>。即使再遍历一次找出哪天骑得最远，遍历的总次数也只是从 <code>n</code> 变成了 <code>2n</code>，仍然是线性的。</p>
+<p>再看 <a href="cpp-tutorial__sorting-an-array-using-selection-sort.html">18.1 — 使用选择排序对数组进行排序</a>。从 7 个元素中选出最小的要比较 6 次，接着是 5 次、4 次……一共是 21 次。换成 700 个元素，要比较 <code>699 + 698 + … + 1</code>，即 244650 次。一般来说是 <code>n * (n - 1) / 2</code> 次。这个数按平方增长，写作 <code>O(n²)</code>。</p>
+<p>在小数组上计时，两种排序算法的速度可能相差无几。<code>std::sort()</code> 的比较次数上界是 <code>O(n log n)</code>，比平方增长慢得多。随着记录增多，这个差别就值得考虑了。这里数的是比较次数，并不能据此断定某次排序要用多少毫秒。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">顺带一提……</p>
+<p>我们也可以考察算法所需的额外存储空间。求和时，无论有多少天的记录，都只需要一个变量保存小计，额外空间为 <code>O(1)</code>。如果先复制一份记录再求和，光是这个副本就要占用 <code>O(n)</code> 的额外空间。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>写一个函数，给定一个记录每天骑行公里数的 <code>std::vector&lt;int&gt;</code>，打印每天的平均里程。没有记录时打印 <code>No distances</code>。请用 <code>{ 75, 52 }</code> 和空容器分别测试。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;numeric&gt;
+#include &lt;vector&gt;
+
+void printAverage(const std::vector&lt;int&gt;&amp; distances)
+{
+    if (distances.empty())
+    {
+        std::cout &lt;&lt; "No distances\n";
+        return;
+    }
+
+    auto sum{ std::accumulate(distances.begin(), distances.end(), 0.0) };
+    std::cout &lt;&lt; sum / static_cast&lt;double&gt;(distances.size()) &lt;&lt; '\n';
+}
+
+int main()
+{
+    printAverage({ 75, 52 });
+    printAverage({});
+    return 0;
+}</code></pre>
+<pre>63.5
+No distances</pre>
+<p>即使每天的里程都是整数，平均数也未必是整数。我们用 <code>0.0</code> 作为初值，这样在除法之前总里程就已经是 <code>double</code> 了。空区间可以求和，但不能再用得到的和除以 <code>0</code>。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-18-15.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.15</span>范围算法与视图（C++20）</div>
+</div></div></a><a class="nav-link" href="supplement-18-13.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.13</span>从容器中移除元素与去重</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

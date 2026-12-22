@@ -1,0 +1,91 @@
+<p>在 <a href="cpp-tutorial__introduction-to-standard-library-algorithms.html">18.3 — 标准库算法简介</a> 中，我们用下面这个函数检查字符串中是否包含子串 <code>"nut"</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool containsNut(std::string_view str)
+{
+    return str.find("nut") != std::string_view::npos;
+}</code></pre>
+<p>先前，我们把 <code>containsNut</code> 传给了 <code>std::find_if</code>，用它找出第一个符合条件的单词。稍后，我们把同一个函数传给了 <code>std::count_if</code>，统计符合条件的单词个数。</p>
+<p>请注意 <code>containsNut</code> 的形参。它接受一个字符串，连数组中还有哪些单词都不知道。要不要接着检查下一个单词，由调用它的算法决定。</p>
+<p class="cpp-section cpp-topline" style="clear: both">谓词</p>
+<p>像 <code>containsNut</code> 这样，用来判断某个条件是否成立的函数称为<strong>谓词（predicate）</strong>。由于 <code>containsNut</code> 只接受一个实参，我们称它为<strong>一元谓词（unary predicate）</strong>。你在同一课中见过的 <code>greater</code> 接受两个实参，因而是一个二元谓词（binary predicate）。</p>
+<p>假设我们把 <code>"peanut"</code> 改为 <code>"nutnut"</code>。下面的程序会打印什么？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+bool containsNut(std::string_view str)
+{
+    return str.find("nut") != std::string_view::npos;
+}
+
+int main()
+{
+    constexpr std::array&lt;std::string_view, 5&gt; arr{ "apple", "banana", "walnut", "lemon", "nutnut" };
+
+    std::cout &lt;&lt; std::count_if(arr.begin(), arr.end(), containsNut) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>答案仍然是：</p>
+<pre>2</pre>
+<p>虽然子串 <code>"nut"</code> 总共出现了 3 次，但当 <code>std::count_if</code> 把最后一个元素传给 <code>containsNut</code> 时，它得到的回答是 <code>true</code>，而不是 <code>2</code>。因此它只会把计数加 1。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">小贴士（Tip）</p>
+<p>把谓词传给算法时，请使用 <code>containsNut</code>。如果你写的是 <code>containsNut("walnut")</code>，就已经自己调用了该函数，试图传给算法的将是一个布尔值。算法可没法拿着这个布尔值去检查下一个单词。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">使用 std::any_of、std::all_of 和 std::none_of</p>
+<p>现在，假设我们想在找到任何一个包含 <code>"nut"</code> 的单词时打印一条消息。利用刚刚编写的程序，很容易做到这一点：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (std::count_if(arr.begin(), arr.end(), containsNut) != 0)
+    std::cout &lt;&lt; "Found a nut!\n";</code></pre>
+<p>这段代码能正常工作。不过，假如数组里有一百万个单词，而第一个单词就是 <code>"walnut"</code>，为了告诉我们答案不是 0，<code>std::count_if</code> 还得检查其余的 999999 个单词。</p>
+<p><code>std::find_if</code> 在找到第一个匹配项时就可以停止。我们可以将它的返回值与 <code>arr.end()</code> 比较，得到一个布尔值。如果我们只需要这个布尔值，<code>std::any_of</code> 更直接：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (std::any_of(arr.begin(), arr.end(), containsNut))
+    std::cout &lt;&lt; "Found a nut!\n";</code></pre>
+<p><code>std::any_of</code> 在得知有一个元素满足条件时就可以停止查找了。与它一起定义在 <code>&lt;algorithm&gt;</code> 中的还有 <code>std::all_of</code>（是否每个元素都满足条件）和 <code>std::none_of</code>（是否没有元素满足条件）。这三个函数都返回 <code>bool</code>。</p>
+<p class="cpp-section cpp-topline" style="clear: both">空区间</p>
+<p>假设及格分数是 60 分。我们打算在录入成绩后检查全班是否都及格了。为了测试程序，我们先让存放分数的 <code>std::vector</code> 保持为空。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+bool passed(int score)
+{
+    return score &gt;= 60;
+}
+
+int main()
+{
+    const std::vector&lt;int&gt; scores{};
+
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; "Any:  " &lt;&lt; std::any_of(scores.begin(), scores.end(), passed) &lt;&lt; '\n';
+    std::cout &lt;&lt; "All:  " &lt;&lt; std::all_of(scores.begin(), scores.end(), passed) &lt;&lt; '\n';
+    std::cout &lt;&lt; "None: " &lt;&lt; std::none_of(scores.begin(), scores.end(), passed) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>程序打印：</p>
+<pre>Any:  false
+All:  true
+None: true</pre>
+<p>所有人都及格了，而且没有人及格？</p>
+<p><code>std::all_of</code> 只有在遇到一个不及格的分数时才返回 <code>false</code>。这里没有这样的分数，因此它返回 <code>true</code>。同理，<code>std::none_of</code> 也没遇到一个及格的分数，所以它同样返回 <code>true</code>。</p>
+<p>对于空区间，谓词一次也不会被调用。把及格分数从 60 改为 0，程序的输出也不会改变。</p>
+<p>如果只有在录入了至少一个分数之后才允许报告全班及格，就需要单独检查这一条件：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (!scores.empty() &amp;&amp; std::all_of(scores.begin(), scores.end(), passed))
+    std::cout &lt;&lt; "Everyone passed!\n";</code></pre>
+<p>这仍然无法告诉我们是否漏掉了某名学生。要检查这一点，还得知道全班有多少人。</p>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>一位老师想知道班里是否有学生没及格。她编写了下面的表达式。它能达到目的吗？如果不能，该如何修正？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::none_of(scores.begin(), scores.end(), passed)</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>假设只有两名学生，分别得了 50 分和 70 分。有一名学生没及格，但由于另一名学生及格了，<code>std::none_of</code> 会返回 <code>false</code>。</p>
+<p>我们要找的是至少一个不及格的分数。只要对“所有分数都及格”取反即可：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">!std::all_of(scores.begin(), scores.end(), passed)</code></pre>
+<p>如果还没有录入任何成绩，表达式的值为 <code>false</code>，这也正是我们想要的结果。</p>
+</div>
+
+</div>

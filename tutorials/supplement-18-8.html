@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18.8 — 在遍历时插入与删除元素 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">18.8 — 在遍历时插入与删除元素</h1>
+<div class="entry-content" itemprop="articleBody"><p>在第 <a href="cpp-tutorial__introduction-to-iterators.html">18.2 — 迭代器简介</a> 课的最后，我们从一个 <code>std::vector</code> 中删除了第二个元素。下面是那个程序中我们感兴趣的部分：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector v{ 1, 2, 3, 4, 5, 6, 7 };
+auto it{ v.begin() };
+++it;             // 指向 2
+it = v.erase(it); // 现在指向 3</code></pre>
+<p>让我们多放一个 <code>2</code> 进去，然后编写一个循环，把所有的 <code>2</code> 都删除。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector v{ 1, 2, 2, 3, 4, 5, 6, 7 };
+
+    for (auto it{ v.begin() }; it != v.end(); ++it)
+    {
+        if (*it == 2)
+            it = v.erase(it);
+    }
+
+    for (int n : v)
+        std::cout &lt;&lt; n &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>我们特意把 <code>erase()</code> 的返回值赋给了 <code>it</code>，以免使用失效的迭代器。下面是程序的输出：</p>
+<pre>1 2 3 4 5 6 7</pre>
+<p>还有一个 <code>2</code>！</p>
+<p>如果你正打算在 <code>if</code> 语句上设置一个断点，不妨试一试。留意一下每次执行到这里时 <code>*it</code> 的值。你会发现它依次为 <code>1</code>、<code>2</code>、<code>3</code>、<code>4</code>……第二个 <code>2</code> 甚至没接受过检查。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">在循环中删除元素</p>
+<p>让我们看看删除第一个 <code>2</code> 前后的情形：</p>
+<pre>1 2 2 3 4 5 6 7
+  ^ it
+
+1 2 3 4 5 6 7
+  ^ it = v.erase(it)
+
+1 2 3 4 5 6 7
+    ^ ++it</pre>
+<p>在第二行数组中，<code>it</code> 正好指向我们接下来想检查的元素。遗憾的是，在再次执行循环体之前，<code>for</code> 语句还会很尽职地替我们执行一次 <code>++it</code>。</p>
+<p>这也解释了为什么如果两个 <code>2</code> 之间隔着一个 <code>3</code>，这段程序看起来就能正常工作。它仍然会跳过一个元素，只不过跳过的那个元素碰巧是我们想保留的。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>不要试着把本例中的最后一个 <code>7</code> 改成 <code>2</code> 再运行。如果删除的是最后一个元素，<code>erase()</code> 就会返回新的 <code>end()</code>。循环随后会递增这个尾后迭代器，导致未定义行为。</p>
+</div>
+<p><code>erase()</code> 已经给了我们下一个要检查的位置。只有保留当前元素时才需要执行 <code>++it</code>，因此我们把它移到 <code>else</code> 分支中：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">for (auto it{ v.begin() }; it != v.end(); )
+{
+    if (*it == 2)
+        it = v.erase(it);
+    else
+        ++it;
+}</code></pre>
+<p>用这个循环替换原来的循环后，程序打印：</p>
+<pre>1 3 4 5 6 7</pre>
+<p>现在，即使数组只包含一个 <code>2</code>，程序也能正常工作。删除它后，下一项操作是将 <code>it</code> 与 <code>v.end()</code> 比较。它们相等，循环结束。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">插入元素</p>
+<p>假设我们改变了主意，不想删除任何 <code>2</code>，而是想在每个 <code>2</code> 前面插入一个 <code>0</code>。</p>
+<p><code>std::vector</code> 的 <code>insert()</code> 成员函数有一个版本，它接受一个迭代器和一个值，并将这个值插入到迭代器所指元素的前面。和 <code>erase()</code> 一样，它也返回一个迭代器。这一次，返回的迭代器指向刚刚插入的元素。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector v{ 1, 2, 3 };
+auto it{ std::next(v.begin()) }; // 指向 2
+it = v.insert(it, 0);            // v 现在为 { 1, 0, 2, 3 }，it 指向 0</code></pre>
+<p>如果此时递增一次 <code>it</code>，它就又指向了那个 <code>2</code>。下一次循环时，我们会在它前面再插入一个 <code>0</code>。然后再插入一个……</p>
+<p>我们大概用不着这么多的 <code>0</code>。让我们跳过刚插入的 <code>0</code> 和已经处理过的 <code>2</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector v{ 1, 2, 2, 3, 2 };
+
+    for (auto it{ v.begin() }; it != v.end(); )
+    {
+        if (*it == 2)
+        {
+            it = v.insert(it, 0);
+            std::advance(it, 2);
+        }
+        else
+            ++it;
+    }
+
+    for (int n : v)
+        std::cout &lt;&lt; n &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<pre>1 0 2 0 2 3 0 2</pre>
+<p>请注意最后一个 <code>2</code>。从新插入的 <code>0</code> 开始走两步，恰好到达新的尾后位置。</p>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">尾后迭代器的失效</p>
+<p>在前面两个循环中，我们每次检查循环条件时都调用了 <code>v.end()</code>。如果循环很长，你也许会考虑把 <code>v.end()</code> 的返回值保存在循环外面，像我们在遍历固定长度的数组时那样。</p>
+<p>这里不能这样做。删除一个元素后，<code>std::vector</code> 会使指向被删除元素及其后所有元素的迭代器和引用失效。原来的尾后迭代器也会失效。</p>
+<p>插入一个元素时，如果现有容量足够，插入位置之前的迭代器和引用仍然有效，位于插入位置及其后的迭代器和引用会失效（同样包括原来的尾后迭代器）。如果需要重新分配存储空间，那么连指向第一个元素的迭代器和引用也不能再用了。</p>
+<p>如果我们只在末尾添加元素，并且事先预留了足够的容量呢？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector v{ 1, 2, 3 };
+v.reserve(6);
+auto first{ v.begin() };
+auto oldEnd{ v.end() };
+
+v.push_back(4);
+std::cout &lt;&lt; *first &lt;&lt; '\n'; // 正确，打印 1
+// oldEnd 已失效，不能用它来判断循环是否结束</code></pre>
+<p><code>first</code> 仍然指向 <code>1</code>。原来的尾后位置现在却放着一个 <code>4</code>。即使没有重新分配存储空间，原来的 <code>end()</code> 也失效了。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">提醒</p>
+<p>基于范围的 for 循环会在进入循环时获取并保存结束迭代器。因此，在这样的循环中向正在遍历的 <code>std::vector</code> 调用 <code>push_back()</code>，随后继续迭代，即使事先调用过 <code>reserve()</code>，也会有问题。</p>
+</div>
+<p>这些是 <code>std::vector</code> 的规则。上一课介绍的 <code>std::list</code> 在插入元素时不会使现有迭代器失效，删除元素时也只会使指向被删除元素的迭代器和引用失效。</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>给定 <code>std::vector v{ 1, 2, 3 };</code>，将每个元素的副本依次追加到末尾，使结果为 <code>1 2 3 1 2 3</code>。请不要在程序中写死数组的长度。提示：我们在第 16 章中还学过另一种遍历数组的方法。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector v{ 1, 2, 3 };
+    const auto length{ v.size() };
+
+    for (std::size_t i{ 0 }; i &lt; length; ++i)
+    {
+        int value{ v[i] };
+        v.push_back(value);
+    }
+
+    for (int n : v)
+        std::cout &lt;&lt; n &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>这里只在末尾追加元素，所以即使重新分配了存储空间，原来位于索引 <code>1</code> 的整数仍然位于索引 <code>1</code>。每次循环我们都通过索引重新获取元素，并在追加之前把它的值复制出来。</p>
+<p>为什么不使用 <code>i &lt; v.size()</code> 呢？每当 <code>i</code> 增加 1，数组的长度也增加了 1。这样一来，我们就会开始复制刚刚追加的副本了！</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>把插入示例改成在每个 <code>2</code> 的<strong>后面</strong>插入一个 <code>0</code>。如果最后一个元素是 <code>2</code>，需要特殊处理吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>只需替换 <code>if</code> 分支中的两条语句：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">it = v.insert(std::next(it), 0);
+++it;</code></pre>
+<p><code>std::next(it)</code> 可以是 <code>v.end()</code>，这时新元素会插到末尾。<code>insert()</code> 返回指向新插入的 <code>0</code> 的迭代器，再递增一次才是下一个要检查的位置。对于 <code>{ 1, 2, 2, 3, 2 }</code>，结果为 <code>1 2 0 2 0 3 2 0</code>。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-18-9.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.9</span>谓词与条件判断</div>
+</div></div></a><a class="nav-link" href="supplement-18-7.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.7</span>迭代器能做什么？</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>19.9 — 找出动态内存错误 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">19.9 — 找出动态内存错误</h1>
+<div class="entry-content" itemprop="articleBody"><p>在 <a href="supplement-19-8.html">19.8 — 谁负责释放这块内存？</a> 中，我们给得分最高的玩家加了一分。现在把打印结果的工作交给另一个函数。我们已经知道第二名玩家的分数最高，这里直接取出这个分数的地址：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printScore(const int* score)
+{
+    std::cout &lt;&lt; "You scored " &lt;&lt; *score &lt;&lt; " points!\n";
+}
+
+int main()
+{
+    int* scores{ new int[3]{ 82, 97, 76 } };
+    int* winner{ &amp;scores[1] };
+    ++(*winner);
+
+    printScore(winner);
+    delete[] scores;
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>You scored 98 points!</pre>
+<p>现在交换下面两条语句的顺序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">delete[] scores;
+printScore(winner); // 错误！</code></pre>
+<p>现在 <code>winner</code> 是个悬垂指针。交换这两条语句会导致未定义行为，程序却仍有可能打印出 <code>98</code>。如果删除数组和使用指针的语句恰好分散在两个源文件中，仅仅检查输出很难帮我们找到这个错误。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">使用 AddressSanitizer 检查内存访问</p>
+<p>许多编译器都附带一个名为 AddressSanitizer（通常缩写为 ASan）的工具。启用它后，编译器会在程序中加入额外的检查，以便在程序运行时发现某些不合法的内存访问。</p>
+<p>如果你使用支持 ASan 的 Clang，可以将修改后有错误的程序保存为 <code>main.cpp</code>，并在终端中使用下面的命令编译和链接它：</p>
+<pre>clang++ -std=c++17 -g -O0 -fsanitize=address -fno-omit-frame-pointer main.cpp -o scores</pre>
+<p>在 macOS 或 Linux 上，输入 <code>./scores</code> 来运行该程序。使用支持 ASan 的 GCC 时，可以将上面命令中的 <code>clang++</code> 换成 <code>g++</code>。</p>
+<p>这里的 <code>-g</code> 要求编译器包含调试信息。我们还关闭了优化，并让编译器保留帧指针，以便查看函数调用经过。这些选项对于调试这个小程序很方便。如果你的项目将编译和链接分开进行，别忘了在链接时也使用 <code>-fsanitize=address</code>。</p>
+<p>你可能会得到一大堆输出。好消息是，我们只需要看其中很小的一部分。首先，找到包含下面这段文字的那一行：</p>
+<pre>ERROR: AddressSanitizer: heap-use-after-free</pre>
+<p>我们在释放堆内存之后又使用了它。接下来，你通常会看到三组函数调用信息。每一组中都可能有一些你从未听说过的函数。暂时跳过它们，找出你自己编写的函数。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">从诊断信息中找出访问、释放和分配的位置</p>
+<p>第一组调用信息指向发生非法访问的地方。在我们的程序中，找到 <code>printScore()</code>。如果你的系统上 <code>int</code> 占 4 个字节，你通常还会看到 <code>READ of size 4</code>。这一行中只有一个地方需要通过指针读取一个整数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; "You scored " &lt;&lt; *score &lt;&lt; " points!\n";</code></pre>
+<p>请注意，刚才我们根本没有改动过 <code>printScore()</code>。诊断指出了错误表现出来的地方，却不一定指出了应该修改的地方。</p>
+<p>在标有 <code>freed by</code> 的那一组中找到 <code>main()</code>，它会把我们带到 <code>delete[] scores;</code>。最后，在 <code>previously allocated by</code> 那一组中，同一个 <code>main()</code> 又出现了，这次指向的是 <code>new int[3]</code> 所在的那一行。</p>
+<p>现在，从分配数组的那一行往下读。在数组被释放之前，有没有哪条语句把数组中某个元素的地址保存在了别处？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* winner{ &amp;scores[1] };</code></pre>
+<p><code>winner</code> 保存了 <code>scores[1]</code> 的地址。<code>delete[] scores;</code> 销毁了所有三个元素。随后调用 <code>printScore()</code> 时，形参 <code>score</code> 得到的已经是一个悬垂指针。把打印语句移回删除数组之前就能修复这个错误。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">小贴士（Tip）</p>
+<p>如果报告中只有地址而没有函数名和行号，请确认启用了调试信息，并检查编译器附带的符号化工具是否可用。你也可以像在 <a href="cpp-tutorial__using-an-integrated-debugger-the-call-stack.html">3.9 — 使用集成调试器：调用栈</a> 中所做的那样，在出错的函数中设置断点，看看是谁调用了它。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">在删除数组之前保存结果</p>
+<p>如果比赛结束后还要等一段时间才公布结果，我们不必一直保留整张成绩单。只需在删除数组之前，把获胜者的分数拷贝出来：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void printScore(int score)
+{
+    std::cout &lt;&lt; "You scored " &lt;&lt; score &lt;&lt; " points!\n";
+}
+
+int main()
+{
+    int* scores{ new int[3]{ 82, 97, 76 } };
+    ++scores[1];
+    const int winningScore{ scores[1] };
+    delete[] scores;
+
+    printScore(winningScore);
+
+    return 0;
+}</code></pre>
+<p>重新编译并运行该程序。这一次，你应该只会看到：</p>
+<pre>You scored 98 points!</pre>
+<p>把 <code>winningScore</code> 定义成 <code>const int&amp;</code> 能避免一次拷贝，可惜我们又会遇到原来的问题。这里，拷贝恰好是我们想做的事。</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">数组越界和重复释放</p>
+<p>在刚刚修正的程序中，将初始化 <code>winningScore</code> 的那一行改成下面这样：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int winningScore{ scores[3] }; // 错误：下标越界</code></pre>
+<p>再次编译并运行。留意这次的 <code>heap-buffer-overflow</code>。我们并没有提前删除数组。数组中有三个元素，而我们试图读取第四个元素。报告中提到的访问位置就在所分配的那块内存之后。</p>
+<p>把下标改回 <code>1</code>，然后把 <code>delete[] scores;</code> 这一行重复一次。这一次，找找看是否有 <code>double-free</code>。比较报告中两次释放内存的位置。如果你没有先修正下标，很可能根本看不到第二个错误，因为 ASan 默认会在报告第一个错误后终止程序。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>这些实验中的错误都会导致未定义行为。上面描述的是调试工具通常给出的诊断，并非 C++ 对程序输出所做的保证。工具只能检查实际执行到的代码。请记得也要测试那些一遇到错误就提前返回的分支。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">检查内存泄漏</p>
+<p>下面这个函数既没有越界访问，也没有使用已经被释放的内存。试着分别沿着 <code>cancelled</code> 为 <code>false</code> 和 <code>true</code> 的路径读一遍。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void announce(bool cancelled)
+{
+    int* scores{ new int[3]{ 82, 97, 76 } };
+    if (cancelled)
+        return;
+
+    std::cout &lt;&lt; scores[1] &lt;&lt; '\n';
+    delete[] scores;
+}</code></pre>
+<p>调用 <code>announce(false)</code> 会执行到最后一条语句。调用 <code>announce(true)</code> 时，函数在删除数组之前就返回了。局部指针被销毁，动态分配的数组却没有被删除。</p>
+<p>内存泄漏不一定伴随非法读写。在支持并启用了 LeakSanitizer 的环境中，可以在程序正常结束时检查泄漏。部分平台的 ASan 集成了这项检查，另一些平台则不支持它。</p>
+<p>对于这个例子，把 <code>if (cancelled)</code> 及其 <code>return</code> 移到分配数组之前即可。不过，如果直到读完分数才知道要不要提前返回呢？下一课我们会用 <a href="cpp-tutorial__destructors.html">19.3 — 析构函数</a> 中的 <code>IntArray</code> 来处理这种情况。</p>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-19-10.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">19.10</span>让对象替我们清理资源</div>
+</div></div></a><a class="nav-link" href="supplement-19-8.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">19.8</span>谁负责释放这块内存？</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

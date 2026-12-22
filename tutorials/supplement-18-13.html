@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18.13 — 从容器中移除元素与去重 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">18.13 — 从容器中移除元素与去重</h1>
+<div class="entry-content" itemprop="articleBody"><p>在 <a href="supplement-18-8.html">18.8 — 在遍历时插入与删除元素</a> 中，我们用一个循环删除了 <code>std::vector</code> 中所有值为 <code>2</code> 的元素。下面是使用标准库算法完成同一任务的第一次尝试：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector arr{ 1, 2, 3, 2, 4, 2, 5 };
+    [[maybe_unused]] auto end{ std::remove(arr.begin(), arr.end(), 2) };
+
+    std::cout &lt;&lt; "The array has " &lt;&lt; arr.size() &lt;&lt; " elements\n";
+    return 0;
+}</code></pre>
+<p>数组中一共有 7 个元素，其中有 3 个是 <code>2</code>。因此，剩下的元素应该有……</p>
+<pre>The array has 7 elements</pre>
+<p>一个也没少。</p>
+<p>在追究原因之前，请把 <code>std::vector</code> 换成 <code>std::array</code>，同时将头文件 <code>&lt;vector&gt;</code> 换成 <code>&lt;array&gt;</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::array arr{ 1, 2, 3, 2, 4, 2, 5 };
+[[maybe_unused]] auto end{ std::remove(arr.begin(), arr.end(), 2) };</code></pre>
+<p>这个版本也能通过编译，而且输出相同。对于 <code>std::array</code>，这个结果倒很合理。毕竟，数组的长度就是它的类型的一部分。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">std::remove() 的返回值</p>
+<p>在上一课中，我们把不及格的分数复制到另一个数组中。<code>std::copy_if()</code> 的返回值告诉我们下一个分数应该写到哪里。现在，假设我们只复制那些不等于 <code>2</code> 的整数。目标数组会是这样：</p>
+<pre>1 3 4 5 ? ? ?</pre>
+<p>问号表示我们不关心这里有什么。只要记下第一个问号的位置，我们就知道哪一部分是刚刚复制过来的了。</p>
+<p><code>std::remove()</code> 做的事情与此很相似，只不过它把要保留的元素往<em>原区间</em>的开头挪。第一个 <code>1</code> 已经在正确的位置上了。跳过 <code>2</code>，把 <code>3</code> 放到空出来的位置。再跳过一个 <code>2</code>，把 <code>4</code> 放到 <code>3</code> 的后面，依此类推。保留下来的元素的相对顺序并没有改变。</p>
+<p>本课开头的程序已经用 <code>end</code> 记下了第一个问号的位置。我们加上 <code>[[maybe_unused]]</code>，只是为了让编译器暂时不要抱怨我们没用这个变量。现在可以去掉它，改用 <code>end</code> 作为循环的结束位置：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::array arr{ 1, 2, 3, 2, 4, 2, 5 };
+    auto end{ std::remove(arr.begin(), arr.end(), 2) };
+
+    for (auto it{ arr.begin() }; it != end; ++it)
+        std::cout &lt;&lt; *it &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>这次程序打印：</p>
+<pre>1 3 4 5</pre>
+<p>注意循环条件中用的是 <code>end</code>，而不是 <code>arr.end()</code>。前者是 <code>std::remove()</code> 返回的迭代器，表示保留下来的元素所构成的区间的末尾。后者仍然是整个数组的末尾。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>从 <code>end</code> 到 <code>arr.end()</code> 的元素仍是有效的对象，但它们的值未指定。特别是，别指望在那里找到 3 个 <code>2</code>。如果你想把两组元素都留下来，稍后我们会看到另一种做法。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">使用 erase() 缩短 std::vector</p>
+<p>让我们回到最初的 <code>std::vector</code>。这次我们恰好知道要交给 <code>erase()</code> 哪两个迭代器了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector arr{ 1, 2, 3, 2, 4, 2, 5 };
+    auto end{ std::remove(arr.begin(), arr.end(), 2) };
+    arr.erase(end, arr.end());
+
+    std::cout &lt;&lt; "The array has " &lt;&lt; arr.size() &lt;&lt; " elements\n";
+    for (int i : arr)
+        std::cout &lt;&lt; i &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre>The array has 4 elements
+1 3 4 5</pre>
+<p>由于 <code>end</code> 只用了一次，你经常会看到程序员把这两行写在一起：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">arr.erase(std::remove(arr.begin(), arr.end(), 2), arr.end());</code></pre>
+<p>这种写法叫作<strong>擦除-移除惯用法（erase-remove idiom）</strong>。如果你觉得这条语句不大好读，把它拆回刚才的两条语句就行了。</p>
+<p>比较一下这个版本和第 18.8 课中的循环。假设前 500 个元素都是 <code>2</code>，后面还有 500 个要保留的元素。每次从开头删除一个 <code>2</code>，后面那 500 个元素都得向前挪一格。改用 <code>std::remove()</code>，每个保留的元素只需直接挪到自己的新位置。最后删除的是末尾的一段，后面已经没有元素需要挪动了。</p>
+<p>如果要删掉所有偶数，可以用 <code>std::remove_if()</code>，就像我们用 <code>std::find_if()</code> 代替 <code>std::find()</code> 一样。这里有一点很容易弄反：传给 <code>std::copy_if()</code> 的谓词决定要<em>复制</em>哪些元素，而传给 <code>std::remove_if()</code> 的谓词决定要<em>去掉</em>哪些元素。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool isEven(int n)
+{
+    return n % 2 == 0;
+}
+
+// 在 main() 中：
+// arr.erase(std::remove_if(arr.begin(), arr.end(), isEven), arr.end());</code></pre>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">使用 std::erase() 和 std::erase_if()（C++20）</p>
+<p>如果你正在使用 C++20 或更新的标准，上面两种操作分别可以写成：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::erase(arr, 2);       // 删除所有的 2
+std::erase_if(arr, isEven); // 删除所有偶数</code></pre>
+<p>这次我们把 <code>arr</code> 本身传给了函数，因而函数可以改变它的长度。这两个函数都返回实际删除的元素个数。用于 <code>std::vector</code> 的版本就定义在 <code>&lt;vector&gt;</code> 中。你找不到用于 <code>std::array</code> 的相应版本。现在你知道原因了。</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">使用 std::unique() 移除相邻的重复元素</p>
+<p>假设我们在记录每天来喂鸟器吃东西的鸟的编号。一只鸟可能在同一天光顾好几次。我们想知道今天一共来了多少只不同的鸟。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector birds{ 3, 3, 1, 3, 2, 2 };
+auto end{ std::unique(birds.begin(), birds.end()) };
+birds.erase(end, birds.end());</code></pre>
+<p>如果你把剩下的编号打印出来，你会看到：</p>
+<pre>3 1 3 2</pre>
+<p>怎么还有两个 <code>3</code>？<code>std::unique()</code> 只把每一组<em>相邻</em>的相等元素缩减到一个。编号为 <code>1</code> 的鸟来吃了一顿，把前后两组 <code>3</code> 隔开了。</p>
+<p>只要我们不在意鸟儿来访的先后顺序，就可以先对编号排序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector birds{ 3, 3, 1, 3, 2, 2 };
+    std::sort(birds.begin(), birds.end());
+    birds.erase(std::unique(birds.begin(), birds.end()), birds.end());
+    std::cout &lt;&lt; birds.size() &lt;&lt; " different birds\n";
+    return 0;
+}</code></pre>
+<pre>3 different birds</pre>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">使用 std::stable_partition() 给元素分组</p>
+<p>回到开头的例子。假设我们想把所有的 <code>2</code> 放到数组的末尾，稍后还要用它们。能不能直接使用 <code>std::remove()</code> 的结果？</p>
+<p>不能。<code>std::remove()</code> 只保证保留下来的元素的值和相对顺序。我们对后面那几个位置一无所知。如果两组元素都要保留，就可以使用 <code>std::stable_partition()</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+bool notTwo(int n)
+{
+    return n != 2;
+}
+
+int main()
+{
+    std::vector arr{ 1, 2, 3, 2, 4, 2, 5 };
+    auto firstTwo{ std::stable_partition(arr.begin(), arr.end(), notTwo) };
+    for (auto it{ arr.begin() }; it != firstTwo; ++it)
+        std::cout &lt;&lt; *it &lt;&lt; ' ';
+    std::cout &lt;&lt; "| ";
+    for (auto it{ firstTwo }; it != arr.end(); ++it)
+        std::cout &lt;&lt; *it &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre>1 3 4 5 | 2 2 2</pre>
+<p><code>std::stable_partition()</code> 将满足谓词的元素排在前面，其余元素排在后面，返回第二组的起点。请留意，我们用的是 <code>notTwo</code>。如果把条件改为 <code>n == 2</code>，所有的 <code>2</code> 就会跑到前面去。</p>
+<p>和 <code>std::stable_sort()</code> 一样，名字中的 <code>stable</code> 表示保留相对顺序。用前面定义的 <code>isEven</code> 替换 <code>notTwo</code>，你会看到 <code>2 2 4 2 | 1 3 5</code>。偶数里的 <code>4</code> 仍然排在最后一个 <code>2</code> 前面。如果不在意各组内部的顺序，可以用 <code>std::partition()</code>。</p>
+<p class="cpp-section cpp-topline" id="sec-5" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>在最初的例子中，如果数组里根本没有 <code>2</code>，<code>std::remove()</code> 会返回什么？如果全都是 <code>2</code> 呢？我们需不需要在调用 <code>erase()</code> 前分别处理这两种情况？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>没有 <code>2</code> 时返回 <code>arr.end()</code>，因此要删除的是空区间。全是 <code>2</code> 时返回 <code>arr.begin()</code>，因此会删除整个区间。两种情况下都不必写额外的判断。顺便想一想，如果一开始容器就是空的，这两个答案是不是都对？</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>喂鸟器每秒拍一张照片。连续拍到的同一只鸟算作一次来访。如果一只鸟飞走，另一只来了，原来那只又回来，应该算三次。请用原来的记录 <code>{ 3, 3, 1, 3, 2, 2 }</code> 计算来访次数，不要改动原始记录。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>这里恰好不应该排序。我们在副本上调用 <code>std::unique()</code>，然后计算保留下来的区间的长度，连 <code>erase()</code> 也用不着。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 需要 &lt;algorithm&gt;、&lt;iostream&gt;、&lt;iterator&gt; 和 &lt;vector&gt;
+const std::vector birds{ 3, 3, 1, 3, 2, 2 };
+auto visits{ birds };
+auto end{ std::unique(visits.begin(), visits.end()) };
+std::cout &lt;&lt; std::distance(visits.begin(), end) &lt;&lt; '\n'; // 4</code></pre>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-18-14.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.14</span>累加、生成序列与算法的工作量</div>
+</div></div></a><a class="nav-link" href="supplement-18-12.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.12</span>把结果写到另一个容器</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

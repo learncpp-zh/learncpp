@@ -9,7 +9,9 @@
 ## 使用与重建
 
 1. **直接阅读**：在浏览器中打开 `index.html`。
-2. **重新构建网页**（若修改了 `extracted/*.json` 或样式模板）：
+2. **重新构建网页**（若修改了 `extracted/*.json`、中文补充课或样式模板）：
    ```bash
    .venv/bin/python scripts/03_build_html.py
    ```
+
+第 18.5 至 18.x、19.6 至 19.x 是本站编写的中文补充课，并非 LearnCpp 原文翻译。正文保存在 `supplements/`，课程顺序、编号和标题由 `manifest.json` 的 `toc_chapters` 中标有 `supplement: true` 的条目指定。构建时会自动接续相邻原课的翻页链接，并更新首页、侧栏与全文搜索。请勿直接修改生成的 `tutorials/` 页面。
