@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>29.10 — 原子操作与无锁编程简介 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">29.10 — 原子操作与无锁编程简介</h1>
+<div class="entry-content" itemprop="articleBody"><p>还记得我们在 <a href="supplement-29-4.html">29.4 — 共享数据、数据竞争与互斥锁</a> 中编写的计数器吗？我们让两个线程分别将 <code>count</code> 递增 100,000 次。为了让它们能安全地修改同一个变量，我们还得定义一个互斥锁，并且每次递增之前都要锁定它。</p>
+<p>为了给一个整数加上 1，这似乎有点小题大做了。要是能让 <code>++count</code> 自己处理这个问题就好了！</p>
+<p>嗯，我们可以。我们只需要换一种整数类型：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+std::atomic&lt;int&gt; count{ 0 };
+
+void increment()
+{
+    for (int i{ 0 }; i &lt; 100'000; ++i)
+        ++count;
+}
+
+int main()
+{
+    std::thread first{ increment };
+    std::thread second{ increment };
+
+    first.join();
+    second.join();
+
+    std::cout &lt;&lt; count.load() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>200000</pre>
+<p>与之前一样，这里假设 <code>int</code> 能表示 200,000。如果你使用的是 16 位的 <code>int</code>，请把计数器和循环变量的类型分别改为 <code>std::atomic&lt;long&gt;</code> 与 <code>long</code>。我们还特意给 <code>count</code> 提供了初始值。在 C++17 中，不要指望在函数里写下 <code>std::atomic&lt;int&gt; count;</code> 就能得到一个值为 0 的局部计数器。</p>
+<p>假设两个线程都已完成了 50,000 次递增。此时 <code>count</code> 的值是 100,000。接下来，两个线程都准备执行 <code>++count</code>。哪一个线程会把它变成 100,001 呢？</p>
+<p>我们不知道。不过，我们知道另一个线程会把它变成 100,002。这正是我们想要的结果。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">什么是原子操作？</p>
+<p>如果对于其他线程来说，一个操作是不可分割的，我们就称它为<strong>原子操作（atomic operation）</strong>。以刚才的递增为例，在取出旧值和写入新值之间，另一个线程不能抢先修改这个计数器，害得我们的递增操作使用了一个过时的值。</p>
+<p>请注意，我们并没有说执行递增的线程不能被操作系统暂停，也没有说递增一定只用一条机器指令。我们关心的是其他线程能观察到什么。</p>
+<p>定义在 <code>&lt;atomic&gt;</code> 中的类模板 <code>std::atomic</code> 为我们提供了可以进行原子操作的对象。<code>std::atomic&lt;int&gt;</code> 存储一个 <code>int</code> 值，并为整数提供了几个相当方便的重载运算符。上面的 <code>++</code> 就是其中之一。</p>
+<p>如果把 <code>count</code> 的定义改回普通的 <code>int</code>，即使你的处理器碰巧能一次读出或写入整个整数，也无济于事。首先，递增还需要利用读到的值计算出一个新值。其次，在没有适当同步的情况下，并发地对同一个普通整数进行这样的读写会产生数据竞争，程序的行为是未定义的。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">读取、写入与交换</p>
+<p>先让第二个线程休息一会儿。这样我们就能确切地知道下面每个操作会得到什么值了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::atomic&lt;int&gt; count{ 5 };
+
+    int value{ count.load() };
+    count.store(10);
+    std::cout &lt;&lt; value &lt;&lt; ' ' &lt;&lt; count.load() &lt;&lt; '\n';
+
+    int old{ count.exchange(0) };
+    std::cout &lt;&lt; old &lt;&lt; ' ' &lt;&lt; count.load() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>5 10
+10 0</pre>
+<p><code>load()</code> 读取存储的值，<code>store()</code> 则用给定的值替换它。<code>value</code> 是个普通的 <code>int</code>，它获得了 5 的一份副本。稍后修改 <code>count</code> 并不会更新这份副本。</p>
+<p>可以把前两条操作分别写成 <code>int value{ count };</code> 和 <code>count = 10;</code>。本课通常会显式地调用成员函数，这样我们更容易看清程序究竟在什么地方访问了共享对象。特别注意，<code>auto value{ count };</code> 试图复制原子对象本身，而原子对象不可复制。使用 <code>auto value{ count.load() };</code> 则完全没问题。</p>
+<p><code>exchange()</code> 写入一个新值，并返回被替换掉的旧值。假设我们在统计网站的访问次数，每隔一小时要打印一次访问次数，然后把计数器清零。你能看出下面的版本有什么问题吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int visits{ count.load() };
+count.store(0);</code></pre>
+<p>如果我们读到了 10，而恰好有位访客在这两条语句之间到来，计数器就会变成 11。接下来我们把 0 写入计数器。这位可怜的访客既没有被算在上一个小时里，也不会被算在下一个小时里！</p>
+<p>改成 <code>int visits{ count.exchange(0) };</code> 就解决了这个问题。那次递增要么发生在交换之前（我们拿到 11），要么发生在交换之后（我们拿到 10，计数器从 0 递增到 1）。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p>
+<p>两次原子操作仍然是两次操作。<code>count.store(count.load() + 1);</code> 不会对这个原子对象造成数据竞争，但两个线程仍有可能读到同一个旧值，并把相同的新值写回去。这是一个没有数据竞争的竞态条件。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">取出旧值，然后加上一个数</p>
+<p>假设我们希望给每位访客分配一个不同的号码。先递增计数器，再读出它的值行吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">++count;
+int number{ count.load() };</code></pre>
+<p>不行。两个线程都可能在对方完成递增后才读取计数器。这一次我们没有漏掉任何访客，却给两位访客发了同一个号码。</p>
+<p>幸运的是，前置递增运算符已经返回了这次递增所得到的新值，因此可以直接写成 <code>int number{ ++count };</code>。如果想从 0 而非 1 开始编号，可以使用后置递增，或调用 <code>fetch_add(1)</code>。后两者返回的都是修改前的值。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::atomic&lt;int&gt; next{ 0 };
+int first{ next.fetch_add(3) };  // 返回 0，next 变为 3
+int second{ next.fetch_add(2) }; // 返回 3，next 变为 5
+int old{ next.fetch_sub(1) };    // 返回 5，next 变为 4</code></pre>
+<p>如果每个线程一次要领取一批连续的号码，<code>fetch_add()</code> 就很方便。第一次调用领取了 0、1、2，第二次领取了 3、4。只要我们不重置计数器，也不让号码绕回去，就不会发出重复的号码。上面的 <code>fetch_sub()</code> 演示了相反的运算，发号时可不要把这一行也抄进去！</p>
+<p>像 <code>exchange()</code> 和 <code>fetch_add()</code> 这样，读取一个值并在同一次原子操作中修改它的操作，称为<strong>原子读改写操作（read-modify-write，简称 RMW）</strong>。</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">原子布尔标记</p>
+<p>如果只打算给第一位访客发一张优惠券，我们甚至不需要知道来了多少位访客：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::atomic&lt;bool&gt; claimed{ false };
+
+bool claimCoupon()
+{
+    return !claimed.exchange(true);
+}</code></pre>
+<p>每个调用者都把 <code>true</code> 写入 <code>claimed</code>，但只有第一个调用者能取出 <code>false</code>。我们对返回值取反，使领取成功的那个调用者得到 <code>true</code>。</p>
+<p>可以对 <code>std::atomic&lt;bool&gt;</code> 调用 <code>load()</code>、<code>store()</code> 和 <code>exchange()</code>，却不能对它调用 <code>fetch_add()</code>。给布尔值加上 3 是什么意思呢？可用的操作取决于模板实参的类型。也不能把任意类塞进 <code>std::atomic</code> 就得到它的线程安全版本。例如，主模板要求类型可以平凡复制，<code>std::string</code> 就不满足这一要求。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>不要用 <code>volatile bool</code> 代替 <code>std::atomic&lt;bool&gt;</code>。<code>volatile</code> 可用于某些对设备寄存器的访问，但它既不能把检查和修改合成一次原子操作，也不提供线程之间所需的同步保证。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">比较并交换</p>
+<p>现在我们有 5 张优惠券。一位顾客可以领取任意正数张，但如果余下的优惠券不够，就一张也不给他。我们能先检查余量，再调用 <code>fetch_sub()</code> 吗？</p>
+<p>如果两个人都看到还剩 5 张，都想领取 4 张，检查就会通过两次。两次减法也都会成功，最后我们会剩下负 3 张优惠券。看来，光是保证减法不可分割还不够。我们需要的是：“如果现在仍然有 5 张，就把余量改为 1。否则，什么也别改，并告诉我现在还有几张。”</p>
+<p>这个操作叫做<strong>比较并交换（compare-and-swap，简称 CAS）</strong>。先来试试它在比较失败时会做些什么：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::atomic&lt;int&gt; left{ 5 };
+    int expected{ 6 };
+
+    bool changed{ left.compare_exchange_strong(expected, 1) };
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; changed &lt;&lt; ' ' &lt;&lt; expected &lt;&lt; ' ' &lt;&lt; left.load() &lt;&lt; '\n';
+
+    changed = left.compare_exchange_strong(expected, 1);
+    std::cout &lt;&lt; changed &lt;&lt; ' ' &lt;&lt; expected &lt;&lt; ' ' &lt;&lt; left.load() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>false 5 5
+true 5 1</pre>
+<p>第一次，我们预期有 6 张，实际上只有 5 张。函数返回 <code>false</code>，没有修改 <code>left</code>。不过，请再看一眼第一行输出。谁把 <code>expected</code> 改成 5 了？</p>
+<p><code>compare_exchange_strong()</code> 的第一个形参是个非常量左值引用。比较失败时，函数把它实际读到的值写回这个实参。正因为如此，尽管第二次调用看起来和第一次一模一样，比较却成功了。这一次函数修改了 <code>left</code>，保留 <code>expected</code> 原来的值，并返回 <code>true</code>。</p>
+<p class="cpp-section cpp-topline" id="sec-5" style="clear: both">在循环中重试</p>
+<p>我们现在可以编写领取优惠券的函数了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+std::atomic&lt;int&gt; left{ 5 };
+
+bool claim(int amount)
+{
+    if (amount &lt;= 0)
+        return false;
+
+    int expected{ left.load() };
+    while (expected &gt;= amount)
+    {
+        if (left.compare_exchange_weak(expected, expected - amount))
+            return true;
+    }
+
+    return false;
+}
+
+int main()
+{
+    bool a{};
+    bool b{};
+    std::thread first{ [&amp;a] { a = claim(4); } };
+    std::thread second{ [&amp;b] { b = claim(4); } };
+    first.join();
+    second.join();
+
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; a &lt;&lt; ' ' &lt;&lt; b &lt;&lt; '\n';
+    std::cout &lt;&lt; left.load() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>一种可能的输出是：</p>
+<pre>true false
+1</pre>
+<p>顺便问一句，为什么 <code>a</code> 和 <code>b</code> 可以是普通的布尔变量呢？两个工作线程分别写入两个不同的对象，主线程又等到两个工作线程都结束并成功返回各自的 <code>join()</code> 后才读取它们。这里根本没有需要我们用原子操作来解决的冲突。</p>
+<p>假设两个线程最初都读到了 5。第一个线程成功地把 5 改为 1。第二个线程也想把 5 改为 1，但此时 <code>left</code> 已经不是 5 了。比较失败，第二个线程自己的 <code>expected</code> 被改成 1。回到循环顶部，<code>1 &gt;= 4</code> 为假，所以它空手而归。</p>
+<p>如果第二个人只想领 1 张呢？这时循环会再执行一次。注意，我们会用新的 <code>expected</code> 重新计算要写入的值（这次是 <code>1 - 1</code>，而不是 <code>5 - 1</code>）。如果在循环外只计算一次，第二个人就可能在领走最后一张优惠券的同时，又凭空变出 4 张来！</p>
+<p>你可能注意到了，这次我们用的是 <code>compare_exchange_weak()</code>。即使值相同，弱版本也允许偶尔报告失败。这称为<strong>虚假失败（spurious failure）</strong>。在某些处理器上，允许这种失败能让实现更简单。这里失败了本来就会重试，因此使用弱版本很合适。强版本同样可以用在这个循环中。若只比较一次，而且打算把失败当作值不匹配的证据，就用强版本。</p>
+<p class="cpp-section cpp-topline" id="sec-6" style="clear: both">原子操作一定是无锁的吗？</p>
+<p>我们一次也没写过 <code>std::mutex</code>。这是否意味着程序中没有用到锁呢？不一定。为了实现某些类型的原子操作，标准库可以在内部使用锁。可以用 <code>left.is_lock_free()</code> 查询这个对象上的原子操作是否无锁。自 C++17 起，如果 <code>std::atomic&lt;int&gt;::is_always_lock_free</code> 为真，就连运行时查询也省了。这个常量为假则不能断定每个实例都用了锁。</p>
+<p>有一种特殊的原子类型 <code>std::atomic_flag</code>，标准保证它的操作无锁。它只有置位和清除两种状态。<code>test_and_set()</code> 将它置位，并告诉我们它原先是否已经置位。下面我们用它来做一件有些古怪的事：实现一把锁。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">class SpinLock
+{
+private:
+    std::atomic_flag m_busy = ATOMIC_FLAG_INIT; // C++17：初始化为清除状态
+
+public:
+    void lock()
+    {
+        while (m_busy.test_and_set())
+        {
+            // 等待持有者清除标记
+        }
+    }
+
+    void unlock()
+    {
+        m_busy.clear();
+    }
+};</code></pre>
+<p>第一个调用者读到的是 <code>false</code>，所以它立即跳过循环。之后的调用者不断地把一个已经置位的标记再置位，直到某次调用读到 <code>false</code> 为止。这种忙等的锁叫做<strong>自旋锁（spinlock）</strong>。如果持有锁的线程刚好被暂停了，其他线程会忙得不可开交，却谁也进不了临界区。</p>
+<p>这也说明了为什么用无锁的操作写成的算法不一定是无锁的。粗略地说，<strong>无锁（lock-free）</strong>算法保证，在参与操作的线程持续执行时，整体上总有操作能取得进展并完成，但某个倒霉的线程可能一再失败。<strong>无等待（wait-free）</strong>的要求更高：每个持续执行的调用者都能在有限个自己的步骤内完成操作，不依赖其他线程先完成。这里说的是执行步骤，并不保证操作系统何时调度某个线程。</p>
+<p class="cpp-section cpp-topline" id="sec-7" style="clear: both">又回到了原来的值</p>
+<p>最后，假设我们允许顾客退回优惠券。某线程读到余量为 5，随后另一线程领走 2 张，又退回了 2 张。第一次读取的线程用 5 作为预期值进行比较。比较会发现刚才的两次修改吗？</p>
+<p>不会。值从 A 变成 B，又变回 A，这就是所谓的 <strong>ABA 问题</strong>。对于我们的余量来说这没有关系，只要现在还有 5 张就行了。但是，假设 A 是指向链表首节点的指针。首节点被移除后，另一个节点可能又被放到了相同的地址。仅凭地址相同就继续使用先前记下的后继节点，可能破坏整个链表。如果节点已经被释放，访问它还会引出生命周期问题。把指针本身变成原子对象可不会让节点一直活着。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>对于独立的计数器或标记，优先选用能直接表达所需操作的原子成员函数。如果修改一个成员时还必须保持它与其他成员之间的关系，先考虑用同一把互斥锁保护整个操作。不要仅仅因为某种实现叫做“无锁”就认定它会更快。</p>
+</div>
+<p>到目前为止，我们只关心原子对象自己的值。如果一位顾客领取了优惠券，并把姓名写在一张普通的纸条上，另一个线程看到优惠券已被领取时，也一定能读到这个姓名吗？这正是下一课要讨论的问题。</p>
+<p class="cpp-section cpp-topline" id="sec-8" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>两个线程各执行一次下面的代码。<code>next</code> 是一个初值为 0 的原子整数。两个线程能否得到相同的 <code>id</code>？两个线程都结束后，<code>next</code> 的值一定是 2 吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int id{ next.load() };
+next.store(id + 1);</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>可以。如果两个线程先后都读到 0，再分别写入 1，那么两个 <code>id</code> 都是 0，最终计数器是 1。换成 <code>int id{ next.fetch_add(1) };</code>，两个线程就会分别得到 0 和 1（不一定按创建顺序），最终计数器为 2。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>假设顾客总是只领 1 张。有人建议把 <code>claim()</code> 的函数体简化为 <code>return left.fetch_sub(1) &gt; 0;</code>。第 6 位顾客到来时，返回值是否正确？余量呢？请在不使用互斥锁的情况下修复它。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>假设顾客依次到来。第 6 次调用返回 <code>false</code>，这倒没错，但余量变成了 -1！<code>fetch_sub()</code> 总是执行减法。我们可以像课文中那样，只有在确认余量为正而且没有改变时才做减法：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool claimOne()
+{
+    int expected{ left.load() };
+    while (expected &gt; 0)
+    {
+        if (left.compare_exchange_weak(expected, expected - 1))
+            return true;
+    }
+
+    return false;
+}</code></pre>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-29-11.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.11</span>C++ 内存模型与内存顺序</div>
+</div></div></a><a class="nav-link" href="supplement-29-9.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.9</span>信号量、锁存器与屏障（C++20）</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

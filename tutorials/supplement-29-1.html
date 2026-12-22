@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>29.1 — 多线程编程简介 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">29.1 — 多线程编程简介</h1>
+<div class="entry-content" itemprop="articleBody"><p>在 <a href="cpp-tutorial__control-flow-introduction.html">8.1 — 控制流简介</a> 中，我们讨论了程序的执行路径。到目前为止，如果你在调试器里暂停自己编写的程序，通常只需要问一个问题：“程序执行到哪儿了？”</p>
+<p>从本章开始，有时我们得先问另一个问题：“你指的是哪一个线程？”</p>
+<p>先来看一道不需要用到线程（至少我们不必自己创建线程）的练习。下面两行文字中一共有多少个小写字母 <code>a</code>？</p>
+<pre>an apple a day
+keeps the doctor away</pre>
+<p>如果你得出的答案是 6，恭喜你！如果你打算编写一个程序来解决这个问题，那么在 <a href="cpp-tutorial__introduction-to-standard-library-algorithms.html">18.3 — 标准库算法简介</a> 中学过的 <code>std::count()</code> 正好能派上用场。</p>
+<p>下面是我们的程序（本章中，除非另有说明，完整程序均使用 C++17）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+
+int countAs(std::string_view text)
+{
+    return static_cast&lt;int&gt;(std::count(text.begin(), text.end(), 'a'));
+}
+
+int main()
+{
+    const int first{ countAs("an apple a day") };
+    const int second{ countAs("keeps the doctor away") };
+
+    std::cout &lt;&lt; first &lt;&lt; " + " &lt;&lt; second &lt;&lt; " = " &lt;&lt; first + second &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>4 + 2 = 6</pre>
+<p>我们使用了 <code>int</code> 来保存结果，因为这两行文字都短得很。如果你打算用这个函数统计整本书中的字母，请先考虑一下结果能否用所选的类型表示。</p>
+<p>假设我们在 <code>countAs()</code> 中设置了一个断点。第一次命中断点时，<code>text</code> 指向第一行文字。此时，第二行文字中有多少个 <code>a</code>？</p>
+<p>当然还是两个。我们的问题其实是，为什么程序非得等到数完第一行，才开始数第二行呢？毕竟，第二次调用根本用不到第一次调用的结果。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">一个程序，两次执行</p>
+<p>不妨把上面的程序改成下面这样。这一次，我们让你来提供要检查的那行文字：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "Enter a line: ";
+    std::string line{};
+    std::getline(std::cin, line);
+
+    std::cout &lt;&lt; std::count(line.begin(), line.end(), 'a') &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>在一个终端窗口中启动这个程序，先别输入任何东西。接着打开另一个终端窗口，再启动一次同一个程序。这一次，输入第二行文字。</p>
+<pre>Enter a line: keeps the doctor away
+2</pre>
+<p>第二个程序已经运行完毕，而第一个还在耐心地等你输入！</p>
+<p>我们只编译了一份可执行文件。每当我们要求操作系统运行它时，操作系统通常会为这次执行创建一个<strong>进程（process）</strong>。进程给运行中的程序提供了一个环境，包括它自己的虚拟地址空间以及操作系统为它管理的其他资源。</p>
+<p>第二个进程给自己的 <code>line</code> 赋了值。这并没有给第一个进程的 <code>line</code> 赋值。即使你在两个调试器窗口中碰巧看到了相同的地址，这两个地址也分别属于各自进程的地址空间。要把两个结果加起来，我们还得想办法把它们送到同一个地方。刚才，是你替程序做了这件事。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">一个进程，多个线程</p>
+<p>回到最初的程序。当我们从 <code>main()</code> 调用 <code>countAs()</code> 时，执行就转到了 <code>countAs()</code>。在它返回之前，<code>main()</code> 不能继续初始化 <code>second</code>。尽管这里有两个函数，却只有一条执行路径在向前推进。</p>
+<p><strong>线程（thread）</strong>是程序中的一条执行流。执行 <code>main()</code> 的线程称为<strong>主线程（main thread）</strong>。到目前为止，我们编写的绝大多数程序都只用到了这一个线程。</p>
+<p>我们也可以让主线程创建另一个线程，请它去数第一行中的字母。这样一来，主线程自己就可以数第二行了。为了把两个数加起来，并不需要再启动一份程序！</p>
+<pre>主线程：    创建工作线程 ── 数第二行 ───────── 等待 ── 相加并打印
+                └──────── 数第一行 ──────────┘
+                          工作线程</pre>
+<p>这里有件颇有意思的事。假如两个线程碰巧都在执行 <code>countAs()</code>，那么 <code>text</code> 指向哪一行呢？</p>
+<p>回想一下递归函数。每次调用都会有自己的形参和普通局部变量。这里也是如此。每个线程通常都有自己的调用栈，因而两个活跃的函数调用各有一个 <code>text</code>。每个线程还各自保留执行位置、寄存器的值等信息，以便接着执行自己的下一条指令。</p>
+<p>同一进程中的线程则共享地址空间。两个线程能执行同一份函数代码、读取同一个字符串字面量，也能通过指针访问同一个动态分配的对象。普通全局变量和函数中的普通静态局部变量也不会因为多了一个线程就自动多出一份。我们在 <a href="supplement-19-6.html">19.6 — 存储期和对象的生命周期</a> 中简短提到过的 <code>thread_local</code> 则恰好能为每个线程提供各自的一份对象。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>“每个线程都有自己的栈”并不意味着栈上的对象只能由该线程访问。把局部变量的地址交给另一个线程后，那个线程也可能访问它。这个局部变量仍然会在原来的时刻被销毁，哪怕另一个线程还打算使用它！</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">并发与并行</p>
+<p>如果你的计算机一次只能执行一个线程，上面的程序还能使用两个线程吗？</p>
+<p>可以。想象一下，你正在准备早餐。你把面包放进烤面包机，趁面包还没烤好，给自己倒了杯牛奶。你可以同时着手准备两样东西，却不必一只手往烤面包机里塞面包，另一只手往杯子里倒牛奶（谢天谢地）。</p>
+<p>当两个任务的执行时间有所重叠，两者都可以在对方完成之前取得进展时，我们称它们是<strong>并发（concurrent）</strong>的。如果两项工作确实在同一时刻执行，我们就有了<strong>并行（parallel）</strong>。例如，你数第一行的同时，坐在你旁边的朋友正在数第二行。</p>
+<p>下面是同样两项工作可能采用的三种安排。每个字母表示处理一小段文字，横向表示时间的推移。</p>
+<pre>依次处理：    AAAABBBB
+
+交替处理：    AABBAABB
+
+并行处理：    AAAA
+              BBBB</pre>
+<p>观察中间一行。两项工作都在进行，却没有哪一刻同时处理了两个字母。实际上，一个线程也可以把工作拆成小块，交替处理；能同时处理多个请求的程序未必就创建了多个线程。</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">轮到谁了？</p>
+<p>现代 CPU 通常包含多个<strong>核心（core）</strong>。不同的核心能够同时执行不同的指令流。有些核心还能同时维护多套执行状态，向操作系统提供多个<strong>硬件线程（hardware thread）</strong>，也常称为逻辑处理器。同一核心上的硬件线程会共享一些执行资源，因此两个硬件线程不一定能完成两个独立核心那么多的工作。</p>
+<p>而我们在程序中创建的是软件线程。你可以在只有 4 个逻辑处理器的计算机上创建 20 个软件线程。操作系统的<strong>调度器（scheduler）</strong>会从准备好运行的线程中选择一些，让它们在可用的逻辑处理器上执行。别忘了，你的程序还得和浏览器、调试器以及其他程序分享这些处理器。</p>
+<p>操作系统可能让一个线程运行一小段时间（称为<strong>时间片</strong>），然后换另一个线程运行。线程也可能提前停下来，例如，刚才的 <code>std::getline()</code> 在等你按回车键时，通常没有必要一直占着处理器。</p>
+<p>要换一个线程运行，系统得先保存当前线程的执行状态，再恢复接下来要运行的线程的状态。这称为<strong>上下文切换（context switch）</strong>。等第一个线程再次获得运行机会时，它就能从原先停下的位置继续执行了，甚至可能换到另一个核心上。</p>
+<p>我们能否断定数第一行的线程一定会先数完？不能。它可能刚开始执行就被换了下来，也可能在主线程着手数第二行之前就完成了工作。上面的图只画出了一种安排。程序中真正要求的顺序是：先得到两个结果，再把它们相加。</p>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">值得为数几个字母创建一个线程吗？</p>
+<p>几乎肯定不值得。等我们把工作分给朋友，解释清楚要数哪个字母，再等他告诉我们结果，恐怕自己早就数完了。创建线程、调度线程以及让线程彼此协调也都需要时间。</p>
+<p>假如我们要在内存中数十亿个字符，情况就可能不同了。如果大部分时间花在处理器执行计算上，我们称任务是 <strong>CPU 密集型（CPU-bound）</strong>的。让多个核心各处理一部分数据可能会缩短所需的时间。不过，倘若处理器一直在等内存送来数据，再增加几个线程未必有用。</p>
+<p>而刚才等待你输入的程序是个极端的 <strong>I/O 密集型（I/O-bound）</strong>例子。即使换一个快两倍的 CPU，你大概也不会因此打字快两倍。可要是程序还需要播放音乐，我们肯定不希望每当你停下来想一想该输入些什么时，音乐也跟着停下来。即使只有一个核心，让另一个线程负责播放音乐也可能很有用。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>先找出哪些工作可以彼此独立地进行，以及哪一步真正需要另一项工作的结果。如果目的是提高速度，请用有代表性的数据比较单线程和多线程版本所花的时间。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-5" style="clear: both">C++ 对多线程的支持</p>
+<p>早在 C++11 之前，人们就能借助操作系统提供的接口或第三方库编写多线程程序。麻烦在于，为一个操作系统编写的那部分代码，换到另一个操作系统上往往就用不了了。</p>
+<p>C++11 为语言引入了描述线程之间如何相互影响的规则，并在标准库中提供了线程、互斥锁、条件变量和原子操作等工具。C++20 又增加了能在析构时自动等待的线程类型，以及几种新的同步工具。</p>
+<p>本章默认使用 C++17。需要 C++20 的地方会另外说明。如果你的标准库暂时不支持这些新工具，可以先跳过相应的例子。到了<a href="supplement-29-18.html">章末的文件处理练习</a>，只用 C++17 就能完成整个程序。和之前一样，除非正在讨论创建线程失败的情况，我们假设系统能够创建示例中所需的线程。</p>
+<p>下一课，我们就请另一个线程帮忙数一数字母。虽然这样做很可能要慢一些，但好在我们不用再开第二个终端窗口了。</p>
+<p class="cpp-section cpp-topline" id="sec-6" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>我们打算让两个线程各数一行文字。下面这两条语句中，哪一条可以在第一行还没数完时就执行？哪一条必须等到两行都数完？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const int second{ countAs("keeps the doctor away") };
+std::cout &lt;&lt; first + second &lt;&lt; '\n';</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>初始化 <code>second</code> 只需要第二行文字，因此它可以与第一行的统计工作并发进行。加法需要两边的结果。即使第一行更短，我们也得有办法确认它的统计工作已经完成，才能使用它的结果。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>一个程序只获准使用一个逻辑处理器。它有一个线程等待用户输入，另一个线程在统计一幅图像中的红色像素。这个程序可以并发执行吗？如果用户输入了一行文字，两个线程能否在同一时刻分别统计字母和像素？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>可以并发执行。在输入线程等待时，计算线程可以继续工作。不过，只有一个可用的逻辑处理器，两个软件线程不能同时在它上面执行各自的指令。即使两项统计工作早早地就都准备好了，它们也得轮流使用这个处理器。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-29-2.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.2</span>创建线程与传递参数</div>
+</div></div></a><a class="nav-link" href="cpp-tutorial__random-file-io.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">28.7</span>文件的随机访问 I/O</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

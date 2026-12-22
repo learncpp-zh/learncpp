@@ -1,0 +1,222 @@
+<p>假设你在银行里有 100 元，试着取出 150 元。银行拒绝了你的请求。好吧，取 20 元总可以吧？</p>
+<p>这一次，取款机既不吐钱，也不告诉你出了什么问题。它就这么一直等着。</p>
+<p>下面是我们的取款函数。为了让你能看清楚问题所在，我们把余额和保护它的互斥锁放在了一起。本课中金额都是整数，账户不允许透支。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;mutex&gt;
+
+struct Account
+{
+    int balance{ 100 };
+    std::mutex mtx{};
+};
+
+bool withdraw(Account&amp; account, int amount)
+{
+    account.mtx.lock();
+
+    if (amount &lt;= 0 || amount &gt; account.balance)
+        return false; // 错误：忘了一件事！
+
+    account.balance -= amount;
+    account.mtx.unlock();
+    return true;
+}</code></pre>
+<p>假设银行的一个工作线程为你办理第一笔取款。它取得锁，发现 150 大于 100，于是返回 <code>false</code>。这个线程接着去办理其他业务。现在，另一个工作线程来办理第二笔取款。它执行到哪一行就走不下去了呢？</p>
+<p>第一行！前一个线程已经从 <code>withdraw()</code> 返回，却仍然拥有 <code>account.mtx</code>。只要它不解锁，第二个线程就连查看余额的机会也没有。</p>
+<p>我们可以在 <code>return false;</code> 前面补上一次 <code>unlock()</code>。不过，每增加一条返回路径，我们就得再检查一遍。更糟的是，如果将来在加锁之后调用的某个函数抛出异常，控制流甚至不必经过任何一条 <code>return</code> 语句就能离开函数。</p>
+<p class="cpp-section cpp-topline" style="clear: both">让析构函数替我们解锁</p>
+<p>这个问题看起来是不是有些眼熟？在 <a href="cpp-tutorial__introduction-to-smart-pointers-move-semantics.html">22.1 — 智能指针与移动语义简介</a> 中，我们担心的是忘记 <code>delete</code>，现在担心的是忘记 <code>unlock()</code>。幸运的是，同一个办法能解决这两个问题。</p>
+<p>我们让一个局部对象在构造时取得资源，在析构时释放资源。这种做法称为<strong>资源获取即初始化（RAII）</strong>。这里的资源是对互斥锁的所有权，而不是互斥锁对象本身。定义在 <code>&lt;mutex&gt;</code> 中的 <code>std::lock_guard</code>（C++11）就是这样一个锁管理器。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+
+struct Account
+{
+    int balance{ 100 };
+    std::mutex mtx{};
+};
+
+bool withdraw(Account&amp; account, int amount)
+{
+    std::lock_guard lock{ account.mtx };
+
+    if (amount &lt;= 0 || amount &gt; account.balance)
+        return false;
+
+    account.balance -= amount;
+    return true;
+}
+
+int main()
+{
+    Account savings{};
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; withdraw(savings, 150) &lt;&lt; '\n';
+    std::cout &lt;&lt; withdraw(savings, 20) &lt;&lt; '\n';
+    std::cout &lt;&lt; savings.balance &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>false
+true
+80</pre>
+<p>我们特意只用一个线程测试这两条返回路径。第一次返回时，局部对象 <code>lock</code> 被销毁，析构函数调用 <code>account.mtx.unlock()</code>。第二次调用创建了一个新的 <code>lock</code>，它锁定的却还是原来那把互斥锁。第二次返回时，它也会解锁。如果异常引发栈展开，已经构造好的 <code>lock</code> 同样会被销毁。</p>
+<p>如果你的编译器不支持 C++17 的类模板实参推导，请将声明写成 <code>std::lock_guard&lt;std::mutex&gt; lock{ account.mtx };</code>。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>不要把声明写成 <code>std::lock_guard{ account.mtx };</code>。这行代码创建了一个没有名字的临时对象，到了分号处它就会被销毁。锁倒是加上了，可惜我们还没来得及做任何事就又把它解开了！</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">锁应该持有多久？</p>
+<p>假设取款成功后我们还想打印一张收据。打印机可能很慢。仅仅因为有人在换纸，就不允许其他人向这个账户存钱，似乎有些不合情理。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool withdrawAndPrint(Account&amp; account, int amount)
+{
+    int remaining{};
+    {
+        std::lock_guard lock{ account.mtx };
+        if (amount &lt;= 0 || amount &gt; account.balance)
+            return false;
+
+        account.balance -= amount;
+        remaining = account.balance;
+    } // 在这里解锁
+
+    std::cout &lt;&lt; "Balance after withdrawal: " &lt;&lt; remaining &lt;&lt; '\n';
+    return true;
+}</code></pre>
+<p>一对额外的花括号就足以控制 <code>lock</code> 的生命周期。请注意，我们在锁内复制了余额，却在锁外使用这个副本。否则，在我们解锁之后、打印之前，另一笔存款就可能改变余额。即使重新加锁读余额，打印的也未必是这次取款刚结束时的余额了。</p>
+<p>能不能再缩短一点，把检查余额的那一行也移到花括号外面呢？不能。另一笔取款可能在我们检查之后、扣款之前把钱取走。这和<a href="supplement-29-4.html">上一课</a>末尾把一次递增拆成两段的错误如出一辙。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>优先使用有名字的 RAII 锁管理器。让它的作用域覆盖整个必须一起完成的操作，把不依赖共享数据的工作移到作用域之外。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">一把可以暂时放下的锁（std::unique_lock）</p>
+<p>假设取款机先显示账户余额，然后等你输入金额，最后再试着扣款。要从显示余额起一直锁着账户，直到你想好该取多少钱吗？</p>
+<p>定义在 <code>&lt;mutex&gt;</code> 中的 <code>std::unique_lock</code>（C++11）记得两件事：它管理的是哪一把互斥锁，以及它目前是否拥有这把锁。因此，我们可以让它暂时放弃所有权，稍后再取回来：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool requestWithdrawal(Account&amp; account)
+{
+    std::unique_lock lock{ account.mtx };
+    const int shown{ account.balance };
+    lock.unlock();
+
+    std::cout &lt;&lt; "Balance: " &lt;&lt; shown &lt;&lt; "\nAmount: ";
+    int amount{};
+    if (!(std::cin &gt;&gt; amount) || amount &lt;= 0)
+        return false;
+
+    lock.lock();
+    if (amount &gt; account.balance) // 使用现在的余额，而不是 shown
+        return false;
+
+    account.balance -= amount;
+    return true;
+}</code></pre>
+<p>输入失败时，<code>lock</code> 知道自己不拥有锁，析构时什么也不用做。余额不足时，它却知道自己必须解锁。注意，我们调用的是管理器的 <code>lock.unlock()</code>，而不是 <code>account.mtx.unlock()</code>。直接操作底下的互斥锁会让管理器对自己是否拥有锁产生误解。</p>
+<p>这个例子也可以用两个独立的 <code>std::lock_guard</code> 来写。如果只需在一个作用域内始终持有锁，较简单的 <code>std::lock_guard</code> 就够了。在<a href="supplement-29-8.html">学习条件变量</a>时，我们会见到一个需要把 <code>std::unique_lock</code> 交给另一个函数暂时解锁的例子。</p>
+<p class="cpp-section cpp-topline" style="clear: both">构造时一定要加锁吗？</p>
+<p>如果我们已经知道要管理哪把锁，却打算稍后再锁定它，可以传入 <code>std::defer_lock</code>。试着预测下面三行输出：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+
+int main()
+{
+    std::mutex mtx{};
+    std::unique_lock lock{ mtx, std::defer_lock };
+
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; lock.owns_lock() &lt;&lt; '\n';
+    lock.lock();
+    std::cout &lt;&lt; lock.owns_lock() &lt;&lt; '\n';
+    lock.unlock();
+    std::cout &lt;&lt; lock.owns_lock() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>false
+true
+false</pre>
+<p><code>owns_lock()</code> 回答的是“这个管理器拥有锁吗？”，而不是“这把锁有没有被任何人锁住？”。这个区别在尝试加锁时特别有用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::unique_lock lock{ account.mtx, std::try_to_lock };
+if (lock.owns_lock())
+    return account.balance;
+
+return -1; // 本例中的余额不可能为负数</code></pre>
+<p>这里构造函数尝试一次加锁，失败也会构造出管理器。还有一种恰好相反的情况：当前线程已经锁好了互斥锁，只想让管理器负责解锁。这时使用 <code>std::adopt_lock</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (account.mtx.try_lock())
+{
+    std::lock_guard lock{ account.mtx, std::adopt_lock };
+    return account.balance;
+}
+return -1;</code></pre>
+<p>这次管理器既不尝试也不等待，它相信你已经取得了锁。若事实并非如此，程序的行为就是未定义的。下一课我们会看到一个比这段代码更值得使用 <code>std::adopt_lock</code> 的例子。</p>
+<p class="cpp-section cpp-topline" style="clear: both">递归互斥锁与超时互斥锁</p>
+<p>假设我们把余额检查提取成一个独立的 <code>hasFunds()</code> 函数。它要读取余额，于是我们给它也加了锁。现在，已经持有锁的 <code>withdraw()</code> 调用它时会怎样呢？</p>
+<p>同一个线程再次对已经拥有的 <code>std::mutex</code> 调用 <code>lock()</code> 会导致未定义行为。<code>std::recursive_mutex</code> 允许同一线程重复取得这把锁。每成功取得一次，就得释放一次。内层函数返回时只释放了它自己取得的那一次，其他线程仍须等待外层函数也释放它的那一次。</p>
+<p>不过，要是我们把检查写成一个要求调用者已经持有锁的私有辅助函数，就只需加一次锁了。递归互斥锁并不能确保在一次更新进行到一半时重新进入同一个对象是安全的。</p>
+<p>再考虑查询余额的情形。我们不介意稍等一会儿，但不想一直等下去。把 <code>Account</code> 的 <code>mtx</code> 改为 <code>std::timed_mutex</code>，并包含 <code>&lt;chrono&gt;</code>，就可以这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int tryBalance(Account&amp; account)
+{
+    std::unique_lock lock{ account.mtx, std::defer_lock };
+    if (!lock.try_lock_for(std::chrono::milliseconds{ 50 }))
+        return -1;
+
+    return account.balance;
+}</code></pre>
+<p><code>try_lock_for()</code> 接受一段时长，<code>try_lock_until()</code> 接受一个截止时间。要让几次等待共用同一个截止时间，可以用 <code>std::chrono::steady_clock::now()</code> 加上允许等待的时长计算一次截止时间，然后反复使用它。线程可能要晚些时候才被调度回来，因此别把 50 毫秒当作函数返回时间的严格上限。</p>
+<p>如果既要递归加锁又要限时等待，还有 <code>std::recursive_timed_mutex</code>。上面这三种互斥锁都由 C++11 在 <code>&lt;mutex&gt;</code> 中提供。</p>
+<p class="cpp-section cpp-topline" style="clear: both">如果两个人都只想看看余额呢？</p>
+<p>普通互斥锁会让第二个人在门外等着。可是，只要这段时间没有人修改余额，两个线程同时读取它并没有什么问题。<code>&lt;shared_mutex&gt;</code> 中的 <code>std::shared_mutex</code>（C++17）提供了两种取得锁的方式：多个读者可以共享访问（同时持有共享锁的线程数量上限由实现决定），也可以由一个线程独占访问。两者不能同时进行。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;shared_mutex&gt;
+
+struct Account
+{
+    int balance{ 100 };
+    std::shared_mutex mtx{};
+};
+
+int getBalance(Account&amp; account)
+{
+    std::shared_lock lock{ account.mtx }; // 共享访问
+    return account.balance;
+}
+
+bool withdraw(Account&amp; account, int amount)
+{
+    std::lock_guard lock{ account.mtx }; // 独占访问
+    if (amount &lt;= 0 || amount &gt; account.balance)
+        return false;
+
+    account.balance -= amount;
+    return true;
+}
+
+int main()
+{
+    Account savings{};
+    std::cout &lt;&lt; getBalance(savings) &lt;&lt; '\n';
+    withdraw(savings, 25);
+    std::cout &lt;&lt; getBalance(savings) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>100
+75</pre>
+<p>看一看 <code>withdraw()</code>。它变了吗？一点儿也没有！<code>std::lock_guard</code> 仍然调用 <code>lock()</code> 和 <code>unlock()</code>，取得和释放的是独占锁。<code>std::shared_lock</code>（C++14）则调用 <code>lock_shared()</code> 和 <code>unlock_shared()</code>。如果另一位读者已经持有共享锁，第二位读者不必仅仅因为第一位还没读完而等待。</p>
+<p>你可能想把检查余额改为共享访问，只在实际扣款时才独占访问。不过，放下共享锁再去取得独占锁，中间又有了别人取钱的机会。因此必须在取得独占锁后重新检查余额。</p>
+<p>读写锁一定更快吗？为了允许多个读者，锁还得记录读者的进出。如果读取工作只不过是复制一个整数，记录这些信息花掉的时间就可能超过节省下来的时间。对于这个小账户，先用普通互斥锁通常更合适。只有在多个读者确实能重叠完成大量工作时，才值得<a href="cpp-tutorial__timing-your-code.html">实际测量</a>换锁后的效果。</p>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>一位同学发现 <code>withdraw()</code> 使用 <code>std::lock_guard</code> 后不能调用 <code>lock.unlock()</code>，于是改成在返回前调用 <code>account.mtx.unlock()</code>。他是否只是多做了一件不必要的事？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>不。他释放了锁，管理器却仍会在析构时再释放一次。当前线程解锁一把自己不拥有的互斥锁会导致未定义行为。删去手动解锁的代码即可。如果必须提前解锁，可以缩小作用域或使用 <code>std::unique_lock</code>。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>把最后一个程序中 <code>withdraw()</code> 的 <code>std::lock_guard</code> 换成 <code>std::shared_lock</code>，程序仍然能编译，也打印了相同的结果。有什么问题吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>测试程序只有一个线程。若另一个线程同时查询同一账户，两者可以同时持有共享锁，一个修改余额，一个读取余额，造成数据竞争。锁管理器并不会检查你是否真的只读不写。扣款必须使用独占锁。</p>
+</div>
+</div>

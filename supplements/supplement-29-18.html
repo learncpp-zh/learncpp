@@ -1,0 +1,179 @@
+<p>在<a href="cpp-tutorial__basic-file-io.html">第 28 章</a>中，我们学习了如何从文件中读取数据。假设你写了一本书，每章保存在一个单独的文本文件中。现在，你想知道每章有多少行，以及整本书一共有多少行。</p>
+<p>这似乎不值得动用一个线程池。的确，如果你只有两个很小的文件，那么在你解释完为什么需要这么多线程之前，单线程版本大概早就数完了！不过，假如我们的程序还要处理一长串文件，其中有些很大，有些甚至已经不存在了呢？</p>
+<p>本课中，我们将把<a href="supplement-29-14.html">第 29.14 课的线程池</a>用在这个程序中。我们特别感兴趣的是：如果其中一个任务没能完成，已经交给其他线程的工作该怎么办？</p>
+<p class="cpp-section cpp-topline" style="clear: both">先数一个文件</p>
+<p>请在一个空目录中准备两个文件。第一个文件 <code>one.txt</code> 包含以下内容：</p>
+<pre>Once
+upon a time</pre>
+<p>第二个文件 <code>two.txt</code> 只包含一行 <code>The end.</code>，并且最后没有换行符。如果我们只计算遇到的换行符个数，第二个文件有多少行？</p>
+<p>一行也没有！这可不是我们想要的结果。让我们改为计算 <code>std::getline()</code> 成功提取了一行的次数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::size_t lines{};
+std::string line{};
+while (std::getline(in, line))
+    ++lines;</code></pre>
+<p>文件末尾没有换行符也没关系。只要最后一次读取提取到了字符，到达文件末尾本身就不会使这次提取失败。空行也算一行（这一次提取到了分隔符）。空文件则没有任何一行。不要改用 <code>while (!in.eof())</code>，否则就会把“打算读一行”和“读到了一行”混为一谈。</p>
+<p>我们还得区分读到文件末尾、打开失败和读取中途失败。对一个不存在的文件返回 <code>0</code> 会有什么问题呢？调用者无法判断它究竟是一个空文件，还是我们根本没有打开它。</p>
+<p class="cpp-section cpp-topline" style="clear: both">哪些工作可以同时进行？</p>
+<p>数第二章的行数并不需要知道第一章有多少行。我们可以让每个任务拥有自己的文件名、输入流、字符串和计数器。任务返回一个数，由主线程累加。这样，既不需要保护总数的互斥锁，也不会有两个线程同时移动同一个流的读取位置。</p>
+<pre>主线程：提交 one.txt ── 提交 two.txt ── 取回 one 的结果 ── 取回 two 的结果
+             │               │              ↑                    ↑
+工作线程甲：  └── 读取 one.txt ───────────────┘                    │
+工作线程乙：                  └── 读取 two.txt ────────────────────┘</pre>
+<p>这只是可能的分工。工作线程甲也可能在乙开始工作之前就处理完两个文件。甚至当乙先完成时，我们仍然可以先打印 <code>one.txt</code> 的结果。我们只需要按提交顺序对相应的 <code>std::future</code> 调用 <code>get()</code>。</p>
+<p>这里有一个很容易犯的错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">for (const auto&amp; name : names)
+{
+    auto result{ pool.submit([name] { return countLines(name); }) };
+    total += result.get();
+}</code></pre>
+<p>假设 <code>countLines()</code> 只接收文件名。上面的代码即使有 8 个工作线程，在提交第二个任务之前也要等第一个任务结束。我们刚刚费了好大劲，写了一个一次只处理一个文件的多线程程序。</p>
+<p class="cpp-section cpp-topline" style="clear: both">队列有界，结果也有界吗？</p>
+<p>我们可以先提交所有任务，然后再获取所有结果。不过，假设有一百万个文件，而任务队列只容纳两个任务。我们最多需要保存几个 <code>future</code>？</p>
+<p>答案仍然是一百万个。工作线程一取走任务，队列就有了空位。已经算完但尚未取走的结果并不在任务队列中。</p>
+<p>让我们另用一个双端队列 <code>pending</code>，每一项保存文件名和与之对应的 <code>future</code>。提交任务时在尾部加入一项，取结果时从头部移走一项。我们让两个工作线程共用一个容量为 2 的任务队列，并且最多保留 4 项尚未领取的结果。每取走一个结果，就可以再提交一个任务。</p>
+<pre>提交 a、b、c、d    pending: [a] [b] [c] [d]
+取走 a 的结果       pending: [b] [c] [d]
+提交 e              pending: [b] [c] [d] [e]</pre>
+<p>这两个上限解决的是不同的问题。即使 <code>b</code>、<code>c</code> 和 <code>d</code> 都已经完成，只要 <code>a</code> 还没有完成，我们就不会继续提交。这是按顺序领取结果所付出的代价。作为交换，程序很容易理解，输出也不需要在事后重新排序。</p>
+<p class="cpp-section cpp-topline" style="clear: both">如果其中一个文件打不开呢？</p>
+<p>我们约定：一旦主线程从 <code>get()</code> 得知某个文件处理失败，就不再提交新任务，向已经提交的任务请求停止，并且不再报告整本书的总行数。已经打印出来的单个文件的结果仍然有效。</p>
+<p>注意“得知”这个词。如果第二个任务先失败，而我们正在等第一个任务，那么错误会先保存在第二个任务的共享状态中。它不会跳到主线程中来打断第一次 <code>get()</code>。</p>
+<p>对于已经提交的任务，我们有两个问题要回答：</p>
+<ul><li>如何让它们知道我们不再需要结果了？给它们一份指向同一个原子布尔变量的引用。开始打开文件前检查一次，随后每读完一行再检查一次。</li>
+<li>怎样表示任务没有数完？返回空的 <code>std::optional</code>。这样，取消和成功读完一个空文件就是两件不同的事了。</li></ul>
+<p>这里只通过标志传递“请停止”这条消息，不借它发布其他数据。因此，和<a href="supplement-29-11.html">第 29.11 课</a>的独立计数器一样，可以使用宽松内存序。使用默认内存序也完全正确。</p>
+<div class="cpp-note cpp-lightyellowbackground"><p class="cpp-note-title cpp-bottomline">注意</p><p>这里没有尝试从另一个线程关闭输入流。停止请求不能中断已经阻塞的文件打开或读取操作。即使读取普通文件，一行非常长的文字也可能让程序过一段时间才检查标志。我们只处理能正常结束读取的普通文本文件，并假定每行能放入内存，行数及其总和能用 <code>std::size_t</code> 表示。</p></div>
+<p class="cpp-section cpp-topline" style="clear: both">完整程序（C++17）</p>
+<p>将<a href="supplement-29-8.html">第 29.8 课</a>中完整的有界队列模板保存为 <code>BlockingQueue.h</code>，将<a href="supplement-29-14.html">第 29.14 课</a>中的线程池定义及其头文件包含指令保存为 <code>ThreadPool.h</code>。不要把示例中的 <code>main()</code> 也复制到头文件里。把下面的程序保存为同目录中的 <code>main.cpp</code>。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "ThreadPool.h"
+#include &lt;atomic&gt;
+#include &lt;cstddef&gt;
+#include &lt;deque&gt;
+#include &lt;exception&gt;
+#include &lt;fstream&gt;
+#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;optional&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+using Count = std::optional&lt;std::size_t&gt;;
+
+Count countLines(const std::string&amp; name, const std::atomic&lt;bool&gt;&amp; stop)
+{
+    if (stop.load(std::memory_order_relaxed))
+        return std::nullopt;
+
+    std::ifstream in{ name };
+    if (!in)
+        throw std::runtime_error{ "Cannot open " + name };
+
+    std::size_t lines{};
+    std::string line{};
+    while (std::getline(in, line))
+    {
+        if (stop.load(std::memory_order_relaxed))
+            return std::nullopt;
+        ++lines;
+    }
+    if (in.bad() || !in.eof())
+        throw std::runtime_error{ "Cannot read " + name };
+    return lines;
+}
+
+struct Pending
+{
+    std::string name;
+    std::future&lt;Count&gt; result;
+};
+
+int processFiles(int argc, char* argv[])
+{
+    constexpr std::size_t limit{ 4 };
+    std::atomic&lt;bool&gt; stop{ false }; // 必须比线程池活得更久
+    ThreadPool pool{ 2, 2 };
+    std::deque&lt;Pending&gt; pending{};
+    std::size_t total{};
+    int next{ 1 };
+
+    while (next &lt; argc || !pending.empty())
+    {
+        while (next &lt; argc &amp;&amp; pending.size() &lt; limit)
+        {
+            std::string name{ argv[next++] };
+            auto result{ pool.submit([name, &amp;stop] { return countLines(name, stop); }) };
+            pending.push_back({ std::move(name), std::move(result) });
+        }
+
+        auto item{ std::move(pending.front()) };
+        pending.pop_front();
+        try
+        {
+            const auto count{ item.result.get() };
+            if (!count)
+                continue; // 已取消，不把部分结果计入总数
+            total += *count;
+            std::cout &lt;&lt; item.name &lt;&lt; ": " &lt;&lt; *count &lt;&lt; '\n';
+        }
+        catch (const std::exception&amp; e)
+        {
+            std::cerr &lt;&lt; e.what() &lt;&lt; '\n';
+            stop.store(true, std::memory_order_relaxed);
+            next = argc; // 只领取剩下的结果，不再提交
+        }
+    }
+
+    pool.shutdown();
+    if (stop.load(std::memory_order_relaxed))
+        return 1;
+    std::cout &lt;&lt; "Total: " &lt;&lt; total &lt;&lt; '\n';
+    return 0;
+}
+
+int main(int argc, char* argv[])
+{
+    if (argc &lt; 2)
+    {
+        std::cerr &lt;&lt; "Usage: lines file...\n";
+        return 1;
+    }
+    try
+    {
+        return processFiles(argc, argv);
+    }
+    catch (const std::exception&amp; e)
+    {
+        std::cerr &lt;&lt; e.what() &lt;&lt; '\n';
+        return 1;
+    }
+}</code></pre>
+<p>刚才我们决定在遇到错误后停止提交。那为什么不把最外面的循环条件改为 <code>next &lt; argc</code> 呢？假设你只提交了两个文件。第一次填充 <code>pending</code> 后，<code>next</code> 就已经等于 <code>argc</code> 了。我们会领取第一个结果，然后扔掉第二个！没有更多文件要提交，不等于没有更多结果要领取。</p>
+<p>另一个容易忽略的细节是 <code>[name, &amp;stop]</code>。下一条语句把局部变量 <code>name</code> 移进了 <code>pending</code>。工作线程用的是捕获时得到的副本，因此移动原来的字符串不会影响它。相反，如果每个任务都有自己的一份停止标志，主线程修改自己的那份又有什么用呢？</p>
+<p>最后，请看 <code>stop</code> 与 <code>pool</code> 的定义顺序。如果在提交任务或向双端队列添加元素时抛出了异常，就不会执行显式的 <code>pool.shutdown()</code>。栈展开会先销毁 <code>pending</code>，再销毁线程池，最后才销毁 <code>stop</code>。线程池的析构函数会等待已接收的任务结束，而这些任务并不引用 <code>pending</code>。在这条异常路径上，已经提交的任务可能全部做完，但它们不会访问一个已经销毁的标志。</p>
+<div class="cpp-note cpp-lightgreenbackground"><p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p><p>关闭队列是告诉工作线程“以后不会有新任务了”。取消任务是告诉某个任务“剩下的工作可以不做了”。等待线程结束则使我们能够安全地销毁它使用的资源。这三件事并不相同。</p></div>
+<p class="cpp-section cpp-topline" style="clear: both">试一试</p>
+<p>在支持 C++17 的 Linux 环境中，可以这样编译并传入两个文件名：</p>
+<pre>g++ -std=c++17 -O2 -pthread main.cpp -o lines
+./lines one.txt two.txt</pre>
+<p>使用前面准备的两个文件，程序应当打印：</p>
+<pre>one.txt: 2
+two.txt: 1
+Total: 3</pre>
+<p>现在，将一个不存在的文件名放在中间。假设 <code>missing.txt</code> 不存在：</p>
+<pre>./lines one.txt missing.txt two.txt</pre>
+<p>你应该看到 <code>Cannot open missing.txt</code>，但不应看到 <code>Total:</code>。你可能仍然看到 <code>two.txt: 1</code>！它可能早在停止请求之前就已经完成了。停止请求不会撤销已经完成的工作。标准输出和标准错误也是两个不同的流，不要靠它们在终端上出现的先后顺序来推断任务的执行顺序。</p>
+<p>再测试一次，传入一个空文件、一个只含一个换行符的文件，以及同一个文件名五次。前两个结果应该分别为 0 和 1。最后一个测试使我们越过了窗口上限，每个参数都应得到一个结果，重复的文件名也不例外。把线程数、任务队列容量和 <code>limit</code> 都改成 1，结果又如何呢？</p>
+<p class="cpp-section cpp-topline" style="clear: both">它比原来快吗？</p>
+<p>先写一个直接依次调用 <code>countLines()</code> 的循环作为对照。只使用可读的文件，核对逐项结果与总数。接着用 <code>std::chrono::steady_clock</code> 对整个处理过程计时，包括创建与回收工作线程。让两个版本都暂时不打印每个文件的行数，保留总数，交替运行多次。不要只测量提交任务的那一小段代码！</p>
+<p>分别尝试大量小文件、几个相近的大文件，以及把一个特别大的文件放在第一位。最后一种情况下，观察增加 <code>limit</code> 是否会让空闲的工作线程有更多事情可做。文件系统缓存和存储设备也会影响测量结果；对同一磁盘发出更多读取请求，并不保证它能更快地提供数据。</p>
+<p>如果测量表明等待第一个文件成了瓶颈，可以给每个任务分配一个序号，并让任务把序号和结果放进另一个队列。主线程就可以按完成顺序领取结果了。不过，我们又多了一个队列需要关闭。如果两个队列都已满，谁来取出结果，使工作线程可以继续工作呢？在决定这样修改之前，值得先画一画各线程的等待关系。</p>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p><p>如果把 <code>limit</code> 改成 0，程序会等待其他线程吗？指出第一处问题，并给出一种在编译时拒绝这个值的方法。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none"><p>只要有文件要处理，外层循环就会进入，但内层循环一次也不会执行。我们对空的 <code>pending</code> 调用了 <code>front()</code>，这在 C++17 中是未定义行为。可以紧跟在 <code>limit</code> 的定义后写：</p><pre class="language-cpp line-numbers"><code class="language-cpp match-braces">static_assert(limit &gt; 0, "At least one pending result is required");</code></pre></div></div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p><p>如果我们想继续处理剩下的文件，最后打印成功处理的文件总行数，并在有失败时返回非零值，应该怎么改？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none"><p>将“有过失败”和“请求停止”分开。在主线程中定义 <code>bool failed{ false };</code>。保留错误信息，把内层 <code>catch</code> 中的停止请求和 <code>next = argc;</code> 换成 <code>failed = true;</code>。关闭线程池后打印标明“成功文件”的总数，并返回 <code>failed ? 1 : 0</code>。只有主线程访问 <code>failed</code>，因此它不需要是原子变量。若不需要其他取消方式，还可以删除停止标志，并让函数直接返回行数。</p></div></div>

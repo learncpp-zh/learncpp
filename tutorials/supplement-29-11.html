@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>29.11 — C++ 内存模型与内存顺序 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">29.11 — C++ 内存模型与内存顺序</h1>
+<div class="entry-content" itemprop="articleBody"><p>在 <a href="supplement-29-10.html">29.10 — 原子操作与无锁编程简介</a> 中，我们给第一位领取优惠券的顾客发了一张优惠券。这一课，我们还想知道这位幸运的顾客叫什么名字。</p>
+<p>假设售货员已经选出了这位顾客。我们请一个线程把顾客的名字写下来，另一个线程负责打印它。为了让问题简单一些，这张纸条只写一次。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    std::string name{};
+    std::thread writer{ [&amp;name] { name = "Lucy"; } };
+    writer.join();
+
+    std::cout &lt;&lt; name &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Lucy</pre>
+<p>等一下！我们刚刚从两个线程访问了同一个 <code>std::string</code>，其中一个线程还修改了它。我们既没用互斥锁，也没把字符串变成原子对象。为什么这个程序没有数据竞争呢？</p>
+<p>你也许会说：“因为调用了 <code>join()</code>，所以打印时写入已经完成了。”完全正确。现在假设我们把 <code>writer.join();</code> 移到打印语句之后，改为在打印之前让主线程睡上整整一分钟。给一位顾客写下四个字母，一分钟总该够了吧？</p>
+<p>遗憾的是，无论我们愿意等多久，<code>sleep_for()</code> 都不能代替这里的 <code>join()</code>。要弄清楚为什么，我们需要更仔细地看看 C++ 所说的“之前”是什么意思。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">进阶阅读</p>
+<p>如果你是第一次学习多线程编程，读完前半课中有关线程和互斥锁的例子就可以先去学习下一课了。只要保持上一课中原子操作的默认设置，就不需要先学会为每个操作挑选内存顺序。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">另一个线程能看到什么？</p>
+<p>在 <a href="cpp-tutorial__the-as-if-rule-and-compile-time-optimization.html">5.4 — as-if 规则与编译期优化</a> 中，我们了解到，只要不改变程序须表现出的可观察行为，编译器就有相当大的自由来决定如何实现我们的程序。你在源代码中写了两条赋值语句，并不意味着处理器必须按照相同的顺序执行两条写内存的指令。事实上，其中一条赋值语句可能根本不需要生成指令。</p>
+<p>即使我们知道了编译器生成了什么指令，事情也还没完。处理器可以暂存有待写入的数据，并在等待一次较慢的内存访问时执行其他工作。不同的核心还可能通过各自的高速缓存访问同一块内存。即使硬件保证各核心对同一个位置的修改顺序意见一致，也不能由此推断它们会按我们期望的先后顺序观察到对两个不同位置的修改。</p>
+<p>幸运的是，我们不必研究每一种处理器的缓存是如何工作的。<strong>C++ 内存模型（memory model）</strong>规定了对对象的访问之间有哪些顺序关系、一次读取可以取得哪次写入的值，以及何时会发生数据竞争。编译器和标准库的实现负责在目标机器上满足这些规则。</p>
+<p>以姓名和一张写着“已填好”的便条为例，下面三个问题不太一样：</p>
+<ul>
+<li><strong>原子性</strong>：如果两个售货员都想领取最后一张优惠券，能否让检查和领取成为不可分割的操作？</li>
+<li><strong>有序性</strong>：我们能否保证填写姓名先于另一线程读取姓名？</li>
+<li><strong>可见性</strong>：另一线程读到“已填好”之后，能否保证它读到的是刚刚填写的姓名？</li>
+</ul>
+<p>上一课的大部分时间我们都花在第一个问题上了。只保证便条本身可以原子地读写，还不足以回答后两个问题。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">在一个线程内，以及在线程之间</p>
+<p>先来看两条再平常不过的语句：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">name = "Lucy";
+std::cout &lt;&lt; name &lt;&lt; '\n';</code></pre>
+<p>在同一个线程内，第一条语句中的完整表达式先于下一条语句中的完整表达式求值。我们称前一次求值<strong>按顺序先于（sequenced-before）</strong>后一次求值。这是 C++ 程序中的求值顺序，无须拿秒表去测量两条机器指令的执行时间。</p>
+<p>如果把这两条语句分别放到两个线程中，我们就不能用这个规则把它们连在一起了。好在有些操作能在线程之间建立一种叫做<strong>同步于（synchronizes-with）</strong>的关系。比如，工作线程执行完毕会同步于对应的 <code>join()</code> 成功返回。</p>
+<p>把这两种箭头连起来，看看本课开头的程序。每一列从上往下读，横向的箭头表示线程之间的同步：</p>
+<pre>main()                                    writer
+构造空字符串 name
+        ↓
+线程构造函数完成  ──────────────────────→  开始调用 Lambda
+        ↓                                      ↓
+调用 join()                               name = "Lucy"
+        │                                      ↓
+join() 成功返回  ←──────────────────────  线程执行完毕
+        ↓
+读取并打印 name</pre>
+<p>第一条横向箭头也很有用！<code>std::thread</code> 构造函数的完成同步于新线程开始调用所提供的函数。因此，工作线程使用 <code>name</code> 时，它已经构造好了。这并不意味着主线程在构造线程对象之后做的任何事情也会先于工作线程执行。</p>
+<p>从写入 <code>"Lucy"</code> 开始，沿着箭头可以一直走到读取 <code>name</code>。在本课使用的规则下，同一线程中的顺序、线程间的同步以及它们首尾相连形成的顺序，都能建立<strong>先行发生（happens-before）</strong>关系。这个关系可以传递：如果 A 先行发生于 B，B 又先行发生于 C，那么 A 就先行发生于 C。</p>
+<p>这就回答了最初的问题。写入和读取虽然冲突，而且都不是原子操作，但写入先行发生于读取，并且中间没有别的写入，所以读取会得到 <code>"Lucy"</code>。把 <code>join()</code> 移到打印之后，第二条横向箭头就指向了打印之后的位置。我们不能沿着主线程这一列往回走！</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>两个线程对同一内存位置的访问发生冲突，至少一个访问不是原子的，而且两者之间没有先行发生关系，就会产生数据竞争。即使在某一次运行中，写入者似乎早在读取者醒来之前就完成了工作，休眠本身也没有提供那条缺少的同步关系。参见 <a href="cpp-tutorial__uninitialized-variables-and-undefined-behavior.html">1.6 — 未初始化变量与未定义行为</a>。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">互斥锁除了互斥，还做了些什么？</p>
+<p>假设售货员填完姓名之后还有其他工作要做。为了尽早打印姓名，我们可能不想等到整个工作线程结束。回想一下 <a href="supplement-29-8.html">29.8 — 条件变量与生产者消费者模型</a> 中的做法。写入者在锁的保护下填写姓名并设置条件，读取者在取得同一把锁且发现条件成立后读取姓名。</p>
+<pre>写入者                              读取者
+锁定 mtx
+写入 name，设置 ready
+解锁 mtx  ───────────────────────→  随后成功锁定 mtx
+                                    检查 ready，读取 name</pre>
+<p>对互斥锁的解锁操作同步于随后取得这把锁的加锁操作。于是，写入者在解锁前做的修改对随后持有锁的读取者可见。这就是为什么即使进入临界区的两个线程恰好运行在不同的 CPU 核心上，我们也不必额外做任何“刷新缓存”的工作。</p>
+<p>不过，如果读取者先取得了锁呢？它完全可能看到一个尚未填写的空字符串。锁能防止两个线程同时进入临界区，却没有规定谁先进去。这也是我们为什么还需要检查条件。</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">原子操作的默认内存顺序</p>
+<p>如果我们只打算试着读一次，发现姓名尚未填好就去做别的事，那么可以让一个原子布尔变量充当便条：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    std::string name{};
+    std::atomic&lt;bool&gt; ready{ false };
+
+    std::thread writer{ [&amp;]
+    {
+        name = "Lucy";
+        ready.store(true);
+    } };
+
+    if (ready.load())
+        std::cout &lt;&lt; name &lt;&lt; '\n';
+    else
+        std::cout &lt;&lt; "Not ready\n";
+
+    writer.join();
+
+    return 0;
+}</code></pre>
+<p>该程序可能打印：</p>
+<pre>Not ready</pre>
+<p>也可能打印：</p>
+<pre>Lucy</pre>
+<p>请注意，<code>join()</code> 又回到打印语句之后了！这次，如果读取到 <code>false</code>，我们根本不访问 <code>name</code>。如果读取到 <code>true</code>，则是 <code>ready</code> 上的这对原子操作提供了我们所需要的同步。它们是如何做到这一点的呢？</p>
+<p>上面我们省略了一个可选实参。把它写出来，这两次调用分别是：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">ready.store(true, std::memory_order_seq_cst); // 写入者
+
+// 主线程
+if (ready.load(std::memory_order_seq_cst))
+    std::cout &lt;&lt; name &lt;&lt; '\n';</code></pre>
+<p>默认的<strong>顺序一致性（sequential consistency）</strong>要求所有采用 <code>std::memory_order_seq_cst</code> 的原子操作存在一个共同的总顺序。对于只使用这种顺序的简单原子示例，我们可以把各线程的原子操作排成一列，同时保留每个线程内部要求的先后关系，然后逐个考虑可能的排列。不同的运行可以采用不同的排列。</p>
+<p>此外，这种存储还具有释放语义，这种加载还具有获取语义。正是这部分保证让我们能够安全地读取普通字符串。稍后我们会单独试用这两种语义。</p>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">如果只需要一个计数器呢？</p>
+<p>回到上一课的计数器。每次递增时，我们并没有打算顺便告诉另一个线程某个字符串已经可以读取了。我们只是不希望漏掉任何一次递增。为此，可以将 <code>++count;</code> 换成：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">count.fetch_add(1, std::memory_order_relaxed);</code></pre>
+<p><strong>宽松顺序（relaxed ordering）</strong>保留了操作的原子性。对于每个原子对象，所有对它的修改仍然有一个一致的<strong>修改顺序（modification order）</strong>。原子读改写操作读取的是在这个顺序中紧挨着它之前的值。因此，两个线程不会给同一个旧值分别加上 1，再把其中一次递增弄丢。</p>
+<p>我们在两次 <code>join()</code> 都成功返回后才读取最终结果。此时，所有递增都先行发生于最后这次读取，因此即使用 <code>count.load(std::memory_order_relaxed)</code> 也能得到 200,000。这里负责在线程之间建立先后关系的是 <code>join()</code>，而不是宽松的递增操作。</p>
+<p>每个对象各有一个修改顺序，和所有对象共享一个总顺序，有什么区别呢？请看下面这个小实验：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    constexpr auto order{ std::memory_order_relaxed };
+    std::atomic&lt;int&gt; x{ 0 };
+    std::atomic&lt;int&gt; y{ 0 };
+    int a{};
+    int b{};
+
+    std::thread first{ [&amp;]
+    {
+        x.store(1, order);
+        a = y.load(order);
+    } };
+
+    std::thread second{ [&amp;]
+    {
+        y.store(1, order);
+        b = x.load(order);
+    } };
+
+    first.join();
+    second.join();
+    std::cout &lt;&lt; a &lt;&lt; ' ' &lt;&lt; b &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>如果第一个线程先做完两件事，程序可以打印 <code>0 1</code>。如果第二个线程先做完，程序可以打印 <code>1 0</code>。如果两个线程都先完成写入，再分别读取，也可以打印 <code>1 1</code>。还有一种允许的结果：</p>
+<pre>0 0</pre>
+<p>试着把这四个原子操作排成一列，使两个加载都读到 0。你会发现这可办不到。假设 <code>x</code> 的存储排在 <code>y</code> 的存储前面。那么第二个线程读取 <code>x</code> 时，两次存储都已经排在它前面了，它应该读到 1。反过来，第一个线程就应该读到 1。</p>
+<p>把 <code>order</code> 改为 <code>std::memory_order_seq_cst</code>，这段推理完全正确，<code>0 0</code> 就被排除了。使用宽松顺序时，错误出在我们一开始就假定必须存在这样一列。此时两个加载都读到各自对象的初始值是允许的。即使在你的机器上始终看不到这种结果，也不表示它被 C++ 禁止了。</p>
+<p class="cpp-section cpp-topline" id="sec-5" style="clear: both">使用释放与获取操作发布数据</p>
+<p>为打印姓名，我们不需要把程序中所有的原子操作排成一列。只需要把写入姓名和读取姓名这两件事连起来。将之前程序中写入者的两条语句改为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">name = "Lucy";
+ready.store(true, std::memory_order_release);</code></pre>
+<p>主线程则这样检查：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (ready.load(std::memory_order_acquire))
+    std::cout &lt;&lt; name &lt;&lt; '\n';</code></pre>
+<p>第一处是<strong>释放（release）</strong>存储，第二处是<strong>获取（acquire）</strong>加载。如果这次获取加载<strong>读到了那次释放存储写入的值</strong>，释放操作就同步于获取操作。把它们放到图上：</p>
+<pre>写入者                                  读取者
+name = "Lucy"
+       ↓ 按顺序先于
+store(true, release) ── 读取这次写入 ──→ load(acquire) 得到 true
+                                             ↓ 按顺序先于
+                                        读取 name</pre>
+<p>现在我们可以从对 <code>name</code> 的写入一直走到对它的读取了。这种先准备好数据，再让其他线程安全地取得数据的做法，通常称为<strong>发布（publish）</strong>数据。获取加载并不负责等待发布。如果它读到初始值 <code>false</code>，图中的横向箭头就不存在，好在我们也不会去读取姓名。</p>
+<p>在这个程序中，只有一个地方写入了 <code>true</code>，所以很容易知道读取的值来自哪里。假如第三个线程也独立地执行了一次 <code>ready.store(true, std::memory_order_release)</code>，却根本没接触过姓名呢？读到第二次写入的 <code>true</code> 只会让我们与那个线程同步，不能据此断定第一个线程已填好姓名。两张便条上写着一模一样的字，可写便条的人不同！</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">进阶阅读</p>
+<p>严格地说，获取操作也可以读到以该释放操作为首的<strong>释放序列（release sequence）</strong>中的写入。例如，发布者将原子整数从 0 设为 1，另一线程紧接着用宽松的 <code>fetch_add(1)</code> 将它改为 2。如果获取加载读到了这次读改写写入的 2，它仍能与最初的释放操作同步。自 C++20 起，释放序列在起始操作之后只能由修改顺序中连续的原子读改写操作延续。普通的原子 <code>store()</code> 不是读改写操作。</p>
+</div>
+<p>如果把姓名示例中的存储和加载都改为宽松顺序会怎样？即使加载碰巧读到了写入者存储的 <code>true</code>，它也没有建立这条同步关系。随后读取普通字符串就会与写入产生数据竞争。这里的后果不是“可能打印一个空字符串”这么简单。</p>
+<p class="cpp-section cpp-topline" id="sec-6" style="clear: both">一次操作既要获取又要释放</p>
+<p>如果顾客的姓名要经过两位售货员的处理，第一位写下名字并发布，第二位接收名字，补上姓氏，再发布给打印者，那么第二位可以先做一次获取加载，在处理完毕后再做一次释放存储。不能把这两步随意合并，毕竟补上姓氏这件事还得在它们之间完成。</p>
+<p>不过，有时我们确实希望在一次原子操作中交出一样东西，同时接收另一样东西。假设 <code>slot</code> 是一个存放指针的原子对象，<code>mine</code> 指向我刚填好的纸条：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto* previous{ slot.exchange(mine, std::memory_order_acq_rel) };</code></pre>
+<p><code>std::memory_order_acq_rel</code> 让这次读改写的读取部分具有获取语义，写入部分具有释放语义。若取回的非空指针来自另一线程的释放发布，我们便能读取它发布前填写的内容。我们自己的纸条也被发布了。这里假设交出纸条的人不再修改它，而且纸条在使用期间始终存在。内存顺序不会替我们管理指针指向的对象的生命周期。</p>
+<p>上一课的比较并交换还有一点特别。成功时它是读改写，失败时它只读取原子对象。我们甚至可以分别指定这两种情况下使用的顺序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">slot.compare_exchange_strong(expected, mine,
+                             std::memory_order_acq_rel, // 成功
+                             std::memory_order_acquire); // 失败</code></pre>
+<p>失败时没有写入可供释放，因此不能为失败指定 <code>release</code> 或 <code>acq_rel</code>。同理，单独的 <code>load()</code> 不能使用这两种顺序，单独的 <code>store()</code> 也不能指定 <code>acquire</code> 或 <code>acq_rel</code>。</p>
+<p>你可能还在参考手册中见过 <code>std::memory_order_consume</code>。它原本打算只约束依赖于所读值的后续操作（例如通过加载得到的指针读取对象）。这种依赖关系很难在编译器优化过程中妥善保留，常见实现将它当作 <code>acquire</code> 处理。它在 C++26 中已被弃用。本课不使用这种顺序。</p>
+<p class="cpp-section cpp-topline" id="sec-7" style="clear: both">等待原子对象的值改变（C++20）</p>
+<p>我们最后再改一次程序。如果姓名尚未填好，这一次主线程应该等待，既不要立即打印 <code>Not ready</code>，也不要反复调用 <code>load()</code>。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    std::string name{};
+    std::atomic&lt;bool&gt; ready{ false };
+
+    std::thread writer{ [&amp;]
+    {
+        name = "Lucy";
+        ready.store(true, std::memory_order_release);
+        ready.notify_one();
+        // 在这里还可以做些其他工作，但不再修改 name
+    } };
+
+    ready.wait(false, std::memory_order_acquire);
+    std::cout &lt;&lt; name &lt;&lt; '\n';
+    writer.join();
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Lucy</pre>
+<p>注意我们传给 <code>wait()</code> 的是 <code>false</code>，不是 <code>true</code>。这里要传入的是我们不想再看到的<strong>旧值</strong>。如果调用时值已经变为 <code>true</code>，它就直接返回。如果仍为 <code>false</code>，它可以阻塞等待。即使底层等待偶尔无故醒来，<code>wait()</code> 也会重新检查值，不会仅仅因为醒来就返回。</p>
+<p>写入者先改变值，再用 <code>notify_one()</code> 唤醒等待者。如果有多位读取者都应该继续，可以用 <code>notify_all()</code>。通知不会替我们修改值；反过来，只修改值而不通知，也不能指望已经阻塞的线程一定会醒来。让姓名可安全读取的仍然是释放存储和读到该写入的获取操作。</p>
+<p>如果写入者很快又把 <code>true</code> 改回 <code>false</code> 呢？等待者可能错过这个短暂的变化。又见面了，ABA！需要逐一处理每一张纸条时，还是把纸条放进队列吧。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>优先使用互斥锁、线程回收或默认的顺序一致原子操作。准备放宽某次操作的内存顺序之前，先画出哪些写入必须先行发生于哪些读取，指出每一条跨线程的箭头由什么建立。若无法说明为什么去掉某项保证仍然正确，就保留它。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-8" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>一位读者觉得售货员应该先占下优惠券，再写姓名。他把写入者改成了下面这样。读取者仍然用获取加载检查 <code>ready</code>，并在读到 <code>true</code> 时打印姓名。这能行吗？把原子操作都改回默认顺序呢？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">ready.store(true, std::memory_order_release);
+name = "Lucy";</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>不行。写入姓名发生在释放存储之后。从写入姓名的位置出发，已经没办法沿箭头到达打印语句了。即使都用默认顺序，读取者仍可在标记设好之后、姓名写好之前通过检查。领取资格和填写完毕是两件事。如果两者都需要记录，可以用不同的状态表示，并且只在填写完成后发布“已填好”状态。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>在两个线程分别写入 <code>x</code> 和 <code>y</code> 的实验中，如果把两次存储改成释放存储，两次加载改成获取加载，程序还允许打印 <code>0 0</code> 吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>允许。两个加载都读到了初始值，而没有读到对方释放存储写入的 1。因此，线程之间没有通过这两对操作建立同步关系。仅仅在源代码中各找出一个 <code>release</code> 和一个 <code>acquire</code>，还画不出那条横向箭头。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #3</p>
+<p>如果写入者除了填好姓名之外没有任何别的工作，而主线程一定要等到姓名填好才打印，你会选择哪种内存顺序？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p>哪种也不选！回到本课第一个程序，把 <code>writer.join()</code> 放到打印之前即可。既然等待线程完成已经提供了需要的同步，就不必再维护一个表示线程是否完成的布尔变量了。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-29-12.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.12</span>异步编程、std::future 与 std::promise</div>
+</div></div></a><a class="nav-link" href="supplement-29-10.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.10</span>原子操作与无锁编程简介</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

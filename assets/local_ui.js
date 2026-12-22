@@ -83,9 +83,15 @@ function cppSolutionToggle(el, link, showText, hideText) {
     // 3. Mobile left sidebar toggle
     var menuBtn = document.getElementById("local-menu-toggle");
     var leftSidebar = document.getElementById("local-sidebar-left");
+    var activeLink = null;
     if (menuBtn && leftSidebar) {
       menuBtn.addEventListener("click", function () {
-        leftSidebar.classList.toggle("open");
+        var open = leftSidebar.classList.toggle("open");
+        // 窄屏下初始目录不可见，展开后才能定位到当前课。
+        if (open && activeLink) {
+          activeLink.closest("details").open = true;
+          activeLink.scrollIntoView({ block: "center" });
+        }
       });
     }
 
@@ -94,8 +100,6 @@ function cppSolutionToggle(el, link, showText, hideText) {
       var currentFile = window.location.pathname.split("/").pop();
       var navRoot = document.createElement("div");
       leftSidebar.appendChild(navRoot);
-
-      var activeLink = null;
 
       window.LEARNCPP_TOC.forEach(function (ch) {
         var details = document.createElement("details");
@@ -149,7 +153,7 @@ function cppSolutionToggle(el, link, showText, hideText) {
         navRoot.appendChild(details);
       });
 
-      if (activeLink) {
+      if (activeLink && leftSidebar.offsetHeight) {
         setTimeout(function () {
           activeLink.scrollIntoView({ block: "center" });
         }, 50);

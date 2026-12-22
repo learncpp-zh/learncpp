@@ -15,6 +15,10 @@ SPEC.loader.exec_module(builder)
 
 
 class SupplementTest(unittest.TestCase):
+    first_number = '18.1'
+    chapter_lengths = [(18, 15), (19, 13)]
+    previous, following = '17.x', '20.1'
+
     @classmethod
     def setUpClass(cls):
         temp = tempfile.TemporaryDirectory()
@@ -24,11 +28,12 @@ class SupplementTest(unittest.TestCase):
         (base / 'cleaned_html').mkdir()
         manifest = json.loads(builder.MANIFEST_PATH.read_text(encoding='utf-8'))
         chapters = manifest['toc_chapters']
-        # 两章之外只需要前一课和后一课。
-        first = next(i for i, ch in enumerate(chapters) if ch['lessons'][0]['number'] == '18.1')
-        manifest['toc_chapters'] = chapters[first - 1:first + 3]
+        # 测试范围之外只保留相邻两课，检查跨章双向翻页。
+        first = next(i for i, ch in enumerate(chapters) if ch['lessons'][0]['number'] == cls.first_number)
+        after = first + len(cls.chapter_lengths)
+        manifest['toc_chapters'] = chapters[first - 1:after + 1]
         manifest['toc_chapters'][0]['lessons'] = chapters[first - 1]['lessons'][-1:]
-        manifest['toc_chapters'][-1]['lessons'] = chapters[first + 2]['lessons'][:1]
+        manifest['toc_chapters'][-1]['lessons'] = chapters[after]['lessons'][:1]
         cls.lessons = [l for ch in manifest['toc_chapters'] for l in ch['lessons']]
         for lesson in cls.lessons:
             if not lesson.get('supplement'):
@@ -51,8 +56,8 @@ class SupplementTest(unittest.TestCase):
         cls.search = {row['f']: row for row in data('search_index.js')}
 
     def test_chapter_order_and_navigation(self):
-        numbers = [f'{ch}.{n}' for ch, last in [(18, 15), (19, 13)] for n in [*range(1, last + 1), 'x']]
-        self.assertEqual([l['num'] for l in self.toc], ['17.x', *numbers, '20.1'])
+        numbers = [f'{ch}.{n}' for ch, last in self.chapter_lengths for n in [*range(1, last + 1), 'x']]
+        self.assertEqual([l['num'] for l in self.toc], [self.previous, *numbers, self.following])
         self.assertEqual([a['href'] for a in self.home.select('.toc-item a')],
                          ['tutorials/' + l['file'] for l in self.toc])
         for before, after in zip(self.toc, self.toc[1:]):
@@ -77,7 +82,11 @@ class SupplementTest(unittest.TestCase):
                 if lesson['number'].endswith('.x'):
                     self.assertTrue(quizzes)
                 self.assertEqual('测验时间' in row['c'], bool(quizzes))
-                self.assertNotIn('下一页', row['c'])
+                # 正文也可能出现“下一页”（例如打印机示例），只排除翻页组件。
+                content = page.select_one('.entry-content')
+                body = ' '.join(t for t in content.find_all(string=True)
+                                if not t.find_parent(class_='prevnext'))
+                self.assertEqual(row['c'], ' '.join(body.split()))
                 self.assertEqual([h['id'] for h in row['h']], [p['id'] for p in page.select('.cpp-section')])
                 self.assertTrue(page.select('pre.language-cpp > code.language-cpp'))
                 self.assertFalse(page.select('pre code *'), '代码块中不应包含未转义的 HTML 标签')
@@ -94,3 +103,26 @@ class SupplementTest(unittest.TestCase):
                 for link in page.select('.entry-content a[href$=".html"]'):
                     self.assertTrue((builder.OUT_DIR / link['href']).is_file() or link['href'] in self.pages,
                                     link['href'])
+
+
+class ThreadChapterTest(SupplementTest):
+    first_number = '29.1'
+    chapter_lengths = [(29, 18)]
+    previous, following = '28.7', 'A.1'
+
+    def test_thread_lesson_content(self):
+        for lesson in self.lessons[1:-1]:
+            with self.subTest(lesson=lesson['number']):
+                self.assertTrue(lesson['supplement'])
+                name = lesson['filename']
+                page = self.pages[name]
+                self.assertEqual(page.h1.text, f"{lesson['number']} — {lesson['title']}")
+                self.assertTrue(page.select('.quiz .solution_link_show'))
+                headings = self.search[name]['h']
+                self.assertTrue(headings)
+                for heading in headings:
+                    self.assertEqual(len(page.find_all(id=heading['id'])), 1)
+                for link in page.select('.entry-content a[href*="#"]'):
+                    target, anchor = link['href'].split('#', 1)
+                    if not target or target in self.pages:
+                        self.assertIsNotNone(self.pages[target or name].find(id=anchor), link['href'])

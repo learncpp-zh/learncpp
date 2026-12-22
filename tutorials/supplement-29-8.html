@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>29.8 — 条件变量与生产者消费者模型 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">29.8 — 条件变量与生产者消费者模型</h1>
+<div class="entry-content" itemprop="articleBody"><p>在 <a href="supplement-29-7.html">29.7 — 设计线程安全的类</a> 中，我们让两位售票员从同一个队列中取号。遗憾的是，如果第一位顾客迟到了几秒钟，两位售票员就都下班了！</p>
+<p>上一课的 <code>tryPop()</code> 并没有做错什么。它只答应在有号码时取出一个。现在我们希望售票员在没有号码时等一等。该怎么做呢？</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">每隔一会儿看一眼</p>
+<p>假设 <code>tickets</code> 是上一课中的 <code>TicketQueue</code> 对象。下面这个函数会一直尝试取号，直到取到一个为止：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int waitForTicket(TicketQueue&amp; tickets)
+{
+    while (true)
+    {
+        if (auto ticket{ tickets.tryPop() })
+            return *ticket;
+    }
+}</code></pre>
+<p>这里没有数据竞争。不过，如果第一位顾客明天早上才来呢？我们的线程会忙上一整夜，不停地锁定互斥锁、检查队列、解锁，然后再来一遍。这称为<strong>忙等待（busy waiting）</strong>。更糟的是，真正来发号的线程也得和它争抢同一把锁。</p>
+<p>我们可以在每次尝试失败后打个盹儿：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 在循环体末尾添加以下语句（需要 &lt;thread&gt; 和 &lt;chrono&gt;）
+std::this_thread::sleep_for(std::chrono::milliseconds{ 100 });</code></pre>
+<p>这种反复检查的做法称为<strong>轮询（polling）</strong>。现在，假设我们刚睡着，顾客就来了。尽管已经有号码可取，售票员仍然得等这次休眠结束才会看到它。缩短休眠时间可以减少这种延迟，却又要更频繁地检查队列。要是发号的人能在有号码时叫醒我们就好了！</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">条件变量</p>
+<p>定义在 <code>&lt;condition_variable&gt;</code> 中的 <code>std::condition_variable</code> 允许一个线程等待，另一个线程则可以通知它某件事可能已经发生。让我们先把队列简化成只能放一张票的小盒子。下面的完整程序只交接一次（C++17）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;condition_variable&gt;
+#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    std::optional&lt;int&gt; ticket{};
+    std::mutex mtx{};
+    std::condition_variable ready{};
+
+    std::thread clerk{ [&amp;] {
+        std::unique_lock lock{ mtx };
+        ready.wait(lock, [&amp;] { return ticket.has_value(); });
+        const int number{ *ticket };
+        ticket.reset();
+        lock.unlock();
+        std::cout &lt;&lt; number &lt;&lt; '\n';
+    } };
+
+    {
+        std::lock_guard lock{ mtx };
+        ticket = 42;
+    }
+    ready.notify_one();
+    clerk.join();
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>42</pre>
+<p>这里似乎有些不对劲。售票员在等待时已经锁定了 <code>mtx</code>。如果主线程也必须锁定 <code>mtx</code> 才能把票放进去，那么这张票是怎么进去的呢？</p>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">wait() 在等待时做了什么？</p>
+<p>传给 <code>wait()</code> 的第二个实参是一个<strong>谓词（predicate）</strong>，也就是回答一个是非问题的可调用对象。在这里，它回答的是：“盒子里有票吗？”带谓词的调用相当于：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">while (!ticket.has_value())
+    ready.wait(lock);</code></pre>
+<p>假设售票员先拿到了锁。盒子为空，于是线程调用不带谓词的 <code>wait()</code>。这个函数以一个不可分割的操作释放互斥锁并进入等待状态。现在主线程可以锁定互斥锁、放入号码并解锁。接着它调用 <code>notify_one()</code> 通知一个正在等待的线程。</p>
+<p>售票员醒来后还要重新取得互斥锁，<code>wait(lock)</code> 才会返回。此时循环再次检查盒子。如果有票，就能在仍持有锁的情况下把它取走。这也解释了为什么 <code>std::condition_variable</code> 需要一个管理 <code>std::mutex</code> 的 <code>std::unique_lock</code>，而不能用 <code>std::lock_guard</code>：等待期间需要解锁，返回前又要加锁。</p>
+<p>程序在解锁之后才通知，这样被唤醒的线程就有机会立即获得锁。在这个例子中，持有锁时通知也正确。请注意，<code>ready</code> 一直存活到通知和等待都已结束。</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">如果通知来得太早呢？</p>
+<p>现在假设主线程跑得很快。等售票员开始工作时，<code>notify_one()</code> 已经调用完了。这个通知会留给售票员吗？</p>
+<p>不会。幸好，票还在！售票员第一次检查谓词就会得到 <code>true</code>，因而根本不会进入等待。如果我们不检查盒子就直接调用 <code>ready.wait(lock)</code>，先前发出的通知就白费了。即使票就在眼前，售票员也可能一直睡下去。这就是一种<strong>丢失唤醒（lost wakeup）</strong>。</p>
+<p>还记得刚才我们特意指出“解锁并进入等待”是一个不可分割的操作吗？假如能在这两步之间插入发票和通知，我们就可能刚检查完空盒子，便错过唯一一次通知。让双方用同一个互斥锁保护条件的检查与修改，再由 <code>wait()</code> 完成这两步，恰好堵住了这个空隙。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p>
+<p>条件变量不替我们保存条件。<code>ticket</code> 才是记录“有没有票”的地方。通知只是提醒等待者：“现在值得再看一眼了。”</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">为什么要反复检查条件？</p>
+<p>即使没人发出通知，等待也可能结束。这称为<strong>虚假唤醒（spurious wakeup）</strong>。而且，即使确实有人发出了通知，谓词也不一定成立。</p>
+<p>假设有两位售票员在等，主线程放入一张票后调用了 <code>notify_all()</code>。两位售票员都会醒来，但只有一位能先获得锁。当第二位终于获得锁时，票已经被取走了。第二位需要回去继续等待，而不是解引用一个空的 <code>std::optional</code>！使用 <code>notify_one()</code> 时也可能有刚到的第三位售票员先拿到票。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>让等待线程用同一个互斥锁保护同一份条件状态。优先使用接受谓词的等待函数，并把谓词写成“我现在可以继续了吗？”，而不是“有人通知我了吗？”。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-5" style="clear: both">我们能等多久？</p>
+<p>假设售票员只愿意等两秒钟。把第一个程序中的等待语句换成下面这段代码，并包含 <code>&lt;chrono&gt;</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (!ready.wait_for(lock, std::chrono::seconds{ 2 },
+                    [&amp;] { return ticket.has_value(); }))
+{
+    lock.unlock();
+    std::cout &lt;&lt; "No ticket\n";
+    return; // 从线程入口函数返回
+}</code></pre>
+<p>这里的 <code>false</code> 表示超时后最后一次检查谓词时，盒子仍然是空的。它并不意味着以后也不会来票。由于线程还要重新获得锁，函数也不保证刚好在两秒内返回。</p>
+<p><code>wait_for()</code> 接受一段时长，而 <code>wait_until()</code> 接受一个时间点。假如有好几步操作共享两秒的等待预算，可以只计算一次截止时间：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const auto deadline{ std::chrono::steady_clock::now() + std::chrono::seconds{ 2 } };
+const bool received{ ready.wait_until(lock, deadline,
+                                      [&amp;] { return ticket.has_value(); }) };</code></pre>
+<p>如果自己编写循环，每次被唤醒都重新等待两秒钟，那么几次虚假唤醒就可能把总等待时间延长许多。带谓词的 <code>wait_for()</code> 已经替我们处理了这个问题。</p>
+<p class="cpp-section cpp-topline" id="sec-6" style="clear: both">生产者与消费者</p>
+<p>让我们把盒子换回队列。往里放号码的线程是<strong>生产者（producer）</strong>，取出号码的线程是<strong>消费者（consumer）</strong>。它们不必以相同的速度工作。顾客可以先取号，售票员有空时再接待他们。</p>
+<p>如果每秒发出 100 个号码，却只能处理 10 个，会怎样呢？一个没有人为容量限制的<strong>无界队列</strong>每秒就会多积压约 90 个号码，直到我们用光内存。让我们改用一个<strong>有界队列</strong>。队列满时，发号员也要等。这种让下游的处理速度限制上游继续生产的做法称为<strong>背压（backpressure）</strong>。</p>
+<p>现在有两种不同的等待理由了。我们用 <code>m_notEmpty</code> 叫醒等号码的消费者，用 <code>m_notFull</code> 叫醒等空位的生产者。两个条件变量共用一把锁，因为两边要检查的恰好是同一个队列。如果只用一个条件变量并且每次只叫醒一个线程，就可能叫醒一个根本无法继续的同类线程。</p>
+<p class="cpp-section cpp-topline" id="sec-7" style="clear: both">最后一位顾客已经离开了</p>
+<p>队列空了是不是就可以下班了？不一定。这也可能只是两位顾客到达之间的短暂空当。我们还需要一个由同一把锁保护的布尔值 <code>m_closed</code>，表示以后再也不会接受新号码。</p>
+<table><thead><tr><th>状态</th><th>生产者调用 push()</th><th>消费者调用 pop()</th></tr></thead><tbody><tr><td>开放、空</td><td>放入元素</td><td>等待</td></tr><tr><td>开放、满</td><td>等待</td><td>取出元素</td></tr><tr><td>已关闭、非空</td><td>返回 false</td><td>继续取出元素</td></tr><tr><td>已关闭、空</td><td>返回 false</td><td>返回 std::nullopt</td></tr></tbody></table>
+<p>请注意最后两行的区别。关门时已经领到号码的顾客仍然应该得到接待。因此，消费者的谓词是“已关闭<strong>或者</strong>有数据”，醒来后只有队列为空才返回空可选值。关闭使所有等待者都有事情可做，所以这一次两个条件变量都要调用 <code>notify_all()</code>。</p>
+<p class="cpp-section cpp-topline" id="sec-8" style="clear: both">一个可以重复使用的阻塞队列</p>
+<p>这一次我们把队列写成类模板。为了确信程序不依赖拷贝，下面的生产者会送出在 <a href="cpp-tutorial__stdunique_ptr.html">22.5 — std::unique_ptr</a> 中学过的独占指针。以后我们还可以用这个队列传递只能移动的任务。下面是完整的 C++17 程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;condition_variable&gt;
+#include &lt;cstddef&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;queue&gt;
+#include &lt;stdexcept&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+template&lt;class T&gt;
+class BlockingQueue
+{
+    static_assert(std::is_nothrow_move_constructible_v&lt;T&gt;,
+                  "T must be nothrow move constructible");
+
+private:
+    const std::size_t m_capacity;
+    std::queue&lt;T&gt; m_items{};
+    std::mutex m_mutex{};
+    std::condition_variable m_notEmpty{};
+    std::condition_variable m_notFull{};
+    bool m_closed{ false };
+
+public:
+    explicit BlockingQueue(std::size_t capacity)
+        : m_capacity{ capacity }
+    {
+        if (capacity == 0)
+            throw std::invalid_argument{ "Capacity must be positive" };
+    }
+
+    bool push(T value)
+    {
+        std::unique_lock lock{ m_mutex };
+        m_notFull.wait(lock, [this] {
+            return m_closed || m_items.size() &lt; m_capacity;
+        });
+        if (m_closed)
+            return false;
+
+        try
+        {
+            m_items.push(std::move(value));
+        }
+        catch (...)
+        {
+            m_notFull.notify_one(); // 空位还在，让另一位生产者试试
+            throw;
+        }
+        lock.unlock();
+        m_notEmpty.notify_one();
+        return true;
+    }
+
+    std::optional&lt;T&gt; pop()
+    {
+        std::unique_lock lock{ m_mutex };
+        m_notEmpty.wait(lock, [this] {
+            return m_closed || !m_items.empty();
+        });
+        if (m_items.empty())
+            return std::nullopt;
+
+        std::optional&lt;T&gt; item{ std::in_place, std::move(m_items.front()) };
+        m_items.pop();
+        lock.unlock();
+        m_notFull.notify_one();
+        return item;
+    }
+
+    void close()
+    {
+        {
+            std::lock_guard lock{ m_mutex };
+            m_closed = true;
+        }
+        m_notEmpty.notify_all();
+        m_notFull.notify_all();
+    }
+};
+
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    BlockingQueue&lt;std::unique_ptr&lt;int&gt;&gt; tickets{ 2 };
+    std::thread clerk{ [&amp;] {
+        while (auto ticket{ tickets.pop() })
+            std::cout &lt;&lt; **ticket &lt;&lt; '\n';
+    } };
+
+    for (int n{ 41 }; n &lt;= 43; ++n)
+        tickets.push(std::make_unique&lt;int&gt;(n));
+
+    tickets.close();
+    clerk.join();
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; tickets.push(std::make_unique&lt;int&gt;(44)) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>41
+42
+43
+false</pre>
+<p>队列只有两个位置，为什么能装下三个号码呢？它不需要同时装下三个。如果生产者先放入了 41 和 42，它要等到至少一个号码被取走，才能放入 43。消费者解引用两次，第一次从可选值中取得智能指针，第二次取得整数。打印时，队列的互斥锁早已释放。</p>
+<p>回顾 <a href="cpp-tutorial__stdmove.html">22.4 — std::move</a>。形参 <code>value</code> 有名字，是个左值；入队时我们显式移动它。出队时，<code>std::in_place</code> 让可选值直接用队首元素构造自己的 <code>T</code>，再移除原元素。这里要求移动构造不抛异常，以免取走一半时出错。即便如此，入队时分配内存仍可能失败，所以我们把未用掉的空位通知给另一位生产者，再重新抛出异常。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p><code>push()</code> 按值接收元素。即便队列已经关闭，调用 <code>push(std::move(ptr))</code> 也会先把指针移进形参。返回 <code>false</code> 意味着没有入队，并不表示调用者仍拥有该对象。这个简单版本还要求元素的移动和析构不能回头操作同一个队列，因为这些操作可能在锁内发生。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-9" style="clear: both">多位发号员和售票员</p>
+<p>让多个线程使用同一个队列即可。每次送入一件东西就通知一位消费者，每次取走一件就通知一位生产者。不要以为只在队列从空变为非空时通知一次便够了：要是第一位售票员尚未醒来就又来了第二位顾客，另一名售票员也该有机会工作。先取出的号码未必先处理完毕。</p>
+<p>通常由主线程先启动消费者和生产者，等所有生产者结束后再关闭队列，最后等待消费者退出。若先等待消费者退出再关闭队列，最后一个消费者可能正在等永远不会来的下一张票。<code>close()</code> 只是改变状态并通知，不能代替 <code>join()</code>。队列必须活到所有访问它的线程都不再使用它为止。示例假设线程创建和任务处理成功；实际程序在出错时同样需要执行关闭和回收步骤。</p>
+<p class="cpp-section cpp-topline" id="sec-10" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>把示例中的容量改为 1，并把启动售票员线程的代码移到三次 <code>push()</code> 之后。程序能执行到 <code>close()</code> 吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>不能。第一个号码占了唯一的位置，第二次 <code>push()</code> 就要等待空位。唯一可能启动消费者的主线程恰好被阻塞在这次调用中。即使等待发生虚假唤醒，谓词也仍为假。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>队列已满，两位生产者正在等待。此时另一个线程关闭队列，却只通知了 <code>m_notEmpty</code>。如果没有消费者继续取号，会怎样？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>虽然两位生产者的谓词都变为真，但修改布尔值本身不会唤醒它们。两者都可能一直等下去。关闭时必须同时通知两组等待者，并用 <code>notify_all()</code> 让每个等待者都有机会检查关闭标志。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-29-9.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.9</span>信号量、锁存器与屏障（C++20）</div>
+</div></div></a><a class="nav-link" href="supplement-29-7.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.7</span>设计线程安全的类</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

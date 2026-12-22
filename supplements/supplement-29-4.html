@@ -1,0 +1,193 @@
+<p>假设你和一位朋友分别站在电影院的两个入口处。每进来一位观众，你们就在各自的计数器上按一下。电影开场时，你怎么知道一共进来了多少人呢？</p>
+<p>把两个计数器上的数字加起来就行了。</p>
+<p>不过，既然两个入口统计的是同一场电影的观众人数，我们能不能让两个按钮连接到同一个计数器上，连最后这次加法也省了呢？</p>
+<p class="cpp-section cpp-topline" style="clear: both">两个线程，一个计数器</p>
+<p>让我们写个程序来试一试。为了省去找 200,000 位观众的麻烦，我们让两个线程各自将 <code>count</code> 递增 100,000 次。请先阅读下面的程序，暂时不要运行它：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    int count{ 0 };
+
+    auto admit = [&amp;count]()
+    {
+        for (int i{ 0 }; i &lt; 100'000; ++i)
+            count++; // 错误：两个线程对 count 的访问没有同步
+    };
+
+    std::thread left{ admit };
+    std::thread right{ admit };
+
+    left.join();
+    right.join();
+
+    std::cout &lt;&lt; count &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>在 <a href="supplement-29-3.html">29.3 — 线程的生命周期与所有权</a> 中，我们了解到，成功调用 <code>join()</code> 返回时，相应的线程已经执行完毕。因此，在打印 <code>count</code> 之前，我们确实等到了两个线程都执行完毕。</p>
+<p>那么，这个程序会打印 <code>200000</code> 吗？</p>
+<p>我们无法回答这个问题。这个程序的行为是未定义的！</p>
+<p>这两个线程各自拥有一份 <code>admit</code> 的副本。每次调用该函数时，还会创建一个局部变量 <code>i</code>。因此，左边的线程递增它的 <code>i</code> 时，并不会改变右边线程的 <code>i</code>。不过，我们按引用捕获了 <code>count</code>。两个副本中的 <code>count</code> 指的都是 <code>main()</code> 中的同一个整数。这个整数是两个线程的<strong>共享数据（shared data）</strong>。</p>
+<p class="cpp-section cpp-topline" style="clear: both">一次递增究竟做了多少事？</p>
+<p>回想一下，在介绍<a href="cpp-tutorial__increment-decrement-operators-and-side-effects.html">递增和递减运算符</a>时，我们可以用 <code>count = count + 1;</code> 来代替单独成句的 <code>count++;</code>。为了计算新的值，我们得先知道旧的值。</p>
+<p>让我们暂时把计算机放在一边。假设你们共用的是一块小黑板，每次都要读出黑板上的数字，在心里加 1，然后把答案写回黑板。现在，两个入口各进来一位观众：</p>
+<pre>左边的你                 右边的朋友              黑板
+读到 0                                         0
+                        读到 0                 0
+算出 0 + 1 得 1                                 0
+                        算出 0 + 1 得 1         0
+写下 1                                         1
+                        写下 1                 1</pre>
+<p>你们俩的算术都没错。不过，第二位写下答案的人用的是已经过时的数字。原本应该有两次递增，其中一次却丢掉了。</p>
+<p>对于其他参与者来说，如果一项操作像是不可分割地完成的，我们就称这项操作具有<strong>原子性（atomicity）</strong>。把三个步骤写成一个表达式，并不会使对普通 <code>int</code> 的递增成为原子操作。换成 <code>++count</code> 也无济于事。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>黑板演示的是一次更新可能怎样丢失，并不是 C++ 规定的指令序列。不能由此断定上面的错误程序最多打印 <code>200000</code>，甚至不能断定它会打印某个整数。参见<a href="cpp-tutorial__uninitialized-variables-and-undefined-behavior.html">未初始化的变量与未定义行为</a>。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">竞态条件与数据竞争</p>
+<p>如果程序是否正确取决于几个操作碰巧以什么顺序发生，我们就遇到了<strong>竞态条件（race condition）</strong>。例如，假设影院只剩下一个座位，两位售票员都在座位被订走之前查到了这个空位，随后分别卖掉了同一个座位。即使每次查询和每次登记都规规矩矩地排了队，仍可能发生这件事。</p>
+<p>C++ 中的<strong>数据竞争（data race）</strong>有更具体的含义。就本课中的整数而言，如果不同线程访问同一内存位置，至少一方写入，至少一次访问不是原子操作，而且两次访问之间没有建立先行发生关系（happens-before），就会发生数据竞争。数据竞争会导致未定义行为。我们将在 <a href="supplement-29-11.html">29.11 — C++ 内存模型与内存顺序</a> 中详细讨论这种关系。</p>
+<p>两个线程只读取一个已经初始化好、在此期间不再改变的整数没有问题。不过，即使只有左边的线程负责递增，右边的线程只是偶尔读一下当前人数，也需要同步。我们并不需要两支粉笔才能惹上麻烦！</p>
+<p>那么，前面两次 <code>join()</code> 不就是在同步吗？确实如此。它们保证两个工作线程完成各自的工作后，主线程才读取结果。它们却没有要求右边的线程等左边的线程数完了才开始数。实际上，在主线程第一次调用 <code>join()</code> 之前，两个工作线程就都已经启动了。</p>
+<p>如果一项操作在约定的使用条件下，即使被多个线程并发调用也能正确工作，我们就说它是<strong>线程安全的（thread-safe）</strong>。要让计数操作变得线程安全，最简单的办法恰好就是我们一开始想到的那个。</p>
+<p class="cpp-section cpp-topline" style="clear: both">每人一个计数器</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+void admit(int&amp; result)
+{
+    int count{ 0 };
+    for (int i{ 0 }; i &lt; 100'000; ++i)
+        ++count;
+
+    result = count;
+}
+
+int main()
+{
+    int leftCount{ 0 };
+    int rightCount{ 0 };
+    std::thread left{ admit, std::ref(leftCount) };
+    std::thread right{ admit, std::ref(rightCount) };
+
+    left.join();
+    right.join();
+    std::cout &lt;&lt; leftCount + rightCount &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>200000</pre>
+<p>请注意，这次我们仍然向线程传递了引用。重要的区别在于，这两个引用绑定到了不同的对象。每个结果都只有一个线程写入，而主线程直到相应的 <code>join()</code> 返回后才去读取它。这样，我们根本不需要协调那 200,000 次递增操作。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>如果可以先让各个线程独立完成工作，再合并结果，就不必让它们在工作期间反复修改同一个对象。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">每次调用一份，还是每个线程一份？</p>
+<p>上面的 <code>count</code> 在每次调用 <code>admit()</code> 时都会从 0 开始。如果每进来一位观众就调用一次函数，而且我们希望这个函数记住当前入口已经放进了多少人呢？</p>
+<p>在 <a href="cpp-tutorial__static-local-variables.html">7.11 — 静态局部变量</a> 中，我们使用了 <code>static</code> 来保留上一次调用的结果。不过，这会让两个线程又用上了同一个计数器。这里有另一种选择：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+int nextTicket()
+{
+    thread_local int number{ 0 };
+    return ++number;
+}
+
+int main()
+{
+    std::cout &lt;&lt; nextTicket() &lt;&lt; '\n';
+
+    std::thread other{ []()
+    {
+        std::cout &lt;&lt; nextTicket() &lt;&lt; '\n';
+    } };
+    other.join();
+
+    std::cout &lt;&lt; nextTicket() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>1
+1
+2</pre>
+<p>和普通的局部变量不同，<code>number</code> 在 <code>nextTicket()</code> 返回时并没有被销毁。和静态局部变量不同，另一个线程第一次调用 <code>nextTicket()</code> 时，得到的是它自己的那份 <code>number</code>，初始值仍是 0。这就是我们在 <a href="supplement-19-6.html">19.6 课</a>中提到的<strong>线程存储期</strong>（<code>thread_local</code> 自 C++11 起可用）。</p>
+<p>如果同一个线程先后负责两个入口，第二个入口的号码会接着第一个往下发。<code>thread_local</code> 可不知道电影院有几个入口！如果需要的是每个入口一份数据，就应该把数据和入口放在一起。</p>
+<p class="cpp-section cpp-topline" style="clear: both">临界区与互斥锁</p>
+<p>现在，影院经理希望在电影开场前就能随时看到一个总人数。让我们回到共用黑板的方案。这次，黑板旁边只有一支粉笔。我们约定，必须先拿到粉笔才能读黑板上的数字，直到写好新数字后才能放下粉笔。这样就不会有两个人同时拿着旧数字去做加法了。</p>
+<p>我们把这段需要限制同时访问的代码称为<strong>临界区（critical section）</strong>。一次只允许一个线程进入，就是<strong>互斥（mutual exclusion）</strong>。把这两个英文单词的开头拼起来，就得到了 <em>mutex</em>。</p>
+<p>定义在 <code>&lt;mutex&gt;</code> 中的 <code>std::mutex</code>（C++11）就像那支粉笔。让我们修改最初的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    int count{ 0 };
+    std::mutex mtx{};
+
+    auto admit = [&amp;count, &amp;mtx]()
+    {
+        for (int i{ 0 }; i &lt; 100'000; ++i)
+        {
+            mtx.lock();
+            ++count;
+            mtx.unlock();
+        }
+    };
+
+    std::thread left{ admit };
+    std::thread right{ admit };
+
+    left.join();
+    right.join();
+    std::cout &lt;&lt; count &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>200000</pre>
+<p>初始时，<code>mtx</code> 没有上锁。假设左边的线程先成功调用了 <code>lock()</code>，它现在就拥有了这把锁。如果右边的线程此时调用 <code>lock()</code>，它就会阻塞，直到能取得这把锁为止。左边的线程递增完 <code>count</code>，调用 <code>unlock()</code> 释放锁。随后取得同一把锁的线程就能看到这次更新。</p>
+<p>这是否意味着两个线程会轮流递增 <code>count</code> 呢？不一定。左边的线程完全可能再次取得这把锁。我们只要求它们一次一个地修改计数器，并不在意谁先谁后。</p>
+<p class="cpp-section cpp-topline" style="clear: both">如果我们不想等待呢？</p>
+<p>假设大厅里有一块每秒刷新一次的显示屏。错过一次刷新没什么关系。我们可以在两个线程启动之后、调用 <code>join()</code> 之前，试着读取一次当前人数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (mtx.try_lock())
+{
+    const int snapshot{ count };
+    mtx.unlock();
+    std::cout &lt;&lt; snapshot &lt;&lt; '\n';
+}</code></pre>
+<p><code>try_lock()</code> 成功时会取得锁并返回 <code>true</code>。失败时它不等待锁变得可用，而是返回 <code>false</code>。即使锁可用，也允许尝试失败。因此，不能根据一次失败就断定另一个线程正忙着递增计数器。</p>
+<p>为什么我们可以先解锁，再打印？因为我们打印的是副本 <code>snapshot</code>。实际人数此时可能已经变了，不过没有其他线程会修改这个副本。反过来，如果获取锁失败，我们既不能读取 <code>count</code>，也不能调用 <code>unlock()</code>。只有拥有这把锁的线程才能释放它。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p>
+<p>我们从未告诉 <code>mtx</code> 它应该保护哪个整数。只有可能相互冲突的访问都遵守同一套加锁约定时，这把锁才起作用。谁都可以不拿粉笔就去看黑板！</p>
+</div>
+<p>在上面的例子里，<code>lock()</code> 和 <code>unlock()</code> 之间只有一行代码。要是中间有一个 <code>return</code> 语句呢？下一课我们就来看看，怎样才能不必记着在每条返回路径上都放下粉笔。</p>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>把最后一个完整程序中的 <code>mtx</code> 移到 Lambda 的函数体内、循环之前，并从捕获列表中移除它。这样每次递增仍然会加锁。程序还是线程安全的吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>不是。两次调用各创建了一把不同的互斥锁。两个线程都能成功锁定自己的互斥锁并进入临界区，对同一个 <code>count</code> 的访问仍然存在数据竞争。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>如果两个线程都用下面的代码替换循环体，并共用同一个 <code>mtx</code>，还会有数据竞争吗？最终的计数一定正确吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">mtx.lock();
+int value{ count };
+mtx.unlock();
+
+++value;
+
+mtx.lock();
+count = value;
+mtx.unlock();</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>没有数据竞争。对 <code>count</code> 的每次读写都受同一把锁保护，<code>value</code> 是各自的局部变量。不过，黑板上的那种交错顺序现在真的可以发生了！两个线程可以先后读到 0，再先后写回 1。这是一个没有数据竞争的竞态条件。我们需要让锁覆盖整个读、改、写过程。</p>
+</div>
+</div>

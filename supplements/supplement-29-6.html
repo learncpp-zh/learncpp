@@ -1,0 +1,224 @@
+<p>在<a href="supplement-29-5.html">上一课</a>中，我们成功地从一个银行账户里取出了钱。现在，让我们把这笔钱存进另一个账户里。</p>
+<p>这有什么难的呢？从第一个账户里减去 20，再给第二个账户加上 20 就行了。我们甚至已经知道应该怎样给账户加锁了。</p>
+<p>不过，假设银行在第一笔扣款之后、第二笔入账之前，统计了一下这两个账户的总余额。那 20 元去哪儿了？</p>
+<p>在这个例子里，我们要求一次转账对其他遵守加锁约定的操作来说是一个整体。转账和统计总额都得先锁住两个账户，才能查看或修改余额。我们还假定账户初始余额非负，两个账户的总金额可以用 <code>int</code> 表示。</p>
+<p class="cpp-section cpp-topline" style="clear: both">一笔迟迟无法完成的转账</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;mutex&gt;
+
+struct Account
+{
+    int balance{ 100 };
+    std::mutex mtx{};
+};
+
+bool transfer(Account&amp; from, Account&amp; to, int amount)
+{
+    if (&amp;from == &amp;to || amount &lt;= 0)
+        return false;
+
+    std::lock_guard debit{ from.mtx };
+    std::lock_guard credit{ to.mtx }; // 有问题：可能永远等不到这把锁
+
+    if (amount &gt; from.balance)
+        return false;
+
+    from.balance -= amount;
+    to.balance += amount;
+    return true;
+}</code></pre>
+<p>我们使用了两个有名字的锁管理器。两把锁都取得后才检查余额，即使余额不足而提前返回，两把锁也都会被释放。到目前为止，一切似乎都不错。</p>
+<p>你的朋友 Alex 欠了你 20 元。恰好你也欠了 Alex 10 元。与其让 Alex 给你转 10 元就两清，你们决定各转一笔（毕竟我们刚写好了一个转账函数，总得用用它）。下面的片段放在 <code>main()</code> 中，需要包含 <code>&lt;thread&gt;</code>。先不要运行它。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Account alex{};
+Account you{};
+
+std::thread a{ [&amp;]() { transfer(alex, you, 20); } };
+std::thread b{ [&amp;]() { transfer(you, alex, 10); } };
+
+a.join();
+b.join();</code></pre>
+<p>如果线程 A 在 B 进入函数前已经办完了转账，那么 A 先取到两把锁，办完后再把它们交出来。B 也能办完。反过来，由 B 先办完也没问题。</p>
+<p>然而，创建线程 A 的语句写在前面，并不意味着线程 A 能一口气执行完 <code>transfer()</code>。考虑下面这种完全合法的顺序：</p>
+<ol>
+<li>线程 A 构造 <code>debit</code>，锁住 <code>alex.mtx</code>。</li>
+<li>线程 B 也构造了自己的 <code>debit</code>。这次 <code>from</code> 是 <code>you</code>，所以它成功锁住了 <code>you.mtx</code>。</li>
+<li>线程 A 开始构造 <code>credit</code>。它需要 <code>you.mtx</code>，只好等线程 B 释放这把锁。</li>
+<li>线程 B 也开始构造 <code>credit</code>。它需要 <code>alex.mtx</code>，只好等线程 A 释放这把锁。</li>
+</ol>
+<p>等等，我们不是用上了 RAII 吗？为什么两个 <code>debit</code> 都没有解锁呢？</p>
+<p>因为谁也没能走到离开作用域的那一步！两个线程都在等待对方采取行动，而对方又必须等自己先采取行动。这种情况称为<strong>死锁（deadlock）</strong>。主线程也会在 <code>join()</code> 处等下去，不过它没有持有任何一个账户的锁。它是受害者，不是这个等待环的一部分。</p>
+<pre>线程 A 持有 alex.mtx，等待 you.mtx（线程 B 持有）
+线程 B 持有 you.mtx，等待 alex.mtx（线程 A 持有）</pre>
+<p>这次我们没有对余额进行任何不受保护的访问。事实上，在上述执行顺序中，两个线程甚至还没来得及读余额！消除了数据竞争并不意味着程序就能完成工作。</p>
+<p class="cpp-section cpp-topline" style="clear: both">死锁需要哪些条件？</p>
+<p>对于这种可重复使用的独占资源，通常把死锁所需的条件归纳为四个：</p>
+<ul>
+<li><strong>互斥</strong>：一把锁同一时刻只能由一个线程拥有。</li>
+<li><strong>持有并等待</strong>：等待第二把锁时，线程仍然拿着第一把锁。</li>
+<li><strong>不可抢占</strong>：别的线程不能把已经取得的锁强行夺走。操作系统可以暂停一个线程，却不会因此替它解锁。</li>
+<li><strong>循环等待</strong>：沿着“我在等谁”一路找下去，最终又回到了自己。</li>
+</ul>
+<p>要避免这种死锁，我们只需破坏其中一个条件。不妨从最后一个开始。</p>
+<p class="cpp-section cpp-topline" style="clear: both">先锁哪个账户？</p>
+<p>“先锁转出账户”听起来像一个固定顺序。问题在于，转出账户是相对于某一笔交易而言的。我们需要的是一个不管从哪边转账都不变的顺序。</p>
+<p>例如，假设每个账户都有一个唯一且不变的账号，银行规定先锁账号较小的账户。假设 Alex 的账号是 12，你的账号是 34。不管谁给谁转钱，都得先锁 12 号账户。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Account
+{
+    const int id;
+    int balance{ 100 };
+    std::mutex mtx{};
+};
+
+// 替换原来 transfer() 中构造两个锁管理器的语句
+Account&amp; first{ from.id &lt; to.id ? from : to };
+Account&amp; second{ from.id &lt; to.id ? to : from };
+std::lock_guard firstLock{ first.mtx };
+std::lock_guard secondLock{ second.mtx };</code></pre>
+<p>假设线程 B 抢先锁住了 12 号账户，随后被暂停。A 也要先锁 12 号账户，所以它只能空着手等。等 B 恢复执行时，34 号账户仍然可用。请注意，扣款仍然要从 <code>from</code> 扣，而不是从 <code>first</code> 扣！</p>
+<p>再多几个账户也一样。如果每个线程都只能一边持有小号账户的锁，一边等待更大号账户的锁，那么沿着等待链走，账号就必须一直变大。我们不可能越走越大，最后又回到 12。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>如果需要逐个取得多把锁，请为这些锁规定一致的顺序，并让所有会同时取得它们的代码遵守这个顺序。别忘了统计总余额的函数！</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">让标准库帮我们取得多把锁</p>
+<p>我们真的得给每个账户增加一个账号，只是为了加锁吗？不必。让我们回到原来的 <code>Account</code>，把 <code>transfer()</code> 中构造两个管理器的语句替换为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::lock(from.mtx, to.mtx);
+std::lock_guard debit{ from.mtx, std::adopt_lock };
+std::lock_guard credit{ to.mtx, std::adopt_lock };</code></pre>
+<p>定义在 <code>&lt;mutex&gt;</code> 中的 <code>std::lock()</code>（C++11）使用避免死锁的算法来取得传入的多把锁。例如，它可以在未能取得第二把锁时先释放第一把锁，再重新尝试。具体顺序由实现决定。它并不需要在同一瞬间神奇地锁住两个对象，但正常返回时，两把锁都已由当前线程持有。</p>
+<p>接下来两个管理器接管这些锁。还记得 <code>std::adopt_lock</code> 吗？它告诉构造函数：“已经锁好了，别再锁一次。”我们也可以反过来，先创建管理器，再把管理器交给 <code>std::lock()</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::unique_lock debit{ from.mtx, std::defer_lock };
+std::unique_lock credit{ to.mtx, std::defer_lock };
+std::lock(debit, credit);</code></pre>
+<p>这里的 <code>std::lock()</code> 通过两个管理器来加锁，所以返回时两个管理器都知道自己拥有了锁。如果传入的仍是底下两把互斥锁，管理器就不会知道这件事，也不会在析构时替我们解锁。</p>
+<p class="cpp-section cpp-topline" style="clear: both">使用 std::scoped_lock（C++17）</p>
+<p>如果只是想取得这两把锁，并在离开作用域时释放它们，C++17 的 <code>std::scoped_lock</code> 可以把刚才的三行代码缩成一行。下面是完整的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;thread&gt;
+
+struct Account
+{
+    int balance{ 100 };
+    std::mutex mtx{};
+};
+
+bool transfer(Account&amp; from, Account&amp; to, int amount)
+{
+    if (&amp;from == &amp;to || amount &lt;= 0)
+        return false;
+
+    std::scoped_lock lock{ from.mtx, to.mtx };
+    if (amount &gt; from.balance)
+        return false;
+
+    from.balance -= amount;
+    to.balance += amount;
+    return true;
+}
+
+int main()
+{
+    Account alex{};
+    Account you{};
+
+    std::thread a{ [&amp;]() { transfer(alex, you, 20); } };
+    std::thread b{ [&amp;]() { transfer(you, alex, 10); } };
+
+    a.join();
+    b.join();
+    std::cout &lt;&lt; "Alex: " &lt;&lt; alex.balance &lt;&lt; '\n';
+    std::cout &lt;&lt; "You: " &lt;&lt; you.balance &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Alex: 90
+You: 110</pre>
+<p>我们能根据输出判断哪笔转账先完成吗？不能。两个账户最初都有足够的钱，无论哪一笔先完成，最后的余额都一样。打印时两个线程都已结束，所以主线程不必再锁住这两个账户。</p>
+<p>如果只传入一把互斥锁，<code>std::scoped_lock</code> 的加锁方式和 <code>std::lock_guard</code> 一样。传入多把时，它使用 <code>std::lock()</code> 的办法。这个保证只涉及交给它的锁。如果进入函数之前已经持有别的锁，仍得考虑那把锁和这里的锁之间的关系。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>请不要删掉 <code>&amp;from == &amp;to</code> 的检查。两个引用完全可以绑定到同一个对象！把同一把普通互斥锁传入两次并不能让管理器替你去重。同一个线程重复锁定自己已拥有的 <code>std::mutex</code> 是未定义行为，不能指望它一定以死锁或抛出异常的方式通知你。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">还有一把锁藏在哪里？</p>
+<p>银行想让顾客自己决定取款后如何接收通知。下面的函数接受一个<a href="cpp-tutorial__introduction-to-lambdas-anonymous-functions.html">可调用对象</a>，取款成功后就调用它：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">template &lt;typename F&gt;
+bool withdrawAndNotify(Account&amp; account, int amount, F notify)
+{
+    std::lock_guard lock{ account.mtx };
+    if (amount &lt;= 0 || amount &gt; account.balance)
+        return false;
+
+    account.balance -= amount;
+    notify(account.balance); // 问题：此时仍然持有锁
+    return true;
+}</code></pre>
+<p>这里只看到一把锁。假设顾客收到通知后想把剩下的钱转到另一个账户，于是传入了下面这个 Lambda：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">withdrawAndNotify(alex, 20, [&amp;](int remaining)
+{
+    transfer(alex, you, remaining); // 错误：又要锁住 alex.mtx
+});</code></pre>
+<p>原来的操作还没返回，我们就通过回调再次进入了操作同一账户的代码。这称为<strong>重入（reentrancy）</strong>。这次重入恰好违反了普通互斥锁的使用要求。即使回调完全不碰账户，只是等待另一个查询余额的线程结束，查询线程也会因为等不到这把锁而陷入死锁。</p>
+<p>让我们改写函数体，在解锁后再通知顾客：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int remaining{};
+{
+    std::lock_guard lock{ account.mtx };
+    if (amount &lt;= 0 || amount &gt; account.balance)
+        return false;
+
+    account.balance -= amount;
+    remaining = account.balance;
+}
+notify(remaining);
+return true;</code></pre>
+<p>和上一课的收据一样，<code>remaining</code> 表示取款刚结束时的余额，不保证是收到通知时的余额。回调发起的是一笔新交易，因此 <code>transfer()</code> 仍需重新检查余额。回调抛出异常也不会自动撤销已经完成的扣款。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>尽量不要在持有锁时调用行为未知的代码，尤其是调用者提供的回调。先让共享数据恢复到可以被其他操作使用的状态，保存通知所需的值，释放锁，然后再发出通知。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">两个过于礼貌的线程</p>
+<p>我们能不能自己写一个避免死锁的算法呢？让每个线程先锁住转出账户，尝试锁住转入账户。如果失败，就放开自己的锁，让对方先走。下面是这种尝试的核心部分，假定两个账户不同：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">for (;;)
+{
+    std::unique_lock debit{ from.mtx };
+    std::unique_lock credit{ to.mtx, std::try_to_lock };
+    if (!credit.owns_lock())
+        continue; // 离开本轮作用域，释放 debit
+
+    // 在这里检查余额并完成转账
+    break;
+}</code></pre>
+<p>假设 A 和 B 都拿到了第一把锁，都尝试取得第二把锁，也都失败了。接下来它们都把第一把锁放下。很好！现在两把锁都可用了。</p>
+<p>然后呢？它们又各自拿起原来的那把锁。要是这个顺序不断重复，两个线程一直在执行指令，却没有一笔转账能完成。这称为<strong>活锁（livelock）</strong>。就像两个人在走廊里相遇，同时向一边让路，又同时换到另一边。谁也没站着不动，谁也没能过去。</p>
+<p>让线程在重试前随机等待一小段时间可以降低它们反复同步让步的机会，却不保证每个线程都能取得进展。对于这两把锁，我们已经有了更好的办法：使用一致的锁顺序，或直接交给 <code>std::scoped_lock</code>。</p>
+<p class="cpp-section cpp-topline" style="clear: both">线程饥饿</p>
+<p>再假设有大量线程不停地查询余额，每次都只占用锁很短的时间。我们提交了一笔转账。每次锁一释放，偏偏总有别的查询线程抢在转账线程之前取得它。</p>
+<p>这次有许多操作顺利完成，唯独我们的转账一直得不到所需的资源。这称为<strong>线程饥饿（starvation）</strong>。普通的 <code>std::mutex</code> 并不保证按照请求的先后顺序把锁交给等待者。换成读写锁也不能假定写入者一定优先。</p>
+<p>缩短临界区、避免线程一放下锁就反复争抢，可以减少竞争。如果银行确实要求按取号顺序办理业务，就应该把请求排进一个明确按此顺序处理的队列，而不是指望互斥锁替我们叫号。</p>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>有人建议把最初那个有问题的函数改成先锁转入账户，再锁转出账户。这样就能避免死锁吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>不能。A 先锁你的账户，B 先锁 Alex 的账户，A 等 Alex 的账户，B 等你的账户。只是把双方拿到的第一把锁对调了。必须让两笔交易按相同的账户顺序取得锁，而不是按相同的交易角色取得锁。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>为完整程序编写一个 <code>total()</code> 函数。它应该能在转账期间安全地查询两个账户的总余额。如果传入两次同一个账户，只计入一次余额。为什么不能分两次分别锁定并读取余额？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int total(Account&amp; a, Account&amp; b)
+{
+    if (&amp;a == &amp;b)
+    {
+        std::lock_guard lock{ a.mtx };
+        return a.balance;
+    }
+
+    std::scoped_lock lock{ a.mtx, b.mtx };
+    return a.balance + b.balance;
+}</code></pre>
+<p>假设先读到了 Alex 转账前的 100 元。释放锁后，Alex 给你转了 20 元。接着读到你账户里的 120 元。两次读取各自都正确，合起来却凭空多了 20 元！同时持有两把锁，就能保证读到的是同一时刻的两个余额。</p>
+</div>
+</div>
