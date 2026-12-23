@@ -12,7 +12,7 @@ delete[] health;</code></pre>
 <p class="cpp-section cpp-topline" style="clear: both">普通 new 与 std::bad_alloc</p>
 <p>通常，如果无法获得所请求的内存，普通的 <code>new</code> 表达式会抛出一个 <code>std::bad_alloc</code> 异常（定义在头文件 <code>&lt;new&gt;</code> 中）。在这种情况下，<code>health</code> 的初始化没有完成，程序也不会接着执行下一条语句。</p>
 <p>测试分配失败的情形要麻烦一些。究竟多大的数组才会分配失败，取决于运行程序的系统和当时可用的资源。即使同一台计算机上，两次运行的结果也可能不同。</p>
-<p>好在我们要测试的是程序怎样处理异常。和<a href="supplement-19-10.html">第 19.10 课</a>中一样，我们可以自己抛出一个 <code>std::bad_alloc</code>。下面的程序先正常调用函数一次，然后再模拟一次分配失败：</p>
+<p>好在我们要测试的是程序怎样处理异常。和<a href="supplement-19-raii.html#sec-1">第 19.8 课</a>中一样，我们可以自己抛出一个 <code>std::bad_alloc</code>。下面的程序先正常调用函数一次，然后再模拟一次分配失败：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
 #include &lt;new&gt;
 #include &lt;vector&gt;
@@ -110,7 +110,7 @@ Invalid monster count</pre>
     // 使用这两个数组
 }</code></pre>
 <p>现在，如果构造 <code>original</code> 时抛出了异常，在退回调用者的异常处理程序之前，已经构造好的 <code>health</code> 就会被销毁。为了释放第一个数组，我们根本不需要在这里写一个 <code>catch</code> 块。</p>
-<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间：两次数组分配</p>
 <div class="quiz" style="clear: both">
 <p class="quiz-header">问题 #1</p>
 <p>如果把使用两个裸指针的版本中的两处 <code>new</code> 都改成 <code>new (std::nothrow)</code>，随后加上下面的检查，问题解决了吗？</p>

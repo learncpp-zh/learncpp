@@ -90,9 +90,43 @@ def translated_article(fname, lesson_titles, comment_translations):
     return soup, len(zh_map), ext["block_count"]
 
 
+def merged_body(lesson):
+    """保留第一篇原有锚点；后续篇以衔接标题的 id 区分同名小节和答案。"""
+    bodies = []
+    for index, name in enumerate(lesson['parts']):
+        part = BeautifulSoup((SUPPLEMENT_DIR / name).read_text(encoding='utf-8'), 'lxml').body
+        prefix = ''
+        anchor = ''
+        if index:
+            anchor = part.find(recursive=False)['id']
+            prefix = anchor + '-'
+            for i, heading in enumerate(part.select('.cpp-section')[1:]):
+                heading['id'] = f'{prefix}sec-{i}'
+            for answer in part.select('.wpsolution'):
+                answer['id'] = prefix + answer['id']
+            for link in part.select('.solution_link_show'):
+                link['onclick'] = link['onclick'].replace('cpp_solution_id_', prefix + 'cpp_solution_id_')
+        bodies.append(part.decode_contents())
+        if name != lesson['filename']:
+            # 离线书签也能跳到原来的小节；不把旧页重复收进目录或搜索。
+            target = lesson['filename']
+            href = target + ('#' + anchor if anchor else '')
+            (OUT_DIR / name).write_text(f'''<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><title>{html_lib.escape(lesson['title'])}</title>
+<a href="{href}">本课已合并，点击继续阅读</a>
+<script>
+const link = document.querySelector('a');
+if (location.hash) link.hash = '{prefix}' + location.hash.slice(1);
+location.replace(link.href);
+</script></html>
+''', encoding='utf-8')
+    return '\n'.join(bodies)
+
+
 def supplement_article(lesson):
     # 中文补充课没有英文源页或待译文本块，直接套用课程外框。
-    body = (SUPPLEMENT_DIR / lesson['filename']).read_text(encoding='utf-8')
+    body = (merged_body(lesson) if lesson.get('parts') else
+            (SUPPLEMENT_DIR / lesson['filename']).read_text(encoding='utf-8'))
     title = html_lib.escape(f"{lesson['number']} — {lesson['title']}")
     return BeautifulSoup(f'''<article class="local-article">
 <h1 class="entry-title" itemprop="headline">{title}</h1>

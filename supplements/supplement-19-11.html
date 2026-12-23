@@ -1,3 +1,5 @@
+<p class="cpp-section cpp-topline" id="copying" style="clear: both">复制管理资源的类会发生什么？</p>
+<p>现在我们可以放心地让 <code>IntArray</code> 在销毁时释放数组了。可是，如果我们拷贝了这个对象，就会有两个析构函数要运行。它们各自要释放哪个数组呢？</p>
 <p>如果你还记得<a href="cpp-tutorial__destructors.html">第 19.3 课（析构函数）</a>中的那个小贴士，我们曾建议收到某条编译器警告的读者，在 <code>IntArray</code> 的类定义中添加两行代码：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">IntArray(const IntArray&amp;) = delete;
 IntArray&amp; operator=(const IntArray&amp;) = delete;</code></pre>
@@ -47,7 +49,7 @@ int main()
 <p>让两个指针指向同一个数组本身没有错。出错的地方在于，这两个 <code>IntArray</code> 对象都认为应该由自己来释放它。</p>
 </div>
 <p class="cpp-section cpp-topline" style="clear: both">禁止拷贝构造和拷贝赋值</p>
-<p>如果还没决定应该怎样拷贝一个 <code>IntArray</code>，我们可以先不允许拷贝它。将本课开头的两条声明添加到类的 <code>public</code> 部分。第一条删除了拷贝构造函数，第二条删除了拷贝赋值运算符。下面是两者的区别：</p>
+<p>如果还没决定应该怎样拷贝一个 <code>IntArray</code>，我们可以先不允许拷贝它。将前面暂时搁置的两条声明添加到类的 <code>public</code> 部分。第一条删除了拷贝构造函数，第二条删除了拷贝赋值运算符。下面是两者的区别：</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">IntArray scores(3);
 IntArray backup(5);
 
@@ -64,7 +66,7 @@ void printFirstScore(const IntArray&amp; ar)
     std::cout &lt;&lt; ar.getValue(0) &lt;&lt; '\n';
 }</code></pre>
 <p class="cpp-section cpp-topline" style="clear: both">让成员管理自己的资源</p>
-<p>禁止拷贝可以防止我们不小心释放同一个数组两次。可本课最初的要求是保留一份独立的原始成绩。我们还得想办法让拷贝出来的对象拥有自己的数组。</p>
+<p>禁止拷贝可以防止我们不小心释放同一个数组两次。可老师还需要保留一份独立的原始成绩。我们还得想办法让拷贝出来的对象拥有自己的数组。</p>
 <p>在第 16 章中，我们已经用过这样一种类型了。让我们把 <code>IntArray</code> 中的指针和长度换成一个 <code>std::vector&lt;int&gt;</code>，再试一次。</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt;
 #include &lt;iostream&gt;
@@ -104,9 +106,9 @@ int main()
 <p class="cpp-note-title cpp-bottomline">相关内容</p>
 <p>我们会在<a href="cpp-tutorial__shallow-vs-deep-copying.html">第 21.13 课（浅拷贝与深拷贝）</a>中为直接管理动态数组的类编写自己的拷贝操作。移动操作则是第 22 章的主题。</p>
 </div>
-<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间：拷贝与引用</p>
 <div class="quiz" style="clear: both">
-<p class="quiz-header">问题 #1</p>
+<p class="quiz-header">问题 #3</p>
 <p>对于最后一个程序，假设我们把 <code>IntArray original{ scores };</code> 改成下面这样，程序会打印什么？</p>
 <pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const IntArray&amp; original{ scores };</code></pre>
 <p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
@@ -117,7 +119,7 @@ int main()
 
 </div>
 <div class="quiz" style="clear: both">
-<p class="quiz-header">问题 #2</p>
+<p class="quiz-header">问题 #4</p>
 <p>如果把最后一个程序的 <code>original</code> 定义为 <code>const IntArray original{ scores };</code>，能否执行 <code>scores.setValue(0, 90);</code>？现在两次读取的结果分别是什么？</p>
 <p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
 <div class="wpsolution" id="cpp_solution_id_1" style="display:none">

@@ -16,7 +16,7 @@ SPEC.loader.exec_module(builder)
 
 class SupplementTest(unittest.TestCase):
     first_number = '18.1'
-    chapter_lengths = [(18, 15), (19, 13)]
+    chapter_lengths = [(18, 15), (19, 9)]
     previous, following = '17.x', '20.1'
 
     @classmethod
@@ -47,6 +47,7 @@ class SupplementTest(unittest.TestCase):
         cls.pages = {l['filename']: BeautifulSoup((base / 'tutorials' / l['filename']).read_text(encoding='utf-8'), 'lxml')
                      for l in cls.lessons}
         cls.home = BeautifulSoup((base / 'index.html').read_text(encoding='utf-8'), 'lxml')
+        cls.output = base / 'tutorials'
 
         def data(name):
             text = (base / 'assets' / name).read_text(encoding='utf-8')
@@ -103,6 +104,36 @@ class SupplementTest(unittest.TestCase):
                 for link in page.select('.entry-content a[href$=".html"]'):
                     self.assertTrue((builder.OUT_DIR / link['href']).is_file() or link['href'] in self.pages,
                                     link['href'])
+
+
+class MergedLessonTest(SupplementTest):
+    first_number = '19.1'
+    chapter_lengths = [(19, 9)]
+    previous, following = '18.x', '20.1'
+
+    def test_parts_preserved(self):
+        merged = [l for l in self.lessons if l.get('parts')]
+        self.assertEqual([p for l in merged for p in l['parts']],
+                         [f'supplement-19-{i}.html' for i in range(6, 14)])
+        for lesson in merged:
+            name = lesson['filename']
+            page = self.pages[name]
+            ids = [e['id'] for e in page.select('[id]')]
+            self.assertEqual(len(ids), len(set(ids)))
+            parts = []
+            for source in lesson['parts']:
+                part = BeautifulSoup((builder.SUPPLEMENT_DIR / source).read_text(encoding='utf-8'), 'lxml')
+                parts.append(part)
+                if source != name:
+                    self.assertNotIn(source, self.search)
+                    redirect = BeautifulSoup((self.output / source).read_text(encoding='utf-8'), 'lxml')
+                    dest, _, anchor = redirect.a['href'].partition('#')
+                    self.assertEqual(dest, name)
+                    if anchor:
+                        self.assertTrue(page.find(id=anchor))
+            for selector in ('pre', '.quiz', '.wpsolution', '.cpp-section'):
+                self.assertEqual([e.text for e in page.select(selector)],
+                                 [e.text for part in parts for e in part.select(selector)])
 
 
 class ThreadChapterTest(SupplementTest):

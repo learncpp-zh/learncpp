@@ -84,13 +84,19 @@ function cppSolutionToggle(el, link, showText, hideText) {
     var menuBtn = document.getElementById("local-menu-toggle");
     var leftSidebar = document.getElementById("local-sidebar-left");
     var activeLink = null;
+    function centerCurrentLesson() {
+      // 只移动目录，避免 scrollIntoView 同时滚动正文，打断旧书签和搜索锚点定位。
+      var link = activeLink.getBoundingClientRect();
+      var sidebar = leftSidebar.getBoundingClientRect();
+      leftSidebar.scrollTop += link.top - sidebar.top + (link.height - sidebar.height) / 2;
+    }
     if (menuBtn && leftSidebar) {
       menuBtn.addEventListener("click", function () {
         var open = leftSidebar.classList.toggle("open");
         // 窄屏下初始目录不可见，展开后才能定位到当前课。
         if (open && activeLink) {
           activeLink.closest("details").open = true;
-          activeLink.scrollIntoView({ block: "center" });
+          centerCurrentLesson();
         }
       });
     }
@@ -154,9 +160,7 @@ function cppSolutionToggle(el, link, showText, hideText) {
       });
 
       if (activeLink && leftSidebar.offsetHeight) {
-        setTimeout(function () {
-          activeLink.scrollIntoView({ block: "center" });
-        }, 50);
+        centerCurrentLesson();
       }
     }
 
