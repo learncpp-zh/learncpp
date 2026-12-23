@@ -17,6 +17,7 @@ EXTRACTED_DIR = BASE_DIR / "extracted"
 OUT_DIR = BASE_DIR / "tutorials"
 MANIFEST_PATH = BASE_DIR / "manifest.json"
 INDEX_PATH = BASE_DIR / "index.html"
+SUPPLEMENT_DIR = BASE_DIR / "supplements"
 
 # 首页和课程页共用仓库入口，内嵌图标兼容离线阅读。
 GITHUB_LINK = """<a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
@@ -39,11 +40,11 @@ TO_TOP_BUTTON = """<button id="local-to-top" type="button" title="返回顶部" 
   </button>"""
 
 
-def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map: dict | None = None, comment_translations: CommentTranslations | None = None) -> dict:
+def translated_article(fname, lesson_titles, comment_translations):
     clean_path = CLEAN_DIR / fname
     ext_path = EXTRACTED_DIR / (Path(fname).stem + ".json")
     if not clean_path.exists() or not ext_path.exists():
-        return {"filename": fname, "translated": False, "progress": "0/0"}
+        return None, 0, 0
 
     ext = json.loads(ext_path.read_text(encoding="utf-8"))
     soup = BeautifulSoup(clean_path.read_text(encoding="utf-8"), "lxml")
@@ -86,6 +87,89 @@ def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map:
         else:
             idx_btn.decompose()
 
+    return soup, len(zh_map), ext["block_count"]
+
+
+def merged_body(lesson):
+    """保留第一篇原有锚点；后续篇以衔接标题的 id 区分同名小节和答案。"""
+    bodies = []
+    for index, name in enumerate(lesson['parts']):
+        part = BeautifulSoup((SUPPLEMENT_DIR / name).read_text(encoding='utf-8'), 'lxml').body
+        prefix = ''
+        anchor = ''
+        if index:
+            anchor = part.find(recursive=False)['id']
+            prefix = anchor + '-'
+            for i, heading in enumerate(part.select('.cpp-section')[1:]):
+                heading['id'] = f'{prefix}sec-{i}'
+            for answer in part.select('.wpsolution'):
+                answer['id'] = prefix + answer['id']
+            for link in part.select('.solution_link_show'):
+                link['onclick'] = link['onclick'].replace('cpp_solution_id_', prefix + 'cpp_solution_id_')
+        bodies.append(part.decode_contents())
+        if name != lesson['filename']:
+            # 离线书签也能跳到原来的小节；不把旧页重复收进目录或搜索。
+            target = lesson['filename']
+            href = target + ('#' + anchor if anchor else '')
+            (OUT_DIR / name).write_text(f'''<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><title>{html_lib.escape(lesson['title'])}</title>
+<a href="{href}">本课已合并，点击继续阅读</a>
+<script>
+const link = document.querySelector('a');
+if (location.hash) link.hash = '{prefix}' + location.hash.slice(1);
+location.replace(link.href);
+</script></html>
+''', encoding='utf-8')
+    return '\n'.join(bodies)
+
+
+def supplement_article(lesson):
+    # 中文补充课没有英文源页或待译文本块，直接套用课程外框。
+    body = (merged_body(lesson) if lesson.get('parts') else
+            (SUPPLEMENT_DIR / lesson['filename']).read_text(encoding='utf-8'))
+    title = html_lib.escape(f"{lesson['number']} — {lesson['title']}")
+    return BeautifulSoup(f'''<article class="local-article">
+<h1 class="entry-title" itemprop="headline">{title}</h1>
+<div class="entry-content" itemprop="articleBody">{body}</div></article>''', 'lxml')
+
+
+def connect_lessons(soup, lesson, neighbors, lesson_titles):
+    # 原文的翻页链接会跳过补充课。只在新课及紧邻它的原课上按目录接续。
+    nav = soup.select_one('.prevnext-inline')
+    if not nav:
+        footer = soup.new_tag('div', attrs={'class': 'prevnext'})
+        nav = soup.new_tag('div', attrs={'class': 'prevnext-inline'})
+        footer.append(nav)
+        soup.select_one('.entry-content').append(footer)
+    for direction, label, target in zip(('next', 'prev'), ('下一页', '上一页'), neighbors):
+        if not target or not (lesson.get('supplement') or target.get('supplement')):
+            continue
+        filename = target['filename']
+        title = lesson_titles.get(filename, {}).get('translated', target['title']).split(' — ', 1)[-1]
+        button = BeautifulSoup(f'''<a class="nav-link" href="{html_lib.escape(filename)}">
+<div class="nav-button nav-button-{direction}"><div class="nav-button-text">
+<div class="nav-button-title">{label}</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">{target['number']}</span>{html_lib.escape(title)}</div>
+</div></div></a>''', 'lxml').a
+        old = nav.select_one('.nav-button-' + direction)
+        if old:
+            old.find_parent('a').replace_with(button)
+        else:
+            nav.append(button)
+
+
+def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map: dict | None = None, comment_translations: CommentTranslations | None = None, *, lesson=None, neighbors=()) -> dict:
+    supplement = bool(lesson and lesson.get('supplement'))
+    if supplement:
+        soup = supplement_article(lesson)
+        done_b = total_b = 0
+    else:
+        soup, done_b, total_b = translated_article(fname, lesson_titles, comment_translations)
+        if soup is None:
+            return {"filename": fname, "translated": False, "progress": "0/0"}
+    if supplement or any(n and n.get('supplement') for n in neighbors):
+        connect_lessons(soup, lesson, neighbors, lesson_titles)
+
     # Ensure deterministic section IDs for anchor jumping from search & right outline
     entry_content = soup.select_one(".entry-content")
     sections = []
@@ -109,22 +193,16 @@ def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map:
 
     article_html = str(soup.select_one(".local-article") or soup)
     title_el = soup.select_one("h1.entry-title")
-    page_title = title_el.get_text(" ", strip=True) if title_el else ext.get("title", fname)
-
-    total_b = ext["block_count"]
-    done_b = len(zh_map)
-    fully_zh = total_b > 0 and done_b == total_b
-    badge = (
-        '<span class="local-badge local-badge-zh">已译中文</span>'
-        if fully_zh
-        else f'<span class="local-badge local-badge-en">待译 ({done_b}/{total_b})</span>'
-    )
+    page_title = title_el.get_text(" ", strip=True) if title_el else fname
+    fully_zh = supplement or (total_b > 0 and done_b == total_b)
 
     css_links = "\n  ".join(
         f'<link rel="stylesheet" href="../assets/{css}">' for css in stylesheets
     )
 
     orig_url = (url_map or {}).get(fname, "https://www.learncpp.com/")
+    source = ('<span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>'
+              if supplement else f'<a href="{html_lib.escape(orig_url)}" target="_blank" rel="noopener noreferrer">源站</a>')
     full_html = f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -148,7 +226,7 @@ def build_page(fname: str, stylesheets: list[str], lesson_titles: dict, url_map:
       <div id="local-search-results" class="local-search-results"></div>
     </div>
     <div class="local-topbar-right">
-      <a href="{html_lib.escape(orig_url)}" target="_blank" rel="noopener noreferrer">源站</a>
+      {source}
       {GITHUB_LINK}
       {THEME_BUTTON}
     </div>
@@ -301,9 +379,15 @@ def main() -> None:
 
     comment_translations = CommentTranslations()
     page_status = {}
-    for clean_file in sorted(CLEAN_DIR.glob("*.html")):
-        st = build_page(clean_file.name, stylesheets, lesson_titles, url_map, comment_translations)
-        page_status[clean_file.name] = st
+    lessons = [lesson for ch in manifest['toc_chapters'] for lesson in ch['lessons']]
+    by_name = {lesson['filename']: lesson for lesson in lessons}
+    neighbors = {lesson['filename']: (following, previous) for previous, lesson, following in
+                 zip([None] + lessons, lessons, lessons[1:] + [None])}
+    filenames = {path.name for path in CLEAN_DIR.glob('*.html')}
+    filenames.update(l['filename'] for l in lessons if l.get('supplement'))
+    for name in sorted(filenames):
+        page_status[name] = build_page(name, stylesheets, lesson_titles, url_map, comment_translations,
+                                       lesson=by_name.get(name), neighbors=neighbors.get(name, ()))
 
     build_index(manifest, page_status)
 

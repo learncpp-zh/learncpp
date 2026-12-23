@@ -1,0 +1,352 @@
+<p class="cpp-section cpp-topline" style="clear: both">本章回顾</p>
+<p><strong>动态内存分配</strong>允许我们在程序运行时请求存储空间。下面是我们在本章中经常用到的两种形式的 <code>new</code> 表达式：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* value{ new int{ 5 } };
+int* array{ new int[length]{} };</code></pre>
+<p>假定分配成功，第一行创建一个初值为 <code>5</code> 的整数。第二行创建一个包含 <code>length</code> 个整数的数组，各元素都初始化为 <code>0</code>。我们可以在运行时决定 <code>length</code> 的值，但数组一旦创建，就不能再改变它的长度。</p>
+<p>虽然 <code>value</code> 和 <code>array</code> 的类型都是 <code>int*</code>，但释放它们所指向的内存时，使用的却是两种不同形式的 <code>delete</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">delete value;
+delete[] array;</code></pre>
+<p>用 <code>new</code> 创建单个对象，用 <code>delete</code> 删除它。用 <code>new[]</code> 创建数组，用 <code>delete[]</code> 删除它，即使数组只有一个元素也是如此。对空指针使用这两种形式的 <code>delete</code> 都是安全的。删除一个对象并不会把指向它的指针设为空指针。</p>
+<p>标识符的<strong>作用域</strong>决定我们能在源代码中的哪些地方使用这个名字。<strong>存储期</strong>描述存储空间保留多久，<strong>生命周期</strong>则是对象存在的那段时间。C++ 有自动、静态、线程和动态四种存储期。局部指针本身可以具有自动存储期，而它指向的对象具有动态存储期。</p>
+<p>创建类对象时，必须先有可供存放对象的空间，才能在其中构造对象。删除动态分配的类对象时，要先执行析构工作，再归还存储空间。删除对象数组时，各元素按构造的相反顺序销毁。C 语言中的 <code>std::malloc()</code> 和 <code>std::free()</code> 不调用构造函数和析构函数，也不能与 <code>new</code> 和 <code>delete</code> 混用。</p>
+<p><strong>指向指针的指针</strong>可以指向指针数组中的一个元素。如果动态分配一个指针数组，再为每一行分别分配一个数组，就可以让各行具有不同的长度。通常要在删除外层指针数组之前先删除各行。对于矩形数组，也可以将所有元素放入一个一维数组中。</p>
+<p><strong>void 指针</strong>可以存放不同类型的对象的地址。它没有记录原来的对象类型。要通过它访问对象，必须知道适当的类型，并先将它转换回相应类型的指针。通常，使用重载函数或函数模板可以保留类型检查。</p>
+<p>资源的<strong>所有者</strong>负责在不再需要资源时释放它。借用一个对象的指针或引用并不会延长该对象的生命周期。如果我们只想稍后使用某个值，拷贝这个值往往比记下它的地址更合适。</p>
+<p>如果丢掉了能找到一块尚未释放的动态内存的最后一个地址，就会发生<strong>内存泄漏</strong>。如果内存已经释放了，却还保留着原来的地址，我们就有了一个<strong>悬垂指针</strong>。通过它访问原来的对象、重复释放同一块内存以及越界访问都会导致未定义行为。AddressSanitizer 可以帮助我们在运行程序时查找这类错误。</p>
+<p><strong>RAII</strong> 将资源的管理交给对象。即使函数提前返回，或为了到达匹配的异常处理程序而发生栈展开，退出作用域时也会销毁已经构造好的自动局部对象。析构函数可以替我们释放内存、关闭文件等。</p>
+<p>默认的逐成员拷贝会拷贝指针保存的地址，不会自动拷贝它所指向的对象。如果两个对象都打算在析构时删除同一个对象，就有麻烦了。可以用 <code>= delete</code> 禁止拷贝构造和拷贝赋值。选择本身就能正确管理资源的成员，往往可以让我们遵循<strong>零法则</strong>。</p>
+<p>普通的 <code>new</code> 在无法分配所需内存时通常会抛出 <code>std::bad_alloc</code>。使用 <code>new (std::nothrow)</code> 时，分配函数会以空指针表示失败。无论使用哪种形式，都应在分配之前检查用户提供的长度是否合理。</p>
+<p>如果需要一个长度可变的数组，优先使用 <code>std::vector</code>。如果确实需要单独动态分配一个对象，可以使用 <code>std::make_unique</code> 创建它，并让一个 <code>std::unique_ptr</code> 独自拥有它。使用动态内存的程序完全可以不包含一条显式的 <code>delete</code> 语句！</p>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>下面的代码片段会打印什么？要在最后加上哪条语句才能正确释放数组？假设本测验中没有特别提到的内存分配都能成功。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* first{ new int[4]{ 3, 1, 4, 1 } };
+int* current{ first };
+
+++current;
+++(*current);
+std::cout &lt;&lt; first[1] &lt;&lt; ' ' &lt;&lt; current[1] &lt;&lt; '\n';</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre>2 4</pre>
+<p>第一次递增改变了 <code>current</code> 保存的地址，使它指向 <code>first[1]</code>。第二次递增把那个整数从 <code>1</code> 改成了 <code>2</code>。从 <code>current</code> 开始数，下标为 <code>1</code> 的元素是 <code>first[2]</code>。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">delete[] first;</code></pre>
+<p>只分配了一个数组。不能对指向数组中间的 <code>current</code> 使用 <code>delete[]</code>，也不必单独删除它指向的那个整数。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>不运行程序，试着写出它的全部输出。然后把 <code>throw std::bad_alloc{};</code> 换成 <code>return;</code>。哪些行会改变？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;new&gt;
+
+struct Ticket
+{
+    int number{};
+
+    explicit Ticket(int n) : number{ n } {}
+    ~Ticket() { std::cout &lt;&lt; "Returning ticket " &lt;&lt; number &lt;&lt; '\n'; }
+};
+
+void orderTickets()
+{
+    Ticket first{ 1 };
+    auto second{ std::make_unique&lt;Ticket&gt;(2) };
+    throw std::bad_alloc{}; // 模拟下一次分配失败
+}
+
+int main()
+{
+    Ticket mine{ 3 };
+    try
+    {
+        orderTickets();
+        std::cout &lt;&lt; "Order complete\n";
+    }
+    catch (const std::bad_alloc&amp;)
+    {
+        std::cout &lt;&lt; "Order failed\n";
+    }
+
+    return 0;
+}</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre>Returning ticket 2
+Returning ticket 1
+Order failed
+Returning ticket 3</pre>
+<p>最先创建的是 <code>mine</code>。它在 <code>try</code> 块外面，所以到达 <code>catch</code> 块时它仍然存在。退出 <code>orderTickets()</code> 时，先销毁 <code>second</code>，它会删除动态分配的 2 号票。接着销毁 1 号票。只有等到 <code>main()</code> 返回时，才会销毁 3 号票。</p>
+<p>改成 <code>return;</code> 后，只有第三行会变成 <code>Order complete</code>。如果你认为第二张票是动态分配的，所以得等到整个程序结束时才会被删除，请再看一看谁拥有这张票。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #3（选做）</p>
+<p>一家电影院有三排座位，分别有 6、8 和 10 个座位。请看下面创建座位表的函数。假设第二排分配失败，程序停在循环中的 <code>return nullptr;</code> 处。此时已经成功分配了几块内存？如果让函数继续执行，会泄漏几块？请修复这个函数，使它无论在哪一次分配失败，都能正确清理。成功时仍应把座位表交给调用者。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int** makeSeats()
+{
+    int** seats{ new (std::nothrow) int*[3]{} };
+    if (!seats)
+        return nullptr;
+
+    for (int row{ 0 }; row &lt; 3; ++row)
+    {
+        seats[row] = new (std::nothrow) int[6 + 2 * row]{};
+        if (!seats[row])
+            return nullptr;
+    }
+
+    return seats;
+}</code></pre>
+<p>再假设有个旧函数把成功返回的指针保存在了一个 <code>void*</code> 中。已知该地址原来就是 <code>makeSeats()</code> 的返回值。如何通过它释放整个座位表？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_2'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_2" style="display:none">
+<p>两块，都会泄漏。一块存放三个指针，另一块存放第一排的六个整数。下面的 <code>deleteSeats()</code> 既能清理一张完整的座位表，也能清理一张只分配了一部分的座位表。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;new&gt;
+
+void deleteSeats(int** seats)
+{
+    if (!seats)
+        return;
+
+    for (int row{ 0 }; row &lt; 3; ++row)
+        delete[] seats[row];
+    delete[] seats;
+}
+
+int** makeSeats()
+{
+    int** seats{ new (std::nothrow) int*[3]{} };
+    if (!seats)
+        return nullptr;
+
+    for (int row{ 0 }; row &lt; 3; ++row)
+    {
+        seats[row] = new (std::nothrow) int[6 + 2 * row]{};
+        if (!seats[row])
+        {
+            deleteSeats(seats);
+            return nullptr;
+        }
+    }
+    return seats;
+}
+
+int main()
+{
+    void* saved{ makeSeats() };
+    deleteSeats(static_cast&lt;int**&gt;(saved));
+    return 0;
+}</code></pre>
+<p>关键在于 <code>int*[3]</code> 后的那对空花括号。它使三个指针一开始都为空。即使还没轮到第三排，清理时也可以安全地对 <code>seats[2]</code> 使用 <code>delete[]</code>。如果连外层数组都没有分配成功，就不能对 <code>seats</code> 使用下标了，这也是函数开头要先检查它的原因。</p>
+<p>把 <code>saved</code> 转换回 <code>int**</code> 并没有找回行数。我们之所以知道该循环三次，只是因为题目告诉了我们电影院有三排座位。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #4</p>
+<p>这一次我们用 <code>std::vector</code> 保存一排座位，并用指针记下当前选中的座位。下面的程序没有手动分配或释放内存。它会打印什么？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+struct Row
+{
+    std::vector&lt;char&gt; seats{ '.', '.', '.' };
+    char* selected{ &amp;seats[1] };
+};
+
+int main()
+{
+    Row row{};
+    Row copy{ row };
+    *copy.selected = 'X';
+
+    std::cout &lt;&lt; row.seats[1] &lt;&lt; ' ' &lt;&lt; copy.seats[1] &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>假如你得到的结果与预期不符，该如何修改 <code>Row</code>，使得拷贝一排座位之后，选中的仍然是同一座号，但改动只影响副本？不要自己编写拷贝构造函数。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_3'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_3" style="display:none">
+<pre>X .</pre>
+<p>两个 <code>std::vector</code> 确实各有三个座位。可是，拷贝 <code>selected</code> 时，拷贝的是它保存的地址。编译器并不会重新执行默认成员初始化器 <code>&amp;seats[1]</code>。于是，两个指针都指向原来那一排的第二个座位。</p>
+<p>如果在使用副本前就销毁了原件，问题会更糟糕。原来的元素已经被销毁了，写入 <code>*copy.selected</code> 将导致未定义行为。此时，AddressSanitizer 可能会报告 <code>heap-use-after-free</code>。原题中两个对象都还活着，写错了座位却完全合法，工具未必会提醒我们！</p>
+<p>可以记下座位的下标，在使用它时才去找相应的元素：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+struct Row
+{
+    std::vector&lt;char&gt; seats{ '.', '.', '.' };
+    std::size_t selected{ 1 };
+};
+
+int main()
+{
+    Row row{};
+    Row copy{ row };
+    copy.seats[copy.selected] = 'X';
+
+    std::cout &lt;&lt; row.seats[1] &lt;&lt; ' ' &lt;&lt; copy.seats[1] &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>现在输出为：</p>
+<pre>. X</pre>
+<p>这里假定座位数和座位顺序不变。下标并不能替你处理删除座位或重新排列座位的情况。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #5</p>
+<p>电影院的售票员有个烦恼。有时一家人想坐在一起，他刚订好前两个座位，才发现第三个座位已经有人了。于是他又得把刚订好的两个座位退掉。</p>
+<p>让我们写个小程序帮帮他。这次只考虑一排座位，不必先做第 3 题。我们会用 <code>.</code> 表示空位，用 <code>X</code> 表示已经售出的座位。座位号从 1 开始，售票员可不想向顾客解释为什么有个 0 号座位。</p>
+<p>步骤 1</p>
+<p>编写一个名为 <code>Row</code> 的类。构造函数接受这一排的座位数（类型为 <code>std::size_t</code>），所有座位开始时都是空的。提供一个名为 <code>print()</code> 的常量成员函数，将这一排的座位打印在一行上。试着创建一排 8 个座位，打印出来。不要自己编写析构函数。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_4'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_4" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+class Row
+{
+private:
+    std::vector&lt;char&gt; m_seats{};
+
+public:
+    explicit Row(std::size_t count) : m_seats(count, '.') {}
+
+    void print() const
+    {
+        for (char seat : m_seats)
+            std::cout &lt;&lt; seat;
+        std::cout &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    Row row(8);
+    row.print();
+    return 0;
+}</code></pre>
+<pre>........</pre>
+<p>注意 <code>m_seats(count, '.')</code> 使用的是圆括号。我们想要 <code>count</code> 个值为 <code>'.'</code> 的元素，而不是用两个值组成的初始化器列表来初始化数组。</p>
+</div>
+<p>步骤 2</p>
+<p>添加一个成员函数 <code>bool reserve(int first, int count)</code>，从座位号 <code>first</code> 开始，连续预订 <code>count</code> 个座位。如果任一参数小于 1、座位不够，或者其中有一个座位已经售出，返回 <code>false</code>，并保持整排座位的原状。否则，标记这些座位并返回 <code>true</code>。</p>
+<p>先订第 4 号座位，再试着从第 2 号座位开始订 3 张票。第二次预订失败之后，第 2 和第 3 号座位应当仍然是空的。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_5'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_5" style="display:none">
+<p>在 <code>public</code> 部分加上下面这个成员函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">bool reserve(int first, int count)
+{
+    if (first &lt; 1 || count &lt; 1)
+        return false;
+
+    const auto start{ static_cast&lt;std::size_t&gt;(first - 1) };
+    const auto length{ static_cast&lt;std::size_t&gt;(count) };
+    if (start &gt;= m_seats.size() || length &gt; m_seats.size() - start)
+        return false;
+
+    for (std::size_t i{ start }; i &lt; start + length; ++i)
+        if (m_seats[i] != '.')
+            return false;
+
+    for (std::size_t i{ start }; i &lt; start + length; ++i)
+        m_seats[i] = 'X';
+
+    return true;
+}</code></pre>
+<p>先检查第一张票的座位号，再从这一排的长度中减去起始下标，这样就知道从这里到排尾还有几个座位了。例如，从 8 号座位开始，剩下的是 <code>8 - 7</code> 个座位，刚好还能卖一张票。</p>
+<p>你也许很想把两个循环合并成一个。那样一来，我们就会和那位售票员遇到同样的麻烦。第一个循环只检查，不卖票。能走到第二个循环，就说明这几张票可以一起卖出去了。</p>
+</div>
+<p>步骤 3</p>
+<p>让售票员输入这一排的座位数。电影院最短的一排只有 1 个座位，最长的一排有 40 个。输入无效时打印一条消息并退出。请在创建 <code>Row</code> 对象之前完成检查。</p>
+<p>接下来，依次尝试预订 4 号座位、从 2 号开始的 3 个座位，以及最后一个座位。每次都打印预订结果和座位图。在第一次预订之后，保留一份当时的座位图，等所有预订结束后再把它打印出来。不要为此编写任何拷贝操作。</p>
+<pre>Number of seats: 8
+Booked
+...X....
+Not booked
+...X....
+Booked
+...X...X
+After the first request:
+...X....</pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_6'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_6" style="display:none">
+<p>下面是完整的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+class Row
+{
+private:
+    std::vector&lt;char&gt; m_seats{};
+
+public:
+    explicit Row(std::size_t count) : m_seats(count, '.') {}
+
+    void print() const
+    {
+        for (char seat : m_seats)
+            std::cout &lt;&lt; seat;
+        std::cout &lt;&lt; '\n';
+    }
+
+    bool reserve(int first, int count)
+    {
+        if (first &lt; 1 || count &lt; 1)
+            return false;
+
+        const auto start{ static_cast&lt;std::size_t&gt;(first - 1) };
+        const auto length{ static_cast&lt;std::size_t&gt;(count) };
+        if (start &gt;= m_seats.size() || length &gt; m_seats.size() - start)
+            return false;
+
+        for (std::size_t i{ start }; i &lt; start + length; ++i)
+            if (m_seats[i] != '.')
+                return false;
+
+        for (std::size_t i{ start }; i &lt; start + length; ++i)
+            m_seats[i] = 'X';
+
+        return true;
+    }
+};
+
+void book(Row&amp; row, int first, int count)
+{
+    if (row.reserve(first, count))
+        std::cout &lt;&lt; "Booked\n";
+    else
+        std::cout &lt;&lt; "Not booked\n";
+    row.print();
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Number of seats: ";
+    int count{};
+    if (!(std::cin &gt;&gt; count) || count &lt; 1 || count &gt; 40)
+    {
+        std::cout &lt;&lt; "Invalid number of seats\n";
+        return 1;
+    }
+
+    Row row(static_cast&lt;std::size_t&gt;(count));
+    book(row, 4, 1);
+    const Row saved{ row };
+    book(row, 2, 3);
+    book(row, count, 1);
+
+    std::cout &lt;&lt; "After the first request:\n";
+    saved.print();
+    return 0;
+}</code></pre>
+<p><code>book()</code> 按引用接受 <code>row</code>，因为它必须修改售票员手里的那张座位图。定义 <code>saved</code> 时，我们恰好需要相反的行为。这里要是加了一个 <code>&amp;</code>，最后打印的就会是最新的座位图。</p>
+<p>再用 <code>4</code> 试一次。你会发现，虽然最后一张票的座位号并没有越界，第三次预订还是失败了。这一次，最后一个座位恰好就是我们一开始卖掉的那一个！</p>
+</div>
+
+</div>

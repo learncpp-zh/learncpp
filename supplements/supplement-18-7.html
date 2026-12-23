@@ -1,0 +1,107 @@
+<p>在第 <a href="cpp-tutorial__introduction-to-iterators.html">18.2 — 迭代器简介</a> 课中，我们建议你在遍历容器时，使用 <code>it != end</code> 而不是 <code>it &lt; end</code> 来判断是否应该继续循环。这是因为有些迭代器不支持 <code>operator&lt;</code>。</p>
+<p>如果你当时在自己的程序中试了试 <code>&lt;</code>，很可能发现它工作得相当好。毕竟，到目前为止，我们用得最多的两个容器（<code>std::array</code> 和 <code>std::vector</code>）的迭代器都支持这项操作。</p>
+<p>让我们换一个容器。</p>
+<p class="cpp-section cpp-topline" style="clear: both">链表</p>
+<p><code>std::list</code>（定义在 &lt;list&gt; 头文件中）是标准库提供的一种双向链表（doubly linked list）。链表中的每个元素都存储在一个节点（node）中。每个节点还记录着到哪里去找前一个节点和后一个节点。</p>
+<p>就目前而言，关于链表的实现，你只需要知道这么多。事实上，即使你跳过了上一段，应该也能看出下面的程序会打印什么：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;list&gt;
+
+int main()
+{
+    std::list numbers{ 13, 90, 99, 5, 40, 5, 80 };
+
+    auto found{ std::find(numbers.begin(), numbers.end(), 5) };
+    if (found != numbers.end())
+        *found = 234;
+
+    for (int n : numbers)
+        std::cout &lt;&lt; n &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<pre>13 90 99 234 40 5 80</pre>
+<p>在查找 <code>5</code> 时，每当 <code>std::find()</code> 递增迭代器，迭代器就沿着当前节点中存储的链接移到下一个节点。由于每个节点也知道前一个节点在哪里，我们还可以递减迭代器。例如，在上面成功找到 <code>5</code> 之后，可以这样打印它前面的元素：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (found != numbers.begin() &amp;&amp; found != numbers.end())
+{
+    --found;
+    std::cout &lt;&lt; *found &lt;&lt; '\n'; // 打印 99
+}</code></pre>
+<p>现在，假设我们有两个分别指向 <code>90</code> 和 <code>40</code> 的迭代器。我们如何确定哪一个在前面呢？</p>
+<p>如果它们指向同一个数组中的元素，比较元素的地址就行了。但链表中的节点不必相邻，存储 <code>90</code> 的节点的地址完全可能比存储 <code>40</code> 的节点的地址大。我们可能得从链表开头一路找过去，看看先遇到哪一个。<code>std::list</code> 的迭代器干脆没有提供 <code>operator&lt;</code>。</p>
+<p class="cpp-section cpp-topline" style="clear: both">使用 std::advance() 移动迭代器</p>
+<p>同样的原因也使我们无法直接跳到链表中的第 4 个元素。下面两个获取迭代器的表达式中，只有一个能通过编译：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::array arr{ 13, 90, 99, 5 };
+std::list numbers{ 13, 90, 99, 5 };
+
+auto a{ arr.begin() + 3 };       // 正确
+// auto b{ numbers.begin() + 3 }; // 编译错误</code></pre>
+<p>我们可以写一个循环，将链表迭代器递增 3 次。标准库在 <code>&lt;iterator&gt;</code> 中提供了一个函数，能让我们对上面这两种容器使用相同的写法：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;list&gt;
+
+int main()
+{
+    std::list numbers{ 13, 90, 99, 5 };
+    auto it{ numbers.begin() };
+
+    std::cout &lt;&lt; *std::next(it, 3) &lt;&lt; '\n';
+    std::cout &lt;&lt; *it &lt;&lt; '\n';
+
+    std::advance(it, 3);
+    std::cout &lt;&lt; *it &lt;&lt; '\n';
+
+    std::advance(it, -1);
+    std::cout &lt;&lt; *it &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<pre>5
+13
+5
+99</pre>
+<p>前两行输出提醒我们，<code>std::next()</code> 把一个新的迭代器返回给调用者。相比之下，<code>std::advance()</code> 通过引用接受迭代器，直接修改它，不返回任何值。给它一个负数，它就会往回走（前提是该迭代器支持递减，而且有足够的位置可退）。</p>
+<p>试着把程序中的 <code>std::list</code> 改为 <code>std::array</code>，并相应地更换头文件。打印的结果不变，不过，这时 <code>std::advance()</code> 可以直接给迭代器加上 <code>3</code>。</p>
+<p>对于向前移动 3 个位置，这个区别并不大。如果要移动的是 300 万个位置，能否直接加上一个整数就很重要了。标准库根据迭代器的<strong>类别（category）</strong>来选择移动的方法。</p>
+<p class="cpp-section cpp-topline" style="clear: both">迭代器的类别</p>
+<p>把双向链表中指向前一个节点的链接去掉，就得到了一种只能沿一个方向遍历的链表。标准库也提供了这样的容器，名叫 <code>std::forward_list</code>。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;forward_list&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+
+int main()
+{
+    std::forward_list numbers{ 13, 90, 99, 5 };
+    auto first{ numbers.begin() };
+    auto it{ first };
+    std::advance(it, 3);
+
+    std::cout &lt;&lt; *it &lt;&lt; ' ' &lt;&lt; *first &lt;&lt; '\n';
+    // --it; // 编译错误
+
+    return 0;
+}</code></pre>
+<pre>5 13</pre>
+<p>这种迭代器称为<strong>前向迭代器（forward iterator）</strong>。我们可以保存它的副本，移动其中一个，稍后再从另一个所记录的位置重新遍历。正如上面的程序所示，不能递减 <code>it</code> 并不妨碍我们再次访问 <code>13</code>。</p>
+<p><code>std::list</code> 提供的是<strong>双向迭代器（bidirectional iterator）</strong>。它能完成前向迭代器能做的事，还支持 <code>--</code>。上一课中的反向迭代器就需要底层迭代器至少具备这种能力。</p>
+<p><code>std::array</code> 和 <code>std::vector</code> 提供的是<strong>随机访问迭代器（random access iterator）</strong>。除了上述操作外，它还支持加减整数、计算两个迭代器之间的距离以及大小比较，并且这些操作所需的时间不随距离的增加而增加。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">顺带一提……</p>
+<p>C++20 还定义了<strong>连续迭代器（contiguous iterator）</strong>。除了支持随机访问，它还要求相邻元素在内存中连续存储。指向普通数组元素的指针和 <code>std::vector&lt;int&gt;</code> 的迭代器都满足这一要求。<code>std::deque</code> 的迭代器支持随机访问，却不保证所有元素连续存储。</p>
+</div>
+<p>还有些任务只需从头到尾读一遍数据。例如，从键盘读入一系列整数时，复制一个用来读取输入的迭代器可不会顺便把键盘输入也复制一份。这类只要求能逐项读取一次的迭代器称为<strong>输入迭代器（input iterator）</strong>。相应地，<strong>输出迭代器（output iterator）</strong>让我们逐项写出结果，并不要求能把刚写出去的值再读回来。</p>
+<p class="cpp-section cpp-topline" style="clear: both">算法对迭代器的要求</p>
+<p>在参考文档中看到 <code>std::find()</code> 要求输入迭代器时，别误以为我们不能传入双向迭代器。这是最低要求。我们在本课开头已经试过了，链表完全可以使用 <code>std::find()</code>。</p>
+<p><code>std::sort()</code> 则要求随机访问迭代器。如果你试着给它传入两个链表迭代器，编译器可能会抱怨找不到合适的减法运算符。你或许会觉得奇怪，自己明明连一个减号都没写！使用减法的是排序算法。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::list numbers{ 13, 90, 99, 5 };
+// std::sort(numbers.begin(), numbers.end()); // 编译错误
+numbers.sort(); // 使用链表自己的排序函数，结果为 5 13 90 99</code></pre>
+<p class="cpp-section cpp-topline" style="clear: both">从链表的哪一端开始遍历</p>
+<p>有些时候，算法对迭代器的要求已经满足了，但我们选的走法却不大合适。下面两行都能打印非空链表 <code>numbers</code> 中的最后一个元素：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; *std::next(numbers.begin(), std::distance(numbers.begin(), numbers.end()) - 1);
+std::cout &lt;&lt; *std::prev(numbers.end());</code></pre>
+<p>第一行先用 <code>std::distance()</code> 数完链表中的元素，再从开头走到最后一个节点。第二行只需从尾后位置往回走一步。对于数组迭代器，这两种做法所需的时间都不随数组长度增长。换成链表，区别就大了。</p>
+<p>如果只想访问最后一个元素，还可以直接使用 <code>numbers.back()</code>。</p>

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>19.6 — 存储期、对象构造与生命周期 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">19.6 — 存储期、对象构造与生命周期</h1>
+<div class="entry-content" itemprop="articleBody"><p>在 <a href="cpp-tutorial__static-local-variables.html">7.11 — 静态局部变量</a> 中，我们编写了一个名为 <code>incrementAndPrint()</code> 的函数。每次调用这个函数时，它都会将一个整数的值递增，然后打印该值。</p>
+<p>让我们把那个静态局部变量换成一个动态分配的整数，仍然连续调用这个函数三次：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+void incrementAndPrint()
+{
+    int* ptr{ new int{ 1 } };
+    ++(*ptr);
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n';
+    delete ptr;
+}
+
+int main()
+{
+    incrementAndPrint();
+    incrementAndPrint();
+    incrementAndPrint();
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>2
+2
+2</pre>
+<p>每次调用 <code>incrementAndPrint()</code> 时，我们都会创建一个初始值为 <code>1</code> 的整数。将它递增到 <code>2</code> 并打印后，我们就销毁了它。</p>
+<p>假设去掉 <code>delete ptr;</code>，使这个整数在函数返回后仍然存在。第二次调用函数时，程序会打印 <code>3</code> 吗？</p>
+<p>不会。程序仍然打印三个 <code>2</code>，还多了三处内存泄漏。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">指针和它所指向的对象</p>
+<p>请再看一下函数的第一行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* ptr{ new int{ 1 } };</code></pre>
+<p>这里定义了一个名为 <code>ptr</code> 的局部变量。和大多数局部变量一样，<code>ptr</code> 具有自动存储期，每次执行到这个定义时都会创建一个新的指针变量。当函数返回时，这个指针变量就被销毁了。</p>
+<p>初始化器中的 <code>new int{ 1 }</code> 又创建了一个对象。这个整数具有动态存储期。它没有名字，我们通过保存在 <code>ptr</code> 中的地址来访问它。</p>
+<p>如果省略了 <code>delete ptr;</code>，函数返回时，整数还在，但保存它的地址的那个变量已经不存在了。下次进入函数时，我们又执行了一次 <code>new int{ 1 }</code>。我们并没有要求 <code>new</code> 去找上次创建的那个整数。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">提醒</p>
+<p>在表达式 <code>++(*ptr)</code> 中，我们递增的是整数。如果写成 <code>++ptr</code>，递增的就是指针了。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">让指针先离开作用域</p>
+<p>只要另一个指针仍然保存着这个地址，我们就可以在原来的指针被销毁之后继续使用这个整数。例如：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int main()
+{
+    int* ptr{};
+
+    {
+        int* otherPtr{ new int{ 1 } };
+        ptr = otherPtr;
+    } // otherPtr 在此销毁
+
+    ++(*ptr);
+    std::cout &lt;&lt; *ptr &lt;&lt; '\n';
+    delete ptr;
+
+    return 0;
+}</code></pre>
+<p>这段程序能正常工作，并打印 <code>2</code>。注意，赋值语句只拷贝了一个地址。离开内层语句块时，既没有销毁那个整数，也没有把它从一个地方搬到另一个地方。</p>
+<p>执行完 <code>delete ptr;</code> 后，情况正好反过来了。这次留下来的是指针变量 <code>ptr</code>。我们可以给它赋一个新值，但不能再通过它访问刚才的整数了。</p>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">作用域、存储期和生命周期</p>
+<p>当我们说一个标识符的作用域（scope）时，讨论的是在源代码的哪些地方可以使用这个名字。例如，在上面的程序中，即使我们知道 <code>otherPtr</code> 保存的地址，也不能在内层语句块之外使用名字 <code>otherPtr</code>。</p>
+<p>存储期（storage duration）描述的是为对象提供的存储空间能保留多久。而对象的生命周期（lifetime）是程序执行期间这个对象存在的那段时间。对于我们使用的大多数简单局部变量，这两个时间段几乎重合，所以到目前为止，我们很少有必要区分它们。</p>
+<p>静态局部变量是一个有趣的例子。让我们把原来的函数改回去，并加上一条输出语句：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+int getInitialValue()
+{
+    std::cout &lt;&lt; "Initializing\n";
+    return 1;
+}
+
+void incrementAndPrint()
+{
+    static int s_value{ getInitialValue() };
+    std::cout &lt;&lt; ++s_value &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Calling the function\n";
+    incrementAndPrint();
+    incrementAndPrint();
+    incrementAndPrint();
+
+    return 0;
+}</code></pre>
+<p>输出如下：</p>
+<pre>Calling the function
+Initializing
+2
+3
+4</pre>
+<p>我们为 <code>s_value</code> 保留了整个程序运行期间都可用的存储空间。不过，直到第一次执行到它的定义时，才调用 <code>getInitialValue()</code>。以后每次调用 <code>incrementAndPrint()</code> 时，都会跳过这次初始化，使用同一个整数。</p>
+<p>如果你只是想让一个整数记住上次调用结束时的值，用静态局部变量就可以了。为了做到这一点而去动态分配一个整数，实在有些麻烦。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">顺带一提……</p>
+<p>除了自动、静态和动态存储期，C++ 还支持线程存储期（thread storage duration）。用 <code>thread_local</code> 声明的变量在每个线程中都有各自的一份，所用的存储空间会保留到相应线程结束。我们暂时用不到它。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">指针的存储位置</p>
+<p>在本课第一个程序的常见实现中，局部指针变量可以存放在栈上，而动态分配的整数通常存放在堆上。编译器也可能干脆把地址放在寄存器中。仅仅知道一个变量的类型是 <code>int*</code>，不足以回答这个问题。</p>
+<p>我们会在 <a href="cpp-tutorial__the-stack-and-the-heap.html">20.2 — 栈与堆</a> 中进一步讨论这两个内存区域。</p>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">测验时间：指针与对象的生命周期</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>试着只给本课第一个程序中的指针加上 <code>static</code>，保留原来的 <code>delete</code> 语句。下面是修改后的函数。请不要运行它。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void incrementAndPrint()
+{
+    static int* s_ptr{ new int{ 1 } };
+    ++(*s_ptr);
+    std::cout &lt;&lt; *s_ptr &lt;&lt; '\n';
+    delete s_ptr;
+}</code></pre>
+<p>第二次调用该函数时，哪一行首先出了问题？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>是 <code>++(*s_ptr);</code>。第一次调用结束前，<code>delete</code> 已经销毁了那个整数。第二次调用时，静态局部变量的初始化被跳过了，所以没有创建新的整数。我们试图通过悬垂指针递增一个已经不存在的整数，这会导致未定义行为。</p>
+<p>如果你打算把 <code>s_ptr</code> 在删除后设为 <code>nullptr</code>，请注意，这只会使第二次调用变成解引用空指针。我们真正想要保留下来的是整数！</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>有人提出，再把第一个例子中的 <code>delete</code> 去掉就可以了。这样确实能连续打印 <code>2</code>、<code>3</code>、<code>4</code>。不用指针也能做到这一点吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void incrementAndPrint()
+{
+    static int s_value{ 1 };
+    std::cout &lt;&lt; ++s_value &lt;&lt; '\n';
+}</code></pre>
+<p>这正是第 7.11 课中的做法。我们希望同一个整数能一直用到程序结束。直接让整数具有静态存储期，就不需要再考虑由谁调用 <code>delete</code> 了。</p>
+</div>
+</div>
+<p class="cpp-section cpp-topline" id="construction" style="clear: both">分配存储空间与构造对象</p>
+<p>刚才我们靠打印整数的值来判断它是不是上一次调用留下的那个整数。如果能让对象自己在生命周期开始和结束时打个招呼，事情是不是就简单多了？</p>
+<p>在 <a href="cpp-tutorial__destructors.html">19.3 — 析构函数</a> 中，我们编写了一个名为 <code>Simple</code> 的类。它最有用的功能大概就是告诉我们它什么时候被创建，又在什么时候被销毁了。</p>
+<p>这正是本课所需要的。下面是这个类的一个稍加简化的版本：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+
+class Simple
+{
+private:
+    int m_id{};
+
+public:
+    Simple(int id)
+        : m_id{ id }
+    {
+        std::cout &lt;&lt; "Constructing Simple " &lt;&lt; m_id &lt;&lt; '\n';
+    }
+
+    ~Simple()
+    {
+        std::cout &lt;&lt; "Destructing Simple " &lt;&lt; m_id &lt;&lt; '\n';
+    }
+};
+
+int main()
+{
+    Simple* ptr{};
+    std::cout &lt;&lt; "Before new\n";
+    ptr = new Simple{ 1 };
+    std::cout &lt;&lt; "Before delete\n";
+    delete ptr;
+    std::cout &lt;&lt; "Done\n";
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Before new
+Constructing Simple 1
+Before delete
+Destructing Simple 1
+Done</pre>
+<p>第一行输出是 <code>Before new</code>。虽然在此之前我们已经定义了 <code>ptr</code>，但到这时为止，还没有构造任何 <code>Simple</code> 对象。定义一个可以指向 <code>Simple</code> 的指针，并不需要先有一个 <code>Simple</code> 对象。</p>
+<p class="cpp-section cpp-topline" id="construction-sec-0" style="clear: both">new 表达式与对象的初始化</p>
+<p>再看一下构造函数的成员初始化列表。为了用 <code>id</code> 初始化 <code>m_id</code>，首先得有存放 <code>m_id</code> 的地方。</p>
+<p>在上面的例子中，表达式 <code>new Simple{ 1 }</code> 先取得一块足够大、适合存放一个 <code>Simple</code> 对象的存储空间，随后在这块空间中用实参 <code>1</code> 构造一个 <code>Simple</code> 对象。直到构造完成后，返回的地址才被赋给 <code>ptr</code>。</p>
+<p><code>delete ptr;</code> 以相反的次序完成这两项工作。先调用析构函数，然后释放存储空间。这就是为什么析构函数仍然能打印出 <code>m_id</code> 的值。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">术语说明（Nomenclature）</p>
+<p>你有时会看到一个名为 <code>operator new</code> 的函数。这个函数负责分配存储空间。我们刚才编写的整个 <code>new Simple{ 1 }</code> 称为 new 表达式（new expression），它还负责初始化对象。通常我们只需要编写后者。</p>
+</div>
+<p class="cpp-section cpp-topline" id="construction-sec-1" style="clear: both">数组元素的构造与析构顺序</p>
+<p>保留上面的类定义，用下面的版本替换 <code>main()</code>。在运行程序之前，试着写出三个对象的构造和析构顺序。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    Simple* array{ new Simple[3]{ { 1 }, { 2 }, { 3 } } };
+    std::cout &lt;&lt; "Before delete[]\n";
+    delete[] array;
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Constructing Simple 1
+Constructing Simple 2
+Constructing Simple 3
+Before delete[]
+Destructing Simple 3
+Destructing Simple 2
+Destructing Simple 1</pre>
+<p>最后构造的对象反倒是最先被销毁的。数组元素按照下标递增的顺序进行初始化，并按相反的顺序销毁。尽管只写了一条 <code>delete[]</code> 语句，三个元素的析构函数都被调用了。</p>
+<p>不妨把初始化器中的三个编号改成 <code>7</code>、<code>2</code> 和 <code>5</code>，然后再运行一次程序。最先被销毁的仍是 <code>array[2]</code>，只是这一次，它会告诉我们它的编号是 <code>5</code>。编号的大小和销毁的顺序毫无关系。</p>
+<p>你可能觉得这里的大括号有些多。外层的初始化器用来初始化指针 <code>array</code>。紧跟在 <code>[3]</code> 后面的那对大括号包含整个数组的初始化器列表。最里面的三对大括号各为一个元素提供构造函数实参。</p>
+<p>只把数组长度从 <code>3</code> 改成 <code>4</code>，保留原来的初始化器，程序就无法通过编译了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 编译错误：如何初始化第四个 Simple？
+Simple* array{ new Simple[4]{ { 1 }, { 2 }, { 3 } } };</code></pre>
+<p>我们没有为第四个元素提供显式初始化器，因此编译器会尝试用空的初始化器列表初始化它。但 <code>Simple</code> 的构造函数需要一个实参，而且我们没有提供默认构造函数。</p>
+<p>同样的事情发生在 <code>int</code> 数组上时，你可能从来没有留意过它：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* array{ new int[4]{ 1, 2, 3 } };
+std::cout &lt;&lt; array[3] &lt;&lt; '\n'; // 打印 0
+delete[] array;</code></pre>
+<p class="cpp-section cpp-topline" id="construction-sec-2" style="clear: both">长度为 1 的数组</p>
+<p>下面两行声明都只构造了一个 <code>Simple</code> 对象。返回的指针类型也完全相同。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Simple* first{ new Simple{ 1 } };
+Simple* second{ new Simple[1]{ { 2 } } };
+
+delete first;
+delete[] second;</code></pre>
+<p>虽然 <code>first</code> 和 <code>second</code> 的类型相同，决定使用哪一种形式的 <code>delete</code> 的却是创建对象时所用的表达式。即使数组只有一个元素，或者元素的类型只是 <code>int</code>，将 <code>new[]</code> 和 <code>delete</code> 配对使用也会导致未定义行为。</p>
+<p class="cpp-section cpp-topline" id="construction-sec-3" style="clear: both">C 语言中的 malloc() 和 free()</p>
+<p>如果你以前使用过 C 语言，你可能会想，为什么我们一直没有用 <code>malloc()</code> 来分配内存。让我们试一试。在上面定义 <code>Simple</code> 的程序中包含头文件 <code>&lt;cstdlib&gt;</code>，并将 <code>main()</code> 替换为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int main()
+{
+    void* storage{ std::malloc(sizeof(Simple)) };
+    if (!storage)
+        return 1;
+
+    std::cout &lt;&lt; "Got some storage\n";
+    std::free(storage);
+
+    return 0;
+}</code></pre>
+<p>假定分配成功，这一次全部的输出只有：</p>
+<pre>Got some storage</pre>
+<p><code>std::malloc()</code> 接受的只是一个字节数。两个不同的类完全可能具有相同的大小，仅凭这个值无法确定应该调用哪个构造函数。实际上，<code>std::malloc()</code> 不会调用构造函数，<code>std::free()</code> 也不会调用析构函数。</p>
+<p>把上面的 <code>void*</code> 转换为 <code>Simple*</code> 也无济于事。改变指针的类型并不会替我们构造一个 <code>Simple</code> 对象。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>使用 <code>std::free()</code> 释放由 <code>std::malloc()</code> 分配的内存。不要将这两个函数和 <code>new</code>、<code>delete</code> 混用。</p>
+</div>
+<p class="cpp-section cpp-topline" id="construction-sec-4" style="clear: both">对象数组与指针数组</p>
+<p>最后，比较一下下面的代码和本课中动态分配 <code>Simple</code> 数组的例子。把这几行放进 <code>main()</code> 中，留意程序执行到 <code>delete[]</code> 时的输出：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Simple first{ 1 };
+Simple second{ 2 };
+Simple** array{ new Simple*[2]{ &amp;first, &amp;second } };
+delete[] array;</code></pre>
+<p>如果只看程序的完整输出，很容易误以为 <code>delete[] array;</code> 销毁了两个 <code>Simple</code> 对象。试着紧跟在这条语句后面加上一行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; "Array deleted\n";</code></pre>
+<pre>Constructing Simple 1
+Constructing Simple 2
+Array deleted
+Destructing Simple 2
+Destructing Simple 1</pre>
+<p><code>Array deleted</code> 出现在两条析构消息之前。这里动态分配的是两个指针组成的数组，删除它只会销毁这两个指针。<code>first</code> 和 <code>second</code> 是局部对象，直到离开所在的语句块时才按相反的顺序销毁。</p>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-19-ownership.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">19.7</span>内存所有权与常见错误排查</div>
+</div></div></a><a class="nav-link" href="cpp-tutorial__void-pointers.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">19.5</span>void 指针</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

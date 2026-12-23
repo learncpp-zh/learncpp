@@ -1,0 +1,213 @@
+<p>在<a href="supplement-29-13.html">上一课</a>中，我们计算了两个正方形的面积。现在假设我们有一万个正方形。你会为每个正方形创建一个线程吗？</p>
+<p>希望不会！事实上，要是工作仅仅是将两个整数相乘，我们很可能连第二个线程都不需要。用一个普通的循环就能很快地完成这项工作。</p>
+<p>把问题稍微改一改。假设这一万个正方形来自一万张图片，我们得先在每张图片中找出正方形，才能测量它的边长。有的图片很容易辨认，有的则得费一番工夫。这时，让几个线程一起处理这些图片就有些吸引力了。</p>
+<p>我们可以把前一半图片分给一个线程，后一半分给另一个线程。不过，要是那些难以辨认的图片恰好全都在前一半呢？第二个线程处理完自己的图片后就可以回家了，而第一个线程却还有一大堆工作要做。</p>
+<p class="cpp-section cpp-topline" style="clear: both">让做完工作的人来领取下一份工作</p>
+<p>还记得 <a href="supplement-29-8.html">29.8 — 条件变量与生产者消费者模型</a> 中的阻塞队列吗？当时，我们让几个消费者从同一个队列取出元素。先处理完手头工作的消费者可以先回来取下一个元素。我们甚至不需要事先决定每个消费者应该处理多少个元素。</p>
+<p>如果放进队列的是一项项有待执行的任务，而消费者是一些专门负责执行任务的线程，我们就有了一个简单的<strong>线程池（thread pool）</strong>。</p>
+<pre>                 提交任务
+                    ↓
+          [ 任务 5 ][ 任务 4 ][ 任务 3 ]
+                    ↓ 取出下一项任务
+          工作线程 A          工作线程 B
+         正在执行任务 1      正在执行任务 2</pre>
+<p>假设 B 先做完。它会取走任务 3。如果它又比 A 先做完，它还可以取走任务 4。尽管队列按先进先出的顺序交出任务，任务的完成顺序却不一定相同。实际上，一个线程取出任务后就可能被暂停，因此连开始执行的顺序也不一定相同。</p>
+<p>创建线程时，系统需要准备栈和调度所需的数据等资源，线程退出后还要回收资源。让一批工作线程反复执行任务，就不必为每项工作重复支付这些开销了。另一方面，把工作放进队列和从中取出也有代价。我们仍然不打算为每次乘法都提交一个任务！</p>
+<p class="cpp-section cpp-topline" style="clear: both">队列的元素应该是什么类型？</p>
+<p>为了省去编写图像识别程序的麻烦，下面仍用几个小整数来演示。回顾上一课的最后一个例子，去掉实参后，工作线程只需调用一次 <code>task()</code>。让我们先把两项这样的工作写下来：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::packaged_task&lt;int()&gt; first{ [] { return 6 * 6; } };
+std::packaged_task&lt;bool()&gt; second{ [] { return 6 &gt; 3; } };</code></pre>
+<p>现在遇到了一个小麻烦。如果将队列的元素类型定为 <code>std::packaged_task&lt;int()&gt;</code>，我们应该把 <code>second</code> 放在哪里呢？为每一种可能的返回类型都准备一个队列似乎不是什么好主意。</p>
+<p>等等。谁需要知道函数的返回类型？提交任务的人需要知道，因为他希望得到一个类型合适的 <code>future</code>。工作线程却根本不需要它。事实上，无论上面哪个任务，表达式 <code>task()</code> 的类型都是 <code>void</code>。结果已经存到别处去了。</p>
+<p>我们可以利用这一点，再给任务套一层统一的包装。下面的程序没有使用任何工作线程，因此我们可以清楚地看到每一步发生了什么：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+int main()
+{
+    std::packaged_task&lt;int()&gt; calculate{ [] { return 6 * 6; } };
+    auto result{ calculate.get_future() };
+
+    std::packaged_task&lt;void()&gt; job{ std::move(calculate) };
+    job(); // 调用刚才移入的 calculate，后者把 36 放进自己的共享状态
+
+    std::cout &lt;&lt; result.get() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>36</pre>
+<p>外层的 <code>job</code> 也有自己的共享状态，但我们不需要向它索取 <code>future</code>。改用返回 <code>bool</code> 的函数，内层任务和结果的类型会改变，外层的类型仍然是 <code>std::packaged_task&lt;void()&gt;</code>。于是我们可以把这两项工作放进同一个队列了。</p>
+<p>为什么不直接用 <code>std::function&lt;void()&gt;</code> 呢？在这里使用的 C++17 中，<code>std::function</code> 要求它保存的目标可以复制，而 <code>std::packaged_task</code> 只能移动。第二层包装要多付出一份共享状态的代价，但写起来很简单。C++23 提供了另一个合适的选择 <code>std::move_only_function&lt;void()&gt;</code>。</p>
+<p class="cpp-section cpp-topline" style="clear: both">工作线程的全部工作</p>
+<p>取走下一项任务，执行它，然后再取一项。写成代码就是：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">while (auto job{ m_jobs.pop() })
+    (*job)();</code></pre>
+<p>这似乎短得有点儿可疑。队列为空的时候，线程不需要等待吗？需要。不过，<code>pop()</code> 已经替我们等了。它返回一个 <code>std::optional</code>，所以我们先用 <code>*job</code> 取得里面的任务，再用后面那对圆括号调用它。</p>
+<p>请注意这两行之间发生的一件重要的事：<code>pop()</code> 返回时已经释放了队列的互斥锁。因此，即使 A 取出的任务要执行十分钟，B 也可以立刻去取下一项任务。如果在持有队列的锁时调用任务，猜猜看，这十分钟里其他线程能取走多少任务？</p>
+<p>只有在队列已经关闭并且再也没有任务可取时，<code>pop()</code> 才会返回 <code>std::nullopt</code>。此时循环自然结束，线程也就完成了它的工作。</p>
+<p class="cpp-section cpp-topline" style="clear: both">提交任务并取得相应的 future</p>
+<p>我们希望调用者能够像下面这样提交一个无参可调用对象：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int side{ 6 };
+auto result{ pool.submit([side] { return side * side; }) };</code></pre>
+<p>不同 Lambda 表达式的类型不同，所以我们将 <code>submit()</code> 写成一个函数模板，让编译器推导形参类型 <code>F</code>。接下来还需要知道调用它会得到什么类型。<code>&lt;type_traits&gt;</code> 中的 <code>std::invoke_result_t</code>（C++17）可以帮上忙：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using Result = std::invoke_result_t&lt;F&amp;&gt;;
+std::packaged_task&lt;Result()&gt; task{ std::move(func) };
+auto result{ task.get_future() };</code></pre>
+<p>这里的 <code>F&amp;</code> 表示我们要像调用一个左值那样调用保存的函数对象。后面没有列出任何实参类型，因为我们约定任务不需要实参。上例中 <code>Result</code> 是 <code>int</code>。如果函数只打印一条消息，<code>Result</code> 就是 <code>void</code>，调用者得到的则是 <code>std::future&lt;void&gt;</code>，无须专门为它写另一个重载。</p>
+<p>我们按值接收 <code>func</code>。可以复制的左值会被复制进来；只有移动构造函数的对象则要作为右值传入。任务所需的数据可以像上面的 <code>side</code> 那样按值捕获（参见 <a href="cpp-tutorial__lambda-captures.html">20.7 — Lambda 捕获</a>）。</p>
+<p class="cpp-section cpp-topline" style="clear: both">怎样让线程池停下来？</p>
+<p>假设所有任务都已经执行完毕。现在调用每个工作线程的 <code>join()</code> 就可以了吧？</p>
+<p>不行。此时工作线程很可能都在 <code>pop()</code> 中等待下一项任务。它们可不知道我们已经提交了最后一项任务。我们必须<em>先</em>关闭队列，<em>再</em>等待线程结束。这样，已经接收的任务会被做完，等待空位的提交者也会醒来，发现队列已经关闭。</p>
+<p>还有一种容易遗漏的情形。假设我们要求创建四个线程，创建第三个时却抛出了异常。由于 <code>ThreadPool</code> 没有构造完成，它的析构函数不会执行。不过，保存前两个线程的 <code>vector</code> 会被销毁。还记得<a href="supplement-29-3.html">第 29.3 课</a>中销毁一个仍然可连接的 <code>std::thread</code> 会发生什么吗？</p>
+<p>为了避免调用 <code>std::terminate()</code>，我们会在构造函数体内捕获异常，关闭队列并回收已创建的线程，然后重新抛出原来的异常。预留空间的操作放在创建第一个线程之前。如果连预留空间都失败了，就没有线程需要回收。</p>
+<p class="cpp-section cpp-topline" style="clear: both">一个完整的基础线程池（C++17）</p>
+<p>将 <a href="supplement-29-8.html">29.8</a> 最后一个完整程序中从第一个 <code>#include</code> 到 <code>BlockingQueue</code> 类定义末尾的部分复制到 <code>BlockingQueue.h</code> 中，并加上头文件保护符。不要复制示例的 <code>main()</code>。把下面的代码保存为同一目录下的 <code>ThreadPool.h</code>。后面的综合练习还会用到它。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#ifndef THREADPOOL_H
+#define THREADPOOL_H
+
+#include "BlockingQueue.h"
+#include &lt;cstddef&gt;
+#include &lt;future&gt;
+#include &lt;stdexcept&gt;
+#include &lt;thread&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+class ThreadPool
+{
+    using Job = std::packaged_task&lt;void()&gt;;
+    BlockingQueue&lt;Job&gt; m_jobs;
+    std::vector&lt;std::thread&gt; m_workers{};
+
+public:
+    ThreadPool(std::size_t workers, std::size_t capacity)
+        : m_jobs{ capacity }
+    {
+        if (workers == 0)
+            throw std::invalid_argument{ "No workers" };
+
+        m_workers.reserve(workers);
+        try
+        {
+            for (std::size_t i{ 0 }; i &lt; workers; ++i)
+            {
+                m_workers.emplace_back([this] {
+                    while (auto job{ m_jobs.pop() })
+                        (*job)();
+                });
+            }
+        }
+        catch (...)
+        {
+            shutdown(); // 回收已经创建的线程
+            throw;
+        }
+    }
+
+    ThreadPool(const ThreadPool&amp;) = delete;
+    ThreadPool&amp; operator=(const ThreadPool&amp;) = delete;
+
+    template&lt;typename F&gt;
+    auto submit(F func)
+    {
+        using Result = std::invoke_result_t&lt;F&amp;&gt;;
+        std::packaged_task&lt;Result()&gt; task{ std::move(func) };
+        auto result{ task.get_future() };
+
+        if (!m_jobs.push(Job{ std::move(task) }))
+            throw std::runtime_error{ "Thread pool closed" };
+
+        return result;
+    }
+
+    void shutdown()
+    {
+        m_jobs.close();
+        for (auto&amp; worker : m_workers)
+        {
+            if (worker.joinable())
+                worker.join();
+        }
+    }
+
+    ~ThreadPool()
+    {
+        shutdown();
+    }
+};
+
+#endif</code></pre>
+<p>这里有两种不同的限制。<code>workers</code> 指定最多有多少个工作线程能同时处理任务，<code>capacity</code> 指定最多有多少项任务能在队列中<em>等待</em>。两者都必须大于零。已经取出来执行的任务不占队列的位置。如果队列满了，<code>submit()</code> 本身就可能阻塞，而不是立即返回一个 <code>future</code>。</p>
+<p>允许多个外部线程调用 <code>submit()</code>。由池外的同一个所有者负责调用 <code>shutdown()</code>，不要并发调用它。显式关闭后，析构函数会再次调用 <code>shutdown()</code>，不过再次关闭队列没有副作用，已经回收的线程也不再可连接。</p>
+<p>如果关闭和提交恰好同时发生，以队列内受锁保护的操作为准。已入队的任务会被处理，未能入队的提交会抛出异常。即使提交失败，实参也可能已经被移动了。关闭不等于销毁：销毁线程池前，仍须确保其他提交者已经停止访问它。</p>
+<p class="cpp-section cpp-topline" style="clear: both">试用我们的线程池</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include "ThreadPool.h"
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int main()
+{
+    ThreadPool pool{ 2, 4 };
+    auto first{ pool.submit([] { return 6 * 6; }) };
+    auto second{ pool.submit([] { return 6 &gt; 3; }) };
+    auto third{ pool.submit([] { throw std::invalid_argument{ "Bad image" }; }) };
+    auto last{ pool.submit([] { return 3 * 3; }) };
+
+    pool.shutdown(); // 等待已经接收的任务完成
+
+    std::cout &lt;&lt; first.get() &lt;&lt; ' ' &lt;&lt; std::boolalpha &lt;&lt; second.get() &lt;&lt; '\n';
+    try
+    {
+        third.get();
+    }
+    catch (const std::invalid_argument&amp; e)
+    {
+        std::cout &lt;&lt; e.what() &lt;&lt; '\n';
+    }
+    std::cout &lt;&lt; last.get() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>36 true
+Bad image
+9</pre>
+<p>我们怎么敢肯定输出的顺序呢？请再看一遍程序。没有一个工作线程调用了 <code>std::cout</code>！所有输出都来自主线程。第三项任务的异常被内层 <code>packaged_task</code> 存了起来，工作线程仍能继续领取任务。主线程通过 <code>third.get()</code> 观察到了这个异常。</p>
+<p>删掉 <code>pool.shutdown();</code>，程序仍会打印同样的内容。这次主线程会在需要时分别等待各个结果，最后由析构函数回收工作线程。反过来，即使我们一个结果也不取，正常析构时仍会排空队列，不过任务中抛出的异常就可能没人注意到了。</p>
+<p class="cpp-section cpp-topline" style="clear: both">几个工作线程才合适？</p>
+<p>对于需要大量计算的任务，可以从 <code>std::thread::hardware_concurrency()</code> 给出的提示值开始尝试（返回 <code>0</code> 时要另选一个正数）。如果大部分时间都在等待文件读取，增加一些工作线程或许能提高吞吐量。也可能所有线程都在争用同一个慢速设备。用有代表性的输入测量一下，比猜测要可靠得多。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>如果执行一项任务所花的时间还不及提交它所花的时间，试着让一项任务处理一批数据。例如，把一万个整数分成若干段，让每项任务计算一段的平方和，而不是提交一万个乘法任务。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">没有互相抢锁也能死锁吗？</p>
+<p>考虑一个只有一个工作线程的池。正在执行的任务 A 向同一个池提交了任务 B，然后调用 B 的 <code>future</code> 的 <code>get()</code>。谁来执行 B 呢？唯一的工作线程正在等待 B 完成。把池扩大到四个线程也不是可靠的解决办法，四项任务可以同时犯这个错误。</p>
+<p>还有一种更隐蔽的情形。假设队列容量也是 1。工作线程取出 A 后，主线程恰好把 C 放进了空出来的位置。现在 A 尝试提交 B。由于队列已满，A 连 <code>submit()</code> 都无法返回。要腾出位置，得先有人取走 C；而唯一能取走 C 的线程恰好正在等这个位置。如果外部没有人关闭队列，这个等待就无法结束。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>在这个简单的线程池中，由池外的代码安排后续任务。不要在工作线程中向同一个池嵌套提交任务、等待同池中尚未执行的任务，或关闭、销毁自己的线程池。最后一种做法会使工作线程试图等待自己结束。关闭队列也无法强制一个永不返回的任务结束。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>一个有 2 个工作线程、队列容量为 4 的池中，若没有任何任务完成，主线程最多能成功提交多少项任务？第 5 次提交一定不会阻塞吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>最多 6 项：2 项已被取走，4 项仍在队列中。第 5 次提交也可能阻塞。例如主线程已经放入了 4 项任务，而两个工作线程还没来得及取走任何一项。只要一个线程取走一项，就有空位了，并不需要等它做完。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>假设一项任务需要把两个正方形的面积相加。不要在工作线程中等待同一个池里的任务。请让两个面积都有机会并行计算，再把它们的和打印出来。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>由主线程分别提交两项工作，再由主线程相加即可：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">ThreadPool pool{ 2, 2 };
+auto a{ pool.submit([] { return 6 * 6; }) };
+auto b{ pool.submit([] { return 3 * 3; }) };
+std::cout &lt;&lt; a.get() + b.get() &lt;&lt; '\n'; // 打印 45</code></pre>
+<p>就算把工作线程的数量减少到 1，程序依旧能完成计算。这时两个面积会依次算出，等待结果的主线程并没有占用那个唯一的工作线程。</p>
+</div>
+</div>

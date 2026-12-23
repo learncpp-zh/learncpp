@@ -1,0 +1,147 @@
+<p>假设我们想保留一份原始成绩单，以便在调整分数之后，看看哪些学生原本不及格，现在及格了。如果成绩存放在一个 <code>std::vector</code> 中，复制它没什么困难：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::vector scores{ 75, 52, 91, 59, 60 };
+auto adjusted{ scores }; // adjusted 是 scores 的一个副本</code></pre>
+<p>如果原始成绩存放在 <code>std::array</code> 中，上面的 <code>auto</code> 就会推导出另一个 <code>std::array</code>。这一次，我们希望将结果存放在可以继续添加成绩的 <code>std::vector</code> 中。</p>
+<p class="cpp-section cpp-topline" style="clear: both">使用 std::copy 复制元素</p>
+<p>下面的程序使用定义在 <code>&lt;algorithm&gt;</code> 中的 <code>std::copy</code>，将一个数组中的元素复制到另一个数组中：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    constexpr std::array scores{ 75, 52, 91, 59, 60 };
+    std::vector&lt;int&gt; adjusted(scores.size()); // 创建 5 个元素
+
+    std::copy(scores.begin(), scores.end(), adjusted.begin());
+
+    for (int score : adjusted)
+        std::cout &lt;&lt; score &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<pre>75 52 91 59 60</pre>
+<p>前两个实参应该很眼熟了。它们告诉 <code>std::copy</code> 要复制哪些元素。第三个实参告诉它把第一个值写到哪里。写完以后，<code>std::copy</code> 递增这个迭代器，再写入第二个值，依此类推。</p>
+<p>有意思的是，我们告诉了 <code>std::copy</code> 在哪里停止读取，却没告诉它在哪里停止写入。假如 <code>adjusted</code> 只有 4 个元素，它会在复制了 4 个分数后停下来吗？</p>
+<p>不会。它仍会试图写入第 5 个分数，导致未定义行为。</p>
+<div class="cpp-note cpp-lightgraybackground">
+<p class="cpp-note-title cpp-bottomline">提醒</p>
+<p>这里用的是圆括号。<code>std::vector&lt;int&gt; adjusted(5)</code> 创建 5 个值为 0 的元素，而 <code>std::vector&lt;int&gt; adjusted{ 5 }</code> 只创建一个值为 5 的元素。</p>
+</div>
+<p>有时，程序员记得为副本预留足够的空间，却仍然犯了同样的错误：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector&lt;int&gt; adjusted{};
+adjusted.reserve(scores.size());
+std::copy(scores.begin(), scores.end(), adjusted.begin()); // 错误：没有元素可供赋值</code></pre>
+<p>回想一下第 <a href="cpp-tutorial__stdvector-resizing-and-capacity.html">16.10 课（std::vector 的大小调整与容量）</a>。调用 <code>reserve()</code> 之后，<code>adjusted</code> 的容量至少为 5，但长度仍然是 0。换句话说，<code>adjusted.begin()</code> 仍等于 <code>adjusted.end()</code>。这一次，连第一个分数都没地方写！将这里的 <code>reserve()</code> 改为 <code>resize()</code> 就可以了。</p>
+<p class="cpp-section cpp-topline" style="clear: both">用 std::back_inserter 追加元素</p>
+<p>老师想单独看一下没及格的分数。我们可以使用 <code>std::copy_if</code>，它只复制那些使谓词返回 <code>true</code> 的元素。</p>
+<p>我们还不知道有多少个分数要复制。可以用 <code>std::count_if</code> 先数一遍，不过，这样就得把所有分数检查两次。假如不用算法，我们大概会这样写：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector&lt;int&gt; failed{};
+for (int score : scores)
+{
+    if (score &lt; 60)
+        failed.push_back(score);
+}</code></pre>
+<p>每找到一个不及格的分数就追加一个元素。请注意，这个循环从来没有用过下标。它只需要一种把值写到容器末尾的办法。</p>
+<p>在 <a href="supplement-18-7.html">18.7 — 迭代器能做什么？</a> 中，我们提过，输出迭代器不一定允许我们读回刚刚写入的值。下面就是一个例子。<code>&lt;iterator&gt;</code> 中的 <code>std::back_inserter</code> 返回一个输出迭代器。通过这个迭代器赋值时，它会替我们调用容器的 <code>push_back()</code>。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;vector&gt;
+
+bool didFail(int score)
+{
+    return score &lt; 60;
+}
+
+int main()
+{
+    constexpr std::array scores{ 75, 52, 91, 59, 60 };
+    std::vector&lt;int&gt; failed{};
+
+    std::copy_if(scores.begin(), scores.end(), std::back_inserter(failed), didFail);
+
+    for (int score : failed)
+        std::cout &lt;&lt; score &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>程序打印：</p>
+<pre>52 59</pre>
+<p>请注意，我们把 <code>failed</code> 本身传给了 <code>std::back_inserter</code>，而不是 <code>failed.end()</code>。毕竟，它需要知道该对哪个容器调用 <code>push_back()</code>。如果所有人都及格了，就不会有任何东西写入这个迭代器，<code>failed</code> 将保持为空。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">小贴士（Tip）</p>
+<p>此时可以事先调用 <code>failed.reserve(scores.size())</code> 来避免追加元素时重新分配内存。倒是别调用 <code>resize()</code>，否则那两个分数会跟在 5 个已经存在的 0 后面。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">std::copy_if 的返回值</p>
+<p><code>std::array</code> 没有 <code>push_back()</code> 成员函数。假设我们已经有一个能容纳全班成绩的固定长度数组，可以直接从它的开头写起。不过，打印时得知道该在哪里停下来。</p>
+<p>让我们先用 <code>std::fill()</code> 把目标区间中的每个元素都设为 <code>-1</code>，这样就很容易看出哪些位置被改写了。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+bool didFail(int score)
+{
+    return score &lt; 60;
+}
+
+int main()
+{
+    constexpr std::array scores{ 75, 52, 91, 59, 60 };
+    std::array&lt;int, scores.size()&gt; failed{};
+    std::fill(failed.begin(), failed.end(), -1);
+
+    auto end{ std::copy_if(scores.begin(), scores.end(), failed.begin(), didFail) };
+    for (int score : failed)
+        std::cout &lt;&lt; score &lt;&lt; ' ';
+    std::cout &lt;&lt; "\nCopied: " &lt;&lt; end - failed.begin() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<pre>52 59 -1 -1 -1
+Copied: 2</pre>
+<p><code>std::copy_if()</code> 返回的是下一次写入的位置。这里它恰好指向第一个 <code>-1</code>。不过，算法根本不知道我们选了 <code>-1</code>。即使把初值也换成 <code>52</code>，最后一行仍会打印 <code>Copied: 2</code>。如果只想打印复制过来的分数，遍历 <code>[failed.begin(), end)</code> 即可。</p>
+<p class="cpp-section cpp-topline" style="clear: both">用 std::transform 转换元素</p>
+<p>试卷上有一道值 2 分的题目印错了。老师决定给每个人加 2 分。不过，得了 99 分的学生只能加 1 分，而得了 100 分的学生恐怕要失望了。</p>
+<p>我们可以先复制所有分数，再遍历副本并修改其中的每个分数。或者，我们可以使用 <code>std::transform</code>，让它对每个分数调用一次函数，并把函数的返回值写入目标容器：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+#include &lt;vector&gt;
+
+int adjustScore(int score)
+{
+    return std::min(score + 2, 100);
+}
+
+int main()
+{
+    constexpr std::array scores{ 75, 52, 91, 59, 60, 99, 100 };
+    std::vector&lt;int&gt; adjusted{};
+
+    std::transform(scores.begin(), scores.end(), std::back_inserter(adjusted), adjustScore);
+
+    for (std::size_t i{ 0 }; i &lt; scores.size(); ++i)
+        std::cout &lt;&lt; scores[i] &lt;&lt; " -&gt; " &lt;&lt; adjusted[i] &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<pre>75 -&gt; 77
+52 -&gt; 54
+91 -&gt; 93
+59 -&gt; 61
+60 -&gt; 62
+99 -&gt; 100
+100 -&gt; 100</pre>
+<p>现在请看第四行。原来不及格的两个分数中，只有 <code>59</code> 调整后达到了及格线。我们可以同时查看这两列，正是因为保留了原来的数组。</p>
+<p>请比较一下最后两个程序。<code>didFail</code> 的返回值决定是否写入原来的分数，而 <code>adjustScore</code> 的返回值本身就是要写入的新分数。即使函数形参完全相同，算法使用返回值的方式也大不相同。</p>
+<p class="cpp-section cpp-topline" style="clear: both">就地转换</p>
+<p>如果不再需要原来的成绩，试着把 <code>std::back_inserter(adjusted)</code> 换成 <code>scores.begin()</code>。第一次编译时你可能会遇到错误。别忘了，原例中的 <code>scores</code> 是 <code>constexpr</code> 数组，不能给它的元素赋值。去掉 <code>constexpr</code> 后，我们就可以这样做：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::array scores{ 75, 52, 91, 59, 60, 99, 100 };
+std::transform(scores.begin(), scores.end(), scores.begin(), adjustScore);</code></pre>
+<p><code>std::transform</code> 允许把每个结果写回对应的输入元素。这和一边遍历一个 <code>std::vector</code> 一边往它的末尾追加元素不同。我们既没有改变数组的长度，也没有使指向数组元素的迭代器失效。</p>
+<p>这种写法还有一个好处：要把分数逐个加以调整，我们不必再分配一个数组，也不必自己编写循环。</p>

@@ -1,0 +1,198 @@
+<p>在 <a href="supplement-29-8.html">29.8 — 条件变量与生产者消费者模型</a> 中，我们用队列里的元素个数来判断还能否往里面放东西。假设我们只关心还剩几个空位，甚至不需要队列呢？</p>
+<p>例如，售票处现在有两台打印机，四名售票员都可以打印车票。用一个普通互斥锁把整个打印过程保护起来很容易。不过，猜猜看，第二台打印机每天能打印多少张车票？</p>
+<p>一张也不用打印！如果所有售票员都要先拿到同一把锁，并且一直持有它直到打印完毕，那么任何时候都至多有一人在打印。</p>
+<p>我们可以像上一课那样，使用一个整数、一个互斥锁和一个条件变量来记录还剩几台空闲的打印机。实际上，C++20 已经为我们提供了一个专门做这件事的工具。本课中的所有示例都需要 C++20。</p>
+<p class="cpp-section cpp-topline" style="clear: both">计数信号量</p>
+<p><strong>信号量（semaphore）</strong>维护着一个非负的计数值。我们可以把它想象成一叠许可证。要做某件事，先取走一张许可证。没有许可证时，就需要等别人放回一张。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;semaphore&gt;
+
+std::counting_semaphore&lt;2&gt; printers{ 2 };</code></pre>
+<p>两个 <code>2</code> 看起来有些多余。为什么需要把打印机的数量告诉编译器两次呢？</p>
+<p>尖括号中的模板实参指定这个类型至少要能支持多大的计数值。实际支持的最大值可以通过 <code>printers.max()</code> 获得，可能比 2 大。花括号中的构造函数实参才是初始计数。假如开门时两台打印机都在检修，我们完全可以用 <code>{ 0 }</code> 来初始化它，等每台打印机修好后再各发放一张许可证。</p>
+<p>调用 <code>acquire()</code> 时，如果计数大于零，就把它减 1 并返回。检查和递减是一个原子操作，两位售票员不可能拿走同一张许可证。如果计数是零，调用线程就会等待。调用 <code>release()</code> 会增加计数，并让等待中的线程有机会继续执行。</p>
+<table><thead><tr><th>操作</th><th>可用许可证</th><th>正在使用许可证的人</th></tr></thead><tbody><tr><td>开门</td><td>2</td><td>无</td></tr><tr><td>A 调用 acquire()</td><td>1</td><td>A</td></tr><tr><td>B 调用 acquire()</td><td>0</td><td>A、B</td></tr><tr><td>C 调用 acquire()，等待</td><td>0</td><td>A、B</td></tr><tr><td>A 调用 release()，随后 C 取得许可</td><td>0</td><td>B、C</td></tr></tbody></table>
+<p>如果不能等待，可以使用 <code>try_acquire()</code>。它返回 <code>true</code> 时已经取走了一张许可证；返回 <code>false</code> 则没有取走。这个函数允许偶尔在有许可证时也失败，因此不能把一次失败当成所有打印机都忙的证据。还有接受时长的 <code>try_acquire_for()</code> 和接受截止时间的 <code>try_acquire_until()</code>。</p>
+<p class="cpp-section cpp-topline" style="clear: both">限制同时工作的线程数</p>
+<p>让我们假设打印服务会自行选择空闲的打印机，而我们只负责限制同时提交给它的工作数量。为方便测试，下面的 <code>printTicket()</code> 用一次短暂的休眠模拟打印，并把打印完成的票号写到各自的收据上：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;chrono&gt;
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;semaphore&gt;
+#include &lt;thread&gt;
+
+void printTicket(int number, int&amp; receipt) noexcept
+{
+    std::this_thread::sleep_for(std::chrono::milliseconds{ 10 });
+    receipt = number;
+}
+
+int main()
+{
+    std::counting_semaphore&lt;2&gt; printers{ 2 };
+    std::array&lt;int, 4&gt; receipts{};
+    {
+        std::array&lt;std::jthread, 4&gt; clerks{};
+        for (std::size_t i{ 0 }; i &lt; clerks.size(); ++i)
+        {
+            clerks[i] = std::jthread{ [&amp;, i] {
+                printers.acquire();
+                printTicket(41 + static_cast&lt;int&gt;(i), receipts[i]);
+                printers.release();
+            } };
+        }
+    } // 所有 jthread 都已回收
+
+    for (int receipt : receipts)
+        std::cout &lt;&lt; receipt &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>41
+42
+43
+44</pre>
+<p>等等！这是否表明售票员是按顺序打印的呢？不是。我们按数组下标读取收据，而不是按完成顺序读取它们。每位售票员写入不同的 <code>int</code> 对象，主线程又在所有售票员结束之后才读取这些对象。去掉信号量，输出也一样。改变的是能同时进入 <code>printTicket()</code> 的线程数上限，而不是收据的排列顺序。休眠也不承担任何同步工作。</p>
+<p>如果程序还需要决定该用哪台打印机，光凭一个计数值就不够了。拿到许可证只表示有一台可用，没说是哪一台！一种办法是把两台打印机的编号放进上一课的阻塞队列。取出哪个编号就用哪台，用完再把编号放回去。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>信号量不会替我们配对 <code>acquire()</code> 和 <code>release()</code>。少归还一次，可能让其他线程一直等待；多归还一次，可能放进过多的线程，甚至违反不能超过 <code>max()</code> 的前置条件。如果取得许可后的工作可能抛出异常或提前返回，应让一个局部 RAII 对象负责归还许可。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">二元信号量不是互斥锁</p>
+<p><code>std::binary_semaphore</code> 是 <code>std::counting_semaphore&lt;1&gt;</code> 的别名，适合按照只有零张或一张许可证的约定使用。既然一次只能让一个人通过，它和互斥锁有什么区别？</p>
+<p>回想一下 <a href="supplement-29-4.html">29.4 — 共享数据、数据竞争与互斥锁</a>。锁定互斥锁的线程拥有这把锁，也必须由它来解锁。信号量没有这样的所有权要求。一个线程完全可以发放许可，由另一个线程取走。事实上，我们甚至可以从没有许可证开始！</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;semaphore&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    std::binary_semaphore ready{ 0 };
+    int ticket{};
+
+    std::jthread clerk{ [&amp;] {
+        ready.acquire();
+        std::cout &lt;&lt; ticket &lt;&lt; '\n';
+    } };
+
+    ticket = 42;
+    ready.release();
+    clerk.join();
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>42</pre>
+<p>这里有两个值得注意的地方。首先，如果主线程先执行了 <code>release()</code>，许可证会一直留在那里，直到售票员取走它。上一课中的条件变量可不会替我们保留一次无人接收的通知。</p>
+<p>其次，<code>ticket</code> 只是一个普通的 <code>int</code>。为什么没有数据竞争呢？主线程先写入号码，再发放唯一的许可。取得这个许可的操作与发放许可的操作建立了同步关系，因此售票员随后可以安全地读取这个号码。要是把写入放到 <code>release()</code> 之后，就没有这样的保证了。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p>
+<p>许可证会被消耗。若两位售票员各调用一次 <code>acquire()</code>，而主线程只发放一张许可证，就只有一位能继续。若希望一次放行所有等候的人，我们需要的也许是另一种工具。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">等大家都准备好（std::latch）</p>
+<p>假设售票处要等三名员工分别检查完打印机、网络和票纸才开门。每完成一项检查，就把尚未完成的检查数减 1。减到零时，所有等候的人都可以进来了。</p>
+<p>定义在 <code>&lt;latch&gt;</code> 中的<strong>锁存器（latch）</strong>正好可以做到这一点。它的构造函数接受一个初始计数。<code>count_down()</code> 将计数减 1，<code>wait()</code> 则等待计数变为零，但不修改它。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;latch&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    std::array&lt;int, 3&gt; checks{};
+    std::latch ready{ 3 };
+    std::latch open{ 1 };
+    std::array&lt;std::jthread, 3&gt; staff{};
+
+    for (std::size_t i{ 0 }; i &lt; staff.size(); ++i)
+    {
+        staff[i] = std::jthread{ [&amp;, i] {
+            checks[i] = 1; // 这项检查已完成
+            ready.count_down();
+            open.wait();
+            // 现在才可以开始售票
+        } };
+    }
+
+    ready.wait();
+    std::cout &lt;&lt; checks[0] + checks[1] + checks[2] &lt;&lt; " checks complete\n";
+    open.count_down();
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>3 checks complete</pre>
+<p>我们为什么不干脆对每个线程调用 <code>join()</code>？因为我们想等的是员工<strong>完成检查</strong>，并不想等他们<strong>下班</strong>。实际上，如果在开门之前先等待这些线程结束，所有人都会一直等下去。</p>
+<p>第一个锁存器记录三项检查。每个线程只写自己的元素，写完才递减计数。计数归零使这些写入对从 <code>ready.wait()</code> 返回的主线程可见。第二个锁存器记录一个事件：开门。即使有员工在开门后才执行 <code>open.wait()</code>，也会直接通过。谁也不会把已经打开的门再关上。</p>
+<p>如果每位员工完成自己的检查后都要等其他人检查完，可以用 <code>ready.arrive_and_wait()</code> 代替一次 <code>count_down()</code> 和随后的一次 <code>wait()</code>。请不要再额外调用一次 <code>count_down()</code>。锁存器的计数不能减到零以下，也没有把它重新设为 3 的成员函数。</p>
+<p class="cpp-section cpp-topline" style="clear: both">如果明天还要再来一次呢？（std::barrier）</p>
+<p>假设两位售票员每天下班前都要报告当天卖出了多少张票。两人都交完报告后，我们汇总当天的票数。第二天，两人会重复相同的过程。如果第一位售票员动作特别快，他可能在我们汇总之前就把昨天的数字覆盖掉了。</p>
+<p>定义在 <code>&lt;barrier&gt;</code> 中的<strong>屏障（barrier）</strong>允许一组线程反复在指定位置会合。每轮称为一个<strong>阶段（phase）</strong>。我们还可以提供一个在每个阶段结束时执行的函数。试着在阅读解释之前算出下面程序的输出：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;array&gt;
+#include &lt;barrier&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    std::array&lt;int, 2&gt; sales{};
+    std::array&lt;int, 3&gt; totals{};
+    int day{ 0 };
+    std::barrier endOfDay{ 2, [&amp;]() noexcept {
+        totals[day] = sales[0] + sales[1];
+        ++day;
+    } };
+
+    auto sell{ [&amp;](int index, int firstDay) {
+        for (int i{ 0 }; i &lt; 3; ++i)
+        {
+            sales[index] = firstDay + i;
+            endOfDay.arrive_and_wait();
+        }
+    } };
+
+    std::jthread alice{ sell, 0, 10 };
+    std::jthread bob{ sell, 1, 20 };
+    alice.join();
+    bob.join();
+
+    for (int total : totals)
+        std::cout &lt;&lt; total &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>30
+32
+34</pre>
+<p>第一天，Alice 写入 10，Bob 写入 20。先到达屏障的那个人必须等另一位也到达。两人都到了以后，阶段完成函数执行一次，把 30 存到 <code>totals[0]</code> 中。该函数必须不抛出异常，因此这里把 Lambda 标记为 <code>noexcept</code>。我们不依赖具体由哪一个线程来执行它。</p>
+<p>完成函数结束后，两人才能从这次等待中返回。于是，下一轮写入 11 和 21 时，上一轮的数字就已经用完了。屏障会为下一阶段重新设置计数，不必为第二天和第三天分别创建新的屏障。</p>
+<p>要是我们把求和语句移到 Alice 的 <code>arrive_and_wait()</code> 之后呢？看似此时报告已经到齐了，可 Bob 也自由了！他完全可能正在填写第二天的数字，而 Alice 还在读取第一天的数字。这会造成数据竞争。把求和放在完成函数中，恰好让它在两轮写入之间执行。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>屏障不会数有多少线程还活着。如果一位参与者在下一轮悄悄离开，其余参与者就可能一直等待。要参加本轮的到达计数但不再参加以后各轮，可在本轮用 <code>arrive_and_drop()</code> 代替 <code>arrive_and_wait()</code>。它不会等待，也不会替我们修改求和逻辑。示例假设所有工作线程都能成功启动并完成约定的工作。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">该选择哪种同步工具？</p>
+<p>不妨暂时忘掉这些类名，先把“我要等到……”这句话补充完整：</p>
+<table><thead><tr><th>我要等到……</th><th>可以考虑</th></tr></thead><tbody><tr><td>我能独占访问这份共享数据</td><td>互斥锁与锁管理器</td></tr><tr><td>队列非空，或者队列已经关闭</td><td>条件变量与受锁保护的谓词</td></tr><tr><td>有一个名额可用，而且我要占用它</td><td>计数信号量</td></tr><tr><td>另一线程交给我一张许可</td><td>二元信号量</td></tr><tr><td>指定数量的工作全部完成，此后不再等待</td><td>锁存器</td></tr><tr><td>大家完成当前阶段，然后一起进入下一阶段</td><td>屏障</td></tr></tbody></table>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>选择与等待条件直接对应的工具。只有一个名额不代表必须用互斥锁，等候的人很多也不代表必须用信号量。先问清楚：通过之后，这个条件会不会被我消耗掉？</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>把开门用的 <code>std::latch open{ 1 };</code> 换成 <code>std::binary_semaphore open{ 0 };</code>，并把对应的等待和递减改成 <code>acquire()</code> 和一次 <code>release()</code>。程序还能正常结束吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>不能。三位员工各要消耗一张许可证，而我们只提供了一张。剩下两位员工无法返回，主线程在回收线程时也会等待。锁存器归零后可以让任意多个等待者通过，正适合表示已经开门这一事实。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>售票处有两台打印机。假设给信号量的模板实参是 <code>2</code>，构造函数实参是 <code>1</code>。每次打印前获得一张许可，打印完归还一张。最多能同时打印几张票？如何修正？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>一张。<code>std::counting_semaphore&lt;2&gt;</code> 保证计数范围至少能容纳 2，并不表示初始就有两张许可证。把初始计数改为 <code>2</code>，并保持每次取得一张、归还一张，才允许两人同时打印。</p>
+</div>
+</div>

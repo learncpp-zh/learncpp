@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>29.13 — 异步任务与 std::async - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">29.13 — 异步任务与 std::async</h1>
+<div class="entry-content" itemprop="articleBody"><p>在<a href="supplement-29-12.html">上一课</a>中，我们编写了一个函数，用来计算一个正方形的面积。如果边长为负，函数会报告一个错误。抛开线程、<code>promise</code> 和异常传递的代码，这个函数看起来应该是下面这样的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int area(int side)
+{
+    if (side &lt; 0)
+        throw std::invalid_argument{ "Negative side length" };
+
+    return side * side;
+}</code></pre>
+<p>这个版本要好得多！现在我们可以在任何需要计算面积的地方调用 <code>area()</code>，而不必先创建一个 <code>std::promise</code>。和上一课一样，我们假设边长很小，平方不会超出 <code>int</code> 的取值范围。</p>
+<p>不过，这样一来，我们好像又回到了原点。要是我们把这个函数传给 <code>std::thread</code>，返回值就会被丢弃。更糟的是，如果传入一个负数，异常就会离开线程入口函数，导致程序终止。</p>
+<p>要是有一个函数能替我们调用 <code>area()</code>，把它返回的值（或者抛出的异常）存放在共享状态中，再把相应的 <code>future</code> 交给我们，那该多好啊！</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">使用 std::async() 调用函数</p>
+<p>实际上，标准库已经为我们写好了这样一个函数。<code>std::async()</code> 定义在 <code>&lt;future&gt;</code> 中，自 C++11 起就可以使用。请看下面这个完整的程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int area(int side)
+{
+    if (side &lt; 0)
+        throw std::invalid_argument{ "Negative side length" };
+
+    return side * side;
+}
+
+int main()
+{
+    auto first{ std::async(std::launch::async, area, 6) };
+    int second{ area(3) };
+
+    std::cout &lt;&lt; first.get() + second &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>45</pre>
+<p>先不管第一个实参。和创建 <code>std::thread</code> 时一样，我们传入的是 <code>area</code>，而不是 <code>area(6)</code>。后者会在进入 <code>std::async()</code> 之前就在当前线程中完成计算。跟在函数后面的 <code>6</code> 是留给 <code>area()</code> 的实参。</p>
+<p>请比较一下 <code>first</code> 和 <code>second</code> 的类型。由于 <code>area()</code> 返回 <code>int</code>，<code>second</code> 是一个 <code>int</code>，而 <code>first</code> 则是一个 <code>std::future&lt;int&gt;</code>。这也解释了为什么我们得在其中一个变量后面加上 <code>.get()</code>。</p>
+<p>如果你想知道结果是怎样得到的，可以在 <code>area()</code> 中设置一个断点，留意调试器中显示的线程 ID 和 <code>side</code> 的值。哪一次调用会先到达断点呢？我们不知道。不过，我们确实知道这两次调用会在不同的线程中执行。这就得归功于我们刚才略过的第一个实参了。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">启动策略</p>
+<p><strong>启动策略（launch policy）</strong>指定了 <code>std::async()</code> 可以在什么情况下调用传给它的函数。<code>std::launch::async</code> 要求像在一个新的执行线程中那样运行它。主线程可以接着计算另一个正方形的面积。至于两次计算是否真的会在同一时刻进行，那是另一回事。</p>
+<p>让我们改用另一个策略 <code>std::launch::deferred</code>（延迟执行），并在几个容易辨认的地方加上输出语句：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;future&gt;
+#include &lt;iostream&gt;
+
+int square(int x)
+{
+    std::cout &lt;&lt; "Calculating\n";
+    return x * x;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Before async\n";
+    auto result{ std::async(std::launch::deferred, square, 6) };
+    std::cout &lt;&lt; "After async\n";
+    result.wait();
+    std::cout &lt;&lt; "After wait\n";
+    std::cout &lt;&lt; result.get() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Before async
+After async
+Calculating
+After wait
+36</pre>
+<p>这一次，<code>std::async()</code> 返回时，<code>square()</code> 甚至还没被调用。那它打算等到什么时候呢？</p>
+<p>第一次对这个共享状态进行<em>非定时等待</em>时，等待的线程会亲自调用保存下来的函数。在这里调用 <code>wait()</code> 的是主线程，因此执行 <code>square()</code> 的也是主线程。接下来的 <code>get()</code> 只是取回结果，并不会再计算一次。</p>
+<p>删掉 <code>result.wait();</code> 那一行再试试。这一次，<code>Calculating</code> 出现在 <code>After wait</code> 之后，因为 <code>get()</code> 也会等待。要是连调用 <code>get()</code> 的那一行也删掉呢？</p>
+<p>我们将永远也看不到 <code>Calculating</code>。如果没有人要这个结果，延迟执行的函数就不会被调用。假如有一项计算相当耗时，而我们只在某些情况下才需要它的结果，这也许正合我们的心意。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p>
+<p>一个 <code>std::future</code> 的存在并不表示某个线程正在后台工作。甚至有可能要等到你向它索取结果时，才由你所在的线程开始工作。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">省略启动策略会怎么样？</p>
+<p>下面的调用也是合法的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto result{ std::async(square, 6) };</code></pre>
+<p>乍一看，你可能会认为，既然函数名是 <code>async</code>，省略策略就相当于使用 <code>std::launch::async</code>。可惜，事情并非如此。默认的标准策略相当于：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto result{ std::async(std::launch::async | std::launch::deferred, square, 6) };</code></pre>
+<p>这里的按位或运算符表示两种策略都可以。具体选择哪一种由实现决定。我们不能根据某一次运行的结果断言下一次也会做出相同的选择。</p>
+<p>还记得上一课中 <code>wait_for()</code> 的第三种返回值吗？下面这个程序可以区分延迟执行和暂时还没算完这两种情形：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;chrono&gt;
+#include &lt;future&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    using namespace std::chrono_literals;
+    auto result{ std::async([] { return 6 * 6; }) };
+
+    switch (result.wait_for(0ms))
+    {
+    case std::future_status::deferred:
+        std::cout &lt;&lt; "Deferred\n";
+        break;
+    case std::future_status::timeout:
+        std::cout &lt;&lt; "Not ready yet\n";
+        break;
+    case std::future_status::ready:
+        std::cout &lt;&lt; "Ready\n";
+        break;
+    }
+
+    std::cout &lt;&lt; result.get() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>一种可能的输出是：</p>
+<pre>Deferred
+36</pre>
+<p>第一行也可能是 <code>Ready</code> 或 <code>Not ready yet</code>。在最后一种情况下，当程序执行到 <code>get()</code> 时，计算或许早就完成了。第一次检查的结果只说明了当时的情况。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>如果任务被延迟执行，定时等待不会启动它。反复调用 <code>wait_for()</code> 直到返回 <code>ready</code> 的循环可能永远不会结束。把等待时间从一毫秒改成一年也帮不上忙！</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">我们只是丢掉了返回值，为什么程序会等待？</p>
+<p>假设我们有两项互不依赖的工作，打算让它们并行执行。我们不需要它们的返回值，因而没有费心去保存 <code>std::async()</code> 返回的对象：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 这两项工作不会重叠执行！
+std::async(std::launch::async, area, 6);
+std::async(std::launch::async, area, 3);</code></pre>
+<p>编译器可能会警告我们忽略了返回值。先来看第一条语句。即使没有为返回的 <code>future</code> 命名，它仍然是一个对象。这个临时对象什么时候被销毁呢？在第一个分号处，也就是第二次调用发生<em>之前</em>。</p>
+<p>这个临时对象的析构函数会释放它对共享状态的引用。这里采用了异步启动策略，而且这也是最后一个引用，所以在相关线程结束之前，这次释放不能完成。结果是，第一项工作结束后，我们才能启动第二项工作。费了这么大的劲儿，我们又得到了两项顺序执行的工作。</p>
+<p>解决方法很简单。为两个对象取个名字，让它们多活一会儿：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto first{ std::async(std::launch::async, area, 6) };
+auto second{ std::async(std::launch::async, area, 3) };
+
+int a{ first.get() };
+int b{ second.get() };
+std::cout &lt;&lt; a + b &lt;&lt; '\n';</code></pre>
+<p>现在，在我们开始等待第一项工作之前，第二项工作已经启动了。请不要把上面的特殊行为推广到所有 <code>future</code>。例如，销毁由 <code>std::promise</code> 取得的 <code>future</code> 并不会等待另一个线程兑现承诺。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>如果程序依赖于任务在另一个线程中执行，请明确指定 <code>std::launch::async</code>。保存返回的 <code>future</code>，等到确实需要结果时再调用 <code>get()</code>。即使任务返回 <code>void</code>，也可以借此得知它是否抛出了异常。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">异常去了哪里？</p>
+<p>回到本课的第一个程序。将 <code>main()</code> 中的前几条语句换成：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto first{ std::async(std::launch::async, area, -6) };
+first.wait(); // 结果已经就绪，但还没有取出
+
+try
+{
+    std::cout &lt;&lt; first.get() &lt;&lt; '\n';
+}
+catch (const std::invalid_argument&amp; e)
+{
+    std::cout &lt;&lt; e.what() &lt;&lt; '\n';
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Negative side length</pre>
+<p>我们没有在 <code>area()</code> 中捕获异常，也没有调用 <code>set_exception()</code>。这些工作都由标准库代劳了。若只调用 <code>wait()</code> 而不调用 <code>get()</code>，我们就不会从这个结果中得知失败的原因。</p>
+<p>不过，<em>启动</em>任务时发生的错误和<em>执行</em>任务时发生的错误是两回事。例如，明确要求异步执行却没有足够的资源启动线程时，<code>std::async()</code> 本身就可能抛出 <code>std::system_error</code>。此时我们还没有拿到 <code>future</code> 呢！</p>
+<p class="cpp-section cpp-topline" id="sec-5" style="clear: both">把任务装起来，留给别人执行</p>
+<p>假设我们已经有了一个专门处理计算请求的线程。我们希望把 <code>area(6)</code> 交给这个线程。异步启动策略会替我们安排另一个线程，延迟启动策略则会让等待结果的线程做计算。两个都不合适。</p>
+<p><code>&lt;future&gt;</code> 中的另一个类模板 <code>std::packaged_task</code>（C++11）允许我们把可调用对象和存放结果的地方包装在一起，至于什么时候、在哪里调用它，则由我们决定。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;thread&gt;
+#include &lt;utility&gt;
+
+int area(int side)
+{
+    if (side &lt; 0)
+        throw std::invalid_argument{ "Negative side length" };
+
+    return side * side;
+}
+
+int main()
+{
+    std::packaged_task&lt;int(int)&gt; task{ area };
+    auto result{ task.get_future() };
+
+    std::thread worker{ std::move(task), 6 };
+    worker.join();
+
+    std::cout &lt;&lt; result.get() &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>这个程序打印 <code>36</code>。<code>int(int)</code> 看起来有些奇怪。第一个 <code>int</code> 是被包装的函数的返回类型，圆括号中的 <code>int</code> 则是它唯一的形参类型。<code>task</code> 本身也能像函数一样被调用，不过调用 <code>task(6)</code> 返回的是 <code>void</code>。那份 <code>int</code> 结果要到 <code>result</code> 中去取。</p>
+<p>不信的话，请把创建和回收 <code>worker</code> 的两行换成下面这一行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">task(6); // 这次由主线程执行 area(6)</code></pre>
+<p>输出丝毫没变。可见，包装任务本身并没有创建任何线程。和 <code>std::async()</code> 一样，被包装函数抛出的异常也会存入共享状态。对于同一个尚未重置的任务，执行第二次会试图提供第二个结果，因而抛出 <code>std::future_error</code>。</p>
+<p>现在，让我们把实参也一起装进去：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int side{ 6 };
+std::packaged_task&lt;int()&gt; task{ [side] { return area(side); } };
+auto result{ task.get_future() };
+task(); // 调用者甚至不需要知道边长
+std::cout &lt;&lt; result.get() &lt;&lt; '\n';</code></pre>
+<p>如果你想自己管理一个执行线程，可以使用 <code>std::thread</code>。如果只关心一次调用的结果，通常使用 <code>std::async()</code> 更方便。如果想把一项准备好的工作交给自己挑选的线程，<code>std::packaged_task</code> 就很合适了。</p>
+<p>在最后这个例子中，执行任务的人只需要写下 <code>task()</code>。那么，我们能否把许多这样的任务依次放进第 29.8 课的队列，让几个线程轮流来取呢？这正是我们下一课要做的事。</p>
+<p class="cpp-section cpp-topline" id="sec-6" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>以下代码会打印什么？如果把 <code>[x]</code> 改为 <code>[&amp;x]</code> 呢？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int x{ 6 };
+auto result{ std::async(std::launch::deferred, [x] { return x * x; }) };
+x = 3;
+std::cout &lt;&lt; result.get() &lt;&lt; '\n';</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>分别是 <code>36</code> 和 <code>9</code>。延迟的是函数调用，不是创建 Lambda 对象时的捕获。值捕获保留了 <code>6</code>，引用捕获则使函数在 <code>get()</code> 中读到刚刚修改过的 <code>x</code>。如果改为异步启动，引用捕获版本的读写之间就缺少必要的同步，会发生数据竞争。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>将最后一个 <code>task()</code> 改成 <code>result.wait()</code>，能像延迟启动的 <code>std::async()</code> 那样得到结果吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>不能。这个 <code>future</code> 没有延迟启动策略。没有任何人调用 <code>task()</code>，而能调用它的线程又在等待它完成。要么保留原来的调用，要么在等待之前把任务交给另一个会执行它的线程。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-29-14.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.14</span>线程池的原理与实现</div>
+</div></div></a><a class="nav-link" href="supplement-29-12.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.12</span>异步编程、std::future 与 std::promise</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

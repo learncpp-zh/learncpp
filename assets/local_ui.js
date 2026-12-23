@@ -83,9 +83,21 @@ function cppSolutionToggle(el, link, showText, hideText) {
     // 3. Mobile left sidebar toggle
     var menuBtn = document.getElementById("local-menu-toggle");
     var leftSidebar = document.getElementById("local-sidebar-left");
+    var activeLink = null;
+    function centerCurrentLesson() {
+      // 只移动目录，避免 scrollIntoView 同时滚动正文，打断旧书签和搜索锚点定位。
+      var link = activeLink.getBoundingClientRect();
+      var sidebar = leftSidebar.getBoundingClientRect();
+      leftSidebar.scrollTop += link.top - sidebar.top + (link.height - sidebar.height) / 2;
+    }
     if (menuBtn && leftSidebar) {
       menuBtn.addEventListener("click", function () {
-        leftSidebar.classList.toggle("open");
+        var open = leftSidebar.classList.toggle("open");
+        // 窄屏下初始目录不可见，展开后才能定位到当前课。
+        if (open && activeLink) {
+          activeLink.closest("details").open = true;
+          centerCurrentLesson();
+        }
       });
     }
 
@@ -94,8 +106,6 @@ function cppSolutionToggle(el, link, showText, hideText) {
       var currentFile = window.location.pathname.split("/").pop();
       var navRoot = document.createElement("div");
       leftSidebar.appendChild(navRoot);
-
-      var activeLink = null;
 
       window.LEARNCPP_TOC.forEach(function (ch) {
         var details = document.createElement("details");
@@ -149,10 +159,8 @@ function cppSolutionToggle(el, link, showText, hideText) {
         navRoot.appendChild(details);
       });
 
-      if (activeLink) {
-        setTimeout(function () {
-          activeLink.scrollIntoView({ block: "center" });
-        }, 50);
+      if (activeLink && leftSidebar.offsetHeight) {
+        centerCurrentLesson();
       }
     }
 

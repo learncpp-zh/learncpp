@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18.5 — 在一段区间中查找 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">18.5 — 在一段区间中查找</h1>
+<div class="entry-content" itemprop="articleBody"><p>在第 <a href="cpp-tutorial__introduction-to-standard-library-algorithms.html">18.3 — 标准库算法简介</a> 课中，我们编写了一个程序，让用户输入两个值。程序在数组中查找第一个值，并用第二个值替换它。</p>
+<p>让我们在那个数组中多放一个 <code>5</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::array arr{ 13, 90, 99, 5, 40, 5, 80 };</code></pre>
+<p>输入 <code>5 234</code> 会把第一个 <code>5</code> 换成 <code>234</code>。这一次，我们想让第一个 <code>5</code> 留在原处，只替换第二个。</p>
+<p>既然调用一次 <code>std::find()</code> 就能找到第一个 <code>5</code>，让我们试着调用它两次：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto first{ std::find(arr.begin(), arr.end(), 5) };
+auto second{ std::find(first, arr.end(), 5) };</code></pre>
+<p>如果你在调试器中比较 <code>first</code> 和 <code>second</code>，会发现它们相等。第二次查找确实跳过了 <code>13</code>、<code>90</code> 和 <code>99</code>，但接下来检查的第一个元素，恰好就是我们上一次找到的那个 <code>5</code>。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">从下一个元素开始查找</p>
+<p>我们可以在第二次查找之前递增 <code>first</code>。不过，这样就丢掉了第一个 <code>5</code> 的位置。稍后我们还要用到它。</p>
+<p>在第 18.3 课的末尾，我们用 <code>std::next()</code> 跳过了数组的第一个元素。这个函数定义在 <code>&lt;iterator&gt;</code> 中。只传入一个迭代器时，<code>std::next()</code> 会将它的副本递增一次，然后返回副本。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+
+int main()
+{
+    std::array arr{ 13, 90, 99, 5, 40, 5, 80 };
+
+    auto first{ std::find(arr.begin(), arr.end(), 5) };
+    if (first != arr.end())
+    {
+        auto second{ std::find(std::next(first), arr.end(), 5) };
+        if (second != arr.end())
+            *second = 234;
+    }
+
+    for (int element : arr)
+        std::cout &lt;&lt; element &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>13 90 99 5 40 234 80</pre>
+<p>第二个 <code>if</code> 使我们不至于在查找失败时给 <code>*second</code> 赋值。可是，我们从未对 <code>first</code> 解引用，为什么还需要第一个 <code>if</code> 呢？</p>
+<p>如果数组中没有 <code>5</code>，那么 <code>first</code> 就是 <code>arr.end()</code>。我们已经到达了尾后位置，再往前走一步会导致未定义行为。</p>
+<p>请把数组中唯一的 <code>5</code> 放在最后一个位置再试一遍。这时 <code>first</code> 仍然指向一个元素，<code>std::next(first)</code> 则恰好等于 <code>arr.end()</code>。第二次调用相当于：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto second{ std::find(arr.end(), arr.end(), 5) };</code></pre>
+<p>这样做完全没问题。我们要求 <code>std::find()</code> 查找一个空区间。它连一个元素也不需要检查，就可以告诉我们没找到。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">半开区间</p>
+<p>标准库算法通常使用一对迭代器来指定要处理的元素。按照惯例，我们把这两个迭代器称为 <code>first</code> 和 <code>last</code>，并将这个区间写成 <code>[first, last)</code>。左边的方括号表示包含起始位置，右边的圆括号表示不包含结束位置。这样的区间称为<strong>半开区间（half-open range）</strong>。</p>
+<p>因此，尽管第二个迭代器名叫 <code>last</code>，它却指向我们不打算处理的第一个元素（或者容器的尾后位置）。</p>
+<p>假设我们只想查找数组的前 3 个元素。我们可以给 <code>std::next()</code> 提供第二个实参，告诉它要走多少步：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+
+int main()
+{
+    std::array arr{ 13, 90, 99, 5, 40, 5, 80 };
+    auto last{ std::next(arr.begin(), 3) };
+    auto found{ std::find(arr.begin(), last, 5) };
+
+    if (found == last)
+        std::cout &lt;&lt; "Not found\n";
+    else
+        std::cout &lt;&lt; "Found " &lt;&lt; *found &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Not found</pre>
+<p>不妨在打印 <code>Not found</code> 的那一行设置一个断点。这个例子中，<code>found</code> 仍指向数组中的一个元素，而且 <code>*found</code> 的值正是 <code>5</code>！</p>
+<p>这是因为我们只查找了 <code>13</code>、<code>90</code> 和 <code>99</code>。查找失败时，<code>std::find()</code> 返回了我们传入的 <code>last</code>，而它碰巧指向紧接在 <code>99</code> 之后的那个 <code>5</code>。如果我们像以前一样将 <code>found</code> 与 <code>arr.end()</code> 比较，程序就会错误地报告找到了 <code>5</code>。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p>
+<p>要判断 <code>std::find()</code> 是否找到了某个值，请将它的返回值与传给它的第二个迭代器比较。只有当我们一直查找到容器末尾时，这个迭代器才是容器的 <code>end()</code>。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">使用 std::distance() 计算区间长度</p>
+<p>标准库还在 <code>&lt;iterator&gt;</code> 中提供了 <code>std::distance()</code>。我们可以用它来计算从 <code>arr.begin()</code> 走到 <code>last</code> 需要多少步：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; std::distance(arr.begin(), last) &lt;&lt; '\n'; // 打印 3
+std::cout &lt;&lt; std::distance(last, last) &lt;&lt; '\n';        // 打印 0</code></pre>
+<p>要访问刚才查找的最后一个元素，可以使用同一头文件中的 <code>std::prev()</code>。它的工作方式与 <code>std::next()</code> 相似，不过方向相反：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; *std::prev(last) &lt;&lt; '\n'; // 打印 99</code></pre>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p><code>std::next()</code> 和 <code>std::prev()</code> 不会检查容器的边界。例如，只有数组非空时，才能用 <code>std::prev(arr.end())</code> 取得最后一个元素的位置。并非所有迭代器都能往回走，我们很快就会看到一个例子。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>回到本课第一个完整的程序。不要替换第二个 <code>5</code>，改为打印两个 <code>5</code> 之间的元素个数（不包括这两个 <code>5</code>）。如果它们恰好相邻，你的程序会打印什么？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>在两次查找都成功后，将赋值语句替换为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; std::distance(std::next(first), second) &lt;&lt; '\n';</code></pre>
+<p>从第一个 <code>5</code> 之后的位置开始，一直到第二个 <code>5</code>（不包括它），只有一个元素 <code>40</code>，所以打印 <code>1</code>。如果两个 <code>5</code> 相邻，<code>std::next(first)</code> 就等于 <code>second</code>。这又是一个空区间，因此打印 <code>0</code>。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>把程序改成只在两个 <code>5</code> 之间查找 <code>40</code>。如果数组里只有一个 <code>5</code>，程序不应该进行这次查找。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>保留两次查找，把第二个 <code>if</code> 连同它下面的赋值语句换成以下代码。原来打印整个数组的循环也可以删掉了。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (second != arr.end())
+{
+    auto middle{ std::find(std::next(first), second, 40) };
+    if (middle != second)
+        std::cout &lt;&lt; "Found 40\n";
+}</code></pre>
+<p>试着把 <code>40</code> 移到第二个 <code>5</code> 的右边。即使数组里仍然有 <code>40</code>，这次也不会打印 <code>Found 40</code>。这里判断是否找到的依据是 <code>second</code>，而非 <code>arr.end()</code>。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-18-6.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.6</span>正向、反向与只读迭代器</div>
+</div></div></a><a class="nav-link" href="cpp-tutorial__timing-your-code.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.4</span>为代码计时</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

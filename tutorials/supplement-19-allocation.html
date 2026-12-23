@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>19.9 — 分配失败处理与动态存储方案的选择 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">19.9 — 分配失败处理与动态存储方案的选择</h1>
+<div class="entry-content" itemprop="articleBody"><p>在<a href="cpp-tutorial__dynamic-memory-allocation-with-new-and-delete.html">第 19.1 课</a>开头，我们为游戏中的怪物预留了 40 个位置。假设这一关只有 30 只怪物，我们决定按实际数量分配一个数组，记录每只怪物的生命值。下面的错误检查有什么问题？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* health{ new int[30]{} };
+if (!health)
+{
+    std::cout &lt;&lt; "Could not allocate the array\n";
+    return 1;
+}
+
+delete[] health;</code></pre>
+<p>我们特地在使用数组之前检查了指针。遗憾的是，即使分配失败，上面的程序也不会打印那条错误消息。</p>
+<p>在<a href="cpp-tutorial__dynamic-memory-allocation-with-new-and-delete.html">第 19.1 课</a>中，我们介绍了两种形式的 <code>new</code>。这里用一种形式分配内存，却用另一种形式的规则来检查结果。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">普通 new 与 std::bad_alloc</p>
+<p>通常，如果无法获得所请求的内存，普通的 <code>new</code> 表达式会抛出一个 <code>std::bad_alloc</code> 异常（定义在头文件 <code>&lt;new&gt;</code> 中）。在这种情况下，<code>health</code> 的初始化没有完成，程序也不会接着执行下一条语句。</p>
+<p>测试分配失败的情形要麻烦一些。究竟多大的数组才会分配失败，取决于运行程序的系统和当时可用的资源。即使同一台计算机上，两次运行的结果也可能不同。</p>
+<p>好在我们要测试的是程序怎样处理异常。和<a href="supplement-19-raii.html#sec-1">第 19.8 课</a>中一样，我们可以自己抛出一个 <code>std::bad_alloc</code>。下面的程序先正常调用函数一次，然后再模拟一次分配失败：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;new&gt;
+#include &lt;vector&gt;
+
+void printFirstHealth(bool pretendToFail)
+{
+    if (pretendToFail)
+        throw std::bad_alloc{};
+
+    std::vector&lt;int&gt; health(30);
+    std::cout &lt;&lt; health[0] &lt;&lt; '\n';
+}
+
+int main()
+{
+    try
+    {
+        printFirstHealth(false);
+        printFirstHealth(true);
+        std::cout &lt;&lt; "Finished both calls\n";
+    }
+    catch (const std::bad_alloc&amp;)
+    {
+        std::cout &lt;&lt; "Could not allocate the array\n";
+    }
+
+    std::cout &lt;&lt; "Back in main\n";
+    return 0;
+}</code></pre>
+<p>假设第一次调用时那 30 个整数的内存分配成功，程序会打印：</p>
+<pre>0
+Could not allocate the array
+Back in main</pre>
+<p>第一次调用中，<code>health</code> 的每个元素都初始化为 <code>0</code>。第二次调用中，<code>throw</code> 抛出了一个异常。尽管 <code>printFirstHealth()</code> 本身没有处理这个异常，调用者却可以处理它。</p>
+<p><code>try</code> 块圈出了我们打算处理异常的那段代码。<code>catch</code> 后的圆括号很像函数的形参列表，这里我们按常量引用接收异常对象。由于并不打算用到这个对象，我们省略了形参名。处理完异常之后，程序从 <code>catch</code> 块之后继续执行，而不会回去打印 <code>Finished both calls</code>。</p>
+<p>请注意，我们甚至没有直接使用 <code>new</code>。如果是 <code>std::vector</code> 在为元素获取内存时抛出了 <code>std::bad_alloc</code>，同一个处理程序也能捕获它。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">小贴士（Tip）</p>
+<p>要测试处理分配失败的代码，可以像上面这样模拟一次失败。不要反复分配内存，直到机器耗尽可用内存。有些操作系统还可能在稍后实际使用这些内存时直接终止进程。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">使用 std::nothrow 检查分配结果</p>
+<p>如果希望本课开头的 <code>if (!health)</code> 在分配失败时执行，可以把定义指针的那一行改为：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int* health{ new (std::nothrow) int[30]{} };</code></pre>
+<p>这时，如果分配不到内存，<code>health</code> 就会被初始化为空指针，原先的 <code>if (!health)</code> 也就派上用场了。<code>std::nothrow</code> 同样定义在 <code>&lt;new&gt;</code> 中。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p><code>std::nothrow</code> 改变的是分配函数报告失败的方式。假如我们分配的是一个类对象，而它的构造函数抛出了异常，这个异常仍然可以传给调用者。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">在分配之前检查数组长度</p>
+<p>现在我们让玩家在每一关开始前选择怪物的数量。按照游戏规则，每关至少有 1 只怪物，至多 40 只。</p>
+<p>如果玩家把 <code>30</code> 误输成 <code>300</code>，无论使用哪种形式的 <code>new</code>，为 300 个整数分配内存通常都很容易。分配成功可不能说明输入是有效的。让我们先检查输入，再为每只怪物准备一个存放生命值的整数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::cout &lt;&lt; "How many monsters? ";
+    int count{};
+    if (!(std::cin &gt;&gt; count) || count &lt; 1 || count &gt; 40)
+    {
+        std::cout &lt;&lt; "Invalid monster count\n";
+        return 1;
+    }
+
+    std::vector&lt;int&gt; health(static_cast&lt;std::size_t&gt;(count));
+    std::cout &lt;&lt; "Ready for " &lt;&lt; health.size() &lt;&lt; " monsters\n";
+    return 0;
+}</code></pre>
+<p>运行示例：</p>
+<pre>How many monsters? 300
+Invalid monster count</pre>
+<p>我们先把输入读入一个有符号整数，检查提取是否成功以及数量是否在允许的范围内，最后才转换为无符号的 <code>std::size_t</code>。如果先把 <code>-1</code> 转换为 <code>std::size_t</code>，得到的就是一个非常大的正数。</p>
+<p>有效的长度仍然不能保证内存分配成功。反过来，长度不合法时，你也不应该一概把它解释为内存不足。例如，要求 <code>std::vector</code> 创建比它的 <code>max_size()</code> 还多的元素会抛出 <code>std::length_error</code>。</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">多次分配与异常安全</p>
+<p>为了在重新开始这一关时恢复所有怪物的生命值，游戏需要保存每只怪物的初始生命值和当前生命值。让我们暂时不用上一课的 <code>IntArray</code>，自己来分配这两个数组：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void playLevel()
+{
+    int* health{ new int[30]{} };
+    int* original{ new int[30]{} };
+
+    // 使用这两个数组
+
+    delete[] original;
+    delete[] health;
+}</code></pre>
+<p>假如第一次分配成功，第二次分配抛出了异常，而调用者捕获了它，哪一个数组会泄漏？</p>
+<p>泄漏的是第一个数组。第二个数组还没有创建成功，程序就离开了 <code>playLevel()</code>。局部指针 <code>health</code> 被销毁了，它所指向的数组却没有被删除。即使调用者捕获了异常，它也没有第一个数组的地址。</p>
+<p>把两个局部变量改成 <code>std::vector&lt;int&gt;</code> 后，再沿着同一条路径走一遍：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void playLevel()
+{
+    std::vector&lt;int&gt; health(30);
+    std::vector&lt;int&gt; original(30);
+
+    // 使用这两个数组
+}</code></pre>
+<p>现在，如果构造 <code>original</code> 时抛出了异常，在退回调用者的异常处理程序之前，已经构造好的 <code>health</code> 就会被销毁。为了释放第一个数组，我们根本不需要在这里写一个 <code>catch</code> 块。</p>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">测验时间：两次数组分配</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>如果把使用两个裸指针的版本中的两处 <code>new</code> 都改成 <code>new (std::nothrow)</code>，随后加上下面的检查，问题解决了吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (!health || !original)
+    return;</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>没有。如果只有一次分配成功，直接返回就会泄漏那次分配的内存。由于两次分配都已经尝试过了，成功的也可能是第二次。在返回之前，可以这样清理：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">if (!health || !original)
+{
+    delete[] original;
+    delete[] health;
+    return;
+}</code></pre>
+<p>不需要再写两个 <code>if</code> 来确定哪个指针为空。对空指针使用 <code>delete[]</code> 是安全的。使用两个 <code>std::vector</code> 则不必把这些清理代码再写一遍。</p>
+</div>
+</div>
+<p class="cpp-section cpp-topline" id="alternatives" style="clear: both">我们真的需要自己分配内存吗？</p>
+<p>刚才我们知道有多少只怪物，却还是让 <code>std::vector</code> 替我们管理数组。如果事先连元素的个数都不知道呢？</p>
+<p>在<a href="cpp-tutorial__dynamically-allocating-arrays.html">第 19.2 课（动态分配数组）</a>的测验中，我们让用户输入姓名，把它们按字母顺序排列，然后打印出来。那个程序问的第一个问题是：</p>
+<pre>How many names would you like to enter?</pre>
+<p>在输入第一个姓名之前，我们就得知道该为多少个 <code>std::string</code> 分配空间。对于手头只有五个姓名的人来说，这不是什么麻烦事。要是你正拿着一叠报名表，恐怕不想为了运行这个程序先数一遍报名表。</p>
+<p class="cpp-section cpp-topline" id="alternatives-sec-0" style="clear: both">用 std::vector 保存输入的姓名</p>
+<p>让我们稍微改一下要求。用户每行输入一个姓名，输入一个空行表示名单结束。我们可以用第 16 章中的 <code>std::vector</code> 来完成这项工作：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+std::vector&lt;std::string&gt; getNames()
+{
+    std::vector&lt;std::string&gt; names{};
+
+    std::string name{};
+    while (std::getline(std::cin, name) &amp;&amp; !name.empty())
+        names.push_back(name);
+
+    return names;
+}
+
+int main()
+{
+    std::cout &lt;&lt; "Enter the names (blank line to finish):\n";
+    auto names{ getNames() };
+
+    std::sort(names.begin(), names.end());
+    std::cout &lt;&lt; "Class size: " &lt;&lt; names.size() &lt;&lt; '\n';
+    for (const auto&amp; name : names)
+        std::cout &lt;&lt; name &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>运行示例：</p>
+<pre>Enter the names (blank line to finish):
+Jason
+Mark
+Alex
+Chris
+John
+
+Class size: 5
+Alex
+Chris
+Jason
+John
+Mark</pre>
+<p>和第 19.2 课一样，我们仍然可以输入带空格的姓名，例如 <code>John Smith</code>。不过，如果你沿用那一课的写法，把 <code>std::cin</code> 换成 <code>std::cin &gt;&gt; std::ws</code>，就会发现单按回车键没法结束输入了。</p>
+<p>请比较这两次调用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 第 19.2 课中，先用 &gt;&gt; 读取了姓名的个数
+std::getline(std::cin &gt;&gt; std::ws, names[i]);
+
+// 这一课中，空行表示输入结束
+std::getline(std::cin, name);</code></pre>
+<p>在第一个程序中，<code>std::cin &gt;&gt; length</code> 把换行符留在了输入流中。正如我们在 <a href="cpp-tutorial__introduction-to-stdstring.html">5.7 — std::string 简介</a> 中看到的，<code>std::ws</code> 会跳过开头的空白字符，包括那个换行符。</p>
+<p>现在我们从一开始就用 <code>std::getline()</code> 读取整行。用户单独按下回车键时，我们需要读到一个空字符串，才能让 <code>!name.empty()</code> 变成 <code>false</code>。如果仍然使用 <code>std::ws</code>，它会跳过这个换行符，接着等下一个姓名。</p>
+<p>这个程序并没有停止使用动态内存。每当已有容量不够时，<code>std::vector</code> 就会为元素分配更多空间。只是现在我们不用自己计算容量、拷贝姓名或删除旧数组了。</p>
+<p class="cpp-section cpp-topline" id="alternatives-sec-1" style="clear: both">按值返回局部对象</p>
+<p><code>getNames()</code> 的最后一条语句是 <code>return names;</code>。局部变量离开作用域就会被销毁，为什么 <code>main()</code> 还能对这份名单排序？</p>
+<p>先看看一个返回整数的函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int getClassSize()
+{
+    int size{ 5 };
+    return size;
+}</code></pre>
+<p>你大概不会担心局部变量 <code>size</code> 被销毁后，调用者得到的那个 <code>5</code> 也会跟着消失。<code>getNames()</code> 同样是按值返回的。调用者得到的是一个拥有自己那份姓名的 <code>std::vector</code>，而非指向一个已经销毁的局部对象的引用。</p>
+<p>这并不意味着每次返回都要把每个学生的名字再抄一遍。编译器可以直接在调用者提供的位置构造结果（拷贝消除）。即使没有进行这项优化，在这个例子中，也可以把管理元素所用的存储空间交给返回的对象。我们会在第 22 章中讨论这是如何做到的。</p>
+<p>如果还要保留原来的报名顺序，那就确实需要两份名单了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto names{ getNames() };
+const auto original{ names };
+std::sort(names.begin(), names.end()); // 不改变 original 中的顺序</code></pre>
+<p>我们可以像使用整数一样，按值返回名单，或者拷贝一份，修改其中一份而不影响另一份。这种行为通常称为<strong>值语义（value semantics）</strong>。至于保存这些值需要多少次内存分配，那是另一个问题。</p>
+<p class="cpp-section cpp-topline" id="alternatives-sec-2" style="clear: both">保存一个值与保存一个地址</p>
+<p>假设要请 Alex 帮忙点名，我们想等报名结束后再打印他的姓名。下面的代码在接收第四个姓名之前，保存了指向第三个姓名的指针：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::vector&lt;std::string&gt; names{ "Jason", "Mark", "Alex" };
+const std::string* helper{ &amp;names[2] };
+
+names.push_back("Chris");
+std::cout &lt;&lt; *helper &lt;&lt; '\n'; // 这样做安全吗？</code></pre>
+<p>如果添加 Chris 导致 <code>names</code> 重新分配存储空间，<code>helper</code> 就会失效（参见<a href="cpp-tutorial__stdvector-resizing-and-capacity.html">第 16.10 课</a>）。如果我们只想记下当时的姓名，拷贝一个字符串就够了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">const std::string helper{ names[2] }; // 记下姓名，而不是它的地址</code></pre>
+<p>打印时把 <code>*helper</code> 改为 <code>helper</code>。现在即使清空名单，也仍然能打印 <code>Alex</code>。</p>
+<p>这和保留一份原始成绩单的情形一样。副本不会跟着原件改变。如果稍后有人把名单上的 Alex 更正为 Alexander，我们保存的姓名仍然是 Alex。</p>
+<p class="cpp-section cpp-topline" id="alternatives-sec-3" style="clear: both">需要保持对象地址不变时</p>
+<p>如果只在名单末尾添加姓名，我们可以记下下标 <code>2</code>，在需要时使用 <code>names[2]</code>。不过，如果名单还要经常重新排序，排在第三位的就未必是 Alex 了。</p>
+<p>下面是另一种办法。我们把每个姓名单独动态分配，再把指向它们的指针放进数组中。这样，即使数组需要重新分配内存，需要搬家的也是指针，而非它们指向的姓名。</p>
+<p>下面我们提前用一下<a href="cpp-tutorial__stdunique_ptr.html">第 22.5 课</a>中将要介绍的 <code>std::unique_ptr</code>。它是一个智能指针，独自拥有所管理的对象，并在自己被销毁时删除该对象。<code>std::make_unique&lt;std::string&gt;("Alex")</code> 创建一个动态分配的 <code>std::string</code>，用 <code>"Alex"</code> 初始化它，并返回拥有它的智能指针。两者都定义在 <code>&lt;memory&gt;</code> 中。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt; // 用于 std::swap
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector&lt;std::unique_ptr&lt;std::string&gt;&gt; names{};
+    names.push_back(std::make_unique&lt;std::string&gt;("Jason"));
+    names.push_back(std::make_unique&lt;std::string&gt;("Mark"));
+    names.push_back(std::make_unique&lt;std::string&gt;("Alex"));
+
+    const std::string* helper{ names[2].get() };
+
+    names.push_back(std::make_unique&lt;std::string&gt;("Chris"));
+    std::swap(names[0], names[2]); // 现在 Alex 排在第一位
+    *names[0] = "Alexander";
+
+    std::cout &lt;&lt; *helper &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>这会打印：</p>
+<pre>Alexander</pre>
+<p><code>get()</code> 返回智能指针所保存的普通指针，并没有把所有权交给 <code>helper</code>。交换两个智能指针之后，原来的字符串仍在原处。用 <code>*names[0]</code> 访问的是这个字符串，因此 <code>helper</code> 也能看到改过的名字。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>如果从名单中删除第一个姓名，就不再有智能指针拥有这个字符串了。字符串会被销毁，此后不能再通过 <code>helper</code> 访问它。不要对 <code>helper</code> 使用 <code>delete</code>。</p>
+</div>
+<p>如果只想把报名者的姓名按字母顺序打印出来，最初那份名单用的 <code>std::vector&lt;std::string&gt;</code> 就足够了。最后这个程序多做的工作，是为了在名单扩容、交换位置和更正姓名之后，还能通过同一个地址访问那个字符串。</p>
+<p>本章花了相当多的篇幅讲解如何使用 <code>new</code> 和 <code>delete</code>。现在回过头来，你会发现，早在知道这两个运算符之前，你就已经能编写使用动态内存的程序了。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>优先直接定义对象。需要可变长度的数组时，考虑使用 <code>std::vector</code>。确实需要单独动态分配一个对象，并且它只有一个所有者时，优先使用 <code>std::make_unique</code>。至于几个对象确实需要共享所有权的情形，我们会留到第 22 章再讨论。</p>
+</div>
+<p class="cpp-section cpp-topline" id="alternatives-sec-4" style="clear: both">测验时间：对象地址与所有权</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>如果把最后一个程序中的 <code>*names[0] = "Alexander";</code> 替换为下面这行，接下来的输出语句仍然安全吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">names[0] = std::make_unique&lt;std::string&gt;("Alexander");</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('alternatives-cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="alternatives-cpp_solution_id_0" style="display:none">
+<p>不安全。原来的语句给一个已有的字符串赋了新值。这条语句则创建了另一个字符串，并让 <code>names[0]</code> 改为拥有它。原来那个存有 <code>"Alex"</code> 的字符串被删除了，而 <code>helper</code> 仍然指向它原来的位置。解引用这个悬垂指针会导致未定义行为。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-19-x.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">19.x</span>第 19 章总结与测验</div>
+</div></div></a><a class="nav-link" href="supplement-19-raii.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">19.8</span>RAII 与资源管理类的拷贝</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

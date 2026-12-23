@@ -1,0 +1,262 @@
+<p>在<a href="supplement-29-15.html">上一课</a>中，我们把打印标签的工作交给了另一个线程。假设打印机在打印第一张标签时就用光了纸。对于一个在打印失败时抛出异常的函数，下面这种处理方式看起来相当合理：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+void printLabel()
+{
+    throw std::runtime_error{ "Out of paper" }; // 模拟打印失败
+}
+
+int main()
+{
+    try
+    {
+        printLabel();
+    }
+    catch (const std::exception&amp; e)
+    {
+        std::cout &lt;&lt; e.what() &lt;&lt; '\n';
+    }
+
+    return 0;
+}</code></pre>
+<p>毫不意外，该程序打印：</p>
+<pre>Out of paper</pre>
+<p>现在包含 <code>&lt;thread&gt;</code>，然后只把 <code>try</code> 块中的那一行替换为下面两行：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 错误示例：异常将逃出线程入口函数
+std::thread printer{ printLabel };
+printer.join();</code></pre>
+<p>这一次，我们甚至耐心地等着打印机完成工作。<code>catch</code> 块还能捕获这个异常吗？</p>
+<p class="cpp-section cpp-topline" style="clear: both">异常会沿着哪一个调用栈传播？</p>
+<p>在<a href="cpp-tutorial__exceptions-functions-and-stack-unwinding.html">异常、函数与栈展开</a>一课中，我们看到，如果当前函数没有处理某个异常，就会在调用它的函数中继续寻找匹配的处理器。</p>
+<p>第一个程序中，是 <code>main()</code> 调用了 <code>printLabel()</code>。第二个程序中，<code>main()</code> 调用的是 <code>std::thread</code> 的构造函数。请看两个线程各自正在做的事情：</p>
+<pre>主线程                        打印线程
+main()                        线程入口
+  printer.join()                printLabel()
+                                  throw ...</pre>
+<p>沿打印线程的调用栈往回找，根本就找不到 <code>main()</code>！如果异常逃出了线程的入口函数，C++ 会调用 <code>std::terminate()</code>，整个程序都将终止。用光了几张纸，代价可真不小。</p>
+<p>主线程中的 <code>try</code> 块仍然有用。例如，系统无法创建线程时，线程构造函数本身就可能在主线程中抛出 <code>std::system_error</code>。但 <code>join()</code> 只负责等待，并不会替我们把另一个线程中的异常带回来。</p>
+<p class="cpp-section cpp-topline" style="clear: both">把异常保存起来</p>
+<p>既然不能让异常自行跑到另一个线程去，那么能不能像传递函数的返回值一样，把它传过去呢？</p>
+<p>头文件 <code>&lt;exception&gt;</code> 提供了 <code>std::exception_ptr</code>。它可以持有一个异常对象，即使我们已经离开了捕获该异常的处理器。下面是修改后的完整程序：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;exception&gt;
+#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;thread&gt;
+
+void printLabel()
+{
+    throw std::runtime_error{ "Out of paper" };
+}
+
+int main()
+{
+    std::exception_ptr error{};
+    std::thread printer{ [&amp;error] {
+        try
+        {
+            printLabel();
+        }
+        catch (...)
+        {
+            error = std::current_exception();
+        }
+    } };
+
+    printer.join();
+    try
+    {
+        if (error)
+            std::rethrow_exception(error);
+    }
+    catch (const std::runtime_error&amp; e)
+    {
+        std::cout &lt;&lt; "Printer: " &lt;&lt; e.what() &lt;&lt; '\n';
+    }
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Printer: Out of paper</pre>
+<p>我们捕获了两次异常。第一次在工作线程中用 <code>catch (...)</code> 接住它，调用 <code>std::current_exception()</code> 保存当前正在处理的异常。第二次在主线程中用 <code>std::rethrow_exception()</code> 抛出保存的异常，再按类型捕获。请注意，我们没有只复制 <code>what()</code> 返回的文字，所以仍然可以捕获 <code>std::runtime_error</code>。</p>
+<p>如果打印成功，默认初始化的 <code>error</code> 仍然为空。这就是重新抛出之前要先检查它的原因。也不要将这里的 <code>std::rethrow_exception(error)</code> 换成<a href="cpp-tutorial__rethrowing-exceptions.html">不带操作数的 throw</a>。主线程此时并没有正在处理的异常可供它重新抛出。</p>
+<p>你注意到我们没有用互斥锁保护 <code>error</code> 吗？只有一个工作线程可能写入它，而主线程在 <code>join()</code> 成功返回之后才查看它。要是有五台打印机，把同一个 <code>error</code> 按引用传给它们就不行了。最简单的办法是为每个任务各留一个存放结果的地方。</p>
+<p class="cpp-section cpp-topline" style="clear: both">别把工作的完成和工作的成功混为一谈</p>
+<p>幸运的是，<a href="supplement-29-13.html">std::packaged_task</a> 已经会替我们保存返回值或异常了。如果使用<a href="supplement-29-14.html">第 29.14 课的线程池</a>，可以将上一个程序的 <code>main()</code> 中管理线程的部分换成：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">ThreadPool pool{ 1, 4 };
+auto result{ pool.submit(printLabel) };
+pool.shutdown(); // 等待已接收的任务执行完毕
+
+try
+{
+    result.get(); // 在调用 get() 的线程中重新抛出异常
+}
+catch (const std::runtime_error&amp; e)
+{
+    std::cout &lt;&lt; "Printer: " &lt;&lt; e.what() &lt;&lt; '\n';
+}</code></pre>
+<p>即使任务没有返回值，<code>std::future&lt;void&gt;</code> 仍然很有用。<code>wait()</code> 能告诉我们结果已经就绪，<code>get()</code> 才会取出结果或重新抛出保存的异常。如果丢掉返回的 <code>future</code>，工作线程可能早已处理完任务，用户却永远不知道那张标签并没有打印出来。</p>
+<p>如果提交了多份工作，别让第一次失败使我们跳过其余所有结果。想分别报告每项工作的错误，可以把 <code>try</code> 和 <code>catch</code> 放在遍历各个 <code>future</code> 的循环<strong>里面</strong>。</p>
+<p class="cpp-section cpp-topline" style="clear: both">停止打印是什么意思？</p>
+<p>假设我们一共提交了三张标签。第一张已经打印出来，第二张正在打印，第三张还在队列中。现在，用户关闭了程序。第三张应该打印吗？</p>
+<p>这要看用户究竟按了哪个按钮。如果按钮上写的是“打印完毕后退出”，我们应该拒绝新的请求，把队列中剩下的标签打印完，然后退出。这叫做<strong>排空</strong>队列。<a href="supplement-29-14.html">第 29.14 课的线程池</a>采用的就是这种办法。</p>
+<p>如果按钮上写的是“取消打印”，再打印第三张就不太合适了。我们可以取出尚未开始的任务，通知提交者这些任务被取消了，并请正在工作的线程在安全的位置停下来。至于第一张标签，恐怕只能由用户亲手把它撕掉了。</p>
+<p>对尚未开始的 <code>std::packaged_task</code>，直接销毁它会让仍在等待的 <code>future</code> 收到 <code>broken_promise</code> 错误。这能解除等待，却无法说明究竟是用户取消了任务，还是程序员忘记执行它。若调用者需要区分两者，可以用专门的结果值，或给与任务关联的 <code>promise</code> 设置一个表示取消的异常。要保证执行任务和取消任务的代码中，只有一方取得设置结果的权利。</p>
+<p class="cpp-section cpp-topline" style="clear: both">叫醒一个没活儿干的线程</p>
+<p>这一回，队列中一张标签也没有。关闭程序理应更容易了吧？考虑这两行代码：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 不完整的关闭操作：即使正确地保护了标志，也可能永远等下去
+{
+    std::lock_guard lock{ m_mutex };
+    m_closing = true;
+}
+m_worker.join();</code></pre>
+<p>如果打印线程正睡在<a href="supplement-29-8.html">条件变量</a>上，修改一个布尔变量不会把它叫醒。即使碰巧发生了虚假唤醒，如果等待谓词只检查队列是否为空，它也会转身继续睡觉。</p>
+<p>让我们写一个只处理整数编号的小打印机。它只有一个工作线程，允许多个线程提交编号。我们约定只有程序的所有者负责关闭它，而且在销毁打印机之前，所有提交者都必须已经停止使用它。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;condition_variable&gt;
+#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;queue&gt;
+#include &lt;thread&gt;
+
+class Printer
+{
+private:
+    std::mutex m_mutex{};
+    std::condition_variable m_ready{};
+    std::queue&lt;int&gt; m_jobs{};
+    bool m_closing{ false };
+    std::thread m_worker; // 最后初始化
+
+    void run()
+    {
+        while (true)
+        {
+            int id{};
+            {
+                std::unique_lock lock{ m_mutex };
+                m_ready.wait(lock, [this] {
+                    return m_closing || !m_jobs.empty();
+                });
+
+                if (m_jobs.empty()) // 为什么这里不必再检查 m_closing？
+                    return;
+
+                id = m_jobs.front();
+                m_jobs.pop();
+            }
+            std::cout &lt;&lt; "Printed " &lt;&lt; id &lt;&lt; '\n';
+        }
+    }
+
+public:
+    Printer() : m_worker{ &amp;Printer::run, this } {}
+
+    bool submit(int id)
+    {
+        {
+            std::lock_guard lock{ m_mutex };
+            if (m_closing)
+                return false;
+            m_jobs.push(id);
+        }
+        m_ready.notify_one();
+        return true;
+    }
+
+    void shutdown() // 只由所有者串行调用
+    {
+        {
+            std::lock_guard lock{ m_mutex };
+            m_closing = true;
+        }
+        m_ready.notify_all();
+        if (m_worker.joinable())
+            m_worker.join();
+    }
+
+    ~Printer()
+    {
+        shutdown();
+    }
+};
+
+int main()
+{
+    Printer printer{};
+    printer.submit(1);
+    printer.submit(2);
+    printer.shutdown();
+    if (!printer.submit(3))
+        std::cout &lt;&lt; "Closed\n";
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Printed 1
+Printed 2
+Closed</pre>
+<p>看看 <code>wait()</code> 返回后的第一条语句。此时我们持有锁，而且等待谓词为真。如果队列为空，使谓词为真的就只能是 <code>m_closing</code>。反过来，如果正在关闭，但还有工作，线程会继续取出编号，直到打印完最后一张。若只检查 <code>m_closing</code> 就返回，第二张标签有时就会不见了。</p>
+<p>现在再看 <code>submit()</code>。检查是否还能提交和将编号放入队列在同一把锁下完成。这样，关闭操作要么先看到已经入队的工作，要么使后来取得锁的提交者返回 <code>false</code>，不会出现“明明说接受了，却排在最后一个线程退出之后”的工作。</p>
+<p>为了把注意力集中在退出上，这台打印机只做普通的控制台输出。如果换回可能抛出异常的打印函数，别忘了在工作线程中逐项处理失败，或者像上面那样用包装任务保存异常。如果队列有容量限制，还要唤醒等候空位的生产者，让它们同样检查关闭标志。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>绝不要拿着工作线程退出所需的互斥锁等待它结束。若将 <code>shutdown()</code> 中那对看起来多余的内层花括号删掉，工作线程可能需要取得 <code>m_mutex</code> 才能离开 <code>wait()</code>，而负责关闭的线程却拿着它等候 <code>join()</code> 返回。我们又制造了一个死锁！</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">正在执行的任务怎么办？（C++20）</p>
+<p>队列只能管到任务被取走为止。假设一份工作需要打印一百页，我们愿意打印完当前页，却不想再开始下一页。最清楚的检查位置，就是每次开始新一页之前：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;stop_token&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    int printed{};
+    std::jthread printer{ [&amp;printed](std::stop_token stop) {
+        for (int page{ 1 }; page &lt;= 100; ++page)
+        {
+            if (stop.stop_requested())
+                return;
+            ++printed; // 代替打印完整的一页
+        }
+    } };
+
+    printer.request_stop();
+    printer.join();
+    std::cout &lt;&lt; printed &lt;&lt; " pages\n";
+    return 0;
+}</code></pre>
+<p>即使打印了 <code>100 pages</code>，也未必是取消失败了。工作线程完全可能在主线程发出请求之前就结束了。相反，如果请求先到达，也可能一页都没打印。停止请求不是一条能把程序执行位置拉回上一行的命令。</p>
+<p>如果工作线程正在等待，支持 C++20 可中断等待的标准库提供了另一个选择。将 <code>m_ready</code> 换成 <code>std::condition_variable_any</code>，把停止令牌传给工作函数，再这样等待：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// C++20。此处采用取消策略，不再取出下一项工作
+m_ready.wait(lock, stop, [this] { return !m_jobs.empty(); });
+if (stop.stop_requested())
+    return;</code></pre>
+<p>停止请求能唤醒这次等待。即使队列恰好也有了新工作，我们仍在取出工作之前检查停止请求。普通 <code>std::condition_variable</code> 没有这个重载。停止令牌也不能中断任意的阻塞式文件或网络操作；这类操作需要其自身支持的取消办法或超时机制。尚未支持这些 C++20 设施的标准库可以继续使用上一例的标志和通知。</p>
+<p class="cpp-section cpp-topline" style="clear: both">谁来关掉打印机？</p>
+<p>请再看一眼 <code>Printer</code> 的成员声明顺序。成员按照声明的顺序构造，而不是按构造函数初始化列表的书写顺序构造。如果把 <code>m_worker</code> 放在第一位，新线程可能在队列还没有构造好时就去查看它。销毁时顺序正好相反。我们在析构函数体中完成等待，此时互斥锁、条件变量和队列都还活着。</p>
+<p>显式调用 <code>shutdown()</code> 后，析构函数又调用了一次。由于第一次已经连接了线程，第二次的 <code>joinable()</code> 为假。请不要把这理解成两个线程可以同时调用它：检查和连接并不是一个原子操作。</p>
+<p>假设这台打印机属于一个供其他程序调用的 SDK。可以让工作线程在回调中只发出关闭请求，由外部所有者停止接收新请求，唤醒所有等待者，等待正在调用接口的线程离开，接着回收工作线程，最后释放回调所用的对象和其他资源。若由工作线程自己执行上例的 <code>shutdown()</code>，它就得等自己结束才能结束！</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>为关闭操作约定一个负责等待的所有者，并写清已经接收的工作是完成还是取消。发出停止请求不等于线程已经停止。只有在确认最后一次访问已经结束后，才能销毁它所依赖的对象。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>把保存异常的例子改成先检查 <code>error</code>，最后才调用 <code>printer.join()</code>。这样做是否只会偶尔漏掉一条错误消息？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>不是。工作线程给 <code>error</code> 赋值，主线程读取同一个对象，两次访问之间没有建立必要的同步关系，构成数据竞争。稍后才调用的 <code>join()</code> 不能追溯保护此前的读取。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>假设我们想让 <code>Printer</code> 完成手里正在打印的编号，但丢弃仍在队列中的编号。如何修改 <code>shutdown()</code>？还能保证第二张标签一定不会打印吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>在锁住 <code>m_mutex</code> 的那一段中，设置关闭标志后清空队列：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">m_closing = true;
+while (!m_jobs.empty())
+    m_jobs.pop();</code></pre>
+<p>保留原来的解锁、通知和等待。第二个编号可能已经被取走，所以不能保证它不会打印。这个队列只保存整数；如果保存带有用户资源的任务，可以在锁内与一个空队列交换，解锁后再处理取消结果和销毁任务，以免在锁内调用用户代码。</p>
+</div>
+</div>

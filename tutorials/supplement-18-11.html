@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>18.11 — 在有序区间中查找 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">18.11 — 在有序区间中查找</h1>
+<div class="entry-content" itemprop="articleBody"><p>下面是一份按升序排列的成绩单。我们想知道有没有学生恰好得了 80 分。这一次只关心分数，可以省掉学生的姓名。</p>
+<pre>52 59 60 75 75 75 83 91 91</pre>
+<p>如果你从左向右读，读到 83 就可以停下来了。即使还有几百个分数没读，我们也知道它们当中不会有 80。不过，<code>std::find</code> 并不知道这份成绩单已经排过序了。为了确定里面没有 80，它得把每个分数都检查一遍。</p>
+<p>如果从正中间开始查找，第一次比较就能排除好几个分数。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">二分查找</p>
+<p>正中间的分数是 75。我们要找的 80 比 75 大，所以即使前面还有别的 75，我们也不必理会它们了。剩下的分数是：</p>
+<pre>75 83 91 91</pre>
+<p>这次中间有两个分数。我们选右边那个（91）。由于 80 比 91 小，这个 91 和它右边的分数也都可以排除了。这样就只剩下 75 和 83。再检查一下 83 和 75，我们就知道没有人得 80 分了。</p>
+<p>这种每次比较后都能排除大约一半候选元素的查找方式，称为<strong>二分查找（binary search）</strong>。如果只想知道某个值是否存在，可以使用定义在 <code>&lt;algorithm&gt;</code> 中的 <code>std::binary_search</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    constexpr std::array scores{ 52, 59, 60, 75, 75, 75, 83, 91, 91 };
+
+    std::cout &lt;&lt; std::boolalpha;
+    std::cout &lt;&lt; std::binary_search(scores.begin(), scores.end(), 80) &lt;&lt; '\n';
+    std::cout &lt;&lt; std::binary_search(scores.begin(), scores.end(), 75) &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>这会打印：</p>
+<pre>false
+true</pre>
+<p><code>std::binary_search</code> 告诉我们有人得了 75 分。要数一数有多少人得了这个分数，我们还得找到这几个 <code>75</code> 在数组中的位置。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">使用 std::lower_bound 和 std::upper_bound 查找边界</p>
+<p>让我们在成绩单上画两条竖线：</p>
+<pre>52 59 60 | 75 75 75 | 83 91 91</pre>
+<p>第一条线左边的分数都小于 75。<code>std::lower_bound</code>（下界）返回指向第一个不小于 75 的元素的迭代器。第二条线左边的分数都小于或等于 75。<code>std::upper_bound</code>（上界）返回指向第一个大于 75 的元素的迭代器。如果不存在这样的元素，相应的函数就返回我们传入的末尾迭代器。</p>
+<p>注意，上界指向的是 83，而不是最后一个 75。你大概已经猜到为什么这样做比较方便了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    constexpr std::array scores{ 52, 59, 60, 75, 75, 75, 83, 91, 91 };
+
+    auto first{ std::lower_bound(scores.begin(), scores.end(), 75) };
+    auto last{ std::upper_bound(scores.begin(), scores.end(), 75) };
+
+    for (auto it{ first }; it != last; ++it)
+        std::cout &lt;&lt; *it &lt;&lt; ' ';
+
+    std::cout &lt;&lt; "\nCount: " &lt;&lt; last - first &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<pre>75 75 75
+Count: 3</pre>
+<p>把两个调用中的 <code>75</code> 都改成 <code>80</code>，再运行一次。第一个不小于 80 的分数是 83，第一个大于 80 的分数也是 83。两个迭代器相等，因此循环一次也不执行，最后打印 <code>Count: 0</code>。</p>
+<p>如果两个边界都需要，可以用一次 <code>std::equal_range</code> 调用替换上面的两次调用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto range{ std::equal_range(scores.begin(), scores.end(), 75) };
+auto first{ range.first };
+auto last{ range.second };</code></pre>
+<p>返回的 <code>std::pair</code> 对象把两个迭代器放在了一起。它的成员 <code>first</code> 保存下界，<code>second</code> 保存上界。</p>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">在有序区间中插入元素</p>
+<p>查找 <code>80</code> 虽然失败了，返回的位置却很有用。假设现在要补录一个 80 分。如果把它插到刚才找到的 83 之前，成绩单就仍然是有序的。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main()
+{
+    std::vector scores{ 52, 59, 60, 75, 75, 75, 83, 91, 91 };
+    const int score{ 80 };
+
+    auto pos{ std::lower_bound(scores.begin(), scores.end(), score) };
+    scores.insert(pos, score);
+
+    for (int value : scores)
+        std::cout &lt;&lt; value &lt;&lt; ' ';
+    std::cout &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<pre>52 59 60 75 75 75 80 83 91 91</pre>
+<p>即使新成绩是 100，这段代码也能正常工作。此时 <code>pos</code> 等于 <code>scores.end()</code>。虽然我们不能解引用它，但它正好可以用来告诉 <code>insert</code> 把 100 添加到末尾。插入后不要再使用原来的 <code>pos</code>（参见第 <a href="supplement-18-8.html">18.8 课</a>）。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>本课的例子都按升序排列。如果排序时用的是 <code>&lt;functional&gt;</code> 中的 <code>std::greater{}</code>（降序），查找时也应把它作为最后一个实参传入。二分查找每一步都会排除一部分元素。如果在错误的一边还有要找的值，算法就可能跳过它。对不满足分区要求的区间调用这些算法会导致未定义行为。按同一规则排序就能满足这一要求。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">值得先排序吗？</p>
+<p>在有一百万个元素的数组里，对半缩小查找范围大约 20 次，就只剩下至多一个元素了。我们说二分查找的比较次数是对数级的，即 <code>O(log N)</code>。不过，如果你手头是一份未经排序的成绩单，而且只打算找一次，先把一百万个分数排个序可就不划算了。</p>
+<p>对于链表，光是走到第一个中点就得经过大约一半的元素。比较次数仍然很少，但迭代器递增的总次数可能和元素个数成正比。即使使用 <code>std::vector</code>，插入本身也有开销。把上例中的 <code>80</code> 换成 <code>0</code>。虽然很快就能找到插入位置，原来那 9 个分数却都得往后挪。</p>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>对于本课最初的成绩单，如何统计得分在 60 到 75 之间（包含两端）的人数？如果老师改口说不包括 75 呢？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto first{ std::lower_bound(scores.begin(), scores.end(), 60) };
+auto last{ std::upper_bound(scores.begin(), scores.end(), 75) };
+std::cout &lt;&lt; last - first &lt;&lt; '\n'; // 4</code></pre>
+<p>从第一个 60 开始，到第一个大于 75 的分数之前为止，包含 1 个 60 和 3 个 75。如果不包括 75，将第二行的 <code>upper_bound</code> 换成 <code>lower_bound</code> 即可。现在区间在第一个 75 之前就结束了，只剩下 60。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>有一份按降序排列的成绩单 <code>{ 91, 83, 75, 75, 59 }</code>。用同样的降序比较规则查找 <code>75</code> 时，下界和上界分别指向哪个元素？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>下界指向第一个 <code>75</code>，上界指向 <code>59</code>。对于降序排列的整数，排在 <code>75</code> 前面的数比它大。找下界时跳过这些较大的数，找上界时再跳过所有与它相等的数。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 需要 &lt;algorithm&gt;、&lt;array&gt; 和 &lt;functional&gt;
+constexpr std::array scores{ 91, 83, 75, 75, 59 };
+auto range{ std::equal_range(scores.begin(), scores.end(), 75, std::greater{}) };</code></pre>
+<p>从 <code>range.first</code> 到 <code>range.second</code> 的半开区间里仍然只有那两个 <code>75</code>。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-18-12.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.12</span>把结果写到另一个容器</div>
+</div></div></a><a class="nav-link" href="supplement-18-10.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">18.10</span>自定义排序规则</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

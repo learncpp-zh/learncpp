@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>29.12 — 异步编程、std::future 与 std::promise - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">29.12 — 异步编程、std::future 与 std::promise</h1>
+<div class="entry-content" itemprop="articleBody"><p>在 <a href="supplement-29-2.html">29.2 — 创建线程与传递参数</a> 中，我们学习了如何将实参传给在另一个线程中执行的函数。让我们把这个过程反过来。假设我们想从那个函数中取回一个值呢？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;thread&gt;
+
+int square(int x)
+{
+    return x * x;
+}
+
+int main()
+{
+    std::thread worker{ square, 6 };
+    worker.join();
+
+    // 在这里打印 square() 的返回值
+
+    return 0;
+}</code></pre>
+<p>程序能编译，也确实计算出了 <code>36</code>。那么，我们应该在注释所在的位置填上什么呢？</p>
+<p>很遗憾，填什么都没用。线程入口函数返回时，它的返回值被丢弃了。<code>join()</code> 会等待线程结束，不过它的返回类型是 <code>void</code>。况且，假如我们启动的是一个返回 <code>double</code> 的函数，<code>worker</code> 的类型仍然是 <code>std::thread</code>。你能想出一个既适合这两个函数，又适合所有其他函数的 <code>join()</code> 返回类型吗？</p>
+<p>当然，为了算出 6 的平方而创建一个线程有点儿傻。我们特意选了一个一眼就能看出结果的函数，这样一来，我们就可以把注意力放在这个结果究竟跑到哪里去了。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">同步与异步</p>
+<p>如果我们像往常一样调用 <code>square()</code>，情况就简单多了：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int result{ square(6) };
+std::cout &lt;&lt; result &lt;&lt; '\n';</code></pre>
+<p>执行到第二条语句时，<code>square()</code> 一定已经返回了。这是一次<strong>同步（synchronous）</strong>调用。相比之下，构造完上例中的 <code>worker</code> 后，<code>square()</code> 可能已经返回，也可能连第一条语句都还没开始执行。我们发起了一次计算，而计算可以在稍后完成。这种安排称为<strong>异步（asynchronous）</strong>执行。</p>
+<p>你也许见过另一对词：<strong>阻塞（blocking）</strong>和<strong>非阻塞（non-blocking）</strong>。考虑一下，如果我们现在还不能得到所需的结果，调用某个函数的线程会怎么样？它可以停下来等待（阻塞），也可以得到一个“还没好”的回答，继续做别的事（非阻塞）。这里我们谈的是一次操作是否需要等待，而不是整个计算如何安排。</p>
+<p>例如，上面的计算是异步的，紧接着的 <code>join()</code> 却是一个可能阻塞的调用。结果是，尽管我们费了好大劲儿创建了另一个线程，主线程在此期间却没做什么有用的事！</p>
+<p>异步操作也不一定要用另一个线程。假设一个程序向操作系统请求读取文件，然后继续处理鼠标单击事件。等到收到读取完成的通知后，同一个线程就可以处理读到的数据。对调用者而言，这是一次异步读取。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">谁应该处理结果？</p>
+<p>回想一下，在 <a href="cpp-tutorial__function-pointers.html">20.1 — 函数指针</a> 中，我们把一个函数传给另一个函数，让后者在适当的时候调用它。这样的函数称为回调函数。让我们给 <code>square()</code> 找个接收结果的回调：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printResult(int value)
+{
+    std::cout &lt;&lt; value &lt;&lt; '\n';
+}
+
+// 在 main() 中：
+std::thread worker{ [] { printResult(square(6)); } };
+worker.join();</code></pre>
+<p>这一次，程序打印了 <code>36</code>。不过，哪个线程执行了 <code>printResult()</code> 呢？是工作线程。把函数写在 <code>main()</code> 附近并不会使它在主线程中执行。</p>
+<p>如果结果必须由主线程使用，我们也可以在 <code>main()</code> 中定义一个变量，把工作线程算出的值放进去，等 <code>join()</code> 返回后再读取它。这完全可行。可是，如果工作线程还要接着处理别的事情，我们为什么非得等到整个线程结束才能取回已经算好的值呢？</p>
+<p>计算一次平方是一个<strong>任务（task）</strong>。线程可以接连执行许多任务。接下来，我们想等待的是某个任务的结果。</p>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">std::promise 与 std::future</p>
+<p>标准库在 <code>&lt;future&gt;</code> 中提供了两个很适合一起使用的类模板（自 C++11 起）。<code>std::promise&lt;T&gt;</code> 让我们提供一个类型为 <code>T</code> 的结果，而 <code>std::future&lt;T&gt;</code> 让我们在需要时取回这个结果。</p>
+<p>先别急着创建线程。让我们看看这两个对象在同一个线程中是怎样配合的：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;future&gt;
+#include &lt;iostream&gt;
+
+int main()
+{
+    std::promise&lt;int&gt; answer{};
+    std::future&lt;int&gt; result{ answer.get_future() };
+
+    answer.set_value(36);
+    std::cout &lt;&lt; result.get() &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>36</pre>
+<p>这两个对象怎么知道对方的存在呢？实际上，它们都关联着同一个<strong>共享状态（shared state）</strong>。可以把它想象成一个最初为空、只能填一次的小格子。构造 <code>answer</code> 时创建了这个格子。调用 <code>answer.get_future()</code> 取得了与之关联的读取端，此时格子里还没有值。</p>
+<p><code>set_value(36)</code> 把值放进格子，并使共享状态就绪。<code>get()</code> 会等到状态就绪，然后取出结果。成功存入结果的操作与成功检测到该状态就绪的等待操作之间存在同步关系。因此，读取端不必再为取回这个值准备一把互斥锁。</p>
+<p>假如我们紧接着再调用一次 <code>answer.set_value(9)</code>，原来的 <code>36</code> 会被覆盖吗？不会。第二次调用会抛出 <code>std::future_error</code>，相应的错误码为 <code>std::future_errc::promise_already_satisfied</code>（已经兑现了承诺）。即使读取端已经取走了第一个值，也不能把这个格子当作空格子再用一次。如果我们想陆续交出许多计算结果，<a href="supplement-29-8.html">第 29.8 课</a>中的队列可能更合适。</p>
+<p>现在试着在脑海中交换上面最后两条语句的顺序（不包括 <code>return</code>）。程序会打印什么？</p>
+<p>什么也不会打印。唯一能够调用 <code>set_value()</code> 的线程正在 <code>get()</code> 中等着自己提供结果！</p>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">将提供结果的一端交给工作线程</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;future&gt;
+#include &lt;iostream&gt;
+#include &lt;thread&gt;
+#include &lt;utility&gt;
+
+int square(int x)
+{
+    return x * x;
+}
+
+void calculate(std::promise&lt;int&gt; answer, int x)
+{
+    answer.set_value(square(x));
+}
+
+int main()
+{
+    std::promise&lt;int&gt; answer{};
+    auto result{ answer.get_future() };
+    std::thread worker{ calculate, std::move(answer), 6 };
+
+    int other{ square(3) }; // 在主线程中做一点不依赖于结果的工作
+    worker.join();
+    std::cout &lt;&lt; result.get() + other &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>45</pre>
+<p>请注意，我们在移动 <code>answer</code> <em>之前</em>就取得了 <code>result</code>。<code>std::promise</code> 不能复制。被移动的是提供结果的资格，主线程中的 <code>result</code> 仍与原来的共享状态相关联（参见 <a href="cpp-tutorial__stdmove.html">22.4 — std::move</a>）。即使 <code>calculate()</code> 中的形参已经被销毁，<code>36</code> 也不会跟着消失。</p>
+<p>这里我们特意先回收线程，再取结果。若要等结果而不等线程结束，可以将 <code>result.wait();</code> 插在 <code>worker.join();</code> 之前。甚至可以在工作线程尚未结束时调用 <code>get()</code>。不过，如果它抛出异常，我们仍然得确保线程会被回收！</p>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">等待和取走结果是两回事</p>
+<p>假设我们只想知道结果是否已经准备好。包含 <code>&lt;chrono&gt;</code> 后，可以在上例的 <code>join()</code> 之前加上：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using namespace std::chrono_literals;
+
+if (result.wait_for(0ms) == std::future_status::ready)
+    std::cout &lt;&lt; "Ready\n";
+else
+    std::cout &lt;&lt; "Not ready yet\n";</code></pre>
+<p>两行提示中的任何一行都可能出现。<code>wait_for()</code> 接受一段时长。这里我们给了它零毫秒，相当于只检查一次。<code>wait_until()</code> 则接受一个时间点，例如 <code>std::chrono::steady_clock::now() + 2s</code>。如果等待超时，它们会返回 <code>std::future_status::timeout</code>。超时并不会取消计算。下一课中我们还会遇到第三种状态 <code>deferred</code>。</p>
+<p>如果迟早都要等待，而眼下也没有别的事可做，直接使用 <code>wait()</code> 或 <code>get()</code> 即可。我们可以多次等待同一个有效的 <code>future</code>。不过，<code>get()</code> 会取走结果，并解除这个 <code>future</code> 与共享状态的关联。此后 <code>result.valid()</code> 就会返回 <code>false</code>。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>不要对无效的 <code>std::future</code> 再调用 <code>get()</code> 或等待函数。这样做会导致未定义行为。<code>valid()</code> 只能告诉你是否有关联的共享状态，并不能告诉你结果是否已经就绪。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-5" style="clear: both">如果有不止一个人需要这个结果呢？</p>
+<p>我们不能对同一个 <code>promise</code> 调用两次 <code>get_future()</code>（第二次会抛出 <code>std::future_error</code>）。不过，我们可以把唯一的读取端转换成一个可以复制的 <code>std::shared_future</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::promise&lt;int&gt; answer{};
+auto original{ answer.get_future() };
+auto first{ original.share() }; // original 现在无效了
+auto second{ first };
+
+answer.set_value(36);
+std::cout &lt;&lt; first.get() &lt;&lt; ' ' &lt;&lt; second.get() &lt;&lt; ' ' &lt;&lt; first.get() &lt;&lt; '\n';</code></pre>
+<p>这段代码打印：</p>
+<pre>36 36 36</pre>
+<p>我们并没有生成三份结果。对于这里的 <code>int</code>，<code>shared_future::get()</code> 返回的是指向同一个值的 <code>const int&amp;</code>。如果你想在所有持有该状态的对象销毁后继续使用这个值，请保存一份副本。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>只有一个接收者时，用 <code>std::future</code>。如果几个线程都需要观察同一个结果，给每个线程一份自己的 <code>std::shared_future</code> 副本。共享读取端并不会使结果中指针所指向的对象自动变得线程安全。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-6" style="clear: both">无法给出答案时</p>
+<p>假设计算的是一个正方形的面积，而调用者传入了负的边长。我们可以把异常也放进那个格子里！在上面的完整程序中添加 <code>&lt;exception&gt;</code> 和 <code>&lt;stdexcept&gt;</code>，并替换 <code>calculate()</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void calculate(std::promise&lt;int&gt; answer, int x)
+{
+    try
+    {
+        if (x &lt; 0)
+            throw std::invalid_argument{ "Negative side length" };
+
+        answer.set_value(square(x));
+    }
+    catch (...)
+    {
+        answer.set_exception(std::current_exception());
+    }
+}</code></pre>
+<p>将传给工作线程的 <code>6</code> 改成 <code>-6</code>，并把 <code>join()</code> 后的输出语句改成：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">try
+{
+    std::cout &lt;&lt; result.get() + other &lt;&lt; '\n';
+}
+catch (const std::invalid_argument&amp; e)
+{
+    std::cout &lt;&lt; e.what() &lt;&lt; '\n';
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Negative side length</pre>
+<p>工作线程捕获了异常。主线程在调用 <code>get()</code> 时才重新抛出了它。仅仅等待结果就绪并不会重新抛出计算中的异常。也就是说，“就绪”并不等于“成功”。</p>
+<p>要是我们干脆在 <code>x &lt; 0</code> 时返回，什么也不存呢？当拥有这个尚未就绪的共享状态的 <code>promise</code> 被销毁时，它会留下一个 <code>std::future_error</code> 异常，错误码为 <code>std::future_errc::broken_promise</code>（未兑现的承诺）。这样，读取端就不用等一个永远也不会有人送来的值了。此时上面的 <code>catch</code> 也要改成捕获 <code>const std::future_error&amp;</code>。</p>
+<p class="cpp-section cpp-topline" id="sec-7" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>下面的程序片段中，哪一行会抛出异常？它会是 <code>broken_promise</code> 吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::future&lt;int&gt; result{};
+{
+    std::promise&lt;int&gt; answer{};
+    result = answer.get_future();
+    answer.set_value(0);
+}
+result.wait();
+std::cout &lt;&lt; result.get() &lt;&lt; '\n';</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>没有哪一行会因为承诺未兑现而抛出异常。<code>0</code> 也是一个完全有效的答案！它在 <code>answer</code> 被销毁前就已经存入了共享状态。程序打印 <code>0</code>。如果删掉 <code>set_value()</code> 那一行，<code>wait()</code> 仍会返回，接下来的 <code>get()</code> 才会抛出 <code>std::future_error</code>。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>假设 <code>calculate()</code> 只返回成功或失败，没有要交给调用者的数值。仍然希望失败时能把异常传回去。必须为成功的情形挑一个整数吗？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>不必。使用 <code>std::promise&lt;void&gt;</code> 和 <code>std::future&lt;void&gt;</code>。成功时调用不带实参的 <code>answer.set_value()</code>，失败时仍使用 <code>set_exception()</code>。<code>result.get()</code> 正常返回时没有值，发生异常时则重新抛出该异常。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-29-13.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.13</span>异步任务与 std::async</div>
+</div></div></a><a class="nav-link" href="supplement-29-11.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.11</span>C++ 内存模型与内存顺序</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<p>假设我们有一台相当慢的标签打印机。打印一张标签要花好几秒钟，可我们不想让用户等到上一张标签打印完毕，才能输入下一张标签的内容。利用<a href="supplement-29-14.html">上一课的线程池</a>，我们可以把打印工作交给一个工作线程。</p>
+<p>为了方便试验，我们让打印机把标签上的文字写到控制台。下面这个函数有什么问题？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 错误示例：不要这样做
+void printLater(ThreadPool&amp; pool)
+{
+    std::string label{ "Fragile" };
+    pool.submit([&amp;label] { std::cout &lt;&lt; label &lt;&lt; '\n'; });
+}</code></pre>
+<p>如果你打算在这里加一把互斥锁，先别急。假设打印机正在忙，我们的任务直到 <code>printLater()</code> 返回之后才开始执行。此时，哪个线程正在修改 <code>label</code> 呢？</p>
+<p>一个也没有。事实上，连 <code>label</code> 都没有了！</p>
+<p class="cpp-section cpp-topline" style="clear: both">任务活着，并不表示它引用的对象也活着</p>
+<p>回想一下我们在<a href="cpp-tutorial__lambda-captures.html">Lambda 捕获</a>一课中学到的知识。把一个按引用捕获了局部变量的 Lambda 复制到队列里，得到的是另一个引用同一局部变量的闭包。我们并没有复制那个局部变量。函数返回时，队列里的闭包依然存在，但其中的引用已经悬垂了。通过它读取字符串会导致未定义行为。</p>
+<p>这里特别容易让人困惑的是，我们甚至不必使用第二个线程，就能遇到完全相同的问题。试着用一个普通变量代替队列，暂时把打印工作存放起来：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main()
+{
+    std::function&lt;void()&gt; print{};
+    {
+        std::string label{ "Fragile" };
+        print = [label] { std::cout &lt;&lt; label &lt;&lt; '\n'; };
+        label = "This side up";
+    } // 局部变量 label 在这里销毁
+
+    print();
+    return 0;
+}</code></pre>
+<p>注意，我们顺手去掉了捕获列表中的 <code>&amp;</code>。该程序打印：</p>
+<pre>Fragile</pre>
+<p>创建 Lambda 时，它就用当时的 <code>label</code> 初始化了自己的字符串。后来我们修改了原来的字符串，甚至销毁了它，都不影响这份副本。这正是我们想让打印机做的事。否则，用户在输入框里键入下一张标签的内容，岂不是还会改变上一张标签？</p>
+<p>把同样的改动用在 <code>printLater()</code> 中即可。像这样只需保留一份值时，完全没必要让两个线程共享一个可修改的字符串。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>如果 <code>label</code> 是一个 <code>const char*</code> 或 <code>std::string_view</code>，按值捕获它只会复制指针或视图，不会复制字符。要保留文字，可以在字符仍然有效时使用初始化捕获 <code>[text = std::string{ label }]</code>。同样，复制一个 <code>std::reference_wrapper</code> 也不会延长被引用对象的生命周期。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">如果我们不想复制呢？</p>
+<p>假设标签上还有一张很大的图片。我们已经生成了图片，接下来只有打印线程会用到它。既然我们不需要第二张图片，能否干脆把原来的那张交给打印线程呢？</p>
+<p>在 <a href="cpp-tutorial__stdunique_ptr.html">22.5 — std::unique_ptr</a> 中，我们已经学过如何将一个对象的所有权从一个智能指针转移给另一个。这里唯一的新鲜事是，接收它的智能指针位于另一个线程的入口函数中：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;thread&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+void printImage(std::unique_ptr&lt;std::vector&lt;int&gt;&gt; pixels)
+{
+    std::cout &lt;&lt; pixels-&gt;size() &lt;&lt; " pixels\n";
+}
+
+int main()
+{
+    auto image{ std::make_unique&lt;std::vector&lt;int&gt;&gt;(800 * 600) };
+    std::thread printer{ printImage, std::move(image) };
+    printer.join();
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (image == nullptr) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>480000 pixels
+true</pre>
+<p>我们移动的是智能指针，并没有逐个移动 480,000 个像素。线程构造成功后，<code>image</code> 就已经为空了，无需等到 <code>join()</code> 返回。这里把第二条输出语句放在 <code>join()</code> 之后，仅仅是为了让两行输出的顺序固定下来。</p>
+<p>如果使用 Lambda，可以写成 <code>[pixels = std::move(image)] { /* 使用 pixels */ }</code>。这个闭包本身也不能复制，所以不能像上一个程序那样把它直接赋给 C++17 的 <code>std::function</code>。需要让接收任务的接口支持只能移动的可调用对象。</p>
+<p class="cpp-section cpp-topline" style="clear: both">两台打印机，一张图片</p>
+<p>现在我们想同时打印两份相同的标签。把图片移交给第一台打印机之后，我们还能交给第二台打印机什么呢？一个空指针恐怕没什么用。</p>
+<p>这一次，我们让每个线程各自拥有一份 <a href="cpp-tutorial__stdshared_ptr.html">std::shared_ptr</a>，它们共同拥有同一个对象。为了让示例简短些，我们仍以文字代替图片，并让每台打印机把结果写入各自的字符串：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    auto text{ std::make_shared&lt;const std::string&gt;("Fragile") };
+    std::string first{};
+    std::string second{};
+
+    std::thread a{ [text, &amp;first] { first = *text; } };
+    std::thread b{ [text, &amp;second] { second = *text; } };
+    text.reset();
+    a.join();
+    b.join();
+
+    std::cout &lt;&lt; first &lt;&lt; " / " &lt;&lt; second &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>两个线程都成功创建时，该程序打印：</p>
+<pre>Fragile / Fragile</pre>
+<p>等等！我们刚才不是说按引用捕获局部变量有问题吗？为什么现在又按引用捕获了 <code>first</code> 和 <code>second</code>？</p>
+<p>这两个字符串在对应的 <code>join()</code> 返回之前都不会离开作用域。每个线程写入不同的字符串，主线程一直等到它们都写完才读取结果。相比之下，原来 <code>printLater()</code> 中的局部变量可等不了那么久。危险的是借用过期，而不是方括号里出现了 <code>&amp;</code>。</p>
+<p>实际编写管理多个线程的代码时，还要考虑第二个线程构造失败的路径。请使用<a href="supplement-29-3.html">第 29.3 课</a>介绍的自动回收办法，以免异常展开时销毁仍可连接的第一个线程。</p>
+<p class="cpp-section cpp-topline" style="clear: both">说 shared_ptr 是线程安全的，指的是什么？</p>
+<p>上面的程序里有三样不同的东西。首先是 <code>main()</code> 中的指针变量以及各个闭包中的指针副本。其次是这些指针共用的控制块，它记录了还有多少个所有者。最后才是打印机真正关心的字符串。</p>
+<p>不同线程可以同时销毁各自的指针副本，控制块会正确处理所有者数量的变化。可是，如果将 <code>text</code> 改成按引用捕获，主线程的 <code>text.reset()</code> 就可能与工作线程对<strong>同一个指针变量</strong>的读取发生数据竞争。控制块再小心也无济于事。</p>
+<p>反过来，假设我们保留按值捕获，却把指向的对象换成一个可修改的 <code>int</code>，让两台打印机各执行一次 <code>++*copies</code>。这次指针变量各不相同，但两次递增修改的是<strong>同一个整数</strong>。问题又回到了<a href="supplement-29-4.html">第 29.4 课的计数器</a>！我们需要保护这个整数，或使用合适的原子计数器。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p>
+<p>“我使用它时，它还在吗？”和“我使用它时，别人能修改它吗？”是两个不同的问题。共享所有权解决前一个问题，不能替我们回答后一个问题。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">更换正在使用的标签模板（C++20）</p>
+<p>有时我们确实需要共同访问同一个指针。例如，用户可以随时选择新的标签模板，而已经开始打印的工作仍应使用原来的模板。我们可以加锁，取出一份指针副本后便解锁。自 C++20 起，支持原子智能指针的标准库还允许我们这样做：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;atomic&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;mutex&gt;
+#include &lt;string&gt;
+#include &lt;thread&gt;
+
+int main()
+{
+    using Label = std::shared_ptr&lt;const std::string&gt;;
+#if defined(__cpp_lib_atomic_shared_ptr) &amp;&amp; __cpp_lib_atomic_shared_ptr &gt;= 201711L
+    std::atomic&lt;Label&gt; current{ std::make_shared&lt;const std::string&gt;("Old") };
+    auto readLabel{ [&amp;current] { return current.load(); } };
+    auto replaceLabel{ [&amp;current](Label next) { current.store(next); } };
+#else
+    Label current{ std::make_shared&lt;const std::string&gt;("Old") };
+    std::mutex mtx{};
+    auto readLabel{ [&amp;] {
+        std::lock_guard lock{ mtx };
+        return current; // 持有锁时复制智能指针
+    } };
+    auto replaceLabel{ [&amp;](Label next) {
+        std::lock_guard lock{ mtx };
+        current = next;
+    } };
+#endif
+
+    std::thread printer{ [readLabel] {
+        auto snapshot{ readLabel() };
+        std::cout &lt;&lt; *snapshot &lt;&lt; '\n';
+    } };
+    replaceLabel(std::make_shared&lt;const std::string&gt;("New"));
+    printer.join();
+    return 0;
+}</code></pre>
+<p>打印机可能打印 <code>Old</code>，也可能打印 <code>New</code>。即使刚执行完 <code>load()</code> 主线程就换了模板，局部副本 <code>snapshot</code> 仍拥有刚才选中的那一份。请留意我们只加载了一次。如果先加载一次检查非空，再加载一次解引用，中间又可以换模板了。</p>
+<p>这个特化并不保证无锁，也不会让字符串的成员函数变成原子操作。这里我们发布的是构造完毕后不再修改的对象。如果你的标准库还没有提供 <code>__cpp_lib_atomic_shared_ptr</code> 特性测试宏，上例会自动改用互斥锁。请注意，在锁的保护下，我们只复制了指针，并没有拿着锁等打印机工作。</p>
+<p class="cpp-section cpp-topline" style="clear: both">当 Lambda 捕获 this 时</p>
+<p>打印完毕后，我们想通知发起打印的窗口。下面的成员函数返回一个回调，由打印机稍后调用：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 错误示例：窗口可能先于回调销毁
+auto onPrinted()
+{
+    return [this] { std::cout &lt;&lt; m_title &lt;&lt; ": done\n"; };
+}</code></pre>
+<p>这里按值复制的恰好是一个指针！用户关闭窗口后，打印机通过这个悬垂的 <code>this</code> 访问 <code>m_title</code> 将导致未定义行为。在 C++17 中把捕获列表改成 <code>[=]</code> 也没有帮助，访问非静态成员仍会隐式捕获 <code>this</code>。而 <code>[*this]</code> 会复制整个对象，通知窗口的一份副本通常也不是我们想做的事。</p>
+<p>如果确实需要让窗口一直活到通知完成，可以让窗口公开继承 <code>std::enable_shared_from_this&lt;Window&gt;</code>。对已经由 <code>std::shared_ptr</code> 管理的窗口调用 <code>shared_from_this()</code>，会得到一个共享原控制块的所有者。于是可以捕获 <code>[self = shared_from_this()]</code>，再通过 <code>self</code> 访问成员。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>不要用 <code>std::shared_ptr&lt;Window&gt;{ this }</code> 来取得那份副本。这可能创建第二个独立的控制块，最终两次删除同一个对象。也不要在构造函数里调用 <code>shared_from_this()</code>：此时共享所有权尚未建立，C++17 起这种调用会抛出 <code>std::bad_weak_ptr</code>。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">窗口已经关闭？那就不用通知了</p>
+<p>假设打印机把回调保存在历史记录里，供用户重新打印时使用。按上面的办法，哪怕窗口早就关了，记录中的回调仍然拥有窗口。更糟的是，如果窗口自己保存这个捕获了 <code>self</code> 的回调，就出现了<a href="cpp-tutorial__circular-dependency-issues-with-stdshared_ptr-and-stdweak_ptr.html">第 22.7 课中的循环引用</a>：窗口拥有回调，回调又拥有窗口。</p>
+<p>这一次，我们只想在窗口仍然存在时通知它。下面借助 C++17 的 <code>weak_from_this()</code> 得到一个观察者。为了精确控制关闭窗口的时机，我们自己扮演打印机：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+
+class Window : public std::enable_shared_from_this&lt;Window&gt;
+{
+private:
+    const std::string m_title{ "Labels" };
+
+public:
+    auto onPrinted()
+    {
+        return [weak = weak_from_this()] {
+            if (auto self{ weak.lock() })
+                std::cout &lt;&lt; self-&gt;m_title &lt;&lt; ": done\n";
+            else
+                std::cout &lt;&lt; "Window closed\n";
+        };
+    }
+};
+
+int main()
+{
+    auto window{ std::make_shared&lt;Window&gt;() };
+    auto notify{ window-&gt;onPrinted() };
+    notify();
+    window.reset();
+    notify();
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>Labels: done
+Window closed</pre>
+<p>第一次调用时，<code>lock()</code> 成功取得临时所有权，局部变量 <code>self</code> 一直活到这个 <code>if</code> 语句结束。第二次调用时，窗口已销毁，<code>lock()</code> 返回空指针。不要先检查 <code>expired()</code>，再假定下一条语句一定能取得窗口。另一个线程恰好可以在这两步之间释放最后一个所有者。</p>
+<p>这里的窗口只打印一行文字。真正的图形界面通常要求在界面线程上操作窗口。此时应把通知送回界面线程，在那里执行回调并取得临时所有权。否则，即使只读一个成员是安全的，最后一个 <code>self</code> 也可能恰好在工作线程上释放，让窗口在那里析构。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>只需要提交时的内容，就保存值；只有任务需要资源，就转移所有权；任务必须让对象存活，就共享所有权；对象消失后任务可以作罢，就保存弱引用并在使用时调用 <code>lock()</code>。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>把窗口示例中的 <code>auto window{ std::make_shared&lt;Window&gt;() };</code> 改为 <code>Window window{};</code>，用 <code>window.onPrinted()</code> 取得回调，并删去 <code>reset()</code> 和第二次调用。窗口明明还活着，这一次会打印什么？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>打印 <code>Window closed</code>。这个窗口从未交给共享指针管理，<code>weak_from_this()</code> 返回空弱指针。<code>lock()</code> 能回答的是“能否取得共享所有权”，而不是“任意一个地址上有没有活着的对象”。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>如果打印完成时只需要打印窗口提交任务时的标题，即使窗口已经关闭也要打印，如何改写 <code>onPrinted()</code>？不要延长窗口的生命周期。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">auto onPrinted() const
+{
+    return [title = m_title] { std::cout &lt;&lt; title &lt;&lt; ": done\n"; };
+}</code></pre>
+<p>我们需要的是一份字符串，而不是一个窗口。现在，连 <code>std::enable_shared_from_this</code> 也用不着了。</p>
+</div>
+</div>

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>29.7 — 设计线程安全的类 - Learncpp</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <script>if(localStorage.getItem("learncpp_zh_theme")==="dark")document.documentElement.classList.add("local-dark");</script>
+  <link rel="stylesheet" href="../assets/dashicons-css.css">
+  <link rel="stylesheet" href="../assets/font-awesome-css.css">
+  <link rel="stylesheet" href="../assets/menu-icons-extra-css.css">
+  <link rel="stylesheet" href="../assets/wp-block-library-css.css">
+  <link rel="stylesheet" href="../assets/monacoCSS-css.css">
+  <link rel="stylesheet" href="../assets/prismThemeCSS-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-frontend-css-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-fa-css.css">
+  <link rel="stylesheet" href="../assets/wpdiscuz-combo-css-css.css">
+  <link rel="stylesheet" href="../assets/parent-style-css.css">
+  <link rel="stylesheet" href="../assets/septera-themefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-googlefonts-css.css">
+  <link rel="stylesheet" href="../assets/septera-main-css.css">
+  <link rel="stylesheet" href="../assets/18062-css.css">
+  <link rel="stylesheet" href="../assets/inline_extracted.css">
+  <link rel="stylesheet" href="../assets/local_overrides.css">
+</head>
+<body>
+  <header class="local-topbar">
+    <div class="local-topbar-left">
+      <button id="local-menu-toggle" class="local-btn local-menu-btn" type="button">☰ 目录</button>
+      <a href="../index.html">← 返回首页</a>
+    </div>
+    <div class="local-topbar-center">
+      <input id="local-search-input" class="local-search-input" data-root=".." type="search" placeholder="搜索文章标题或正文内容..." autocomplete="off">
+      <span class="local-search-kbd">/</span>
+      <div id="local-search-results" class="local-search-results"></div>
+    </div>
+    <div class="local-topbar-right">
+      <span class="local-badge local-badge-zh" title="本站补充内容，非 LearnCpp 原文翻译">中文补充课</span>
+      <a class="local-github-link" href="https://github.com/learncpp-zh/learncpp" target="_blank" rel="noopener noreferrer" title="GitHub 仓库" aria-label="GitHub 仓库（新标签页打开）">
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+        </svg>
+      </a>
+      <button id="local-theme-toggle" class="local-btn" type="button" title="切换到深色模式" aria-label="切换到深色模式">
+        <svg class="local-theme-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="local-theme-sun" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="local-layout">
+    <aside id="local-sidebar-left" class="local-sidebar-left">
+      <div class="local-sidebar-title">教程目录</div>
+    </aside>
+    <main class="local-container">
+      <article class="local-article">
+<h1 class="entry-title" itemprop="headline">29.7 — 设计线程安全的类</h1>
+<div class="entry-content" itemprop="articleBody"><p>在售票处排队时，如果你看到队伍里还有一个人，你能断定等你走到窗口时，那个人还在吗？当然不能。说不定他已经买好票，回家去了。</p>
+<p>不过，编写程序时，我们却很容易做出类似的假设。请看下面这个函数：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printNext(std::queue&lt;int&gt;&amp; tickets)
+{
+    if (!tickets.empty())
+    {
+        std::cout &lt;&lt; tickets.front() &lt;&lt; '\n';
+        tickets.pop();
+    }
+}</code></pre>
+<p>定义在 <code>&lt;queue&gt;</code> 中的 <code>std::queue</code> 是一个先进先出（first in, first out，简称 FIFO）的队列。<code>push()</code> 把元素添加到队尾，<code>front()</code> 返回队首元素的引用，而 <code>pop()</code> 移除队首元素。请注意，<code>pop()</code> 并不返回被移除的元素。这就是我们要调用两次成员函数才能取走一个号码的原因。</p>
+<p>假设我们将号码 <code>42</code> 放入队列，然后让两名售票员（各由一个线程表示）调用这个函数。如果两名售票员各自叫了一次 42 号，这位顾客一定会相当困惑！</p>
+<p>实际上，情况比这更糟。一个线程可能正在修改队列，而另一个线程同时在读取它。这会造成数据竞争，程序的行为未定义。让我们用在 <a href="supplement-29-5.html">29.5 — 锁管理器与其他类型的互斥锁</a> 中学到的办法解决这个问题。</p>
+<p class="cpp-section cpp-topline" id="sec-0" style="clear: both">将互斥锁和它所保护的数据放在一起</p>
+<p>我们可以要求售票员在使用队列之前锁定一个互斥锁。但如果另一位程序员编写了一个往队列里添加号码的函数，他又怎么知道该锁定哪个互斥锁呢？</p>
+<p>如果我们把队列设为类的私有成员，并让成员函数负责加锁，调用者甚至不需要知道这个互斥锁的存在。让我们试试看：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;mutex&gt;
+#include &lt;queue&gt;
+
+class TicketQueue
+{
+private:
+    std::queue&lt;int&gt; m_tickets{};
+    mutable std::mutex m_mutex{};
+
+public:
+    void push(int ticket)
+    {
+        std::lock_guard lock{ m_mutex };
+        m_tickets.push(ticket);
+    }
+
+    bool empty() const
+    {
+        std::lock_guard lock{ m_mutex };
+        return m_tickets.empty();
+    }
+
+    int front() const // 要求队列非空
+    {
+        std::lock_guard lock{ m_mutex };
+        return m_tickets.front();
+    }
+
+    void pop() // 要求队列非空
+    {
+        std::lock_guard lock{ m_mutex };
+        m_tickets.pop();
+    }
+};</code></pre>
+<p>每个 <code>TicketQueue</code> 对象都有自己的互斥锁。因此，当我们从伦敦的队列里取出一个号码时，并不会妨碍另一名售票员向巴黎的队列里添加号码。如果把互斥锁定义为每个函数各自的局部变量，会怎样呢？那样即使是操作同一个队列的两个调用，锁定的也将是两个不同的互斥锁。</p>
+<p class="cpp-section cpp-topline" id="sec-1" style="clear: both">为什么要把互斥锁声明为 mutable？</p>
+<p>回想一下，在 <a href="cpp-tutorial__const-class-objects-and-const-member-functions.html">14.4 — const 类对象与 const 成员函数</a> 中，我们了解到，通常不能在 <code>const</code> 成员函数中修改对象的非静态数据成员。</p>
+<p><code>empty()</code> 只是回答队列是否为空，并不添加或移除号码。因此，把它声明为 <code>const</code> 似乎很合理。然而，锁定互斥锁会改变互斥锁的状态！试着去掉 <code>mutable</code>。此时，在 <code>empty()</code> 中，编译器会把 <code>m_mutex</code> 当作一个常量互斥锁，因而无法调用它的非 <code>const</code> 成员函数 <code>lock()</code> 和 <code>unlock()</code>。</p>
+<p><code>mutable</code> 允许我们在 <code>const</code> 成员函数中修改这个特定的成员。对使用队列的人来说，询问队列是否为空并没有改变队列的内容。这有时称为<strong>逻辑常量性（logical constness）</strong>。请不要把队列本身也声明为 <code>mutable</code> 来消除编译错误！</p>
+<p class="cpp-section cpp-topline" id="sec-2" style="clear: both">每个函数都加了锁。现在安全吗？</p>
+<p>把 <code>printNext()</code> 的形参类型改成 <code>TicketQueue&amp;</code>，函数体保持不变。为了便于参考，下面再次给出这个函数。这段代码仍然有问题：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printNext(TicketQueue&amp; tickets)
+{
+    if (!tickets.empty())
+    {
+        std::cout &lt;&lt; tickets.front() &lt;&lt; '\n';
+        tickets.pop();
+    }
+}</code></pre>
+<p>这一次，我们甚至不需要让两个成员函数同时执行，就能让程序出错。假设队列中只有 <code>42</code>。考虑下面这种完全可能的调用顺序：</p>
+<table><thead><tr><th>线程 A</th><th>线程 B</th><th>调用结束后的队列</th></tr></thead><tbody><tr><td><code>empty()</code> 返回 false</td><td></td><td>42</td></tr><tr><td></td><td><code>empty()</code> 返回 false</td><td>42</td></tr><tr><td></td><td><code>front()</code> 返回 42</td><td>42</td></tr><tr><td></td><td><code>pop()</code></td><td>空</td></tr><tr><td>调用 <code>front()</code></td><td></td><td>违反了非空的前置条件！</td></tr></tbody></table>
+<p>线程 A 得到了错误的回答吗？没有。在它发问的时候，队列里确实还有一个号码。在 <code>empty()</code> 返回时，它的局部变量 <code>lock</code> 被销毁了。此后，线程 B 就可以取走这个号码。等到 A 使用这个回答时，它已经过时了。在 C++17 中，对空的 <code>std::queue</code> 调用 <code>front()</code> 会导致未定义行为。</p>
+<p>这种先检查某个条件，再假定该条件仍然成立并据此采取行动的做法称为<strong>检查后执行（check-then-act）</strong>。即使把整张表中的操作排成一列，仍然存在竞态条件，可见我们并不需要一次数据竞争才能遇到麻烦。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">核心要点（Key insight）</p>
+<p>一个类允许多个线程并发调用其成员函数，并不表示把任意几次调用组合起来就能得到一个不可分割的操作。决定接口是否合适时，先问一问调用者需要完成的究竟是哪件事。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-3" style="clear: both">为什么不返回引用？</p>
+<p>也许你注意到了，我们的 <code>front()</code> 返回一个 <code>int</code>，而标准库版本返回引用。假设队列中存放的是很大的对象。为了避免拷贝，我们是不是也应该返回引用呢？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 有问题的替代版本
+const int&amp; front() const
+{
+    std::lock_guard lock{ m_mutex };
+    return m_tickets.front();
+}</code></pre>
+<p>引用被交给调用者时，锁已经释放了。另一个线程现在可以移除队首元素，而调用者手中的引用随即变成悬垂引用。加上 <code>const</code> 只能阻止我们通过这个引用修改号码，并不能让号码活得更久。返回指向该元素的指针也有同样的问题。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>如果一个对象依靠互斥锁保护其内部数据，就不要让调用者在没有其他保护措施的情况下，通过返回的指针、引用或迭代器继续访问这些数据。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-4" style="clear: both">试着取走一个号码</p>
+<p>售票员并不真的关心队伍有多长。他想做的是：“如果有人在等，就把下一位顾客交给我。否则，告诉我没有人。”</p>
+<p>我们可以把这件事写成一个成员函数 <code>tryPop()</code>。如果没人排队，该返回什么呢？返回 <code>0</code> 或 <code>-1</code> 会迫使我们保留一个不能用作号码的值。幸运的是，在 <a href="cpp-tutorial__stdoptional.html">12.15 — std::optional</a> 中我们已经解决过这个问题。</p>
+<p>下面是修改后的完整程序（C++17）：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;mutex&gt;
+#include &lt;optional&gt;
+#include &lt;queue&gt;
+#include &lt;thread&gt;
+
+class TicketQueue
+{
+private:
+    std::queue&lt;int&gt; m_tickets{};
+    std::mutex m_mutex{};
+
+public:
+    void push(int ticket)
+    {
+        std::lock_guard lock{ m_mutex };
+        m_tickets.push(ticket);
+    }
+
+    std::optional&lt;int&gt; tryPop()
+    {
+        std::lock_guard lock{ m_mutex };
+        if (m_tickets.empty())
+            return std::nullopt;
+
+        const int ticket{ m_tickets.front() };
+        m_tickets.pop();
+        return ticket;
+    }
+};
+
+int main()
+{
+    TicketQueue tickets{};
+    tickets.push(42);
+
+    std::optional&lt;int&gt; a{};
+    std::optional&lt;int&gt; b{};
+    std::thread first{ [&amp;] { a = tickets.tryPop(); } };
+    std::thread second{ [&amp;] { b = tickets.tryPop(); } };
+    first.join();
+    second.join();
+
+    if (a)
+        std::cout &lt;&lt; "A: " &lt;&lt; *a &lt;&lt; '\n';
+    if (b)
+        std::cout &lt;&lt; "B: " &lt;&lt; *b &lt;&lt; '\n';
+
+    return 0;
+}</code></pre>
+<p>该程序可能打印：</p>
+<pre>A: 42</pre>
+<p>也可能打印：</p>
+<pre>B: 42</pre>
+<p>但是它不会把这两行都打印出来。第一个获得锁的线程检查队列、复制号码并移除元素，在此期间另一个线程不能插进来。等它获得锁时，队列已经空了。顺便说一句，<code>tryPop()</code> 中的“试着”是指没有号码时不会等顾客上门。它仍然可能需要等待互斥锁。</p>
+<p class="cpp-section cpp-topline" id="sec-5" style="clear: both">锁应该持有多久？</p>
+<p>为什么我们没有把打印语句也放进 <code>tryPop()</code> 里？号码一旦被复制出来，就和队列里的元素没什么关系了。即使打印机卡纸，下一位售票员仍然可以取号。在上面的程序中，两个线程各自写入不同的对象，主线程在两次 <code>join()</code> 之后才读取它们，结果变量根本不需要一把额外的锁。</p>
+<p>我们把一把锁所保护的工作范围称为锁的<strong>粒度（granularity）</strong>。给整个售票处加一把锁很简单，但会让无关的操作彼此等待。反过来，分别保护检查、读取和移除，又会重现刚才的问题。也别在持有锁时调用旧版的 <code>empty()</code>，那会尝试再次锁定同一个非递归互斥锁。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>先让一次加锁覆盖必须一起完成的操作，再把不需要共享数据的工作移到临界区外。如果可以让每个线程保留自己的结果，就不必为共享一个结果而费心了。</p>
+</div>
+<p class="cpp-section cpp-topline" id="sec-6" style="clear: both">只初始化一次</p>
+<p>假设两名售票员共用同一个发号器。我们希望第一次有人需要它时才创建它。需要另写一个带锁的类来完成这项工作吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">TicketQueue&amp; getTickets()
+{
+    static TicketQueue tickets{};
+    return tickets;
+}</code></pre>
+<p>不需要！回想一下 <a href="cpp-tutorial__static-local-variables.html">7.11 — 静态局部变量</a>。从 C++11 开始，如果两个线程同时到达需要动态初始化的局部静态变量的声明，其中一个线程会进行初始化，另一个会等待初始化完成。这项保证只适用于初始化。随后调用 <code>push()</code> 与 <code>tryPop()</code> 仍然需要类中的那把锁。</p>
+<p>有时我们要做的事并不只是构造一个变量。例如，我们想让第一位打开售票处的员工把一批预约号码放入队列。我们可以给每个售票处一个自己的 <code>std::once_flag</code>，然后将它和要执行的操作传给 <code>&lt;mutex&gt;</code> 中的 <code>std::call_once()</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">// 接在上面的 TicketQueue 类定义之后
+class TicketOffice
+{
+private:
+    TicketQueue m_tickets{};
+    std::once_flag m_opened{};
+
+public:
+    std::optional&lt;int&gt; serveNext()
+    {
+        std::call_once(m_opened, [this] { m_tickets.push(42); });
+        return m_tickets.tryPop();
+    }
+};</code></pre>
+<p>第一次调用 <code>serveNext()</code> 时会添加一个预约号码。即使有两名售票员同时调用这个函数，也只会成功添加一次。决定“只做一次”的是那个标志对象，而不是 Lambda 表达式。若每次调用都创建一个新的局部标志，那可就变成“每次都做一次”了！</p>
+<p>如果传入的函数抛出了异常，异常会传给调用者，标志不会被记作成功，另一次调用可以重试。已经产生的副作用不会随之撤销。这也是为什么在把上例扩展成一次添加一批号码时，不能简单地假设失败后从头再来不会重复发号。</p>
+<p>现在，没拿到号码的售票员会立刻得到一个空的 <code>std::optional</code>。如果我们希望他一直等到下一位顾客到来呢？我们将在下一课中解决这个问题。</p>
+<p class="cpp-section cpp-topline" id="sec-7" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>如果把原来的 <code>empty()</code> 加回新版 <code>TicketQueue</code>（并把互斥锁重新声明为 <code>mutable</code>），这个函数还有用吗？请举出一种合理用法和一种不合理用法。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<p>可以用它在状态栏中显示“刚才没有人排队”。它报告的是检查那一刻的状态。不能用它来保证接下来解引用 <code>*tickets.tryPop()</code> 是安全的。应该检查这次 <code>tryPop()</code> 实际返回的可选值。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>如果把 <code>TicketOffice</code> 中的标志改成 <code>serveNext()</code> 内的局部静态变量，伦敦和巴黎各创建一个售票处，每处都调用一次 <code>serveNext()</code>。在没有异常的情况下，会发出几个号码？</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>只有一个！两个对象调用的是同一个成员函数，共用同一个局部静态标志。先成功执行初始化操作的那个售票处会得到号码，另一个的队列仍为空。要让每个对象都初始化一次，标志也应当属于各自的对象。</p>
+</div>
+</div>
+<div class="prevnext"><div class="prevnext-inline"><a class="nav-link" href="supplement-29-8.html">
+<div class="nav-button nav-button-next"><div class="nav-button-text">
+<div class="nav-button-title">下一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.8</span>条件变量与生产者消费者模型</div>
+</div></div></a><a class="nav-link" href="supplement-29-6.html">
+<div class="nav-button nav-button-prev"><div class="nav-button-text">
+<div class="nav-button-title">上一页</div>
+<div class="nav-button-lesson"><span class="nav-button-lesson-number">29.6</span>死锁、活锁与线程饥饿</div>
+</div></div></a></div></div></div></article>
+    </main>
+    <aside id="local-sidebar-right" class="local-sidebar-right">
+      <div class="local-sidebar-title">页面目录</div>
+    </aside>
+  </div>
+  <script src="../assets/prism.js"></script>
+  <script src="../assets/toc_data.js"></script>
+  <script src="../assets/local_ui.js"></script>
+  <button id="local-to-top" type="button" title="返回顶部" aria-label="返回顶部" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 10 6-6 6 6M12 4v16"/></svg>
+  </button>
+</body>
+</html>

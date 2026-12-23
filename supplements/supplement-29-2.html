@@ -1,0 +1,193 @@
+<p>在 <a href="supplement-29-1.html">上一课</a> 中，我们请一位朋友帮忙数一行文字里有多少个小写字母 <code>a</code>。这次，我们让计算机完成这项工作。朋友可以回去吃早餐了。</p>
+<p>先不忙着把两个结果加起来。我们先看看另一个线程能不能数对第一行。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+#include &lt;thread&gt;
+
+void printCount()
+{
+    constexpr std::string_view text{ "an apple a day" };
+    std::cout &lt;&lt; std::count(text.begin(), text.end(), 'a') &lt;&lt; '\n';
+}
+
+int main()
+{
+    std::thread worker{ printCount };
+    worker.join();
+
+    std::cout &lt;&lt; "Done!\n";
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>4
+Done!</pre>
+<p>等等。如果我们直接在 <code>main()</code> 中调用 <code>printCount()</code>，不是也能得到完全相同的输出吗？是的。要看出区别，不妨在 <code>printCount()</code> 中设置一个断点，再看看调试器列出的线程和它们各自的调用栈。</p>
+<p class="cpp-section cpp-topline" style="clear: both">创建一个工作线程</p>
+<p>头文件 <code>&lt;thread&gt;</code> 定义了类 <code>std::thread</code>（C++11）。当主线程用 <code>printCount</code> 初始化 <code>worker</code> 时，它启动了一个执行 <code>printCount()</code> 的新线程。我们通常把这种替主线程完成部分工作的线程称为<strong>工作线程（worker thread）</strong>。</p>
+<p>请特别留意函数名后面少了什么：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::thread worker{ printCount };   // 正确：将函数交给新线程
+// std::thread worker{ printCount() }; // 错误：试图用一个 void 表达式初始化线程</code></pre>
+<p>在 <a href="cpp-tutorial__function-pointers.html">20.1 — 函数指针</a> 中，我们看到了如何把一个函数交给另一个函数。这里也一样。如果加上圆括号，我们就是要求主线程先调用 <code>printCount()</code>，然后把返回值用作构造函数的实参。偏偏 <code>printCount()</code> 什么也不返回！</p>
+<p>执行到下一条语句时，主线程调用 <code>worker.join()</code> 等待工作线程结束。工作线程可能还没打印任何东西，也可能早已执行完毕。不管是哪种情形，一旦 <code>join()</code> 成功返回，我们就知道那行数字已经打印过了。<code>join()</code> 并不负责启动线程。</p>
+<div class="cpp-note cpp-lightbluebackground">
+<p class="cpp-note-title cpp-bottomline">小贴士（Tip）</p>
+<p>在一些系统上，使用 GCC 或 Clang 构建多线程程序时，需要在编译和链接时都指定 <code>-pthread</code>。例如，<code>g++ -std=c++17 -pthread main.cpp</code>。本课的完整示例均使用 C++17。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">把文字也交给线程</p>
+<p>如果要数第二行，难道我们还得再写一个几乎完全相同的函数吗？当然不用。让我们把函数中的 <code>text</code> 改成一个形参：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void printCount(std::string_view text, char letter)
+{
+    std::cout &lt;&lt; std::count(text.begin(), text.end(), letter) &lt;&lt; '\n';
+}</code></pre>
+<p>现在，我们甚至可以指定要数哪个字母。把 <code>main()</code> 中创建线程的那一行改成：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::thread worker{ printCount, "keeps the doctor away", 'a' };</code></pre>
+<p>这一次打印的是：</p>
+<pre>2
+Done!</pre>
+<p>传给构造函数的第一个实参告诉新线程要调用<strong>谁</strong>，其余实参告诉它调用时要传入<strong>什么</strong>。这看起来很像在新线程中调用 <code>printCount("keeps the doctor away", 'a')</code>。不过，这些实参得先从一个线程送到另一个线程。这会带来一个容易忽略的区别。</p>
+<p class="cpp-section cpp-topline" style="clear: both">怎样让工作线程修改我的变量？</p>
+<p>假设我们不想在工作线程中打印结果，而想把它放在 <code>main()</code> 中定义的某个变量里。根据 <a href="cpp-tutorial__lvalue-references.html">12.3 — 左值引用</a> 中学过的知识，我们可以给函数添加一个非 const 左值引用形参：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">void countAs(std::string_view text, int&amp; result)
+{
+    result = static_cast&lt;int&gt;(std::count(text.begin(), text.end(), 'a'));
+}</code></pre>
+<p>如果直接调用这个函数，下面的代码完全没问题：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int first{};
+countAs("an apple a day", first); // first 现在是 4</code></pre>
+<p>换成线程试试：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">int first{};
+std::thread worker{ countAs, "an apple a day", first }; // 故意写错：无法编译
+worker.join();</code></pre>
+<p>我们甚至没机会检查 <code>first</code> 的值！</p>
+<p>默认情况下，<code>std::thread</code> 会在创建线程的一方准备好要交给新线程的可调用对象和实参。普通的左值会被复制，右值则可能被移动。引用和顶层 const 不会保留下来，数组和函数会退化成指针。等到实际调用时，保存的这份 <code>int</code> 会作为右值传给函数。非 const 左值引用 <code>int&amp;</code> 不能绑定到它。</p>
+<p>即使能让函数去修改一份副本，对我们又有什么用呢？我们要修改的是 <code>first</code> 本身。</p>
+<p>定义在 <code>&lt;functional&gt;</code> 中的 <code>std::ref()</code> 会返回一个可以复制的小对象，它包装了对原对象的引用。复制这个包装对象时，副本仍然引用同一个 <code>first</code>。这正是我们想要的！</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;algorithm&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;string_view&gt;
+#include &lt;thread&gt;
+
+void countAs(std::string_view text, int&amp; result)
+{
+    result = static_cast&lt;int&gt;(std::count(text.begin(), text.end(), 'a'));
+}
+
+int main()
+{
+    int first{};
+    int second{};
+
+    std::thread worker{ countAs, "an apple a day", std::ref(first) };
+    countAs("keeps the doctor away", second);
+    worker.join();
+
+    std::cout &lt;&lt; first &lt;&lt; " + " &lt;&lt; second &lt;&lt; " = " &lt;&lt; first + second &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>4 + 2 = 6</pre>
+<p>请留意 <code>join()</code> 的位置。把它移到创建线程的下一行，程序仍然正确，但主线程必须等第一行数完才能数第二行。把它移到输出语句之后可就糟了：主线程可能在没有任何同步保证的情况下读取工作线程正在写入的 <code>first</code>。我们将在第 29.4 课中讨论这种错误。</p>
+<p>如果函数接受的是 <code>const std::string&amp;</code>，我们可以使用 <code>std::cref(line)</code> 让它通过 const 引用读取原来的字符串，省去复制整行文字的开销。请注意，这并没有阻止别的线程修改 <code>line</code>。</p>
+<p class="cpp-section cpp-topline" style="clear: both">究竟复制了什么？</p>
+<p>假设有一个接受 <code>std::string</code> 的函数 <code>printLine()</code>。下面两种写法有区别吗？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char buffer[]{ "apple" };
+std::thread t{ printLine, buffer };
+t.join();</code></pre>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">char buffer[]{ "apple" };
+std::thread t{ printLine, std::string{ buffer } };
+t.join();</code></pre>
+<p>第一种写法保存了一个指向 <code>buffer</code> 首元素的指针。直到工作线程调用 <code>printLine()</code> 时，才会用这个指针构造字符串。第二种写法在主线程中就构造好了拥有自己字符的字符串。两段代码目前都没问题。假如我们想在 <code>join()</code> 之前立即把 <code>buffer</code> 拿去读下一行，应该选哪一种呢？</p>
+<p>第二种。第一种写法里，工作线程可能还没来得及读取那些字符。我们的计数程序也传递了指针，不过它们指向字符串字面量，后者在整个程序执行期间都存在。</p>
+<p>有时候我们倒是希望复制指针。例如，如果把 <code>countAs()</code> 的第二个形参改成 <code>int* result</code>，并通过 <code>*result</code> 赋值，就可以直接传入 <code>&amp;first</code>。指针的副本仍然指向 <code>first</code>。</p>
+<div class="cpp-note cpp-lightredbackground">
+<p class="cpp-note-title cpp-bottomline">注意（Warning）</p>
+<p>复制指针、<code>std::string_view</code> 或引用包装器不会复制它们所指的对象，也不会延长该对象的生命周期。请确保工作线程用完对象之前，它一直存在，并且没有发生相互冲突的未同步访问。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">把对象移交给工作线程</p>
+<p>如果主线程根本不打算再使用这个对象呢？回想一下 <a href="cpp-tutorial__stdunique_ptr.html">22.5 — std::unique_ptr</a>。我们无法复制独占所有权，却可以把它移交给另一个所有者。</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;thread&gt;
+#include &lt;utility&gt;
+
+void printValue(std::unique_ptr&lt;int&gt; value)
+{
+    std::cout &lt;&lt; *value &lt;&lt; '\n';
+}
+
+int main()
+{
+    auto ptr{ std::make_unique&lt;int&gt;(42) };
+    std::thread worker{ printValue, std::move(ptr) };
+    worker.join();
+
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; (ptr == nullptr) &lt;&lt; '\n';
+    return 0;
+}</code></pre>
+<p>该程序打印：</p>
+<pre>42
+true</pre>
+<p>这里 <code>std::move(ptr)</code> 允许构造线程时把所有权移出 <code>ptr</code>。传给 <code>printValue()</code> 的形参最终接管了这个整数。我们不需要让主线程猜测什么时候可以 <code>delete</code> 它。</p>
+<p class="cpp-section cpp-topline" style="clear: both">其他可调用对象</p>
+<p>如果只在一个地方需要这段计数代码，我们甚至不必给它取名字。用下面这几行替换之前计数程序中创建工作线程的语句即可：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::thread worker{ [&amp;first]()
+{
+    countAs("an apple a day", first);
+} };</code></pre>
+<p>咦，<code>std::ref()</code> 跑到哪里去了？这一次交给线程的是一个 Lambda 对象。我们在 <a href="cpp-tutorial__lambda-captures.html">20.7 — Lambda 捕获</a> 中学过，<code>&amp;first</code> 表示按引用捕获。即使复制了这个 Lambda，调用它时访问的仍是原来的 <code>first</code>。改为按值捕获则会得到一份副本；即使使用 <code>mutable</code> 允许修改这份副本，原来的 <code>first</code> 也不会改变。</p>
+<p>重载了函数调用运算符的类对象也可以像函数一样被调用。我们可以把这样的<strong>函数对象（function object）</strong>交给线程。假设我们定义了这样一个类：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">struct Printer
+{
+    void print(int value) const { std::cout &lt;&lt; value &lt;&lt; '\n'; }
+    void operator()(int value) const { print(value); }
+};</code></pre>
+<p>下面是让它打印两次数值的方法：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">Printer printer{};
+std::thread a{ printer, 5 }; // 在副本上调用 operator()(5)
+a.join();
+
+std::thread b{ &amp;Printer::print, &amp;printer, 6 };
+b.join();</code></pre>
+<p>第二次我们直接指定了成员函数。要调用一个非静态成员函数，除了函数的地址，还需要一个对象。因此紧跟在 <code>&amp;Printer::print</code> 后面的是指向对象的指针，而 <code>6</code> 才是传给 <code>print()</code> 的实参。这段代码依次打印 <code>5</code> 和 <code>6</code>。</p>
+<p class="cpp-section cpp-topline" style="clear: both">我在哪个线程里？</p>
+<p>在第一个程序的 <code>printCount()</code> 中加入下面一行，再在 <code>main()</code> 创建线程后、调用 <code>join()</code> 前查看调试器中 <code>worker.get_id()</code> 的值：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::cout &lt;&lt; std::this_thread::get_id() &lt;&lt; '\n';</code></pre>
+<p>两者标识同一个线程。<code>worker.get_id()</code> 查询的是 <code>worker</code> 所关联的线程，<code>std::this_thread::get_id()</code> 查询的是执行这条语句的线程。把同一句话放进 <code>main()</code>，你得到的就是主线程的 ID。不要假定这些 ID 从 1 开始编号，或者在线程结束后永远不会被重用。</p>
+<p>命名空间 <code>std::this_thread</code> 中还有几个有用的函数。下面的片段还需要包含 <code>&lt;chrono&gt;</code>：</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">using namespace std::chrono_literals;
+const auto deadline{ std::chrono::steady_clock::now() + 1s };
+std::this_thread::sleep_for(200ms);
+std::this_thread::sleep_until(deadline);
+std::this_thread::yield();</code></pre>
+<p><code>sleep_for()</code> 要求调用者暂停一段时间，而 <code>sleep_until()</code> 指定的是一个时间点。因此，这里并没有要求再等一整秒。若第二次调用时已经过了那个时间点，就没什么好等的了。即使时间到了，调度器也不一定会立刻让这个线程运行。<code>yield()</code> 则只是建议调度器给其他线程一个运行机会；它甚至可能毫无效果。</p>
+<p>如果你想知道系统支持多少个硬件线程，可以调用静态成员函数 <code>std::thread::hardware_concurrency()</code>。它返回一个提示值，无法确定时可能返回 <code>0</code>。它既不是当前空闲的核心数，也不是你能够创建的软件线程数上限。</p>
+<div class="cpp-note cpp-lightgreenbackground">
+<p class="cpp-note-title cpp-bottomline">最佳实践（Best practice）</p>
+<p>如果需要等工作线程完成，请使用 <code>join()</code>，不要估计它需要多少毫秒，再让主线程休眠那么久。即使这一次估对了，下一次也未必如此。</p>
+</div>
+<p class="cpp-section cpp-topline" style="clear: both">测验时间（Quiz time）</p>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #1</p>
+<p>使用本课的 <code>countAs()</code>，让工作线程改为数第二行，主线程数第一行。不使用 Lambda，也不要改变输出语句。</p>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_0'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_0" style="display:none">
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::thread worker{ countAs, "keeps the doctor away", std::ref(second) };
+countAs("an apple a day", first);
+worker.join();</code></pre>
+<p>两个线程仍各写一个变量。主线程在 <code>join()</code> 返回后才读取 <code>second</code>，结果仍然是 <code>4 + 2 = 6</code>。</p>
+</div>
+</div>
+<div class="quiz" style="clear: both">
+<p class="quiz-header">问题 #2</p>
+<p>假设 <code>printLine()</code> 按值接受一个 <code>std::string</code>。在下面两条语句之间可以安全地把 <code>line</code> 改成 <code>"pear"</code> 吗？工作线程会收到哪个单词？</p>
+<pre class="language-cpp line-numbers"><code class="language-cpp match-braces">std::string line{ "apple" };
+std::thread t{ printLine, line };
+// 在这里修改 line
+t.join();</code></pre>
+<p><a class="solution_link_show" href="javascript:void(0)" onclick="cppSolutionToggle(document.getElementById('cpp_solution_id_1'), this, '显示答案', '隐藏答案')">显示答案</a></p>
+<div class="wpsolution" id="cpp_solution_id_1" style="display:none">
+<p>可以。创建线程时已经复制了字符串对象，所以工作线程收到的是 <code>apple</code>。如果传入的是 <code>line.c_str()</code>，复制的就只是一个指针。此时不能再依赖上述做法，哪怕 <code>printLine()</code> 的形参仍然是按值传递的 <code>std::string</code>！</p>
+</div>
+</div>
